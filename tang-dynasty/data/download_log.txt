@@ -1,0 +1,64 @@
+→ assets/images/portraits/gaozu.jpg
+    !! 下载失败 https://upload.wikimedia.org/wikipedia/commons/4/44/TangGaozu.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original: HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+→ assets/images/portraits/taizong.jpg
+    !! 下载失败 https://upload.wikimedia.org/wikipedia/commons/b/b6/TangTaizong.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original: HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+→ assets/images/portraits/wuzetian.jpg
+    -- 未找到，跳过
+→ assets/images/portraits/xuanzong-longji.jpg
+    -- 未找到，跳过
+→ assets/images/portraits/suzong.jpg
+    !! 下载失败 https://upload.wikimedia.org/wikipedia/commons/8/8f/TangSuzong.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original: HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+→ assets/images/portraits/xianzong.jpg
+    !! 下载失败 https://upload.wikimedia.org/wikipedia/commons/c/c5/TangXianzong.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original: HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+→ assets/images/portraits/yizong.jpg
+    !! 下载失败 https://upload.wikimedia.org/wikipedia/commons/f/f8/TangYizong.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original: HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+→ assets/images/portraits/xizong.jpg
+→ assets/images/portraits/zhaozong.jpg
+→ assets/images/paintings/bunian-tu.jpg
+→ assets/images/paintings/wudaozi.jpg
+    -- 未找到，跳过
+→ assets/images/paintings/daolian-tu.jpg
+    -- 未找到，跳过
+→ assets/images/paintings/zhousfang.jpg
+    -- 未找到，跳过
+→ assets/images/paintings/niuzi.jpg
+    -- 未找到，跳过
+→ assets/images/paintings/gaoyi-tu.jpg
+    ?? 搜索失败: API failure: HTTP Error 429: Too Many Requests
+    -- 未找到，跳过
+→ assets/images/calligraphy/jiuchengqian.jpg
+    ?? 搜索失败: API failure: HTTP Error 429: Too Many Requests
+    -- 未找到，跳过
+→ assets/images/calligraphy/duobaota.jpg
+    -- 未找到，跳过
+→ assets/images/calligraphy/ziyutie.jpg
+    -- 未找到，跳过
+→ assets/images/artifacts/sancai-camel.jpg
+    -- 未找到，跳过
+→ assets/images/artifacts/manaobei.jpg
+    -- 未找到，跳过
+→ assets/images/artifacts/wuma-hu.jpg
+    -- 未找到，跳过
+→ assets/images/artifacts/mise-ci.jpg
+    -- 未找到，跳过
+→ assets/images/artifacts/zhaoling.jpg
+    -- 未找到，跳过
+→ assets/images/dunhuang/mogao.jpg
+    -- 未找到，跳过
+→ assets/images/dunhuang/tang-mural.jpg
+    -- 未找到，跳过
+→ assets/images/architecture/foguangsi.jpg
+    -- 未找到，跳过
+→ assets/images/architecture/daminggong.jpg
+    ?? 搜索失败: API failure: HTTP Error 429: Too Many Requests
+    -- 未找到，跳过
+→ assets/images/books/diamond-sutra.jpg
+    ?? 搜索失败: API failure: HTTP Error 429: Too Many Requests
+    -- 未找到，跳过
+→ assets/images/maps/tang-map.jpg
+    ?? 搜索失败: API failure: HTTP Error 429: Too Many Requests
+    -- 未找到，跳过
+→ assets/images/maps/changan.jpg
+    -- 未找到，跳过
+
+完成：3/30 张成功，元数据见 /Users/shuai/Desktop/test-qwen4/tang-dynasty/scripts/../data/images_meta.json

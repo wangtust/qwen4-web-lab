@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>卷一 · 时空演变：疆域、多轨时间轴与继承图 | 五代十国</title>
+<meta name="description" content="五代十国交互时空：十个年代的疆域示意图（907—979）、十九轨政权时间轴、政权继承图与可筛选大事编年。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+<style>
+  .map-river { letter-spacing: .3em; }
+  .region { cursor: pointer; transition: filter .15s; }
+  .region:hover polygon, .region:focus polygon { fill-opacity: .92; filter: brightness(1.06); }
+  .region:focus { outline: none; }
+  .region:focus polygon { stroke: #a83b2a; stroke-width: 2.4; stroke-opacity: 1; }
+  .track-tip { position: absolute; z-index: 6; pointer-events: none; background: #22282b; color: #e8e6dc;
+    font-size: 12.5px; line-height: 1.8; padding: 8px 12px; border-radius: 4px; max-width: 260px;
+    opacity: 0; transition: opacity .15s; }
+  .track-panel { position: relative; }
+  .succ-legend { display: flex; gap: 20px; flex-wrap: wrap; padding: 12px 18px; font-size: 12.5px; color: #565f66; border-top: 1px solid #d8dad0; }
+  .succ-legend i { display: inline-block; width: 26px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 6px; }
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="../index.html">
+      <span class="brand-seal" aria-hidden="true">裂</span>
+      <span class="brand-name">五代十国</span>
+      <span class="brand-sub">907—979</span>
+    </a>
+    <button class="nav-toggle" aria-expanded="false" aria-label="打开菜单">菜单</button>
+    <nav class="main-nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="timeline.html" aria-current="page">时空演变</a>
+      <a href="background.html">唐末乱局</a>
+      <a href="dynasties.html">五代更替</a>
+      <a href="kingdoms.html">十国并行</a>
+      <a href="fanzhen.html">藩镇兵制</a>
+      <a href="south.html">江南春秋</a>
+      <a href="reforms.html">显德改革</a>
+      <a href="song.html">宋兴统一</a>
+      <a href="compare.html">南北对比</a>
+      <a href="figures.html">人物</a>
+      <a href="sources.html">史料</a>
+    </nav>
+  </div>
+</header>
+
+<section class="page-head">
+  <div class="wrap">
+    <p class="crumbs"><a href="../index.html">首页</a> ／ 卷一</p>
+    <h1>时空演变</h1>
+    <p class="lede">先把七十二年放进一张会动的图里：切换年代看疆域如何拼合又破碎，看十九道政权轨道如何此消彼长，再看继承的链条——禅代、征服、纳土，三条路通向同一个结局。</p>
+    <div class="seal-line"><span class="seal-chip">卷一 · 大事编年与时空坐标</span></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="sect-head">
+      <span class="vol" data-vol="疆域">疆域</span>
+      <h2>年代切换 · 疆域示意</h2>
+      <p>十个关键年代。点击年份切换图斑；将指针（或键盘 Tab）停在图斑上可读政权小传。图为中国轮廓之示意性手绘，边界从略。</p>
+    </div>
+    <div class="map-panel">
+      <div class="map-era-btns" id="mapEraBtns" role="group" aria-label="选择年代"></div>
+      <div class="map-stage" id="mapStage">
+        <div class="map-tip" id="mapTip" role="status"></div>
+      </div>
+      <p class="map-caption" id="mapCaption"></p>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="wrap">
+    <div class="sect-head">
+      <span class="vol" data-vol="时间轴">轨道</span>
+      <h2>多轨政权时间轴</h2>
+      <p>十九条轨道分四组：中原五代、江淮东南、西南岭表、北疆河西。横轴为公元年份；悬停轨道可读建立、都城的年代与一句话小传。</p>
+    </div>
+    <div class="track-wrap track-panel">
+      <div class="track-scroll">
+        <svg id="timelineSvg" class="track-svg" role="img" aria-label="五代十国多轨政权时间轴"></svg>
+      </div>
+      <div class="track-tip" id="tlTip" role="status"></div>
+      <div class="track-legend">
+        <span><i class="flag" style="background:#b08a3e"></i>后梁</span>
+        <span><i class="flag" style="background:#9c4a3c"></i>后唐</span>
+        <span><i class="flag" style="background:#64798c"></i>后晋</span>
+        <span><i class="flag" style="background:#414a52"></i>后汉</span>
+        <span><i class="flag" style="background:#3e6b5f"></i>后周</span>
+        <span><i class="flag" style="background:#cf4a2e"></i>宋</span>
+        <span><i class="flag" style="background:#2f5d74"></i>南唐</span>
+        <span><i class="flag" style="background:#c9a227"></i>吴越</span>
+        <span><i class="flag" style="background:#4a4458"></i>辽</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="sect-head">
+      <span class="vol" data-vol="继承">继承</span>
+      <h2>政权继承图</h2>
+      <p>上链为中原五代：禅代（金虚线）、征服（朱线）、藩镇分裂自立（青线）。悬停任一政权节点，高亮其全部 incoming / outgoing 关系。</p>
+    </div>
+    <div class="succ-panel">
+      <svg id="succSvg" role="img" aria-label="五代十国政权继承关系图"></svg>
+      <div class="succ-legend">
+        <span><i style="border-color:#8c6d2f;border-top-style:dashed"></i>禅代 / 纳土</span>
+        <span><i style="border-color:#a83b2a"></i>征服 / 平灭</span>
+        <span><i style="border-color:#3e6b5f"></i>藩镇分裂自立</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="wrap">
+    <div class="sect-head">
+      <span class="vol" data-vol="编年">编年</span>
+      <h2>大事编年（902—979）</h2>
+      <p>按性质筛选：兵戈、制度、文化。共三十五事，起于杨吴封王，止于北汉之亡。</p>
+    </div>
+    <div class="map-era-btns" role="group" aria-label="大事筛选" style="border:1px solid #d8dad0;border-radius:6px 6px 0 0;background:#fff">
+      <button type="button" data-evt-filter="all" aria-pressed="true">全部</button>
+      <button type="button" data-evt-filter="war" aria-pressed="false">兵戈</button>
+      <button type="button" data-evt-filter="sys" aria-pressed="false">制度</button>
+      <button type="button" data-evt-filter="culture" aria-pressed="false">文化</button>
+    </div>
+    <div class="evt-list" id="evtList" style="border:1px solid #d8dad0;border-top:none;border-radius:0 0 6px 6px;padding:14px;background:#fff"></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="sect-head">
+      <span class="vol" data-vol="帝系">帝系</span>
+      <h2>五姓十三君 · 十四帝系表</h2>
+      <p>欧阳修数"十三君"，不数弑父自立的朱友珪；计入则十四。在位年以称帝（称制）之年起、以亡（死、降）之年止。</p>
+    </div>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>朝代</th><th>庙号</th><th>名</th><th>在位</th><th>结局</th></tr></thead>
+        <tbody>
+          <tr><td rowspan="3">后梁</td><td>太祖</td><td>朱温（全忠）</td><td class="yr">907—912</td><td>为子友珪所弑</td></tr>
+          <tr><td>—（自立，无庙号）</td><td>朱友珪</td><td class="yr">912—913</td><td>为友贞所杀</td></tr>
+          <tr><td>末帝</td><td>朱友贞</td><td class="yr">913—923</td><td>梁灭，自缢</td></tr>
+          <tr><td rowspan="4">后唐</td><td>庄宗</td><td>李存勖</td><td class="yr">923—926</td><td>兴教门之变，中流矢死</td></tr>
+          <tr><td>明宗</td><td>李嗣源</td><td class="yr">926—933</td><td>病殂</td></tr>
+          <tr><td>闵帝</td><td>李从厚</td><td class="yr">933—934</td><td>为从珂所杀</td></tr>
+          <tr><td>末帝</td><td>李从珂</td><td class="yr">934—936</td><td>晋兵入洛，自焚</td></tr>
+          <tr><td rowspan="2">后晋</td><td>高祖</td><td>石敬瑭</td><td class="yr">936—942</td><td>病殂</td></tr>
+          <tr><td>出帝（废帝）</td><td>石重贵</td><td class="yr">942—947</td><td>辽入汴，被俘北迁</td></tr>
+          <tr><td rowspan="2">后汉</td><td>高祖</td><td>刘知远</td><td class="yr">947—948</td><td>病殂</td></tr>
+          <tr><td>隐帝</td><td>刘承祐</td><td class="yr">948—950</td><td>兵变被杀</td></tr>
+          <tr><td rowspan="3">后周</td><td>太祖</td><td>郭威</td><td class="yr">951—954</td><td>病殂</td></tr>
+          <tr><td>世宗</td><td>柴荣（郭荣）</td><td class="yr">954—959</td><td>北伐中途病返，殂于汴</td></tr>
+          <tr><td>恭帝</td><td>柴宗训</td><td class="yr">959—960</td><td>陈桥兵变禅位，封郑王</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small" style="margin-top:14px;color:#565f66;font-size:13.5px">
+      注：后梁朱友珪弑父自立，欧史不数；《旧五代史》为立"末帝"纪。十国帝系见<a href="kingdoms.html">卷四 · 十国并行</a>。
+    </p>
+  </div>
+</section>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div>
+      <h2>关于本页</h4>
+      <p>疆域为示意性手绘（非精确政区边界），年代断限以学界通行说法为准；继承图之"禅代/征服/分裂"三类关系依《旧五代史》《新五代史》《资治通鉴》卷 267—294。</p>
+    </div>
+    <div>
+      <h2>下一卷</h4>
+      <ul>
+        <li><a href="background.html">卷二 · 唐末乱局</a></li>
+        <li><a href="dynasties.html">卷三 · 五代更替</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>返回</h4>
+      <ul>
+        <li><a href="../index.html">首页</a></li>
+        <li><a href="sources.html">史料与版权</a></li>
+      </ul>
+    </div>
+    <div class="fine">图像与数据版权见<a href="sources.html">史料页</a>。本站仅供学习研究。</div>
+  </div>
+</footer>
+
+<button class="to-top" aria-label="返回顶部">↑</button>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/timeline.js"></script>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

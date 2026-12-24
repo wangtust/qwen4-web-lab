@@ -1,0 +1,33 @@
+sh: darktable-cli: command not found
+magick: no images found for operation `-auto-orient' at CLI arg 2 @ error/operation.c/CLIOption/5584.
+[pit1]
+  × 许可/尺寸不合格: ['Terracotta Army - Pit 1.jpg', 'Terracotta Army pit 1 warriors.jpg']
+[kneeling]
+  × 许可/尺寸不合格: ['Kneeling archer.jpg']
+[officer]
+  × 无候选
+[chariot]
+  × 许可/尺寸不合格: ['Qin dynasty bronze chariot.jpg', 'Qin Shi Huang mausoleum bronze chariot and horses.jpg', 'File:贵州省博物馆铜车马.jpg']
+[banliang]
+  × 许可/尺寸不合格: ['Qin Banliang Coins (10129197876).jpg', 'Qin Ancient Chinese Banliang Coins (15437714964).jpg']
+[fangsheng]
+  × 许可/尺寸不合格: ['商鞅方升 163919.jpg', '商鞅方升拓片.jpg', 'File:商鞅方升 163830.jpg']
+[ge]
+  × 许可/尺寸不合格: ['Warring States Bronze Ge -1.jpg']
+[shuihudi]
+  × 无候选
+[liye]
+  × 无候选
+[lingqu]
+  × 许可/尺寸不合格: ['Lingqu Canal.jpg', 'Lingqu map.png']
+[dujiangyan]
+  × 许可/尺寸不合格: ['20260907 Dujiangyan National Park image 1.jpg']
+[greatwall]
+  × 无候选
+[qinling]
+  ! ImageMagick: Command '['magick', '/Users/shuai/Desktop/test-qwen4/qin-dynasty/assets/images/mausoleum/qinling.jpg.raw', '-auto-orient', '-resize', '1400x1400>', '-strip', '-quality', '78', '-interlace', 'Plane', '/Users/shuai/Desktop/test-qwen4/qin-dynasty/assets/images/mausoleum/qinling.jpg']' returned non-zero exit status 1.
+  ✓ assets/images/mausoleum/qinling.jpg 2376KB CC BY-SA 4.0
+[yishan]
+  × 无候选
+
+完成 1 张 → /Users/shuai/Desktop/test-qwen4/qin-dynasty/data/images.json

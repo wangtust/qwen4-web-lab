@@ -1,0 +1,820 @@
+{
+ "kublai_portrait": {
+  "query": "Kublai Khan",
+  "hits": []
+ },
+ "yuan_emperors_album": {
+  "query": "Yuan dynasty emperor portrait",
+  "hits": [
+   {
+    "title": "File:YuanEmperorAlbumGenghisPortrait.jpg",
+    "license": "Public domain",
+    "artist": "Unknown authorUnknown author",
+    "w": 1400,
+    "h": 1779,
+    "size": 12810818,
+    "mime": "image/jpeg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/YuanEmperorAlbumGenghisPortrait.jpg/1920px-YuanEmperorAlbumGenghisPortrait.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:YuanEmperorAlbumGenghisPortrait.jpg"
+   },
+   {
+    "title": "File:YuanEmperorAlbumOgedeiPortrait.jpg",
+    "license": "Public domain",
+    "artist": "AnonymousUnknown author",
+    "w": 1400,
+    "h": 1780,
+    "size": 12093354,
+    "mime": "image/jpeg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/YuanEmperorAlbumOgedeiPortrait.jpg/1920px-YuanEmperorAlbumOgedeiPortrait.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:YuanEmperorAlbumOgedeiPortrait.jpg"
+   },
+   {
+    "title": "File:YuanEmperorAlbumKhubilaiPortrait.jpg",
+    "license": "Public domain",
+    "artist": "Araniko",
+    "w": 1400,
+    "h": 1746,
+    "size": 13650945,
+    "mime": "image/jpeg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/YuanEmperorAlbumKhubilaiPortrait.jpg/1920px-YuanEmperorAlbumKhubilaiPortrait.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:YuanEmperorAlbumKhubilaiPortrait.jpg"
+   },
+   {
+    "title": "File:Portrait officiel de l'empereur Jiajing.jpg",
+    "license": "Public domain",
+    "artist": "Unknown authorUnknown author",
+    "w": 1400,
+    "h": 1887,
+    "size": 73815045,
+    "mime": "image/jpeg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Portrait_officiel_de_l%27empereur_Jiajing.jpg/1920px-Portrait_officiel_de_l%27empereur_Jiajing.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Portrait_officiel_de_l%27empereur_Jiajing.jpg"
+   },
+   {
+    "title": "File:Ma Lin - Emperor Yao.jpg",
+    "license": "Public domain",
+    "artist": "Ma Lin",
+    "w": 1400,
+    "h": 3046,
+    "size": 34706886,
+    "mime": "image/jpeg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Ma_Lin_-_Emperor_Yao.jpg/1920px-Ma_Lin_-_Emperor_Yao.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Ma_Lin_-_Emperor_Yao.jpg"
+   },
+   {
+    "title": "File:YuanEmperorAlbumGenghis (only the album).jpg",
+    "license": "Public domain",
+    "artist": "AnonymousUnknown author",
+    "w": 1400,
+    "h": 896,
+    "size": 17222043,
+    "mime": "image/jpeg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/YuanEmperorAlbumGenghis_%28only_the_album%29.jpg/1920px-YuanEmperorAlbumGenghis_%28only_the_album%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:YuanEmperorAlbumGenghis_(only_the_album).jpg"
+   }
+  ]
+ },
+ "yuan_shundi": {
+  "query": "Yuan Shundi portrait",
+  "hits": []
+ },
+ "yuan_chengzong": {
+  "query": "Yuan Chengzong portrait",
+  "hits": []
+ },
+ "yuan_renzong": {
+  "query": "Yuan Renzong portrait",
+  "hits": []
+ },
+ "genghis_portrait": {
+  "query": "Genghis Khan portrait",
+  "hits": []
+ },
+ "zhao_mengfu": {
+  "query": "Zhao Mengfu",
+  "hits": [
+   {
+    "title": "File:Zhao Mengfu. Bathing Horses. 28.1 x 155.5 cm Palace Museum, Beijing..jpg",
+    "license": "Public domain",
+    "artist": "Zhao Mengfu",
+    "w": 1400,
+    "h": 269,
+    "size": 7691350,
+    "mime": "image/jpeg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Zhao_Mengfu._Bathing_Horses._28.1_x_155.5_cm_Palace_Museum%2C_Beijing..jpg/1920px-Zhao_Mengfu._Bathing_Horses._28.1_x_155.5_cm_Palace_Museum%2C_Beijing..jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Zhao_Mengfu._Bathing_Horses._28.1_x_155.5_cm_Palace_Museum,_Beijing..jpg"
+   },
+   {
+    "title": "File:9a Zhao Mengfu. Bathing Horses. 28.1 x 155.5 cm Detail of the scroll. Palace museum, Beijing1.jpg",
+    "license": "Public domain",
+    "artist": "Zhao Mengfu",
+    "w": 1400,
+    "h": 905,
+    "size": 2555240,
+    "mime": "image/jpeg",
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/2/26/9a_Zhao_Mengfu._Bathing_Horses._28.1_x_155.5_cm_Detail_of_the_scroll._Palace_museum%2C_Beijing1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:9a_Zhao_Mengfu._Bathing_Horses._28.1_x_155.5_cm_Detail_of_the_scroll._Palace_museum,_Beijing1.jpg"
+   },
+   {
+    "title": "File:9 Zhao Mengfu. Bathing Horses. 28.1 x 155.5 cm Detail of the scroll. Palace Museum, Beijing.jpg",
+    "license": "Public domain",
+    "artist": "Zhao Mengfu",
+    "w": 1400,
+    "h": 1170,
+    "size": 2187480,
+    "mime": "image/jpeg",
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/0/0f/9_Zhao_Mengfu._Bathing_Horses._28.1_x_155.5_cm_Detail_of_the_scroll._Palace_Museum%2C_Beijing.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:9_Zhao_Mengfu._Bathing_Horses._28.1_x_155.5_cm_Detail_of_the_scroll._Palace_Museum,_Beijing.jpg"
+   },
+   {
+    "title": "File:Copy of a Portrait of Zhao Mengfu.png",
+    "license": "Public domain",
+    "artist": "Unidentified artistFormerly attributed to Wang Gong (汪恭, act",
+    "w": 1400,
+    "h": 1400,
+    "size": 1591252,
+    "mime": "image/png",
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Copy_of_a_Portrait_of_Zhao_Mengfu.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:Copy_of_a_Portrait_of_Zhao_Mengfu.png"
+   },
+   {
+    "title": "File:9c Zhao Mengfu. Bathing Horses. 1312. 28.1 x 155.5 cm Detail of the scroll. Palace Museum, Beijing.jpg",
+    "license": "Public domain",
+    "artist": "Zhao Mengfu",
+    "w": 1400,
+    "h": 1180,
+    "size": 2894398,
+    "mime": "image/jpeg",
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/4/45/9c_Zhao_Mengfu._Bathing_Horses._1312._28.1_x_155.5_cm_Detail_of_the_scroll._Palace_Museum%2C_Beijing.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:9c_Zhao_Mengfu._Bathing_Horses._1312._28.1_x_155.5_cm_Detail_of_the_scroll._Palace_Museum,_Beijing.jpg"
+   },
+   {
+    "title": "File:趙魏公小像.jpg",
+    "license": "Public domain",
+    "artist": "楊叔謙繪 (Yang Shuqian)",
+    "w": 1400,
+    "h": 1934,
+    "size": 282507,
+    "mime": "image/jpeg",
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/8/86/%E8%B6%99%E9%AD%8F%E5%85%AC%E5%B0%8F%E5%83%8F.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:%E8%B6%99%E9%AD%8F%E5%85%AC%E5%B0%8F%E5%83%8F.jpg"
+   }
+  ]
+ },
+ "qiu_chuji": {
+  "query": "Qiu Chuji",
+  "hits": []
+ },
+ "fuchun": {
+  "query": "Dwelling in the Fuchun Mountains",
+  "hits": [
+   {
+    "title": "File:Dwelling in the Fuchun Mountains (first half).JPG",
+    "license": "Public domain",
+    "artist": "Huang Gongwang",
+    "w": 1400,
+    "h": 749,
+    "size": 600053,
+    "mime": "image/jpeg",
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/d/d2/Dwelling_in_the_Fuchun_Mountains_%28first_half%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:Dwelling_in_the_Fuchun_Mountains_(first_half).JPG"
+   },
+   {
+    "title": "File:富春山居圖(無用師卷).jpg",
+    "license": "Public domain",
+    "artist": "Huang Gongwang",
+    "w": 1400,
+    "h": 48,
+    "size": 7536099,
+    "mime": "image/jpeg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/%E5%AF%8C%E6%98%A5%E5%B1%B1%E5%B1%85%E5%9C%96%28%E7%84%A1%E7%94%A8%E5%B8%AB%E5%8D%B7%29.jpg/1920px-%E5%AF%8C%E6%98%A5%E5%B1%B1%E5%B1%85%E5%9C%96%28%E7%84%A1%E7%94%A8%E5%B8%AB%E5%8D%B7%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:%E5%AF%8C%E6%98%A5%E5%B1%B1%E5%B1%85%E5%9C%96(%E7%84%A1%E7%94%A8%E5%B8%AB%E5%8D%B7).jpg"
+   },
+   {
+    "title": "File:Huang Gongwang. Dwelling in the Fuchun Mountains. detail. National Palace Museum, Taipei.jpg",
+    "license": "Public domain",
+    "artist": "Huang Gongwang",
+    "w": 1400,
+    "h": 512,
+    "size": 1732409,
+    "mime": "image/jpeg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Huang_Gongwang._Dwelling_in_the_Fuchun_Mountains._detail._National_Palace_Museum%2C_Taipei.jpg/1920px-Huang_Gongwang._Dwelling_in_the_Fuchun_Mountains._detail._National_Palace_Museum%2C_Taipei.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Huang_Gongwang._Dwelling_in_the_Fuchun_Mountains._detail._National_Palace_Museum,_Taipei.jpg"
+   },
+   {
+    "title": "File:Dwelling in the Fuchun Mountains (second half).jpg",
+    "license": "Public domain",
+    "artist": "Huang Gongwang",
+    "w": 1400,
+    "h": 48,
+    "size": 1290610,
+    "mime": "image/jpeg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Dwelling_in_the_Fuchun_Mountains_%28second_half%29.jpg/1920px-Dwelling_in_the_Fuchun_Mountains_%28second_half%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Dwelling_in_the_Fuchun_Mountains_(second_half).jpg"
+   },
+   {
+    "title": "File:黄溍 临富春山居图.jpg",
+    "license": "Public domain",
+    "artist": "黄溍",
+    "w": 1400,
+    "h": 63,
+    "size": 1188960,
+    "mime": "image/jpeg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/%E9%BB%84%E6%BA%8D_%E4%B8%B4%E5%AF%8C%E6%98%A5%E5%B1%B1%E5%B1%85%E5%9B%BE.jpg/1920px-%E9%BB%84%E6%BA%8D_%E4%B8%B4%E5%AF%8C%E6%98%A5%E5%B1%B1%E5%B1%85%E5%9B%BE.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:%E9%BB%84%E6%BA%8D_%E4%B8%B4%E5%AF%8C%E6%98%A5%E5%B1%B1%E5%B1%85%E5%9B%BE.jpg"
+   },
+   {
+    "title": "File:沈周仿富春山居圖.jpg",
+    "license": "Public domain",
+    "artist": "Shen Zhou (沈周)",
+    "w": 1400,
+    "h": 45,
+    "size": 2775874,
+    "mime": "image/jpeg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/%E6%B2%88%E5%91%A8%E4%BB%BF%E5%AF%8C%E6%98%A5%E5%B1%B1%E5%B1%85%E5%9C%96.jpg/1920px-%E6%B2%88%E5%91%A8%E4%BB%BF%E5%AF%8C%E6%98%A5%E5%B1%B1%E5%B1%85%E5%9C%96.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:%E6%B2%88%E5%91%A8%E4%BB%BF%E5%AF%8C%E6%98%A5%E5%B1%B1%E5%B1%85%E5%9C%96.jpg"
+   }
+  ]
+ },
+ "huang_gongwang": {
+  "query": "Huang Gongwang",
+  "hits": [
+   {
+    "title": "File:Huang Gongwang Stone Cliff at Pond of Heaven.jpg",
+    "license": "Public domain",
+    "artist": "Huang Gongwang",
+    "w": 1400,
+    "h": 3535,
+    "size": 607801,
+    "mime": "image/jpeg",
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/b/b8/Huang_Gongwang_Stone_Cliff_at_Pond_of_Heaven.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:Huang_Gongwang_Stone_Cliff_at_Pond_of_Heaven.jpg"
+   },
+   {
+    "title": "File:Huang Gongwang. Dwelling in the Fuchun Mountains. detail. National Palace Museum, Taipei.jpg",
+    "license": "Public domain",
+    "artist": "Huang Gongwang",
+    "w": 1400,
+    "h": 512,
+    "size": 1732409,
+    "mime": "image/jpeg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Huang_Gongwang._Dwelling_in_the_Fuchun_Mountains._detail._National_Palace_Museum%2C_Taipei.jpg/1920px-Huang_Gongwang._Dwelling_in_the_Fuchun_Mountains._detail._National_Palace_Museum%2C_Taipei.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Huang_Gongwang._Dwelling_in_the_Fuchun_Mountains._detail._National_Palace_Museum,_Taipei.jpg"
+   },
+   {
+    "title": "File:Huang Gongwang. Nine Picks After Snow. 116,4 x54,8 cm. Palace Museum, Beijing.jpg",
+    "license": "Public domain",
+    "artist": "Huang Gongwang",
+    "w": 1400,
+    "h": 2970,
+    "size": 1598910,
+    "mime": "image/jpeg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Huang_Gongwang._Nine_Picks_After_Snow._116%2C4_x54%2C8_cm._Palace_Museum%2C_Beijing.jpg/1920px-Huang_Gongwang._Nine_Picks_After_Snow._116%2C4_x54%2C8_cm._Palace_Museum%2C_Beijing.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Huang_Gongwang._Nine_Picks_After_Snow._116,4_x54,8_cm._Palace_Museum,_Beijing.jpg"
+   },
+   {
+    "title": "File:Huang Gongwang. Stone Cliff at the Pond of Heaven.1341. 139,4x57,3. Palace Museum, Beijing.jpg",
+    "license": "Public domain",
+    "artist": "Huang Gongwang",
+    "w": 1400,
+    "h": 3417,
+    "size": 7851080,
+    "mime": "image/jpeg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Huang_Gongwang._Stone_Cliff_at_the_Pond_of_Heaven.1341._139%2C4x57%2C3._Palace_Museum%2C_Beijing.jpg/1920px-Huang_Gongwang._Stone_Cliff_at_the_Pond_of_Heaven.1341._139%2C4x57%2C3._Palace_Museum%2C_Beijing.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Huang_Gongwang._Stone_Cliff_at_the_Pond_of_Heaven.1341._139,4x57,3._Palace_Museum,_Beijing.jpg"
+   },
+   {
+    "title": "File:Huang Gongwang. Clearing After Sudden Snow. ca. 1340. 104,6 cm long.Palace Museum, Beijing.jpg",
+    "license": "Public domain",
+    "artist": "Zhao Mengfu / Huang Gongwang",
+    "w": 1400,
+    "h": 389,
+    "size": 15399582,
+    "mime": "image/jpeg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Huang_Gongwang._Clearing_After_Sudden_Snow._ca._1340._104%2C6_cm_long.Palace_Museum%2C_Beijing.jpg/1920px-Huang_Gongwang._Clearing_After_Sudden_Snow._ca._1340._104%2C6_cm_long.Palace_Museum%2C_Beijing.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Huang_Gongwang._Clearing_After_Sudden_Snow._ca._1340._104,6_cm_long.Palace_Museum,_Beijing.jpg"
+   },
+   {
+    "title": "File:Tomb of Huang Gongwang 01 2014-10.JPG",
+    "license": "CC BY-SA 4.0",
+    "artist": "猫猫的日记本",
+    "w": 1400,
+    "h": 2107,
+    "size": 7168421,
+    "mime": "image/jpeg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Tomb_of_Huang_Gongwang_01_2014-10.JPG/1920px-Tomb_of_Huang_Gongwang_01_2014-10.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Tomb_of_Huang_Gongwang_01_2014-10.JPG"
+   }
+  ]
+ },
+ "ni_zan": {
+  "query": "Ni Zan painting",
+  "hits": [
+   {
+    "title": "File:Ni Zan - Enjoying the Wilderness in an Autumn Grove - 1989.363.38 - Metropolitan Museum of Art.jpg",
+    "license": "Public domain",
+    "artist": "Ni Zan",
+    "w": 1400,
+    "h": 1978,
+    "size": 2744874,
+    "mime": "image/jpeg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Ni_Zan_-_Enjoying_the_Wilderness_in_an_Autumn_Grove_-_1989.363.38_-_Metropolitan_Museum_of_Art.jpg/1920px-Ni_Zan_-_Enjoying_the_Wilderness_in_an_Autumn_Grove_-_1989.363.38_-_Metropolitan_Museum_of_Art.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Ni_Zan_-_Enjoying_the_Wilderness_in_an_Autumn_Grove_-_1989.363.38_-_Metropolitan_Museum_of_Art.jpg"
+   },
+   {
+    "title": "File:Ni Zan - Six Gentlemen.jpg",
+    "license": "Public domain",
+    "artist": "Ni Zan",
+    "w": 1400,
+    "h": 2592,
+    "size": 7554788,
+    "mime": "image/jpeg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Ni_Zan_-_Six_Gentlemen.jpg/1920px-Ni_Zan_-_Six_Gentlemen.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Ni_Zan_-_Six_Gentlemen.jpg"
+   },
+   {
+    "title": "File:Ni Zan - Woods and Valleys of Mount Yu - 1973.120.8 - Metropolitan Museum of Art.jpg",
+    "license": "Public domain",
+    "artist": "Ni Zan",
+    "w": 1400,
+    "h": 2628,
+    "size": 1444528,
+    "mime": "image/jpeg",
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/6/66/Ni_Zan_-_Woods_and_Valleys_of_Mount_Yu_-_1973.120.8_-_Metropolitan_Museum_of_Art.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:Ni_Zan_-_Woods_and_Valleys_of_Mount_Yu_-_1973.120.8_-_Metropolitan_Museum_of_Art.jpg"
+   },
+   {
+    "title": "File:Ni Zan - Landscape.jpg",
+    "license": "Public domain",
+    "artist": "Ni Zan",
+    "w": 1400,
+    "h": 3675,
+    "size": 3340444,
+    "mime": "image/jpeg",
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/5/58/Ni_Zan_-_Landscape.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:Ni_Zan_-_Landscape.jpg"
+   },
+   {
+    "title": "File:Ni Zan trees.jpg",
+    "license": "Public domain",
+    "artist": "Ni Zan",
+    "w": 1400,
+    "h": 3659,
+    "size": 121479,
+    "mime": "image/jpeg",
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Ni_Zan_trees.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:Ni_Zan_trees.jpg"
+   },
+   {
+    "title": "File:Ni Zan Six Gentlemen.jpg",
+    "license": "Public domain",
+    "artist": "Ni Zan",
+    "w": 1400,
+    "h": 2590,
+    "size": 1311189,
+    "mime": "image/jpeg",
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/9/9c/Ni_Zan_Six_Gentlemen.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:Ni_Zan_Six_Gentlemen.jpg"
+   }
+  ]
+ },
+ "wang_meng": {
+  "query": "Wang Meng Yuan painter",
+  "hits": [
+   {
+    "title": "File:Wang Meng The Simple Retreat Yuan dynasty 136x45 cm, ca 1370 Metmuseum N-Y.jpg",
+    "license": "Public domain",
+    "artist": "Wang Meng",
+    "w": 1400,
+    "h": 4259,
+    "size": 1640816,
+    "mime": "image/jpeg",
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/5/52/Wang_Meng_The_Simple_Retreat_Yuan_dynasty_136x45_cm%2C_ca_1370_Metmuseum_N-Y.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:Wang_Meng_The_Simple_Retreat_Yuan_dynasty_136x45_cm,_ca_1370_Metmuseum_N-Y.jpg"
+   },
+   {
+    "title": "File:Wang Meng paysage.jpg",
+    "license": "Public domain",
+    "artist": "Wang Meng",
+    "w": 1400,
+    "h": 4640,
+    "size": 464398,
+    "mime": "image/jpeg",
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/9/91/Wang_Meng_paysage.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:Wang_Meng_paysage.jpg"
+   },
+   {
+    "title": "File:Wang Meng Forest Grotto Part1.jpg",
+    "license": "Public domain",
+    "artist": "Wang Meng",
+    "w": 1400,
+    "h": 884,
+    "size": 88065,
+    "mime": "image/jpeg",
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/8/87/Wang_Meng_Forest_Grotto_Part1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:Wang_Meng_Forest_Grotto_Part1.jpg"
+   },
+   {
+    "title": "File:Wang Meng Forest Grotto Part2.jpg",
+    "license": "Public domain",
+    "artist": "Wang Meng",
+    "w": 1400,
+    "h": 861,
+    "size": 356234,
+    "mime": "image/jpeg",
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/5/5b/Wang_Meng_Forest_Grotto_Part2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:Wang_Meng_Forest_Grotto_Part2.jpg"
+   },
+   {
+    "title": "File:Wang Meng Forest Grotto.jpg",
+    "license": "Public domain",
+    "artist": "Wang Meng",
+    "w": 1400,
+    "h": 2252,
+    "size": 336810,
+    "mime": "image/jpeg",
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/7/7a/Wang_Meng_Forest_Grotto.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:Wang_Meng_Forest_Grotto.jpg"
+   },
+   {
+    "title": "File:Wang Meng. Landscape. 54,4x28,3 cm. Shanghai Museum.jpg",
+    "license": "Public domain",
+    "artist": "Wang Meng",
+    "w": 1400,
+    "h": 2701,
+    "size": 860213,
+    "mime": "image/jpeg",
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/f/fc/Wang_Meng._Landscape._54%2C4x28%2C3_cm._Shanghai_Museum.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:Wang_Meng._Landscape._54,4x28,3_cm._Shanghai_Museum.jpg"
+   }
+  ]
+ },
+ "wu_zhen": {
+  "query": "Wu Zhen painter",
+  "hits": [
+   {
+    "title": "File:Landscape after Wu Zhen by Wang Jian, 1666.jpg",
+    "license": "CC0",
+    "artist": "Hiart",
+    "w": 1400,
+    "h": 2741,
+    "size": 465380,
+    "mime": "image/jpeg",
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/f/f2/Landscape_after_Wu_Zhen_by_Wang_Jian%2C_1666.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:Landscape_after_Wu_Zhen_by_Wang_Jian,_1666.jpg"
+   },
+   {
+    "title": "File:Wu Zhen Fisherman.jpg",
+    "license": "Public domain",
+    "artist": "Wu Zhen",
+    "w": 1400,
+    "h": 939,
+    "size": 112590,
+    "mime": "image/jpeg",
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/b/b2/Wu_Zhen_Fisherman.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:Wu_Zhen_Fisherman.jpg"
+   },
+   {
+    "title": "File:Wu Zhen - Poetic Feeling in a Thatched Pavilion - 1963.259 - Cleveland Museum of Art.tiff",
+    "license": "Public domain",
+    "artist": "Wu Zhen",
+    "w": 1400,
+    "h": 134,
+    "size": 41491070,
+    "mime": "image/tiff",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Wu_Zhen_-_Poetic_Feeling_in_a_Thatched_Pavilion_-_1963.259_-_Cleveland_Museum_of_Art.tiff/lossy-page1-1920px-Wu_Zhen_-_Poetic_Feeling_in_a_Thatched_Pavilion_-_1963.259_-_Cleveland_Museum_of_Art.tiff.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Wu_Zhen_-_Poetic_Feeling_in_a_Thatched_Pavilion_-_1963.259_-_Cleveland_Museum_of_Art.tiff"
+   },
+   {
+    "title": "File:Wu Zhen - Fishermen-Hermits in Stream and Mountain - 1997.93 - Cleveland Museum of Art.tiff",
+    "license": "Public domain",
+    "artist": "Wu Zhen",
+    "w": 1400,
+    "h": 2865,
+    "size": 36665492,
+    "mime": "image/tiff",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Wu_Zhen_-_Fishermen-Hermits_in_Stream_and_Mountain_-_1997.93_-_Cleveland_Museum_of_Art.tiff/lossy-page1-1920px-Wu_Zhen_-_Fishermen-Hermits_in_Stream_and_Mountain_-_1997.93_-_Cleveland_Museum_of_Art.tiff.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Wu_Zhen_-_Fishermen-Hermits_in_Stream_and_Mountain_-_1997.93_-_Cleveland_Museum_of_Art.tiff"
+   },
+   {
+    "title": "File:Wu Zhen - Fisherman.jpg",
+    "license": "Public domain",
+    "artist": "Wu Zhen",
+    "w": 1400,
+    "h": 2592,
+    "size": 14498337,
+    "mime": "image/jpeg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Wu_Zhen_-_Fisherman.jpg/1920px-Wu_Zhen_-_Fisherman.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Wu_Zhen_-_Fisherman.jpg"
+   },
+   {
+    "title": "File:Wu Zhen. Fishermen. section.32,5x562,2cm. ca. 1340. Freer..jpg",
+    "license": "Public domain",
+    "artist": "Wu Zhen",
+    "w": 1400,
+    "h": 483,
+    "size": 900644,
+    "mime": "image/jpeg",
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/5/56/Wu_Zhen._Fishermen._section.32%2C5x562%2C2cm._ca._1340._Freer..jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:Wu_Zhen._Fishermen._section.32,5x562,2cm._ca._1340._Freer..jpg"
+   }
+  ]
+ },
+ "chaoyuan_mural": {
+  "query": "Yongle palace mural",
+  "hits": []
+ },
+ "yongle_palace": {
+  "query": "Yongle Palace Ruicheng",
+  "hits": []
+ },
+ "blue_white_plum_vase": {
+  "query": "blue and white plum vase Yuan",
+  "hits": []
+ },
+ "blue_white_jar": {
+  "query": "Yuan blue and white jar",
+  "hits": []
+ },
+ "longquan_yuan": {
+  "query": "Longquan celadon Yuan",
+  "hits": []
+ },
+ "zhongtong_note": {
+  "query": "Zhongtong yuanbao jiaochao",
+  "hits": []
+ },
+ "zhiyuan_note": {
+  "query": "Zhiyuan tongxing baochao",
+  "hits": [
+   {
+    "title": "File:20251026 Bronze Plate for Printing \"Zhiyuan Tongxing Baochao\".jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Windmemories",
+    "w": 1400,
+    "h": 2100,
+    "size": 1813178,
+    "mime": "image/jpeg",
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/e/ec/20251026_Bronze_Plate_for_Printing_%22Zhiyuan_Tongxing_Baochao%22.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:20251026_Bronze_Plate_for_Printing_%22Zhiyuan_Tongxing_Baochao%22.jpg"
+   }
+  ]
+ },
+ "dayuan_coin": {
+  "query": "Dayuan Tongbao",
+  "hits": [
+   {
+    "title": "File:Dayuan Tongbao Phags-pa coin.jpg",
+    "license": "CC BY-SA 3.0",
+    "artist": "BabelStone",
+    "w": 1400,
+    "h": 1415,
+    "size": 571766,
+    "mime": "image/jpeg",
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Dayuan_Tongbao_Phags-pa_coin.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:Dayuan_Tongbao_Phags-pa_coin.jpg"
+   },
+   {
+    "title": "File:Yuan dynasty Phags-pa Dayuan Tongbao coin 2.jpg",
+    "license": "CC BY-SA 3.0",
+    "artist": "BabelStone",
+    "w": 1400,
+    "h": 1362,
+    "size": 416309,
+    "mime": "image/jpeg",
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Yuan_dynasty_Phags-pa_Dayuan_Tongbao_coin_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:Yuan_dynasty_Phags-pa_Dayuan_Tongbao_coin_2.jpg"
+   },
+   {
+    "title": "File:Yuan dynasty Phags-pa Dayuan Tongbao coin 1.jpg",
+    "license": "CC BY-SA 3.0",
+    "artist": "BabelStone",
+    "w": 1400,
+    "h": 1385,
+    "size": 407029,
+    "mime": "image/jpeg",
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Yuan_dynasty_Phags-pa_Dayuan_Tongbao_coin_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:Yuan_dynasty_Phags-pa_Dayuan_Tongbao_coin_1.jpg"
+   },
+   {
+    "title": "File:10 Cash 1310-1311. Dayuan 'Phags-pa script. vz - MA-Shops.jpg",
+    "license": "Public domain",
+    "artist": "The government of the Mongol Empire.",
+    "w": 1400,
+    "h": 700,
+    "size": 351110,
+    "mime": "image/jpeg",
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/2/2c/10_Cash_1310-1311._Dayuan_%27Phags-pa_script._vz_-_MA-Shops.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:10_Cash_1310-1311._Dayuan_%27Phags-pa_script._vz_-_MA-Shops.jpg"
+   },
+   {
+    "title": "File:Da Yuan Tong Bao (大元通寳) - Theophilus Siegfried Bayer (1694-1738).png",
+    "license": "Public domain",
+    "artist": "Sven Osterkamp (scans)",
+    "w": 1400,
+    "h": 1361,
+    "size": 276475,
+    "mime": "image/png",
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/f/f0/Da_Yuan_Tong_Bao_%28%E5%A4%A7%E5%85%83%E9%80%9A%E5%AF%B3%29_-_Theophilus_Siegfried_Bayer_%281694-1738%29.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:Da_Yuan_Tong_Bao_(%E5%A4%A7%E5%85%83%E9%80%9A%E5%AF%B3)_-_Theophilus_Siegfried_Bayer_(1694-1738).png"
+   },
+   {
+    "title": "File:Da Yuan Tong Bao (大元通寳) - Endlicher's catalogue (1837).png",
+    "license": "Public domain",
+    "artist": "Sven Osterkamp (scans)",
+    "w": 1400,
+    "h": 1470,
+    "size": 280556,
+    "mime": "image/png",
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/3/38/Da_Yuan_Tong_Bao_%28%E5%A4%A7%E5%85%83%E9%80%9A%E5%AF%B3%29_-_Endlicher%27s_catalogue_%281837%29.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:Da_Yuan_Tong_Bao_(%E5%A4%A7%E5%85%83%E9%80%9A%E5%AF%B3)_-_Endlicher%27s_catalogue_(1837).png"
+   }
+  ]
+ },
+ "juyunguan": {
+  "query": "Juyongguan Cloud Terrace",
+  "hits": []
+ },
+ "yuan_dadu": {
+  "query": "Yuan Dadu",
+  "hits": []
+ },
+ "yuan_xanadu": {
+  "query": "Yuan Shangdu",
+  "hits": []
+ },
+ "dengfeng_obs": {
+  "query": "Dengfeng Observatory",
+  "hits": [
+   {
+    "title": "File:Dengfeng Observatory.jpg",
+    "license": "CC BY-SA 2.0",
+    "artist": "takwing.kwong",
+    "w": 1400,
+    "h": 1867,
+    "size": 2716190,
+    "mime": "image/jpeg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Dengfeng_Observatory.jpg/1920px-Dengfeng_Observatory.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Dengfeng_Observatory.jpg"
+   },
+   {
+    "title": "File:1276 AD Yuan Dynasty Gaocheng Astronomical Observatory, Dengfeng, China 03.jpg",
+    "license": "CC0",
+    "artist": "Gary Todd",
+    "w": 1400,
+    "h": 933,
+    "size": 2483625,
+    "mime": "image/jpeg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/1276_AD_Yuan_Dynasty_Gaocheng_Astronomical_Observatory%2C_Dengfeng%2C_China_03.jpg/1920px-1276_AD_Yuan_Dynasty_Gaocheng_Astronomical_Observatory%2C_Dengfeng%2C_China_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:1276_AD_Yuan_Dynasty_Gaocheng_Astronomical_Observatory,_Dengfeng,_China_03.jpg"
+   },
+   {
+    "title": "File:1276 AD Yuan Dynasty Gaocheng Astronomical Observatory, Dengfeng, China 06.jpg",
+    "license": "CC0",
+    "artist": "Gary Todd",
+    "w": 1400,
+    "h": 2100,
+    "size": 2490861,
+    "mime": "image/jpeg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/1276_AD_Yuan_Dynasty_Gaocheng_Astronomical_Observatory%2C_Dengfeng%2C_China_06.jpg/1920px-1276_AD_Yuan_Dynasty_Gaocheng_Astronomical_Observatory%2C_Dengfeng%2C_China_06.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:1276_AD_Yuan_Dynasty_Gaocheng_Astronomical_Observatory,_Dengfeng,_China_06.jpg"
+   },
+   {
+    "title": "File:1276 AD Yuan Dynasty Gaocheng Astronomical Observatory, Dengfeng, China 01.jpg",
+    "license": "CC0",
+    "artist": "Gary Todd",
+    "w": 1400,
+    "h": 933,
+    "size": 2167489,
+    "mime": "image/jpeg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/1276_AD_Yuan_Dynasty_Gaocheng_Astronomical_Observatory%2C_Dengfeng%2C_China_01.jpg/1920px-1276_AD_Yuan_Dynasty_Gaocheng_Astronomical_Observatory%2C_Dengfeng%2C_China_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:1276_AD_Yuan_Dynasty_Gaocheng_Astronomical_Observatory,_Dengfeng,_China_01.jpg"
+   },
+   {
+    "title": "File:1276 AD Yuan Dynasty Gaocheng Astronomical Observatory, Dengfeng, China 02.jpg",
+    "license": "CC0",
+    "artist": "Gary Todd",
+    "w": 1400,
+    "h": 933,
+    "size": 2236608,
+    "mime": "image/jpeg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/1276_AD_Yuan_Dynasty_Gaocheng_Astronomical_Observatory%2C_Dengfeng%2C_China_02.jpg/1920px-1276_AD_Yuan_Dynasty_Gaocheng_Astronomical_Observatory%2C_Dengfeng%2C_China_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:1276_AD_Yuan_Dynasty_Gaocheng_Astronomical_Observatory,_Dengfeng,_China_02.jpg"
+   },
+   {
+    "title": "File:Dengfeng Observatory schema.png",
+    "license": "CC BY-SA 4.0",
+    "artist": "Aubry Gérard",
+    "w": 1400,
+    "h": 933,
+    "size": 199133,
+    "mime": "image/png",
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/8/82/Dengfeng_Observatory_schema.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:Dengfeng_Observatory_schema.png"
+   }
+  ]
+ },
+ "marco_polo_book": {
+  "query": "Marco Polo Travels manuscript",
+  "hits": []
+ },
+ "mokosurai": {
+  "query": "Moko Shurai Ekotoba",
+  "hits": []
+ },
+ "phagspa_stele": {
+  "query": "Phagspa script",
+  "hits": []
+ },
+ "doue_illust": {
+  "query": "Dou E Yuan",
+  "hits": [
+   {
+    "title": "File:Dou E and Donkey Zhang.jpg",
+    "license": "Public domain",
+    "artist": "",
+    "w": 1400,
+    "h": 1378,
+    "size": 64633,
+    "mime": "image/jpeg",
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/2/2a/Dou_E_and_Donkey_Zhang.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:Dou_E_and_Donkey_Zhang.jpg"
+   },
+   {
+    "title": "File:CADAL02111143 元曲選（六十三）.djvu",
+    "license": "Public domain",
+    "artist": "（明）臧懋循輯",
+    "w": 1400,
+    "h": 2211,
+    "size": 2396233,
+    "mime": "image/vnd.djvu",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/CADAL02111143_%E5%85%83%E6%9B%B2%E9%81%B8%EF%BC%88%E5%85%AD%E5%8D%81%E4%B8%89%EF%BC%89.djvu/page1-1280px-CADAL02111143_%E5%85%83%E6%9B%B2%E9%81%B8%EF%BC%88%E5%85%AD%E5%8D%81%E4%B8%89%EF%BC%89.djvu.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:CADAL02111143_%E5%85%83%E6%9B%B2%E9%81%B8%EF%BC%88%E5%85%AD%E5%8D%81%E4%B8%89%EF%BC%89.djvu"
+   },
+   {
+    "title": "File:DOU a132 n25 (19940204).pdf",
+    "license": "Public domain",
+    "artist": "República Federativa do Brasil",
+    "w": 1400,
+    "h": 1856,
+    "size": 3714109,
+    "mime": "application/pdf",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/DOU_a132_n25_%2819940204%29.pdf/page1-960px-DOU_a132_n25_%2819940204%29.pdf.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:DOU_a132_n25_(19940204).pdf"
+   },
+   {
+    "title": "File:Illustration from the \"One Hundred Plays of the Yuan Dynasty\".jpg",
+    "license": "Public domain",
+    "artist": "",
+    "w": 1400,
+    "h": 1013,
+    "size": 1388486,
+    "mime": "image/jpeg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Illustration_from_the_%22One_Hundred_Plays_of_the_Yuan_Dynasty%22.jpg/1920px-Illustration_from_the_%22One_Hundred_Plays_of_the_Yuan_Dynasty%22.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Illustration_from_the_%22One_Hundred_Plays_of_the_Yuan_Dynasty%22.jpg"
+   },
+   {
+    "title": "File:OuWanGunGwanDaaiDou.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "PQ77wd",
+    "w": 1400,
+    "h": 1400,
+    "size": 8994312,
+    "mime": "image/jpeg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/OuWanGunGwanDaaiDou.jpg/1920px-OuWanGunGwanDaaiDou.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:OuWanGunGwanDaaiDou.jpg"
+   },
+   {
+    "title": "File:Da xing an ling sen lin zi yuan diao cha bao gao (IA daxinglingsenlin23tezh).pdf",
+    "license": "Public domain",
+    "artist": "te zhong zong he diao cha dui bian",
+    "w": 1400,
+    "h": 2064,
+    "size": 18104911,
+    "mime": "application/pdf",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Da_xing_an_ling_sen_lin_zi_yuan_diao_cha_bao_gao_%28IA_daxinglingsenlin23tezh%29.pdf/page1-500px-Da_xing_an_ling_sen_lin_zi_yuan_diao_cha_bao_gao_%28IA_daxinglingsenlin23tezh%29.pdf.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Da_xing_an_ling_sen_lin_zi_yuan_diao_cha_bao_gao_(IA_daxinglingsenlin23tezh).pdf"
+   }
+  ]
+ },
+ "secret_history": {
+  "query": "Secret History of the Mongols",
+  "hits": []
+ },
+ "quanzhou": {
+  "query": "Quanzhou Kaiyuan temple",
+  "hits": []
+ },
+ "yuan_map": {
+  "query": "Yuan dynasty map",
+  "hits": []
+ },
+ "yuan_zaqian_brick": {
+  "query": "Yuan dynasty zaju brick",
+  "hits": []
+ },
+ "dadu_he": {
+  "query": "Tongzhou Grand Canal Yuan",
+  "hits": []
+ }
+}

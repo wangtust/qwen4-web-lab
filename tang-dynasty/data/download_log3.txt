@@ -1,0 +1,103 @@
+= assets/images/portraits/gaozu.jpg 已存在，跳过
+= assets/images/portraits/taizong.jpg 已存在，跳过
+→ assets/images/portraits/gaozong.jpg
+    !! 下载重试 1: HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+    !! 下载重试 2: HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+    !! 下载重试 3: HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+    FAIL 0B  Public domain  File:Gaozong of Song.jpg
+→ assets/images/portraits/zhongzong.jpg
+    OK 9175B  Public domain  File:Tang Zhongzong.png
+→ assets/images/portraits/ruizong.jpg
+    OK 267593B  Public domain  File:Tang Ruizong.png
+= assets/images/portraits/wuzetian.jpg 已存在，跳过
+→ assets/images/portraits/xuanzong-longji.jpg
+    !! 下载重试 1: HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+    !! 下载重试 2: HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+    !! 下载重试 3: HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+    FAIL 0B  Public domain  File:Tang-xuanzong.jpg
+→ assets/images/portraits/suzong.jpg
+    !! 下载重试 1: HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+    !! 下载重试 2: HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+    !! 下载重试 3: HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+    FAIL 0B  Public domain  File:TangSuzong.jpg
+→ assets/images/portraits/daizong.jpg
+    OK 29860B  Public domain  File:Tang Daizong.jpg
+→ assets/images/portraits/dezong.jpg
+    !! 下载重试 1: HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+    !! 下载重试 2: HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+    !! 下载重试 3: HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+    FAIL 0B  Public domain  File:Tang Dezong.jpg
+= assets/images/portraits/xianzong.jpg 已存在，跳过
+→ assets/images/portraits/muzong.jpg
+    OK 163788B  Public domain  File:Muzong.jpg
+→ assets/images/portraits/jingzong.jpg
+    -- 未找到
+→ assets/images/portraits/wenzong.jpg
+    OK 84502B  Public domain  File:TangWenzongAlt.jpg
+→ assets/images/portraits/wuzong.jpg
+    OK 58691B  Public domain  File:Tang Wuzong.jpg
+→ assets/images/portraits/xuanzong-chen.jpg
+    OK 44097B  Public domain  File:Tangxuanzong.jpg
+= assets/images/portraits/yizong.jpg 已存在，跳过
+= assets/images/portraits/xizong.jpg 已存在，跳过
+= assets/images/portraits/zhaozong.jpg 已存在，跳过
+→ assets/images/portraits/aidi.jpg
+    -- 未找到
+= assets/images/paintings/bunian-tu.jpg 已存在，跳过
+→ assets/images/paintings/wudaozi.jpg
+    OK 190122B  Public domain  File:八十七神仙卷.png
+→ assets/images/paintings/daolian-tu.jpg
+    … 429，等待 3s
+    … 429，等待 6s
+    … 429，等待 12s
+    -- 未找到
+= assets/images/paintings/zhousfang.jpg 已存在，跳过
+→ assets/images/paintings/niuzi.jpg
+    OK 164556B  Public domain  File:Yang Jin Five Oxen after Han Huang.jpg
+→ assets/images/paintings/gaoyi-tu.jpg
+    -- 未找到
+→ assets/images/calligraphy/jiuchengqian.jpg
+    -- 未找到
+= assets/images/calligraphy/duobaota.jpg 已存在，跳过
+→ assets/images/calligraphy/ziyutie.jpg
+    OK 38240B  Public domain  File:Huaisu - Autobiography.jpg
+→ assets/images/artifacts/sancai-camel.jpg
+    OK 161725B  CC0  File:Tang Sancai Camel and Driver.jpg
+→ assets/images/artifacts/manaobei.jpg
+    … 429，等待 3s
+    … 429，等待 6s
+    … 429，等待 12s
+    -- 未找到
+→ assets/images/artifacts/wuma-hu.jpg
+    -- 未找到
+→ assets/images/artifacts/mise-ci.jpg
+    -- 未找到
+→ assets/images/artifacts/zhaoling.jpg
+    -- 未找到
+→ assets/images/dunhuang/mogao.jpg
+    OK 279609B  CC0  File:Hand-drawn image of Vishnu, Mogao Caves.jpg
+→ assets/images/dunhuang/tang-mural.jpg
+    !! 下载重试 1: HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+    !! 下载重试 2: HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+    !! 下载重试 3: HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+    FAIL 0B  Public domain  File:Mural Avolokitesvara.jpg
+→ assets/images/architecture/foguangsi.jpg
+    … 429，等待 3s
+    … 429，等待 6s
+    OK 904814B  CC BY 3.0  File:佛光寺前远眺五台山脉 Overlooking Wutai Mountains Behind Foguang Temple (21788903).jpeg
+→ assets/images/architecture/daminggong.jpg
+    OK 466755B  CC0  File:Daming Palace 1.jpg
+→ assets/images/books/diamond-sutra.jpg
+    !! 下载重试 1: HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+    !! 下载重试 2: HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+    !! 下载重试 3: HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+    FAIL 0B  CC0  File:Diamond Sutra of 868 AD - The Diamond Sutra (868), frontispiece and text - BL Or. 8210-P.2.jpg
+→ assets/images/maps/tang-map.jpg
+    !! 下载重试 1: HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+    !! 下载重试 2: HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+    !! 下载重试 3: HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+    FAIL 0B  CC BY-SA 3.0  File:Tang dynasty.PNG
+→ assets/images/maps/changan.jpg
+    OK 2303211B  Public domain  File:Prince Yide's tomb, towers.jpg
+
+完成：15/31 成功

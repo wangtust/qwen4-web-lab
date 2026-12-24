@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大事编年 184—280 · 三国史乘</title>
+<meta name="description" content="东汉末年（184—220）与三国时期（220—280）大事编年，五十八件大事分期系年，附史料出处，可分类筛选。">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div id="progress"></div>
+<header class="site-header">
+  <div class="bar">
+    <a class="brand" href="../index.html"><span class="seal sm"><span class="v">三国</span></span>三国史乘</a>
+    <button class="nav-toggle" aria-expanded="false" aria-label="打开目录">目录 ☰</button>
+    <nav class="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="timeline.html" class="active">编年</a>
+      <a href="map.html">舆图</a>
+      <a href="battles.html">战役</a>
+      <a href="characters.html">人物</a>
+      <a href="system.html">制度</a>
+      <a href="yanyi.html">对照</a>
+      <a href="sources.html">史料</a>
+    </nav>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="inner">
+    <span class="volume-tag">编年卷</span>
+    <div>
+      <div class="kicker">大事编年 · 五十八件 · 分期系年</div>
+      <h1>汉季季年</h1>
+      <p class="sub">中平元年（184）黄巾鼓噪，到天纪四年（280）孙皓面缚，九十七年间事，系年如右。每条附史料出处，可按战争、政治、人物、文化分类检视。</p>
+    </div>
+  </div>
+</section>
+
+<main class="container">
+  <section class="section" id="limits">
+    <div class="section-head">
+      <span class="volume-tag">题旨</span>
+      <div class="titles"><h2>东汉末与三国：一条不易画出的线</h2><div class="rule"></div>
+      <p>“三国”从何而起？史家无定断，常见四说，并行不悖。</p></div>
+    </div>
+    <div class="grid-2">
+      <div class="panel">
+        <h3>一说 · 184 年黄巾为端</h3>
+        <p>黄巾之乱令汉廷重地方募兵，州郡兵权由此加重；乱平而乱源在。自此三年一内战，汉室名器仅存一线。持此说者以社会秩序崩溃论断代，视 184 为汉室名实俱亡之始。</p>
+      </div>
+      <div class="panel">
+        <h3>一说 · 208 年赤壁成局</h3>
+        <p>赤壁战后，曹操有北方、孙权有江东、刘备借荆州，三分之形豁然。持此说者据《三国志·周瑜传》《鲁肃传》之叙事结构，以 208 为鼎足之始。</p>
+      </div>
+      <div class="panel">
+        <h3>一说 · 220—229 年建国为正</h3>
+        <p>220 年曹丕受禅，221 年刘备称帝于成都，229 年孙权称帝于建业——三个皇帝、三个国号同时存在，方是严格意义的“三国”。《三国志》以魏书、蜀书、吴书分卷，实即承认此三个政权实体。</p>
+      </div>
+      <div class="panel">
+        <h3>终点 · 280 年王濬东下</h3>
+        <p>263 魏灭蜀、265 司马炎代魏、280 晋灭吴。以 280 为终，则三国自 184 计凡九十七年，自 220 建国计凡六十年。习称“三国两晋”，两晋即承此统。</p>
+      </div>
+    </div>
+    <div class="quote big">“话说天下大势，分久必合，合久必分。”<span class="src">——《三国演义》开篇 · 史家则不以五分汉</span></div>
+  </section>
+
+  <section class="section" id="tl">
+    <div class="section-head">
+      <span class="volume-tag">系年</span>
+      <div class="titles"><h2>编年大事</h2><div class="rule"></div>
+      <p>圆点之色表事类：朱为战争、青为政治、金为人物、绿为文化、褐为经济民生。</p></div>
+    </div>
+    <div class="filters" id="tl-filters" aria-label="分类筛选"></div>
+    <div class="timeline" id="tl-host"></div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="cols">
+    <div>
+      <h3>三国史乘</h4>
+      <p>以汉漆与简牍为意象的三国历史深度学习站。纯静态页面，数据存于 assets/js，离线可用。</p>
+    </div>
+    <div>
+      <h3>本卷</h4>
+      <ul>
+        <li><a href="#limits">时代界限</a></li>
+        <li><a href="#tl">编年大事</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>姊妹页</h4>
+      <ul>
+        <li><a href="map.html">动态舆图</a></li>
+        <li><a href="battles.html">战役解说</a></li>
+        <li><a href="sources.html">史料与版权</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="legal">图片与文字素材来源、许可详见 docs/references.md；本站仅供学习研究。</div>
+</footer>
+<button id="toTop" aria-label="返回顶部">↑</button>
+<script src="../assets/js/main.js"></script>
+<script src="../assets/js/data-tl-a.js"></script>
+<script src="../assets/js/data-tl-b.js"></script>
+<script src="../assets/js/data-tl-c.js"></script>
+<script src="../assets/js/data-tl-d.js"></script>
+<script src="../assets/js/timeline.js"></script>
+</body>
+</html>

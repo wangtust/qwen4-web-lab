@@ -1,0 +1,9 @@
+.DS_Store
+.playwright-mcp/
+node_modules/
+.env
+.env.*
+*.log
+playwright-mcp-logs/
+playwright-logs/
+/cryptography/

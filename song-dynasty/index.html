@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>梦华宋史 · 宋朝（960—1279）深度学习研究站</title>
+  <meta name="description" content="系统深度学习宋朝历史的开放式研究站：政治制度、经济社会、文化科技、军事外交、人物年表，兼收史料原文与延伸阅读。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    /* 首页专用：书法标题 */
+    .hero-title-vertical { font-family: "Ma Shan Zheng", var(--font-kai); font-weight: 400; }
+    .brand-seal, .hero-seal, .footer-brand .brand-seal { font-family: "Ma Shan Zheng", var(--font-kai); }
+
+    .path-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .path-step {
+      position: relative; padding: 28px 24px;
+      background: var(--paper-card); border: 1px solid var(--line); border-radius: var(--radius);
+    }
+    .path-step .no {
+      font-family: "Ma Shan Zheng", var(--font-kai);
+      font-size: 40px; color: var(--cinnabar); opacity: .85; line-height: 1;
+    }
+    .path-step h3 { font-size: 18px; letter-spacing: .12em; margin: 12px 0 8px; }
+    .path-step p { font-size: 14px; color: var(--ink-soft); margin: 0; }
+    .path-step .pages { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .path-step .pages a {
+      font-size: 12px; letter-spacing: .1em; color: var(--azure);
+      border: 1px solid rgba(51,86,95,.35); padding: 2px 10px; border-radius: 999px;
+    }
+    .path-step .pages a:hover { background: var(--azure); color: #f9f4e8; }
+
+    .gallery-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .gallery-card { background: var(--paper-card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; transition: transform .25s, box-shadow .25s; }
+    .gallery-card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(43,38,32,.12); }
+    .gallery-card .g-img { height: 230px; overflow: hidden; background: var(--paper-deep); }
+    .gallery-card .g-img img { width: 100%; height: 100%; object-fit: cover; }
+    .gallery-card .g-body { padding: 15px 18px 17px; }
+    .gallery-card h4 { font-size: 15.5px; letter-spacing: .06em; margin-bottom: 4px; }
+    .gallery-card p { font-size: 12.5px; color: var(--ink-faint); margin: 0; line-height: 1.7; }
+
+    @media (max-width: 860px) {
+      .path-grid, .gallery-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <span class="brand-seal">宋</span>
+      <span class="brand-text"><b>梦华宋史</b><small>MENGHUA · SONG HISTORY 960–1279</small></span>
+    </a>
+    <nav class="site-nav" id="siteNav" aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="pages/timeline.html">大事编年</a>
+      <a href="pages/politics.html">政治制度</a>
+      <a href="pages/economy.html">经济社会</a>
+      <a href="pages/culture.html">文化学术</a>
+      <a href="pages/arts.html">艺术美学</a>
+      <a href="pages/science.html">科学技术</a>
+      <a href="pages/society.html">社会生活</a>
+      <a href="pages/military.html">军事外交</a>
+      <a href="pages/figures.html">历史人物</a>
+      <a href="pages/sources.html">史料文献</a>
+    </nav>
+    <button class="nav-toggle" id="navToggle" aria-label="打开菜单" aria-expanded="false">☰</button>
+  </header>
+
+  <main>
+    <!-- ================= HERO ================= -->
+    <div class="hero">
+      <div class="hero-inner">
+        <div class="hero-title-vertical" aria-hidden="true">夢華<span class="dot">·</span>宋</div>
+        <div class="hero-side">
+          <span class="hero-kicker">公元九六〇 — 一二七九</span>
+          <h2>一个文治登峰造极的王朝</h2>
+          <p>
+            宋朝承五代乱世之弊，启近世文明之端。三百一十九年间，它终结武人割据、完善科举取士，
+            催生了世界上最早的纸币与空前繁荣的商业城市；理学兴起、词翰鼎盛、格物致知，
+            科技与艺术双双抵达古典时代的高峰。陈寅恪先生说：华夏民族之文化，
+            <strong style="color:var(--cinnabar)">「造极于赵宋之世」</strong>。
+            本站以十大门类系统梳理宋史，兼收史料原文与延伸阅读，供你深度学习、从容查阅。
+          </p>
+          <div class="hero-facts">
+            <div class="hero-fact"><b>319 年</b><span>两宋国祚</span></div>
+            <div class="hero-fact"><b>18 帝</b><span>北宋九 · 南宋九</span></div>
+            <div class="hero-fact"><b>2 京</b><span>开封 · 临安</span></div>
+            <div class="hero-fact"><b>10 万+</b><span>与宋通商之国</span></div>
+          </div>
+          <div class="hero-actions">
+            <a class="btn primary" href="pages/timeline.html">从大事编年读起</a>
+            <a class="btn" href="#gates">浏览全部门类</a>
+          </div>
+        </div>
+      </div>
+      <div class="hero-seal" aria-hidden="true">夢華錄</div>
+    </div>
+
+    <!-- ================= 引言带 ================= -->
+    <div class="quote-band">
+      <p class="big-quote">
+        「华夏民族之文化，历数千载之演进，<br>造极于赵宋之世。」
+      </p>
+      <cite>—— 陈寅恪《邓广铭〈宋史职官志考正〉序》<span class="seal-mini">印</span></cite>
+    </div>
+
+    <!-- ================= 门类导航 ================= -->
+    <section class="section" id="gates">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="section-eyebrow">十 大 门 类</p>
+          <h2 class="section-title">研究门径</h2>
+          <p class="section-sub">由通览而至专精。每一门类皆含制度梳理、史事论述、史料引文与思考题，可顺读，亦可按问题检索。</p>
+          <div class="ornament">❖</div>
+        </div>
+        <div class="gate-grid">
+          <a class="gate reveal" href="pages/timeline.html">
+            <span class="gate-num">壹</span>
+            <h3>大事编年</h3>
+            <p class="en">Timeline</p>
+            <p>自陈桥兵变至崖山海战，53 件大事按政治、军事、经济、文化、科技分类，可筛选并读。</p>
+            <span class="gate-tag">建立时间感 →</span>
+          </a>
+          <a class="gate reveal" href="pages/politics.html">
+            <span class="gate-num">贰</span>
+            <h3>政治制度</h3>
+            <p class="en">Government</p>
+            <p>二府三司、官职差遣分离、路州县地方制、科举与士大夫政治、元丰改制与党争。</p>
+            <span class="gate-tag">理解制度设计 →</span>
+          </a>
+          <a class="gate reveal" href="pages/economy.html">
+            <span class="gate-num">叁</span>
+            <h3>经济社会</h3>
+            <p class="en">Economy</p>
+            <p>农业革命、坊市瓦解与商业革命、交子会子、市舶司与海上丝路、榷场贸易。</p>
+            <span class="gate-tag">看见商业革命 →</span>
+          </a>
+          <a class="gate reveal" href="pages/culture.html">
+            <span class="gate-num">肆</span>
+            <h3>文化学术</h3>
+            <p class="en">Intellect</p>
+            <p>理学心学、宋词双峰、古文运动、《资治通鉴》史学、庆历学案与学术生态。</p>
+            <span class="gate-tag">浸润思想世界 →</span>
+          </a>
+          <a class="gate reveal" href="pages/arts.html">
+            <span class="gate-num">伍</span>
+            <h3>艺术美学</h3>
+            <p class="en">Arts</p>
+            <p>全景山水、风俗长卷、苏黄米蔡、瘦金体、五大名窑与宋人雅艺。配高清名画。</p>
+            <span class="gate-tag">养成宋人眼光 →</span>
+          </a>
+          <a class="gate reveal" href="pages/science.html">
+            <span class="gate-num">陆</span>
+            <h3>科学技术</h3>
+            <p class="en">Science</p>
+            <p>三大发明、《梦溪笔谈》、水运仪象台、《营造法式》、数学天文医药农学。</p>
+            <span class="gate-tag">致敬格物精神 →</span>
+          </a>
+          <a class="gate reveal" href="pages/society.html">
+            <span class="gate-num">柒</span>
+            <h3>社会生活</h3>
+            <p class="en">Daily Life</p>
+            <p>瓦子勾栏、夜市饮食、四般闲事、节日风俗、婚姻奴婢与城市治理。</p>
+            <span class="gate-tag">触摸人间烟火 →</span>
+          </a>
+          <a class="gate reveal" href="pages/military.html">
+            <span class="gate-num">捌</span>
+            <h3>军事外交</h3>
+            <p class="en">War & Diplomacy</p>
+            <p>禁军更戍、宋辽夏金和战、澶渊之盟、岳飞北伐、钓鱼城之战、襄樊之战。</p>
+            <span class="gate-tag">厘清和战得失 →</span>
+          </a>
+          <a class="gate reveal" href="pages/figures.html">
+            <span class="gate-num">玖</span>
+            <h3>历史人物</h3>
+            <p class="en">Figures</p>
+            <p>帝王将相、名臣文士、忠烈科学家，18 位关键人物的生平与评价。</p>
+            <span class="gate-tag">与人物神交 →</span>
+          </a>
+          <a class="gate reveal" href="pages/sources.html">
+            <span class="gate-num">拾</span>
+            <h3>史料文献</h3>
+            <p class="en">Sources</p>
+            <p>宋元典籍要籍解题、电子检索资源、近现代研究书目，供进一步研读。</p>
+            <span class="gate-tag">深入原始文献 →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 清明上河图 ================= -->
+    <section class="section scroll-feature">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="section-eyebrow">卷 轴 之 首</p>
+          <h2 class="section-title">清明上河图 · 东京梦华</h2>
+          <p class="section-sub">张择端一卷，画尽北宋东京（今开封）汴河两岸的市井繁华——七百余名人物、百余间楼阁、二十余艘舟楫，是了解宋代城市经济最直观的「图像史料」。</p>
+          <div class="ornament">❖</div>
+        </div>
+        <figure class="fig scroll reveal">
+          <div class="scroll-frame">
+            <img src="assets/images/paintings/qingming-shanghe.jpg" alt="《清明上河图》局部：东京汴河两岸市井景象" loading="lazy">
+          </div>
+          <figcaption class="scroll-caption">
+            <b>《清明上河图》（局部）</b>
+            <span>北宋 · 张择端 —— 城门内「孙羊正店」彩楼欢门高矗，驼队出城，虹桥漕运繁忙，尽显「八荒争凑，万国咸通」</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ================= 名画纵览 ================= -->
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="section-eyebrow">绘 画 三 绝</p>
+          <h2 class="section-title">宋画：古典写实的高峰</h2>
+          <div class="ornament">❖</div>
+        </div>
+        <div class="gallery-row">
+          <a class="gallery-card reveal" href="pages/arts.html#huaxue">
+            <div class="g-img"><img src="assets/images/paintings/xishan-xinglv.jpg" alt="范宽《谿山行旅图》" loading="lazy"></div>
+            <div class="g-body">
+              <h4>《谿山行旅图》 · 范宽</h4>
+              <p>北宋全景山水之典范。巨碑式构图，雨点皴写关陕雄浑，行旅于飞瀑下渺小如尘——「天人之际」的宋人宇宙观。</p>
+            </div>
+          </a>
+          <a class="gallery-card reveal" href="pages/arts.html#huaxue">
+            <div class="g-img"><img src="assets/images/paintings/qianli-jiangshan.jpg" alt="王希孟《千里江山图》" loading="lazy"></div>
+            <div class="g-body">
+              <h4>《千里江山图》 · 王希孟</h4>
+              <p>十八岁少年王希孟的绝唱。石青石绿层染千里江山，中国青绿山水的巅峰，现藏北京故宫博物院。</p>
+            </div>
+          </a>
+          <a class="gallery-card reveal" href="pages/arts.html#shufa">
+            <div class="g-img"><img src="assets/images/paintings/hanshi-tie.jpg" alt="苏轼《黄州寒食诗帖》" loading="lazy"></div>
+            <div class="g-body">
+              <h4>《寒食帖》 · 苏轼</h4>
+              <p>「天下第三行书」。乌台诗案后贬谪黄州的苏轼，以臃肿沉郁之笔写人生苍凉，宋人「尚意」书风的最高代表。</p>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 学习路径 ================= -->
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="section-eyebrow">建 议 读 法</p>
+          <h2 class="section-title">三步深度学习法</h2>
+          <div class="ornament">❖</div>
+        </div>
+        <div class="path-grid">
+          <div class="path-step reveal">
+            <span class="no">壹</span>
+            <h3>立骨架 · 通脉络</h3>
+            <p>先读编年，建立 319 年的整体时间感；再读政治制度，理解宋朝「防弊之政」的设计逻辑。制度是理解一切宋代问题的钥匙。</p>
+            <div class="pages">
+              <a href="pages/timeline.html">大事编年</a>
+              <a href="pages/politics.html">政治制度</a>
+            </div>
+          </div>
+          <div class="path-step reveal">
+            <span class="no">贰</span>
+            <h3>观血肉 · 察盛衰</h3>
+            <p>顺着经济、社会、军事外交三条线索，看一个商业繁荣的王朝如何与辽、夏、金、蒙周旋，走向「积贫积弱」与「繁华偏安」的悖论。</p>
+            <div class="pages">
+              <a href="pages/economy.html">经济社会</a>
+              <a href="pages/society.html">社会生活</a>
+              <a href="pages/military.html">军事外交</a>
+            </div>
+          </div>
+          <div class="path-step reveal">
+            <span class="no">叁</span>
+            <h3>养精神 · 读人物</h3>
+            <p>进入文化、艺术与科技的世界，与范仲淹、苏轼、岳飞、沈括们神交。读人物即读时代，最后回到原始史料，检验一切结论。</p>
+            <div class="pages">
+              <a href="pages/culture.html">文化学术</a>
+              <a href="pages/figures.html">历史人物</a>
+              <a href="pages/sources.html">史料文献</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= 页脚 ================= -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-seal">宋</span>
+        <p>
+          梦华宋史 —— 一个为深度学习宋朝历史而建的开放研究站。<br>
+          名字取自孟元老《东京梦华录》与吴自牧《梦粱录》，
+          愿千年前的梦华，仍能照见今日。
+        </p>
+      </div>
+      <div class="footer-col">
+        <b>通 览</b>
+        <a href="pages/timeline.html">大事编年</a>
+        <a href="pages/politics.html">政治制度</a>
+        <a href="pages/economy.html">经济社会</a>
+        <a href="pages/military.html">军事外交</a>
+      </div>
+      <div class="footer-col">
+        <b>专 攻</b>
+        <a href="pages/culture.html">文化学术</a>
+        <a href="pages/arts.html">艺术美学</a>
+        <a href="pages/science.html">科学技术</a>
+        <a href="pages/figures.html">历史人物</a>
+        <a href="pages/sources.html">史料文献</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      梦华宋史 · 仅供学习研究之用 ｜ 图片素材来自维基共享资源（公有领域）｜ 建隆元年（960）— 崖山海战（1279）
+    </div>
+  </footer>
+
+  <button class="to-top" id="toTop" aria-label="回到顶部">↑</button>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

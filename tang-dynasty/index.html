@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>梦回大唐 · 唐朝（618—907）全景学习站</title>
+  <meta name="description" content="系统学习唐朝历史的开放学习站：历史沿革、帝王谱系、政治经济、社会生活、文化艺术、军事外交、科学技术、历史人物与大事编年，兼收史料引文与延伸阅读。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=ZCOOL+XiaoWei&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    /* 首页专用：学习路径 */
+    .path-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .path-step {
+      position: relative; padding: 28px 24px;
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    }
+    .path-step .no {
+      font-family: var(--font-cai);
+      font-size: 40px; color: var(--gilt); opacity: .9; line-height: 1;
+    }
+    .path-step h3 { font-family: var(--font-display); font-weight: 400; font-size: 19px; letter-spacing: .12em; margin: 12px 0 8px; }
+    .path-step p { font-size: 14px; color: var(--ink-soft); margin: 0; }
+    .path-step .pages { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .path-step .pages a {
+      font-size: 12px; letter-spacing: .1em; color: var(--tang-red);
+      border: 1px solid rgba(151, 32, 47, .35); padding: 2px 10px; border-radius: 999px;
+    }
+    .path-step .pages a:hover { background: var(--tang-red); color: #f8ecd2; }
+    @media (max-width: 860px) { .path-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <span class="brand-seal">唐</span>
+      <span class="brand-text"><b>梦回大唐</b><small>DREAMING BACK TO CHANG'AN · TANG 618–907</small></span>
+    </a>
+    <nav class="site-nav" id="siteNav" aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="pages/history.html">历史沿革</a>
+      <a href="pages/emperors.html">帝王谱系</a>
+      <a href="pages/timeline.html">大事编年</a>
+      <a href="pages/politics.html">政治制度</a>
+      <a href="pages/economy.html">经济社会</a>
+      <a href="pages/society.html">社会生活</a>
+      <a href="pages/culture.html">文化艺术</a>
+      <a href="pages/arts.html">艺术美学</a>
+      <a href="pages/military.html">军事外交</a>
+      <a href="pages/science.html">科学技术</a>
+      <a href="pages/figures.html">历史人物</a>
+      <a href="pages/sources.html">史料文献</a>
+    </nav>
+    <button class="nav-toggle" id="navToggle" aria-label="打开菜单" aria-expanded="false">☰</button>
+  </header>
+
+  <main>
+    <!-- ================= HERO ================= -->
+    <div class="hero">
+      <div class="hero-inner">
+        <h1 class="sr-only">梦回大唐 · 唐朝（618—907）全景学习站</h1>
+      <div class="hero-title-vertical" aria-hidden="true">大唐<span class="dot">·</span>盛世</div>
+        <div class="hero-side">
+          <span class="hero-kicker">公元六一八 — 九〇七</span>
+          <h2>一个开放与自信到达顶点的时代</h2>
+          <p>
+            唐朝承南北朝之余绪，开世界帝国之气象。近三百年间，长安是当时世界上最大、最国际化的都城；
+            诗、书、画、乐在三百年间各臻其极；佛教、景教、祆教、摩尼教与伊斯兰教在同一个城市里传播。
+            从<strong>贞观之治</strong>到<strong>开元盛世</strong>，从<strong>安史之乱</strong>到<strong>唐亡五代</strong>，
+            它的兴起、极盛与衰亡，几乎浓缩了传统中国王朝的全部经验。
+            本站以十二个门类系统梳理唐史，兼收史料引文与延伸阅读，供你深度学习、从容查阅。
+          </p>
+          <div class="hero-facts">
+            <div class="hero-fact"><b>289 年</b><span>国祚</span></div>
+            <div class="hero-fact"><b>21 帝</b><span>含武则天</span></div>
+            <div class="hero-fact"><b>两京</b><span>长安 · 洛阳</span></div>
+            <div class="hero-fact"><b>百万户</b><span>盛唐户籍峰值</span></div>
+          </div>
+          <div class="hero-actions">
+            <a class="btn primary" href="pages/timeline.html">从大事编年读起</a>
+            <a class="btn" href="#gates">浏览全部门类</a>
+          </div>
+        </div>
+      </div>
+      <div class="hero-seal" aria-hidden="true">開元</div>
+    </div>
+    <div class="sancai-band" aria-hidden="true"></div>
+
+    <!-- ================= 引言带 ================= -->
+    <div class="quote-band">
+      <p class="big-quote">
+        「忆昔开元全盛日，小邑犹藏万家室。<br>稻米流脂粟米白，公私仓廪俱丰实。」
+      </p>
+      <cite>—— 杜甫《忆昔二首》· 追述开元盛世 <span class="seal-mini">印</span></cite>
+    </div>
+
+    <!-- ================= 门类导航 ================= -->
+    <section class="section" id="gates">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="section-eyebrow">十 二 门 类</p>
+          <h2 class="section-title">学习门径</h2>
+          <p class="section-sub">由通览而至专精。每一门类皆含制度梳理、史事论述、史料引文与思考题，可顺读，亦可按问题检索。</p>
+          <div class="ornament">❖</div>
+        </div>
+        <div class="gate-grid">
+          <a class="gate reveal" href="pages/history.html">
+            <span class="gate-num">壹</span>
+            <h3>历史沿革</h3>
+            <p class="en">History</p>
+            <p>从晋阳起兵到辉煌王朝的兴起、极盛与衰亡——统一、治世、动乱与中兴的完整脉络。</p>
+            <span class="gate-tag">建立时间感 →</span>
+          </a>
+          <a class="gate reveal" href="pages/emperors.html">
+            <span class="gate-num">贰</span>
+            <h3>帝王谱系</h3>
+            <p class="en">Emperors</p>
+            <p>高祖、太宗、武则天、玄宗……二十一位帝王的小传与世系表，看清权力传承的线索。</p>
+            <span class="gate-tag">读懂皇位更替 →</span>
+          </a>
+          <a class="gate reveal" href="pages/timeline.html">
+            <span class="gate-num">叁</span>
+            <h3>大事编年</h3>
+            <p class="en">Timeline</p>
+            <p>自晋阳起兵至唐亡藩镇，四十六件大事按政治、军事、经济、文化、科技分类，可筛选。</p>
+            <span class="gate-tag">建立时间感 →</span>
+          </a>
+          <a class="gate reveal" href="pages/politics.html">
+            <span class="gate-num">肆</span>
+            <h3>政治制度</h3>
+            <p class="en">Government</p>
+            <p>三省六部、科举取士、地方州县、府兵与彍骑、宦官与南衙北司——唐代政治的骨架。</p>
+            <span class="gate-tag">理解制度设计 →</span>
+          </a>
+          <a class="gate reveal" href="pages/economy.html">
+            <span class="gate-num">伍</span>
+            <h3>经济社会</h3>
+            <p class="en">Economy</p>
+            <p>均田制、租庸调、两税法、飞钱、丝路贸易与市舶司——从战时体制到财税重构。</p>
+            <span class="gate-tag">看见财富流动 →</span>
+          </a>
+          <a class="gate reveal" href="pages/society.html">
+            <span class="gate-num">陆</span>
+            <h3>社会生活</h3>
+            <p class="en">Daily Life</p>
+            <p>长安坊市、胡风时尚、饮食服饰、节令娱乐、女性地位与胡商外来移民群。</p>
+            <span class="gate-tag">触摸人间烟火 →</span>
+          </a>
+          <a class="gate reveal" href="pages/culture.html">
+            <span class="gate-num">柒</span>
+            <h3>文化艺术</h3>
+            <p class="en">Literature</p>
+            <p>唐诗的初盛中晚四期、古文运动、唐传奇、变文与说唱、宗教与学术——诗歌王国的全貌。</p>
+            <span class="gate-tag">浸润诗歌世界 →</span>
+          </a>
+          <a class="gate reveal" href="pages/arts.html">
+            <span class="gate-num">捌</span>
+            <h3>艺术美学</h3>
+            <p class="en">Arts</p>
+            <p>颠张醉素与颜真卿、阎立本与周昉、唐三彩、壁画雕塑、宫廷乐舞与建筑。</p>
+            <span class="gate-tag">养成唐人眼光 →</span>
+          </a>
+          <a class="gate reveal" href="pages/military.html">
+            <span class="gate-num">玖</span>
+            <h3>军事外交</h3>
+            <p class="en">War & Diplomacy</p>
+            <p>府兵到彍骑、灭东突厥与高句丽、怛罗斯之战、唐蕃吐谷浑与南诏、遣唐使与新罗。</p>
+            <span class="gate-tag">厘清战与和 →</span>
+          </a>
+          <a class="gate reveal" href="pages/science.html">
+            <span class="gate-num">拾</span>
+            <h3>科学技术</h3>
+            <p class="en">Science</p>
+            <p>大衍历与子午线测量、新修本草、算经十书、雕版印刷与《金刚经》、敦煌与建筑。</p>
+            <span class="gate-tag">致敬格物精神 →</span>
+          </a>
+          <a class="gate reveal" href="pages/figures.html">
+            <span class="gate-num">拾壹</span>
+            <h3>历史人物</h3>
+            <p class="en">Figures</p>
+            <p>名臣、名将、诗人、高僧、学者、艺术家——二十四位关键人物的生平与评价。</p>
+            <span class="gate-tag">与人物神交 →</span>
+          </a>
+          <a class="gate reveal" href="pages/sources.html">
+            <span class="gate-num">拾贰</span>
+            <h3>史料文献</h3>
+            <p class="en">Sources</p>
+            <p>旧唐书、新唐书、通鉴、唐六典、通典要籍解题，数字资源与研究书目。</p>
+            <span class="gate-tag">深入原始文献 →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 精选图像 ================= -->
+    <section class="section alt">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="section-eyebrow">史 料 图 像</p>
+          <h2 class="section-title">展品三例</h2>
+          <p class="section-sub">皆来自维基共享资源之公有领域藏品。点开各门类页可见更多图版与出处。</p>
+          <div class="ornament">❖</div>
+        </div>
+        <div class="gallery-row">
+          <a class="gallery-card reveal" href="pages/arts.html#huaxue">
+            <div class="g-img"><img src="assets/images/paintings/bunian-tu.jpg" alt="《步辇图》：太宗接见吐蕃使者禄东赞" loading="lazy"></div>
+            <div class="g-body">
+              <h3>《步辇图》· 阎立本（传）</h3>
+              <p>贞观十四年（640），吐蕃使者禄东赞至长安为松赞干布求聘。画面定格太宗乘步辇接见的瞬间，是唐蕃关系最著名的图像见证。</p>
+              <p class="g-src"> Wikimedia Commons · 公有领域</p>
+            </div>
+          </a>
+          <a class="gallery-card reveal" href="pages/arts.html#sancai">
+            <div class="g-img"><img src="assets/images/artifacts/sancai-camel.jpg" alt="唐三彩骆驼" loading="lazy"></div>
+            <div class="g-body">
+              <h3>唐三彩 · 丝路驼铃</h3>
+              <p>琥珀、翠绿、乳白在窑火中流淌交融。三彩明器是盛唐厚葬之风与丝路商路的物质见证，胡商、骆驼与乐俑是其最常见题材。</p>
+              <p class="g-src"> Wikimedia Commons · 公有领域</p>
+            </div>
+          </a>
+          <a class="gallery-card reveal" href="pages/science.html#yinshua">
+            <div class="g-img"><img src="assets/images/books/diamond-sutra.jpg" alt="唐咸通九年《金刚经》卷首扉画" loading="lazy"></div>
+            <div class="g-body">
+              <h3>咸通九年《金刚经》· 868 年</h3>
+              <p>唐僖宗咸通九年刻印的《金刚般若波罗蜜经》，卷首扉画与「咸通九年四月十五日王玠为二亲敬造普施」题记，是现存世界最早有明确纪年的雕版印刷品。</p>
+              <p class="g-src"> Wikimedia Commons · 公有领域</p>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 长安特写 ================= -->
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="section-eyebrow">都 城 特 写</p>
+          <h2 class="section-title">长安：一万人的晨钟与暮鼓</h2>
+          <p class="section-sub">面积约 84 平方公里、人口或近百万的唐长安，是同时期君士坦丁堡的数倍。街市如棋盘，晨鼓开市、暮鼓闭市，一百零八坊各司其位——「长安」二字，即是一整套帝国秩序的空间表达。</p>
+          <div class="ornament">❖</div>
+        </div>
+        <div class="duo reveal">
+          <div class="duo-cell">
+            <h3>为什么读唐，从长安读起</h4>
+            <p>坊市制度、宵禁、晨钟暮鼓——长安的城市结构是理解唐代政治（卫所与坊正）、经济（市籍与交易时限）、社会（胡汉杂居）与外交（鸿胪礼宾与外来移民）的钥匙。城市即制度，制度即生活。</p>
+            <p><a href="pages/society.html">→ 进入「社会生活」看坊市与胡风</a></p>
+          </div>
+          <div class="duo-cell">
+            <h3>一条街上的世界主义</h4>
+            <p>西市旁边的「胡商聚」里，波斯银器、于阗美玉、新罗香药与撒马尔罕的金桃明码标价；鸿胪寺里，日本遣唐使与吐蕃使者比肩而立。开放性不是唐人的点缀，而是制度的日常运转。</p>
+            <p><a href="pages/military.html">→ 进入「军事外交」看四夷宾服</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 学习路径 ================= -->
+    <section class="section alt">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="section-eyebrow">学 习 路 径</p>
+          <h2 class="section-title">三步读唐</h2>
+          <p class="section-sub">先立骨架，再补血肉，最后入精微。每一步都有对应的门类页与史料。</p>
+          <div class="ornament">❖</div>
+        </div>
+        <div class="path-grid">
+          <div class="path-step reveal">
+            <div class="no">壹</div>
+            <h3>立骨架 · 通脉络</h3>
+            <p>先用编年建立时间感，再顺着历史沿革读完三百年兴衰，配合帝王谱系理解皇位更替。</p>
+            <div class="pages">
+              <a href="pages/timeline.html">大事编年</a>
+              <a href="pages/history.html">历史沿革</a>
+              <a href="pages/emperors.html">帝王谱系</a>
+            </div>
+          </div>
+          <div class="path-step reveal">
+            <div class="no">贰</div>
+            <h3>补血肉 · 观制度</h3>
+            <p>政治、经济、社会三页互读：三省六部与科举是骨架，均田租庸调与两税法是血脉，长安坊市与胡风是体温。</p>
+            <div class="pages">
+              <a href="pages/politics.html">政治制度</a>
+              <a href="pages/economy.html">经济社会</a>
+              <a href="pages/society.html">社会生活</a>
+            </div>
+          </div>
+          <div class="path-step reveal">
+            <div class="no">叁</div>
+            <h3>入精微 · 成体系</h3>
+            <p>文化、艺术、科技、军事四页见唐人之精神世界；最后以人物与史料文献收束，回到原始文本核验。</p>
+            <div class="pages">
+              <a href="pages/culture.html">文化艺术</a>
+              <a href="pages/arts.html">艺术美学</a>
+              <a href="pages/science.html">科学技术</a>
+              <a href="pages/military.html">军事外交</a>
+              <a href="pages/figures.html">历史人物</a>
+              <a href="pages/sources.html">史料文献</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-seal">唐</span>
+        <p>梦回大唐 · 唐朝（618—907）全景学习站。<br>纯静态页面，可离线浏览；图片均来自维基共享资源（公有领域），出处详见各页图注与 README。</p>
+      </div>
+      <div class="footer-col">
+        <b>王朝</b>
+        <a href="pages/history.html">历史沿革</a>
+        <a href="pages/emperors.html">帝王谱系</a>
+        <a href="pages/timeline.html">大事编年</a>
+        <a href="pages/figures.html">历史人物</a>
+      </div>
+      <div class="footer-col">
+        <b>典章</b>
+        <a href="pages/politics.html">政治制度</a>
+        <a href="pages/economy.html">经济社会</a>
+        <a href="pages/military.html">军事外交</a>
+        <a href="pages/society.html">社会生活</a>
+      </div>
+      <div class="footer-col">
+        <b>文明</b>
+        <a href="pages/culture.html">文化艺术</a>
+        <a href="pages/arts.html">艺术美学</a>
+        <a href="pages/science.html">科学技术</a>
+        <a href="pages/sources.html">史料文献</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      梦回大唐 · 仅供学习研究，非商业用途 ｜ 史实经多源比对，存疑处已标「或」「传为」 ｜ <a href="pages/sources.html">史料与图片来源</a>
+    </div>
+  </footer>
+
+  <button class="to-top" id="toTop" aria-label="回到顶部">↑</button>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

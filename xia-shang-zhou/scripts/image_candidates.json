@@ -1,0 +1,171 @@
+{
+ "page_images": {
+  "二里头遗址": "https://upload.wikimedia.org/wikipedia/commons/a/a2/20240815_Erlitou_Site_05.jpg?utm_source=zh.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+  "何尊": "https://upload.wikimedia.org/wikipedia/commons/d/d0/He_Zun.jpg?utm_source=zh.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+  "利簋": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Li_Gui%2C_2016-09-09_01.jpg/1920px-Li_Gui%2C_2016-09-09_01.jpg?utm_source=zh.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "后母戊鼎": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/HouMuWuDingFullView.jpg/1920px-HouMuWuDingFullView.jpg?utm_source=zh.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "周公旦": "https://upload.wikimedia.org/wikipedia/commons/2/2a/Zhou_gong.jpg?utm_source=zh.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+  "四羊方尊": "https://upload.wikimedia.org/wikipedia/commons/4/40/20251026_Four-goat_Square_Zun_02.jpg?utm_source=zh.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+  "大盂鼎": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Yu_Bronze_Ding_of_Western_Zhou_Dynasty.jpg/1920px-Yu_Bronze_Ding_of_Western_Zhou_Dynasty.jpg?utm_source=zh.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "妇好": "https://upload.wikimedia.org/wikipedia/commons/4/4c/Fu_Hao.jpg?utm_source=zh.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+  "妇好墓": "https://upload.wikimedia.org/wikipedia/commons/f/f2/Tomb_Fu_Hao_YinXu.jpg?utm_source=zh.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+  "殷墟": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Exterior%2C_Yinxu_Museum_20241002-B.jpg/1920px-Exterior%2C_Yinxu_Museum_20241002-B.jpg?utm_source=zh.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "毛公鼎": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Ding_cauldron_of_Duke_Mao.jpg/1920px-Ding_cauldron_of_Duke_Mao.jpg?utm_source=zh.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "甲骨文": "https://upload.wikimedia.org/wikipedia/commons/c/ce/Zhou-inscription.png?utm_source=zh.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+  "二里頭文化": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/%E4%BA%8C%E9%87%8C%E5%A4%B4%E6%96%87%E5%8C%96%E9%81%97%E5%9D%80%E5%88%86%E5%B8%83%E5%9B%BE.svg/1920px-%E4%BA%8C%E9%87%8C%E5%A4%B4%E6%96%87%E5%8C%96%E9%81%97%E5%9D%80%E5%88%86%E5%B8%83%E5%9B%BE.svg.png?utm_source=zh.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "偃师商城遗址": "https://upload.wikimedia.org/wikipedia/commons/6/62/20240815_Yanshi_Shang_City_Site_04.jpg?utm_source=zh.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+  "晉侯穌編鐘": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Jinhousu_Bianzhong.JPG/1920px-Jinhousu_Bianzhong.JPG?utm_source=zh.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "郑州商城遗址": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/%E9%83%91%E5%B7%9E%E5%95%86%E5%9F%8E%E9%81%97%E5%9D%801.JPG/1920px-%E9%83%91%E5%B7%9E%E5%95%86%E5%9F%8E%E9%81%97%E5%9D%801.JPG?utm_source=zh.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "周昭王": "https://upload.wikimedia.org/wikipedia/commons/b/bc/King_Zhao_of_Zhou.jpg?utm_source=zh.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+  "周穆王": "https://upload.wikimedia.org/wikipedia/commons/6/6f/%E5%B8%9D%E9%89%B4%E5%9B%BE%E8%AF%B4%E5%BD%A9%E7%BB%98%E5%86%8C%E9%A1%B5%E5%91%A8%E7%A9%86%E7%8E%8B.png?utm_source=zh.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+  "妇好鸮尊": "https://upload.wikimedia.org/wikipedia/commons/0/02/20260408_Bronze_Owl-Shaped_Zun_with_Inscriptions_of_Fu_Hao.jpg?utm_source=zh.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+  "武丁": "https://upload.wikimedia.org/wikipedia/commons/b/ba/%E6%AD%A6%E4%B8%81.jpg?utm_source=zh.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+  "琉璃河遗址": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/%E7%90%89%E7%92%83%E6%B2%B3%E9%81%97%E5%9D%80.jpg/1920px-%E7%90%89%E7%92%83%E6%B2%B3%E9%81%97%E5%9D%80.jpg?utm_source=zh.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "盘庚": "https://upload.wikimedia.org/wikipedia/commons/e/e7/%E6%AC%BD%E5%AE%9A%E6%9B%B8%E7%B6%93%E5%9C%96%E8%AA%AA_%E6%96%86%E5%A7%8B%E5%9C%A8%E4%BD%8D%E5%9C%96.jpg?utm_source=zh.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+  "虎食人卣": "https://upload.wikimedia.org/wikipedia/commons/2/2c/La_Tigresse%2C_bronze_vessel_to_preserve_drink._Hunan%2C_11th_BC._Cernuschi_museum.jpg?utm_source=zh.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+  "西周": "https://upload.wikimedia.org/wikipedia/commons/7/7e/China_2a-zh-classical.png?utm_source=zh.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+  "逨盘": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Lai_Pan.JPG/1920px-Lai_Pan.JPG?utm_source=zh.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+  "青铜器": "https://upload.wikimedia.org/wikipedia/commons/f/f0/Pu_with_openwork_interlaced_dragons_design.jpg?utm_source=zh.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+  "召公奭": "https://upload.wikimedia.org/wikipedia/commons/2/27/Duke_of_Shao.png?utm_source=zh.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+  "饕餮纹": "https://upload.wikimedia.org/wikipedia/commons/5/50/Liu_Ding.jpg?utm_source=zh.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+  "虢季子白盘": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Guojizibai_pan_01.jpg?utm_source=zh.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"
+ },
+ "search_hits": {
+  "二里头": [],
+  "殷墟 宫殿": [],
+  "后母戊": [],
+  "四羊方尊": [],
+  "利簋": [],
+  "何尊": [],
+  "毛公鼎": [],
+  "大盂鼎": [],
+  "甲骨 殷墟": [],
+  "妇好 青铜": [],
+  "晋侯 尊": [],
+  "陶寺 盘": [],
+  "郑州商城": [],
+  "偃师商城": [],
+  "周原 青铜": [],
+  "丰镐": [],
+  "王城岗": [
+   "File:20241018 Grey Pottery Ding with Net Design, Wangchenggang Site 01.jpg",
+   "File:20241018 Grey Pottery Ding with Net Design, Wangchenggang Site 02.jpg",
+   "File:20241018 Grey Pottery Urn with Cord Mark and Loop Handles, Wangchenggang Site.jpg",
+   "File:20241018 Red Pottery Cover, Wangchenggang Site.jpg",
+   "File:Dengfeng Wangchenggang Yizhi 20181218 085045.jpg",
+   "File:20241018 Grey Pottery Urn with Basket Mark, Wangchenggang Site.jpg"
+  ],
+  "新砦": [
+   "File:NDL844964 戦地急構保砦新論 2.pdf",
+   "File:NDL844963 戦地急構保砦新論 1.pdf",
+   "File:NDL844965 戦地急構保砦新論 3.pdf",
+   "File:NDL844966 戦地急構保砦新論 4.pdf",
+   "File:泰西新史攬要(三).djvu",
+   "File:NLC403-312001080258-90655 寧夏新志 1961 卷二.pdf"
+  ],
+  "虎食人卣": [],
+  "绿松石 二里头": [],
+  "铜牌饰": [],
+  "兽面纹 青铜": [],
+  "三联甗": [],
+  "铜钺": []
+ },
+ "files": {
+  "File:20241018 Grey Pottery Ding with Net Design, Wangchenggang Site 01.jpg": {
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/e/e9/20241018_Grey_Pottery_Ding_with_Net_Design%2C_Wangchenggang_Site_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "page": "https://commons.wikimedia.org/wiki/File:20241018_Grey_Pottery_Ding_with_Net_Design,_Wangchenggang_Site_01.jpg",
+   "w": 1800,
+   "h": 1200,
+   "artist": "Windmemories",
+   "license": "CC BY-SA 4.0"
+  },
+  "File:20241018 Grey Pottery Ding with Net Design, Wangchenggang Site 02.jpg": {
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/5/5a/20241018_Grey_Pottery_Ding_with_Net_Design%2C_Wangchenggang_Site_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "page": "https://commons.wikimedia.org/wiki/File:20241018_Grey_Pottery_Ding_with_Net_Design,_Wangchenggang_Site_02.jpg",
+   "w": 1200,
+   "h": 1800,
+   "artist": "Windmemories",
+   "license": "CC BY-SA 4.0"
+  },
+  "File:20241018 Grey Pottery Urn with Basket Mark, Wangchenggang Site.jpg": {
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/f/f2/20241018_Grey_Pottery_Urn_with_Basket_Mark%2C_Wangchenggang_Site.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "page": "https://commons.wikimedia.org/wiki/File:20241018_Grey_Pottery_Urn_with_Basket_Mark,_Wangchenggang_Site.jpg",
+   "w": 1800,
+   "h": 1200,
+   "artist": "Windmemories",
+   "license": "CC BY-SA 4.0"
+  },
+  "File:20241018 Grey Pottery Urn with Cord Mark and Loop Handles, Wangchenggang Site.jpg": {
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/9/9d/20241018_Grey_Pottery_Urn_with_Cord_Mark_and_Loop_Handles%2C_Wangchenggang_Site.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "page": "https://commons.wikimedia.org/wiki/File:20241018_Grey_Pottery_Urn_with_Cord_Mark_and_Loop_Handles,_Wangchenggang_Site.jpg",
+   "w": 1200,
+   "h": 1800,
+   "artist": "Windmemories",
+   "license": "CC BY-SA 4.0"
+  },
+  "File:20241018 Red Pottery Cover, Wangchenggang Site.jpg": {
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/a/ae/20241018_Red_Pottery_Cover%2C_Wangchenggang_Site.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "page": "https://commons.wikimedia.org/wiki/File:20241018_Red_Pottery_Cover,_Wangchenggang_Site.jpg",
+   "w": 1800,
+   "h": 1200,
+   "artist": "Windmemories",
+   "license": "CC BY-SA 4.0"
+  },
+  "File:Dengfeng Wangchenggang Yizhi 20181218 085045.jpg": {
+   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Dengfeng_Wangchenggang_Yizhi_20181218_085045.jpg/1920px-Dengfeng_Wangchenggang_Yizhi_20181218_085045.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "page": "https://commons.wikimedia.org/wiki/File:Dengfeng_Wangchenggang_Yizhi_20181218_085045.jpg",
+   "w": 4160,
+   "h": 3120,
+   "artist": "Zhangzhugang",
+   "license": "CC BY-SA 4.0"
+  },
+  "File:NDL844963 戦地急構保砦新論 1.pdf": {
+   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/NDL844963_%E6%88%A6%E5%9C%B0%E6%80%A5%E6%A7%8B%E4%BF%9D%E7%A0%A6%E6%96%B0%E8%AB%96_1.pdf/page1-1920px-NDL844963_%E6%88%A6%E5%9C%B0%E6%80%A5%E6%A7%8B%E4%BF%9D%E7%A0%A6%E6%96%B0%E8%AB%96_1.pdf.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "page": "https://commons.wikimedia.org/wiki/File:NDL844963_%E6%88%A6%E5%9C%B0%E6%80%A5%E6%A7%8B%E4%BF%9D%E7%A0%A6%E6%96%B0%E8%AB%96_1.pdf",
+   "w": 6985,
+   "h": 5764,
+   "artist": "Macaulay, John Shortall\n\n石川, 長次郎",
+   "license": "Public domain"
+  },
+  "File:NDL844964 戦地急構保砦新論 2.pdf": {
+   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/NDL844964_%E6%88%A6%E5%9C%B0%E6%80%A5%E6%A7%8B%E4%BF%9D%E7%A0%A6%E6%96%B0%E8%AB%96_2.pdf/page1-1920px-NDL844964_%E6%88%A6%E5%9C%B0%E6%80%A5%E6%A7%8B%E4%BF%9D%E7%A0%A6%E6%96%B0%E8%AB%96_2.pdf.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "page": "https://commons.wikimedia.org/wiki/File:NDL844964_%E6%88%A6%E5%9C%B0%E6%80%A5%E6%A7%8B%E4%BF%9D%E7%A0%A6%E6%96%B0%E8%AB%96_2.pdf",
+   "w": 6625,
+   "h": 6214,
+   "artist": "Macaulay, John Shortall\n\n石川, 長次郎",
+   "license": "Public domain"
+  },
+  "File:NDL844965 戦地急構保砦新論 3.pdf": {
+   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/NDL844965_%E6%88%A6%E5%9C%B0%E6%80%A5%E6%A7%8B%E4%BF%9D%E7%A0%A6%E6%96%B0%E8%AB%96_3.pdf/page1-1920px-NDL844965_%E6%88%A6%E5%9C%B0%E6%80%A5%E6%A7%8B%E4%BF%9D%E7%A0%A6%E6%96%B0%E8%AB%96_3.pdf.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "page": "https://commons.wikimedia.org/wiki/File:NDL844965_%E6%88%A6%E5%9C%B0%E6%80%A5%E6%A7%8B%E4%BF%9D%E7%A0%A6%E6%96%B0%E8%AB%96_3.pdf",
+   "w": 6431,
+   "h": 6181,
+   "artist": "Macaulay, John Shortall\n\n石川, 長次郎",
+   "license": "Public domain"
+  },
+  "File:NDL844966 戦地急構保砦新論 4.pdf": {
+   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/NDL844966_%E6%88%A6%E5%9C%B0%E6%80%A5%E6%A7%8B%E4%BF%9D%E7%A0%A6%E6%96%B0%E8%AB%96_4.pdf/page1-1920px-NDL844966_%E6%88%A6%E5%9C%B0%E6%80%A5%E6%A7%8B%E4%BF%9D%E7%A0%A6%E6%96%B0%E8%AB%96_4.pdf.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "page": "https://commons.wikimedia.org/wiki/File:NDL844966_%E6%88%A6%E5%9C%B0%E6%80%A5%E6%A7%8B%E4%BF%9D%E7%A0%A6%E6%96%B0%E8%AB%96_4.pdf",
+   "w": 6600,
+   "h": 5725,
+   "artist": "Macaulay, John Shortall\n\n石川, 長次郎",
+   "license": "Public domain"
+  },
+  "File:NLC403-312001080258-90655 寧夏新志 1961 卷二.pdf": {
+   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/NLC403-312001080258-90655_%E5%AF%A7%E5%A4%8F%E6%96%B0%E5%BF%97_1961_%E5%8D%B7%E4%BA%8C.pdf/page1-1280px-NLC403-312001080258-90655_%E5%AF%A7%E5%A4%8F%E6%96%B0%E5%BF%97_1961_%E5%8D%B7%E4%BA%8C.pdf.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "page": "https://commons.wikimedia.org/wiki/File:NLC403-312001080258-90655_%E5%AF%A7%E5%A4%8F%E6%96%B0%E5%BF%97_1961_%E5%8D%B7%E4%BA%8C.pdf",
+   "w": 1754,
+   "h": 1239,
+   "artist": "杨守礼",
+   "license": "Public domain"
+  },
+  "File:泰西新史攬要(三).djvu": {
+   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/%E6%B3%B0%E8%A5%BF%E6%96%B0%E5%8F%B2%E6%94%AC%E8%A6%81%28%E4%B8%89%29.djvu/page1-1280px-%E6%B3%B0%E8%A5%BF%E6%96%B0%E5%8F%B2%E6%94%AC%E8%A6%81%28%E4%B8%89%29.djvu.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "page": "https://commons.wikimedia.org/wiki/File:%E6%B3%B0%E8%A5%BF%E6%96%B0%E5%8F%B2%E6%94%AC%E8%A6%81(%E4%B8%89).djvu",
+   "w": 1900,
+   "h": 3000,
+   "artist": "(英)馬懇西撰",
+   "license": "Public domain"
+  }
+ }
+}

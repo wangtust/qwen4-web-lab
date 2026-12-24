@@ -1,0 +1,39 @@
+   retry 1 HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+   retry 2 HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+   retry 3 HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+   retry 4 HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+FAIL  0 Public domain File:李隆基像.jpg
+   retry 1 HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+   retry 2 HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+   retry 3 HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+   retry 4 HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+FAIL  0 Public domain File:TangSuzong.jpg
+   retry 1 HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+   retry 2 HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+   retry 3 HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+   retry 4 HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+FAIL  0 Public domain File:Tang Dezong.jpg
+-- not found: assets/images/portraits/jingzong.jpg
+-- not found: assets/images/portraits/aidi.jpg
+-- not found: assets/images/paintings/daolian-tu.jpg
+-- not found: assets/images/paintings/gaoyi-tu.jpg
+OK  653147 Public domain File:Prajnyaapaaramitaa Hridaya by Ouyang Xun.jpg
+OK  35354 CC BY-SA 2.0 File:Tang Agate Cup (50616899327).jpg
+OK  29600 CC BY-SA 4.0 File:20260520 Silver Loop-Handled Pot with a Cover.jpg
+OK  24708 CC BY-SA 4.0 File:20251026 Mise Porcelain Dish.jpg
+OK  205913 CC0 File:Stone Relief Panel of Zhaoling- Battle Steed of Tang Emperor Taizong 6.jpg
+-- not found: assets/images/dunhuang/mogao.jpg
+OK  1657841 Public domain File:Mogao Caves, cave 159 musicians.jpg
+OK  538290 CC BY-SA 4.0 File:Foguang temple.jpg
+   retry 1 HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+   retry 2 HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+   retry 3 HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+   retry 4 HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+FAIL  0 CC0 File:Diamond Sutra of 868 AD - The Diamond Sutra (868), frontispiece and text - BL Or. 8210-P.2.jpg
+   retry 1 HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+   retry 2 HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+   retry 3 HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+   retry 4 HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+FAIL  0 CC BY-SA 3.0 File:Tang dynasty.PNG
+OK  377962 CC0 File:Chang'an City in Tang Dynasty (9833496374).jpg
+done: 20/31

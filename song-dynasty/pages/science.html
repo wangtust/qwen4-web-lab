@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>科学技术 · 梦华宋史</title>
+  <meta name="description" content="宋朝科学技术：三大发明与沈括《梦溪笔谈》、水运仪象台、《营造法式》、数学天文医药农学。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <style>
+    .brand-seal { font-family: "Ma Shan Zheng", var(--font-kai); }
+    .invention { display: grid; grid-template-columns: 96px 1fr; gap: 20px; align-items: start;
+      background: var(--paper-card); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 22px 24px; margin: 18px 0; }
+    .invention .seal-badge {
+      width: 96px; height: 96px; display: grid; place-items: center;
+      background: var(--cinnabar); color: #f9f4e8; border-radius: 6px;
+      font-family: var(--font-kai); font-size: 34px;
+      box-shadow: inset 0 0 0 3px rgba(249,244,232,.35);
+    }
+    .invention h3 { margin-top: 0; border-left: none; padding-left: 0; }
+    .invention p { font-size: 14.5px; margin-bottom: 0; }
+    @media (max-width: 640px) { .invention { grid-template-columns: 1fr; } .invention .seal-badge { width: 64px; height: 64px; font-size: 24px; } }
+  </style>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <header class="site-header">
+    <a class="brand" href="../index.html">
+      <span class="brand-seal">宋</span>
+      <span class="brand-text"><b>梦华宋史</b><small>MENGHUA · SONG HISTORY 960–1279</small></span>
+    </a>
+    <nav class="site-nav" id="siteNav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="timeline.html">大事编年</a>
+      <a href="politics.html">政治制度</a>
+      <a href="economy.html">经济社会</a>
+      <a href="culture.html">文化学术</a>
+      <a href="arts.html">艺术美学</a>
+      <a href="science.html">科学技术</a>
+      <a href="society.html">社会生活</a>
+      <a href="military.html">军事外交</a>
+      <a href="figures.html">历史人物</a>
+      <a href="sources.html">史料文献</a>
+    </nav>
+    <button class="nav-toggle" id="navToggle" aria-label="打开菜单" aria-expanded="false">☰</button>
+  </header>
+
+  <main>
+    <div class="page-hero">
+      <div class="page-hero-inner">
+        <div class="page-hero-num" aria-hidden="true">卷六 · 格物</div>
+        <div>
+          <h1>科学技术</h1>
+          <span class="en">Science &amp; Technology</span>
+          <p>
+            李约瑟说：「每当人们在中国的文献中查找任何一种具体的科技史料时，
+            往往会发现它的主要焦点就在宋朝。」四大发明中的三项——活字印刷、火药、指南针——
+            都在宋代完成从雏形到成熟应用的关键跨越。培根说这三样发明改变了世界万物的全部面貌，
+            而它们的原点，都在这个「格物致知」的王朝。
+          </p>
+          <div class="page-hero-meta">
+            <span>关键词：三大发明</span>
+            <span>梦溪笔谈</span>
+            <span>水运仪象台</span>
+            <span>李约瑟难题</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-layout">
+      <aside class="toc" aria-label="本页目录">
+        <b>本 页 目 录</b>
+        <a href="#faming">一、三大发明</a>
+        <a href="#shenkuo">二、沈括与《梦溪笔谈》</a>
+        <a href="#yixiang">三、天文与仪器</a>
+        <a href="#zhuzao">四、工程与建筑</a>
+        <a href="#suanxue">五、数学</a>
+        <a href="#yiyao">六、医药与农学</a>
+        <a href="#junshi">七、军事技术</a>
+        <a href="#liyanan">八、李约瑟难题</a>
+      </aside>
+
+      <article class="content">
+
+        <!-- ========== 一、三大发明 ========== -->
+        <section id="faming">
+          <h2><span class="zi">壹</span>三大发明：改变世界的三粒火种 <small>The Great Inventions</small></h2>
+          <p class="lead">
+            造纸术汉代已有，宋代改良普及；而印刷术、火药、指南针三项，正是在宋代完成决定性飞跃，
+            再经阿拉伯世界西传，引爆了欧洲的近现代。
+          </p>
+
+          <div class="invention" id="yinshua">
+            <div class="seal-badge" aria-hidden="true">印</div>
+            <div>
+              <h3>活字印刷 · 毕昇（约1041—1048）</h3>
+              <p>
+                布衣毕昇以胶泥刻字，薄如钱唇，火烧令坚；先设铁板，敷松脂蜡纸灰之属，以铁范布字，
+                持就火炀之，药稍熔则以平板按其面，字平如砥——「若印数十百千本，则极为神速」。
+                每字备有数印以应急需，两板更互用之，瞬息可就。沈括《梦溪笔谈》卷一一详记其事，毕昇因留名青史。
+                其后元代王祯创转轮排字架、造木活字，金属活字则明代大盛。
+                雕版（杭州、蜀、闽刊书）与活字并行，书价大跌，「书坊印卖书籍」，知识传播自此平民化。
+              </p>
+            </div>
+          </div>
+
+          <div class="invention">
+            <div class="seal-badge" aria-hidden="true">火</div>
+            <div>
+              <h3>火药 · 从丹方到兵器（1044《武经总要》）</h3>
+              <p>
+                火药本出方士炼丹。庆历四年（1044）官修《武经总要》载「火药」「毒药烟球」「蒺藜火球」三方，
+                为世界上最早的官方火药配方。北宋末已用「霹雳炮」守汴京；南宋陈规守德安（1132）创「火枪」——
+                长竹竿筒喷火，世界最早的管形火器；其后「突火枪」以巨竹为筒，内安「子窠」，
+                枪炮之祖由此而定。宋金蒙战争中，火器与冷兵器并用，热兵器的黎明已经显现。
+              </p>
+            </div>
+          </div>
+
+          <div class="invention">
+            <div class="seal-badge" aria-hidden="true">针</div>
+            <div>
+              <h3>指南针 · 从磁石到航海的罗盘</h3>
+              <p>
+                沈括《梦溪笔谈》最早记人工磁化针法（水浮、缕悬、碗唇、指甲四法）并发现磁偏角——
+                「常微偏东，不全南也」，比欧洲早四百余年。北宋末朱彧《萍洲可谈》（1119）记广州海船
+                「夜则观星，昼则观日，阴晦观指南针」——世界上最早的航海罗盘记录。
+                徐兢《宣和奉使高丽图经》（1124）更详记海船导航。指针一端，宋船抵东非，世界航海史翻篇。
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== 二、沈括 ========== -->
+        <section id="shenkuo">
+          <h2><span class="zi">贰</span>沈括与《梦溪笔谈》 <small>Shen Kuo's Notebook</small></h2>
+          <p>
+            沈括（1031—1095），钱塘人，进士出身，宦游半个中国：兴修农田水利、主持制订历法、
+            经略西北边防、处理与西夏的边界争端，官至三司使。晚年润州梦溪园故居，
+            把一生观察写成六卷本《梦溪笔谈》——
+            天文、历法、数学、物理、化学、生物、地质、地理、医药、金石、乐律、故事、异闻，
+            凡 609 条，人称「中国科学史上的里程碑」（李约瑟语）。
+          </p>
+          <div class="cards cols-2">
+            <div class="kcard">
+              <h4>记录在案的「第一个」</h4>
+              <ul>
+                <li>最早命名「石油」，预言「此物后必大行于世」；</li>
+                <li>最早记载磁偏角；</li>
+                <li>以雁荡山、太行崖岸的嵌饰石砾推知流水侵蚀与海陆变迁——地质学的实证之见；</li>
+                <li>记毕昇活字，记开宝寺塔「故意令斜」以御风几十年后自直的营造智慧；</li>
+                <li>记琴弦「应声共振」——共振现象的最早实验记录。</li>
+              </ul>
+            </div>
+            <div class="kcard">
+              <h4>科学方法</h4>
+              <ul>
+                <li>观测—实验—记录的实证路径；</li>
+                <li>数学：「隙积术」「会圆术」，开高阶等差级数研究之先；</li>
+                <li>医学：验方收集与疫情记录；</li>
+                <li>音乐：十二律与管乐器的实测。</li>
+              </ul>
+            </div>
+          </div>
+          <div class="shiliao">
+            「鄜、延境内有石油……予疑其烟可用，试扫其煤以为墨，黑光如漆，松墨不及也。遂大为之，其识文为『延川石液』者是也。……此物后必大行于世，自予始为之。」
+            <cite>—— 沈括《梦溪笔谈·杂志一》：「石油」之名与预见，出自沈括</cite>
+          </div>
+          <figure class="fig">
+            <div class="fig-frame">
+              <img src="../assets/images/books/mengxi-bitan.jpg" alt="《梦溪笔谈》书影" loading="lazy">
+            </div>
+            <figcaption><b>《梦溪笔谈》</b> 书影——凡 609 条，被李约瑟誉为「中国科学史上的坐标」</figcaption>
+          </figure>
+        </section>
+
+        <!-- ========== 三、天文 ========== -->
+        <section id="yixiang">
+          <h2><span class="zi">叁</span>天文与仪器：水运仪象台 <small>Astronomy</small></h2>
+          <p>
+            元祐七年到八年（1092—1093），苏颂、韩公廉等在开封建成<strong>水运仪象台</strong>：
+            高约十二米，三层结构——顶置浑仪（观测），中置浑象（演示），下层置报时木人（钟鼓司辰），
+            以水力驱动，「昼夜周天，不差毫厘」。其「天衡」系统以杠杆控制水流，
+            被科技史界认为是欧洲钟表擒纵器（escapement）的先驱。
+          </p>
+          <p>
+            苏颂又将全部设计、制造、运行数据写成<strong>《新仪象法要》</strong>——
+            附百余幅机械图，是现存最早的全套天文仪器图谱。天文历法之学并进：
+            南宋杨忠辅《统天历》（1199）取回归年长度 365.2425 日，与现行公历相同，早四百余年。
+          </p>
+        </section>
+
+        <!-- ========== 四、工程 ========== -->
+        <section id="zhuzao">
+          <h2><span class="zi">肆</span>工程与建筑：《营造法式》 <small>Engineering</small></h2>
+          <p>
+            崇宁二年（1103），将作监李诫奉敕颁行<strong>《营造法式》</strong>：
+            全书三十六卷，分壕寨、大木作、小木作、彩画作等工类，以「材分制」模数
+            将设计、定额、施工、工料全部标准化，是中国现存最早、最系统的建筑工程法典。
+            宋代建筑因此得以「千年一面」地传承——正定隆兴寺、晋祠圣母殿等宋构遗珍至今犹存；
+            应县木塔（建于辽清宁二年，1056）以数十种斗拱擎立千年不倒，是东亚现存最高木塔。
+          </p>
+          <figure class="fig">
+            <div class="fig-frame">
+              <img src="../assets/images/books/yingzao-fashi.jpg" alt="《营造法式》书影" loading="lazy">
+            </div>
+            <figcaption><b>《营造法式》</b> 旧刻本——模数化的营造典章，东亚古建的「宪法」</figcaption>
+          </figure>
+          <p>
+            桥梁工程同样杰出：泉州万安桥（洛阳桥，1053—1059）创「筏形基础」与「种蛎固基」二法，
+            是中国现存最早的跨海梁式大石桥；隋匠李春所造赵州桥（安济桥），经宋人重修，
+            至今横跨洨河——工程之生命，实赖历代修葺与典章传承。
+          </p>
+        </section>
+
+        <!-- ========== 五、数学 ========== -->
+        <section id="suanxue">
+          <h2><span class="zi">伍</span>数学：天元术与贾宪三角 <small>Mathematics</small></h2>
+          <div class="cards cols-2">
+            <div class="kcard">
+              <h4>贾宪三角（1050前）</h4>
+              <p>北宋贾宪《释锁算书》（今佚，杨辉、秦九韶书中存其法）载高阶等差级数求和与二项式系数表——早于帕斯卡三角 400 年。杨辉《详解九章算法》（1261）详录之。</p>
+            </div>
+            <div class="kcard">
+              <h4>秦九韶与「天元术」</h4>
+              <p>南宋秦九韶《数书九章》（1247）：正负开方术（高次方程数值解，早于鲁菲尼尼—霍纳法 500 余年）、大衍求一术（一次同余式组，欧洲称「中国剩余定理」）——宋算学之巅峰。</p>
+            </div>
+            <div class="kcard">
+              <h4>李冶与「四元」</h4>
+              <p>金李冶《测圆海镜》（1248）阐明天元术列方程；元朱世杰《四元玉鉴》（1303）更达四元高次方程组——宋金元数学传统绵延不绝。</p>
+            </div>
+            <div class="kcard">
+              <h4>沈括的「隙积」「会圆」</h4>
+              <p>隙积术（堆垛体积）、会圆术（弧矢关系近似）开高阶等差级数与球体积研究之先声，沈括实为宋代数学运动的第一人。</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== 六、医药农学 ========== -->
+        <section id="yiyao">
+          <h2><span class="zi">陆</span>医药与农学 <small>Medicine &amp; Agronomy</small></h2>
+          <p>
+            政府主持编纂<strong>《太平圣惠方》</strong>（992，100 卷）与<strong>《圣济总录》</strong>（1117），
+            集宋以前方书之大成；校正医书局校刊《黄帝内经》《伤寒论》《金匮要略》，
+            使经典得以定型流传。针灸则从天圣五年（1027）王惟一的<strong>针灸铜人</strong>开始，
+            成为世界上最早的国家医学教学模型。官方方书与校正医书之外，
+            临床医案、针灸、妇人小儿科等分科亦日趋精细，为金元医学之盛张本。
+          </p>
+          <p>
+            农学方面，陈旉《农书》（1149）首倡「地力」常新与「粪田」之道，
+            是中国第一部系统总结南方水田农业的专著；官府推广占城稻、设置常平义仓，
+            农书、农谚、方志中的农业知识以前所未有的速度传播。
+          </p>
+        </section>
+
+        <!-- ========== 七、军事技术 ========== -->
+        <section id="junshi">
+          <h2><span class="zi">柒</span>军事技术：守城之学与火器之祖 <small>Military Tech</small></h2>
+          <p>
+            宋代战争频仍，军事工程之学因之极盛：《武经总要》附攻城、守城器械图数百幅，
+            集当时军事工程知识之大成，为元明清兵书的范本。
+            火器方面，从北宋霹雳炮、南宋火枪、突火枪，到金属火铳的萌芽，
+            中国完成了冷兵器向热兵器过渡的第一章。至于蒙古大汗蒙哥殒命钓鱼城之下，
+            死因至今聚讼（或云飞石、或云染疫、或云中箭），
+            但宋军山城体系与火器的坚守，确在此役中起了关键作用。
+          </p>
+        </section>
+
+        <!-- ========== 八、难题 ========== -->
+        <section id="liyanan">
+          <h2><span class="zi">捌</span>李约瑟难题 <small>The Needham Question</small></h2>
+          <p class="lead">
+            「为什么近代科学没有在中国产生？」——英国学者李约瑟的追问，恰以宋朝为最尖锐的对照：
+            宋人有世界最领先的技术，却未发生以实验数学为特征的科学革命。
+          </p>
+          <div class="cards cols-2">
+            <div class="kcard">
+              <h4>主流解释之一</h4>
+              <ul>
+                <li>科举导向：人才智力流向经典与仕途，而非自然研究；</li>
+                <li>理论传统：重实用技术、轻逻辑演绎体系（欧氏几何未传入主流）；</li>
+                <li>经济结构：高水平均衡陷阱——人口红利抑制了节省人力的发明冲动；</li>
+                <li>政治格局：长期并立战争使技术优先服务于军事与国家动员。</li>
+              </ul>
+            </div>
+            <div class="kcard">
+              <h4>反题与修正</h4>
+              <ul>
+                <li>「宋代技术=前科学」的判断本身带有辉格史观色彩；</li>
+                <li>沈括、苏颂的实证方法已具科学雏形；</li>
+                <li>需要解释的不是「为何没有科学革命」，而是「为何革命发生在英国而非宋」——问题或应重述。</li>
+              </ul>
+            </div>
+          </div>
+          <p>
+            无论答案为何，李约瑟难题提醒我们：宋朝的科技史，既是一部辉煌的成就史，
+            也是一部值得深思的「为什么」。学习宋科技，学的不仅是四大发明，更是一种追问精神。
+          </p>
+          <div class="sikao">
+            <b>深 造 之 问</b>
+            <ul>
+              <li>技术发明与科学革命的区别是什么？以毕昇活字与古滕堡活字为例。</li>
+              <li>「李约瑟难题」是否是一个伪问题？请陈述正反双方的最强论证。</li>
+              <li>如果你是沈括，如何向宋神宗论证「石油必大行于世」？写一篇进言。</li>
+            </ul>
+          </div>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-bottom">
+      梦华宋史 · 科学技术 ｜ 上一篇：<a href="arts.html">艺术美学</a> ｜ 下一篇：<a href="society.html">社会生活</a>
+    </div>
+  </footer>
+
+  <button class="to-top" id="toTop" aria-label="回到顶部">↑</button>
+  <script src="../assets/js/main.js"></script>
+</body>
+</html>

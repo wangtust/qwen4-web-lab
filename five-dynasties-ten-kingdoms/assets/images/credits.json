@@ -1,0 +1,85 @@
+[
+ {
+  "slug": "hanxizai-yeyan",
+  "cat": "paintings",
+  "file": "assets/images/paintings/hanxizai-yeyan.jpg",
+  "commons_title": "File:Gu Hongzhong's Night Revels 1 edit.jpg",
+  "source_page": "https://commons.wikimedia.org/wiki/File:Gu_Hongzhong%27s_Night_Revels_1_edit.jpg",
+  "license": "Public domain",
+  "artist": "After Gu Hongzhong",
+  "date": "Song Dynasty (960–1279) 12<sup>th</sup> "
+ },
+ {
+  "slug": "mise-ci",
+  "cat": "artifacts",
+  "file": "assets/images/artifacts/mise-ci.jpg",
+  "commons_title": "File:Museum Rietberg Meiyintang Collection – Long-necked bottle.jpg",
+  "source_page": "https://commons.wikimedia.org/wiki/File:Museum_Rietberg_Meiyintang_Collection_%E2%80%93_Long-necked_bottle.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Rhodesroyce",
+  "date": "2022-02-14 15:01:48"
+ },
+ {
+  "slug": "jinghao",
+  "cat": "paintings",
+  "file": "assets/images/paintings/jinghao.jpg",
+  "commons_title": "File:Jing Hao.Mount Kuanglu. National Palace Museum, Taipei, Taiwan.jpg",
+  "source_page": "https://commons.wikimedia.org/wiki/File:Jing_Hao.Mount_Kuanglu._National_Palace_Museum,_Taipei,_Taiwan.jpg",
+  "license": "Public domain",
+  "artist": "Jing Hao"
+ },
+ {
+  "slug": "zhaogan",
+  "cat": "paintings",
+  "file": "assets/images/paintings/zhaogan.jpg",
+  "commons_title": "File:Chao Kan 001.jpg",
+  "source_page": "https://commons.wikimedia.org/wiki/File:Chao_Kan_001.jpg",
+  "license": "Public domain",
+  "artist": "Zhao Gan"
+ },
+ {
+  "slug": "huangquan",
+  "cat": "paintings",
+  "file": "assets/images/paintings/huangquan.jpg",
+  "commons_title": "File:Huang-Quan-Xie-sheng-zhen-qin-tu.jpg",
+  "source_page": "https://commons.wikimedia.org/wiki/File:Huang-Quan-Xie-sheng-zhen-qin-tu.jpg",
+  "license": "Public domain",
+  "artist": "Huang Quan (903-965)"
+ },
+ {
+  "slug": "mogao-ext",
+  "cat": "dunhuang",
+  "file": "assets/images/dunhuang/mogao-ext.jpg",
+  "commons_title": "File:Mogao Cave 322, Double chambered lute.jpg",
+  "source_page": "https://commons.wikimedia.org/wiki/File:Mogao_Cave_322,_Double_chambered_lute.jpg",
+  "license": "Public domain",
+  "artist": "unknown artist from Early Tang Dynasty (618-704 C.E.)"
+ },
+ {
+  "slug": "wutai-tu",
+  "cat": "dunhuang",
+  "file": "assets/images/dunhuang/wutai-tu.jpg",
+  "commons_title": "File:1000pcs 璀璨敦煌系列：第61窟-藥師經變 Mogao Grottoes Cave 061 Main Chamber North Wall (51313171959).png",
+  "source_page": "https://commons.wikimedia.org/wiki/File:1000pcs_%E7%92%80%E7%92%A8%E6%95%A6%E7%85%8C%E7%B3%BB%E5%88%97%EF%BC%9A%E7%AC%AC61%E7%AA%9F-%E8%97%A5%E5%B8%AB%E7%B6%93%E8%AE%8A_Mogao_Grottoes_Cave_061_Main_Chamber_North_Wall_(51313171959).png",
+  "license": "CC BY 2.0",
+  "artist": "Grace Hwu from Taiwan"
+ },
+ {
+  "slug": "song-taizu",
+  "cat": "portraits",
+  "file": "assets/images/portraits/song-taizu.jpg",
+  "commons_title": "File:SongTaizu.jpg",
+  "source_page": "https://commons.wikimedia.org/wiki/File:SongTaizu.jpg",
+  "license": "Public domain",
+  "artist": "Unknown authorUnknown author"
+ },
+ {
+  "slug": "zhu-wen",
+  "cat": "portraits",
+  "file": "assets/images/portraits/zhu-wen.jpg",
+  "commons_title": "File:Emperor Taizu of Later Liang Zhu Wen.jpg",
+  "source_page": "https://commons.wikimedia.org/wiki/File:Emperor_Taizu_of_Later_Liang_Zhu_Wen.jpg",
+  "license": "Public domain",
+  "artist": "AnonymousUnknown author"
+ }
+]

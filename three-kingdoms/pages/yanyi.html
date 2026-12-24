@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>史实与演义对照 · 三国史乘</title>
+<meta name="description" content="《三国演义》名场面与《三国志》史实逐条对照：空城计、草船借箭、桃园结义、三英战吕布、七擒孟获等十一事，附史料出处与按语。">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div id="progress"></div>
+<header class="site-header">
+  <div class="bar">
+    <a class="brand" href="../index.html"><span class="seal sm"><span class="v">三国</span></span>三国史乘</a>
+    <button class="nav-toggle" aria-expanded="false" aria-label="打开目录">目录 ☰</button>
+    <nav class="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="timeline.html">编年</a>
+      <a href="map.html">舆图</a>
+      <a href="battles.html">战役</a>
+      <a href="characters.html">人物</a>
+      <a href="system.html">制度</a>
+      <a href="yanyi.html" class="active">对照</a>
+      <a href="sources.html">史料</a>
+    </nav>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="inner">
+    <span class="volume-tag">对照卷</span>
+    <div>
+      <div class="kicker">演义十一事 · 与《三国志》逐条勘对</div>
+      <h1>史实与演义</h1>
+      <p class="sub">《三国演义》成书，事迹有本于史者，有采自传说者，有采自传说者，有全然虚构者。逐事勘对，庶几“演义”与“正史”之界，瞭然眉睫。</p>
+    </div>
+  </div>
+</section>
+
+<main class="container-narrow">
+  <section class="section">
+    <div class="section-head">
+      <span class="volume-tag">勘对</span>
+      <div class="titles"><h2>十一事勘对</h2><div class="rule"></div>
+      <p>每事三栏：演义之说、史籍所记、按语。凡史无明文者，注明“不载”。</p></div>
+    </div>
+    <div id="cmp-host"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <span class="volume-tag">读法</span>
+      <div class="titles"><h2>怎样读“演义”与“正史”的分别</h2><div class="rule"></div></div></div>
+    <div class="grid-2">
+      <div class="panel">
+        <h3>材料的三个层次</h3>
+        <p>一层是陈寿《三国志》本文，简而有体；二层是裴松之注，引书一百余种，存异闻、备一说；三层是《后汉书》《资治通鉴》及笔记传说。演义所据，多出二三两层之流播。</p>
+      </div>
+      <div class="panel">
+        <h3>“七实三虚”辨</h3>
+        <p>旧称《演义》“七实三虚”，言其大体依史。其实“实”者骨架，“虚”者血肉：战阵、制度、人物存亡多依史；辞令、细节、神化多属敷演。读时当以史为骨、以演义为肉，不可以肉乱骨。</p>
+      </div>
+      <div class="panel">
+        <h3>形象的分歧</h3>
+        <p>演义尊刘贬曹，成于元明人心；陈寿仕晋，以魏为正统，而私意未尝不在汉。读《三国志》者，当于“本纪”之名义与“传”之书法间，察其微权。</p>
+      </div>
+      <div class="panel">
+        <h3>考古的参证</h3>
+        <p>朱然墓漆画、曹操高陵刻石、走马楼吴简，皆可与传文互证：制度、器物、称谓之实，往往为小说家所不及知，亦为治史者所当知。</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="cols">
+    <div>
+      <h3>三国史乘</h4>
+      <p>以汉漆与简牍为意象的三国历史深度学习站。纯静态页面，数据存于 assets/js，离线可用。</p>
+    </div>
+    <div>
+      <h3>本卷</h4>
+      <ul>
+        <li><a href="#cmp-host">十一事勘对</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>姊妹页</h4>
+      <ul>
+        <li><a href="timeline.html">大事编年</a></li>
+        <li><a href="sources.html">史料与版权</a></li>
+        <li><a href="characters.html">人物志</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="legal">图片与文字素材来源、许可详见 docs/references.md；本站仅供学习研究。</div>
+</footer>
+<button id="toTop" aria-label="返回顶部">↑</button>
+<script src="../assets/js/main.js"></script>
+<script src="../assets/js/data-cmp.js"></script>
+<script>
+(function(){
+  var host=document.getElementById("cmp-host");
+  if(!host||!window.CMP_GROUPS)return;
+  window.CMP_GROUPS.forEach(function(g,gi){
+    var sec=document.createElement("section");
+    sec.className="section";
+    var head=document.createElement("div");
+    head.className="section-head";
+    head.innerHTML='<span class="volume-tag">'+esc(g.cat)+'</span><div class="titles"><h2>'+esc(g.cat)+'之属</h2><div class="rule"></div></div>';
+    sec.appendChild(head);
+    g.items.forEach(function(it){
+      var d=document.createElement("div");
+      d.className="cmp reveal";
+      d.innerHTML=
+        '<div class="row"><div class="cell yanyi"><h3>《演义》之说</h4><p>'+esc(it.y)+'</p></div>'+
+        '<div class="cell shi"><h3>史籍所记</h4><p>'+esc(it.s)+'</p><div class="cite">'+esc(it.c)+'</div></div></div>'+
+        '<div class="verdict"><b>按</b> · '+esc(it.v)+'</div>';
+      sec.appendChild(d);
+    });
+    host.appendChild(sec);
+  });
+})();
+</script>
+</body>
+</html>

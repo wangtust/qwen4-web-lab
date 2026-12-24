@@ -1,0 +1,684 @@
+{
+ "shundi": {
+  "wiki": "元顺帝",
+  "image": null
+ },
+ "renzong": {
+  "wiki": "元仁宗",
+  "image": "File:YuanEmperorAlbumAyurbarvadaBuyantuPortrait.jpg",
+  "zh": {
+   "license": null,
+   "artist": null,
+   "w": null,
+   "h": null,
+   "mime": null,
+   "thumb": null,
+   "desc": null
+  },
+  "commons": {
+   "license": "Public domain",
+   "artist": "AnonymousUnknown author",
+   "w": 1200,
+   "h": 1515,
+   "mime": "image/jpeg",
+   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/YuanEmperorAlbumAyurbarvadaBuyantuPortrait.jpg/1280px-YuanEmperorAlbumAyurbarvadaBuyantuPortrait.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  }
+ },
+ "chengzong": {
+  "wiki": "元成宗",
+  "image": "File:YuanEmperorAlbumTemurOljeituPortrait.jpg",
+  "zh": {
+   "license": null,
+   "artist": null,
+   "w": null,
+   "h": null,
+   "mime": null,
+   "thumb": null,
+   "desc": null
+  },
+  "commons": {
+   "license": "Public domain",
+   "artist": "AnonymousUnknown author",
+   "w": 1200,
+   "h": 1502,
+   "mime": "image/jpeg",
+   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/YuanEmperorAlbumTemurOljeituPortrait.jpg/1280px-YuanEmperorAlbumTemurOljeituPortrait.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  }
+ },
+ "wuzong": {
+  "wiki": "元武宗",
+  "image": "File:YuanEmperorAlbumQaishanKulugPortrait.jpg",
+  "zh": {
+   "license": null,
+   "artist": null,
+   "w": null,
+   "h": null,
+   "mime": null,
+   "thumb": null,
+   "desc": null
+  },
+  "commons": {
+   "license": "Public domain",
+   "artist": "AnonymousUnknown author",
+   "w": 1200,
+   "h": 1505,
+   "mime": "image/jpeg",
+   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/YuanEmperorAlbumQaishanKulugPortrait.jpg/1280px-YuanEmperorAlbumQaishanKulugPortrait.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  }
+ },
+ "mingzong": {
+  "wiki": "元明宗",
+  "image": "File:YuanEmperor_Kusala.jpg",
+  "zh": {
+   "license": null,
+   "artist": null,
+   "w": null,
+   "h": null,
+   "mime": null,
+   "thumb": null,
+   "desc": null
+  },
+  "commons": null
+ },
+ "wenzong": {
+  "wiki": "元文宗",
+  "image": "File:YuanEmperorAlbumTughTemurPortrait.jpg",
+  "zh": {
+   "license": null,
+   "artist": null,
+   "w": null,
+   "h": null,
+   "mime": null,
+   "thumb": null,
+   "desc": null
+  },
+  "commons": {
+   "license": "Public domain",
+   "artist": "AnonymousUnknown author",
+   "w": 1200,
+   "h": 1514,
+   "mime": "image/jpeg",
+   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/YuanEmperorAlbumTughTemurPortrait.jpg/1280px-YuanEmperorAlbumTughTemurPortrait.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  }
+ },
+ "ningzong": {
+  "wiki": "元宁宗",
+  "image": "File:YuanEmperorAlbumIrinchinbalPortrait.jpg",
+  "zh": {
+   "license": null,
+   "artist": null,
+   "w": null,
+   "h": null,
+   "mime": null,
+   "thumb": null,
+   "desc": null
+  },
+  "commons": {
+   "license": "Public domain",
+   "artist": "AnonymousUnknown author",
+   "w": 1200,
+   "h": 1500,
+   "mime": "image/jpeg",
+   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/YuanEmperorAlbumIrinchinbalPortrait.jpg/1280px-YuanEmperorAlbumIrinchinbalPortrait.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  }
+ },
+ "taiding": {
+  "wiki": "元泰定帝",
+  "image": null
+ },
+ "tolui": {
+  "wiki": "拖雷",
+  "image": "File:TuluiWithQueenSorgaqtani.jpg",
+  "zh": {
+   "license": null,
+   "artist": null,
+   "w": null,
+   "h": null,
+   "mime": null,
+   "thumb": null,
+   "desc": null
+  },
+  "commons": {
+   "license": "Public domain",
+   "artist": "Rashid al-Din",
+   "w": 1200,
+   "h": 928,
+   "mime": "image/jpeg",
+   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/TuluiWithQueenSorgaqtani.jpg/1280px-TuluiWithQueenSorgaqtani.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  }
+ },
+ "mongke": {
+  "wiki": "蒙哥",
+  "image": "File:Möngke_Khan.jpg",
+  "zh": {
+   "license": null,
+   "artist": null,
+   "w": null,
+   "h": null,
+   "mime": null,
+   "thumb": null,
+   "desc": null
+  },
+  "commons": null
+ },
+ "hulegu": {
+  "wiki": "旭烈兀",
+  "image": "File:HulaguAndDokuzKathun.JPG",
+  "zh": {
+   "license": null,
+   "artist": null,
+   "w": null,
+   "h": null,
+   "mime": null,
+   "thumb": null,
+   "desc": null
+  },
+  "commons": {
+   "license": "Public domain",
+   "artist": "Rachid Ad-Din",
+   "w": 1200,
+   "h": 772,
+   "mime": "image/jpeg",
+   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/HulaguAndDokuzKathun.JPG/1280px-HulaguAndDokuzKathun.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  }
+ },
+ "ariqboke": {
+  "wiki": "阿里不哥",
+  "image": "File:Ariq_Böke.jpg",
+  "zh": {
+   "license": null,
+   "artist": null,
+   "w": null,
+   "h": null,
+   "mime": null,
+   "thumb": null,
+   "desc": null
+  },
+  "commons": null
+ },
+ "kublai_wiki": {
+  "wiki": "忽必烈",
+  "image": "File:YuanEmperorAlbumKhubilaiPortrait.jpg",
+  "zh": {
+   "license": null,
+   "artist": null,
+   "w": null,
+   "h": null,
+   "mime": null,
+   "thumb": null,
+   "desc": null
+  },
+  "commons": {
+   "license": "Public domain",
+   "artist": "Araniko",
+   "w": 1200,
+   "h": 1497,
+   "mime": "image/jpeg",
+   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/YuanEmperorAlbumKhubilaiPortrait.jpg/1280px-YuanEmperorAlbumKhubilaiPortrait.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  }
+ },
+ "genghis_wiki": {
+  "wiki": "铁木真",
+  "image": null
+ },
+ "qiuchuji": {
+  "wiki": "丘处机",
+  "image": "File:丘處機.jpg",
+  "zh": {
+   "license": null,
+   "artist": null,
+   "w": null,
+   "h": null,
+   "mime": null,
+   "thumb": null,
+   "desc": null
+  },
+  "commons": {
+   "license": "Public domain",
+   "artist": "Unknown authorUnknown author",
+   "w": 1200,
+   "h": 2361,
+   "mime": "image/jpeg",
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/b/b8/%E4%B8%98%E8%99%95%E6%A9%9F.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+  }
+ },
+ "liubingzhong": {
+  "wiki": "刘秉忠",
+  "image": null
+ },
+ "yeluchucai": {
+  "wiki": "耶律楚材",
+  "image": "File:NAJDA-290-0047_古聖賢像伝略12_(page_3_耶律楚材_crop).jpg",
+  "zh": {
+   "license": null,
+   "artist": null,
+   "w": null,
+   "h": null,
+   "mime": null,
+   "thumb": null,
+   "desc": null
+  },
+  "commons": null
+ },
+ "zhaomengfu_wiki": {
+  "wiki": "赵孟頫",
+  "image": null
+ },
+ "guanhanqing": {
+  "wiki": "关汉卿",
+  "image": "File:Ji50,_3-2,_Portrait_of_Guan_Hanqing,_1958.jpg",
+  "zh": {
+   "license": null,
+   "artist": null,
+   "w": null,
+   "h": null,
+   "mime": null,
+   "thumb": null,
+   "desc": null
+  },
+  "commons": null
+ },
+ "guoshoujing": {
+  "wiki": "郭守敬",
+  "image": "File:Guo_Shoujing-beijing.JPG",
+  "zh": {
+   "license": null,
+   "artist": null,
+   "w": null,
+   "h": null,
+   "mime": null,
+   "thumb": null,
+   "desc": null
+  },
+  "commons": null
+ },
+ "tuotuo": {
+  "wiki": "脱脱",
+  "image": null
+ },
+ "boyan": {
+  "wiki": "伯颜",
+  "image": null
+ },
+ "wentianxiang": {
+  "wiki": "文天祥",
+  "image": "File:文天祥肖像.jpg",
+  "zh": {
+   "license": "Public domain",
+   "artist": "​葉衍蘭",
+   "w": 1200,
+   "h": 1910,
+   "mime": "image/jpeg",
+   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/%E6%96%87%E5%A4%A9%E7%A5%A5%E8%82%96%E5%83%8F.jpg/1280px-%E6%96%87%E5%A4%A9%E7%A5%A5%E8%82%96%E5%83%8F.jpg?utm_source=zh.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "desc": "​文天祥肖像，葉衍蘭繪，出自《叶衍兰历代名人画像册》"
+  },
+  "commons": {
+   "license": "Public domain",
+   "artist": "Ye Yanlan",
+   "w": 1200,
+   "h": 1910,
+   "mime": "image/jpeg",
+   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/%E6%96%87%E5%A4%A9%E7%A5%A5%E8%82%96%E5%83%8F.jpg/1280px-%E6%96%87%E5%A4%A9%E7%A5%A5%E8%82%96%E5%83%8F.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  }
+ },
+ "zhuyuanzhang": {
+  "wiki": "朱元璋",
+  "image": "File:Portrait_assis_de_l'empereur_Ming_Taizu.jpg",
+  "zh": {
+   "license": null,
+   "artist": null,
+   "w": null,
+   "h": null,
+   "mime": null,
+   "thumb": null,
+   "desc": null
+  },
+  "commons": null
+ },
+ "marcopolo": {
+  "wiki": "马可·波罗",
+  "image": "File:Marco_Polo_-_costume_tartare.jpg",
+  "zh": {
+   "license": null,
+   "artist": null,
+   "w": null,
+   "h": null,
+   "mime": null,
+   "thumb": null,
+   "desc": null
+  },
+  "commons": null
+ },
+ "phagspa_person": {
+  "wiki": "八思巴",
+  "image": "File:Chogyal.JPG",
+  "zh": {
+   "license": null,
+   "artist": null,
+   "w": null,
+   "h": null,
+   "mime": null,
+   "thumb": null,
+   "desc": null
+  },
+  "commons": {
+   "license": "Public domain",
+   "artist": "",
+   "w": 1200,
+   "h": 1438,
+   "mime": "image/jpeg",
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/0/03/Chogyal.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+  }
+ },
+ "yonglepalace": {
+  "wiki": "永乐宫",
+  "image": "File:无极之殿.jpg",
+  "zh": {
+   "license": "CC BY-SA 4.0",
+   "artist": "Patrick20242023",
+   "w": 1200,
+   "h": 776,
+   "mime": "image/jpeg",
+   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/%E6%97%A0%E6%9E%81%E4%B9%8B%E6%AE%BF.jpg/1280px-%E6%97%A0%E6%9E%81%E4%B9%8B%E6%AE%BF.jpg?utm_source=zh.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "desc": "无极之殿正照（广角）"
+  },
+  "commons": {
+   "license": "CC BY-SA 4.0",
+   "artist": "Patrick20242023",
+   "w": 1200,
+   "h": 776,
+   "mime": "image/jpeg",
+   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/%E6%97%A0%E6%9E%81%E4%B9%8B%E6%AE%BF.jpg/1280px-%E6%97%A0%E6%9E%81%E4%B9%8B%E6%AE%BF.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  }
+ },
+ "chaoyuan": {
+  "wiki": "永乐宫壁画",
+  "image": null
+ },
+ "juyunguan": {
+  "wiki": "居庸关云台",
+  "image": "File:Juyongguan04.JPG",
+  "zh": {
+   "license": null,
+   "artist": null,
+   "w": null,
+   "h": null,
+   "mime": null,
+   "thumb": null,
+   "desc": null
+  },
+  "commons": {
+   "license": "CC BY-SA 2.5",
+   "artist": "SMartneddy",
+   "w": 1200,
+   "h": 900,
+   "mime": "image/jpeg",
+   "thumb": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Juyongguan04.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+  }
+ },
+ "dadu": {
+  "wiki": "元大都",
+  "image": null
+ },
+ "xanadu": {
+  "wiki": "元上都",
+  "image": "File:Xanadu_(54565367991).jpg",
+  "zh": {
+   "license": null,
+   "artist": null,
+   "w": null,
+   "h": null,
+   "mime": null,
+   "thumb": null,
+   "desc": null
+  },
+  "commons": null
+ },
+ "bluewhite": {
+  "wiki": "元青花",
+  "image": null
+ },
+ "yuanqu": {
+  "wiki": "元曲",
+  "image": "File:Yuan_qu.jpg",
+  "zh": {
+   "license": null,
+   "artist": null,
+   "w": null,
+   "h": null,
+   "mime": null,
+   "thumb": null,
+   "desc": null
+  },
+  "commons": null
+ },
+ "doueyuan": {
+  "wiki": "窦娥冤",
+  "image": "File:Dou_E_and_Donkey_Zhang.jpg",
+  "zh": {
+   "license": null,
+   "artist": null,
+   "w": null,
+   "h": null,
+   "mime": null,
+   "thumb": null,
+   "desc": null
+  },
+  "commons": null
+ },
+ "xixiangji": {
+  "wiki": "西厢记",
+  "image": "File:ChenLaolian.jpg",
+  "zh": {
+   "license": null,
+   "artist": null,
+   "w": null,
+   "h": null,
+   "mime": null,
+   "thumb": null,
+   "desc": null
+  },
+  "commons": {
+   "license": "Public domain",
+   "artist": "Chen Hongshou",
+   "w": 1200,
+   "h": 953,
+   "mime": "image/jpeg",
+   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/ChenLaolian.jpg/1280px-ChenLaolian.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  }
+ },
+ "fuchun_wiki": {
+  "wiki": "富春山居图",
+  "image": null
+ },
+ "wangzhen": {
+  "wiki": "王祯",
+  "image": null
+ },
+ "shoushili": {
+  "wiki": "授时历",
+  "image": null
+ },
+ "zhongtong_note": {
+  "wiki": "中统元宝交钞",
+  "image": null
+ },
+ "zhiyuan_note": {
+  "wiki": "至元通行宝钞",
+  "image": null
+ },
+ "secret_history": {
+  "wiki": "蒙古秘史",
+  "image": "File:Secret_history.jpg",
+  "zh": {
+   "license": null,
+   "artist": null,
+   "w": null,
+   "h": null,
+   "mime": null,
+   "thumb": null,
+   "desc": null
+  },
+  "commons": null
+ },
+ "wenei": {
+  "wiki": "文永之役",
+  "image": null
+ },
+ "ekotoba": {
+  "wiki": "蒙古袭来的绘词",
+  "image": null
+ },
+ "yashan": {
+  "wiki": "崖山海战",
+  "image": null
+ },
+ "diaoyu": {
+  "wiki": "钓鱼城之战",
+  "image": null
+ },
+ "sakya": {
+  "wiki": "萨迦寺",
+  "image": "File:TIB-sakya-nordkloster.jpg",
+  "zh": {
+   "license": null,
+   "artist": null,
+   "w": null,
+   "h": null,
+   "mime": null,
+   "thumb": null,
+   "desc": null
+  },
+  "commons": {
+   "license": "CC BY-SA 3.0",
+   "artist": "Bgabel",
+   "w": 1200,
+   "h": 797,
+   "mime": "image/jpeg",
+   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/TIB-sakya-nordkloster.jpg/1280px-TIB-sakya-nordkloster.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  }
+ },
+ "phagspa_script": {
+  "wiki": "八思巴文",
+  "image": null
+ },
+ "moni": {
+  "wiki": "摩尼光佛",
+  "image": null
+ },
+ "quanzhou": {
+  "wiki": "泉州",
+  "image": null
+ },
+ "beiyuan": {
+  "wiki": "北元",
+  "image": "File:Map_of_the_Northern_Yuan.png",
+  "zh": {
+   "license": null,
+   "artist": null,
+   "w": null,
+   "h": null,
+   "mime": null,
+   "thumb": null,
+   "desc": null
+  },
+  "commons": null
+ },
+ "yuanchao_map": {
+  "wiki": "元朝",
+  "image": "File:Yuan_dynasty_under_Kublai_Khan.png",
+  "zh": {
+   "license": null,
+   "artist": null,
+   "w": null,
+   "h": null,
+   "mime": null,
+   "thumb": null,
+   "desc": null
+  },
+  "commons": null
+ },
+ "menggu_map": {
+  "wiki": "蒙古帝国",
+  "image": "File:Mongol_Empire_map_2.gif",
+  "zh": {
+   "license": null,
+   "artist": null,
+   "w": null,
+   "h": null,
+   "mime": null,
+   "thumb": null,
+   "desc": null
+  },
+  "commons": null
+ },
+ "zhenla": {
+  "wiki": "真腊风土记",
+  "image": "File:The_Customs_of_Cambodia_by_Zhou_Daguan.jpg",
+  "zh": {
+   "license": null,
+   "artist": null,
+   "w": null,
+   "h": null,
+   "mime": null,
+   "thumb": null,
+   "desc": null
+  },
+  "commons": null
+ },
+ "jingshi": {
+  "wiki": "经世大典",
+  "image": "File:元经世大典地理图.png",
+  "zh": {
+   "license": "Public domain",
+   "artist": "赵世延、虞集 等",
+   "w": 1200,
+   "h": 751,
+   "mime": "image/png",
+   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/%E5%85%83%E7%BB%8F%E4%B8%96%E5%A4%A7%E5%85%B8%E5%9C%B0%E7%90%86%E5%9B%BE.png/1280px-%E5%85%83%E7%BB%8F%E4%B8%96%E5%A4%A7%E5%85%B8%E5%9C%B0%E7%90%86%E5%9B%BE.png?utm_source=zh.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "desc": "​中国国家图书馆藏藏魏氏古微堂清道光24年（1844）版《海国图志》中所附元《经世大典》地理图。该图本为元至顺二年（1331）赵世延、虞集等"
+  },
+  "commons": {
+   "license": "Public domain",
+   "artist": "赵世延、虞集 等",
+   "w": 1200,
+   "h": 751,
+   "mime": "image/png",
+   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/%E5%85%83%E7%BB%8F%E4%B8%96%E5%A4%A7%E5%85%B8%E5%9C%B0%E7%90%86%E5%9B%BE.png/1280px-%E5%85%83%E7%BB%8F%E4%B8%96%E5%A4%A7%E5%85%B8%E5%9C%B0%E7%90%86%E5%9B%BE.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  }
+ },
+ "dayuan_coin_wiki": {
+  "wiki": "大元通宝",
+  "image": null
+ },
+ "zhanchi": {
+  "wiki": "站赤",
+  "image": null
+ },
+ "dishi": {
+  "wiki": "帝师",
+  "image": null
+ },
+ "zhenjin": {
+  "wiki": "太子真金",
+  "image": null
+ },
+ "nongshu": {
+  "wiki": "农书",
+  "image": null
+ },
+ "sishu": {
+  "wiki": "四书章句集注",
+  "image": "File:The_Four_Books,_with_a_Collection_of_Comments.jpg",
+  "zh": {
+   "license": null,
+   "artist": null,
+   "w": null,
+   "h": null,
+   "mime": null,
+   "thumb": null,
+   "desc": null
+  },
+  "commons": null
+ }
+}

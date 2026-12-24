@@ -1,0 +1,64 @@
+# 测试记录（TESTS）
+
+测试日期：2026-12-23 至 2026-12-24。环境：macOS（darwin arm64）、
+Python 3.14、Node 24、Chrome（headless）、Lighthouse 13.9.1、Playwright（MCP）。
+本地服务：`python3 -m http.server 8791`。
+
+## 一、功能测试（Playwright，15 个页面全量遍历）
+
+| 检查项 | 结果 |
+|---|---|
+| 每页 `<title>` / `<h1>` / `lang=zh-CN` / 跳转链接 / 主导航存在 | 15/15 通过 |
+| 控制台错误（console error） | 15/15 页 0 错误 |
+| 破图（naturalWidth=0，含强制加载 lazy 图后复测） | 0 破图（共 38 幅图像引用） |
+| 编年页：66 件事件渲染、6 阶段分组 | 通过 |
+| 编年页：类别筛选（如 econ → 7 件）、再点恢复 | 通过 |
+| 编年页：检索「科举」→ 5 件 | 通过 |
+| 首页轨道锚点（如 #e1351）跳转并高亮 | 通过 |
+| 术语弹出卡：focus「成吉思汗」→ 弹出释义 | 通过 |
+| 移动端（390px）：目录折叠为 details、导航横滑溢出 | 通过 |
+| 全文件乱码/占位词扫描（scripts/check_quality.py，20 文件） | 0 问题 |
+
+## 二、Lighthouse 审计
+
+| 页面 / 预设 | 性能 | 可访问性 | 最佳实践 | SEO |
+|---|---|---|---|---|
+| index（mobile） | 91 | 100 | 100 | 100 |
+| index（mobile，字体改 link 前） | 88 | 100 | 100 | 100 |
+| timeline（desktop） | 97 | 100 | 100 | 100 |
+| arts（desktop） | — | 100 | 100 | — |
+| sources（desktop，对比度修复前） | — | 96 | 100 | — |
+| sources（desktop，修复后） | — | 100 | 100 | — |
+
+指标（index mobile）：FCP/LCP 2.8s、TBT 0ms、CLS 0、Speed Index 2.8s
+（localhost + Lighthouse 移动端节流模拟）。
+
+## 三、依据测试结果所做的修改
+
+1. **滚动浮现兜底**：整页截图/异常环境下 `.reveal` 元素不触发 IntersectionObserver
+   导致空白 → 增加 2.8s 兜底显示 + 放宽 rootMargin。
+2. **字体加载**：CSS `@import` 改为 HTML `<link>`（消除渲染阻塞瀑布），
+   移动端性能 88 → 91，FCP 3.1s → 2.8s。
+3. **可访问性**：编年页事件标题 h4 → h3（修复 heading-order 跳级）；
+   页脚 h4 → h3；brand 链接移除与可见文本不一致的 aria-label；
+   搜索框 placeholder 与 aria-label 统一。可访问性 98 → 100。
+4. **对比度**：--ink-3 由 #77828d 加深为 #5c6773，修复术语表拼音小字对比度
+   （sources 96 → 100）。
+5. **图片修正**：移除内容不可核实的两张图（元明宗「像」实为曼荼罗、无描述之
+   Chogyal.JPG），改以萨迦寺、丘处机像等可核实图像；补萧何梅瓶（CC BY-SA 署名）。
+6. **favicon**：内联 SVG「元」字圆标，消除 /favicon.ico 404。
+
+## 四、截图记录（docs/shots/）
+
+- index-desktop.png / index-mobile.png：首页巨幕、数字带、卷目、轨道、页脚。
+- timeline-desktop.png：编年页头部、筛选 chips、检索框、阶段标题。
+- emperors-desktop.png：世系图、十一帝帝卡、继承六模式。
+- arts-desktop.png / arts-mobile.png：元曲与艺术双栏/单栏。
+- sources-desktop.png：史料页与图片许可表。
+
+## 五、已知限制
+
+- 字体需联网加载；离线回退系统楷体/宋体，版式轻微变化但不影响阅读。
+- Lighthouse 性能分受 localhost + 节流模拟影响，绝对值不代表真实网络环境。
+- 部分图像（CC BY-SA）要求署名—相同方式共享；本站已在图注与许可表署名。
+- 北元下限（1388/1402）等学术分歧，本站并列诸说而不强解。

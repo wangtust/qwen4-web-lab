@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>多轨时间轴 · 220—589 —— 魏晋南北朝</title>
+<meta name="description" content="魏晋南北朝多轨大事编年：中原魏晋、北方十六国北朝、南方东晋南朝、文化科技宗教四轨并行，可按轨筛选。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23a03c2e'/%3E%3Ctext x='16' y='23' font-size='18' text-anchor='middle' fill='%23f6efe0' font-family='serif'%3E%E9%AD%8F%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/css/style.min.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="../index.html">
+      <span class="brand-seal" aria-hidden="true">魏晉</span>
+      <span class="brand-name">魏晋南北朝<small>220—589 · 分裂与融合</small></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">目录</button>
+    <nav class="nav" id="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="timeline.html" aria-current="page">时间轴</a>
+      <a href="dynasties.html">政权谱系</a>
+      <a href="migration.html">迁徙融合</a>
+      <a href="grottoes.html">石窟展</a>
+      <a href="culture.html">文翰科技</a>
+      <a href="sources.html">史料出处</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero compact">
+  <svg class="hero-mountains" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0,320 L0,210 Q120,150 240,196 T480,180 T720,214 T960,168 T1200,206 T1440,178 L1440,320 Z" fill="#1c262c" opacity=".85"/>
+    <path d="M0,320 L0,258 Q160,206 320,246 T640,238 T960,262 T1280,232 T1440,252 L1440,320 Z" fill="#161e23"/>
+  </svg>
+  <div class="hero-in">
+    <h1 class="hero-title">编年<span class="accent">四轨</span></h1>
+    <div class="hero-side">
+      <p class="hero-kicker">220 —— 589 · 五十六组年份 · 五十八件大事</p>
+      <p class="hero-lede">同一年的北方与南方，往往在上演完全不同的戏。把四条轨并排放在一起，<em>分裂</em>才不再是混乱，而是一种可以被读出的结构。</p>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+  <section class="juan" style="padding-top:48px">
+    <div class="juan-head"><span class="juan-no">读法</span><h2>四轨并行</h2></div>
+    <hr class="rule-ink">
+    <p class="juan-sub">点选轨别可高亮该轨事件、淡化其余；年份左侧的竖线是全站统一的"编年之骨"。</p>
+    <div class="tl-controls" role="group" aria-label="按轨筛选">
+      <button class="chip" type="button" data-kind="all" aria-pressed="true">全部</button>
+      <button class="chip c-jin" type="button" data-kind="jin" aria-pressed="false">中原 · 曹魏西晋</button>
+      <button class="chip c-north" type="button" data-kind="north" aria-pressed="false">北方 · 十六国北朝</button>
+      <button class="chip c-south" type="button" data-kind="south" aria-pressed="false">南方 · 东晋南朝</button>
+      <button class="chip c-culture" type="button" data-kind="culture" aria-pressed="false">文化 · 科技 · 宗教</button>
+    </div>
+
+    <div class="tl-era" aria-hidden="true">
+      <div style="flex:97">三国 · 西晋（220—316）</div>
+      <div style="flex:104">东晋 · 十六国（317—420）</div>
+      <div style="flex:170">南北朝（420—589）</div>
+    </div>
+
+    <div class="tl-body" id="tl-body"><!-- 由 timeline.js 渲染 --></div>
+
+    <div class="classical" style="margin-top:40px">
+      读史之所以难，不在事之寡，而在事之并：同一页史书里，建康的清谈与平城的凿窟、寿阳的叛旗与江陵的书声同时发生。
+      <span class="note">—— 编例说明：本表以"轨"代"世纪"，轨内编年、轨间对照；文化轨不按地理而按"事的性质"归轨。</span>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-in">
+    <div><h3>关于本站</h4><p>以开放许可的真实图像与正史文献为基础的<br>魏晋南北朝深度学习专题。</p></div>
+    <div><h3>导航</h4><p><a href="../index.html">首页</a> · <a href="dynasties.html">谱系</a> · <a href="migration.html">迁徙</a><br><a href="grottoes.html">石窟</a> · <a href="culture.html">文翰</a> · <a href="sources.html">出处</a></p></div>
+    <div><h3>版权与许可</h4><p>图像许可详见<a href="sources.html">版权表</a>。</p></div>
+  </div>
+  <p class="fine">本站内容仅供学习研究。build 2026-12</p>
+</footer>
+
+<script src="../assets/js/timeline.js" defer></script>
+<script src="../assets/js/main.js" defer></script>
+</body>
+</html>

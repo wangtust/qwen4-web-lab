@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>人物志与关系网 · 三国史乘</title>
+<meta name="description" content="曹操、刘备、孙权、诸葛亮、司马懿主传，十三位群像小传，以及可拖拽、可筛选的二十一人关系网络。">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/css/style.css">
+<style>
+.person-feature.flash{outline:3px solid var(--cinnabar);outline-offset:6px}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<header class="site-header">
+  <div class="bar">
+    <a class="brand" href="../index.html"><span class="seal sm"><span class="v">三国</span></span>三国史乘</a>
+    <button class="nav-toggle" aria-expanded="false" aria-label="打开目录">目录 ☰</button>
+    <nav class="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="timeline.html">编年</a>
+      <a href="map.html">舆图</a>
+      <a href="battles.html">战役</a>
+      <a href="characters.html" class="active">人物</a>
+      <a href="system.html">制度</a>
+      <a href="yanyi.html">对照</a>
+      <a href="sources.html">史料</a>
+    </nav>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="inner">
+    <span class="volume-tag">人物卷</span>
+    <div>
+      <div class="kicker">主传五 · 群像十三 · 关系网络二十一人</div>
+      <h1>人物志</h1>
+      <p class="sub">时势造英雄，英雄亦造时势。五传观其志业，十三传观其风貌；更以关系网络，观汉末三国人物之交织与离合。</p>
+    </div>
+  </div>
+</section>
+
+<main class="container">
+  <section class="section" id="feature">
+    <div class="section-head">
+      <span class="volume-tag">主传</span>
+      <div class="titles"><h2>五传</h2><div class="rule"></div>
+      <p>点击关系网中的人名可跳转至相应小传。</p></div>
+    </div>
+    <div id="char-host"></div>
+  </section>
+
+  <section class="section" id="net">
+    <div class="section-head">
+      <span class="volume-tag">网络</span>
+      <div class="titles"><h2>人物关系网</h2><div class="rule"></div>
+      <p>力导向布局，可拖拽节点、悬停看邻接、按关系类型筛选。连线之色：金君臣、朱亲缘、绿盟友、深红仇敌、青对手、赭交好。</p></div>
+    </div>
+    <div class="filters" id="net-filters" aria-label="关系筛选"></div>
+    <div class="net-wrap"><div id="net-host"></div></div>
+  </section>
+
+  <section class="section" id="grid">
+    <div class="section-head">
+      <span class="volume-tag">群像</span>
+      <div class="titles"><h2>十三家小传</h2><div class="rule"></div></div>
+    </div>
+    <div class="person-grid" id="grid-host"></div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="cols">
+    <div>
+      <h3>三国史乘</h4>
+      <p>以汉漆与简牍为意象的三国历史深度学习站。纯静态页面，数据存于 assets/js，离线可用。</p>
+    </div>
+    <div>
+      <h3>本卷</h4>
+      <ul>
+        <li><a href="#feature">五传</a></li>
+        <li><a href="#net">关系网</a></li>
+        <li><a href="#grid">群像</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>姊妹页</h4>
+      <ul>
+        <li><a href="timeline.html">大事编年</a></li>
+        <li><a href="yanyi.html">史实演义对照</a></li>
+        <li><a href="sources.html">史料与版权</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="legal">图片与文字素材来源、许可详见 docs/references.md；本站仅供学习研究。</div>
+</footer>
+<button id="toTop" aria-label="返回顶部">↑</button>
+<script src="../assets/js/main.js"></script>
+<script src="../assets/js/data-map-shapes.js"></script>
+<script src="../assets/js/data-chars-1.js"></script>
+<script src="../assets/js/data-chars-2.js"></script>
+<script src="../assets/js/data-net.js"></script>
+<script src="../assets/js/net.js"></script>
+<script>
+(function(){
+  var host=document.getElementById("char-host");
+  var FC={wei:"曹魏",shu:"蜀汉",wu:"孙吴",jin:"司马晋",qun:"群雄"};
+  [].concat(window.CHARS1,window.CHARS2).forEach(function(c){
+    var img=c.img?('<img src="../'+c.img+'" alt="'+c.name+'画像" loading="lazy" style="width:150px;margin:14px auto 0;border:1px solid var(--line-dark)">'):"";
+    host.appendChild(window.el("div",{class:"person-feature reveal",id:"p-"+c.id,html:
+      '<div class="person-id"><div class="zi">'+c.name+'</div><div class="nm">字'+c.zi+'</div>'+
+      '<div class="life">'+c.life+'</div><div class="fid"><span class="f-tag f-'+c.fac+'">'+FC[c.fac]+'</span></div>'+
+      '<div class="life" style="margin-top:10px">'+c.role+'</div>'+img+'</div>'+
+      '<div class="person-body">'+c.bio.map(function(b){return '<h3>'+b.h+'</h3><p>'+b.p+'</p>';}).join("")+
+      '<div class="ping"><b>史评</b> · '+c.ping+'</div></div>'}));
+  });
+  var g=document.getElementById("grid-host");
+  window.CHAR_GRID.forEach(function(p){
+    g.appendChild(window.el("div",{class:"person-card f-"+p.f+"-top",html:
+      "<h3>"+p.n+' <span class="f-tag f-'+p.f+'">'+FC[p.f]+"</span></h3>"+
+      '<div class="role">'+p.r+"</div><p>"+p.p+"</p>"}));
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>动态势力舆图 · 三国史乘</title>
+<meta name="description" content="以中平元年（184）至天纪四年（280）十一个时代切片，动态呈现东汉末至西晋统一的中国形势变迁。">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div id="progress"></div>
+<header class="site-header">
+  <div class="bar">
+    <a class="brand" href="../index.html"><span class="seal sm"><span class="v">三国</span></span>三国史乘</a>
+    <button class="nav-toggle" aria-expanded="false" aria-label="打开目录">目录 ☰</button>
+    <nav class="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="timeline.html">编年</a>
+      <a href="map.html" class="active">舆图</a>
+      <a href="battles.html">战役</a>
+      <a href="characters.html">人物</a>
+      <a href="system.html">制度</a>
+      <a href="yanyi.html">对照</a>
+      <a href="sources.html">史料</a>
+    </nav>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="inner">
+    <span class="volume-tag">舆图卷</span>
+    <div>
+      <div class="kicker">动态势力地图 · 十一个时代切片</div>
+      <h1>形势舆图</h1>
+      <p class="sub">自中平元年黄巾鼓噪，至天纪四年王濬楼船东下。切换年号，观州郡之染易、形势之聚散。图中州界、海岸、山川皆依两汉十三州部之意绘为示意，非精确历史边界。</p>
+    </div>
+  </div>
+</section>
+
+<main class="container">
+  <section class="section" id="map">
+    <div class="era-strip" id="era-chips" role="tablist" aria-label="时代选择"></div>
+    <div class="map-layout">
+      <div>
+        <div class="map-frame"><div id="map-svg-host"></div></div>
+        <div class="map-legend" aria-hidden="true">
+          <span><i class="f-dot" style="background:#8a7a5c"></i>汉室</span>
+          <span><i class="f-dot" style="background:#b8912a"></i>黄巾</span>
+          <span><i class="f-dot" style="background:#6b5d4f"></i>群雄</span>
+          <span><i class="f-dot" style="background:#2f4d6d"></i>曹魏</span>
+          <span><i class="f-dot" style="background:#a63b2a"></i>蜀汉</span>
+          <span><i class="f-dot" style="background:#3f6b52"></i>孙吴</span>
+          <span><i class="f-dot" style="background:#8f6f1c"></i>司马晋</span>
+        </div>
+        <div class="map-tools">
+          <button class="btn" id="era-play">▶ 自动推演</button>
+        </div>
+      </div>
+      <aside class="panel era-info" id="era-info" aria-live="polite"></aside>
+    </div>
+  </section>
+
+  <section class="section" id="notes">
+    <div class="section-head">
+      <span class="volume-tag">读图要旨</span>
+      <div class="titles"><h2>如何读这幅图</h2><div class="rule"></div></div>
+    </div>
+    <div class="grid-2">
+      <div class="panel">
+        <h3>州与州部</h3>
+        <p>汉武帝置十三州部，为监察区；东汉末改州牧，州遂成军政实体。本图以冀、幽、青、徐、兖、豫、雍、凉、益、荆、扬、交十二州为骨，与章武、黄龙间实际分州略相容。图中颜色表势力归属：同一州内往往郡县错落、举旗不一，示意从之。</p>
+      </div>
+      <div class="panel">
+        <h3>长江与汉水</h3>
+        <p>三国之形势，重在荆、扬二州：上游巴蜀顺流东下，中游襄阳控汉南北，下游建业据湖海之饶。赤壁、夷陵、江陵之得失，皆以此为轴。观 208、219、263、280 四切片，长江一线之聚散瞭然。</p>
+      </div>
+      <div class="panel">
+        <h3>关中与河北</h3>
+        <p>曹操之兴，本于兖豫；袁绍之败，失在河北人心。关中为长安故都，凉州出骑兵良将。211 刘备入蜀、263 邓艾出阴平，皆言巴蜀出入之险：阳平关、剑阁、阴平三道，为蜀汉之命脉。</p>
+      </div>
+      <div class="panel">
+        <h3>史料依据</h3>
+        <p>时代切片参照《三国志》本纪、传及《资治通鉴》卷六十四至七十八所记疆理人事；人口、州郡析置以《晋书·地理志》《通典》为断。地图为学习示意，精确边界请参考专业历史地图集。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="arch">
+    <div class="section-head">
+      <span class="volume-tag">地下之证</span>
+      <div class="titles"><h2>舆图之下：考古所见三国</h2><div class="rule"></div>
+      <p>文献之外，地下之物最可征信。以下两例，一在北地、一在江南，恰为魏吴两国之镜像。</p></div>
+    </div>
+    <div class="grid-2">
+      <figure class="art">
+        <img width="1500" height="1000" src="../assets/images/artifacts/caocao-gaoling.jpg" alt="安阳曹操高陵遗址博物馆所藏高陵石刻" loading="lazy">
+        <figcaption><b>曹操高陵</b> · 河南安阳。2009 年发现，经论证为曹操葬所“西林”，出土“魏武王”石牌等刻石，证实《宋书·礼志》所记魏文帝终服遗制。图片来自维基百科共享资源，许可见《参考资料》。</figcaption>
+      </figure>
+      <figure class="art">
+        <img width="1500" height="1125" src="../assets/images/artifacts/zhu-ran-lacquer.jpg" alt="朱然墓模型或出土漆器" loading="lazy">
+        <figcaption><b>朱然墓</b> · 安徽马鞍山。赤乌十二年（249）卒，1984 年发掘，出土漆木器百余件，“宫闱宴乐图”漆案、“贵族生活图”漆盘为六朝漆画孤例，弥补三国绘画实物之阙。图片来自维基百科共享资源。</figcaption>
+      </figure>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="cols">
+    <div>
+      <h3>三国史乘</h4>
+      <p>以汉漆与简牍为意象的三国历史深度学习站。纯静态页面，数据存于 assets/js，离线可用。</p>
+    </div>
+    <div>
+      <h3>本卷</h4>
+      <ul>
+        <li><a href="#map">动态舆图</a></li>
+        <li><a href="#notes">读图要旨</a></li>
+        <li><a href="#arch">考古所见</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>姊妹页</h4>
+      <ul>
+        <li><a href="timeline.html">大事编年</a></li>
+        <li><a href="battles.html">战役解说</a></li>
+        <li><a href="sources.html">史料与版权</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="legal">图片与文字素材来源、许可详见 docs/references.md；本站仅供学习研究。</div>
+</footer>
+<button id="toTop" aria-label="返回顶部">↑</button>
+<script src="../assets/js/main.js"></script>
+<script src="../assets/js/data-map-shapes.js"></script>
+<script src="../assets/js/data-map-eras.js"></script>
+<script src="../assets/js/map.js"></script>
+</body>
+</html>

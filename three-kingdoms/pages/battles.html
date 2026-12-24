@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>战役解说 · 官渡 赤壁 夷陵 · 三国史乘</title>
+<meta name="description" content="官渡、赤壁、夷陵三大战役分阶段解说：兵力将帅、形势研判、行军攻守示意与战后影响，兼及其他重要战役。">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div id="progress"></div>
+<header class="site-header">
+  <div class="bar">
+    <a class="brand" href="../index.html"><span class="seal sm"><span class="v">三国</span></span>三国史乘</a>
+    <button class="nav-toggle" aria-expanded="false" aria-label="打开目录">目录 ☰</button>
+    <nav class="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="timeline.html">编年</a>
+      <a href="map.html">舆图</a>
+      <a href="battles.html" class="active">战役</a>
+      <a href="characters.html">人物</a>
+      <a href="system.html">制度</a>
+      <a href="yanyi.html">对照</a>
+      <a href="sources.html">史料</a>
+    </nav>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="inner">
+    <span class="volume-tag">战役卷</span>
+    <div>
+      <div class="kicker">分阶段解说 · 示意地图 · 兵力将帅</div>
+      <h1>三大战役</h1>
+      <p class="sub">官渡定北方，赤壁成鼎足，夷陵定荆益之局。三役皆以少击众、以险制奇，而成败异趣。逐阶段观之，可以知兵的形势、心理与地理。</p>
+    </div>
+  </div>
+</section>
+
+<main class="container">
+  <section class="section">
+    <div class="battle-tabs" id="battle-tabs" role="tablist" aria-label="战役选择"></div>
+    <div id="battle-host"></div>
+  </section>
+
+  <section class="section" id="compare">
+    <div class="section-head">
+      <span class="volume-tag">观三役</span>
+      <div class="titles"><h2>三役比较：同样的以弱击强，不同的结局</h2><div class="rule"></div></div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>维度</th><th>官渡（200）</th><th>赤壁（208）</th><th>夷陵（221—222）</th></tr></thead>
+        <tbody>
+          <tr><td>强弱</td><td>操弱绍强</td><td>孙刘弱曹操强</td><td>吴弱蜀强（倾国之兵）</td></tr>
+          <tr><td>主将</td><td>曹操亲征，荀彧谋画</td><td>周瑜都督，刘备配合作战</td><td>陆逊一军统制</td></tr>
+          <tr><td>决胜</td><td>烧乌巢，断其粮</td><td>火攻连船，因其弊</td><td>避其锋，待其疲，火其营</td></tr>
+          <tr><td>内因</td><td>绍多疑少断，部属相猜</td><td>曹军河北之众未附，血疫兼作</td><td>先主怨兵，树栅连营，失地利</td></tr>
+          <tr><td>后果</td><td>北方归一</td><td>三分初形</td><td>蜀汉衰，吴蜀复好</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="quote">“兵者，诡道也。故能而示之不能，用而示之不用。”<span class="src">——《孙子兵法·计篇》 · 三役皆行之</span></div>
+  </section>
+
+  <section class="section" id="mini">
+    <div class="section-head">
+      <span class="volume-tag">其他战役</span>
+      <div class="titles"><h2>要役简表</h2><div class="rule"></div></div>
+    </div>
+    <div class="mini-battles" id="mini-host"></div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="cols">
+    <div>
+      <h3>三国史乘</h4>
+      <p>以汉漆与简牍为意象的三国历史深度学习站。纯静态页面，数据存于 assets/js，离线可用。</p>
+    </div>
+    <div>
+      <h3>本卷</h4>
+      <ul>
+        <li><a href="#compare">三役比较</a></li>
+        <li><a href="#mini">要役简表</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>姊妹页</h4>
+      <ul>
+        <li><a href="map.html">动态舆图</a></li>
+        <li><a href="timeline.html">大事编年</a></li>
+        <li><a href="yanyi.html">史实演义对照</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="legal">图片与文字素材来源、许可详见 docs/references.md；本站仅供学习研究。</div>
+</footer>
+<button id="toTop" aria-label="返回顶部">↑</button>
+<script src="../assets/js/main.js"></script>
+<script src="../assets/js/data-battles.js"></script>
+<script src="../assets/js/battles.js"></script>
+</body>
+</html>

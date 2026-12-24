@@ -1,0 +1,66 @@
+→ assets/images/portraits/gaozu.jpg
+    OK 642901B  Public domain  File:TangGaozu.jpg
+→ assets/images/portraits/taizong.jpg
+    OK 849943B  Public domain  File:TangTaizong.jpg
+→ assets/images/portraits/wuzetian.jpg
+    OK 126835B  Public domain  File:A Tang Dynasty Empress Wu Zetian.JPG
+→ assets/images/portraits/xuanzong-longji.jpg
+    -- 未找到
+→ assets/images/portraits/suzong.jpg
+    !! 下载重试 1: HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+    !! 下载重试 2: HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+    !! 下载重试 3: HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+    FAIL 0B  Public domain  File:TangSuzong.jpg
+→ assets/images/portraits/xianzong.jpg
+    OK 71701B  Public domain  File:TangXianzong.jpg
+→ assets/images/portraits/yizong.jpg
+    OK 69597B  Public domain  File:TangYizong.jpg
+→ assets/images/paintings/wudaozi.jpg
+    -- 未找到
+→ assets/images/paintings/daolian-tu.jpg
+    -- 未找到
+→ assets/images/paintings/zhousfang.jpg
+    OK 226962B  Public domain  File:Zhou Fang. Court Ladies Playing Double-sixes. Freer Gallery of Art.jpg
+→ assets/images/paintings/niuzi.jpg
+    -- 未找到
+→ assets/images/paintings/gaoyi-tu.jpg
+    -- 未找到
+→ assets/images/calligraphy/jiuchengqian.jpg
+    -- 未找到
+→ assets/images/calligraphy/duobaota.jpg
+    OK 1036776B  CC0  File:MET LC-1977 375 13 at-001.jpg
+→ assets/images/calligraphy/ziyutie.jpg
+    -- 未找到
+→ assets/images/artifacts/sancai-camel.jpg
+    -- 未找到
+→ assets/images/artifacts/manaobei.jpg
+    -- 未找到
+→ assets/images/artifacts/wuma-hu.jpg
+    … 429，等待 3s
+    … 429，等待 6s
+    … 429，等待 12s
+    … 429，等待 24s
+    -- 未找到
+→ assets/images/artifacts/mise-ci.jpg
+    -- 未找到
+→ assets/images/artifacts/zhaoling.jpg
+    -- 未找到
+→ assets/images/dunhuang/mogao.jpg
+    -- 未找到
+→ assets/images/dunhuang/tang-mural.jpg
+    -- 未找到
+→ assets/images/architecture/foguangsi.jpg
+    -- 未找到
+→ assets/images/architecture/daminggong.jpg
+    -- 未找到
+→ assets/images/books/diamond-sutra.jpg
+    -- 未找到
+→ assets/images/maps/tang-map.jpg
+    -- 未找到
+→ assets/images/maps/changan.jpg
+    !! 下载重试 1: HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+    !! 下载重试 2: HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+    !! 下载重试 3: HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)
+    FAIL 0B  CC BY-SA 4.0  File:Chang'an of Tang.jpg
+
+完成：7/27 成功

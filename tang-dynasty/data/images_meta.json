@@ -1,0 +1,320 @@
+[
+  {
+    "path": "assets/images/portraits/gaozong.jpg",
+    "status": "download_failed",
+    "commons_file": "Gaozong of Song.jpg",
+    "commons_page": "https://commons.wikimedia.org/wiki/File%3AGaozong_of_Song.jpg",
+    "license": "Public domain",
+    "artist": "Unknown authorUnknown author",
+    "original_px": "356x404",
+    "downloaded_url": "https://upload.wikimedia.org/wikipedia/commons/7/74/Gaozong_of_Song.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "bytes": 0
+  },
+  {
+    "path": "assets/images/portraits/zhongzong.jpg",
+    "status": "ok",
+    "commons_file": "Tang Zhongzong.png",
+    "commons_page": "https://commons.wikimedia.org/wiki/File%3ATang_Zhongzong.png",
+    "license": "Public domain",
+    "artist": "Because the artists have died over 100 years, so unknown.",
+    "original_px": "200x193",
+    "downloaded_url": "https://upload.wikimedia.org/wikipedia/commons/5/5e/Tang_Zhongzong.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "bytes": 9175
+  },
+  {
+    "path": "assets/images/portraits/ruizong.jpg",
+    "status": "ok",
+    "commons_file": "Tang Ruizong.png",
+    "commons_page": "https://commons.wikimedia.org/wiki/File%3ATang_Ruizong.png",
+    "license": "Public domain",
+    "artist": "Because the artists have died over 100 years, so unknown.",
+    "original_px": "340x431",
+    "downloaded_url": "https://upload.wikimedia.org/wikipedia/commons/0/09/Tang_Ruizong.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "bytes": 267593
+  },
+  {
+    "path": "assets/images/portraits/xuanzong-longji.jpg",
+    "status": "ok",
+    "commons_file": "李隆基像.jpg",
+    "commons_page": "https://commons.wikimedia.org/wiki/File:%E6%9D%8E%E9%9A%86%E5%9F%BA%E5%83%8F.jpg",
+    "license": "Public domain",
+    "artist": "Unknown authorUnknown author",
+    "downloaded_url": "https://commons.wikimedia.org/wiki/Special:FilePath/%E6%9D%8E%E9%9A%86%E5%9F%BA%E5%83%8F.jpg?width=1280",
+    "bytes": 238463,
+    "note": "downloaded via Special:FilePath",
+    "original_px": "1080x1202"
+  },
+  {
+    "path": "assets/images/portraits/suzong.jpg",
+    "status": "ok",
+    "commons_file": "TangSuzong.jpg",
+    "commons_page": "https://commons.wikimedia.org/wiki/File:TangSuzong.jpg",
+    "license": "Public domain",
+    "artist": "Unknown Chinese Painter.",
+    "downloaded_url": "https://commons.wikimedia.org/wiki/Special:FilePath/TangSuzong.jpg?width=500",
+    "bytes": 123859,
+    "note": "downloaded via Special:FilePath",
+    "original_px": "476x655"
+  },
+  {
+    "path": "assets/images/portraits/daizong.jpg",
+    "status": "ok",
+    "commons_file": "Tang Daizong.jpg",
+    "commons_page": "https://commons.wikimedia.org/wiki/File%3ATang_Daizong.jpg",
+    "license": "Public domain",
+    "artist": "Because the artists have died over 100 years, so unknown.",
+    "original_px": "225x312",
+    "downloaded_url": "https://upload.wikimedia.org/wikipedia/commons/b/bb/Tang_Daizong.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "bytes": 29860
+  },
+  {
+    "path": "assets/images/portraits/dezong.jpg",
+    "status": "ok",
+    "commons_file": "Tang Dezong.jpg",
+    "commons_page": "https://commons.wikimedia.org/wiki/File:Tang_Dezong.jpg",
+    "license": "Public domain",
+    "artist": "AnonymousUnknown author",
+    "downloaded_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Tang_Dezong.jpg?width=500",
+    "bytes": 61578,
+    "note": "downloaded via Special:FilePath",
+    "original_px": "343x470"
+  },
+  {
+    "path": "assets/images/portraits/muzong.jpg",
+    "status": "ok",
+    "commons_file": "Muzong.jpg",
+    "commons_page": "https://commons.wikimedia.org/wiki/File%3AMuzong.jpg",
+    "license": "Public domain",
+    "artist": "Tang Painter,",
+    "original_px": "390x480",
+    "downloaded_url": "https://upload.wikimedia.org/wikipedia/commons/c/cc/Muzong.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "bytes": 163788
+  },
+  {
+    "path": "assets/images/portraits/jingzong.jpg",
+    "status": "not_found",
+    "queries": [
+      "Tang Jingzong portrait"
+    ]
+  },
+  {
+    "path": "assets/images/portraits/wenzong.jpg",
+    "status": "ok",
+    "commons_file": "TangWenzongAlt.jpg",
+    "commons_page": "https://commons.wikimedia.org/wiki/File%3ATangWenzongAlt.jpg",
+    "license": "Public domain",
+    "artist": "Ancient Chinese Artist",
+    "original_px": "276x345",
+    "downloaded_url": "https://upload.wikimedia.org/wikipedia/commons/9/9a/TangWenzongAlt.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "bytes": 84502
+  },
+  {
+    "path": "assets/images/portraits/wuzong.jpg",
+    "status": "ok",
+    "commons_file": "Tang Wuzong.jpg",
+    "commons_page": "https://commons.wikimedia.org/wiki/File%3ATang_Wuzong.jpg",
+    "license": "Public domain",
+    "artist": "Wang Qi",
+    "original_px": "500x776",
+    "downloaded_url": "https://upload.wikimedia.org/wikipedia/commons/d/d9/Tang_Wuzong.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "bytes": 58691
+  },
+  {
+    "path": "assets/images/portraits/xuanzong-chen.jpg",
+    "status": "ok",
+    "commons_file": "Tangxuanzong.jpg",
+    "commons_page": "https://commons.wikimedia.org/wiki/File%3ATangxuanzong.jpg",
+    "license": "Public domain",
+    "artist": "Unknown authorUnknown author",
+    "original_px": "329x416",
+    "downloaded_url": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Tangxuanzong.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "bytes": 44097
+  },
+  {
+    "path": "assets/images/portraits/aidi.jpg",
+    "status": "not_found",
+    "queries": [
+      "Emperor Ai of Tang portrait"
+    ]
+  },
+  {
+    "path": "assets/images/paintings/wudaozi.jpg",
+    "status": "ok",
+    "commons_file": "八十七神仙卷.png",
+    "commons_page": "https://commons.wikimedia.org/wiki/File%3A%E5%85%AB%E5%8D%81%E4%B8%83%E7%A5%9E%E4%BB%99%E5%8D%B7.png",
+    "license": "Public domain",
+    "artist": "AnonymousUnknown author",
+    "original_px": "37992x2622",
+    "downloaded_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/%E5%85%AB%E5%8D%81%E4%B8%83%E7%A5%9E%E4%BB%99%E5%8D%B7.png/1280px-%E5%85%AB%E5%8D%81%E4%B8%83%E7%A5%9E%E4%BB%99%E5%8D%B7.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "bytes": 190122
+  },
+  {
+    "path": "assets/images/paintings/daolian-tu.jpg",
+    "status": "not_found",
+    "queries": [
+      "Zhang Xuan Daolian Tu court ladies",
+      "Daolian Tu"
+    ]
+  },
+  {
+    "path": "assets/images/paintings/niuzi.jpg",
+    "status": "ok",
+    "commons_file": "Yang Jin Five Oxen after Han Huang.jpg",
+    "commons_page": "https://commons.wikimedia.org/wiki/File%3AYang_Jin_Five_Oxen_after_Han_Huang.jpg",
+    "license": "Public domain",
+    "artist": "Yang Jin",
+    "original_px": "12000x2209",
+    "downloaded_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Yang_Jin_Five_Oxen_after_Han_Huang.jpg/1920px-Yang_Jin_Five_Oxen_after_Han_Huang.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "bytes": 164556
+  },
+  {
+    "path": "assets/images/paintings/gaoyi-tu.jpg",
+    "status": "not_found",
+    "queries": [
+      "Sun Wei Gao Yi Tu",
+      "Gao Yi Tu painter"
+    ]
+  },
+  {
+    "path": "assets/images/calligraphy/jiuchengqian.jpg",
+    "status": "ok",
+    "commons_file": "Prajnyaapaaramitaa Hridaya by Ouyang Xun.jpg",
+    "commons_page": "https://commons.wikimedia.org/wiki/File%3APrajnyaapaaramitaa_Hridaya_by_Ouyang_Xun.jpg",
+    "license": "Public domain",
+    "artist": "Ouyang Xun",
+    "original_px": "2517x1462",
+    "downloaded_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Prajnyaapaaramitaa_Hridaya_by_Ouyang_Xun.jpg/1920px-Prajnyaapaaramitaa_Hridaya_by_Ouyang_Xun.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "bytes": 653147
+  },
+  {
+    "path": "assets/images/calligraphy/ziyutie.jpg",
+    "status": "ok",
+    "commons_file": "Huaisu - Autobiography.jpg",
+    "commons_page": "https://commons.wikimedia.org/wiki/File%3AHuaisu_-_Autobiography.jpg",
+    "license": "Public domain",
+    "artist": "Huaisu",
+    "original_px": "23427x480",
+    "downloaded_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Huaisu_-_Autobiography.jpg/1920px-Huaisu_-_Autobiography.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "bytes": 38240
+  },
+  {
+    "path": "assets/images/artifacts/sancai-camel.jpg",
+    "status": "ok",
+    "commons_file": "Tang Sancai Camel and Driver.jpg",
+    "commons_page": "https://commons.wikimedia.org/wiki/File%3ATang_Sancai_Camel_and_Driver.jpg",
+    "license": "CC0",
+    "artist": "Gary Lee Todd, Ph.D.",
+    "original_px": "3888x2592",
+    "downloaded_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Tang_Sancai_Camel_and_Driver.jpg/1280px-Tang_Sancai_Camel_and_Driver.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "bytes": 161725
+  },
+  {
+    "path": "assets/images/artifacts/manaobei.jpg",
+    "status": "ok",
+    "commons_file": "Tang Agate Cup (50616899327).jpg",
+    "commons_page": "https://commons.wikimedia.org/wiki/File%3ATang_Agate_Cup_%2850616899327%29.jpg",
+    "license": "CC BY-SA 2.0",
+    "artist": "Hugh Llewelyn from Keynsham, UK",
+    "original_px": "3648x2736",
+    "downloaded_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Tang_Agate_Cup_%2850616899327%29.jpg/500px-Tang_Agate_Cup_%2850616899327%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "bytes": 35354
+  },
+  {
+    "path": "assets/images/artifacts/mise-ci.jpg",
+    "status": "ok",
+    "commons_file": "20251026 Mise Porcelain Dish.jpg",
+    "commons_page": "https://commons.wikimedia.org/wiki/File%3A20251026_Mise_Porcelain_Dish.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Windmemories",
+    "original_px": "1800x1200",
+    "downloaded_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/20251026_Mise_Porcelain_Dish.jpg/500px-20251026_Mise_Porcelain_Dish.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "bytes": 24708
+  },
+  {
+    "path": "assets/images/artifacts/zhaoling.jpg",
+    "status": "ok",
+    "commons_file": "Stone Relief Panel of Zhaoling- Battle Steed of Tang Emperor Taizong 6.jpg",
+    "commons_page": "https://commons.wikimedia.org/wiki/File%3AStone_Relief_Panel_of_Zhaoling-_Battle_Steed_of_Tang_Emperor_Taizong_6.jpg",
+    "license": "CC0",
+    "artist": "Gary Todd",
+    "original_px": "5184x3456",
+    "downloaded_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Stone_Relief_Panel_of_Zhaoling-_Battle_Steed_of_Tang_Emperor_Taizong_6.jpg/1280px-Stone_Relief_Panel_of_Zhaoling-_Battle_Steed_of_Tang_Emperor_Taizong_6.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "bytes": 205913
+  },
+  {
+    "path": "assets/images/dunhuang/mogao.jpg",
+    "status": "not_found",
+    "queries": [
+      "Mogao caves Dunhuang",
+      "Dunhuang caves"
+    ]
+  },
+  {
+    "path": "assets/images/dunhuang/tang-mural.jpg",
+    "status": "ok",
+    "commons_file": "Mogao Caves, cave 159 musicians.jpg",
+    "commons_page": "https://commons.wikimedia.org/wiki/File%3AMogao_Caves%2C_cave_159_musicians.jpg",
+    "license": "Public domain",
+    "artist": "Unknown painter,  Mid-Tang Dynasty, 618 to 907 AD",
+    "original_px": "2237x3605",
+    "downloaded_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Mogao_Caves%2C_cave_159_musicians.jpg/1920px-Mogao_Caves%2C_cave_159_musicians.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "bytes": 1657841
+  },
+  {
+    "path": "assets/images/architecture/foguangsi.jpg",
+    "status": "ok",
+    "commons_file": "Foguang temple.jpg",
+    "commons_page": "https://commons.wikimedia.org/wiki/File%3AFoguang_temple.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Patrick20242023",
+    "original_px": "1706x1280",
+    "downloaded_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Foguang_temple.jpg/1280px-Foguang_temple.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "bytes": 538290
+  },
+  {
+    "path": "assets/images/architecture/daminggong.jpg",
+    "status": "ok",
+    "commons_file": "Daming Palace 1.jpg",
+    "commons_page": "https://commons.wikimedia.org/wiki/File%3ADaming_Palace_1.jpg",
+    "license": "CC0",
+    "artist": "H2v5o68z",
+    "original_px": "4000x2250",
+    "downloaded_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Daming_Palace_1.jpg/1920px-Daming_Palace_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "bytes": 466755
+  },
+  {
+    "path": "assets/images/books/diamond-sutra.jpg",
+    "status": "ok",
+    "commons_file": "Diamond Sutra of 868 AD - The Diamond Sutra (868), frontispiece and text - BL Or. 8210-P.2.jpg",
+    "commons_page": "https://commons.wikimedia.org/wiki/File:Diamond_Sutra_of_868_AD_-_The_Diamond_Sutra_%28868%29%2C_frontispiece_and_text_-_BL_Or._8210-P.2.jpg",
+    "license": "CC0",
+    "artist": "",
+    "downloaded_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Diamond_Sutra_of_868_AD_-_The_Diamond_Sutra_%28868%29%2C_frontispiece_and_text_-_BL_Or._8210-P.2.jpg?width=1920",
+    "bytes": 982634,
+    "note": "downloaded via Special:FilePath",
+    "original_px": "1610x969"
+  },
+  {
+    "path": "assets/images/maps/tang-map.jpg",
+    "status": "ok",
+    "commons_file": "Tang dynasty.PNG",
+    "commons_page": "https://commons.wikimedia.org/wiki/File:Tang_dynasty.PNG",
+    "license": "CC BY-SA 3.0",
+    "artist": "",
+    "downloaded_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Tang_dynasty.PNG?width=1920",
+    "bytes": 18486,
+    "note": "downloaded via Special:FilePath",
+    "original_px": "535x472"
+  },
+  {
+    "path": "assets/images/maps/changan.jpg",
+    "status": "ok",
+    "commons_file": "Chang'an City in Tang Dynasty (9833496374).jpg",
+    "commons_page": "https://commons.wikimedia.org/wiki/File%3AChang%27an_City_in_Tang_Dynasty_%289833496374%29.jpg",
+    "license": "CC0",
+    "artist": "Gary Todd from Xinzheng, China",
+    "original_px": "3456x2304",
+    "downloaded_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Chang%27an_City_in_Tang_Dynasty_%289833496374%29.jpg/1920px-Chang%27an_City_in_Tang_Dynasty_%289833496374%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "bytes": 377962
+  }
+]

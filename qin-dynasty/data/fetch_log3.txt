@@ -1,0 +1,30 @@
+[pit1]
+  = 已存在，跳过
+[kneeling]
+  = 已存在，跳过
+[archer2]
+  = 已存在，跳过
+[chariot]
+  ✓ assets/images/bronze/chariot.jpg 221KB CC0
+[banliang]
+  ✓ assets/images/bronze/banliang.jpg 155KB CC0
+[fangsheng]
+  ✓ assets/images/bronze/fangsheng.jpg 113KB CC BY-SA 4.0
+[ge]
+  ✓ assets/images/bronze/ge.jpg 124KB CC0
+[shuihudi]
+  = 已存在，跳过
+[liye]
+  ✓ assets/images/bamboo/liye.jpg 190KB CC BY 4.0
+[lingqu]
+  ✓ assets/images/water/lingqu.jpg 283KB CC BY 3.0
+[dujiangyan]
+  ✓ assets/images/water/dujiangyan.jpg 222KB CC BY-SA 4.0
+[greatwall]
+  × 许可/尺寸不合格: ['File:长城保护总体规划.pdf', 'File:秦皇岛市长城保护条例.pdf', 'File:GreatWallofQinDynasty.png']
+[qinling]
+  = 已存在，跳过
+[yishan]
+  ✓ assets/images/stone/yishan.jpg 337KB CC BY-SA 4.0
+
+完成 13 张 → /Users/shuai/Desktop/test-qwen4/qin-dynasty/data/images.json

@@ -1,0 +1,64 @@
+# 测试报告（docs/test-report.md）
+
+测试日期：2026-12-24 ／ 环境：macOS · Chrome（Playwright MCP 内置）· python3 http.server（127.0.0.1:8021）
+
+## 一、功能与布局测试（Playwright MCP）
+
+| 项目 | 视口 | 结果 |
+| --- | --- | --- |
+| 首页渲染、英雄区、十门、速览、图像区 | 1440×900 | 通过；全页截图 desktop-index.png |
+| 页头导航（12 项换行） | 1440×900 | 通过；min-height 修正后不溢出行高 |
+| 卷一地图年代切换（点击 959 年） | 1440×900 | 通过；图斑重渲 10 块、题注更新；desktop-timeline-947.png / desktop-timeline-full.png |
+| 卷一编年筛选（文化/全部） | 1440×900 | 通过；列表条数随筛选变化 |
+| 卷一继承图、多轨时间轴渲染 | 1440×900 | 通过；见 desktop-timeline-full.png |
+| 移动端首页顶部 | 390×844 | 通过；mobile-index-top.png |
+| 移动端菜单开合 | 390×844 | 通过；mobile-index-nav.png |
+| 移动端卷一地图区 | 390×844 | 通过；时间轴在 .track-scroll 内横滚、页面无横溢；mobile-timeline-map.png |
+| 移动端卷六正文 | 390×844 | 通过；mobile-south.png |
+| 桌面卷四 | 1440×900 | 通过；desktop-kingdoms.png |
+| 12 页横向溢出扫描（scrollWidth vs innerWidth） | 桌面/移动 | 全部无溢出 |
+| 12 页坏图扫描（naturalWidth=0） | 桌面 | 0 坏图 |
+| 控制台错误 | 各页 | 0（favicon 404 已以 favicon.ico 消除） |
+
+## 二、Lighthouse（performance / accessibility / best-practices / seo）
+
+| 报告文件 | 页面 | Perf | A11y | BP | SEO |
+| --- | --- | --- | --- | --- | --- |
+| lighthouse-index-desktop.json | 首页·桌面（首轮） | 93 | 89 | 100 | 100 |
+| lighthouse-timeline-desktop.json | 卷一·桌面（首轮） | 95 | 91 | 100 | 100 |
+| lighthouse-index-mobile.json | 首页·移动（首轮） | 99 | 89 | 100 | 100 |
+| lighthouse-index-desktop-v2.json | 首页·桌面（迭代后） | 94 | **100** | 100 | 100 |
+| lighthouse-timeline-desktop-v2.json | 卷一·桌面（迭代后） | 95 | 96 | 100 | 100 |
+| lighthouse-timeline-desktop-v3.json | 卷一·桌面（二次迭代） | 95 | **100** | 100 | 100 |
+
+迭代修复项（首轮失败 → 二轮通过）：
+
+1. `color-contrast`：.cmp-col .sub、figcaption .lic 由 #8a9199 加深为 #6b7278；页脚 .fine 由 #7d868b 提亮为 #8f989d。
+2. `heading-order`：页脚 <h4> 统一改 <h2>（避免 h2→h4 跳级）。
+3. `link-in-text-block`：正文、图注、题注、页脚内链接加下划线，不再仅靠颜色区分。
+4. favicon 404：补 favicon.ico（纯色印文方案；SVG 文本渲染因缺字体失败后的替代）。
+
+## 三、截图索引（docs/screenshots/）
+
+- desktop-index.png —— 首页全页（桌面）
+- desktop-timeline-947.png —— 卷一视口（959 年地图激活态）
+- desktop-timeline-full.png —— 卷一全页：地图、多轨时间轴、继承图、编年、帝系表
+- desktop-kingdoms.png —— 卷四视口（桌面）
+- mobile-index-top.png / mobile-index-nav.png —— 移动端首页与菜单展开
+- mobile-timeline-map.png —— 移动端卷一地图区
+- mobile-south.png —— 移动端卷六正文
+
+## 四、过程中发现并修复的问题（摘）
+
+1. Commons API 429 限流 → 脚本改单次 generator 调用＋指数退避；
+2. 三幅错配图（陶渊明像、金桔图、明人画）→ 清理并登记；
+3. ImageMagick 拒读 .raw 扩展名 → 改 .tmp.jpg 中转；
+4. round2 压缩环节误删 61 窟图 → 单独重下并同步 credits.json；
+5. 页头固定 60px 致导航换行溢出 → min-height＋上下 padding；
+6. 两次检索空结果（北伐三关州名、950 被诛将名单）→ 正文改用稳妥表述，不写未核之名物。
+
+## 五、已知限制
+
+- 开放许可图像仅 9 幅（Commons 对五代人物肖像覆盖有限），人物卡采用无像印文设计；
+- 疆域图为示意手绘；户口数据为结构比较值，出处与局限已在页内注明；
+- 性能余量：字体为在线增强（离线回退），首屏性能分受网络环境影响波动 ±3。

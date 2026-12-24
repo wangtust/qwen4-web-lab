@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>丝绸之路 · 互动舆图 | 汉家四百年</title>
+<meta name="description" content="汉代丝绸之路互动舆图：张骞、班超行迹与官道、海路可切换；点击驿站读其沿革。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;900&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;900&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="../assets/css/style.css?v=2">
+<link rel="stylesheet" href="../assets/css/silkroad.css?v=2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%239c2c1c'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23f6e8d2' font-family='KaiTi,serif'%3E漢%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<div id="progress" aria-hidden="true"></div>
+
+<header class="site">
+  <div class="bar">
+    <a class="brand" href="../index.html">
+      <span class="seal" aria-hidden="true">漢</span>
+      <span><span class="name">汉家四百年</span><span class="sub">西汉 · 新莽 · 东汉</span></span>
+    </a>
+    <button id="navToggle" aria-expanded="false" aria-controls="mainNav" aria-label="打开导航">☰</button>
+    <nav class="main" id="mainNav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="timeline.html">编年</a>
+      <a href="empire.html">三汉兴衰</a>
+      <a href="war.html">战争·汉匈</a>
+      <a href="silkroad.html" aria-current="page">丝路</a>
+      <a href="system.html">制度</a>
+      <a href="economy.html">经济</a>
+      <a href="culture.html">科技艺术</a>
+      <a href="artifacts.html">文物</a>
+      <a href="latehan.html">汉末</a>
+      <a href="figures.html">人物</a>
+      <a href="sources.html">史料</a>
+    </nav>
+  </div>
+</header>
+
+<section class="panel-head">
+  <div class="wrap">
+    <span class="chap">卷四</span>
+    <h1>丝绸之路 · 互动舆图</h1>
+    <p class="desc">点击舆图上的城站读其沿革；切换"张骞初使／张骞再使／汉家官道／班超行迹／海上丝路"五组路线，看凿空之业如何把长安与罗马连成一条线。</p>
+  </div>
+</section>
+
+<main>
+  <section class="blk wrap">
+    <div class="sr-wrap">
+      <div class="sr-map" id="srMapBox">
+        <svg id="srMap" viewBox="0 0 1000 560" role="img" aria-label="汉代丝绸之路示意舆图">
+          <defs>
+            <radialGradient id="sunG" cx="50%" cy="40%" r="70%">
+              <stop offset="0%" stop-color="#f4ecd8"/><stop offset="100%" stop-color="#e6d9ba"/>
+            </radialGradient>
+          </defs>
+          <rect x="0" y="0" width="1000" height="560" fill="url(#sunG)"/>
+          <!-- 地形意象 -->
+          <ellipse cx="470" cy="268" rx="96" ry="44" fill="#dcc794" opacity=".75"/>
+          <text x="470" y="272" class="sr-terrain" text-anchor="middle">塔 克拉 玛 干</text>
+          <g class="sr-mtn">
+            <path d="M430 352 l14 -20 l14 20 z M470 360 l12 -17 l12 17 z M515 350 l13 -19 l13 19 z"/>
+            <path d="M420 176 l13 -19 l13 19 z M465 168 l12 -17 l12 17 z M512 176 l13 -19 l13 19 z"/>
+            <path d="M282 258 l15 -22 l15 22 z M312 246 l12 -18 l12 18 z"/>
+          </g>
+          <text x="470" y="382" class="sr-terrain" text-anchor="middle">昆 崙</text>
+          <text x="468" y="146" class="sr-terrain" text-anchor="middle">天 山</text>
+          <text x="300" y="232" class="sr-terrain" text-anchor="middle">葱 岭</text>
+          <path class="sr-wall" d="M930 332 C 820 320, 700 280, 600 246 C 585 240, 572 232, 560 226"/>
+          <text x="760" y="316" class="sr-terrain" text-anchor="middle">长 城 障 塞</text>
+          <path class="sr-sea" d="M60 545 C 200 520, 380 540, 520 528 C 660 516, 800 528, 950 505 L 950 560 L 60 560 Z"/>
+          <text x="500" y="548" class="sr-terrain" text-anchor="middle">南 海 · 孟 安 湾 · 天 竺 洋</text>
+          <!-- 路线 -->
+          <g id="routes" fill="none" stroke-linecap="round">
+            <path id="r-trunk"  class="sr-route trunk"  d="M930 300 L790 255 L730 235 L675 220 L585 215 L545 220 L480 235 L480 250 L390 235 L355 295 M480 250 L440 305 L355 295 M355 295 L285 275 L225 265 L120 285 L85 335 L40 235"/>
+            <path id="r-zq1"    class="sr-route zq1"    d="M930 300 L790 255 L730 235 L675 220 L585 215 L545 220 L480 235 L440 305 L355 295 L285 275 L225 265"/>
+            <path id="r-zq2"    class="sr-route zq2"    d="M930 300 L790 255 L730 235 L675 220 L585 215 L545 220 L480 235 L355 295 L285 275 L250 170"/>
+            <path id="r-bc"     class="sr-route bc"     d="M585 215 L545 220 L480 235 L440 305 L355 295 L390 235 L355 295 L285 275 L225 265"/>
+            <path id="r-sea"    class="sr-route sea"    d="M830 505 L560 520 L250 480 L120 440"/>
+          </g>
+          <g id="srStations"></g>
+        </svg>
+        <div class="sr-legend" role="group" aria-label="路线切换">
+          <button data-r="trunk" aria-pressed="true">汉家官道</button>
+          <button data-r="zq1" aria-pressed="false">张骞初使</button>
+          <button data-r="zq2" aria-pressed="false">张骞再使</button>
+          <button data-r="bc" aria-pressed="false">班超行迹</button>
+          <button data-r="sea" aria-pressed="false">海上丝路</button>
+        </div>
+      </div>
+      <aside class="sr-panel" id="srPanel" aria-live="polite">
+        <h2 id="srName">请选择城站</h3>
+        <p class="sr-sub" id="srSub">舆图自长安向西，凡十数城站</p>
+        <p id="srText">点击图中标 ● 的城站，读其汉时沿革与物产；以按钮切换五组路线，观察凿空与定远之迹。</p>
+        <p class="sr-hint">路线为示意，非精确里程。</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="blk wrap">
+    <div class="sec-title"><span class="num">壹</span><h2>凿空：张骞的两段旅程</h2><span class="rule"></span></div>
+    <p class="lead-p">建元三年（前138），张骞以郎将命使月氏，欲共拒匈奴；道被匈奴，留十余年而持汉节不失。脱走后至大宛、大夏，宣汉威德；元狩四年（前119）再使乌孙，分遣副使使大宛、康居、大月氏、大夏、身毒之属。其行也，"凿空"也——西域通道自此而来。</p>
+    <div class="grid c2 rev">
+      <figure class="fig"><div class="frame"><img src="../assets/images/portraits/zhangqian.jpg" alt="张骞像" loading="lazy" decoding="async"></div>
+        <figcaption><b>张骞像</b>（今人雕塑）。"凿空"之使：以邦交始，以交通终；其所携归者，非徒降服，乃苜蓿、石榴、葡萄与乐调。</figcaption></figure>
+      <figure class="fig"><div class="frame"><img src="../assets/images/portraits/banchao.jpg" alt="班超像" loading="lazy" decoding="async"></div>
+        <figcaption><b>班超像</b>（传统画像）。"不入龙庭，空手而还"非其志；以吏士数十定西域五十余国，封定远侯。</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="blk wrap">
+    <div class="sec-title"><span class="num">贰</span><h2>定远：班超与西域都护</h2><span class="rule"></span></div>
+    <p class="lead-p">明帝永平十六年（73），班超率三十六人出使西域，先发于鄯善、于阗，以恩信结诸国；和帝永元三年（91）征还，封定远侯。</p>
+    <p>其子班勇、其属甘英：永元九年（97）甘英使大秦，抵西海而止，为大秦与汉通问之始。安帝永建初复置西域都护。</p>
+  </section>
+
+  <section class="blk wrap">
+    <div class="sec-title"><span class="num">叁</span><h2>物与欲：路上传了什么</h2><span class="rule"></span></div>
+    <div class="tbl-wrap"><table class="data">
+      <thead><tr><th>方向</th><th>物产</th><th>影响</th></tr></thead>
+      <tbody>
+        <tr><td>汉向西</td><td>丝绸、漆器、铁器、铜镜、井渠技术</td><td>罗马人称中国丝曰"赛尔斯"；铁器与凿井法西传</td></tr>
+        <tr><td>西域向东</td><td>良马、葡萄、苜蓿、石榴、胡麻、胡瓜、音乐、琉璃</td><td>乐府受西域声；"胡"字系事物遍中土</td></tr>
+        <tr><td>海路</td><td>香药、珠玑、象牙输入；金、铜器输出</td><td>徐闻、合浦为海上丝路之始港</td></tr>
+      </tbody>
+    </table></div>
+    <div class="ask">
+      <h3>深造之问</h3>
+      <p>丝路是"路"还是"网"？若把绿洲城站视为节点、把匈奴—汉—月氏—贵霜视为势力，讨论公元前2世纪至2世纪欧亚大陆的政治事件如何沿此网络传播。</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap colophon">
+    <span class="seal" aria-hidden="true">漢</span>
+    <span>汉家四百年 · 丝绸之路 —— 舆图示意；图像版权见<a href="sources.html">史料</a>页。</span>
+  </div>
+</footer>
+
+<button id="toTop" aria-label="回到顶部">↑</button>
+<script src="../assets/js/main.js" defer></script>
+<script src="../assets/js/silkroad.js"></script>
+</body>
+</html>

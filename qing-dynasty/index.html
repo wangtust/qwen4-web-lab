@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>皇清 · 变局三百年 —— 清朝（1616—1912）全景学习站</title>
+  <meta name="description" content="系统学习清朝历史的开放研究站：历史沿革、帝王谱系、大事编年、政治经济、社会文化、军事外交、科技人物，兼收史料引文、真实历史图片与延伸阅读。">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    .brand-seal, .hero-title-vertical, .hero-seal, .footer-brand .brand-seal { font-family: "Ma Shan Zheng", var(--font-kai); }
+  </style>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <span class="brand-seal">清</span>
+      <span class="brand-text"><b>皇清 · 变局三百年</b><small>THE QING EMPIRE · 1616–1912</small></span>
+    </a>
+    <nav class="site-nav" id="siteNav" aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="pages/history.html">历史沿革</a>
+      <a href="pages/emperors.html">帝王谱系</a>
+      <a href="pages/timeline.html">大事编年</a>
+      <a href="pages/politics.html">政治制度</a>
+      <a href="pages/economy.html">经济生活</a>
+      <a href="pages/society.html">社会风俗</a>
+      <a href="pages/culture.html">文化艺术</a>
+      <a href="pages/science.html">科学技术</a>
+      <a href="pages/military.html">军事外交</a>
+      <a href="pages/figures.html">历史人物</a>
+      <a href="pages/sources.html">史料文献</a>
+    </nav>
+    <button class="nav-toggle" id="navToggle" aria-label="打开菜单" aria-expanded="false">☰</button>
+  </header>
+
+  <main>
+    <!-- ================= HERO ================= -->
+    <div class="hero">
+      <div class="hero-inner">
+        <div class="hero-title-vertical" aria-hidden="true">變局</div>
+        <div class="hero-side">
+          <span class="hero-kicker">公 元 一 六 一 六 — 一 九 一 二</span>
+          <h2>中国最后一个帝制王朝，三千年未有之变局</h2>
+          <p>
+            它兴起于白山黑水之间，以二十余载削平群雄、入主中原；它曾缔造疆域奠基于「康乾盛世」的人口奇迹，
+            也在工业革命的世纪里撞上坚船利炮。二百九十六年间，剃发易服的刀光、军机处的密折、
+            四库全书的墨香与炮台条约的屈辱交织在一起。理解清朝，就是理解传统中国如何走进近代。
+          </p>
+          <div class="hero-facts">
+            <div class="hero-fact"><b>296 年</b><span>国祚（含后金）</span></div>
+            <div class="hero-fact"><b>12 帝</b><span>入关前二 · 入关后十</span></div>
+            <div class="hero-fact"><b>4.3 亿</b><span>人口峰值（1850 前后）</span></div>
+            <div class="hero-fact"><b>1/3</b><span>占世界人口（19 世纪中叶）</span></div>
+          </div>
+          <div class="hero-actions">
+            <a class="btn primary" href="pages/timeline.html">从大事编年读起</a>
+            <a class="btn" href="#gates">浏览全部门类</a>
+          </div>
+        </div>
+      </div>
+      <div class="hero-seal" aria-hidden="true">天命</div>
+    </div>
+
+    <!-- ================= 引言带 ================= -->
+    <div class="quote-band">
+      <p class="big-quote">
+        九州生气恃风雷，万马齐喑究可哀。<br>我劝天公重抖擞，不拘一格降人才。
+      </p>
+      <cite>—— 龚自珍《己亥杂诗》作于道光十九年（1839），鸦片战争前夜<span class="seal-mini">印</span></cite>
+    </div>
+
+    <!-- ================= 门类导航 ================= -->
+    <section class="section" id="gates">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="section-eyebrow">十 一 门 类</p>
+          <h2 class="section-title">研究门径</h2>
+          <p class="section-sub">由通览而至专精。每一门类皆含制度梳理、史事论述、史料引文与思考题，可顺读，亦可按问题检索。</p>
+          <div class="ornament">☁</div>
+        </div>
+        <div class="gate-grid">
+          <a class="gate reveal" href="pages/history.html">
+            <span class="gate-num">壹</span>
+            <h3>历史沿革</h3>
+            <p class="en">Dynastic Arc</p>
+            <p>自白山黑水的建州部到宣统退位：兴起、入关统一、康乾极盛、中期转折与自救失败的十段兴亡。</p>
+            <span class="gate-tag">建立时间感 →</span>
+          </a>
+          <a class="gate reveal" href="pages/emperors.html">
+            <span class="gate-num">贰</span>
+            <h3>帝王谱系</h3>
+            <p class="en">The Emperors</p>
+            <p>十二帝逐一立传：太祖太宗创业、入关三朝、康乾盛世、嘉道守成、咸同光宣的衰世与终结，附慈禧专题。</p>
+            <span class="gate-tag">翻阅玉牒 →</span>
+          </a>
+          <a class="gate reveal" href="pages/timeline.html">
+            <span class="gate-num">叁</span>
+            <h3>大事编年</h3>
+            <p class="en">Timeline</p>
+            <p>自赫图阿拉建国至清室退位，六十余件大事按政治、军事、外交、经济、文化、科技分类，可筛选而读。</p>
+            <span class="gate-tag">建立时间感 →</span>
+          </a>
+          <a class="gate reveal" href="pages/politics.html">
+            <span class="gate-num">肆</span>
+            <h3>政治制度</h3>
+            <p class="en">Government</p>
+            <p>军机处与密折、满汉复职与首崇满洲、督抚与旗民二重体制、科举与学校、文字狱与思想控制、清末新政与中央集权的反弹。</p>
+            <span class="gate-tag">理解制度设计 →</span>
+          </a>
+          <a class="gate reveal" href="pages/economy.html">
+            <span class="gate-num">伍</span>
+            <h3>经济生活</h3>
+            <p class="en">Economy</p>
+            <p>滋生人丁永不加赋、摊丁入亩、玉米甘薯与人口爆炸、银铜钱体系、商帮票号、公行贸易与白银外流。</p>
+            <span class="gate-tag">看见盛世经济 →</span>
+          </a>
+          <a class="gate reveal" href="pages/society.html">
+            <span class="gate-num">陆</span>
+            <h3>社会风俗</h3>
+            <p class="en">Daily Life</p>
+            <p>剃发易服与满汉交融、旗民与贱籍开放、秘密社会、吸烟与缠足之弊、口岸城市与新风尚。</p>
+            <span class="gate-tag">触摸人间烟火 →</span>
+          </a>
+          <a class="gate reveal" href="pages/culture.html">
+            <span class="gate-num">柒</span>
+            <h3>文化艺术</h3>
+            <p class="en">Arts & Letters</p>
+            <p>汉学考据、四大名著之红楼梦、聊斋与儒林、昆腔到京剧、四王与扬州八怪、四库全书与文字狱阴影。</p>
+            <span class="gate-tag">浸润思想世界 →</span>
+          </a>
+          <a class="gate reveal" href="pages/science.html">
+            <span class="gate-num">捌</span>
+            <h3>科学技术</h3>
+            <p class="en">Science & Tech</p>
+            <p>历狱与西学东渐、康熙算学、皇舆全览图、梅氏历算、洋务军工、同文馆与留学生、传统科技的总结性巨著。</p>
+            <span class="gate-tag">致敬格物精神 →</span>
+          </a>
+          <a class="gate reveal" href="pages/military.html">
+            <span class="gate-num">玖</span>
+            <h3>军事外交</h3>
+            <p class="en">War & Diplomacy</p>
+            <p>八旗与绿营、平定三藩与西北、鸦片战争到辛丑条约、不平等条约清单、海防与北洋海军、清末新军。</p>
+            <span class="gate-tag">厘清和战得失 →</span>
+          </a>
+          <a class="gate reveal" href="pages/figures.html">
+            <span class="gate-num">拾</span>
+            <h3>历史人物</h3>
+            <p class="en">Figures</p>
+            <p>开国君臣、中兴名臣、抗英名将、维新志士与实业科学家，二十四位关键人物的生平与评价。</p>
+            <span class="gate-tag">与人物神交 →</span>
+          </a>
+          <a class="gate reveal" href="pages/sources.html">
+            <span class="gate-num">拾壹</span>
+            <h3>史料文献</h3>
+            <p class="en">Sources</p>
+            <p>清实录、清史稿、档案与方志要籍解题，数字全文资源，近现代清史研究书目，供进一步研读。</p>
+            <span class="gate-tag">深入原始文献 →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 长卷 ================= -->
+    <section class="section scroll-feature">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="section-eyebrow">卷 轴 之 首</p>
+          <h2 class="section-title">姑苏繁华图 · 盛世滋生</h2>
+          <p class="section-sub">宫廷画家徐扬以二十四米余长卷，绘乾隆年间苏州自灵岩到葑门的水陆繁华——数万余人、千余屋宇、数百商船，是「盛世滋生」最直观的图像史料，与《清明上河图》前后辉映。</p>
+          <div class="ornament">☁</div>
+        </div>
+        <figure class="fig scroll reveal">
+          <div class="scroll-frame">
+            <img src="assets/images/paintings/gusu-fanhua-tu.jpg" alt="徐扬《姑苏繁华图》（盛世滋生图）局部：苏州城后市井、商船与市街" loading="lazy">
+          </div>
+          <figcaption class="scroll-caption">
+            <b>《姑苏繁华图》（又称《盛世滋生图》· 局部）</b><br>
+            清 · 徐扬 —— 长卷绘市集、行会、戏台、舟桥与商铺招牌，一图看尽康乾盛世江南城市的商业生态
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ================= 数字看清朝 ================= -->
+    <section class="section alt">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="section-eyebrow">数 字 看 清 朝</p>
+          <h2 class="section-title">盛衰之间的数字</h2>
+          <div class="ornament">☁</div>
+        </div>
+        <div class="stat-row">
+          <div class="stat reveal"><b>1741</b><span>乾隆六年人口破亿（1.4 亿）</span></div>
+          <div class="stat reveal"><b>1790</b><span>乾隆五十五年终端人口约 3 亿</span></div>
+          <div class="stat reveal"><b>8851.8 km</b><span>明长城测绘长度（清修边墙另计）</span></div>
+          <div class="stat reveal"><b>4.5 亿两</b><span>辛丑条约赔款本金（本息约 9.8 亿两）</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 三个瞬间 ================= -->
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="section-eyebrow">三 个 瞬 间</p>
+          <h2 class="section-title">窥见王朝侧面</h2>
+          <div class="ornament">☁</div>
+        </div>
+        <div class="gallery-row">
+          <a class="gallery-card reveal" href="pages/military.html#yawu">
+            <div class="g-img"><img src="assets/images/paintings/qianlong-dayue.jpg" alt="《乾隆大阅图》：乾隆帝检阅八旗军队" loading="lazy"></div>
+            <div class="g-body">
+              <h4>《乾隆大阅图》 · 郎世宁等绘</h4>
+              <p>南苑检阅八旗子弟的盛典西式铜版画构图——旗营军容的余晖，亦是帝国武备的最后仪典。</p>
+            </div>
+          </a>
+          <a class="gallery-card reveal" href="pages/military.html#yaopian">
+            <div class="g-img"><img src="assets/images/history/tiaoyue-nanking.jpg" alt="《南京条约》签字场景画" loading="lazy"></div>
+            <div class="g-body">
+              <h4>《南京条约》签字（1842）</h4>
+              <p>耆英、伊里布与英国全权代表在英舰上签订中国近代第一个不平等条约——「千年变局」由此开篇。</p>
+            </div>
+          </a>
+          <a class="gallery-card reveal" href="pages/culture.html#jianzhu">
+            <div class="g-img"><img src="assets/images/architecture/dashuifa.jpg" alt="圆明园大水法遗址" loading="lazy"></div>
+            <div class="g-body">
+              <h4>圆明园 · 大水法遗址</h4>
+              <p>万园之园的大水法石雕孤立于荒草——1860 年英法联军焚园，留下帝国伤口最醒目的纪念碑。</p>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 学习路径 ================= -->
+    <section class="section alt">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="section-eyebrow">建 议 读 法</p>
+          <h2 class="section-title">三步深度学习法</h2>
+          <div class="ornament">☁</div>
+        </div>
+        <div class="path-grid">
+          <div class="path-step reveal">
+            <span class="no">壹</span>
+            <h3>立骨架 · 通脉络</h3>
+            <p>先读大事编年建立 296 年的时间感，再读历史沿革与帝王谱系，理解「其兴也勃焉」的建国逻辑与「盛极而衰」的转折节点。</p>
+            <div class="pages">
+              <a href="pages/timeline.html">大事编年</a>
+              <a href="pages/history.html">历史沿革</a>
+              <a href="pages/emperors.html">帝王谱系</a>
+            </div>
+          </div>
+          <div class="path-step reveal">
+            <span class="no">贰</span>
+            <h3>观血肉 · 察盛衰</h3>
+            <p>顺着政治、经济、社会、军事外交四条线索，看一个少数民族王朝如何统治超大疆域，又如何在「三千年未有之变局」中步步应对、步步失据。</p>
+            <div class="pages">
+              <a href="pages/politics.html">政治制度</a>
+              <a href="pages/economy.html">经济生活</a>
+              <a href="pages/society.html">社会风俗</a>
+              <a href="pages/military.html">军事外交</a>
+            </div>
+          </div>
+          <div class="path-step reveal">
+            <span class="no">叁</span>
+            <h3>养精神 · 读人物</h3>
+            <p>进入文化、科技的世界，与顾炎武、曹雪芹、林则徐、詹天佑们神交；最后回到原始史料与数字资源，检验一切结论。</p>
+            <div class="pages">
+              <a href="pages/culture.html">文化艺术</a>
+              <a href="pages/science.html">科学技术</a>
+              <a href="pages/figures.html">历史人物</a>
+              <a href="pages/sources.html">史料文献</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= 页脚 ================= -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-seal">清</span>
+        <p>
+          皇清 · 变局三百年 —— 一个为深度学习清朝历史而建的开放研究站。<br>
+          「皇清」为清人自称（如《皇清奏议》《皇朝经世文编》），
+          愿以平实之笔，写透这个王朝的荣耀、代价与转身。
+        </p>
+      </div>
+      <div class="footer-col">
+        <b>通 览</b>
+        <a href="pages/history.html">历史沿革</a>
+        <a href="pages/emperors.html">帝王谱系</a>
+        <a href="pages/timeline.html">大事编年</a>
+        <a href="pages/politics.html">政治制度</a>
+        <a href="pages/military.html">军事外交</a>
+      </div>
+      <div class="footer-col">
+        <b>专 攻</b>
+        <a href="pages/economy.html">经济生活</a>
+        <a href="pages/society.html">社会风俗</a>
+        <a href="pages/culture.html">文化艺术</a>
+        <a href="pages/science.html">科学技术</a>
+        <a href="pages/figures.html">历史人物</a>
+        <a href="pages/sources.html">史料文献</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      皇清 · 变局三百年 · 仅供学习研究之用 ｜ 图片素材来自维基共享资源（公有领域 / CC 许可），来源与许可详见 data/images.json 与 README ｜ 天命元年（1616）— 宣统三年十二月（1912）
+    </div>
+  </footer>
+
+  <button class="to-top" id="toTop" aria-label="回到顶部">↑</button>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

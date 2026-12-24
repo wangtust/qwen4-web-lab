@@ -1,0 +1,46 @@
+/* 人物关系网络 */
+.fg-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+.fg-tabs button {
+  font-family: var(--body); font-size: 14px; letter-spacing: 2px; cursor: pointer;
+  padding: 7px 18px; border-radius: 20px; border: 1px solid var(--line);
+  background: var(--card); color: var(--ink-soft);
+}
+.fg-tabs button[aria-pressed="true"] { background: var(--cinnabar); color: #fff; border-color: var(--cinnabar); }
+
+.fg-wrap { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(240px, 1fr); gap: 20px; align-items: start; }
+#fgSvg {
+  width: 100%; height: auto; display: block;
+  background: var(--card); border: 1px solid var(--line); border-radius: 3px;
+}
+.fg-edge { stroke: #b6a377; stroke-width: 1.6; opacity: .75; }
+.fg-edge.on { stroke: var(--cinnabar); stroke-width: 2.6; opacity: 1; }
+.fg-ewm {
+  font-family: var(--body); font-size: 12px; fill: var(--ink-soft);
+  text-anchor: middle; opacity: 0; transition: opacity .2s;
+}
+.fg-ewm.on { opacity: 1; fill: var(--cinnabar); }
+.fg-node { cursor: pointer; }
+.fg-node circle {
+  fill: var(--paper); stroke: var(--ink-soft); stroke-width: 2;
+  transition: fill .15s, stroke .15s;
+}
+.fg-node text.fg-name {
+  font-family: var(--disp); font-size: 17px; fill: var(--ink);
+  text-anchor: middle; pointer-events: none;
+}
+.fg-node:hover circle, .fg-node.sel circle { fill: var(--cinnabar); stroke: #6d1d12; }
+.fg-node:hover text.fg-name, .fg-node.sel text.fg-name { fill: #fff; }
+.fg-node:focus-visible circle { stroke: var(--gold); stroke-width: 3.5; }
+
+.fg-panel {
+  background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--cinnabar);
+  border-radius: 3px; padding: 18px 20px; position: sticky; top: 74px;
+}
+.fg-panel h2 { font-size: 24px; letter-spacing: 2px; color: var(--cinnabar); }
+.fg-panel .fg-sub { font-size: 13px; color: var(--ink-soft); margin: 2px 0 10px; letter-spacing: 2px; }
+.fg-panel p { font-size: 14.5px; }
+
+@media (max-width: 860px) {
+  .fg-wrap { grid-template-columns: 1fr; }
+  .fg-panel { position: static; }
+}

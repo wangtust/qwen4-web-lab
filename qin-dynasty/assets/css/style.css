@@ -1,0 +1,480 @@
+/* ============================================================
+   秦 · 玄色帝国 —— 全站设计系统
+   色彩取自秦俗：水德尚黑（玄漆）、朱砂印泥、青铜金、竹简黄。
+   ============================================================ */
+:root{
+  --ink:#151210;            /* 玄黑：漆底 */
+  --ink-2:#1f1a16;          /* 玄黑浅层 */
+  --ink-3:#2a231d;          /* 卡片/带纹层 */
+  --silk:#e8e0cf;           /* 素 silk 正文 */
+  --silk-dim:#a99f8b;       /* 次级文字 */
+  --silk-faint:#9a9078;     /* 弱文字 */
+  --zhu:#b03a26;            /* 朱砂 */
+  --zhu-deep:#8a2a1a;       /* 深朱 */
+  --bronze:#c39a5e;         /* 青铜金 */
+  --bronze-deep:#96743d;    /* 暗金 */
+  --qing:#5b7f95;           /* 青灰（地图/水域） */
+  --jin:#d8c9a3;            /* 简牍黄 */
+  --line:#3a322a;           /* 分隔线 */
+  --line-soft:#2c2620;
+  --font-body:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
+  --font-display:"Noto Serif SC","Songti SC",serif;
+  --font-brush:"Ma Shan Zheng","Kaiti SC","STKaiti","KaiTi",cursive;
+  --font-xiaowei:"ZCOOL XiaoWei","Noto Serif SC","Songti SC",serif;
+  --max-w:1120px;
+  --radius:6px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+body{
+  font-family:var(--font-body);
+  background:var(--ink);
+  color:var(--silk);
+  font-size:17px;line-height:1.85;
+  letter-spacing:.02em;
+  overflow-x:hidden;
+}
+/* 漆器底纹：极淡的云气纹理（CSS 渐变模拟，不用图片） */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgba(176,58,38,.07), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(195,154,94,.05), transparent 60%);
+}
+main,header,footer{position:relative;z-index:1}
+img{max-width:100%;display:block}
+a{color:var(--bronze);text-decoration:none}
+a:hover{color:var(--silk)}
+:focus-visible{outline:2px solid var(--bronze);outline-offset:3px;border-radius:2px}
+::selection{background:var(--zhu);color:var(--silk)}
+
+h1,h2,h3,h4{font-family:var(--font-display);font-weight:900;line-height:1.3;letter-spacing:.04em}
+p{margin:0 0 1em}
+strong{color:var(--silk);font-weight:700}
+em{font-style:normal;color:var(--bronze)}
+
+.wrap{max-width:var(--max-w);margin:0 auto;padding:0 24px}
+
+/* ---------- 顶栏 ---------- */
+.topbar{
+  position:sticky;top:0;z-index:50;
+  background:rgba(21,18,16,.96);
+  border-bottom:1px solid var(--line);
+}
+.topbar-in{max-width:var(--max-w);margin:0 auto;padding:0 24px;height:60px;display:flex;align-items:center;gap:28px}
+.brand{display:flex;align-items:center;gap:10px;flex:none}
+.brand-seal{
+  width:34px;height:34px;flex:none;
+  background:var(--zhu);color:#f4ead6;
+  font-family:var(--font-brush);font-size:22px;line-height:34px;text-align:center;
+  border-radius:4px;box-shadow:inset 0 0 0 1.5px rgba(244,234,214,.55);
+}
+.brand-name{font-family:var(--font-xiaowei);font-size:19px;color:var(--silk);letter-spacing:.14em}
+.brand-name small{display:block;font-size:10px;letter-spacing:.32em;color:var(--silk-faint);font-family:var(--font-body)}
+.mainnav{margin-left:auto;display:flex;gap:2px;flex-wrap:wrap}
+.mainnav a{
+  padding:6px 11px;font-size:14.5px;color:var(--silk-dim);border-radius:4px;letter-spacing:.06em;
+}
+.mainnav a:hover{color:var(--silk);background:var(--ink-3)}
+.mainnav a[aria-current="page"]{color:var(--zhu);font-weight:700}
+.nav-toggle{
+  display:none;margin-left:auto;background:none;border:1px solid var(--line);
+  color:var(--silk);font-size:14px;padding:7px 12px;border-radius:4px;cursor:pointer;font-family:var(--font-body);
+}
+/* 面包屑 */
+.crumbs{font-size:13px;color:var(--silk-faint);padding:14px 0 0}
+.crumbs a{color:var(--silk-faint)}
+.crumbs a:hover{color:var(--bronze)}
+
+/* ---------- 页首（章题） ---------- */
+.page-head{padding:38px 0 30px;border-bottom:1px solid var(--line-soft);position:relative;overflow:hidden}
+.page-head .no{
+  position:absolute;right:12px;top:6px;
+  font-family:var(--font-brush);font-size:190px;line-height:1;color:rgba(195,154,94,.07);
+  pointer-events:none;user-select:none;
+}
+.kicker{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:13px;letter-spacing:.28em;color:var(--bronze);margin-bottom:12px;
+}
+.kicker::before{content:"";width:26px;height:1px;background:var(--bronze-deep)}
+.page-head h1{font-size:clamp(30px,5vw,44px);letter-spacing:.08em}
+.page-head h1 .brush{font-family:var(--font-brush);font-weight:400;color:var(--zhu)}
+.page-head .lede{max-width:46em;margin-top:14px;color:var(--silk-dim);font-size:16.5px}
+
+/* ---------- 首页巨幕 ---------- */
+.hero{min-height:calc(100vh - 60px);display:flex;flex-direction:column;justify-content:center;padding:56px 0 40px;position:relative}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+.hero-zi{
+  font-family:var(--font-brush);font-weight:400;
+  font-size:clamp(140px,22vw,270px);line-height:.95;color:var(--silk);
+  text-shadow:0 0 28px rgba(176,58,38,.28);
+  position:relative;display:inline-block;
+}
+.hero-zi::after{ /* 印章 */
+  content:"水德";position:absolute;right:-14px;bottom:8px;
+  writing-mode:vertical-rl;font-family:var(--font-brush);font-size:26px;letter-spacing:.2em;
+  background:var(--zhu);color:#f4ead6;padding:12px 7px;border-radius:4px;
+  box-shadow:inset 0 0 0 2px rgba(244,234,214,.5);
+}
+.hero h2{font-size:clamp(24px,3.4vw,36px);letter-spacing:.12em;margin:10px 0 18px}
+.hero h2 .zhu{color:var(--zhu)}
+.hero p.sub{color:var(--silk-dim);max-width:34em;font-size:16.5px}
+.hero-stats{display:flex;flex-wrap:wrap;gap:0;margin-top:34px;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.hero-stats div{flex:1 1 150px;padding:16px 18px;border-right:1px solid var(--line-soft);background:rgba(42,35,29,.45)}
+.hero-stats div:last-child{border-right:none}
+.hero-stats b{display:block;font-size:26px;color:var(--bronze);font-weight:900;letter-spacing:.02em}
+.hero-stats span{font-size:13px;color:var(--silk-faint);letter-spacing:.08em}
+.hero-side{border-left:1px solid var(--line);padding-left:40px}
+.hero-side .verse{
+  writing-mode:vertical-rl;font-family:var(--font-xiaowei);
+  font-size:21px;letter-spacing:.5em;line-height:2.4;color:var(--jin);
+  height:340px;margin:0 auto;opacity:.92;
+}
+.hero-cta{display:flex;gap:14px;margin-top:30px;flex-wrap:wrap}
+
+/* ---------- 按钮 ---------- */
+.btn{
+  display:inline-block;padding:10px 22px;border-radius:4px;font-size:15px;letter-spacing:.1em;
+  border:1px solid var(--bronze-deep);color:var(--bronze);transition:background .2s,color .2s;
+}
+.btn:hover{background:var(--bronze);color:var(--ink)}
+.btn.solid{background:var(--zhu);border-color:var(--zhu);color:#f4ead6}
+.btn.solid:hover{background:var(--zhu-deep);border-color:var(--zhu-deep);color:#fff}
+.btn.ghost{border-color:var(--line);color:var(--silk-dim)}
+.btn.ghost:hover{border-color:var(--silk-dim);color:var(--silk);background:transparent}
+
+/* ---------- 章节 ---------- */
+.section{padding:64px 0}
+.section.alt{background:var(--ink-2);border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft)}
+.sec-head{margin-bottom:34px;max-width:52em}
+.sec-head h2{font-size:clamp(24px,3.2vw,32px);letter-spacing:.1em}
+.sec-head h2::before{content:"「";color:var(--zhu);margin-right:2px}
+.sec-head h2::after{content:"」";color:var(--zhu);margin-left:2px}
+.sec-head p{color:var(--silk-dim);margin-top:10px}
+
+/* 章卷卡片 */
+.volumes{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.volume{
+  background:var(--ink-2);border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px 22px 20px;position:relative;transition:border-color .25s,transform .25s;
+  display:flex;flex-direction:column;gap:8px;min-height:190px;
+}
+.volume:hover{border-color:var(--bronze-deep);transform:translateY(-3px)}
+.volume .vol-no{
+  position:absolute;top:16px;right:16px;
+  writing-mode:vertical-rl;font-family:var(--font-xiaowei);font-size:13px;letter-spacing:.3em;color:var(--silk-faint);
+}
+.volume h3{font-size:20px;letter-spacing:.06em}
+.volume h3 a{color:var(--silk)}
+.volume h3 a:hover{color:var(--bronze)}
+.volume p{font-size:14px;color:var(--silk-dim);margin:0;flex:1}
+.volume .tags{display:flex;gap:6px;flex-wrap:wrap}
+
+/* 双秦对照 */
+.two-qin{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.qin-card{border:1px solid var(--line);border-radius:var(--radius);padding:26px;background:var(--ink-2)}
+.qin-card.guo{border-top:3px solid var(--qing)}
+.qin-card.chao{border-top:3px solid var(--zhu)}
+.qin-card h3{font-size:22px;margin-bottom:4px}
+.qin-card .era{font-size:13px;color:var(--silk-faint);letter-spacing:.14em;margin-bottom:14px}
+.qin-card dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:14.5px}
+.qin-card dt{color:var(--silk-faint);white-space:nowrap}
+.qin-card dd{color:var(--silk-dim)}
+.qin-card dd b{color:var(--silk)}
+
+/* ---------- 证据徽章 ---------- */
+.ev{
+  display:inline-block;font-size:11.5px;line-height:1;padding:4px 8px;border-radius:3px;
+  letter-spacing:.14em;vertical-align:.14em;white-space:nowrap;
+}
+.ev.chuan{background:rgba(195,154,94,.16);color:var(--bronze);border:1px solid rgba(195,154,94,.4)}
+.ev.kao{background:rgba(91,127,149,.16);color:#8fb3c7;border:1px solid rgba(91,127,149,.45)}
+.ev.jiao{background:rgba(176,58,38,.15);color:#d98a76;border:1px solid rgba(176,58,38,.4)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13.5px;color:var(--silk-dim);margin-top:14px}
+.legend .ev{margin-right:6px}
+
+/* 双秦小角标（正文中区分两国号） */
+.q-tag{font-size:11.5px;padding:1px 6px;border-radius:3px;letter-spacing:.1em;vertical-align:.1em}
+.q-tag.guo{border:1px solid rgba(91,127,149,.6);color:#8fb3c7}
+.q-tag.chao{border:1px solid rgba(176,58,38,.6);color:#d98a76}
+
+/* ---------- 正文组件 ---------- */
+.prose{max-width:47em}
+.prose h2{font-size:21px;margin:2.2em 0 .8em;letter-spacing:.06em}
+.prose h2:first-child{margin-top:0}
+.prose h2::before{content:"▸ ";color:var(--zhu);font-size:.8em}
+.prose a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(195,154,94,.55)}
+.prose a:hover{text-decoration-color:var(--silk)}
+.prose ul,.prose ol{margin:0 0 1.2em 1.4em;color:var(--silk-dim)}
+.prose li{margin-bottom:.45em}
+.prose li::marker{color:var(--bronze-deep)}
+
+blockquote.src{
+  margin:1.6em 0;padding:20px 24px;
+  background:var(--ink-2);border-left:3px solid var(--bronze-deep);border-radius:0 var(--radius) var(--radius) 0;
+  font-family:var(--font-xiaowei);font-size:17px;line-height:2;color:var(--jin);letter-spacing:.05em;
+}
+blockquote.src footer{margin-top:10px;font-family:var(--font-body);font-size:13px;color:var(--silk-faint);letter-spacing:.06em}
+blockquote.src footer::before{content:"—— ";color:var(--bronze-deep)}
+
+.note{
+  margin:1.6em 0;padding:16px 20px;border:1px dashed var(--line);border-radius:var(--radius);
+  background:rgba(42,35,29,.4);font-size:14.5px;color:var(--silk-dim);
+}
+.note b{color:var(--bronze)}
+.note .ev{margin-right:6px}
+
+/* 事实卡 */
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin:1.6em 0}
+.fact{background:var(--ink-2);border:1px solid var(--line-soft);border-radius:var(--radius);padding:14px 16px}
+.fact b{display:block;font-size:13px;color:var(--silk-faint);letter-spacing:.18em;margin-bottom:6px;font-weight:400}
+.fact span{font-size:15.5px;color:var(--silk)}
+.fact span small{display:block;font-size:12.5px;color:var(--silk-faint);margin-top:3px}
+
+/* 数据表 */
+.tbl-wrap{overflow-x:auto;margin:1.6em 0;border:1px solid var(--line);border-radius:var(--radius)}
+table.data{width:100%;border-collapse:collapse;font-size:14.5px;min-width:560px}
+table.data th{
+  background:var(--ink-3);color:var(--bronze);text-align:left;font-weight:700;letter-spacing:.08em;
+  padding:11px 14px;border-bottom:1px solid var(--line);white-space:nowrap;
+}
+table.data td{padding:11px 14px;border-bottom:1px solid var(--line-soft);color:var(--silk-dim);vertical-align:top}
+table.data tr:last-child td{border-bottom:none}
+table.data tr:hover td{background:rgba(42,35,29,.5)}
+table.data td b{color:var(--silk)}
+
+/* 图版 */
+.plate{margin:2em 0}
+.plate img{border-radius:var(--radius);border:1px solid var(--line);width:100%;height:auto}
+.plate figcaption{
+  margin-top:10px;font-size:13px;color:var(--silk-faint);line-height:1.7;
+  padding-left:12px;border-left:2px solid var(--line);
+}
+.plate figcaption b{color:var(--silk-dim)}
+.plate-row{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:2em 0}
+@media (max-width:640px){.plate-row{grid-template-columns:1fr}}
+
+/* ---------- 时间轴 ---------- */
+.timeline{position:relative;margin:30px 0 10px;padding-left:0}
+.timeline::before{
+  content:"";position:absolute;left:11px;top:6px;bottom:6px;width:2px;
+  background:linear-gradient(var(--bronze-deep),var(--line) 90%);
+}
+.tl-item{position:relative;padding:0 0 30px 44px}
+.tl-item::before{
+  content:"";position:absolute;left:4px;top:8px;width:16px;height:16px;border-radius:50%;
+  background:var(--ink);border:3px solid var(--bronze-deep);
+}
+.tl-item.kao::before{border-color:var(--qing)}
+.tl-item .tl-year{
+  font-family:var(--font-xiaowei);font-size:16px;color:var(--bronze);letter-spacing:.06em;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
+.tl-item h3{font-size:17px;margin:6px 0 6px;letter-spacing:.04em}
+.tl-item p{font-size:14.5px;color:var(--silk-dim);margin:0;max-width:46em}
+
+/* ---------- 卡片网格 ---------- */
+.grid{display:grid;gap:18px}
+.grid.c2{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.card{
+  background:var(--ink-2);border:1px solid var(--line);border-radius:var(--radius);padding:22px;
+}
+.card h3{font-size:17.5px;margin-bottom:8px;letter-spacing:.05em;color:var(--silk)}
+.card h3 .en{font-size:12px;color:var(--silk-faint);letter-spacing:.2em;margin-left:8px;font-weight:400}
+.card p{font-size:14.5px;color:var(--silk-dim);margin:0}
+.card.accent{border-top:3px solid var(--zhu)}
+.card.accent2{border-top:3px solid var(--bronze-deep)}
+.card.accent3{border-top:3px solid var(--qing)}
+
+/* 人物卡 */
+.person{display:flex;gap:16px;align-items:flex-start;background:var(--ink-2);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:14px}
+.person .p-name{
+  flex:none;width:58px;height:58px;border-radius:4px;background:var(--ink-3);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;font-family:var(--font-brush);font-size:24px;color:var(--bronze);
+}
+.person h3{font-size:17px;margin-bottom:2px}
+.person .p-role{font-size:12.5px;color:var(--silk-faint);letter-spacing:.12em;margin-bottom:8px}
+.person p{font-size:14px;color:var(--silk-dim);margin:0}
+
+/* ---------- 手风琴 / 选项卡 ---------- */
+.acc{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin:1.4em 0}
+.acc-item+.acc-item{border-top:1px solid var(--line-soft)}
+.acc-btn{
+  width:100%;display:flex;align-items:center;gap:12px;text-align:left;
+  background:var(--ink-2);color:var(--silk);border:none;cursor:pointer;
+  padding:15px 20px;font-family:var(--font-body);font-size:16px;letter-spacing:.05em;
+}
+.acc-btn:hover{background:var(--ink-3)}
+.acc-btn .idx{color:var(--zhu);font-family:var(--font-xiaowei);flex:none}
+.acc-btn .arrow{margin-left:auto;color:var(--silk-faint);transition:transform .25s;flex:none;font-size:13px}
+.acc-btn[aria-expanded="true"] .arrow{transform:rotate(90deg)}
+.acc-panel{padding:6px 22px 18px;background:var(--ink);font-size:15px;color:var(--silk-dim)}
+.acc-panel[hidden]{display:none}
+.acc-panel p{margin:.6em 0}
+
+.tabs{margin:1.4em 0}
+.tab-btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tab-btn{
+  background:var(--ink-2);border:1px solid var(--line);color:var(--silk-dim);
+  padding:8px 18px;border-radius:4px;cursor:pointer;font-family:var(--font-body);font-size:14.5px;letter-spacing:.08em;
+}
+.tab-btn[aria-selected="true"]{background:var(--zhu);border-color:var(--zhu);color:#f4ead6}
+.tab-panel[hidden]{display:none}
+
+/* ---------- 组织图（三公九卿） ---------- */
+.org{margin:1.8em 0;text-align:center;position:relative}
+.org-level{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-bottom:26px;position:relative}
+.org-level:not(:last-child)::after{
+  content:"";position:absolute;left:50%;bottom:-26px;width:1px;height:26px;background:var(--line);
+}
+.org-node{
+  background:var(--ink-2);border:1px solid var(--line);border-radius:var(--radius);
+  padding:12px 20px;min-width:118px;cursor:default;transition:border-color .2s,background .2s;position:relative;
+}
+.org-node:hover,.org-node:focus-visible{border-color:var(--bronze);background:var(--ink-3)}
+.org-node b{display:block;font-size:16.5px;letter-spacing:.1em;color:var(--silk)}
+.org-node span{display:block;font-size:12px;color:var(--silk-faint);margin-top:3px;letter-spacing:.06em}
+.org-node.emperor{background:var(--zhu);border-color:var(--zhu-deep)}
+.org-node.emperor b{color:#f7eeda}
+.org-node.emperor span{color:rgba(247,238,218,.75)}
+.org-node .tip{
+  position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);
+  width:210px;background:var(--ink-3);border:1px solid var(--line);border-radius:var(--radius);
+  padding:10px 12px;font-size:12.5px;color:var(--silk-dim);text-align:left;line-height:1.6;
+  opacity:0;pointer-events:none;transition:opacity .18s;z-index:20;
+}
+.org-node:hover .tip,.org-node:focus-visible .tip{opacity:1}
+.org-caption{font-size:13px;color:var(--silk-faint);margin-top:8px}
+
+/* ---------- 郡县金字塔 ---------- */
+.pyr{margin:1.8em auto;max-width:640px}
+.pyr-row{
+  margin:0 auto 8px;padding:11px 16px;text-align:center;border-radius:4px;
+  background:var(--ink-3);border:1px solid var(--line);font-size:15px;letter-spacing:.1em;color:var(--silk);
+  position:relative;
+}
+.pyr-row small{display:block;font-size:12px;color:var(--silk-faint);letter-spacing:.04em;margin-top:2px}
+.pyr-row.l1{width:34%;background:var(--zhu);border-color:var(--zhu-deep);color:#f7eeda}
+.pyr-row.l2{width:52%}
+.pyr-row.l3{width:70%}
+.pyr-row.l4{width:86%}
+.pyr-row.l5{width:100%}
+
+/* ---------- 地图（六国统一） ---------- */
+.map-stage{display:grid;grid-template-columns:1fr 320px;gap:22px;margin:1.6em 0;align-items:start}
+.map-box{background:var(--ink-2);border:1px solid var(--line);border-radius:var(--radius);padding:14px;position:relative}
+.map-box svg{width:100%;height:auto;display:block}
+.map-ctrl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.year-badge{
+  font-family:var(--font-xiaowei);font-size:22px;color:var(--bronze);min-width:130px;letter-spacing:.06em;
+}
+.year-badge small{font-size:12px;color:var(--silk-faint);display:block;letter-spacing:.1em}
+.map-side{background:var(--ink-2);border:1px solid var(--line);border-radius:var(--radius);padding:20px;min-height:300px}
+.map-side h3{font-size:18px;margin-bottom:4px}
+.map-side .m-era{font-size:12.5px;color:var(--silk-faint);letter-spacing:.1em;margin-bottom:12px}
+.map-side p{font-size:14px;color:var(--silk-dim);margin-bottom:10px}
+.map-side .m-stat{display:flex;gap:14px;font-size:13px;color:var(--silk-faint);flex-wrap:wrap}
+.map-log{margin-top:16px;border-top:1px dashed var(--line);padding-top:12px;max-height:180px;overflow-y:auto}
+.map-log li{font-size:13px;color:var(--silk-dim);margin-bottom:6px;list-style:none}
+.map-log li b{color:var(--bronze)}
+.map-log li.cur{color:var(--silk)}
+.map-log li.cur b{color:var(--zhu)}
+/* SVG 内部 */
+.state-poly{stroke:#0d0a08;stroke-width:1.6;transition:fill .5s,opacity .5s;cursor:pointer}
+.state-poly.dead{opacity:.22;filter:grayscale(.7)}
+.state-poly:hover{filter:brightness(1.18)}
+.state-label{font-family:var(--font-xiaowei);font-size:15px;fill:#f1e8d4;pointer-events:none;letter-spacing:.1em}
+.state-label.dead{fill:#6f675a}
+.city-dot{fill:#f1e8d4;stroke:#0d0a08;stroke-width:1}
+.city-label{font-size:10.5px;fill:#cfc4ac;pointer-events:none}
+.river{fill:none;stroke:#3d5a73;stroke-linecap:round;opacity:.85}
+.sea{fill:#1c2b36;opacity:.9}
+.qin-glow{fill:url(#qinGrad)}
+
+/* ---------- 度量衡换算器 ---------- */
+.converter{background:var(--ink-2);border:1px solid var(--line);border-radius:var(--radius);padding:24px;margin:1.6em 0}
+.conv-row{display:grid;grid-template-columns:1fr 26px 1fr;gap:12px;align-items:center;margin-bottom:14px}
+.conv-row label,.conv-label{font-size:13.5px;color:var(--silk-faint);display:block;margin-bottom:6px;letter-spacing:.08em}
+.conv-row input,.conv-row select{
+  width:100%;background:var(--ink);border:1px solid var(--line);color:var(--silk);
+  padding:10px 12px;border-radius:4px;font-family:var(--font-body);font-size:16px;
+}
+.conv-row input:focus{border-color:var(--bronze);outline:none}
+.conv-arrow{color:var(--bronze-deep);text-align:center;font-size:18px}
+.conv-note{font-size:13px;color:var(--silk-faint);margin-top:6px}
+.conv-out{font-family:var(--font-xiaowei);font-size:19px;color:var(--bronze)}
+.conv-out small{color:var(--silk-faint);font-family:var(--font-body);font-size:12.5px;margin-left:6px}
+
+/* ---------- 页脚 ---------- */
+footer.site{border-top:1px solid var(--line);background:var(--ink-2);padding:44px 0 30px;margin-top:40px}
+.foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:34px}
+.foot-grid h4{font-size:14px;letter-spacing:.24em;color:var(--bronze);margin-bottom:14px;font-weight:400}
+.foot-grid p,.foot-grid li{font-size:13.5px;color:var(--silk-faint);line-height:1.9}
+.foot-grid ul{list-style:none}
+.foot-grid a{color:var(--silk-dim)}
+.foot-grid a:hover{color:var(--bronze)}
+.foot-bottom{margin-top:34px;padding-top:18px;border-top:1px solid var(--line-soft);font-size:12.5px;color:var(--silk-faint);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* 上一步/下一步 */
+.page-nav{display:flex;justify-content:space-between;gap:16px;margin:56px 0 0;flex-wrap:wrap}
+.page-nav a{
+  flex:1 1 240px;border:1px solid var(--line);border-radius:var(--radius);padding:16px 20px;
+  background:var(--ink-2);transition:border-color .2s;
+}
+.page-nav a:hover{border-color:var(--bronze-deep)}
+.page-nav .dir{font-size:12px;color:var(--silk-faint);letter-spacing:.2em;display:block;margin-bottom:4px}
+.page-nav .ttl{font-size:16.5px;color:var(--silk);letter-spacing:.06em}
+.page-nav a.next{text-align:right}
+
+/* 参考资料 */
+.refs{font-size:13.5px;color:var(--silk-faint)}
+.refs li{margin-bottom:7px;list-style:none}
+.refs a{color:var(--silk-dim);word-break:break-all}
+.refs a:hover{color:var(--bronze)}
+.refs .src-type{color:var(--bronze-deep);margin-right:6px}
+
+/* 入场动画（尊重 reduced motion，JS 添加 .in） */
+.rise{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.rise.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rise{opacity:1;transform:none}}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:960px){
+  .hero-grid{grid-template-columns:1fr;gap:26px}
+  .hero-side{border-left:none;padding-left:0;display:none}
+  .map-stage{grid-template-columns:1fr}
+  .foot-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:760px){
+  body{font-size:16px}
+  .org-node{position:static}
+  .org-node .tip{left:0;right:0;width:auto;max-width:none;transform:none}
+  .mainnav{
+    position:fixed;inset:60px 0 auto 0;flex-direction:column;gap:0;
+    background:var(--ink-2);border-bottom:1px solid var(--line);
+    padding:10px 24px 18px;display:none;
+  }
+  .mainnav.open{display:flex}
+  .mainnav a{padding:11px 4px;font-size:16px;border-bottom:1px solid var(--line-soft);border-radius:0}
+  .nav-toggle{display:block}
+  .two-qin{grid-template-columns:1fr}
+  .hero-zi::after{right:-6px;bottom:2px;font-size:20px;padding:9px 5px}
+  .page-head .no{font-size:120px;opacity:.8}
+  .section{padding:44px 0}
+  .foot-grid{grid-template-columns:1fr}
+  .conv-row{grid-template-columns:1fr;gap:6px}
+  .conv-arrow{display:none}
+}
+
+main a,footer.site a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(195,154,94,.5)}
+main a:hover,footer.site a:hover{text-decoration-color:var(--silk)}
+.topbar a,.btn,.volume h3 a,.page-nav a,.brand,.hero-cta a{text-decoration:none}
+
+/* 视觉隐藏标题（语义层级用） */
+.vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
