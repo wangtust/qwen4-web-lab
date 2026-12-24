@@ -1,8 +1,16 @@
-# Chinese History · Qwen4
+# Qwen4 Web Lab
 
-基于 Qwen4 生成的中国历史互动网页合集，展示模型在复杂多页面网站开发、知识组织与交互设计方面的能力。
+用 Qwen4 构建的多主题互动网页合集。每个主题可独立浏览，涵盖历史、技术、金融等方向，随兴趣持续扩展。
 
-An AI-generated collection of 13 interactive Chinese history websites built with Qwen4, deployed on Hygon K100_AI in BF16 precision.
+A collection of interactive websites built with Qwen4, spanning history, technology, finance, and other topics.
+
+## 已发布项目
+
+- [中国历史](#中国历史) · 从夏商周到清朝的 13 个独立互动专题。
+
+## 中国历史
+
+本系列展示 Qwen4 在多页面网站开发、历史知识组织与交互设计方面的应用。以下部署配置和 Token 统计对应这 13 个历史专题。
 
 ## 模型与部署
 
