@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>加速器架构图谱 · DCU / GPU / TPU / NPU / DPU 交互式科普</title>
+<meta name="description" content="面向大学生与工程师的中文交互式技术科普：海光 DCU、GPU、TPU、NPU、DPU 五类加速器的架构、数据流、内存层次、互连与软件生态，所有关键事实附官方来源。">
+<link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <button class="menu-btn" aria-label="打开导航" aria-expanded="false" aria-controls="sidebar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <span class="topbar-title">加速器架构图谱</span>
+</header>
+<div class="scrim" aria-hidden="true"></div>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="index.html">
+    <span class="brand-mark">
+      <img src="assets/images/logo.svg" width="34" height="34" alt="">
+      <span>
+        <span class="brand-name">加速器架构图谱</span>
+        <span class="brand-sub">DCU · GPU · TPU · NPU · DPU</span>
+      </span>
+    </span>
+  </a>
+  <nav class="nav" aria-label="主导航">
+    <div class="nav-group">
+      <div class="nav-group-title">总览</div>
+      <a class="nav-link active" href="index.html" aria-current="page"><span class="nav-dot"></span>加速器全景</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">五类芯片专题</div>
+      <a class="nav-link" data-accent="dcu" href="pages/dcu.html"><span class="nav-dot"></span>海光 DCU<span class="nav-en">DCU</span></a>
+      <a class="nav-link" data-accent="gpu" href="pages/gpu.html"><span class="nav-dot"></span>GPU<span class="nav-en">GPU</span></a>
+      <a class="nav-link" data-accent="tpu" href="pages/tpu.html"><span class="nav-dot"></span>TPU<span class="nav-en">TPU</span></a>
+      <a class="nav-link" data-accent="npu" href="pages/npu.html"><span class="nav-dot"></span>NPU<span class="nav-en">NPU</span></a>
+      <a class="nav-link" data-accent="dpu" href="pages/dpu.html"><span class="nav-dot"></span>DPU<span class="nav-en">DPU</span></a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">横向与选型</div>
+      <a class="nav-link" href="pages/compare.html"><span class="nav-dot"></span>横向对比</a>
+      <a class="nav-link" href="pages/workloads.html"><span class="nav-dot"></span>负载与选型</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">资源</div>
+      <a class="nav-link" href="pages/glossary.html"><span class="nav-dot"></span>术语表</a>
+      <a class="nav-link" href="pages/references.html"><span class="nav-dot"></span>参考资料</a>
+    </div>
+  </nav>
+  <div class="sidebar-foot">
+    教育性科普 · 事实可溯源<br>内容更新：2026-12 · 访问日期见各页来源
+  </div>
+</aside>
+
+<main class="main">
+<div class="content">
+
+<!-- ================= 页头 ================= -->
+<header class="hero" data-accent="dcu">
+  <div class="kicker">交互式技术科普 · 计算机体系结构</div>
+  <h1>五类加速器的<br>架构、数据流与<span class="hl">分工</span></h1>
+  <p class="lede">
+    当一颗通用 CPU 难以再靠频率提升兑现性能时，业界把大量晶体管换成了"更专注的计算器"。
+    本站面向有计算机组成原理基础的读者，逐一拆解 <strong>海光 DCU、GPU、TPU、NPU、DPU</strong>
+    的设计目标、硬件组成、内存层次、互连与软件生态——所有关键事实均标注代际并附官方来源链接。
+  </p>
+  <div class="stat-row">
+    <div class="stat"><div class="sv">5 类</div><div class="sl">芯片专题，各自独立成篇</div></div>
+    <div class="stat"><div class="sv">9 节</div><div class="sl">每个专题的统一讲解框架</div></div>
+    <div class="stat"><div class="sv">40+</div><div class="sl">官方文档 / 白皮书 / 论文来源</div></div>
+    <div class="stat"><div class="sv">6 个</div><div class="sl">原创可交互架构示意组件</div></div>
+  </div>
+</header>
+
+<!-- ================= 定位谱 ================= -->
+<section class="doc-section" id="spectrum" aria-labelledby="spectrum-h">
+  <div class="sec-head">
+    <span class="sec-no">01</span>
+    <h2 id="spectrum-h">一张图定位五类芯片</h2>
+  </div>
+  <p>
+    横轴是<strong>通用性 → 专用性</strong>：越靠右，硬件为特定任务定制得越深，灵活度越低、能效越高。
+    纵轴是<strong>计算密集 → 数据搬运密集</strong>：越靠下，芯片的价值越多体现在"把数据搬对、搬快、搬安全"，
+    而非单纯堆加乘累加单元。点击任意节点进入对应专题。
+  </p>
+
+  <div class="figure spectrum-box" data-accent="dcu">
+    <svg viewBox="0 0 880 470" role="img" aria-label="五类加速器在通用性—专用性、计算—数据搬运两个维度上的定位示意图">
+      <!-- 网格与坐标轴 -->
+      <g class="svg-grid" aria-hidden="true">
+        <path d="M90 100 H840 M90 180 H840 M90 260 H840 M90 340 H840"/>
+        <path d="M240 40 V410 M390 40 V410 M540 40 V410 M690 40 V410"/>
+      </g>
+      <g aria-hidden="true">
+        <line class="svg-axis" x1="90" y1="410" x2="90" y2="46"/>
+        <path d="M90 40 l-5 10 h10 z" fill="rgba(148,170,210,.6)"/>
+        <line class="svg-axis" x1="90" y1="410" x2="836" y2="410"/>
+        <path d="M842 410 l-10 -5 v10 z" fill="rgba(148,170,210,.6)"/>
+      </g>
+      <!-- 轴标签 -->
+      <text class="svg-label" x="102" y="58" font-size="12.5">计算密集 · 控制复杂</text>
+      <text class="svg-label" x="102" y="400" font-size="12.5">数据搬运 / I/O 密集</text>
+      <text class="svg-label" x="100" y="440" font-size="12.5">← 通用 · 可编程</text>
+      <text class="svg-label" x="830" y="440" font-size="12.5" text-anchor="end">领域专用 · 高能效 →</text>
+      <text class="svg-label" x="465" y="462" font-size="11" text-anchor="middle" fill="#64748f">示意坐标为定性定位，非精确度量</text>
+
+      <!-- CPU 参考节点 -->
+      <g aria-hidden="true">
+        <circle cx="175" cy="112" r="9" fill="none" stroke="#64748f" stroke-width="1.6" stroke-dasharray="3 3"/>
+        <text class="svg-label" x="175" y="90" text-anchor="middle" font-size="13">CPU（参照系）</text>
+        <text class="svg-label" x="175" y="138" text-anchor="middle" font-size="10.5" fill="#64748f">通用控制 + 少量计算</text>
+      </g>
+
+      <!-- GPU -->
+      <a class="sp-node" href="pages/gpu.html" style="color:#46d68c" aria-label="进入 GPU 专题">
+        <circle class="sp-dot" cx="322" cy="150" r="10" fill="#46d68c"/>
+        <circle cx="322" cy="150" r="18" fill="none" stroke="#46d68c" opacity="0.35" stroke-width="1.2"/>
+        <text class="svg-title" x="322" y="124" text-anchor="middle" font-size="15.5">GPU</text>
+        <text class="svg-label" x="322" y="188" text-anchor="middle" font-size="11.5">大规模并行 · 图形与通用计算</text>
+      </a>
+
+      <!-- DCU -->
+      <a class="sp-node" href="pages/dcu.html" style="color:#5b9dff" aria-label="进入海光 DCU 专题">
+        <circle class="sp-dot" cx="288" cy="248" r="10" fill="#5b9dff"/>
+        <circle cx="288" cy="248" r="18" fill="none" stroke="#5b9dff" opacity="0.35" stroke-width="1.2"/>
+        <text class="svg-title" x="288" y="222" text-anchor="middle" font-size="15.5">DCU</text>
+        <text class="svg-label" x="288" y="286" text-anchor="middle" font-size="11.5">海光"深算" · GPGPU 路线</text>
+      </a>
+
+      <!-- TPU -->
+      <a class="sp-node" href="pages/tpu.html" style="color:#f5b843" aria-label="进入 TPU 专题">
+        <circle class="sp-dot" cx="588" cy="162" r="10" fill="#f5b843"/>
+        <circle cx="588" cy="162" r="18" fill="none" stroke="#f5b843" opacity="0.35" stroke-width="1.2"/>
+        <text class="svg-title" x="588" y="136" text-anchor="middle" font-size="15.5">TPU</text>
+        <text class="svg-label" x="588" y="200" text-anchor="middle" font-size="11.5">矩阵脉动阵列 · 超算级互连</text>
+      </a>
+
+      <!-- NPU -->
+      <a class="sp-node" href="pages/npu.html" style="color:#b98cf7" aria-label="进入 NPU 专题">
+        <circle class="sp-dot" cx="716" cy="262" r="10" fill="#b98cf7"/>
+        <circle cx="716" cy="262" r="18" fill="none" stroke="#b98cf7" opacity="0.35" stroke-width="1.2"/>
+        <text class="svg-title" x="716" y="236" text-anchor="middle" font-size="15.5">NPU</text>
+        <text class="svg-label" x="716" y="300" text-anchor="middle" font-size="11.5">端侧推理 · 低功耗低精度</text>
+      </a>
+
+      <!-- DPU -->
+      <a class="sp-node" href="pages/dpu.html" style="color:#f2789f" aria-label="进入 DPU 专题">
+        <circle class="sp-dot" cx="648" cy="362" r="10" fill="#f2789f"/>
+        <circle cx="648" cy="362" r="18" fill="none" stroke="#f2789f" opacity="0.35" stroke-width="1.2"/>
+        <text class="svg-title" x="648" y="336" text-anchor="middle" font-size="15.5">DPU</text>
+        <text class="svg-label" x="648" y="400" text-anchor="middle" font-size="11.5">基础设施卸载 · 网络/存储/安全</text>
+      </a>
+    </svg>
+    <p class="figcap"><b>图 1 · 加速器定位谱（原创示意）。</b>DPU 位于"数据搬运"一端且服务对象是基础设施软件——它不是 AI 算力芯片，不应与其余四者比较 TOPS（详见 <a href="pages/dpu.html">DPU 专题</a>）。</p>
+  </div>
+</section>
+
+<!-- ================= 为什么需要加速器 ================= -->
+<section class="doc-section" id="why" aria-labelledby="why-h">
+  <div class="sec-head">
+    <span class="sec-no">02</span>
+    <h2 id="why-h">为什么需要加速器</h2>
+  </div>
+  <p>
+    传统 CPU 遵循冯·诺依曼结构：取指、译码、执行、访存、写回，用复杂的控制逻辑（乱序执行、分支预测、多级缓存、多级线程）
+    换取对任意任务的适应能力。代价是：每次浮点运算周围都环绕着大量"为通用性服务"的晶体管，
+    而访存速度远追不上计算速度——即所谓<strong>冯·诺依曼瓶颈</strong>与<strong>内存墙</strong>。
+  </p>
+  <p>
+    深度学习、科学计算、云基础设施等负载有一个共同特点：<strong>任务高度重复、数据流高度规则</strong>。
+    于是体系结构走向<div class="mono" style="display:inline">领域专用体系结构（DSA）</div>：
+    把通用控制逻辑的晶体管预算，换成成百上千个简单的乘加单元（MAC）、软件管理的片上存储、以及为特定数据流定制的互连。
+    Google 在 TPU v1 论文中的表述极具代表性——放弃缓存、乱序等"平均吞吐"优化，换取<strong>确定性执行</strong>与更高的能效比
+    <sup><a class="src" href="https://arxiv.org/abs/1704.04760" target="_blank" rel="noopener">[Jouppi et al., ISCA 2017]</a></sup>。
+  </p>
+  <div class="callout guide">
+    <div class="callout-title">阅读提示：通用概念 vs 厂商实现</div>
+    <p>
+      GPU、NPU、DPU 是<strong>通用类别名</strong>，不同厂商实现差异巨大；TPU 既是 Google 的产品名，也常被泛化为"张量处理器"类别；
+      而 <strong>DCU 特指海光信息的"深算"产品线</strong>（Deep Computing Unit），不是行业通用类别。本站严格区分这两层含义，
+      并在每个事实后标注适用代际（如"Hopper H100，2022"）。
+    </p>
+  </div>
+</section>
+
+<!-- ================= 五卡 ================= -->
+<section class="doc-section" id="cards" aria-labelledby="cards-h">
+  <div class="sec-head">
+    <span class="sec-no">03</span>
+    <h2 id="cards-h">五类芯片一览</h2>
+  </div>
+  <div class="card-grid">
+    <a class="card card-link blueprint" data-accent="dcu" href="pages/dcu.html">
+      <span class="card-chip"><img src="assets/images/icons/dcu.svg" width="22" height="22" alt="">海光 DCU</span>
+      <p>海光信息（688041.SH）"深算"系列加速卡，GPGPU 技术路线，兼容 ROCm/HIP"类 CUDA"生态，主打国产智算与信创场景。深算四号（DCU-4G）于 2026 年 12 月发布。</p>
+      <p class="mono" style="font-size:11.5px;color:var(--faint)">关键词：GPGPU · DTK/DAS · 生态兼容</p>
+    </a>
+    <a class="card card-link blueprint" data-accent="gpu" href="pages/gpu.html">
+      <span class="card-chip"><img src="assets/images/icons/gpu.svg" width="22" height="22" alt="">GPU</span>
+      <p>从图形渲染演化为大规模并行处理器。SIMT 执行模型 + Tensor Core 矩阵加速 + HBM 高带宽内存，代表：NVIDIA Hopper/Blackwell、AMD CDNA 3。</p>
+      <p class="mono" style="font-size:11.5px;color:var(--faint)">关键词：SIMT · Tensor Core · CUDA/ROCm</p>
+    </a>
+    <a class="card card-link blueprint" data-accent="tpu" href="pages/tpu.html">
+      <span class="card-chip"><img src="assets/images/icons/tpu.svg" width="22" height="22" alt="">TPU</span>
+      <p>Google 自研 ML ASIC：脉动阵列 MXU 做矩阵乘，软件管理片上缓冲，ICI+OCS 光互连把数千芯片拼成 3D torus 超算，JAX/XLA 生态。</p>
+      <p class="mono" style="font-size:11.5px;color:var(--faint)">关键词：脉动阵列 · SparseCore · OCS</p>
+    </a>
+    <a class="card card-link blueprint" data-accent="npu" href="pages/npu.html">
+      <span class="card-chip"><img src="assets/images/icons/npu.svg" width="22" height="22" alt="">NPU</span>
+      <p>神经网络处理器的类别名：面向端边侧推理，低精度（INT8/INT4）、高能效、与 CPU/GPU 异构协同。代表：Google Edge TPU、华为昇腾、高通 Hexagon。</p>
+      <p class="mono" style="font-size:11.5px;color:var(--faint)">关键词：量化 · 端侧推理 · 异构 SoC</p>
+    </a>
+    <a class="card card-link blueprint" data-accent="dpu" href="pages/dpu.html">
+      <span class="card-chip"><img src="assets/images/icons/dpu.svg" width="22" height="22" alt="">DPU</span>
+      <p>数据处理器：把网络虚拟化、存储、安全、管理等基础设施负载从主机 CPU 卸载到"网卡+Arm 核+加速器"的 SoC 上。代表：NVIDIA BlueField、Intel IPU。</p>
+      <p class="mono" style="font-size:11.5px;color:var(--faint)">关键词：卸载 · DOCA · 零信任 · 非算力芯片</p>
+    </a>
+  </div>
+</section>
+
+<!-- ================= 共同要素 ================= -->
+<section class="doc-section" id="anatomy" aria-labelledby="anatomy-h">
+  <div class="sec-head">
+    <span class="sec-no">04</span>
+    <h2 id="anatomy-h">看懂加速器的四个共同要素</h2>
+  </div>
+  <p>无论哪类加速器，都可以用同一组问题去剖析——这也是每个专题的章节骨架：</p>
+  <div class="card-grid">
+    <div class="card">
+      <h3>① 计算组织</h3>
+      <p>标量/向量/SIMD/SIMT/脉动阵列/MAC 阵列？控制流是硬件动态调度还是编译器静态编排？数据类型支持到 FP64、BF16、FP8、INT8 还是 INT4？</p>
+    </div>
+    <div class="card">
+      <h3>② 内存层次</h3>
+      <p>寄存器 → 片上 SRAM（共享内存/统一缓冲）→ 末级缓存 → HBM/GDDR/DDR。容量、带宽、由硬件缓存还是软件显式管理，决定了负载能否喂饱计算单元。</p>
+    </div>
+    <div class="card">
+      <h3>③ 互连</h3>
+      <p>芯片内总线、芯片间（NVLink/ICI/Infinity Fabric）、板间与机间（PCIe/以太网/InfiniBand/光路交换 OCS）。多芯片扩展能力往往比单芯片峰值更重要。</p>
+    </div>
+    <div class="card">
+      <h3>④ 软件生态</h3>
+      <p>编译器、算子库、通信库、框架前端（CUDA/ROCm/DTK、XLA/JAX、CANN、DOCA……）。加速器的实际可用性 = 硬件 × 生态，迁移成本是选型核心变量。</p>
+    </div>
+  </div>
+  <p>概念速查见 <a href="pages/glossary.html">术语表</a>；五者同框对照见 <a href="pages/compare.html">横向对比</a>。</p>
+</section>
+
+<!-- ================= 对比原则 ================= -->
+<section class="doc-section" id="principles" aria-labelledby="principles-h">
+  <div class="sec-head">
+    <span class="sec-no">05</span>
+    <h2 id="principles-h">本站的数据与对比原则</h2>
+  </div>
+  <div class="callout warn">
+    <div class="callout-title">为什么几乎没有"谁比谁快几倍"的横比</div>
+    <p>
+      峰值算力（TFLOPS/TOPS）只有在<strong>同一数据类型、同一稀疏性口径、同一时钟与功耗状态</strong>下才可比；
+      跨厂商数字还受芯片级 vs 系统级、稠密 vs 带稀疏加速、实测 vs 理论峰值等口径影响。
+      因此本站：① 只引用官方白皮书/数据表/文档中的规格，并标注代际与出处；② 论文自述的对比数字（如 TPU v1 论文对同期 CPU/GPU 的加速比）
+      一律注明"论文在其负载上的结论"；③ 教学演示（如 Roofline 模型）明确标注为"示意模型，非厂商跑分"。
+    </p>
+  </div>
+  <ul>
+    <li><strong>DPU 不参与算力横比</strong>：它的"核数/带宽"服务于网络、存储、安全卸载，与 AI/HPC 算力指标不同纲。</li>
+    <li><strong>无法核实的内部细节不猜测</strong>：如海光 DCU 微架构细节官方未公开，本站按"业界分析、未官方确认"标注，不编造单元数与频率。</li>
+    <li><strong>示意图全部原创</strong>：不复制厂商架构图；示意图表达数据流与执行过程的概念，比例与实物无关。</li>
+  </ul>
+</section>
+
+<!-- ================= 入口 ================= -->
+<section class="doc-section" id="start" aria-labelledby="start-h">
+  <div class="sec-head">
+    <span class="sec-no">06</span>
+    <h2 id="start-h">开始阅读</h2>
+  </div>
+  <div class="card-grid">
+    <a class="card card-link" data-accent="gpu" href="pages/gpu.html">
+      <h3>从最通用的 GPU 读起</h3>
+      <p>SIMT、Tensor Core、内存层次与 CUDA/ROCm 生态——理解其余四类的参照系。</p>
+    </a>
+    <a class="card card-link" data-accent="tpu" href="pages/compare.html">
+      <h3>直接看横向对比</h3>
+      <p>五类芯片逐项对照 + Roofline 教学模型 + "为什么难横比"口径说明。</p>
+    </a>
+    <a class="card card-link" data-accent="dpu" href="pages/workloads.html">
+      <h3>按负载做选型</h3>
+      <p>大模型训练/推理、HPC、推荐系统、端侧视觉、云基础设施……每类负载给出候选与考量。</p>
+    </a>
+  </div>
+</section>
+
+<footer class="page-foot">
+  <div class="pf-nav">
+    <a href="index.html">总览</a>
+    <a href="pages/dcu.html">海光 DCU</a>
+    <a href="pages/gpu.html">GPU</a>
+    <a href="pages/tpu.html">TPU</a>
+    <a href="pages/npu.html">NPU</a>
+    <a href="pages/dpu.html">DPU</a>
+    <a href="pages/compare.html">横向对比</a>
+    <a href="pages/workloads.html">负载与选型</a>
+    <a href="pages/glossary.html">术语表</a>
+    <a href="pages/references.html">参考资料</a>
+  </div>
+  <p>
+    加速器架构图谱 · 教育性科普项目。文中商标与产品名归属各所有者；规格数据引自各厂商官方文档与公开论文，
+    完整清单与访问日期见<a href="pages/references.html">参考资料</a>。站内示意图均为原创绘制。
+  </p>
+</footer>
+
+</div>
+</main>
+</div>
+
+<script src="assets/js/main.js"></script>
+</body>
+</html>

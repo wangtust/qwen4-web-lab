@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>卷四 · 大事件 — 金融与股票：市场如何演进</title>
+<meta name="description" content="八次改变市场的重大事件：可筛选时间轴、危机传导链互动、历次回撤对比。区分股市事件与广义金融危机，注明证据与不同解释。">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<header class="site-header">
+  <div class="container nav-bar">
+    <a class="brand" href="../index.html">
+      <span class="seal" aria-hidden="true">金</span>
+      <span class="brand-text"><span class="brand-title">金融与股票</span><span class="brand-sub">市场如何演进</span></span>
+    </a>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="打开导航菜单">菜单</button>
+    <nav aria-label="主导航">
+      <ul class="nav-links" id="nav-links">
+        <li><a href="../index.html">首页</a></li>
+        <li><a href="basics.html">金融基础</a></li>
+        <li><a href="market.html">股票市场</a></li>
+        <li><a href="evolution.html">金融演进</a></li>
+        <li><a href="china.html">中国专题</a></li>
+        <li><a href="events.html">大事件</a></li>
+        <li><a href="sources.html">来源</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="container">
+    <div class="page-head">
+      <p class="crumb"><a href="../index.html">首页</a> / 大事件</p>
+      <div class="vol-tag red">卷四</div>
+      <h1>大事件：市场如何生病，如何退烧</h1>
+      <p class="lede">泡沫、崩盘、危机、制度重构——八次改变市场的时刻。每一事件都区分了"股市事件"与"广义金融危机"，梳理背景、时间线、传导机制、政策响应与后续影响，并注明证据与不同解释。</p>
+    </div>
+
+    <div class="page-layout with-toc">
+      <aside class="toc" aria-label="本卷目录">
+        <div class="toc-title">本卷目录</div>
+        <ol>
+          <li><a href="#overview">如何理解"危机"</a></li>
+          <li><a href="#timeline">可筛选时间轴</a></li>
+          <li><a href="#sim-transmission">危机传导链</a></li>
+          <li><a href="#drawdown">历次回撤对比</a></li>
+          <li><a href="#reading">阅读方法</a></li>
+          <li><a href="#fnlist">本节来源</a></li>
+        </ol>
+      </aside>
+
+      <div class="content">
+        <section id="overview" class="section" style="padding-top:0">
+          <h2>如何理解"危机"</h2>
+          <div class="prose">
+            <p>日常语境里"股灾""金融危机""经济衰退"常被混用，但它们并不相同。本站对每个事件都明确标注其类别：</p>
+            <ul>
+              <li><strong>股市事件</strong>：价格快速下跌、估值回归（如 1987 黑色星期一、2000 互联网泡沫）。不一定伴随银行体系崩溃。</li>
+              <li><strong>广义金融危机</strong>：金融中介（银行、货币市场、影子银行）功能受损、信用收缩，可能传导至实体（如 2008、1997、1929→大萧条）。</li>
+              <li><strong>制度变迁 / 外部冲击</strong>：规则重构（布雷顿森林）或外生冲击引发市场动荡（2020 疫情）。</li>
+            </ul>
+            <div class="callout warn">
+              <div class="co-title">关键区分</div>
+              <p>一次股市暴跌<em>不必然</em>演变为金融危机；但一次金融危机<em>几乎总是</em>伴随股市重挫。判断后者，要看<strong>金融中介是否失灵、信用是否收缩、是否需要公共部门救助</strong>。</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="timeline" class="section">
+          <h2>可筛选时间轴</h2>
+          <p class="muted small">按类型与区域筛选，点击进入事件详情。数据见 <code>data/events.json</code>，所有日期与数字经一手/权威来源核对（见各事件页脚注）。</p>
+          <div class="filters">
+            <div class="filter-group" id="filter-types"></div>
+            <div class="filter-group" id="filter-regions"></div>
+            <span class="filter-count" id="filter-count"></span>
+          </div>
+          <div class="event-grid" id="event-timeline" data-src="../data/events.json" aria-live="polite"></div>
+          <noscript><p class="muted">时间轴需要 JavaScript。您也可直接访问各事件详情页：</p>
+            <ul>
+              <li><a href="events/south-sea-1720.html">南海泡沫（1720）</a></li>
+              <li><a href="events/crash-1929.html">1929 股灾与大萧条</a></li>
+              <li><a href="events/breton-woods.html">布雷顿森林体系（1944–1973）</a></li>
+              <li><a href="events/black-monday-1987.html">黑色星期一（1987）</a></li>
+              <li><a href="events/asian-crisis-1997.html">亚洲金融危机（1997–98）</a></li>
+              <li><a href="events/dotcom-2000.html">互联网泡沫（2000–02）</a></li>
+              <li><a href="events/gfc-2008.html">全球金融危机（2007–09）</a></li>
+              <li><a href="events/pandemic-2020.html">疫情冲击（2020）</a></li>
+            </ul>
+          </noscript>
+        </section>
+
+        <section id="sim-transmission" class="section">
+          <h2>危机传导链</h2>
+          <div class="prose">
+            <p>危机很少"一夜之间"完成，而是沿链条传导：某个部门的冲击，通过资产负债表与信心，蔓延到其他部门。下面用<strong>教学示意</strong>展示八次事件的传导路径（简化了现实中的多重反馈与时滞），点击任一环节查看说明，金色边框为政策回应环节。</p>
+          </div>
+          <div class="sim">
+            <div class="sim-head"><h3>危机传导链实验室</h3><span class="sim-badge">教学示意 · 简化模型</span></div>
+            <div data-transmission-lab></div>
+          </div>
+        </section>
+
+        <section id="drawdown" class="section">
+          <h2>历次回撤对比</h2>
+          <div class="prose">
+            <p>下面对比四次代表性下跌的<strong>峰→谷回撤幅度</strong>（收盘价口径）。请注意：它们使用不同指数，<strong>不可直接横向比较</strong>，仅示意幅度量级。</p>
+          </div>
+          <figure class="chart">
+            <div class="chart-box" id="drawdown-chart"></div>
+            <figcaption><span class="src">数据来源</span>：Federal Reserve History（1929 道指）；FRED/Nasdaq 与 Finabase（2000–02 纳指）；Reuters（2007–09、2020 标普 500）。单位：%（收盘价峰谷回撤）。口径：各事件峰值收盘至谷底收盘。适用限制：指数不同（道指/纳指/标普 500），时段不同，仅作量级示意；详细数据与日期见各事件页。</figcaption>
+          </figure>
+          <div class="prose">
+            <div class="callout note">
+              <div class="co-title">回撤之后呢</div>
+              <p>跌幅深不等于永远起不来，但恢复时间可能很长：道指从 1929 年峰值到收复用了约 25 年；纳指从 2000 年峰值到收复用了约 15 年。"长期"对投资者而言，可能是一代人。</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="reading" class="section">
+          <h2>阅读方法</h2>
+          <div class="prose">
+            <p>每个事件详情页遵循统一结构：<strong>关键事实</strong>（日期/地点/幅度/类别）→ <strong>背景</strong> → <strong>时间线</strong> → <strong>传导机制</strong> → <strong>政策响应</strong> → <strong>后续影响</strong> → <strong>证据与不同解释</strong> → <strong>股市事件 vs 金融危机</strong> → <strong>来源</strong>。</p>
+            <p>请特别注意"证据与不同解释"一节：历史事件往往没有唯一共识（例如 1987 年程序化交易的角色、2008 年救助的代价、1997 年 IMF 条件的效果），把不同观点并置，比给出"标准答案"更有价值。</p>
+            <div class="callout warn">
+              <div class="co-title">免责声明</div>
+              <p>本页内容为历史与机制梳理，<strong>不构成投资建议</strong>。过往表现不预示未来收益。</p>
+            </div>
+          </div>
+        </section>
+
+        <div class="fnlist" id="fnlist">
+          <h4>本节来源与查阅</h4>
+          <ol>
+            <li id="fn62">Federal Reserve History. <i>Stock Market Crash of 1929</i>. https://www.federalreservehistory.org/essays/stock-market-crash-of-1929 （查阅 2026-12-24）。道指 381.17（1929-09-03）→ 41.22（1932-07-08），约 -89%。</li>
+            <li id="fn63">FRED（圣路易斯联储）. <i>NASDAQ Composite</i>. https://fred.stlouisfed.org/data/NASDAQCOM （查阅 2026-12-24）；Finabase. <i>The dot-com bubble</i>. https://finabase.io/learn/articles/dot-com-bubble （查阅 2026-12-24）。纳指 5048.62（2000-03-10）→ 1114.11（2002-10-09），-77.9%。</li>
+            <li id="fn64">路透社. <i>Key dates and milestones in the S&amp;P 500's history</i>. https://www.reuters.com/article/business/key-dates-and-milestones-in-the-s-p-500s-history-idUSL2N0DN1L4 （查阅 2026-12-24）。标普 500 1565.15（2007-10-09）→ 676.53（2009-03-09），-56.8%。</li>
+            <li id="fn65">路透社. <i>Say goodbye to the shortest bear market in S&amp;P 500 history</i>. https://www.reuters.com/article/business/say-goodbye-to-the-shortest-bear-market-in-sp-500-history-idUSKCN25E2R8 （查阅 2026-12-24）；投资公司协会（ICI）. https://www.ici.org/system/files/private/2021-04/20_rpt_covid1.pdf （查阅 2026-12-24）。标普 500 3386.15（2020-02-19）→ 2237.40（2020-03-23），约 -34%。</li>
+          </ol>
+          <p class="small" style="margin-top:1rem">完整来源总表见<a href="sources.html">来源与引用</a>页。危机传导链为<strong>教学示意</strong>，简化了现实传导。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div class="footer-brand"><span class="seal" aria-hidden="true">金</span><strong>金融与股票：市场如何演进</strong></div>
+        <p class="footer-disclaimer">教育性静态网站，内容基于公开来源整理，仅供学习参考，不构成投资建议。</p>
+      </div>
+      <div class="footer-col">
+        <h4>本卷</h4>
+        <ul>
+          <li><a href="events.html">卷四 · 大事件</a></li>
+          <li><a href="events/south-sea-1720.html">南海泡沫</a></li>
+          <li><a href="events/crash-1929.html">1929 股灾</a></li>
+          <li><a href="events/gfc-2008.html">2008 金融危机</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>更多</h4>
+        <ul>
+          <li><a href="sources.html">来源与引用</a></li>
+          <li><a href="../index.html">返回首页</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>许可</h4>
+        <p class="small muted">原创文字 CC BY 4.0；史料与图像版权归原权利人，均标注来源。</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span data-year>2026</span> 金融与股票：市场如何演进 · 教育用途 · 非投资建议</span>
+      <span>静态网站 · 无追踪</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/charts.js"></script>
+<script src="../assets/js/timeline.js"></script>
+<script src="../assets/js/sims.js"></script>
+<script src="../assets/js/main.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  if (!window.Chart) return;
+  var box = document.getElementById('drawdown-chart');
+  if (!box) return;
+  window.Chart.bar(box, {
+    horizontal: true, barHeight: 30, gap: 14, labelWidth: 190, rightPad: 70,
+    formatY: function (v) { return v + '%'; },
+    xLabel: '峰→谷最大回撤（%，收盘价口径）',
+    ariaLabel: '历次股市回撤幅度对比条形图',
+    data: [
+      { label: '1929–32 道指', value: -89 },
+      { label: '2000–02 纳指', value: -78 },
+      { label: '2007–09 标普500', value: -57 },
+      { label: '2020 标普500', value: -34 }
+    ]
+  });
+});
+</script>
+</body>
+</html>

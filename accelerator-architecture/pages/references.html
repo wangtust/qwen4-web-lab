@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>参考资料与来源说明 · 加速器架构图谱</title>
+<meta name="description" content="本站全部事实来源清单：NVIDIA/AMD/Google/海光/华为/高通/Intel 官方文档、白皮书、数据表与 ISCA 论文，标注适用代际与访问日期，附版权署名与信息分级方法说明。">
+<link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <button class="menu-btn" aria-label="打开导航" aria-expanded="false" aria-controls="sidebar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <span class="topbar-title">参考资料 · 加速器架构图谱</span>
+</header>
+<div class="scrim" aria-hidden="true"></div>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="../index.html">
+    <span class="brand-mark">
+      <img src="../assets/images/logo.svg" width="34" height="34" alt="">
+      <span>
+        <span class="brand-name">加速器架构图谱</span>
+        <span class="brand-sub">DCU · GPU · TPU · NPU · DPU</span>
+      </span>
+    </span>
+  </a>
+  <nav class="nav" aria-label="主导航">
+    <div class="nav-group">
+      <div class="nav-group-title">总览</div>
+      <a class="nav-link" href="../index.html"><span class="nav-dot"></span>加速器全景</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">五类芯片专题</div>
+      <a class="nav-link" data-accent="dcu" href="dcu.html"><span class="nav-dot"></span>海光 DCU<span class="nav-en">DCU</span></a>
+      <a class="nav-link" data-accent="gpu" href="gpu.html"><span class="nav-dot"></span>GPU<span class="nav-en">GPU</span></a>
+      <a class="nav-link" data-accent="tpu" href="tpu.html"><span class="nav-dot"></span>TPU<span class="nav-en">TPU</span></a>
+      <a class="nav-link" data-accent="npu" href="npu.html"><span class="nav-dot"></span>NPU<span class="nav-en">NPU</span></a>
+      <a class="nav-link" data-accent="dpu" href="dpu.html"><span class="nav-dot"></span>DPU<span class="nav-en">DPU</span></a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">横向与选型</div>
+      <a class="nav-link" href="compare.html"><span class="nav-dot"></span>横向对比</a>
+      <a class="nav-link" href="workloads.html"><span class="nav-dot"></span>负载与选型</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">资源</div>
+      <a class="nav-link" href="glossary.html"><span class="nav-dot"></span>术语表</a>
+      <a class="nav-link active" href="references.html" aria-current="page"><span class="nav-dot"></span>参考资料</a>
+    </div>
+  </nav>
+  <div class="sidebar-foot">
+    教育性科普 · 事实可溯源<br>内容更新：2026-12 · 访问日期见各页来源
+  </div>
+</aside>
+
+<main class="main">
+<div class="content">
+
+<header class="page-head">
+  <div class="kicker">资源 · 溯源</div>
+  <h1>参考资料与来源说明</h1>
+  <p class="lede">
+    本站所有关键事实、规格数字与架构图依据均可回溯到下列来源。统一访问日期：<strong>2026-12-24</strong>。
+    信息按三级分级：✅ 官方一手（白皮书/数据表/文档/公告/论文）；🔶 媒体或社区转述官方活动（标注"转述"）；📚 经典文献（书目信息）。
+    未达✅级且无转述出处的内部细节，本站一律不写。
+  </p>
+</header>
+
+<div class="ref-group">
+  <h3 data-accent="gpu">NVIDIA（GPU / DPU）</h3>
+  <div class="ref-item"><span class="rn">G1</span><span><span class="rt">NVIDIA Hopper Architecture In-Depth（官方博客，含 GH100/H100 SXM5 结构数字）</span><br><a href="https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth" target="_blank" rel="noopener">developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth</a><br><span class="rm">✅ 适用代际：Hopper H100（2022）。引用：132 SM、16 896 CUDA core、528 Tensor Core、50 MB L2、80 GB HBM3 @3.35 TB/s、NVLink4 900 GB/s、TDP 700 W、Transformer Engine。</span></span></div>
+  <div class="ref-item"><span class="rn">G2</span><span><span class="rt">NVIDIA Hopper Architecture Whitepaper（白皮书入口）</span><br><a href="https://nvidia.com/hopper-architecture-whitepaper" target="_blank" rel="noopener">nvidia.com/hopper-architecture-whitepaper</a><br><span class="rm">✅ H100 峰值算力口径（FP16/FP8 稠密与稀疏）之原始出处。</span></span></div>
+  <div class="ref-item"><span class="rn">G3</span><span><span class="rt">NVIDIA H100 产品页</span><br><a href="https://www.nvidia.com/en-us/data-center/h100/" target="_blank" rel="noopener">nvidia.com/en-us/data-center/h100</a><br><span class="rm">✅ Hopper 代际。引用：FP8 训练最高 4× 加速（官方口径）。</span></span></div>
+  <div class="ref-item"><span class="rn">G4</span><span><span class="rt">NVIDIA Blackwell Architecture（官方架构页）</span><br><a href="https://www.nvidia.com/en-us/data-center/technologies/blackwell-architecture/" target="_blank" rel="noopener">nvidia.com/en-us/data-center/technologies/blackwell-architecture</a><br><span class="rm">✅ 适用代际：Blackwell B200/GB200（2024）。引用：2080 亿晶体管、定制 TSMC 4NP、双 die、第 2 代 Transformer Engine（FP4/NVFP4）、NVLink5 1.8 TB/s/GPU。</span></span></div>
+  <div class="ref-item"><span class="rn">G5</span><span><span class="rt">NVIDIA CUDA C++ Programming Guide</span><br><a href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/" target="_blank" rel="noopener">docs.nvidia.com/cuda/cuda-c-programming-guide</a><br><span class="rm">✅ 通用。引用：SIMT 模型、warp=32 线程、分支分歧与掩码。</span></span></div>
+  <div class="ref-item"><span class="rn">D1</span><span><span class="rt">NVIDIA BlueField-3 DPU 数据表（中文官方版 / 英文版）</span><br><a href="https://images.nvidia.cn/aem-dam/zh_cn/Solutions/networking/products/data-processing-unit/bluefield-3-dpu-datasheet-zh_CN.pdf" target="_blank" rel="noopener">images.nvidia.cn（中文 PDF）</a> · <a href="https://nvidia.com/content/dam/en-zz/Solutions/Data-Center/documents/datasheet-nvidia-bluefield-3-dpu.pdf" target="_blank" rel="noopener">nvidia.com（英文 PDF）</a><br><span class="rm">✅ 适用代际：BlueField-3。引用：16× Armv8.2+ A78 Hercules、8 MB L2、16 MB LLC、DPA 16 核/256 线程、400 Gb/s、PCIe Gen5 ×16。</span></span></div>
+  <div class="ref-item"><span class="rn">D2</span><span><span class="rt">NVIDIA 新闻稿：BlueField-3 路线图扩展</span><br><a href="https://nvidianews.nvidia.com/news/nvidia-extends-data-center-infrastructure-processing-roadmap-with-bluefield-3" target="_blank" rel="noopener">nvidianews.nvidia.com</a><br><span class="rm">✅ 引用：较上代 10× 加速计算、16× Arm 核、4× 密码学加速、"第三代基础设施计算平台"。</span></span></div>
+  <div class="ref-item"><span class="rn">D3</span><span><span class="rt">BlueField-3 Networking Platform User Guide（Introduction）</span><br><a href="https://networking-docs.nvidia.com/bf3dpu/introduction" target="_blank" rel="noopener">networking-docs.nvidia.com/bf3dpu</a><br><span class="rm">✅ 引用：IC 组成（一致性 mesh、DDR 控制器、RDMA 智能网卡、×8/×16 核配置）。</span></span></div>
+  <div class="ref-item"><span class="rn">D4</span><span><span class="rt">BlueField-3 技术博客：Power the Next Wave of Applications</span><br><a href="https://developer.nvidia.com/blog/power-the-next-wave-of-applications-with-Nvidia-BlueField-3-dpus" target="_blank" rel="noopener">developer.nvidia.com/blog</a><br><span class="rm">✅ 引用：SoC 定义、400 Gbps 以太网/InfiniBand、应用场景表述。</span></span></div>
+  <div class="ref-item"><span class="rn">D5</span><span><span class="rt">BlueField-2 数据表（PDF）与用户指南</span><br><a href="https://network.nvidia.com/sites/default/files/doc-2020/pb-bluefield-2-dpu.pdf" target="_blank" rel="noopener">pb-bluefield-2-dpu.pdf</a> · <a href="https://networking-docs.nvidia.com/bluefield2vpihw/introduction" target="_blank" rel="noopener">BF2 用户指南</a><br><span class="rm">✅ 适用代际：BlueField-2。引用：8× Armv8 A72、DDR4、最高 200 Gb/s（双口 10/25/50/100G 或单口 200G）、嵌入式 PCIe 交换（endpoint+root complex）、DOCA SDK。</span></span></div>
+  <div class="ref-item"><span class="rn">D6</span><span><span class="rt">NVIDIA BSP：Supported Platforms（BF3 平台 SKU）</span><br><a href="https://networking-docs.nvidia.com/bsp/4.5.6/supported-platforms-and-interoperability" target="_blank" rel="noopener">networking-docs.nvidia.com/bsp</a><br><span class="rm">✅ 引用：8 核/16 GB 与 16 核/32 GB 板载 DDR 等平台形态。</span></span></div>
+  <div class="ref-item"><span class="rn">D7</span><span><span class="rt">NVIDIA DOCA SDK 官方页</span><br><a href="https://developer.nvidia.com/doca-sdk" target="_blank" rel="noopener">developer.nvidia.com/doca-sdk</a><br><span class="rm">✅ DPU 软件框架口径。</span></span></div>
+</div>
+
+<div class="ref-group">
+  <h3 data-accent="gpu">AMD（GPU / ROCm）</h3>
+  <div class="ref-item"><span class="rn">A1</span><span><span class="rt">AMD CDNA 3 Whitepaper（PDF）</span><br><a href="https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/white-papers/amd-cdna-3-white-paper.pdf" target="_blank" rel="noopener">amd.com/.../amd-cdna-3-white-paper.pdf</a><br><span class="rm">✅ 适用代际：CDNA 3（2022 起）。引用：5 nm/6 nm、2.1 GHz、192 GB HBM3、5.325 TB/s、8192-bit、Infinity Cache、FP64 矩阵 163.4 / FP32 163.4 TFLOPS 等峰值表。</span></span></div>
+  <div class="ref-item"><span class="rn">A2</span><span><span class="rt">AMD Instinct MI300X 数据表（PDF）与产品页</span><br><a href="https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/data-sheets/amd-instinct-mi300x-data-sheet.pdf" target="_blank" rel="noopener">数据表 PDF</a> · <a href="https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html" target="_blank" rel="noopener">产品页</a><br><span class="rm">✅ 适用代际：MI300X（2023-12 发布）。引用：FP16 1307.4 / FP8 2614.9 TFLOPS（稠密口径）、5.3 TB/s、chiplet 结构。</span></span></div>
+  <div class="ref-item"><span class="rn">A3</span><span><span class="rt">AMD Instinct MI300X Platform 产品页/数据表</span><br><a href="https://www.amd.com/en/products/accelerators/instinct/mi300/platform.html" target="_blank" rel="noopener">amd.com/.../mi300/platform</a><br><span class="rm">✅ 引用：UBB 2.0（8×MI300X、1.5 TB HBM3）、第 4 代 Infinity Fabric。</span></span></div>
+  <div class="ref-item"><span class="rn">A4</span><span><span class="rt">AMD Instinct Customer Acceptance Guide（MI300X）</span><br><a href="https://instinct.docs.amd.com/projects/system-acceptance/en/latest/gpus/mi300x.html" target="_blank" rel="noopener">instinct.docs.amd.com</a><br><span class="rm">✅ 引用：8 XCD + fully-meshed、192 GB HBM3、CDNA 3。</span></span></div>
+  <div class="ref-item"><span class="rn">A5</span><span><span class="rt">AMD ROCm 文档</span><br><a href="https://rocm.docs.amd.com/" target="_blank" rel="noopener">rocm.docs.amd.com</a> · <a href="https://github.com/ROCm" target="_blank" rel="noopener">github.com/ROCm</a><br><span class="rm">✅ ROCm/HIP 开源软件栈口径。</span></span></div>
+</div>
+
+<div class="ref-group">
+  <h3 data-accent="tpu">Google（TPU / Edge TPU）</h3>
+  <div class="ref-item"><span class="rn">T1</span><span><span class="rt">Jouppi et al., "In-Datacenter Performance Analysis of a Tensor Processing Unit", ISCA 2017</span><br><a href="https://arxiv.org/abs/1704.04760" target="_blank" rel="noopener">arxiv.org/abs/1704.04760</a><br><span class="rm">✅ 适用代际：TPU v1（2015 起部署）。引用：65 536 个 8-bit MAC、92 TOPS、28 MiB 统一缓冲、确定性执行、论文自述 15–30×/30–80× 对比（注明负载语境）。</span></span></div>
+  <div class="ref-item"><span class="rn">T2</span><span><span class="rt">Jouppi et al., "TPU v4: An Optically Reconfigurable Supercomputer…", ISCA 2023</span><br><a href="https://arxiv.org/abs/2304.01433" target="_blank" rel="noopener">arxiv.org/abs/2304.01433</a><br><span class="rm">✅ 适用代际：TPU v4。引用：第 5 代 DSA/第 3 代超算、OCS &lt;5% 成本 &lt;3% 功耗、SparseCore 5–7×（约 5% 面积）、4096 芯片 Pod ~10×、较 v3 2.1×/2.7×、扭曲 3D torus。</span></span></div>
+  <div class="ref-item"><span class="rn">T3</span><span><span class="rt">Google Cloud TPU 系统架构文档</span><br><a href="https://cloud.google.com/tpu/docs/system-architecture" target="_blank" rel="noopener">cloud.google.com/tpu/docs/system-architecture</a><br><span class="rm">✅ 现行代际口径。引用：MXU 128×128/256×256 与每周期 MAC 数、bf16 乘/FP32 累加、INT8（v5e/v6e）与 FP8（v5p/TPU7x）、TensorCore 组成、SparseCore 数量、Pod/Slice/ICI/cube/OCS、2D/3D 拓扑规则、TPU VM、Multislice、ICI resiliency。</span></span></div>
+  <div class="ref-item"><span class="rn">T4</span><span><span class="rt">Google Cloud TPU 产品页（版本谱系入口）</span><br><a href="https://cloud.google.com/tpu" target="_blank" rel="noopener">cloud.google.com/tpu</a><br><span class="rm">✅ 版本命名口径（v6e=Trillium、TPU7x=Ironwood 见 T3 文档内链）。</span></span></div>
+  <div class="ref-item"><span class="rn">E1</span><span><span class="rt">Google Coral：Edge TPU FAQ 与官方数据表</span><br><a href="https://coral.withgoogle.com/docs/edgetpu/faq" target="_blank" rel="noopener">coral.withgoogle.com/docs/edgetpu/faq</a> · <a href="https://gweb-coral-full.uc.r.appspot.com/static/files/Coral-Accelerator-Module-datasheet.pdf" target="_blank" rel="noopener">Coral Accelerator Module 数据表 PDF</a> · <a href="https://web.archive.org/web/20231218204215/https:/coral.ai/static/files/Coral-USB-Accelerator-datasheet.pdf" target="_blank" rel="noopener">USB 加速棒数据表（存档）</a><br><span class="rm">✅ 引用：4 TOPS（INT8 定点）、约 2 W、2 TOPS/W、TensorFlow Lite/LiteRT 模型、USB 2.0/PCIe Gen2 ×1/M.2 形态、不支持训练。</span></span></div>
+</div>
+
+<div class="ref-group">
+  <h3 data-accent="dcu">海光信息（DCU / 深算系列）</h3>
+  <div class="ref-item"><span class="rn">H1</span><span><span class="rt">海光信息官网</span><br><a href="https://www.hygon.cn/" target="_blank" rel="noopener">hygon.cn</a><br><span class="rm">✅（动态渲染站点，关键事实以交易所披露文件交叉印证）。产品与"双芯"布局口径。</span></span></div>
+  <div class="ref-item"><span class="rn">H2</span><span><span class="rt">海光信息对上交所公告：新产品发布自愿性披露（深算四号 DCU-4G）</span><br><a href="http://big5.sse.com.cn/disclosure/listedinfo/announcement/c/new/2026-08-14/688041_20260814_OHCJ.pdf" target="_blank" rel="noopener">big5.sse.com.cn（688041 公告 PDF）</a><br><span class="rm">✅ 引用：多芯粒架构、延续主流 AI 计算生态兼容性设计、客户送样及生态适配阶段、大模型训练/高通量推理/多智能体定位。</span></span></div>
+  <div class="ref-item"><span class="rn">H3</span><span><span class="rt">海光信息 2021 年度披露文件（深算一号/二号状态）</span><br><a href="http://static.sse.com.cn/stock/disclosure/announcement/c/202111/001043_20211108_YOGJ.pdf" target="_blank" rel="noopener">static.sse.com.cn（PDF）</a><br><span class="rm">✅ 引用："深算一号已实现小批量生产，深算二号处于研发阶段"。</span></span></div>
+  <div class="ref-item"><span class="rn">H4</span><span><span class="rt">海光信息招股说明书（申报稿）公开镜像</span><br><a href="https://pdf.dfcfw.com/pdf/H2_AN202111081527833581_1.pdf" target="_blank" rel="noopener">pdf.dfcfw.com（镜像 PDF）</a><br><span class="rm">✅ 原件以上交所披露为准。引用：2016/2017 与 AMD 合资公司（海光微电子、海光集成）及《技术许可协议》（x86 高端处理器相关技术）。</span></span></div>
+  <div class="ref-item"><span class="rn">H5</span><span><span class="rt">发布会报道：深算四号 + HySwitch 2.0 + DTK/DAS/DAP（2026-12-15）</span><br><a href="https://www.thepaper.cn/newsDetail_forward_34697304" target="_blank" rel="noopener">澎湃新闻</a> · <a href="https://www.cls.cn/detail/2236231" target="_blank" rel="noopener">财联社</a> · <a href="https://m.163.com/news/article/LE6EHBRI0511D6RL.html" target="_blank" rel="noopener">网易（转载）</a><br><span class="rm">🔶 媒体转述官方发布会/公告。引用：深算四号（DCU-4G）发布时间与定位、HySwitch 2.0、软件栈三层体系与"全面开放"表述。</span></span></div>
+  <div class="ref-item"><span class="rn">H6</span><span><span class="rt">OpenCloudOS 文档：海光环境适配</span><br><a href="https://docs.opencloudos.org/OC9/ai-deployment/GPU-optimization-practice/hygon-deployment" target="_blank" rel="noopener">docs.opencloudos.org</a><br><span class="rm">🔶 第三方 OSV 文档（生态存在性旁证）。引用：支持 K100_AI/BW1000、驱动 6.3.16、DTK 25.04.2。</span></span></div>
+  <div class="ref-item"><span class="rn">H7</span><span><span class="rt">DTK 获取渠道：镜像站与开发者社区</span><br><a href="https://mirrors.hygon.com/dcu/" target="_blank" rel="noopener">mirrors.hygon.com/dcu</a> · <a href="https://developer.sourcefind.cn/" target="_blank" rel="noopener">developer.sourcefind.cn（光源社区）</a><br><span class="rm">🔶 渠道链接来自社区整理，域名归属以海光官方说明为准。</span></span></div>
+</div>
+
+<div class="ref-group">
+  <h3 data-accent="npu">NPU 厂商（昇腾 / 高通）</h3>
+  <div class="ref-item"><span class="rn">N1</span><span><span class="rt">华为昇腾社区官方文档（产品形态说明、CANN、Ascend C、达芬奇架构表述）</span><br><a href="https://www.hiascend.com/document" target="_blank" rel="noopener">hiascend.com/document</a> · <a href="https://hiascend.com/document/detail/zh/Glossary/productform/hardwaredesc_0001.html" target="_blank" rel="noopener">产品形态说明</a> · <a href="https://e.huawei.com/cn/solutions/computing/ascend-computing" target="_blank" rel="noopener">华为企业业务页</a><br><span class="rm">✅ 引用：Atlas 产品形态（800/900 系列、超节点）、Ascend 910/310 口径、CANN 与算子开发（Ascend C/Triton）、达芬奇架构（社区文章口径）。</span></span></div>
+  <div class="ref-item"><span class="rn">N2</span><span><span class="rt">Qualcomm Hexagon NPU / AI Engine 官方页与白皮书</span><br><a href="https://www.qualcomm.com/processors/hexagon" target="_blank" rel="noopener">qualcomm.com/processors/hexagon</a> · <a href="https://qualcomm.com/processors/ai-engine" target="_blank" rel="noopener">ai-engine</a> · <a href="https://qualcomm.com/content/dam/qcomm-martech/dm-assets/documents/Unlocking-on-device-generative-AI-with-an-NPU-and-heterogeneous-computing.pdf" target="_blank" rel="noopener">官方白皮书 PDF</a><br><span class="rm">✅ 引用：现行设备 45 TOPS、Snapdragon X 系列最高 80 TOPS（下一代模型口径）、INT4 硬件加速、专用电源轨、AI Engine 异构协同。</span></span></div>
+</div>
+
+<div class="ref-group">
+  <h3 data-accent="dpu">Intel（IPU）</h3>
+  <div class="ref-item"><span class="rn">I1</span><span><span class="rt">Intel IPU 官方产品页</span><br><a href="https://www.intel.com/content/www/us/en/products/details/networking/ipu.html" target="_blank" rel="noopener">intel.com/.../networking/ipu</a><br><span class="rm">✅ 引用：SoC IPU 定义、E2000 最高 200 GbE、云/企业级定位。</span></span></div>
+  <div class="ref-item"><span class="rn">I2</span><span><span class="rt">Intel IPU Roadmap Fact Sheet（PDF）</span><br><a href="https://download.intel.com/newsroom/2022/corporate/vision/Intel-IPU-Roadmap-Fact-Sheet.pdf" target="_blank" rel="noopener">download.intel.com（路线图）</a><br><span class="rm">✅ 引用：Mount Evans 为首个 ASIC IPU、Oak Springs Canyon 后续。</span></span></div>
+  <div class="ref-item"><span class="rn">I3</span><span><span class="rt">Intel Tech 博客：IPU E2000 与 Google Cloud 联合开发</span><br><a href="https://medium.com/intel-tech/intel-ipu-e2000-a-collaborative-achievement-with-google-cloud-eb1dda8c0177" target="_blank" rel="noopener">medium.com/intel-tech</a><br><span class="rm">🔶 官方博客（企业自媒体）。引用：E2000=Mount Evans、200 Gbps 可编程包处理卸载、C3 机型实践。</span></span></div>
+</div>
+
+<div class="ref-group">
+  <h3>经典文献与背景（书目信息）</h3>
+  <div class="ref-item"><span class="rn">C1</span><span><span class="rt">J. Kung, H.T. Kung et al. 脉动阵列经典工作（"Why Systolic Architectures?", Computer, 1982 等）</span><br><span class="rm">📚 脉动阵列概念源头；本站示意图为原创绘制，未复制文献图形。</span></span></div>
+  <div class="ref-item"><span class="rn">C2</span><span><span class="rt">S. Williams, A. Waterman, D. Patterson, "Roofline: An Insightful Visual Performance Model…", CACM 2009</span><br><span class="rm">📚 Roofline 模型原始文献；对比页 widget 为依据该思想的教学实现（简化模型）。</span></span></div>
+  <div class="ref-item"><span class="rn">C3</span><span><span class="rt">J. Hennessy, D. Patterson, "A New Golden Age for Computer Architecture", ACM Queue 2019</span><br><span class="rm">📚 DSA（领域专用体系结构）背景论述。</span></span></div>
+</div>
+
+<div class="ref-group">
+  <h3>项目内部文档</h3>
+  <div class="ref-item"><span class="rn">P1</span><span><span class="rt">docs/research-notes.md（调研笔记与来源清单）</span><br><span class="rm">本站全部事实的调研底稿：逐条事实 → 来源 → 适用代际。</span></span></div>
+  <div class="ref-item"><span class="rn">P2</span><span><span class="rt">docs/design.md（设计方案）</span><br><span class="rm">视觉概念、色彩/字体令牌、布局与交互组件清单。</span></span></div>
+</div>
+
+<section class="doc-section" id="copyright">
+  <div class="sec-head"><span class="sec-no">§</span><h2>版权、署名与免责</h2></div>
+  <ul>
+    <li><strong>原创内容</strong>：本站文字、示意图（SVG/Canvas 交互组件）、配色与版式为项目原创，可在学习用途下自由引用，请注明出处。</li>
+    <li><strong>商标与产品名</strong>：NVIDIA、CUDA、Hopper、Blackwell、BlueField、DOCA、AMD、Instinct、CDNA、ROCm、Google、TPU、Coral、Edge TPU、JAX、海光、深算、昇腾、Atlas、CANN、Hexagon、Snapdragon、Intel、IPU、E2000 等商标归属各所有者。本站为教育性科普，非营利、无代言关系。</li>
+    <li><strong>引用材料</strong>：规格数字与结论引自上述官方文档/论文，引用保持原意并标注代际；论文摘要文字为概括转述而非原文复制。</li>
+    <li><strong>准确性免责</strong>：厂商规格随代际更新可能变化，关键决策请核对最新官方文档；本站不构成采购或投资依据。</li>
+    <li><strong>信息分级</strong>：✅ 官方一手 / 🔶 媒体或社区转述 / 📚 书目信息；分级标注跟随每条来源。</li>
+  </ul>
+</section>
+
+<footer class="page-foot">
+  <div class="pf-nav">
+    <a href="../index.html">← 返回总览</a>
+    <a href="glossary.html">术语表</a>
+    <a href="compare.html">横向对比</a>
+  </div>
+  <p>统一访问日期：2026-12-24。链接有效性以访问当日为准。</p>
+</footer>
+
+</div>
+</main>
+</div>
+
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

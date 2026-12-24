@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>总统图谱 · 美国史鉴</title>
+<meta name="description" content="第1任至第47任总统图谱：任期、届次、政党与肖像。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2316243e'/%3E%3Cpath d='M16 4l3.5 8.5L28 16l-8.5 3.5L16 28l-3.5-8.5L4 16l8.5-3.5z' fill='%23b08d47'/%3E%3C/svg%3E">
+
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand-mark" aria-hidden="true">✦</span>
+      <span class="brand-text"><strong>美国史鉴</strong><small>面向中文读者的美国历史互动图谱</small></span>
+    </a>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="main-nav"
+            aria-label="打开导航菜单">☰<span class="nav-toggle-x" aria-hidden="true">×</span></button>
+    <nav id="main-nav" class="main-nav" aria-label="主导航">
+      <ul><li><a href="../../index.html">首页</a></li><li><a href="../../pages/events.html">大事年表</a></li><li><a href="../../pages/presidents/index.html" class="active">总统图谱</a></li><li><a href="../../pages/topics/index.html">专题</a></li><li><a href="../../pages/people.html">人物</a></li><li><a href="../../pages/sources.html">史料与来源</a></li><li><a href="../../pages/about.html">方法说明</a></li></ul>
+    </nav>
+    <button class="search-open" aria-label="打开搜索">搜索<span aria-hidden="true"> ⌕</span></button>
+  </div>
+</header>
+<nav class="crumbs" aria-label="面包屑"><ol><li><a href="../../index.html">首页</a></li><li aria-current="page">总统图谱</li></ol></nav>
+<main id="main">
+
+<section class="page-head">
+  <h1>总统图谱</h1>
+  <p class="page-lede">第 1 任至第 47 任逐条核对白宫官方名录（“45 位总统、47 块牌匾”）与 Miller Center 数据集。
+  每位总统详情页列出实际任期的起止日期、届次、副总统与任内重大事件；不连续任期、继任与任内离职均按史料单独处理。</p>
+</section>
+<section class="stat-row" aria-label="统计">
+  <div class="stat"><b>47</b><span>总统编号</span></div>
+  <div class="stat"><b>45</b><span>独立人物</span></div>
+  <div class="stat"><b>238</b><span>累计在任年数（约）</span></div>
+  <div class="stat"><b>9</b><span>任内病故/遇刺/辞职</span></div>
+  <div class="stat"><b>2</b><span>非连续任期者（克利夫兰、特朗普）</span></div>
+</section>
+
+<div class="filter-bar" data-filter="px">
+  <input type="search" class="filter-q" placeholder="关键词（如：内战、1861、民权、Trump）" aria-label="筛选关键词">
+  <div class="filter-chips" role="group" aria-label="按时期筛选">
+    <button class="chip active" data-era="all">全部时期</button>
+    <button class="chip" data-era="indigenous">原住民</button>
+    <button class="chip" data-era="colonial">殖民</button>
+    <button class="chip" data-era="revolution">独立制宪</button>
+    <button class="chip" data-era="early-republic">早期共和</button>
+    <button class="chip" data-era="antebellum">扩张危机</button>
+    <button class="chip" data-era="civil-war">内战</button>
+    <button class="chip" data-era="reconstruction">重建</button>
+    <button class="chip" data-era="gilded-progress">工业进步</button>
+    <button class="chip" data-era="wars-depression">战争萧条</button>
+    <button class="chip" data-era="cold-war">冷战民权</button>
+    <button class="chip" data-era="contemporary">当代</button>
+  </div>
+  <div class="filter-chips" role="group" aria-label="按类型筛选">
+    <button class="chip tchip active" data-type="all">全部类型</button>
+    <button class="chip tchip" data-type="political">政治</button>
+    <button class="chip tchip" data-type="military">军事</button>
+    <button class="chip tchip" data-type="diplomacy">外交</button>
+    <button class="chip tchip" data-type="econ">经济</button>
+    <button class="chip tchip" data-type="social">社会</button>
+    <button class="chip tchip" data-type="rights">权利</button>
+    <button class="chip tchip" data-type="culture">文化</button>
+  </div>
+  <span class="filter-count" aria-live="polite"></span>
+</div>
+<div class="plaque-grid" id="px-list" data-filter-for="px">
+<a class="plaque" href="../../pages/presidents/george-washington.html#term-1"
+   data-no="1" data-era="early-republic" data-search="乔治·华盛顿 george washington 无党派 1789–1797 第1任">
+  <span class="plaque-no" aria-hidden="true">1</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/george-washington.jpg" alt="乔治·华盛顿肖像" loading="lazy"></span>
+  <span class="plaque-name">乔治·华盛顿<small>George Washington</small></span>
+  <span class="plaque-years">1789–1797</span>
+  <span class="plaque-party other">无党派</span>
+</a>
+<a class="plaque" href="../../pages/presidents/john-adams.html#term-2"
+   data-no="2" data-era="early-republic" data-search="约翰·亚当斯 john adams 联邦党 1797–1801 第2任">
+  <span class="plaque-no" aria-hidden="true">2</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/john-adams.jpg" alt="约翰·亚当斯肖像" loading="lazy"></span>
+  <span class="plaque-name">约翰·亚当斯<small>John Adams</small></span>
+  <span class="plaque-years">1797–1801</span>
+  <span class="plaque-party other">联邦党</span>
+</a>
+<a class="plaque" href="../../pages/presidents/thomas-jefferson.html#term-3"
+   data-no="3" data-era="early-republic" data-search="托马斯·杰斐逊 thomas jefferson 民主共和党 1801–1809 第3任">
+  <span class="plaque-no" aria-hidden="true">3</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/thomas-jefferson.jpg" alt="托马斯·杰斐逊肖像" loading="lazy"></span>
+  <span class="plaque-name">托马斯·杰斐逊<small>Thomas Jefferson</small></span>
+  <span class="plaque-years">1801–1809</span>
+  <span class="plaque-party dem">民主共和党</span>
+</a>
+<a class="plaque" href="../../pages/presidents/james-madison.html#term-4"
+   data-no="4" data-era="early-republic" data-search="詹姆斯·麦迪逊 james madison 民主共和党 1809–1817 第4任">
+  <span class="plaque-no" aria-hidden="true">4</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/james-madison.jpg" alt="詹姆斯·麦迪逊肖像" loading="lazy"></span>
+  <span class="plaque-name">詹姆斯·麦迪逊<small>James Madison</small></span>
+  <span class="plaque-years">1809–1817</span>
+  <span class="plaque-party dem">民主共和党</span>
+</a>
+<a class="plaque" href="../../pages/presidents/james-monroe.html#term-5"
+   data-no="5" data-era="early-republic" data-search="詹姆斯·门罗 james monroe 民主共和党 1817–1825 第5任">
+  <span class="plaque-no" aria-hidden="true">5</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/james-monroe.jpg" alt="詹姆斯·门罗肖像" loading="lazy"></span>
+  <span class="plaque-name">詹姆斯·门罗<small>James Monroe</small></span>
+  <span class="plaque-years">1817–1825</span>
+  <span class="plaque-party dem">民主共和党</span>
+</a>
+<a class="plaque" href="../../pages/presidents/john-quincy-adams.html#term-6"
+   data-no="6" data-era="early-republic" data-search="约翰·昆西·亚当斯 john quincy adams 民主共和党（后全国共和党人） 1825–1829 第6任">
+  <span class="plaque-no" aria-hidden="true">6</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/john-quincy-adams.jpg" alt="约翰·昆西·亚当斯肖像" loading="lazy"></span>
+  <span class="plaque-name">约翰·昆西·亚当斯<small>John Quincy Adams</small></span>
+  <span class="plaque-years">1825–1829</span>
+  <span class="plaque-party dem">民主共和党（后全国共和党人）</span>
+</a>
+<a class="plaque" href="../../pages/presidents/andrew-jackson.html#term-7"
+   data-no="7" data-era="antebellum" data-search="安德鲁·杰克逊 andrew jackson 民主党 1829–1837 第7任">
+  <span class="plaque-no" aria-hidden="true">7</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/andrew-jackson.jpg" alt="安德鲁·杰克逊肖像" loading="lazy"></span>
+  <span class="plaque-name">安德鲁·杰克逊<small>Andrew Jackson</small></span>
+  <span class="plaque-years">1829–1837</span>
+  <span class="plaque-party dem">民主党</span>
+</a>
+<a class="plaque" href="../../pages/presidents/martin-van-buren.html#term-8"
+   data-no="8" data-era="antebellum" data-search="马丁·范布伦 martin van buren 民主党 1837–1841 第8任">
+  <span class="plaque-no" aria-hidden="true">8</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/martin-van-buren.jpg" alt="马丁·范布伦肖像" loading="lazy"></span>
+  <span class="plaque-name">马丁·范布伦<small>Martin Van Buren</small></span>
+  <span class="plaque-years">1837–1841</span>
+  <span class="plaque-party dem">民主党</span>
+</a>
+<a class="plaque" href="../../pages/presidents/william-henry-harrison.html#term-9"
+   data-no="9" data-era="antebellum" data-search="威廉·亨利·哈里森 william henry harrison 辉格党 1841–1841 第9任">
+  <span class="plaque-no" aria-hidden="true">9</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/william-henry-harrison.jpg" alt="威廉·亨利·哈里森肖像" loading="lazy"></span>
+  <span class="plaque-name">威廉·亨利·哈里森<small>William Henry Harrison</small></span>
+  <span class="plaque-years">1841–1841</span>
+  <span class="plaque-party other">辉格党</span>
+</a>
+<a class="plaque" href="../../pages/presidents/john-tyler.html#term-10"
+   data-no="10" data-era="antebellum" data-search="约翰·泰勒 john tyler 辉格党（后被开除出党） 1841–1845 第10任">
+  <span class="plaque-no" aria-hidden="true">10</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/john-tyler.jpg" alt="约翰·泰勒肖像" loading="lazy"></span>
+  <span class="plaque-name">约翰·泰勒<small>John Tyler</small></span>
+  <span class="plaque-years">1841–1845</span>
+  <span class="plaque-party other">辉格党（后被开除出党）</span>
+</a>
+<a class="plaque" href="../../pages/presidents/james-k-polk.html#term-11"
+   data-no="11" data-era="antebellum" data-search="詹姆斯·k·波尔克 james k. polk 民主党 1845–1849 第11任">
+  <span class="plaque-no" aria-hidden="true">11</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/james-k-polk.jpg" alt="詹姆斯·K·波尔克肖像" loading="lazy"></span>
+  <span class="plaque-name">詹姆斯·K·波尔克<small>James K. Polk</small></span>
+  <span class="plaque-years">1845–1849</span>
+  <span class="plaque-party dem">民主党</span>
+</a>
+<a class="plaque" href="../../pages/presidents/zachary-taylor.html#term-12"
+   data-no="12" data-era="antebellum" data-search="扎卡里·泰勒 zachary taylor 辉格党 1849–1850 第12任">
+  <span class="plaque-no" aria-hidden="true">12</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/zachary-taylor.jpg" alt="扎卡里·泰勒肖像" loading="lazy"></span>
+  <span class="plaque-name">扎卡里·泰勒<small>Zachary Taylor</small></span>
+  <span class="plaque-years">1849–1850</span>
+  <span class="plaque-party other">辉格党</span>
+</a>
+<a class="plaque" href="../../pages/presidents/millard-fillmore.html#term-13"
+   data-no="13" data-era="antebellum" data-search="米勒德·菲尔莫尔 millard fillmore 辉格党 1850–1853 第13任">
+  <span class="plaque-no" aria-hidden="true">13</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/millard-fillmore.jpg" alt="米勒德·菲尔莫尔肖像" loading="lazy"></span>
+  <span class="plaque-name">米勒德·菲尔莫尔<small>Millard Fillmore</small></span>
+  <span class="plaque-years">1850–1853</span>
+  <span class="plaque-party other">辉格党</span>
+</a>
+<a class="plaque" href="../../pages/presidents/franklin-pierce.html#term-14"
+   data-no="14" data-era="antebellum" data-search="富兰克林·皮尔斯 franklin pierce 民主党 1853–1857 第14任">
+  <span class="plaque-no" aria-hidden="true">14</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/franklin-pierce.jpg" alt="富兰克林·皮尔斯肖像" loading="lazy"></span>
+  <span class="plaque-name">富兰克林·皮尔斯<small>Franklin Pierce</small></span>
+  <span class="plaque-years">1853–1857</span>
+  <span class="plaque-party dem">民主党</span>
+</a>
+<a class="plaque" href="../../pages/presidents/james-buchanan.html#term-15"
+   data-no="15" data-era="antebellum" data-search="詹姆斯·布坎南 james buchanan 民主党 1857–1861 第15任">
+  <span class="plaque-no" aria-hidden="true">15</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/james-buchanan.jpg" alt="詹姆斯·布坎南肖像" loading="lazy"></span>
+  <span class="plaque-name">詹姆斯·布坎南<small>James Buchanan</small></span>
+  <span class="plaque-years">1857–1861</span>
+  <span class="plaque-party dem">民主党</span>
+</a>
+<a class="plaque" href="../../pages/presidents/abraham-lincoln.html#term-16"
+   data-no="16" data-era="antebellum civil-war" data-search="亚伯拉罕·林肯 abraham lincoln 共和党 1861–1865 第16任">
+  <span class="plaque-no" aria-hidden="true">16</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/abraham-lincoln.jpg" alt="亚伯拉罕·林肯肖像" loading="lazy"></span>
+  <span class="plaque-name">亚伯拉罕·林肯<small>Abraham Lincoln</small></span>
+  <span class="plaque-years">1861–1865</span>
+  <span class="plaque-party gop">共和党</span>
+</a>
+<a class="plaque" href="../../pages/presidents/andrew-johnson.html#term-17"
+   data-no="17" data-era="civil-war reconstruction" data-search="安德鲁·约翰逊 andrew johnson 国家统一党（原民主党） 1865–1869 第17任">
+  <span class="plaque-no" aria-hidden="true">17</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/andrew-johnson.jpg" alt="安德鲁·约翰逊肖像" loading="lazy"></span>
+  <span class="plaque-name">安德鲁·约翰逊<small>Andrew Johnson</small></span>
+  <span class="plaque-years">1865–1869</span>
+  <span class="plaque-party dem">国家统一党（原民主党）</span>
+</a>
+<a class="plaque" href="../../pages/presidents/ulysses-s-grant.html#term-18"
+   data-no="18" data-era="reconstruction" data-search="尤利西斯·s·格兰特 ulysses s. grant 共和党 1869–1877 第18任">
+  <span class="plaque-no" aria-hidden="true">18</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/ulysses-s-grant.jpg" alt="尤利西斯·S·格兰特肖像" loading="lazy"></span>
+  <span class="plaque-name">尤利西斯·S·格兰特<small>Ulysses S. Grant</small></span>
+  <span class="plaque-years">1869–1877</span>
+  <span class="plaque-party gop">共和党</span>
+</a>
+<a class="plaque" href="../../pages/presidents/rutherford-b-hayes.html#term-19"
+   data-no="19" data-era="reconstruction gilded-progress" data-search="拉瑟福德·b·海斯 rutherford b. hayes 共和党 1877–1881 第19任">
+  <span class="plaque-no" aria-hidden="true">19</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/rutherford-b-hayes.jpg" alt="拉瑟福德·B·海斯肖像" loading="lazy"></span>
+  <span class="plaque-name">拉瑟福德·B·海斯<small>Rutherford B. Hayes</small></span>
+  <span class="plaque-years">1877–1881</span>
+  <span class="plaque-party gop">共和党</span>
+</a>
+<a class="plaque" href="../../pages/presidents/james-a-garfield.html#term-20"
+   data-no="20" data-era="gilded-progress" data-search="詹姆斯·a·加菲尔德 james a. garfield 共和党 1881–1881 第20任">
+  <span class="plaque-no" aria-hidden="true">20</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/james-a-garfield.jpg" alt="詹姆斯·A·加菲尔德肖像" loading="lazy"></span>
+  <span class="plaque-name">詹姆斯·A·加菲尔德<small>James A. Garfield</small></span>
+  <span class="plaque-years">1881–1881</span>
+  <span class="plaque-party gop">共和党</span>
+</a>
+<a class="plaque" href="../../pages/presidents/chester-a-arthur.html#term-21"
+   data-no="21" data-era="gilded-progress" data-search="切斯特·a·亚瑟 chester a. arthur 共和党 1881–1885 第21任">
+  <span class="plaque-no" aria-hidden="true">21</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/chester-a-arthur.jpg" alt="切斯特·A·亚瑟肖像" loading="lazy"></span>
+  <span class="plaque-name">切斯特·A·亚瑟<small>Chester A. Arthur</small></span>
+  <span class="plaque-years">1881–1885</span>
+  <span class="plaque-party gop">共和党</span>
+</a>
+<a class="plaque" href="../../pages/presidents/grover-cleveland.html#term-22"
+   data-no="22" data-era="gilded-progress" data-search="格罗弗·克利夫兰 grover cleveland 民主党 1885–1889 第22任">
+  <span class="plaque-no" aria-hidden="true">22</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/grover-cleveland.jpg" alt="格罗弗·克利夫兰肖像" loading="lazy"></span>
+  <span class="plaque-name">格罗弗·克利夫兰<small>Grover Cleveland</small></span>
+  <span class="plaque-years">1885–1889</span>
+  <span class="plaque-party dem">民主党</span>
+</a>
+<a class="plaque" href="../../pages/presidents/benjamin-harrison.html#term-23"
+   data-no="23" data-era="gilded-progress" data-search="本杰明·哈里森 benjamin harrison 共和党 1889–1893 第23任">
+  <span class="plaque-no" aria-hidden="true">23</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/benjamin-harrison.jpg" alt="本杰明·哈里森肖像" loading="lazy"></span>
+  <span class="plaque-name">本杰明·哈里森<small>Benjamin Harrison</small></span>
+  <span class="plaque-years">1889–1893</span>
+  <span class="plaque-party gop">共和党</span>
+</a>
+<a class="plaque" href="../../pages/presidents/grover-cleveland.html#term-24"
+   data-no="24" data-era="gilded-progress" data-search="格罗弗·克利夫兰 grover cleveland 民主党 1893–1897 第24任">
+  <span class="plaque-no" aria-hidden="true">24</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/grover-cleveland.jpg" alt="格罗弗·克利夫兰肖像" loading="lazy"></span>
+  <span class="plaque-name">格罗弗·克利夫兰 <span class="chip chip-warn">非连续任期</span><small>Grover Cleveland</small></span>
+  <span class="plaque-years">1893–1897</span>
+  <span class="plaque-party dem">民主党</span>
+</a>
+<a class="plaque" href="../../pages/presidents/william-mckinley.html#term-25"
+   data-no="25" data-era="gilded-progress" data-search="威廉·麦金莱 william mckinley 共和党 1897–1901 第25任">
+  <span class="plaque-no" aria-hidden="true">25</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/william-mckinley.jpg" alt="威廉·麦金莱肖像" loading="lazy"></span>
+  <span class="plaque-name">威廉·麦金莱<small>William McKinley</small></span>
+  <span class="plaque-years">1897–1901</span>
+  <span class="plaque-party gop">共和党</span>
+</a>
+<a class="plaque" href="../../pages/presidents/theodore-roosevelt.html#term-26"
+   data-no="26" data-era="gilded-progress" data-search="西奥多·罗斯福 theodore roosevelt 共和党 1901–1909 第26任">
+  <span class="plaque-no" aria-hidden="true">26</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/theodore-roosevelt.jpg" alt="西奥多·罗斯福肖像" loading="lazy"></span>
+  <span class="plaque-name">西奥多·罗斯福<small>Theodore Roosevelt</small></span>
+  <span class="plaque-years">1901–1909</span>
+  <span class="plaque-party gop">共和党</span>
+</a>
+<a class="plaque" href="../../pages/presidents/william-howard-taft.html#term-27"
+   data-no="27" data-era="gilded-progress" data-search="威廉·霍华德·塔夫脱 william howard taft 共和党 1909–1913 第27任">
+  <span class="plaque-no" aria-hidden="true">27</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/william-howard-taft.jpg" alt="威廉·霍华德·塔夫脱肖像" loading="lazy"></span>
+  <span class="plaque-name">威廉·霍华德·塔夫脱<small>William Howard Taft</small></span>
+  <span class="plaque-years">1909–1913</span>
+  <span class="plaque-party gop">共和党</span>
+</a>
+<a class="plaque" href="../../pages/presidents/woodrow-wilson.html#term-28"
+   data-no="28" data-era="gilded-progress wars-depression" data-search="伍德罗·威尔逊 woodrow wilson 民主党 1913–1921 第28任">
+  <span class="plaque-no" aria-hidden="true">28</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/woodrow-wilson.jpg" alt="伍德罗·威尔逊肖像" loading="lazy"></span>
+  <span class="plaque-name">伍德罗·威尔逊<small>Woodrow Wilson</small></span>
+  <span class="plaque-years">1913–1921</span>
+  <span class="plaque-party dem">民主党</span>
+</a>
+<a class="plaque" href="../../pages/presidents/warren-g-harding.html#term-29"
+   data-no="29" data-era="wars-depression" data-search="沃伦·g·哈定 warren g. harding 共和党 1921–1923 第29任">
+  <span class="plaque-no" aria-hidden="true">29</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/warren-g-harding.jpg" alt="沃伦·G·哈定肖像" loading="lazy"></span>
+  <span class="plaque-name">沃伦·G·哈定<small>Warren G. Harding</small></span>
+  <span class="plaque-years">1921–1923</span>
+  <span class="plaque-party gop">共和党</span>
+</a>
+<a class="plaque" href="../../pages/presidents/calvin-coolidge.html#term-30"
+   data-no="30" data-era="wars-depression" data-search="卡尔文·柯立芝 calvin coolidge 共和党 1923–1929 第30任">
+  <span class="plaque-no" aria-hidden="true">30</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/calvin-coolidge.jpeg" alt="卡尔文·柯立芝肖像" loading="lazy"></span>
+  <span class="plaque-name">卡尔文·柯立芝<small>Calvin Coolidge</small></span>
+  <span class="plaque-years">1923–1929</span>
+  <span class="plaque-party gop">共和党</span>
+</a>
+<a class="plaque" href="../../pages/presidents/herbert-hoover.html#term-31"
+   data-no="31" data-era="wars-depression" data-search="赫伯特·胡佛 herbert hoover 共和党 1929–1933 第31任">
+  <span class="plaque-no" aria-hidden="true">31</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/herbert-hoover.jpg" alt="赫伯特·胡佛肖像" loading="lazy"></span>
+  <span class="plaque-name">赫伯特·胡佛<small>Herbert Hoover</small></span>
+  <span class="plaque-years">1929–1933</span>
+  <span class="plaque-party gop">共和党</span>
+</a>
+<a class="plaque" href="../../pages/presidents/franklin-d-roosevelt.html#term-32"
+   data-no="32" data-era="wars-depression cold-war" data-search="富兰克林·d·罗斯福 franklin d. roosevelt 民主党 1933–1945 第32任">
+  <span class="plaque-no" aria-hidden="true">32</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/franklin-d-roosevelt.jpg" alt="富兰克林·D·罗斯福肖像" loading="lazy"></span>
+  <span class="plaque-name">富兰克林·D·罗斯福<small>Franklin D. Roosevelt</small></span>
+  <span class="plaque-years">1933–1945</span>
+  <span class="plaque-party dem">民主党</span>
+</a>
+<a class="plaque" href="../../pages/presidents/harry-s-truman.html#term-33"
+   data-no="33" data-era="cold-war wars-depression" data-search="哈里·s·杜鲁门 harry s. truman 民主党 1945–1953 第33任">
+  <span class="plaque-no" aria-hidden="true">33</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/harry-s-truman.jpg" alt="哈里·S·杜鲁门肖像" loading="lazy"></span>
+  <span class="plaque-name">哈里·S·杜鲁门<small>Harry S. Truman</small></span>
+  <span class="plaque-years">1945–1953</span>
+  <span class="plaque-party dem">民主党</span>
+</a>
+<a class="plaque" href="../../pages/presidents/dwight-d-eisenhower.html#term-34"
+   data-no="34" data-era="cold-war" data-search="德怀特·d·艾森豪威尔 dwight d. eisenhower 共和党 1953–1961 第34任">
+  <span class="plaque-no" aria-hidden="true">34</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/dwight-d-eisenhower.jpg" alt="德怀特·D·艾森豪威尔肖像" loading="lazy"></span>
+  <span class="plaque-name">德怀特·D·艾森豪威尔<small>Dwight D. Eisenhower</small></span>
+  <span class="plaque-years">1953–1961</span>
+  <span class="plaque-party gop">共和党</span>
+</a>
+<a class="plaque" href="../../pages/presidents/john-f-kennedy.html#term-35"
+   data-no="35" data-era="cold-war" data-search="约翰·f·肯尼迪 john f. kennedy 民主党 1961–1963 第35任">
+  <span class="plaque-no" aria-hidden="true">35</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/john-f-kennedy.jpg" alt="约翰·F·肯尼迪肖像" loading="lazy"></span>
+  <span class="plaque-name">约翰·F·肯尼迪<small>John F. Kennedy</small></span>
+  <span class="plaque-years">1961–1963</span>
+  <span class="plaque-party dem">民主党</span>
+</a>
+<a class="plaque" href="../../pages/presidents/lyndon-b-johnson.html#term-36"
+   data-no="36" data-era="cold-war" data-search="林登·b·约翰逊 lyndon b. johnson 民主党 1963–1969 第36任">
+  <span class="plaque-no" aria-hidden="true">36</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/lyndon-b-johnson.jpg" alt="林登·B·约翰逊肖像" loading="lazy"></span>
+  <span class="plaque-name">林登·B·约翰逊<small>Lyndon B. Johnson</small></span>
+  <span class="plaque-years">1963–1969</span>
+  <span class="plaque-party dem">民主党</span>
+</a>
+<a class="plaque" href="../../pages/presidents/richard-nixon.html#term-37"
+   data-no="37" data-era="cold-war" data-search="理查德·尼克松 richard nixon 共和党 1969–1974 第37任">
+  <span class="plaque-no" aria-hidden="true">37</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/richard-nixon.jpg" alt="理查德·尼克松肖像" loading="lazy"></span>
+  <span class="plaque-name">理查德·尼克松<small>Richard Nixon</small></span>
+  <span class="plaque-years">1969–1974</span>
+  <span class="plaque-party gop">共和党</span>
+</a>
+<a class="plaque" href="../../pages/presidents/gerald-ford.html#term-38"
+   data-no="38" data-era="cold-war" data-search="杰拉尔德·福特 gerald ford 共和党 1974–1977 第38任">
+  <span class="plaque-no" aria-hidden="true">38</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/gerald-ford.jpg" alt="杰拉尔德·福特肖像" loading="lazy"></span>
+  <span class="plaque-name">杰拉尔德·福特<small>Gerald Ford</small></span>
+  <span class="plaque-years">1974–1977</span>
+  <span class="plaque-party gop">共和党</span>
+</a>
+<a class="plaque" href="../../pages/presidents/jimmy-carter.html#term-39"
+   data-no="39" data-era="cold-war" data-search="吉米·卡特 jimmy carter 民主党 1977–1981 第39任">
+  <span class="plaque-no" aria-hidden="true">39</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/jimmy-carter.jpg" alt="吉米·卡特肖像" loading="lazy"></span>
+  <span class="plaque-name">吉米·卡特<small>Jimmy Carter</small></span>
+  <span class="plaque-years">1977–1981</span>
+  <span class="plaque-party dem">民主党</span>
+</a>
+<a class="plaque" href="../../pages/presidents/ronald-reagan.html#term-40"
+   data-no="40" data-era="cold-war" data-search="罗纳德·里根 ronald reagan 共和党 1981–1989 第40任">
+  <span class="plaque-no" aria-hidden="true">40</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/ronald-reagan.jpg" alt="罗纳德·里根肖像" loading="lazy"></span>
+  <span class="plaque-name">罗纳德·里根<small>Ronald Reagan</small></span>
+  <span class="plaque-years">1981–1989</span>
+  <span class="plaque-party gop">共和党</span>
+</a>
+<a class="plaque" href="../../pages/presidents/george-h-w-bush.html#term-41"
+   data-no="41" data-era="cold-war contemporary" data-search="乔治·h·w·布什 george h. w. bush 共和党 1989–1993 第41任">
+  <span class="plaque-no" aria-hidden="true">41</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/george-h-w-bush.jpg" alt="乔治·H·W·布什肖像" loading="lazy"></span>
+  <span class="plaque-name">乔治·H·W·布什<small>George H. W. Bush</small></span>
+  <span class="plaque-years">1989–1993</span>
+  <span class="plaque-party gop">共和党</span>
+</a>
+<a class="plaque" href="../../pages/presidents/bill-clinton.html#term-42"
+   data-no="42" data-era="contemporary" data-search="比尔·克林顿 bill clinton 民主党 1993–2001 第42任">
+  <span class="plaque-no" aria-hidden="true">42</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/bill-clinton.jpg" alt="比尔·克林顿肖像" loading="lazy"></span>
+  <span class="plaque-name">比尔·克林顿<small>Bill Clinton</small></span>
+  <span class="plaque-years">1993–2001</span>
+  <span class="plaque-party dem">民主党</span>
+</a>
+<a class="plaque" href="../../pages/presidents/george-w-bush.html#term-43"
+   data-no="43" data-era="contemporary" data-search="乔治·w·布什 george w. bush 共和党 2001–2009 第43任">
+  <span class="plaque-no" aria-hidden="true">43</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/george-w-bush.jpeg" alt="乔治·W·布什肖像" loading="lazy"></span>
+  <span class="plaque-name">乔治·W·布什<small>George W. Bush</small></span>
+  <span class="plaque-years">2001–2009</span>
+  <span class="plaque-party gop">共和党</span>
+</a>
+<a class="plaque" href="../../pages/presidents/barack-obama.html#term-44"
+   data-no="44" data-era="contemporary" data-search="贝拉克·奥巴马 barack obama 民主党 2009–2017 第44任">
+  <span class="plaque-no" aria-hidden="true">44</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/barack-obama.jpg" alt="贝拉克·奥巴马肖像" loading="lazy"></span>
+  <span class="plaque-name">贝拉克·奥巴马<small>Barack Obama</small></span>
+  <span class="plaque-years">2009–2017</span>
+  <span class="plaque-party dem">民主党</span>
+</a>
+<a class="plaque" href="../../pages/presidents/donald-trump.html#term-45"
+   data-no="45" data-era="contemporary" data-search="唐纳德·特朗普 donald trump 共和党 2017–2021 第45任">
+  <span class="plaque-no" aria-hidden="true">45</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/donald-trump.jpg" alt="唐纳德·特朗普肖像" loading="lazy"></span>
+  <span class="plaque-name">唐纳德·特朗普<small>Donald Trump</small></span>
+  <span class="plaque-years">2017–2021</span>
+  <span class="plaque-party gop">共和党</span>
+</a>
+<a class="plaque" href="../../pages/presidents/joe-biden.html#term-46"
+   data-no="46" data-era="contemporary" data-search="乔·拜登 joe biden 民主党 2021–2025 第46任">
+  <span class="plaque-no" aria-hidden="true">46</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/joe-biden.jpg" alt="乔·拜登肖像" loading="lazy"></span>
+  <span class="plaque-name">乔·拜登<small>Joe Biden</small></span>
+  <span class="plaque-years">2021–2025</span>
+  <span class="plaque-party dem">民主党</span>
+</a>
+<a class="plaque" href="../../pages/presidents/donald-trump.html#term-47"
+   data-no="47" data-era="contemporary" data-search="唐纳德·特朗普 donald trump 共和党 2025–至今 第47任">
+  <span class="plaque-no" aria-hidden="true">47</span>
+  <span class="plaque-port"><img class="portrait" src="../../assets/images/donald-trump.jpg" alt="唐纳德·特朗普肖像" loading="lazy"></span>
+  <span class="plaque-name">唐纳德·特朗普 <span class="chip chip-warn">非连续任期</span><small>Donald Trump</small></span>
+  <span class="plaque-years">2025–至今</span>
+  <span class="plaque-party gop">共和党</span>
+</a></div>
+<p class="timeline-empty" hidden>没有匹配的总统。</p>
+<section class="note-box">
+  <h2>编号口径说明</h2>
+  <p>“第 X 任”指总统编号（presidency number），全美共 47 个编号；独立人物为 45 位——克利夫兰（22、24）与特朗普（45、47）各占两个编号。
+  “届”指当选并完成的任期：如富兰克林·D·罗斯福当选四届（1932、1936、1940、1944），杜鲁门与约翰逊为继任后当选一届。
+  继任者（如泰勒、菲尔莫尔、阿瑟、福特）未经理民选总统一职的程序获得职位，其“当选届数”记 0 并单独注明。</p>
+</section>
+
+</main>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p><strong>美国史鉴</strong> · 资料截止 2026-12-24 · 正文为原创中文撰写，关键事实逐页标注来源；原始史料与二手解释分别标示。</p>
+    <p>来源以美国政府机构（白宫、美国国家档案馆、国会图书馆、国务院历史事务办公室、Miller Center、总统图书馆、国家公园管理局、史密森尼学会）为主；图像仅使用公有领域/CC0 素材，详见<a href="../../docs/asset-manifest.json">素材清单</a>与<a href="../../pages/sources.html">史料页</a>。</p>
+    <p class="footer-fine">当代内容（2000 年后）标注查阅日期并区分可核实事实与不同历史解释；本站为教育性静态网站，不提交、不推送任何第三方服务。</p>
+  </div>
+</footer>
+<div class="search-overlay" hidden aria-hidden="true">
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="站内搜索">
+    <div class="search-head">
+      <input type="search" class="search-input" placeholder="搜索总统、时期、事件、人物、专题……" aria-label="搜索关键词">
+      <button class="search-close" aria-label="关闭搜索">×</button>
+    </div>
+    <ul class="search-results" role="listbox" aria-label="搜索结果"></ul>
+    <p class="search-hint">试试：林肯 · 1861 · 新政 · 民权 · 关税 · Trump</p>
+  </div>
+</div>
+<script src="../../assets/js/main.js" defer></script>
+</body>
+</html>

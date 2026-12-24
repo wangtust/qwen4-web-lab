@@ -1,0 +1,737 @@
+{
+ "events": [
+  {
+   "id": "e-la92",
+   "year": "1992年",
+   "sort": 1992,
+   "title": "洛杉矶暴动",
+   "desc": "4月29日四名洛杉矶警察伤害罗德尼·金（Rodney King）被判无罪（1991年3月的执法录像经媒体广泛传播）引发六日暴动：53人死亡、上万人被逮捕；种族、警察暴力与经济衰退交织的转折事件。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [
+    "race-civilrights"
+   ],
+   "type": "social",
+   "pres": 42,
+   "src": [
+    "sec-si-nmah",
+    "sec-wiki-second-trump"
+   ]
+  },
+  {
+   "id": "e-nafta",
+   "year": "1994年",
+   "sort": 1994,
+   "title": "北美自由贸易协定生效",
+   "desc": "美国、加拿大、墨西哥间的 NAFTA 1994年1月生效；制造业转移与农业冲击的争议伴随其全程；2020年由《美墨加协定》（USMCA）取代。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [
+    "economy",
+    "foreign"
+   ],
+   "type": "econ",
+   "pres": 42,
+   "src": [
+    "lib-clinton"
+   ]
+  },
+  {
+   "id": "e-okc",
+   "year": "1995年",
+   "sort": 1995,
+   "title": "俄克拉何马城爆炸",
+   "desc": "4月19日联邦大楼爆炸（Timothy McVeigh，168人死亡、含19名儿童）；美国国内恐怖主义的转折，引出对“本土极端主义”的长期监控与立法争议。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [],
+   "type": "social",
+   "pres": 42,
+   "src": [
+    "sec-si-nmah"
+   ]
+  },
+  {
+   "id": "e-welfare",
+   "year": "1996年",
+   "sort": 1996,
+   "title": "福利改革",
+   "desc": "1996年《个人责任与工作机会协调法》终止联邦 AFDC（贫困家庭临时救助）权利，改为州块补助并附工作时限；多数研究认可贫困率下降，但对弱势家庭后果评价分歧。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [
+    "economy",
+    "movements"
+   ],
+   "type": "econ",
+   "pres": 42,
+   "src": [
+    "lib-clinton"
+   ]
+  },
+  {
+   "id": "e-impeach98",
+   "year": "1998–99年",
+   "sort": 1998,
+   "title": "克林顿弹劾案",
+   "desc": "莱温斯基证词风波：12月19日众议院通过伪证与妨碍司法弹劾条款；1999年2月参议院未定罪；弹劾未改变其任内盈余与民调高位，但加深党派怨恨。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [
+    "federalism"
+   ],
+   "type": "political",
+   "pres": 42,
+   "src": [
+    "lib-clinton"
+   ]
+  },
+  {
+   "id": "e-columbine",
+   "year": "1999年",
+   "sort": 1999,
+   "title": "科伦拜恩校园枪击",
+   "desc": "4月20日科罗拉多州校园枪击（12名学生与1名教师遇害）；校园安全立法、零容忍纪律与青少年文化讨论的长期转折。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [],
+   "type": "social",
+   "pres": 42,
+   "src": [
+    "sec-si-nmah"
+   ]
+  },
+  {
+   "id": "e-kosovo",
+   "year": "1999年",
+   "sort": 1999,
+   "title": "科索沃战争",
+   "desc": "北约未经安理会授权轰炸南联盟（3–6月）以制止科索沃暴力；中国大使驻馆被炸（5月7日）引发中美危机；“人道干预”与国家主权规范的争论由此定型。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [
+    "foreign"
+   ],
+   "type": "military",
+   "pres": 42,
+   "src": [
+    "lib-clinton",
+    "prim-state-milestones"
+   ]
+  },
+  {
+   "id": "e-gore",
+   "year": "2000年",
+   "sort": 2000,
+   "title": "布什诉戈尔案",
+   "desc": "佛罗里达重新计票僵局诉至最高法院；12月12日5–4裁定停止计票，小布什最终以选举人271–266胜（戈尔普选票多约54万张）；司法角色与“悬挂选举人”争议延续。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [
+    "federalism"
+   ],
+   "type": "political",
+   "pres": 42,
+   "src": [
+    "ref-miller-index"
+   ]
+  },
+  {
+   "id": "e-enron",
+   "year": "2001年",
+   "sort": 2001,
+   "title": "安然丑闻",
+   "desc": "12月安然公司破产曝光大规模会计欺诈；2002年《萨班斯–奥克斯利法案》重构公司治理与审计监管。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [
+    "economy"
+   ],
+   "type": "econ",
+   "pres": 43,
+   "src": [
+    "lib-bush-center"
+   ]
+  },
+  {
+   "id": "e-911",
+   "year": "2001年",
+   "sort": 2001,
+   "title": "9·11恐怖袭击",
+   "desc": "9月11日基地组织劫持四架客机撞击世贸中心与五角大楼（2977名受害者）；10月7日发动阿富汗战争（12月推翻塔利班政权）；《爱国者法案》、国土安全部（2002）与“邪恶轴心”框架随之而来；阿富汗、伊拉克战争重塑后安全秩序并留下长期争议。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [
+    "foreign"
+   ],
+   "type": "military",
+   "pres": 43,
+   "src": [
+    "lib-bush-center",
+    "sec-si-nmah"
+   ]
+  },
+  {
+   "id": "e-iraq",
+   "year": "2003年",
+   "sort": 2003,
+   "title": "伊拉克战争",
+   "desc": "3月20日美英联军入侵（“大规模杀伤性武器”后经调查未查明）；4月9日巴格达陷落；叛乱与教派内战、阿布格莱伊虐囚曝光（2004）、2007年增兵与2011年撤军；情报失误与战争正当性成为持久争论。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [
+    "foreign"
+   ],
+   "type": "military",
+   "pres": 43,
+   "src": [
+    "lib-bush-center"
+   ]
+  },
+  {
+   "id": "e-katrina",
+   "year": "2005年",
+   "sort": 2005,
+   "title": "飓风卡特里娜",
+   "desc": "8月29日飓风在新奥尔良决堤（遇难者逾1800人）；联邦、州与市响应失败暴露阶级与种族维度；防洪重建与应急管理改革成为长期议题。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [],
+   "type": "social",
+   "pres": 43,
+   "src": [
+    "lib-bush-center"
+   ]
+  },
+  {
+   "id": "e-fin08",
+   "year": "2008年",
+   "sort": 2008,
+   "title": "金融危机与奥巴马当选",
+   "desc": "9月15日雷曼破产引发全球危机（TARP 7000亿美元、汽车业纾困）；11月奥巴马当选（选举人365–173，首位非裔总统）；2009年刺激法案与后续多德–弗兰克改革；不平等与制度不信任加深。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [
+    "economy"
+   ],
+   "type": "econ",
+   "pres": 43,
+   "src": [
+    "lib-obama-foundation",
+    "lib-bush-center"
+   ]
+  },
+  {
+   "id": "e-aca",
+   "year": "2010年",
+   "sort": 2010,
+   "title": "平价医疗法案",
+   "desc": "3月23日签署：医补助扩张与保险交易所；2012年最高法院维持合宪；数千万新增覆盖，但保费争议与“奥巴马医保”标签成为极化标志；历届共和党的废除尝试被参院程序阻挡。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [
+    "economy",
+    "movements"
+   ],
+   "type": "rights",
+   "pres": 44,
+   "src": [
+    "lib-obama-foundation"
+   ]
+  },
+  {
+   "id": "e-occupy",
+   "year": "2011年",
+   "sort": 2011,
+   "title": "占领华尔街与本·拉登被击毙",
+   "desc": "9月“我们是99%”运动从祖科蒂公园蔓延全球，把不平等议题推入主流政治；5月2日美军在巴基斯坦阿伯塔巴德击毙本·拉登（主权与定点清除争议延续）。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [
+    "movements",
+    "foreign"
+   ],
+   "type": "social",
+   "pres": 44,
+   "src": [
+    "lib-obama-foundation"
+   ]
+  },
+  {
+   "id": "e-daca",
+   "year": "2012年",
+   "sort": 2012,
+   "title": "DACA（童年抵达者）",
+   "desc": "6月奥巴马以行政行动设立“童年抵达者暂缓遣返”；2017年宣布终止后历经诉讼，2021年最高法院认定政府处理程序违法；政策命运在资料截止日仍随诉讼与行政更迭摇摆。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [
+    "immigration"
+   ],
+   "type": "rights",
+   "pres": 44,
+   "src": [
+    "lib-obama-foundation"
+   ]
+  },
+  {
+   "id": "e-shutdown13",
+   "year": "2013年",
+   "sort": 2013,
+   "title": "2013年政府停摆",
+   "desc": "10月1–17日因医保法案拨款争议停摆16天；预算“武器化”先例与政府信誉受损成为后续研究课题。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [
+    "federalism"
+   ],
+   "type": "political",
+   "pres": 44,
+   "src": [
+    "lib-obama-foundation"
+   ]
+  },
+  {
+   "id": "e-blm",
+   "year": "2014年",
+   "sort": 2014,
+   "title": "弗格森与BLM运动全国化",
+   "desc": "8月密苏里州弗格森18岁的 Michael Brown（迈克尔·布朗）被白人警察枪杀，引发持续抗议（“黑人的命也是命”2013年创立，就此全国化）；警察暴力视频与手机记录成为运动催化剂；“解散警察”辩论与警察改革立法随后。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [
+    "race-civilrights",
+    "movements"
+   ],
+   "type": "rights",
+   "pres": 44,
+   "src": [
+    "sec-si-nmah"
+   ]
+  },
+  {
+   "id": "e-2016",
+   "year": "2016年",
+   "sort": 2016,
+   "title": "特朗普胜选",
+   "desc": "11月8日特朗普击败希拉里（选举人304–227；希拉里普选票多约290万张）；同年英国脱欧公投通过；对这场“政治地震”的解释（锈带、社交媒体、选举团机制、建制派反噬）至今分歧。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [],
+   "type": "political",
+   "pres": 44,
+   "src": [
+    "sec-wiki-2016"
+   ]
+  },
+  {
+   "id": "e-womensmarch",
+   "year": "2017年",
+   "sort": 2017,
+   "title": "女性大游行",
+   "desc": "1月21日特朗普就职次日举行，全球同步姊妹游行（多机构估为史上最大单日抗议之一）；女权重新回到议程中心；10月 #MeToo 扩散至各行业。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [
+    "movements"
+   ],
+   "type": "social",
+   "pres": 45,
+   "src": [
+    "sec-si-nmah"
+   ]
+  },
+  {
+   "id": "e-travelban",
+   "year": "2017年",
+   "sort": 2017,
+   "title": "旅行禁令",
+   "desc": "1月27日行政令限制多个穆斯林占多数国家公民入境；机场混乱与多轮诉讼；6月最高法院5–4部分维持（Trump v. Hawaii），宗教歧视争议持续。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [
+    "immigration",
+    "race-civilrights"
+   ],
+   "type": "rights",
+   "pres": 45,
+   "src": [
+    "ref-wh-actions"
+   ]
+  },
+  {
+   "id": "e-charlottesville",
+   "year": "2017年",
+   "sort": 2017,
+   "title": "夏洛茨维尔集会暴力",
+   "desc": "8月11–12日弗吉尼亚州白人国家主义集会暴力（1名反歧视活动者被撞亡、19人受伤）；特朗普“两边都有很好的人”言论引发跨党争议；南方雕像移除之争加速。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [
+    "race-civilrights",
+    "movements"
+   ],
+   "type": "social",
+   "pres": 45,
+   "src": [
+    "sec-si-nmah"
+   ]
+  },
+  {
+   "id": "e-familysep",
+   "year": "2018年",
+   "sort": 2018,
+   "title": "“零容忍”与家庭分离",
+   "desc": "5–6月非法跨境者家庭在美墨边境被系统性拆离（父母刑事起诉、儿童收容）；国内外谴责后6月行政令叫停，但部分儿童长期未能与父母团聚；成为移民政策伦理争论的象征。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [
+    "immigration"
+   ],
+   "type": "rights",
+   "pres": 45,
+   "src": [
+    "ref-wh-actions",
+    "sec-si-nmah"
+   ]
+  },
+  {
+   "id": "e-pandemic",
+   "year": "2020年",
+   "sort": 2020,
+   "title": "新冠疫情",
+   "desc": "3月宣布国家进入紧急状态；美国累计死亡逾百万（截至2023年，CDC口径，为全球最高）；大规模财政刺激与疫苗快速获批（“曲速行动”，2020年12月）；口罩与疫苗的政治化、经济创伤与远程办公转型持续被评估。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [
+    "economy",
+    "movements"
+   ],
+   "type": "social",
+   "pres": 45,
+   "src": [
+    "ref-cdc"
+   ]
+  },
+  {
+   "id": "e-floyd",
+   "year": "2020年",
+   "sort": 2020,
+   "title": "乔治·弗洛伊德之死与全国抗议",
+   "desc": "5月25日明尼阿波利斯非裔男子弗洛伊德被警察跪压颈部约9分钟死亡；抗议蔓延全美数百城市及全球（多项研究称之为美国史上规模最大的抗议浪潮之一）；雕像移除、警察改革与限制抗议的州立法并存。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [
+    "race-civilrights",
+    "movements"
+   ],
+   "type": "rights",
+   "pres": 45,
+   "src": [
+    "sec-si-nmah"
+   ]
+  },
+  {
+   "id": "e-bostock",
+   "year": "2020年",
+   "sort": 2020,
+   "title": "Bostock 案",
+   "desc": "6月15日最高法院6–3裁定1964年《民权法》Title VII 的雇佣歧视禁令覆盖性取向与性别认同；LGBTQ 雇佣权利里程碑。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [
+    "race-civilrights",
+    "movements"
+   ],
+   "type": "rights",
+   "pres": 45,
+   "src": [
+    "prim-nara-milestones"
+   ]
+  },
+  {
+   "id": "e-2020",
+   "year": "2020年",
+   "sort": 2020,
+   "title": "拜登胜选",
+   "desc": "11月3日拜登击败特朗普（选举人306–232；普选票约8100万张创纪录，投票率为1900年代以来最高——多源一致）；特朗普阵营拒绝接受结果，提起多起诉讼均未成功。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [],
+   "type": "political",
+   "pres": 45,
+   "src": [
+    "sec-wiki-2020"
+   ]
+  },
+  {
+   "id": "e-jan6",
+   "year": "2021年",
+   "sort": 2021,
+   "title": "国会山骚乱",
+   "desc": "1月6日特朗普支持者在认证选举人票时冲击国会（至少5人死亡）；副总统彭斯主持认证；特朗普第二次被众议院弹劾（2月参议院未定罪）；众议院特别委员会2022年报告与此后刑事起诉成为民主制度信任的试金石。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [
+    "federalism"
+   ],
+   "type": "political",
+   "pres": 45,
+   "src": [
+    "sec-si-nmah",
+    "ref-miller-index"
+   ]
+  },
+  {
+   "id": "e-afghan",
+   "year": "2021年",
+   "sort": 2021,
+   "title": "阿富汗撤军",
+   "desc": "8月完成撤军，结束近20年战争；8月15日塔利班入喀布尔；8月26日机场爆炸致13名美军与至少170名阿富汗平民死亡；撤军执行与“盟友弃置”争议长期化。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [
+    "foreign"
+   ],
+   "type": "military",
+   "pres": 46,
+   "src": [
+    "lib-biden-wh"
+   ]
+  },
+  {
+   "id": "e-ukraine",
+   "year": "2022年",
+   "sort": 2022,
+   "title": "俄乌战争爆发",
+   "desc": "2月24日俄罗斯全面入侵乌克兰；美国与盟友实施制裁并提供军援（2023–24年国会拨款僵局后于2024年4月通过约610亿美元包）；战争转入消耗，升级管控与战略目标的辩论持续。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [
+    "foreign"
+   ],
+   "type": "military",
+   "pres": 46,
+   "src": [
+    "lib-biden-wh",
+    "prim-state-milestones"
+   ]
+  },
+  {
+   "id": "e-dobbs",
+   "year": "2022年",
+   "sort": 2022,
+   "title": "多布斯案推翻罗案",
+   "desc": "6月24日最高法院裁定宪法不保障堕胎权，规制权返还各州；多州立即限制、另一些州加强保护；堕胎成为2022年中期选举与此后州政治的核心议题。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [
+    "movements",
+    "federalism"
+   ],
+   "type": "rights",
+   "pres": 46,
+   "src": [
+    "lib-biden-wh"
+   ]
+  },
+  {
+   "id": "e-indict",
+   "year": "2023年",
+   "sort": 2023,
+   "title": "前总统遭刑事起诉",
+   "desc": "2023年起特朗普在多辖区遭刑事起诉（机密文件、2020年选举翻案、干预选举等）；2024年5月纽约陪审团就伪造商业记录34项定罪，使其成为首位被刑事定罪的前总统；其否认任何不当行为，并称起诉出于政治动机，案件与其2024年竞选、第二任期交织（部分案件此后被撤销或搁置）。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [
+    "federalism"
+   ],
+   "type": "political",
+   "pres": 46,
+   "src": [
+    "sec-wiki-2024",
+    "ref-miller-index"
+   ]
+  },
+  {
+   "id": "e-gaza",
+   "year": "2023年",
+   "sort": 2023,
+   "title": "加沙战争与美国角色",
+   "desc": "10月7日哈马斯对以色列突袭（以方通报约1200人死亡、约240人被扣为人质）；以色列在加沙的军事行动致巴方死亡数以万计（加沙卫生部门统计，口径有争议）与人道危机；美国在支持以色列与推动停火、人道援助之间摇摆，国内中东政策争论极化；资料截止日局势仍在演变。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [
+    "foreign"
+   ],
+   "type": "military",
+   "pres": 46,
+   "src": [
+    "lib-biden-wh",
+    "sec-wiki-second-trump"
+   ]
+  },
+  {
+   "id": "e-2024",
+   "year": "2024年",
+   "sort": 2024,
+   "title": "2024年大选",
+   "desc": "7月拜登退选、哈里斯接棒提名；7月13日特朗普在宾夕法尼亚州巴特勒集会遇刺（耳部受伤，枪手被击毙）；11月5日特朗普赢得选举人票（312–226）与普选票，成为继克利夫兰之后第二位非连续任期总统；哈里斯成为首位主要政党提名的非裔与南亚裔女性候选人。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [],
+   "type": "political",
+   "pres": 46,
+   "src": [
+    "sec-wiki-2024"
+   ]
+  },
+  {
+   "id": "e-tariffs",
+   "year": "2025–26年",
+   "sort": 2025,
+   "title": "“对等关税”与最高法院裁决",
+   "desc": "2025年4月2日特朗普宣布“对等关税”（基准10%+分国别税率），引发市场动荡与多国反制，后暂停90天并转向双边谈判；2026年2月20日最高法院6–3裁定 IEEPA 不授权总统征关税（Learning Resources v. Trump），政府转而援引232、301、122等条款维持多数关税；贸易政策中的行政权与国会授权之争持续。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [
+    "economy",
+    "foreign",
+    "federalism"
+   ],
+   "type": "econ",
+   "pres": 47,
+   "src": [
+    "prim-scotus-tariffs",
+    "news-cnbc-tariffs",
+    "ref-wh-actions"
+   ]
+  },
+  {
+   "id": "e-doge",
+   "year": "2025年",
+   "sort": 2025,
+   "title": "DOGE 与联邦政府重组",
+   "desc": "2025年初由马斯克发挥关键作用的“政府效率部”（DOGE）推动大规模联邦裁员、买断与国际开发援助署（USAID）重组；马斯克5月离开政府；效率收益与服务中断之争、海量诉讼贯穿全年。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [
+    "federalism",
+    "economy"
+   ],
+   "type": "political",
+   "pres": 47,
+   "src": [
+    "sec-belfer",
+    "ref-wh-actions"
+   ]
+  },
+  {
+   "id": "e-laguard",
+   "year": "2025年",
+   "sort": 2025,
+   "title": "洛杉矶国民警卫队部署争议",
+   "desc": "6月联邦移民执法行动引发洛杉矶抗议；特朗普部署国民警卫队并加派海军陆战队，与加州纽瑟姆政府发生州权冲突；最高法院短期放行部署，合法性诉讼持续；成为联邦—州对抗与移民政策极化的焦点事件。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [
+    "immigration",
+    "federalism"
+   ],
+   "type": "political",
+   "pres": 47,
+   "src": [
+    "sec-belfer",
+    "sec-wiki-second-trump"
+   ]
+  },
+  {
+   "id": "e-shutdown25",
+   "year": "2025年",
+   "sort": 2025,
+   "title": "创纪录政府停摆",
+   "desc": "10月1日–11月12日停摆43天，创美国史上最长纪录（此前为2018–19年35天）；争议围绕医保补贴延期与预算优先事项；11月12日特朗普签署临时拨款法案结束停摆，食品援助（SNAP）等中断的影响持续被评估。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [
+    "federalism",
+    "economy"
+   ],
+   "type": "political",
+   "pres": 47,
+   "src": [
+    "news-npr-shutdown25"
+   ]
+  },
+  {
+   "id": "e-midterms26",
+   "year": "2026年",
+   "sort": 2026,
+   "title": "2026年中期选举",
+   "desc": "11月3日民主党同时赢得众议院与参议院，被广泛解读为对特朗普第二任期政策的“明确否定”；特朗普表示接受结果；第120届国会2027年1月就职，关税、移民与制度斗争进入新阶段。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [],
+   "type": "political",
+   "pres": 47,
+   "src": [
+    "news-ap-midterms26"
+   ]
+  },
+  {
+   "id": "e-america250",
+   "year": "2026年",
+   "sort": 2026,
+   "title": "建国250周年与世界杯",
+   "desc": "7月4日建国250周年（全国庆典与“Freedom 250”/“America250”系列纪念活动）；6月11日–7月19日美国、加拿大、墨西哥联合主办FIFA世界杯（扩军至48队后的首届），体育成为当代美国文化事件。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [],
+   "type": "culture",
+   "pres": 47,
+   "src": [
+    "ref-wh-admin-trump"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPU：从图形管线到通用并行计算机 · 加速器架构图谱</title>
+<meta name="description" content="GPU 专题：SIMT 执行模型、SM/Tensor Core 硬件组成、内存层次、NVLink/Infinity Fabric 互连、CUDA 与 ROCm 生态，覆盖 NVIDIA Hopper/Blackwell 与 AMD CDNA 3，关键规格附官方来源。">
+<link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <button class="menu-btn" aria-label="打开导航" aria-expanded="false" aria-controls="sidebar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <span class="topbar-title">GPU · 加速器架构图谱</span>
+</header>
+<div class="scrim" aria-hidden="true"></div>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="../index.html">
+    <span class="brand-mark">
+      <img src="../assets/images/logo.svg" width="34" height="34" alt="">
+      <span>
+        <span class="brand-name">加速器架构图谱</span>
+        <span class="brand-sub">DCU · GPU · TPU · NPU · DPU</span>
+      </span>
+    </span>
+  </a>
+  <nav class="nav" aria-label="主导航">
+    <div class="nav-group">
+      <div class="nav-group-title">总览</div>
+      <a class="nav-link" href="../index.html"><span class="nav-dot"></span>加速器全景</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">五类芯片专题</div>
+      <a class="nav-link" data-accent="dcu" href="dcu.html"><span class="nav-dot"></span>海光 DCU<span class="nav-en">DCU</span></a>
+      <a class="nav-link active" data-accent="gpu" href="gpu.html" aria-current="page"><span class="nav-dot"></span>GPU<span class="nav-en">GPU</span></a>
+      <a class="nav-link" data-accent="tpu" href="tpu.html"><span class="nav-dot"></span>TPU<span class="nav-en">TPU</span></a>
+      <a class="nav-link" data-accent="npu" href="npu.html"><span class="nav-dot"></span>NPU<span class="nav-en">NPU</span></a>
+      <a class="nav-link" data-accent="dpu" href="dpu.html"><span class="nav-dot"></span>DPU<span class="nav-en">DPU</span></a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">横向与选型</div>
+      <a class="nav-link" href="compare.html"><span class="nav-dot"></span>横向对比</a>
+      <a class="nav-link" href="workloads.html"><span class="nav-dot"></span>负载与选型</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">资源</div>
+      <a class="nav-link" href="glossary.html"><span class="nav-dot"></span>术语表</a>
+      <a class="nav-link" href="references.html"><span class="nav-dot"></span>参考资料</a>
+    </div>
+  </nav>
+  <div class="sidebar-foot">
+    教育性科普 · 事实可溯源<br>内容更新：2026-12 · 访问日期见各页来源
+  </div>
+</aside>
+
+<main class="main" data-accent="gpu">
+<div class="content">
+
+<header class="page-head">
+  <div class="kicker">专题 · 通用并行计算</div>
+  <h1>GPU：从图形管线到通用并行计算机</h1>
+  <p class="lede">
+    GPU（Graphics Processing Unit）最初为像素着色而生，如今是"吞吐量导向"的大规模并行处理器的代名词。
+    本页以 NVIDIA 数据中心 GPU（Hopper H100 / Blackwell B200）与 AMD Instinct（CDNA 3 MI300X）为官方口径案例，
+    讲解 SIMT 执行模型、Tensor Core、内存层次与 CUDA/ROCm 生态。
+  </p>
+  <div class="head-meta">
+    <span>类别名（非单一厂商产品）</span>
+    <span>代表实现：NVIDIA · AMD ·（海光 DCU 属 GPGPU 路线，见其专题）</span>
+    <span class="mono">规格代际：Hopper 2022 / Blackwell 2024 / CDNA 3 2023</span>
+  </div>
+</header>
+
+<nav class="section-nav" aria-label="页内导航">
+  <a href="#define">定义与定位</a>
+  <a href="#goals">设计目标</a>
+  <a href="#hw">硬件组成</a>
+  <a href="#flow">计算与数据流</a>
+  <a href="#mem">内存层次</a>
+  <a href="#interconnect">互连</a>
+  <a href="#sw">软件生态</a>
+  <a href="#apps">应用场景</a>
+  <a href="#limits">局限与注意</a>
+</nav>
+
+<!-- ============ 1 定义 ============ -->
+<section class="doc-section" id="define">
+  <div class="sec-head"><span class="sec-no">01</span><h2>定义与定位</h2></div>
+  <p>
+    GPU 是一类<strong>以大量并行算术单元 + 高带宽内存 + 简化控制逻辑</strong>为特征的处理器。
+    与 CPU 把晶体管预算投入分支预测、乱序调度等"通用性机制"不同，GPU 把预算投入更多 ALU/MAC 与更宽的访存通路，
+    用<strong>海量线程切换</strong>来掩盖访存延迟，而不是用复杂预测去消除延迟。
+  </p>
+  <p>
+    "GPU"是类别名：NVIDIA（GeForce/数据中心 H100、B200）、AMD（Radeon/Instinct MI300X）、Intel（Arc）以及海光 DCU
+    所走的 GPGPU 路线都属于这一技术谱系<sup><a class="src" href="#ref-1">[1]</a></sup>。
+    数据中心 GPU 与游戏 GPU 同源，但取舍不同：数据中心型号强化 FP64/张量算力、ECC 内存、多卡高速互连与虚拟化（如 MIG），
+    弱化光栅/光追单元。本站以数据中心 GPU 为主要口径。
+  </p>
+</section>
+
+<!-- ============ 2 设计目标 ============ -->
+<section class="doc-section" id="goals">
+  <div class="sec-head"><span class="sec-no">02</span><h2>设计目标：吞吐量机器</h2></div>
+  <ul>
+    <li><strong>吞吐优先于单线程延迟</strong>：单个线程可能慢，但几千个线程同时推进，整体样本/秒极高。</li>
+    <li><strong>用并行掩盖延迟（TLP）</strong>：warp 级切换零开销——一个 warp 等内存时，调度器立即发射另一个就绪 warp。</li>
+    <li><strong>控制逻辑minimal</strong>：顺序流、静态调度为主，晶体管尽量留给计算与访存。</li>
+    <li><strong>能效与面积效率</strong>：每 mm²、每瓦特塞进更多 MAC；这也是 Tensor Core、低精度数据类型出现的动力。</li>
+  </ul>
+  <p>
+    对照阅读：TPU 论文指出，CPU/GPU 的时变优化（缓存、乱序、预取）提升的是<strong>平均吞吐</strong>，
+    而生产推理更在意第 99 百分位延迟，因此 TPU 选择确定性执行<sup><a class="src" href="#ref-8">[8]</a></sup>。
+    GPU 介于两者之间：可编程、高吞吐，但执行时间仍受缓存与调度影响。
+  </p>
+</section>
+
+<!-- ============ 3 硬件组成 ============ -->
+<section class="doc-section" id="hw">
+  <div class="sec-head"><span class="sec-no">03</span><h2>硬件组成</h2></div>
+  <p>
+    以 NVIDIA Hopper（H100，2022）为例：整颗 GH100 由 8 个 GPC、66 个 TPC、<strong>132 个 SM</strong> 组成；
+    每 SM 含 128 个 FP32 CUDA core 与 4 个第 4 代 Tensor Core，全芯片共 <strong>16 896 个 CUDA core、528 个 Tensor Core</strong>、
+    50 MB L2 缓存<sup><a class="src" href="#ref-1">[1]</a></sup>。
+    AMD 的对应组织单位是 CU（Compute Unit）：MI300X（CDNA 3，2023）采用 chiplet 封装——8 个 5 nm XCD 计算芯粒经
+    硅中介层全互连（fully-meshed），配 4 个 6 nm I/O die，共 192 GB HBM3<sup><a class="src" href="#ref-2">[2]</a></sup><sup><a class="src" href="#ref-3">[3]</a></sup>。
+  </p>
+
+  <div class="figure" aria-label="数据中心 GPU 概念框图">
+    <svg class="dgm" viewBox="0 0 860 420" width="860" role="img" aria-label="数据中心 GPU 概念框图：GPC/SM 阵列、L2 与片上网络、HBM 栈、NVLink 与 PCIe 接口">
+      <defs>
+        <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0L10 5L0 10z" fill="#46d68c"/>
+        </marker>
+        <marker id="arrS" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0 0L10 5L0 10z" fill="rgba(148,170,210,.65)"/>
+        </marker>
+      </defs>
+
+      <!-- 芯片边界 -->
+      <rect x="20" y="20" width="820" height="380" rx="10" class="box-soft" style="stroke-dasharray:6 5"/>
+      <text class="zone-label" x="36" y="44">GPU DIE（概念示意，非比例、非官方图）</text>
+
+      <!-- SM 阵列 -->
+      <rect x="44" y="64" width="430" height="290" rx="8" class="zone"/>
+      <text class="zone-label" x="58" y="86">GPC × 8 → TPC → SM × 132（Hopper 口径）</text>
+      <g id="smgrid"></g>
+      <text class="box-sub" x="58" y="342">每 SM：128 FP32 core · 4 Tensor Core · 寄存器堆 · L1/共享内存 · Warp 调度器</text>
+
+      <!-- 单个 SM 放大 -->
+      <rect x="500" y="64" width="320" height="150" rx="8" class="box"/>
+      <text class="box-label" x="516" y="88">SM 内部（放大示意）</text>
+      <rect x="516" y="100" width="130" height="44" rx="5" class="box-hot"/>
+      <text class="box-label" x="528" y="118" font-size="11.5">Tensor Core ×4</text>
+      <text class="box-sub" x="528" y="134">矩阵乘累加 / 混合精度</text>
+      <rect x="660" y="100" width="144" height="44" rx="5" class="box"/>
+      <text class="box-label" x="672" y="118" font-size="11.5">FP32/INT32 单元</text>
+      <text class="box-sub" x="672" y="134">128 CUDA core / SM</text>
+      <rect x="516" y="156" width="288" height="42" rx="5" class="box"/>
+      <text class="box-label" x="528" y="174" font-size="11.5">Warp 调度器 ×4 · 寄存器堆</text>
+      <text class="box-sub" x="528" y="190">每周期选择就绪 warp 发射（SIMT）</text>
+
+      <!-- L2 / NoC -->
+      <rect x="500" y="234" width="320" height="52" rx="8" class="box"/>
+      <text class="box-label" x="516" y="256" font-size="12">L2 缓存 50 MB（H100）+ 片上网络</text>
+      <text class="box-sub" x="516" y="274">SM 与 HBM/互连之间的共享枢纽</text>
+
+      <!-- HBM -->
+      <g>
+        <rect x="500" y="306" width="66" height="72" rx="5" class="box-hot"/>
+        <rect x="576" y="306" width="66" height="72" rx="5" class="box-hot"/>
+        <rect x="652" y="306" width="66" height="72" rx="5" class="box-hot"/>
+        <rect x="728" y="306" width="66" height="72" rx="5" class="box-hot"/>
+        <text class="box-label" x="514" y="336" font-size="11">HBM3</text>
+        <text class="box-label" x="590" y="336" font-size="11">HBM3</text>
+        <text class="box-label" x="666" y="336" font-size="11">HBM3</text>
+        <text class="box-label" x="742" y="336" font-size="11">HBM3</text>
+        <text class="box-sub" x="514" y="356" font-size="9">80 GB</text>
+        <text class="box-sub" x="590" y="356" font-size="9">3.35 TB/s</text>
+        <text class="box-sub" x="666" y="356" font-size="9">合计 · SXM5</text>
+        <text class="box-sub" x="742" y="356" font-size="9">ECC</text>
+      </g>
+
+      <!-- 接口 -->
+      <rect x="44" y="368" width="180" height="30" rx="5" class="box"/>
+      <text class="box-label" x="58" y="388" font-size="11.5">NVLink / NVSwitch</text>
+      <rect x="240" y="368" width="180" height="30" rx="5" class="box"/>
+      <text class="box-label" x="254" y="388" font-size="11.5">PCIe Gen5 ×16 → 主机</text>
+
+      <!-- 数据流箭头 -->
+      <path class="flow" d="M259 354 V 300" marker-end="url(#arrG)" opacity="0.9"/>
+      <path class="flow" d="M474 260 H 496" marker-end="url(#arrG)" opacity="0.9"/>
+      <path class="flow" d="M660 286 V 302" marker-end="url(#arrG)" opacity="0.9"/>
+      <path class="flow-soft" d="M134 368 V 330 Q 134 316 148 316 H 300" marker-end="url(#arrS)"/>
+      <path class="flow-soft" d="M330 368 V 340 Q 330 326 344 326 H 420" marker-end="url(#arrS)"/>
+      <text class="box-sub" x="150" y="310">主机指令/数据流入</text>
+    </svg>
+    <p class="figcap"><b>图 2 · 数据中心 GPU 概念框图（原创绘制）。</b>结构口径：NVIDIA Hopper（132 SM / 50 MB L2 / 80 GB HBM3 @3.35 TB/s）<sup><a class="src" href="#ref-1">[1]</a></sup>；AMD MI300X 为 chiplet 组织（8 XCD + IOD），概念类似。</p>
+  </div>
+
+  <h3>关键单元速览</h3>
+  <div class="table-wrap">
+    <table class="spec">
+      <thead><tr><th>单元</th><th>角色</th><th>官方口径示例</th></tr></thead>
+      <tbody>
+        <tr><th>CUDA core / CU</th><td>标量 FP32/INT32 算术单元，SIMD 组内并行</td><td><span class="num">16 896</span> 个（H100 SXM）<sup><a class="src" href="#ref-1">[1]</a></sup></td></tr>
+        <tr><th>Tensor Core</th><td>小块矩阵乘累加（MMA）专用单元，混合精度</td><td><span class="num">528</span> 个/第 4 代（H100）；第 5 代引入 FP4（Blackwell）<sup><a class="src" href="#ref-1">[1]</a></sup><sup><a class="src" href="#ref-4">[4]</a></sup></td></tr>
+        <tr><th>Warp 调度器</th><td>每周期从就绪 warp 中选出发射对象，掩盖访存延迟</td><td>SM 内多调度器并行（Hopper 口径）<sup><a class="src" href="#ref-1">[1]</a></sup></td></tr>
+        <tr><th>L2 + 片上网络</th><td>全芯片共享数据枢纽，连接 SM、HBM 与外部接口</td><td><span class="num">50 MB</span>（H100）；MI300X 另配 Infinity Cache<sup><a class="src" href="#ref-1">[1]</a></sup><sup><a class="src" href="#ref-3">[3]</a></sup></td></tr>
+        <tr><th>HBM 栈</th><td>3D 堆叠 DRAM，提供 TB/s 级带宽</td><td><span class="num">80 GB @ 3.35 TB/s</span>（H100 SXM5）；<span class="num">192 GB @ 5.3 TB/s</span>（MI300X）<sup><a class="src" href="#ref-1">[1]</a></sup><sup><a class="src" href="#ref-2">[2]</a></sup></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="tnote">注：以上为不同代际产品的官方规格，纵向并列仅说明"同类单元的角色"，不构成性能对比。</p>
+</section>
+
+<!-- ============ 4 计算与数据流 ============ -->
+<section class="doc-section" id="flow">
+  <div class="sec-head"><span class="sec-no">04</span><h2>计算与数据流：SIMT 与 Tensor Core</h2></div>
+
+  <h3>SIMD 与 SIMT 的关系</h3>
+  <p>
+    <strong>SIMD</strong>（单指令多数据）：一条指令同时作用于多个数据通道，是硬件执行形态。
+    <strong>SIMT</strong>（单指令多线程，NVIDIA 术语）：编程模型层——每个线程有自己的程序计数器与寄存器，
+    但同一 <strong>warp</strong>（32 个线程）在硬件上被锁步执行同一条指令<sup><a class="src" href="#ref-5">[5]</a></sup>。
+    可以理解为"<strong>SIMD 硬件 + 每线程独立编址/寄存器 + 硬件处理分歧</strong>"：
+    当 warp 内线程走进不同分支时，硬件用掩码（masking）让不相关线程停等，两条路径先后串行执行——这叫<strong>分支分歧（divergence）</strong>，是 GPU 性能调优的核心概念。
+  </p>
+
+  <div class="widget" id="simt-widget" data-accent="gpu">
+    <div class="widget-head">
+      <span class="widget-title">交互演示 · SIMD vs SIMT：分支分歧如何被"串行化"</span>
+      <div class="seg" role="group" aria-label="演示场景">
+        <button type="button" id="simt-uniform" class="on">一致分支</button>
+        <button type="button" id="simt-diverge">分歧分支</button>
+      </div>
+      <button type="button" class="btn primary" id="simt-play">▶ 播放</button>
+      <button type="button" class="btn" id="simt-step">单步</button>
+      <button type="button" class="btn" id="simt-reset">重置</button>
+    </div>
+    <div class="simt-stage">
+      <div class="lane-row"><span class="lane-label">lane 0-3</span><div class="lanes" id="lanes-a"></div></div>
+      <div class="lane-row"><span class="lane-label">lane 4-7</span><div class="lanes" id="lanes-b"></div></div>
+      <div class="simt-log" id="simt-log" aria-live="polite">选择场景后点击"播放"或"单步"。8 条 lane 模拟一个 warp 的 8 个线程（真实 warp 为 32 线程，此处缩小以便观察）。</div>
+    </div>
+    <p class="widget-note">教学简化模型：真实 GPU 中 warp=32 线程、掩码与独立线程调度（Volta 起）机制更复杂；本演示只表达"分歧→掩码→串行通过两条路径"的概念。</p>
+  </div>
+
+  <h3>Tensor Core：把矩阵乘变成"原语"</h3>
+  <p>
+    深度学习的主力运算是矩阵乘（GEMM）。Tensor Core 把"小矩阵块 × 小矩阵块 → 累加"做成单条硬件指令，
+    支持多种输入精度组合（FP16/BF16/TF32/FP8/INT8，Blackwell 第 5 代起加入 FP4/NVFP4），累加通常用更高精度保数值稳定<sup><a class="src" href="#ref-1">[1]</a></sup><sup><a class="src" href="#ref-4">[4]</a></sup>。
+    Hopper 的 <strong>Transformer Engine</strong> 可在训练途中按层自动在 FP8 与 FP16 间选择精度，官方口径称带来最高 4× 训练加速（相对上一代 FP16 路径，NVIDIA 官方数据）<sup><a class="src" href="#ref-6">[6]</a></sup>。
+    AMD CDNA 3 的对应单元称 Matrix Core，强化 FP64/INT8 与 HPC 数据类型<sup><a class="src" href="#ref-2">[2]</a></sup>。
+  </p>
+
+  <h3>一次 kernel 的生命周期</h3>
+  <ol>
+    <li>主机（CPU）通过 PCIe/驱动把 kernel 与参数送入 GPU，全局调度器划分 thread block；</li>
+    <li>block 被分配到具体 SM，按 warp（32 线程）组织驻留；</li>
+    <li>warp 调度器每周期挑选就绪 warp 发射指令——访存等待被其他 warp 的计算填满；</li>
+    <li>数据路径：HBM → L2 → 共享内存/寄存器 → 计算单元 → 写回 HBM；矩阵块走 Tensor Core 通路；</li>
+    <li>多卡场景经 NVLink/Infinity Fabric 做 all-reduce 等集合通信，再经 PCIe 回传主机。</li>
+  </ol>
+</section>
+
+<!-- ============ 5 内存层次 ============ -->
+<section class="doc-section" id="mem">
+  <div class="sec-head"><span class="sec-no">05</span><h2>内存层次</h2></div>
+  <p>GPU 的内存层次是"带宽换延迟 hiding"的典型：容量逐级变大、带宽逐级变低、管理逐渐从软件显式走向硬件缓存。</p>
+  <div class="mem-hier" data-accent="gpu">
+    <div class="mem-tier t1"><span class="mt-name">寄存器堆</span><span class="mt-desc">每线程私有，编译器分配，零等待访问</span><span class="mt-num">每 SM 256 KB 级</span></div>
+    <div class="mem-tier t2"><span class="mt-name">L1 / 共享内存</span><span class="mt-desc">SM 内软件可管理暂存（shared memory）+ L1 缓存分区</span><span class="mt-num">最高 ~228 KB/SM（可配置）<sup><a class="src" href="#ref-1">[1]</a></sup></span></div>
+    <div class="mem-tier t3"><span class="mt-name">L2 缓存</span><span class="mt-desc">全芯片共享，硬件管理；跨 SM 数据复用枢纽</span><span class="mt-num">50 MB（H100）<sup><a class="src" href="#ref-1">[1]</a></sup></span></div>
+    <div class="mem-tier t4"><span class="mt-name">HBM 显存</span><span class="mt-desc">3D 堆叠 DRAM，权重/激活值主战场</span><span class="mt-num">80 GB @ 3.35 TB/s（H100 SXM5）· 192 GB @ 5.3 TB/s（MI300X）<sup><a class="src" href="#ref-1">[1]</a></sup><sup><a class="src" href="#ref-2">[2]</a></sup></span></div>
+    <div class="mem-tier t4" style="margin-left:16%"><span class="mt-name">主机内存</span><span class="mt-desc">经 PCIe Gen5（或 GH200 的 NVLink-C2C 900 GB/s）</span><span class="mt-num">PCIe5 ×16 理论 ~64 GB/s 单向</span></div>
+  </div>
+  <div class="callout">
+    <div class="callout-title">内存墙与"喂饱"计算单元</div>
+    <p>
+      峰值算力（FLOPS）与显存带宽（GB/s）的比值决定负载是<strong>计算受限</strong>还是<strong>带宽受限</strong>。
+      例如 H100 SXM5 的 FP16 稠密峰值与 3.35 TB/s 带宽相除，"脊点"计算强度高达每字节约上百次操作——
+      这意味着多数访存密集算子远达不到峰值。理解这一点比记住任何峰值数字都重要（对比页提供 Roofline 教学模型）。
+    </p>
+  </div>
+</section>
+
+<!-- ============ 6 互连 ============ -->
+<section class="doc-section" id="interconnect">
+  <div class="sec-head"><span class="sec-no">06</span><h2>互连：从卡内到超节点</h2></div>
+  <ul>
+    <li><strong>卡间/机内（scale-up）</strong>：NVIDIA NVLink 4 提供 <span class="mono">900 GB/s</span>/GPU（H100），NVLink 5 提升至 <span class="mono">1.8 TB/s</span>/GPU（Blackwell），经 NVSwitch 可把 72 GPU 连成单一高带宽域（GB200 NVL72 口径）<sup><a class="src" href="#ref-1">[1]</a></sup><sup><a class="src" href="#ref-4">[4]</a></sup>；AMD 用 Infinity Fabric，MI300X 平台（UBB 2.0）以 8 卡全互连、平台合计 1.5 TB HBM3<sup><a class="src" href="#ref-3">[3]</a></sup>。</li>
+    <li><strong>主机互联</strong>：PCIe Gen5 ×16（双向约 128 GB/s 理论值）；GH200 等超级芯片用 NVLink-C2C 把 CPU-GPU 拉到 900 GB/s 级一致性互联<sup><a class="src" href="#ref-6">[6]</a></sup>。</li>
+    <li><strong>机间（scale-out）</strong>：InfiniBand（NDR 400 Gb/s）或以太网（含 RoCE），承担多节点 all-reduce；这一层正是 DPU/SuperNIC 的卸载对象（见 <a href="dpu.html">DPU 专题</a>）。</li>
+  </ul>
+  <p>
+    大模型训练的通信量随规模超线性增长，<strong>互连拓扑（torus、fat-tree、超节点域）往往比单卡峰值更决定集群效率</strong>——
+    这也是 TPU 用 OCS 光交换重构拓扑、NVIDIA 用 NVL72 扩大高速域的原因。
+  </p>
+</section>
+
+<!-- ============ 7 软件生态 ============ -->
+<section class="doc-section" id="sw">
+  <div class="sec-head"><span class="sec-no">07</span><h2>软件生态</h2></div>
+  <div class="card-grid">
+    <div class="card">
+      <h3>CUDA（NVIDIA）</h3>
+      <p>自 2006 年积累的闭源生态：CUDA Toolkit（nvcc、Nsight 剖析）、cuBLAS/cuDNN/NCCL 等加速库、TensorRT 推理优化，PyTorch/TensorFlow/JAX 一等支持。护城河本质是"库 + 工具链 + 开发者存量"。</p>
+    </div>
+    <div class="card">
+      <h3>ROCm / HIP（AMD）</h3>
+      <p>开源栈：HIP 提供类 CUDA API 便于移植，ROCm 含编译器（hipsccify 等）、MIOpen/RCCL 等库；MI300 系列获 PyTorch 官方支持。生态成熟度追赶中，移植成本低于从零开始。</p>
+    </div>
+    <div class="card">
+      <h3>编程模型要点</h3>
+      <p>kernel = 在大量线程上运行的函数；thread/block/grid 三级划分映射到 SM；共享内存与同步原语需显式管理。调优核心：合并访存、避免分歧、提高占用率、用足 Tensor Core（数据排布对齐）。</p>
+    </div>
+  </div>
+  <p>
+    生态关联：海光 DCU 的 DTK 工具链同样走"HIP 兼容/类 CUDA"路线（详见 <a href="dcu.html">DCU 专题</a>）；
+    这说明 GPU 式编程模型已成为并行计算的"通用语"之一。
+  </p>
+</section>
+
+<!-- ============ 8 应用 ============ -->
+<section class="doc-section" id="apps">
+  <div class="sec-head"><span class="sec-no">08</span><h2>典型应用场景</h2></div>
+  <div class="table-wrap">
+    <table class="spec">
+      <thead><tr><th>场景</th><th>为什么是 GPU</th><th>关键硬件特性</th></tr></thead>
+      <tbody>
+        <tr><th>大模型训练</th><td>海量 GEMM + 多卡 all-reduce，生态与互连最成熟</td><td>Tensor Core（FP8/BF16）、NVLink/NVSwitch、HBM 容量</td></tr>
+        <tr><th>大模型推理</th><td>吞吐/延迟可权衡，批处理友好；低精度支持降成本</td><td>FP8/FP4、MIG 切分、KV cache 带宽</td></tr>
+        <tr><th>HPC 科学计算</th><td>双精度通量计算传统强项（分子动力学、CFD、气候）</td><td>FP64 Matrix Core（CDNA 口径）、ECC HBM</td></tr>
+        <tr><th>图形/渲染/视频</th><td>GPU 的本源负载：光栅化、光追、编解码</td><td>RT/TM 单元、显示引擎、媒体引擎</td></tr>
+        <tr><th>推荐/搜索排序</th><td>嵌入表大、batch 推理密集</td><td>大显存 + 高带宽 + 低精度</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 9 局限 ============ -->
+<section class="doc-section" id="limits">
+  <div class="sec-head"><span class="sec-no">09</span><h2>局限与注意事项</h2></div>
+  <ul>
+    <li><strong>功耗与散热</strong>：数据中心 GPU 单卡功耗已达数百瓦至千瓦级（H100 SXM5 TDP 700 W 为官方口径），集群供电与液冷成为工程瓶颈<sup><a class="src" href="#ref-1">[1]</a></sup>。</li>
+    <li><strong>编程与移植成本</strong>：CUDA 存量巨大，但跨厂商迁移（CUDA→HIP/DTK）仍需算子级适配与性能调优。</li>
+    <li><strong>非矩阵负载效率下降</strong>：控制密集、分支密集、小 kernel 频繁启动的负载难以填满上千单元；这类场景 CPU 或 DSA（见 TPU/NPU 专题）可能更合适。</li>
+    <li><strong>峰值≠实测</strong>：厂商标称算力常含稀疏加速或特定精度口径；选型时应以自己负载的实测（吞吐、P99 延迟、每 token 成本）为准。</li>
+    <li><strong>显存容量边界</strong>：模型权重+KV cache+激活值必须放进 HBM（或经 offload 牺牲带宽），容量常比算力更早成为约束。</li>
+  </ul>
+</section>
+
+<!-- ============ 来源 ============ -->
+<section class="doc-section" id="sources">
+  <div class="source-box" id="src-box">
+    <div class="sb-title">来源与代际说明（访问日期 2026-12-24）</div>
+    <ol>
+      <li id="ref-1">NVIDIA, <i>NVIDIA Hopper Architecture In-Depth</i>（官方博客，含 H100 SXM5：132 SM、16 896 CUDA core、528 Tensor Core、50 MB L2、80 GB HBM3 @3.35 TB/s、NVLink4 900 GB/s、TDP 700 W）：<a href="https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth" target="_blank" rel="noopener">developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth</a>；白皮书入口 <a href="https://nvidia.com/hopper-architecture-whitepaper" target="_blank" rel="noopener">nvidia.com/hopper-architecture-whitepaper</a>；产品页 <a href="https://www.nvidia.com/en-us/data-center/h100/" target="_blank" rel="noopener">nvidia.com/en-us/data-center/h100</a>。</li>
+      <li id="ref-2">AMD, <i>CDNA 3 White Paper</i>（MI300X：192 GB HBM3、峰值带宽 5.325 TB/s、8192-bit 位宽、Infinity Cache、chiplet 封装）：<a href="https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/white-papers/amd-cdna-3-white-paper.pdf" target="_blank" rel="noopener">amd.com/.../amd-cdna-3-white-paper.pdf</a>。</li>
+      <li id="ref-3">AMD, <i>Instinct MI300X Platform</i> 产品页与数据表（UBB 2.0：8×MI300X、1.5 TB HBM3、第 4 代 Infinity Fabric；MI300X 2023-12 发布）：<a href="https://www.amd.com/en/products/accelerators/instinct/mi300/platform.html" target="_blank" rel="noopener">amd.com/en/products/accelerators/instinct/mi300</a>；验收指南 <a href="https://instinct.docs.amd.com/projects/system-acceptance/en/latest/gpus/mi300x.html" target="_blank" rel="noopener">instinct.docs.amd.com</a>。</li>
+      <li id="ref-4">NVIDIA, <i>Blackwell Architecture</i> 官方页（B200：2080 亿晶体管、定制 TSMC 4NP、双 die；第 5 代 Tensor Core 支持 FP4/NVFP4；NVLink5 1.8 TB/s/GPU；GB200 NVL72 72-GPU 域）：<a href="https://www.nvidia.com/en-us/data-center/technologies/blackwell-architecture/" target="_blank" rel="noopener">nvidia.com/en-us/data-center/technologies/blackwell-architecture</a>。</li>
+      <li id="ref-5">NVIDIA, <i>CUDA C++ Programming Guide</i>（SIMT 架构、warp=32 线程、分支分歧与掩码执行）：<a href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/" target="_blank" rel="noopener">docs.nvidia.com/cuda/cuda-c-programming-guide</a>。</li>
+      <li id="ref-6">NVIDIA, <i>H100 GPU</i> 产品页与 <i>Power the Next Wave…</i> 系列官方资料（Transformer Engine FP8 最高 4× 训练加速为官方口径；GH200 NVLink-C2C 900 GB/s）：<a href="https://www.nvidia.com/en-us/data-center/h100/" target="_blank" rel="noopener">nvidia.com/en-us/data-center/h100</a>。</li>
+      <li id="ref-7">AMD, <i>ROCm Documentation</i>（HIP/ROCm 开源软件栈）：<a href="https://rocm.docs.amd.com/" target="_blank" rel="noopener">rocm.docs.amd.com</a>。</li>
+      <li id="ref-8">Jouppi et al., <i>In-Datacenter Performance Analysis of a Tensor Processing Unit</i>, ISCA 2017（CPU/GPU 时变优化 vs 确定性执行的讨论语境）：<a href="https://arxiv.org/abs/1704.04760" target="_blank" rel="noopener">arxiv.org/abs/1704.04760</a>。</li>
+    </ol>
+    <p style="margin:10px 0 0">PCIe 理论带宽（Gen5 ×16 单向 ~64 GB/s）为行业标准公算值；"脊点"为例行推导，非厂商标称。MI300X 的 CU 数等更细颗粒度参数请以白皮书原文为准，本站未列出的即未核实。</p>
+  </div>
+</section>
+
+<footer class="page-foot">
+  <div class="pf-nav">
+    <a href="../index.html">← 返回总览</a>
+    <a href="dcu.html">海光 DCU（GPGPU 路线）</a>
+    <a href="tpu.html">TPU（脉动阵列路线）</a>
+    <a href="compare.html">横向对比</a>
+  </div>
+  <p>上一页/下一页按"通用 → 专用"顺序排列。示意图均为原创，规格数据以官方文档为准。</p>
+</footer>
+
+</div>
+</main>
+</div>
+
+<script src="../assets/js/main.js"></script>
+<script src="../assets/js/simt.js"></script>
+<script>
+/* 绘制 SM 阵列示意（装饰性网格） */
+(function () {
+  var g = document.getElementById("smgrid");
+  if (!g) return;
+  var ns = "http://www.w3.org/2000/svg";
+  for (var r = 0; r < 5; r++) {
+    for (var c = 0; c < 8; c++) {
+      var rect = document.createElementNS(ns, "rect");
+      rect.setAttribute("x", 58 + c * 51);
+      rect.setAttribute("y", 98 + r * 47);
+      rect.setAttribute("width", 44);
+      rect.setAttribute("height", 40);
+      rect.setAttribute("rx", 4);
+      rect.setAttribute("class", "box");
+      g.appendChild(rect);
+      var t = document.createElementNS(ns, "text");
+      t.setAttribute("x", 58 + c * 51 + 22);
+      t.setAttribute("y", 98 + r * 47 + 25);
+      t.setAttribute("text-anchor", "middle");
+      t.setAttribute("class", "box-sub");
+      t.textContent = "SM";
+      g.appendChild(t);
+    }
+  }
+})();
+</script>
+</body>
+</html>

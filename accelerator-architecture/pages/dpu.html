@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DPU：把基础设施负载搬出主机 CPU · 加速器架构图谱</title>
+<meta name="description" content="DPU 专题：数据处理器（Data Processing Unit）的定义与设计目标、NVIDIA BlueField-2/3 官方规格、Intel IPU、网络/存储/安全卸载原理、DOCA 软件生态；明确 DPU 不是 AI 算力芯片。">
+<link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <button class="menu-btn" aria-label="打开导航" aria-expanded="false" aria-controls="sidebar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <span class="topbar-title">DPU · 加速器架构图谱</span>
+</header>
+<div class="scrim" aria-hidden="true"></div>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="../index.html">
+    <span class="brand-mark">
+      <img src="../assets/images/logo.svg" width="34" height="34" alt="">
+      <span>
+        <span class="brand-name">加速器架构图谱</span>
+        <span class="brand-sub">DCU · GPU · TPU · NPU · DPU</span>
+      </span>
+    </span>
+  </a>
+  <nav class="nav" aria-label="主导航">
+    <div class="nav-group">
+      <div class="nav-group-title">总览</div>
+      <a class="nav-link" href="../index.html"><span class="nav-dot"></span>加速器全景</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">五类芯片专题</div>
+      <a class="nav-link" data-accent="dcu" href="dcu.html"><span class="nav-dot"></span>海光 DCU<span class="nav-en">DCU</span></a>
+      <a class="nav-link" data-accent="gpu" href="gpu.html"><span class="nav-dot"></span>GPU<span class="nav-en">GPU</span></a>
+      <a class="nav-link" data-accent="tpu" href="tpu.html"><span class="nav-dot"></span>TPU<span class="nav-en">TPU</span></a>
+      <a class="nav-link" data-accent="npu" href="npu.html"><span class="nav-dot"></span>NPU<span class="nav-en">NPU</span></a>
+      <a class="nav-link active" data-accent="dpu" href="dpu.html" aria-current="page"><span class="nav-dot"></span>DPU<span class="nav-en">DPU</span></a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">横向与选型</div>
+      <a class="nav-link" href="compare.html"><span class="nav-dot"></span>横向对比</a>
+      <a class="nav-link" href="workloads.html"><span class="nav-dot"></span>负载与选型</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">资源</div>
+      <a class="nav-link" href="glossary.html"><span class="nav-dot"></span>术语表</a>
+      <a class="nav-link" href="references.html"><span class="nav-dot"></span>参考资料</a>
+    </div>
+  </nav>
+  <div class="sidebar-foot">
+    教育性科普 · 事实可溯源<br>内容更新：2026-12 · 访问日期见各页来源
+  </div>
+</aside>
+
+<main class="main" data-accent="dpu">
+<div class="content">
+
+<header class="page-head">
+  <div class="kicker">专题 · 基础设施计算 · 卸载</div>
+  <h1>DPU：把"隐形负载"搬出主机 CPU</h1>
+  <p class="lede">
+    DPU（Data Processing Unit，数据处理器）卸载的不是数学，而是<strong>基础设施</strong>：网络虚拟化、存储协议、安全隔离、遥测管理。
+    它是一块"网卡 + 多核 Arm + 可编程加速器 + 独立内存"的 SoC，让主机 CPU 把周期卖给真正的业务。
+    <strong>请先记住：DPU 不是 AI 算力芯片，不与 GPU/NPU 比较 TOPS。</strong>
+  </p>
+  <div class="head-meta">
+    <span>类别名（代表实现：NVIDIA BlueField、Intel IPU）</span>
+    <span>案例口径：BlueField-2 / BlueField-3（官方数据表与用户指南）</span>
+    <span class="mono">定位：基础设施即芯片（infrastructure-on-a-chip）</span>
+  </div>
+</header>
+
+<nav class="section-nav" aria-label="页内导航">
+  <a href="#define">定义与定位</a>
+  <a href="#goals">设计目标</a>
+  <a href="#hw">硬件组成</a>
+  <a href="#flow">计算与数据流</a>
+  <a href="#mem">内存层次</a>
+  <a href="#interconnect">互连</a>
+  <a href="#sw">软件生态</a>
+  <a href="#apps">应用场景</a>
+  <a href="#limits">局限与注意</a>
+</nav>
+
+<!-- ============ 1 定义 ============ -->
+<section class="doc-section" id="define">
+  <div class="sec-head"><span class="sec-no">01</span><h2>定义与定位</h2></div>
+  <p>
+    云服务器的主机 CPU 有相当一部分周期并没有服务于租户业务，而是消耗在<strong>基础设施软件</strong>上：
+    虚拟交换机（OVS）、存储协议栈（NVMe-oF virtio 后端）、防火墙与加密、租户隔离、监控遥测……
+    这部分开销随核数增长而膨胀，挤压可售算力。DPU 的思路是：把这些负载整体搬到一个<strong>独立可编程 SoC</strong> 上，
+    与主机 CPU 通过 PCIe 协同。NVIDIA 对 BlueField-3 的官方定位即"第三代<strong>基础设施计算平台</strong>"，
+    提供高达 400 Gb/s 的以太网或 NDR InfiniBand 连接，构建"从云到核心数据中心再到边缘的软件定义、硬件加速的 IT 基础设施"<sup><a class="src" href="#ref-1">[1]</a></sup><sup><a class="src" href="#ref-2">[2]</a></sup>。
+  </p>
+  <div class="callout warn">
+    <div class="callout-title">DPU 与其他四类的根本区别</div>
+    <p>
+      GPU/DCU/TPU/NPU 回答的问题是"<strong>算得快不快</strong>"（矩阵乘、推理、训练）；
+      DPU 回答的问题是"<strong>搬得对不对、安不安全、省不省 CPU</strong>"（包处理、存储协议、隔离、卸载）。
+      因此本站的对比表中，DPU 一栏不出现 TOPS/TFLOPS——它的指标是网络吞吐（Gb/s）、包处理率（Mpps）、
+      加密/压缩吞吐、卸载的服务类型与 Arm 核数。把 DPU 当算力芯片横比，是类别错误。
+    </p>
+  </div>
+  <p>
+    谱系上，DPU 常被视为"智能网卡（SmartNIC）的演进"：早期 SmartNIC 偏固定功能卸载，DPU 强调
+    <strong>可编程性 + 独立操作系统级运行能力</strong>（DPU 上可以跑完整的 Linux 发行版与租户侧服务）。
+    NVIDIA 将 BlueField 系列与 DOCA SDK 作为该类别的代表实现<sup><a class="src" href="#ref-3">[3]</a></sup>；Intel 以 IPU（Infrastructure Processing Unit）
+    表达类似理念，E2000（Mount Evans）与 Google Cloud 联合开发、支持 200 GbE，官方路线图称其为"首个 ASIC IPU"<sup><a class="src" href="#ref-4">[4]</a></sup><sup><a class="src" href="#ref-5">[5]</a></sup>。
+  </p>
+</section>
+
+<!-- ============ 2 设计目标 ============ -->
+<section class="doc-section" id="goals">
+  <div class="sec-head"><span class="sec-no">02</span><h2>设计目标</h2></div>
+  <ul>
+    <li><strong>线速包处理</strong>：400 Gb/s 接口下仍以线速处理小包——纯软件做不到，必须硬件流水线（匹配-动作表、RDMA、校验和/封装卸载）。</li>
+    <li><strong>基础设施卸载</strong>：把 vSwitch、存储前端、加密、正则/压缩等从主机 CPU 迁走；BlueField-3 官方称其加速计算能力为上一代 10×、Arm 核数 16×、密码学加速 4×<sup><a class="src" href="#ref-2">[2]</a></sup>。</li>
+    <li><strong>隔离与零信任</strong>：DPU 拥有独立执行环境，租户/基础设施软件运行在主机"信任边界之外"，即便主机被攻破，安全策略仍由 DPU 强制执行。</li>
+    <li><strong>可编程性</strong>：除固定流水线外提供可编程数据路径加速器（BF3 的 DPA：16 核/256 线程）与通用 Arm 核，支撑新协议快速上线<sup><a class="src" href="#ref-1">[1]</a></sup>。</li>
+    <li><strong>主机透明</strong>：通过 PCIe 呈现标准设备语义（virtio、NVMe、RDMA），让现有云软件栈尽量不改代码就能受益。</li>
+  </ul>
+</section>
+
+<!-- ============ 3 硬件组成 ============ -->
+<section class="doc-section" id="hw">
+  <div class="sec-head"><span class="sec-no">03</span><h2>硬件组成：BlueField 两代对照</h2></div>
+  <div class="table-wrap">
+    <table class="spec">
+      <thead><tr><th>维度</th><th>BlueField-2</th><th>BlueField-3</th></tr></thead>
+      <tbody>
+        <tr><th>Arm 核</th><td><span class="num">8×</span> 64-bit Armv8 A72，一致性 mesh<sup><a class="src" href="#ref-6">[6]</a></sup></td><td>最多 <span class="num">16×</span> Armv8.2+ A78 Hercules，一致性 mesh，<span class="num">8 MB</span> L2 + <span class="num">16 MB</span> LLC<sup><a class="src" href="#ref-1">[1]</a></sup></td></tr>
+        <tr><th>网络</th><td>RDMA 智能网卡，最高 <span class="num">200 Gb/s</span>（双口 10/25/50/100G 或单口 200G），以太网/InfiniBand<sup><a class="src" href="#ref-6">[6]</a></sup></td><td>最高 <span class="num">400 Gb/s</span> 以太网或 NDR 400 Gb/s InfiniBand<sup><a class="src" href="#ref-1">[1]</a></sup><sup><a class="src" href="#ref-2">[2]</a></sup></td></tr>
+        <tr><th>可编程加速器</th><td>—（固定卸载为主 + Arm 软件）</td><td>DPA 数据路径加速器：<span class="num">16 核 / 256 线程</span><sup><a class="src" href="#ref-1">[1]</a></sup></td></tr>
+        <tr><th>主机接口</th><td>嵌入式 PCIe 交换（endpoint + root complex 双角色）<sup><a class="src" href="#ref-6">[6]</a></sup></td><td>PCIe Gen5 <span class="num">×16</span><sup><a class="src" href="#ref-1">[1]</a></sup></td></tr>
+        <tr><th>板载内存</th><td>DDR4 控制器（平台配 16/32 GB）<sup><a class="src" href="#ref-6">[6]</a></sup></td><td>平台形态配 <span class="num">16/32 GB</span> 板载 DDR（按 SKU）<sup><a class="src" href="#ref-7">[7]</a></sup></td></tr>
+        <tr><th>硬件加速域</th><td>网络/存储/安全卸载（DOCA 暴露）</td><td>密码学、压缩、正则等 + 上述全部（官方称 4× 密码学加速）<sup><a class="src" href="#ref-2">[2]</a></sup></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="tnote">Intel IPU 路线对照：E2000（Mount Evans）主打云/电信级 200 GbE 卸载，与 Google Cloud 联合开发；路线图后续为 Oak Springs Canyon<sup><a class="src" href="#ref-4">[4]</a></sup><sup><a class="src" href="#ref-5">[5]</a></sup>。两者核数/工艺等细节口径不同，不宜逐项硬比。</p>
+
+  <div class="figure" aria-label="BlueField 类 DPU 概念框图">
+    <svg class="dgm" viewBox="0 0 860 380" width="860" role="img" aria-label="DPU 概念框图：外部网络端口经硬件流水线进入一致性 mesh，连接 Arm 核集群、DPA、加密压缩加速器、板载 DDR 与 PCIe 主机接口">
+      <defs>
+        <marker id="arrP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0L10 5L0 10z" fill="#f2789f"/>
+        </marker>
+      </defs>
+
+      <rect x="16" y="16" width="828" height="348" rx="10" class="box-soft" style="stroke-dasharray:6 5"/>
+      <text class="zone-label" x="32" y="40">DPU SoC（概念示意，要素依据 BlueField 官方资料，非官方图、非比例）</text>
+
+      <!-- 网络侧 -->
+      <rect x="36" y="64" width="150" height="66" rx="8" class="box-hot"/>
+      <text class="box-label" x="52" y="90" font-size="12">400G 端口</text>
+      <text class="box-sub" x="52" y="110">以太网 / NDR InfiniBand</text>
+
+      <rect x="36" y="150" width="150" height="88" rx="8" class="box"/>
+      <text class="box-label" x="52" y="176" font-size="12">硬件网络流水线</text>
+      <text class="box-sub" x="52" y="196">解析/匹配-动作/RDMA</text>
+      <text class="box-sub" x="52" y="214">校验和·封装·拥塞控制</text>
+
+      <!-- mesh -->
+      <rect x="216" y="150" width="120" height="200" rx="8" class="box-hot"/>
+      <text class="box-label" x="230" y="176" font-size="12">一致性 Mesh</text>
+      <text class="box-sub" x="230" y="196">片上互连骨干</text>
+      <text class="box-sub" x="230" y="214">连接全部引擎</text>
+
+      <!-- Arm 集群 -->
+      <rect x="366" y="64" width="220" height="110" rx="8" class="box"/>
+      <text class="box-label" x="382" y="90" font-size="12">Arm 核集群（BF3：最多 16× A78）</text>
+      <text class="box-sub" x="382" y="110">运行 DPU 侧 Linux / DOCA 服务</text>
+      <text class="box-sub" x="382" y="128">OVS 卸载控制面 · 存储后端</text>
+      <text class="box-sub" x="382" y="146">安全代理 · 遥测 · 管理面</text>
+
+      <!-- DPA + 加速器 -->
+      <rect x="366" y="194" width="104" height="80" rx="8" class="box"/>
+      <text class="box-label" x="380" y="218" font-size="11.5">DPA</text>
+      <text class="box-sub" x="380" y="238">16 核/256 线程</text>
+      <text class="box-sub" x="380" y="256">可编程数据路径</text>
+
+      <rect x="482" y="194" width="104" height="80" rx="8" class="box"/>
+      <text class="box-label" x="496" y="218" font-size="11.5">固定加速器</text>
+      <text class="box-sub" x="496" y="238">加密/解压/正则</text>
+      <text class="box-sub" x="496" y="256">存储校验等</text>
+
+      <!-- DDR -->
+      <rect x="366" y="294" width="220" height="56" rx="8" class="box"/>
+      <text class="box-label" x="382" y="318" font-size="12">板载 DDR 控制器（16/32 GB）</text>
+      <text class="box-sub" x="382" y="338">DPU 私有内存，独立于主机</text>
+
+      <!-- PCIe -->
+      <rect x="626" y="150" width="196" height="120" rx="8" class="box-hot"/>
+      <text class="box-label" x="644" y="178" font-size="12">PCIe Gen5 ×16 → 主机</text>
+      <text class="box-sub" x="644" y="200">对主机呈现标准语义：</text>
+      <text class="box-sub" x="644" y="218">virtio-net / virtio-blk / NVMe</text>
+      <text class="box-sub" x="644" y="236">RDMA · SR-IOV VF</text>
+      <text class="box-sub" x="644" y="254">带外管理通道</text>
+
+      <rect x="626" y="64" width="196" height="60" rx="8" class="box"/>
+      <text class="box-label" x="644" y="90" font-size="12">主机 CPU（对照）</text>
+      <text class="box-sub" x="644" y="110">业务负载回归可售算力</text>
+
+      <!-- 箭头 -->
+      <path class="flow" d="M111 130 V 146" marker-end="url(#arrP)"/>
+      <path class="flow" d="M186 194 H 212" marker-end="url(#arrP)"/>
+      <path class="flow" d="M336 220 H 362" marker-end="url(#arrP)"/>
+      <path class="flow" d="M476 119 H 500" marker-end="url(#arrP)" opacity="0"/>
+      <path class="flow" d="M586 250 H 622" marker-end="url(#arrP)"/>
+      <path class="flow" d="M724 150 V 128" marker-end="url(#arrP)"/>
+      <path class="flow-soft" d="M476 322 H 600 Q 616 322 616 306 V 274" marker-end="url(#arrP)" opacity="0.7"/>
+    </svg>
+    <p class="figcap"><b>图 1 · DPU 概念框图（原创绘制）。</b>要素依据：BF3 用户指南（Armv8.2 A78 ×8/×16、一致性 mesh、DDR 控制器、RDMA 智能网卡）<sup><a class="src" href="#ref-3">[3]</a></sup>、BF3 数据表（DPA 16 核/256 线程、PCIe Gen5）<sup><a class="src" href="#ref-1">[1]</a></sup>、BF2 数据表（嵌入式 PCIe 交换、200 Gb/s）<sup><a class="src" href="#ref-6">[6]</a></sup>。</p>
+  </div>
+</section>
+
+<!-- ============ 4 计算与数据流 ============ -->
+<section class="doc-section" id="flow">
+  <div class="sec-head"><span class="sec-no">04</span><h2>计算与数据流：一次卸载的完整旅程</h2></div>
+  <p>
+    以"虚拟机收包"为例说明卸载前后的差别。<strong>未卸载</strong>：网卡收包 → 触发主机中断 → 主机 CPU 跑 vSwitch 软件流表 →
+    拷贝进虚拟机虚拟网卡队列——每个包都消耗主机周期。<strong>卸载后</strong>：DPU 硬件流水线完成流表匹配与封装改写，
+    直接通过 PCIe 把包放进虚拟机队列（SR-IOV/virtio 硬件加速），主机 CPU 只在流表未命中等少量"慢路径"事件上介入。
+    DPA/Arm 核负责控制面与可编程数据路径，加密/压缩等由固定加速器线速完成。
+  </p>
+
+  <div class="widget" id="dpu-widget" data-accent="dpu">
+    <div class="widget-head">
+      <span class="widget-title">交互演示 · 基础设施卸载模拟器（教学模型）</span>
+      <button type="button" class="btn" id="dpu-reset-all">全部关闭</button>
+      <button type="button" class="btn primary" id="dpu-on-all">全部卸载</button>
+    </div>
+    <div class="dpu-sim">
+      <div class="dpu-col">
+        <h4>主机 CPU（16 vCPU 当量）</h4>
+        <div class="load-bar">
+          <div class="lb-top"><span>业务负载</span><span class="mono" id="host-biz-v">4.0</span></div>
+          <div class="lb-track"><div class="lb-fill host" id="host-biz-bar" style="width:25%"></div></div>
+        </div>
+        <div class="load-bar">
+          <div class="lb-top"><span>基础设施开销（软件）</span><span class="mono" id="host-inf-v">9.0</span></div>
+          <div class="lb-track"><div class="lb-fill host" id="host-inf-bar" style="width:56%;background:linear-gradient(90deg,#f2789f,#f9a8c4)"></div></div>
+        </div>
+        <div class="load-bar" style="margin-bottom:0">
+          <div class="lb-top"><span>主机合计占用</span><span class="mono" id="host-total-v">13.0 / 16</span></div>
+          <div class="lb-track"><div class="lb-fill host" id="host-total-bar" style="width:81%"></div></div>
+        </div>
+      </div>
+      <div class="dpu-col">
+        <h4>DPU（16 引擎当量）</h4>
+        <div class="load-bar">
+          <div class="lb-top"><span>已卸载的基础设施负载</span><span class="mono" id="dpu-load-v">0.0</span></div>
+          <div class="lb-track"><div class="lb-fill dpu" id="dpu-load-bar" style="width:0%"></div></div>
+        </div>
+        <div class="offload-list" role="group" aria-label="卸载项开关">
+          <div class="offload-item" id="off-net" role="switch" aria-checked="false" tabindex="0">
+            <span class="switch" aria-hidden="true"></span>
+            <span><span class="oi-name">网络虚拟化卸载（vSwitch/OVS、virtio 数据面）</span><br><span class="oi-desc">流表匹配、封装改写、SR-IOV 直通 —— 典型最大头</span></span>
+          </div>
+          <div class="offload-item" id="off-sto" role="switch" aria-checked="false" tabindex="0">
+            <span class="switch" aria-hidden="true"></span>
+            <span><span class="oi-name">存储卸载（NVMe-oF / virtio-blk 后端、数据缩合）</span><br><span class="oi-desc">存储协议栈与校验/压缩搬到 DPU 流水线</span></span>
+          </div>
+          <div class="offload-item" id="off-sec" role="switch" aria-checked="false" tabindex="0">
+            <span class="switch" aria-hidden="true"></span>
+            <span><span class="oi-name">安全与隔离（加密、防火墙、微分段、遥测）</span><br><span class="oi-desc">密码学加速器线速加密；策略在主机信任边界外执行</span></span>
+          </div>
+        </div>
+      </div>
+      <div class="dpu-summary" id="dpu-summary" aria-live="polite">
+        当前为<strong>未卸载</strong>状态：主机 16 个 vCPU 当量中，9 个被基础设施软件占用，仅 4 个可售给业务。点击右侧开关逐项卸载，观察主机负载如何转移——这是 DPU 商业价值的直观模型（数字为教学假设，非实测）。
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5 内存层次 ============ -->
+<section class="doc-section" id="mem">
+  <div class="sec-head"><span class="sec-no">05</span><h2>内存层次</h2></div>
+  <div class="mem-hier" data-accent="dpu">
+    <div class="mem-tier t1"><span class="mt-name">核内缓存 / DPA 本地存储</span><span class="mt-desc">流水线与线程私有</span><span class="mt-num">L2 8 MB + LLC 16 MB（BF3 全芯片）<sup><a class="src" href="#ref-1">[1]</a></sup></span></div>
+    <div class="mem-tier t2"><span class="mt-name">板载 DDR</span><span class="mt-desc">DPU 私有内存：流表、缓存、DPU 侧服务数据</span><span class="mt-num">平台配 16/32 GB（按 SKU）<sup><a class="src" href="#ref-7">[7]</a></sup></span></div>
+    <div class="mem-tier t3"><span class="mt-name">主机内存（经 PCIe）</span><span class="mt-desc">DMA 直达虚拟机/应用缓冲区（零拷贝路径）</span><span class="mt-num">PCIe Gen5 ×16</span></div>
+    <div class="mem-tier t4"><span class="mt-name">远端存储/网络</span><span class="mt-desc">NVMe-oF、RDMA 把远端资源本地化</span><span class="mt-num">400 Gb/s 线速路径</span></div>
+  </div>
+  <p>
+    关键设计点：DPU 内存<strong>独立于主机</strong>——即使主机 OS 崩溃或被攻破，DPU 上的安全策略与管理面仍然存活（带外管理的基础）。
+    性能关键点则是 PCIe 路径上的 DMA 效率与 IOMMU/地址翻译开销。
+  </p>
+</section>
+
+<!-- ============ 6 互连 ============ -->
+<section class="doc-section" id="interconnect">
+  <div class="sec-head"><span class="sec-no">06</span><h2>互连</h2></div>
+  <ul>
+    <li><strong>对外网络</strong>：QSFP 端口，400 Gb/s 以太网或 NDR 400 Gb/s InfiniBand（BF3）；BF2 为最高 200 Gb/s、双口 10/25/50/100G 灵活配置<sup><a class="src" href="#ref-1">[1]</a></sup><sup><a class="src" href="#ref-6">[6]</a></sup>。</li>
+    <li><strong>对主机</strong>：PCIe Gen5 ×16；BF2 起内置 PCIe 交换，可同时扮演 endpoint 与 root complex 角色（支撑复杂拓扑与带外管理）<sup><a class="src" href="#ref-6">[6]</a></sup>。</li>
+    <li><strong>与 AI 集群的关系</strong>：在 GPU 集群里，DPU/SuperNIC 模式承担后端参数网的 RDMA 卸载与拥塞控制、存储流量隔离——它是 GPU 集群的"服务保障层"，而不是算力补充<sup><a class="src" href="#ref-2">[2]</a></sup>。</li>
+  </ul>
+</section>
+
+<!-- ============ 7 软件生态 ============ -->
+<section class="doc-section" id="sw">
+  <div class="sec-head"><span class="sec-no">07</span><h2>软件生态：DOCA 与开放栈</h2></div>
+  <div class="card-grid">
+    <div class="card">
+      <h3>NVIDIA DOCA</h3>
+      <p>DPU 的官方 SDK/框架：把网络、存储、安全硬件加速器与 Arm 核可编程性封装成服务 API（如 DOCA 流处理、存储、遥测库），并提供 DPU 侧 Linux 运行环境；目标是"快速构建 DPU 应用与服务"<sup><a class="src" href="#ref-6">[6]</a></sup><sup><a class="src" href="#ref-8">[8]</a></sup>。</p>
+    </div>
+    <div class="card">
+      <h3>开源协同</h3>
+      <p>OVS/DPDK、SPDK、virtio 社区生态与 DPU 卸载深度协同（云厂商实践口径）；BlueField 上可运行标准 Linux 发行版镜像，租户侧工具链基本无需改造。</p>
+    </div>
+    <div class="card">
+      <h3>Intel IPU 路线</h3>
+      <p>E2000 与 Google Cloud 联合定义，面向超大规模云的软件定义网络与存储卸载；工具链走 Intel 自有栈（与 NVIDIA DOCA 不兼容，类别内生态分裂）<sup><a class="src" href="#ref-4">[4]</a></sup><sup><a class="src" href="#ref-5">[5]</a></sup>。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8 应用 ============ -->
+<section class="doc-section" id="apps">
+  <div class="sec-head"><span class="sec-no">08</span><h2>典型应用场景</h2></div>
+  <div class="table-wrap">
+    <table class="spec">
+      <thead><tr><th>场景</th><th>卸载内容</th><th>收益口径</th></tr></thead>
+      <tbody>
+        <tr><th>公有云/裸金属云</th><td>vSwitch、virtio 数据面、租户隔离</td><td>主机 CPU 回归可售算力；租户间硬件级隔离（官方定位：软件定义硬件加速 IT 基础设施<sup><a class="src" href="#ref-1">[1]</a></sup>）</td></tr>
+        <tr><th>零信任安全</th><td>加密、微分段防火墙、深度包检</td><td>策略执行点在主机信任边界之外；BF3 密码学加速 4×（官方口径<sup><a class="src" href="#ref-2">[2]</a></sup>）</td></tr>
+        <tr><th> disaggregated 存储</th><td>NVMe-oF  Initiator/Target、校验压缩</td><td>存储流量与计算流量物理隔离，尾延迟更稳</td></tr>
+        <tr><th>AI 集群后端网</th><td>RDMA/集合通信卸载、拥塞控制、遥测</td><td>GPU 训练集群"服务保障"（SuperNIC 用法）<sup><a class="src" href="#ref-2">[2]</a></sup></td></tr>
+        <tr><th>5G/电信云</th><td>UPF 数据面加速、时间同步</td><td>线速包处理 + 确定性（官方场景表述<sup><a class="src" href="#ref-2">[2]</a></sup>）</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 9 局限 ============ -->
+<section class="doc-section" id="limits">
+  <div class="sec-head"><span class="sec-no">09</span><h2>局限与注意事项</h2></div>
+  <ul>
+    <li><strong>不是算力芯片</strong>：再多次核也不要用它跑训练/推理；评估指标应是卸载覆盖率、线速能力、释放的主机核数。</li>
+    <li><strong>PCIe 是新瓶颈也是边界</strong>：主机↔DPU 路径带宽有限，重度数据面交互（如每包往返主机）会抵消卸载收益；设计原则是"数据面留在 DPU，控制面上报主机"。</li>
+    <li><strong>软件栈门槛</strong>：DOCA/IPU 工具链学习曲线不低，团队需要同时理解网络、存储与 Arm 侧系统软件。</li>
+    <li><strong>生态分裂</strong>：DOCA（NVIDIA）与 IPU 栈（Intel 等）互不兼容，跨供应商迁移成本高；开源替代（如 P4 可编程交换机 + 软件 vSwitch）是另一条路线。</li>
+    <li><strong>收益依赖场景</strong>：基础设施开销占比低的小型部署，DPU 的增量价值有限——先量化"主机 CPU 有多少花在基础设施上"再决定。</li>
+  </ul>
+</section>
+
+<!-- ============ 来源 ============ -->
+<section class="doc-section" id="sources">
+  <div class="source-box">
+    <div class="sb-title">来源与代际说明（访问日期 2026-12-24）</div>
+    <ol>
+      <li id="ref-1">NVIDIA BlueField-3 DPU 数据表（中文官方中文版与英文版同内容：16× Armv8.2+ A78 Hercules、8 MB L2、16 MB LLC、DPA 16 核/256 线程、PCIe Gen5 ×16、400 Gb/s）：<a href="https://images.nvidia.cn/aem-dam/zh_cn/Solutions/networking/products/data-processing-unit/bluefield-3-dpu-datasheet-zh_CN.pdf" target="_blank" rel="noopener">images.nvidia.cn（中文数据表）</a>；英文版 <a href="https://nvidia.com/content/dam/en-zz/Solutions/Data-Center/documents/datasheet-nvidia-bluefield-3-dpu.pdf" target="_blank" rel="noopener">PDF</a>。</li>
+      <li id="ref-2">NVIDIA 新闻稿《NVIDIA Extends Data Center Infrastructure Processing Roadmap with BlueField-3》（10× 加速计算、16× Arm A78 核、4× 密码学加速、第三代基础设施平台定位）：<a href="https://nvidianews.nvidia.com/news/nvidia-extends-data-center-infrastructure-processing-roadmap-with-bluefield-3" target="_blank" rel="noopener">nvidianews.nvidia.com</a>；技术博客 <a href="https://developer.nvidia.com/blog/power-the-next-wave-of-applications-with-Nvidia-BlueField-3-dpus" target="_blank" rel="noopener">developer.nvidia.com/blog（BF3 应用）</a>。</li>
+      <li id="ref-3">NVIDIA BlueField-3 Networking Platform User Guide（IC 组成：Armv8.2+ A78 ×8/×16、一致性 mesh、DDR 控制器、RDMA 智能网卡）：<a href="https://networking-docs.nvidia.com/bf3dpu/introduction" target="_blank" rel="noopener">networking-docs.nvidia.com/bf3dpu</a>。</li>
+      <li id="ref-4">Intel IPU 官方产品页（E2000：云与企业级 SoC IPU、最高 200 GbE）：<a href="https://www.intel.com/content/www/us/en/products/details/networking/ipu.html" target="_blank" rel="noopener">intel.com/.../ipu</a>。</li>
+      <li id="ref-5">Intel IPU 路线图 fact sheet（Mount Evans：首个 ASIC IPU；Oak Springs Canyon 后续）与 E2000×Google Cloud 技术博客：<a href="https://download.intel.com/newsroom/2022/corporate/vision/Intel-IPU-Roadmap-Fact-Sheet.pdf" target="_blank" rel="noopener">路线图 PDF</a>；<a href="https://medium.com/intel-tech/intel-ipu-e2000-a-collaborative-achievement-with-google-cloud-eb1dda8c0177" target="_blank" rel="noopener">medium.com/intel-tech</a>。</li>
+      <li id="ref-6">NVIDIA BlueField-2 数据表与用户指南（8× Armv8 A72、一致性 mesh、DDR4、最高 200 Gb/s、双口配置、嵌入式 PCIe 交换 endpoint+root complex、DOCA SDK）：<a href="https://network.nvidia.com/sites/default/files/doc-2020/pb-bluefield-2-dpu.pdf" target="_blank" rel="noopener">BF2 数据表 PDF</a>；<a href="https://networking-docs.nvidia.com/bluefield2vpihw/introduction" target="_blank" rel="noopener">BF2 用户指南</a>。</li>
+      <li id="ref-7">NVIDIA BSP 支持平台文档（BF3 平台形态：8 核/16 GB 与 16 核/32 GB 板载 DDR 等 SKU 差异）：<a href="https://networking-docs.nvidia.com/bsp/4.5.6/supported-platforms-and-interoperability" target="_blank" rel="noopener">networking-docs.nvidia.com/bsp</a>。</li>
+      <li id="ref-8">NVIDIA DOCA SDK 官方页：<a href="https://developer.nvidia.com/doca-sdk" target="_blank" rel="noopener">developer.nvidia.com/doca-sdk</a>。</li>
+    </ol>
+    <p style="margin:10px 0 0">卸载模拟器中的核数分配（9/4/16 当量）为教学假设模型，用于表达"负载转移"概念，非任何厂商实测数据；OVS/SPDK/DPDK 协同为社区通行实践描述。</p>
+  </div>
+</section>
+
+<footer class="page-foot">
+  <div class="pf-nav">
+    <a href="../index.html">← 返回总览</a>
+    <a href="gpu.html">GPU（算力对照）</a>
+    <a href="workloads.html">负载与选型</a>
+    <a href="compare.html">横向对比</a>
+  </div>
+  <p>再次提醒：DPU 的指标是吞吐与卸载能力，不是 TOPS。</p>
+</footer>
+
+</div>
+</main>
+</div>
+
+<script src="../assets/js/main.js"></script>
+<script src="../assets/js/dpu-sim.js"></script>
+</body>
+</html>

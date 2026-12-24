@@ -7,6 +7,9 @@ A collection of interactive websites built with Qwen4, spanning history, technol
 ## 已发布项目
 
 - [中国历史](#中国历史) · 从夏商周到清朝的 13 个独立互动专题。
+- [加速器架构图谱](./accelerator-architecture/) · DCU、GPU、TPU、NPU、DPU 的架构与功能。
+- [美国史鉴](./us-history/) · 美国历史分期、关键事件与总统任期。
+- [金融与股票](./finance-stock-history/) · 市场机制、金融演进与重大事件。
 
 ## 中国历史
 

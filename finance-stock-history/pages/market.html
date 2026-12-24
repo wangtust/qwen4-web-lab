@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>卷二 · 股票市场 — 金融与股票：市场如何演进</title>
+<meta name="description" content="股权、IPO、一级/二级市场、交易所、订单与撮合、指数、分红、估值、波动与风险；不同市场与监管辖区的规则差异。含订单撮合模拟器与价格vs总回报模拟。">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<header class="site-header">
+  <div class="container nav-bar">
+    <a class="brand" href="../index.html">
+      <span class="seal" aria-hidden="true">金</span>
+      <span class="brand-text"><span class="brand-title">金融与股票</span><span class="brand-sub">市场如何演进</span></span>
+    </a>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="打开导航菜单">菜单</button>
+    <nav aria-label="主导航">
+      <ul class="nav-links" id="nav-links">
+        <li><a href="../index.html">首页</a></li>
+        <li><a href="basics.html">金融基础</a></li>
+        <li><a href="market.html">股票市场</a></li>
+        <li><a href="evolution.html">金融演进</a></li>
+        <li><a href="china.html">中国专题</a></li>
+        <li><a href="events.html">大事件</a></li>
+        <li><a href="sources.html">来源</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="container">
+    <div class="page-head">
+      <p class="crumb"><a href="../index.html">首页</a> / 股票市场</p>
+      <div class="vol-tag gold">卷二</div>
+      <h1>股票市场：价格如何被发现</h1>
+      <p class="lede">股票是什么、如何发行与交易、价格怎样形成、指数与分红意味着什么、估值与风险如何度量——以及为什么不同国家、不同板块的规则并不相同。</p>
+    </div>
+
+    <div class="page-layout with-toc">
+      <aside class="toc" aria-label="本卷目录">
+        <div class="toc-title">本卷目录</div>
+        <ol>
+          <li><a href="#equity">股权与股票</a></li>
+          <li><a href="#ipo">IPO 与一级市场</a></li>
+          <li><a href="#secondary">二级市场与交易所</a></li>
+          <li><a href="#orderbook">订单与撮合</a></li>
+          <li><a href="#index">指数</a></li>
+          <li><a href="#dividend">分红与除息</a></li>
+          <li><a href="#valuation">估值与总回报</a></li>
+          <li><a href="#risk">波动与风险</a></li>
+          <li><a href="#rules">不同市场的规则</a></li>
+          <li><a href="#fnlist">本节来源</a></li>
+        </ol>
+      </aside>
+
+      <div class="content">
+        <section id="equity" class="section" style="padding-top:0">
+          <h2>股权与股票</h2>
+          <div class="prose">
+            <p>股票是公司的<strong>所有权份额</strong>（股权）。持有一股即拥有公司一小部分，享有<strong>剩余索取权</strong>（偿债之后的利润与清算剩余）与通常的投票权。公司发行股票融资，投资者买入即成为股东——这是<a href="basics.html#stocks">卷一</a>所述"直接融资"的股票形式。</p>
+            <p>一家公司从创业到上市，股权会经历多轮融资（天使、风投、私募），每次都重新定价；<strong>首次公开发行（IPO）</strong>是它第一次向公众出售股票。</p>
+          </div>
+        </section>
+
+        <section id="ipo" class="section">
+          <h2>IPO 与一级市场</h2>
+          <div class="prose">
+            <p><strong>一级市场</strong>是"新证券发行"的市场：公司（承销商协助）把股票首次卖给投资者，募集的资金<strong>流入公司</strong>。IPO 是其中最重要的一环。发行价由询价与簿记建档决定，上市首日 secondary market 才开始给它连续定价。</p>
+            <p>不同辖区的发行制度不同：美国以 SEC 注册制为主（信息披露为核心）；中国经历从审批制、核准制到注册制的演进，2023 年起全面实行注册制<sup class="fn"><a href="#fn6">[6]</a></sup>。注册制下，监管机构不对企业投资价值作判断，而是把判断权交给市场，强调信息披露。</p>
+            <div class="callout note">
+              <div class="co-title">一级 vs 二级</div>
+              <p>一级市场：钱从投资者到<strong>公司</strong>（融资）。二级市场：钱从投资者到<strong>另一投资者</strong>（交易），公司本身不直接收到钱——但二级市场的定价反过来影响公司融资成本与并购能力。</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="secondary" class="section">
+          <h2>二级市场与交易所</h2>
+          <div class="prose">
+            <p><strong>二级市场</strong>是已发行证券买卖的市场，提供<strong>流动性</strong>（随时可卖）与<strong>价格发现</strong>（连续竞价形成价格）。交易所（纽交所、纳斯达克、上交所、深交所、港交所等）是受监管的集中交易场所，制定规则、撮合订单、披露行情；还有场外市场（OTC）处理不在交易所挂牌的证券。</p>
+            <p>交易所本身也是历史演进的产物：从 1792 年纽约 24 位经纪商签订的《梧桐树协议》<sup class="fn"><a href="#fn7">[7]</a></sup>，到 1971 年全球首个电子报价市场纳斯达克上线<sup class="fn"><a href="#fn8">[8]</a></sup>，交易场所从"面对面的喧嚣"演变为"服务器里的撮合"。</p>
+          </div>
+        </section>
+
+        <section id="orderbook" class="section">
+          <h2>订单与撮合</h2>
+          <div class="prose">
+            <p>价格不是凭空而来，而是<strong>订单撮合</strong>的结果。投资者下达两类基本订单：</p>
+            <ul>
+              <li><strong>限价单</strong>：指定价格，"只以好于该价成交"。买单挂在买盘（bid），卖单挂在卖盘（ask）。</li>
+              <li><strong>市价单</strong>：不指定价格，"立即成交"，会逐级"吃掉"对手方盘口。</li>
+            </ul>
+            <p>撮合遵循<strong>价格优先、时间优先</strong>：最优价格先成交，同价格先下达先成交。买一价（最高买报价）与卖一价（最低卖报价）之差即<strong>买卖价差</strong>（spread），是流动性的成本。下面的模拟器用<strong>假设盘口</strong>演示这一过程（教学模拟）。</p>
+          </div>
+
+          <div class="sim" id="sim-orderbook">
+            <div class="sim-head"><h3>订单撮合模拟器</h3><span class="sim-badge">教学模拟 · 假设数据</span></div>
+            <div id="sim-orderbook-body"></div>
+          </div>
+
+          <div class="prose">
+            <p>注意：一笔较大的市价买单会逐级吃掉多个卖盘档位，<strong>成交均价（VWAP）高于最优卖价</strong>，这就是<strong>价格冲击</strong>（市场冲击成本）——订单越大、盘口越薄，冲击越大。真实市场还有更复杂的订单类型与算法，但核心逻辑与此一致。</p>
+          </div>
+        </section>
+
+        <section id="index" class="section">
+          <h2>指数</h2>
+          <div class="prose">
+            <p><strong>股票指数</strong>用一篮子股票的价格（通常按市值加权）来代表某个市场或板块的整体表现，是衡量回报与被动投资（指数基金/ETF）的基准。</p>
+            <ul>
+              <li><strong>道琼斯工业平均指数</strong>：1896 年 5 月 26 日首发，最初 12 只工业股，现 30 只，属价格加权<sup class="fn"><a href="#fn9">[9]</a></sup>。</li>
+              <li><strong>标普 500</strong>：1957 年 3 月 4 日推出，覆盖美国大盘股，市值加权，被视为美股代表<sup class="fn"><a href="#fn10">[10]</a></sup>。</li>
+              <li><strong>上证综合指数</strong>：以上交所全部上市股票为样本，基日 1990-12-19、基点 100，1991-07-15 正式发布<sup class="fn"><a href="#fn11">[11]</a></sup>。</li>
+              <li><strong>沪深 300</strong>：沪深两市 300 只大盘股，基日 2004-12-31、基点 1000<sup class="fn"><a href="#fn12">[12]</a></sup>。</li>
+            </ul>
+            <div class="callout note">
+              <div class="co-title">价格指数 vs 全收益指数</div>
+              <p>常见指数（如上证综指、标普 500）是<strong>价格指数</strong>，只反映股价变动、不含分红再投资；另有<strong>全收益指数</strong>把分红再投资计入。长期看，全收益口径显著高于价格指数——这正是下一节"价格 vs 总回报"的主题。</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="dividend" class="section">
+          <h2>分红与除息</h2>
+          <div class="prose">
+            <p><strong>分红</strong>是公司将部分利润分配给股东（现金分红或送股）。除息日当天，股价会相应下调（反映现金已离开公司），因此"分红日账户没变多"是正常现象——分红不是凭空造钱，而是把公司价值的一部分以现金形式交给你。</p>
+            <p><strong>股息率</strong> = 年度每股分红 ÷ 股价，衡量现金回报水平。把分红再投资，是长期总回报的重要来源（见下节模拟）。</p>
+          </div>
+        </section>
+
+        <section id="valuation" class="section">
+          <h2>估值与总回报</h2>
+          <div class="prose">
+            <p><strong>估值</strong>是给公司"定价"。常用指标：</p>
+            <ul>
+              <li><strong>市盈率 P/E</strong> = 股价 ÷ 每股收益，衡量"为每元盈利付多少钱"。</li>
+              <li><strong>市净率 P/B</strong> = 股价 ÷ 每股净资产。</li>
+              <li><strong>现金流折现（DCF）</strong>：公司价值 ≈ 未来自由现金流的折现之和——最贴近"价值"本质，但对假设极其敏感。</li>
+            </ul>
+            <p>估值可以很贵（泡沫）或很便宜（危机），且常期偏离"基本面"。<strong>价格围绕价值波动，但波动可能剧烈而持久</strong>——这是理解泡沫与崩盘的钥匙。</p>
+            <p>下面用<strong>假设数据</strong>演示"只看价格"会如何低估长期回报（教学模拟）。</p>
+          </div>
+
+          <div class="sim" id="sim-totalreturn">
+            <div class="sim-head"><h3>价格 vs 总回报</h3><span class="sim-badge">教学模拟 · 假设数据</span></div>
+            <div id="sim-totalreturn-body"></div>
+          </div>
+
+          <div class="prose">
+            <div class="callout warn">
+              <div class="co-title">价格 ≠ 回报</div>
+              <p>指数"点位"只是价格指数。长期投资者真正拿到的是<strong>总回报</strong>（价格变动 + 分红再投资）。在下跌年份，分红再投资能买入更多股份，进一步拉开两条曲线的差距。看长期回报，要看全收益口径。</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="risk" class="section">
+          <h2>波动与风险</h2>
+          <div class="prose">
+            <p><strong>波动</strong>是价格上下起伏的幅度，常用收益率的标准差（波动率）衡量；<strong>回撤</strong>是从前期高点到后续低点的最大跌幅。高波动意味着高风险，也意味着潜在高回报——风险与回报同源。</p>
+            <p>市场设有<strong>熔断机制</strong>以防极端波动：美国现行规则下，标普 500 较前收盘跌 7%/13%/20% 分别触发一/二/三级熔断，前两级（15:25 前）停市 15 分钟，第三级全天停市<sup class="fn"><a href="#fn13">[13]</a></sup>。2020 年 3 月曾连续四次触发（3 月 9、12、16、18 日）<sup class="fn"><a href="#fn14">[14]</a></sup>。中国 A 股则用<strong>涨跌停板</strong>限制单日波动（见下节）。</p>
+            <div class="factbox crisis">
+              <h4>历史回撤幅度（峰→谷，收盘价口径）</h4>
+              <div class="table-wrap" style="margin:.25rem 0 0">
+                <table class="data">
+                  <thead><tr><th>事件</th><th>指数</th><th class="num">峰值</th><th class="num">谷底</th><th class="num">回撤</th></tr></thead>
+                  <tbody>
+                    <tr><td>1929–32 大萧条</td><td>道琼斯工业</td><td class="num">381.17</td><td class="num">41.22</td><td class="num neg">≈ -89%</td></tr>
+                    <tr><td>2000–02 互联网泡沫</td><td>纳斯达克综合</td><td class="num">5048.62</td><td class="num">1114.11</td><td class="num neg">≈ -78%</td></tr>
+                    <tr><td>2007–09 金融危机</td><td>标普 500</td><td class="num">1565.15</td><td class="num">676.53</td><td class="num neg">≈ -57%</td></tr>
+                    <tr><td>2020 疫情冲击</td><td>标普 500</td><td class="num">3386.15</td><td class="num">2237.40</td><td class="num neg">≈ -34%</td></tr>
+                  </tbody>
+                  <caption>数据来源见各事件页脚注（Federal Reserve History、FRED/Nasdaq、Reuters 等）；单位：指数点；口径：收盘价峰谷。不同指数不可直接横向比较，仅示幅度量级。</caption>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="rules" class="section">
+          <h2>不同市场的规则</h2>
+          <div class="prose">
+            <p>市场、监管辖区和规则可能不同。下面是三个代表性辖区的核心交易规则对照（以构建日 2026-12-24 的公开规则为准，具体以交易所当期规则为准）：</p>
+          </div>
+          <div class="table-wrap">
+            <table class="data">
+              <thead><tr><th>维度</th><th>美国（美股）</th><th>中国大陆（A 股）</th><th>中国香港（港股）</th></tr></thead>
+              <tbody>
+                <tr><td>主要监管者</td><td>SEC（证券交易委员会）</td><td>中国证监会（CSRC）</td><td>证监会（SFC）+ 港交所</td></tr>
+                <tr><td>主要交易所</td><td>NYSE、Nasdaq</td><td>上交所、深交所、北交所</td><td>港交所（HKEX）</td></tr>
+                <tr><td>交易制度</td><td>T+0（可当日回转）</td><td>T+1（当日买入次日起可卖）</td><td>T+0</td></tr>
+                <tr><td>结算周期</td><td>T+1（2024-05-28 起）<sup class="fn"><a href="#fn15">[15]</a></sup></td><td>T+1（中国结算）<sup class="fn"><a href="#fn16">[16]</a></sup></td><td>T+2（计划 2028 年内转 T+1）<sup class="fn"><a href="#fn17">[17]</a></sup></td></tr>
+                <tr><td>单日涨跌限制</td><td>无统一涨跌停；有全市场熔断（7/13/20%）与个股临停</td><td>主板 ±10%、创业板/科创板 ±20%、北交所 ±30%；新股上市前 5 日不设限<sup class="fn"><a href="#fn18">[18]</a></sup></td><td>无涨跌停（有市场调节机制等）</td></tr>
+                <tr><td>发行制度</td><td>SEC 注册制</td><td>全面注册制（2023 起）<sup class="fn"><a href="#fn6">[6]</a></sup></td><td>港交所上市制度</td></tr>
+              </tbody>
+              <caption>对照口径：构建日 2026-12-24 公开规则。规则随时间调整，投资前请以交易所与监管机关当期公告为准。</caption>
+            </table>
+          </div>
+          <div class="prose">
+            <p>这些差异并非琐碎：T+1 与涨跌停会影响流动性和波动形态，结算周期影响对手方风险，发行制度影响一级市场定价。跨市场投资时，"同一个名字的股票"在不同辖区可能面临完全不同的规则与风险。</p>
+          </div>
+        </section>
+
+        <div class="fnlist" id="fnlist">
+          <h4>本节来源与查阅</h4>
+          <ol>
+            <li id="fn6">中国证监会. <i>全面实行股票发行注册制制度规则发布实施</i>（2023-02-17）. http://www.csrc.gov.cn/csrc/c100028/c7123213/content.shtml （查阅 2026-12-24）。</li>
+            <li id="fn7">纽约证券交易所. <i>The History of NYSE</i>. https://www.nyse.com/history-of-nyse （查阅 2026-12-24）。1792-05-17 梧桐树协议。</li>
+            <li id="fn8">Nasdaq, Inc. <i>Nasdaq: 50 Years of Market Innovation</i>. https://www.nasdaq.com/articles/nasdaq%3A-50-years-of-market-innovation-2021-02-11 （查阅 2026-12-24）。1971-02-08 电子报价系统上线。</li>
+            <li id="fn9">S&amp;P Dow Jones Indices. <i>The Dow and the S&amp;P 500: Where It All Began</i>. https://www.spglobal.com/spdji/en/documents/education/spdji-where-it-all-began.pdf （查阅 2026-12-24）。道指 1896-05-26 首发、12 股。</li>
+            <li id="fn10">路透社. <i>Key dates and milestones in the S&amp;P 500's history</i>. https://www.reuters.com/article/business/key-dates-and-milestones-in-the-s-p-500s-history-idUSL2N0DN1L4 （查阅 2026-12-24）。标普 500 1957-03-04 推出。</li>
+            <li id="fn11">上海证券交易所 / 中证指数. <i>上证综合指数编制方案</i>. http://www.sse.com.cn/market/sseindex/indexlist/indexdetails/indexmethods/c1/000001_000001_CN.pdf （查阅 2026-12-24）。基日 1990-12-19、基点 100；1991-07-15 发布（见上交所 2010 市场资料）。</li>
+            <li id="fn12">中国证监会湖南监管局. <i>沪深300与上证综指编制方法有何不同</i>. https://www.csrc.gov.cn/hunan/c105686/c1294154/content.shtml （查阅 2026-12-24）。沪深 300 基日 2004-12-31、基点 1000、2005-04-08 发布。</li>
+            <li id="fn13">NYSE. <i>Market-Wide Circuit Breakers FAQ</i>. https://www.nyse.com/publicdocs/nyse/NYSE_MWCB_FAQ.pdf （查阅 2026-12-24）；Investor.gov. <i>Stock Market Circuit Breakers</i>. https://www.investor.gov/introduction-investing/investing-basics/glossary/stock-market-circuit-breakers （查阅 2026-12-24）。熔断三档 7/13/20%。</li>
+            <li id="fn14">NYSE. <i>Report of the MWCB Working Group Regarding the March 2020 MWCB Events</i>. https://www.nyse.com/publicdocs/nyse/markets/nyse/Report_of_the_Market-Wide_Circuit_Breaker_Working_Group.pdf （查阅 2026-12-24）。2020-03-09/12/16/18 四次熔断。</li>
+            <li id="fn15">美国 SEC. <i>SEC Finalizes Rules to Reduce Risks in Clearance and Settlement（T+1）</i>（2023-02-15）. https://www.sec.gov/news/press-release/2023-29 （查阅 2026-12-24）。合规日 2024-05-28。</li>
+            <li id="fn16">中国证券登记结算. <i>证券结算服务</i>. https://www.chinaclear.cn/zdjs/zqsfw/202604/09ae99d5203446948da112012c9b8c17.shtml （查阅 2026-12-24）。A 股交收周期 T+1。</li>
+            <li id="fn17">HKEX. <i>Rules of the Exchange — Chapter 5 Trading（Rule 555）</i>. https://www.hkex.com.hk/-/media/HKEX-Market/Services/Rules-and-Forms-and-Fees/Rules/SEHK/Securities/Rules/Chap_5_eng.pdf （查阅 2026-12-24）；路透社. <i>Hong Kong to launch one-day settlement in second half of 2028</i>. https://www.reuters.com/world/asia-pacific/hong-kong-launch-one-day-settlement-second-half-2028-2026-10-16 （查阅 2026-12-24）。港股 T+2，计划 2028 年内转 T+1。</li>
+            <li id="fn18">上海证券交易所. <i>上交所修订发布《上海证券交易所交易规则》</i>（2026-04-24）. https://www.sse.com.cn/aboutus/mediacenter/hotandd/c/c_20260424_10816474.shtml （查阅 2026-12-24）；投资资产库（整理交易所规则）. <i>A股四个板块交易规则对照</i>. https://www.assetlibrary.net/equities/a-share-boards-trading-rules-comparison （查阅 2026-12-24）。主板 10%/创业板科创板 20%/北交所 30%，ST 自 2026-07-06 起 10%。</li>
+          </ol>
+          <p class="small" style="margin-top:1rem">完整来源总表见<a href="sources.html">来源与引用</a>页。订单撮合与价格vs总回报均为<strong>教学模拟</strong>，使用假设数据。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div class="footer-brand"><span class="seal" aria-hidden="true">金</span><strong>金融与股票：市场如何演进</strong></div>
+        <p class="footer-disclaimer">教育性静态网站，内容基于公开来源整理，仅供学习参考，不构成投资建议。</p>
+</div>
+      <div class="footer-col">
+        <h4>本卷</h4>
+        <ul>
+          <li><a href="basics.html">卷一 · 金融基础</a></li>
+          <li><a href="market.html">卷二 · 股票市场</a></li>
+          <li><a href="evolution.html">卷三 · 金融演进</a></li>
+          <li><a href="china.html">附卷 · 中国资本市场</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>更多</h4>
+        <ul>
+          <li><a href="events.html">卷四 · 大事件</a></li>
+          <li><a href="sources.html">来源与引用</a></li>
+          <li><a href="../index.html">返回首页</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>许可</h4>
+        <p class="small muted">原创文字 CC BY 4.0；史料与图像版权归原权利人，均标注来源。</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span data-year>2026</span> 金融与股票：市场如何演进 · 教育用途 · 非投资建议</span>
+      <span>静态网站 · 无追踪</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/charts.js"></script>
+<script src="../assets/js/sims.js"></script>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>典型负载与选型指南 · 加速器架构图谱</title>
+<meta name="description" content="按负载选择加速器：大模型训练/推理、HPC 科学计算、推荐系统、端侧视觉、云基础设施卸载、图形渲染——每类负载给出候选芯片、架构匹配点、选型考量与常见类别错误。">
+<link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <button class="menu-btn" aria-label="打开导航" aria-expanded="false" aria-controls="sidebar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <span class="topbar-title">负载与选型 · 加速器架构图谱</span>
+</header>
+<div class="scrim" aria-hidden="true"></div>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="../index.html">
+    <span class="brand-mark">
+      <img src="../assets/images/logo.svg" width="34" height="34" alt="">
+      <span>
+        <span class="brand-name">加速器架构图谱</span>
+        <span class="brand-sub">DCU · GPU · TPU · NPU · DPU</span>
+      </span>
+    </span>
+  </a>
+  <nav class="nav" aria-label="主导航">
+    <div class="nav-group">
+      <div class="nav-group-title">总览</div>
+      <a class="nav-link" href="../index.html"><span class="nav-dot"></span>加速器全景</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">五类芯片专题</div>
+      <a class="nav-link" data-accent="dcu" href="dcu.html"><span class="nav-dot"></span>海光 DCU<span class="nav-en">DCU</span></a>
+      <a class="nav-link" data-accent="gpu" href="gpu.html"><span class="nav-dot"></span>GPU<span class="nav-en">GPU</span></a>
+      <a class="nav-link" data-accent="tpu" href="tpu.html"><span class="nav-dot"></span>TPU<span class="nav-en">TPU</span></a>
+      <a class="nav-link" data-accent="npu" href="npu.html"><span class="nav-dot"></span>NPU<span class="nav-en">NPU</span></a>
+      <a class="nav-link" data-accent="dpu" href="dpu.html"><span class="nav-dot"></span>DPU<span class="nav-en">DPU</span></a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">横向与选型</div>
+      <a class="nav-link" href="compare.html"><span class="nav-dot"></span>横向对比</a>
+      <a class="nav-link active" href="workloads.html" aria-current="page"><span class="nav-dot"></span>负载与选型</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">资源</div>
+      <a class="nav-link" href="glossary.html"><span class="nav-dot"></span>术语表</a>
+      <a class="nav-link" href="references.html"><span class="nav-dot"></span>参考资料</a>
+    </div>
+  </nav>
+  <div class="sidebar-foot">
+    教育性科普 · 事实可溯源<br>内容更新：2026-12 · 访问日期见各页来源
+  </div>
+</aside>
+
+<main class="main">
+<div class="content">
+
+<header class="page-head">
+  <div class="kicker">选型 · 负载驱动</div>
+  <h1>先问负载，再问芯片</h1>
+  <p class="lede">
+    加速器选型不是"买最强的"，而是"买最合适的"。同一颗芯片在不同负载下表现可能天差地别：
+    为矩阵乘而生的脉动阵列遇到强分支逻辑会闲置，为卸载而生的 DPU 根本不该出现在算力清单里。
+    下面按七类典型负载给出候选与考量——<strong>这是方向性教育内容，不构成采购建议</strong>；具体决策请以自己负载的实测为准。
+  </p>
+</header>
+
+<nav class="section-nav" aria-label="页内导航">
+  <a href="#method">选型方法</a>
+  <a href="#panels">负载对照</a>
+</nav>
+
+<section class="doc-section" id="method">
+  <div class="sec-head"><span class="sec-no">01</span><h2>三步选型法</h2></div>
+  <ol>
+    <li><strong>刻画负载</strong>：计算强度多高（ Roofline 定位）？数据量多大（内存容量/带宽）？通信模式如何（集合通信/稀疏 gather）？精度容忍度？功耗与形态约束？</li>
+    <li><strong>匹配架构</strong>：负载特征 → 芯片类别（见 <a href="compare.html">对照表</a> 与各专题）；同时核对生态：现有代码库、框架支持、算子覆盖、迁移成本。</li>
+    <li><strong>实测验证</strong>：用自己模型/代码跑吞吐、P99 延迟、每任务成本与功耗；对照官方口径检查瓶颈侧；小步验证后再规模化。</li>
+  </ol>
+  <div class="callout">
+    <div class="callout-title">两个常见类别错误</div>
+    <p>① 把 DPU 当算力卡采购（它卸载基础设施，不跑模型）；② 用厂商标称 TOPS/TFLOPS 直接跨厂商排序（精度/稀疏/层级口径不同，见 <a href="compare.html#peak">峰值口径陷阱</a>）。</p>
+  </div>
+</section>
+
+<section class="doc-section" id="panels">
+  <div class="sec-head"><span class="sec-no">02</span><h2>七类负载对照</h2></div>
+
+  <div class="wl-chips" role="group" aria-label="选择负载类型">
+    <button type="button" class="wl-chip on" data-wl="llm-train">大模型训练</button>
+    <button type="button" class="wl-chip" data-wl="llm-infer">大模型推理</button>
+    <button type="button" class="wl-chip" data-wl="hpc">HPC 科学计算</button>
+    <button type="button" class="wl-chip" data-wl="reco">推荐 / 搜索</button>
+    <button type="button" class="wl-chip" data-wl="edge">端侧视觉 / IoT</button>
+    <button type="button" class="wl-chip" data-wl="infra">云基础设施</button>
+    <button type="button" class="wl-chip" data-wl="gfx">图形 / 创作</button>
+    <button type="button" class="wl-chip" data-wl="all">全部显示</button>
+  </div>
+
+  <div class="wl-panel">
+
+    <article class="wl-card" data-wl="llm-train">
+      <h3>大模型训练（百卡～万卡级）</h3>
+      <div class="wl-rec">
+        <span class="wl-tag" data-accent="gpu">GPU：Hopper/Blackwell、MI300X</span>
+        <span class="wl-tag" data-accent="tpu">TPU：v4 及之后（Pod 形态）</span>
+        <span class="wl-tag" data-accent="dcu">DCU：国产智算场景</span>
+      </div>
+      <p><strong>架构匹配点</strong>：训练 = 海量 GEMM + 频繁集合通信（all-reduce）。决定规模效率的往往不是单卡峰值，而是<strong>互连域大小与拓扑</strong>：NVLink/NVSwitch 域（NVL72）、TPU 的 ICI+OCS 3D torus（v4 Pod 4096 芯片，论文口径整体约为上代规模系统 10×）、以及各家超节点方案。其次是 HBM 容量（权重+优化器状态+激活）与低精度支持（FP8/FP4 训练）。</p>
+      <p><strong>选型考量</strong>：① 存量代码生态（CUDA 存量最厚；JAX 用户天然匹配 TPU；HIP/DTK 迁移成本相对低）；② 供给与合规（国产场景、云渠道 vs 自建）；③ 实测 MFU 与集群网络利用率；④ 功耗与散热改造成本。</p>
+      <p><strong>避免</strong>：只看单卡峰值做预算；忽略通信拓扑导致"卡多效低"。</p>
+    </article>
+
+    <article class="wl-card" data-wl="llm-infer">
+      <h3>大模型推理（云端服务）</h3>
+      <div class="wl-rec">
+        <span class="wl-tag" data-accent="gpu">GPU：大显存 + FP8/FP4</span>
+        <span class="wl-tag" data-accent="tpu">TPU：云原生推理 slice</span>
+        <span class="wl-tag" data-accent="dcu">DCU：信创云推理</span>
+      </div>
+      <p><strong>架构匹配点</strong>：decode 阶段逐 token 生成，<strong>计算强度低、带宽受限</strong>（见 <a href="compare.html#roofline">Roofline</a>）——显存带宽与容量比峰值算力更关键；prefill 阶段则回到计算受限。KV cache 管理、批处理调度、多租户切分（如 MIG 类能力）决定服务成本。</p>
+      <p><strong>选型考量</strong>：① 目标模型尺寸 → 所需总显存（含 KV cache）；② 推理引擎/框架支持度与量化生态；③ 每百万 token 成本（含功耗）；④ P99 延迟 SLA 与扩缩容弹性；⑤ 渠道绑定（TPU 仅 Google Cloud）。</p>
+      <p><strong>避免</strong>：用训练峰值口径估算推理成本；忽视低精度（FP8/INT8）支持差异带来的精度回退风险。</p>
+    </article>
+
+    <article class="wl-card" data-wl="hpc">
+      <h3>HPC 科学计算</h3>
+      <div class="wl-rec">
+        <span class="wl-tag" data-accent="gpu">GPU：FP64 矩阵能力（如 MI300X FP64 163.4 TFLOPS，官方数据表口径）</span>
+        <span class="wl-tag" data-accent="dcu">DCU：国产超算场景</span>
+      </div>
+      <p><strong>架构匹配点</strong>：传统 HPC 看重的指标与 AI 不同：<strong>FP64 吞吐、FP64:FP32 比例、双精度 GEMM/Stencil 效率、ECC 内存、MPI 生态兼容</strong>。CDNA 谱系长期保持较高的 FP64 矩阵配比（MI300X：FP64 矩阵 163.4 vs FP32 矩阵 163.4 TFLOPS，官方数据表）；AI 导向芯片的 FP64 通常被大幅裁剪。</p>
+      <p><strong>选型考量</strong>：① 现有 Fortran/C++/MPI 代码的可移植性（HIP/CUDA 双源）；② 双精度库生态（SLAfEMPRO/ cuSOLVER 类）；③ 与 AI 负载混跑时的切分策略；④ 国产超算合规要求（DCU 候选场景）。</p>
+      <p><strong>避免</strong>：拿 AI 混合精度峰值当 HPC 能力；忽视 FP64 比例差异。</p>
+    </article>
+
+    <article class="wl-card" data-wl="reco">
+      <h3>推荐 / 搜索（嵌入密集型）</h3>
+      <div class="wl-rec">
+        <span class="wl-tag" data-accent="tpu">TPU：SparseCore 官方定位嵌入加速</span>
+        <span class="wl-tag" data-accent="gpu">GPU：大显存嵌入缓存</span>
+      </div>
+      <p><strong>架构匹配点</strong>：推荐模型的主体是<strong>超大嵌入表的稀疏 gather/scatter</strong> + 小型稠密网络。TPU v4 引入 SparseCore 数据流处理器专攻此场景：论文口径以约 5% 面积/功耗换来嵌入类模型 5–7× 加速。GPU 路线则靠大显存放嵌入表 + 专用缓存层（如 HierarchicalParamServer 类方案，第三方实践口径）。</p>
+      <p><strong>选型考量</strong>：① 嵌入表规模与更新频率（在线学习需求）；② 稀疏访存模式与硬件匹配度；③ 训练-推理一致性（同一芯片族贯通）；④ 云端渠道依赖。</p>
+      <p><strong>避免</strong>：以稠密模型的峰值算力评估嵌入负载——瓶颈在稀疏访存与容量。</p>
+    </article>
+
+    <article class="wl-card" data-wl="edge">
+      <h3>端侧视觉 / IoT / 汽车</h3>
+      <div class="wl-rec">
+        <span class="wl-tag" data-accent="npu">NPU：Edge TPU（4 TOPS INT8 @ ~2 W）</span>
+        <span class="wl-tag" data-accent="npu">NPU：手机/PC SoC 内置（Hexagon 等）</span>
+        <span class="wl-tag" data-accent="npu">NPU：边缘服务器（昇腾 Atlas 形态）</span>
+      </div>
+      <p><strong>架构匹配点</strong>：功耗包线（mW～W 级）、成本、形态（USB/M.2/SoC 集成）与 INT8/INT4 量化推理。NPU 的 SRAM 中心 + 编译期数据流编排正是为"每一次推理都省电"设计；Edge TPU 官方口径 2 TOPS/W 即为此目标的量化表达。</p>
+      <p><strong>选型考量</strong>：① 目标模型算子是否被工具链覆盖（LiteRT/CANN/QNN）；② 量化精度损失是否可接受（必要时 QAT）；③ 出货量级与单价；④ 开发生命周期（工具链维护、模型迭代节奏）。</p>
+      <p><strong>避免</strong>：期望端侧 NPU 承担训练；跨厂比较未对齐精度口径的 TOPS。</p>
+    </article>
+
+    <article class="wl-card" data-wl="infra">
+      <h3>云基础设施（虚拟化 / 安全 / 存储）</h3>
+      <div class="wl-rec">
+        <span class="wl-tag" data-accent="dpu">DPU：BlueField-2/3、Intel IPU</span>
+      </div>
+      <p><strong>架构匹配点</strong>：当主机 CPU 的可售算力被 vSwitch、存储协议、安全策略吃掉时，DPU 把这类负载整体搬走：硬件流水线做线速包处理，Arm 核跑基础设施服务，独立内存保证主机故障/被攻破时管理面存活。BF3 官方口径：400 Gb/s、16× Arm A78、较上代 10× 加速计算。</p>
+      <p><strong>选型考量</strong>：① 先量化"主机 CPU 有多少花在基础设施上"（收益前提）；② 现有栈兼容性（OVS/SPDK/virtio/SR-IOV）；③ 网络速度档（25/100/200/400 G）与端口形态；④ 团队是否需要同时驾驭网络+存储+Arm 系统软件；⑤ 生态锁定（DOCA vs IPU 栈 vs 开源组合）。</p>
+      <p><strong>避免</strong>：把 DPU 写进 AI 算力清单；期望 DPU 加速模型本身。</p>
+    </article>
+
+    <article class="wl-card" data-wl="gfx">
+      <h3>图形渲染 / 内容创作</h3>
+      <div class="wl-rec">
+        <span class="wl-tag" data-accent="gpu">GPU：带图形管线的型号（GeForce/Pro 类；数据中心计算卡多无显示输出）</span>
+      </div>
+      <p><strong>架构匹配点</strong>：这是 GPU 的本源负载——光栅化、光追（RT 单元）、纹理与媒体编解码引擎。创作软件（DCC、剪辑、3D）对驱动认证、API 支持（DX/Vulkan/OpenGL/Metal）与图形单元配置的依赖，远高于张量算力。</p>
+      <p><strong>选型考量</strong>：① 目标软件认证清单；② 图形单元 vs 计算单元的配置差异（同代产品分档）；③ 编解码引擎数量与格式支持；④ 驱动稳定性（studio 类分支）。</p>
+      <p><strong>避免</strong>：为渲染/剪辑采购纯计算卡（无显示输出、图形管线裁剪）；用 AI 峰值评估创作性能。</p>
+    </article>
+
+  </div>
+</section>
+
+<footer class="page-foot">
+  <div class="pf-nav">
+    <a href="../index.html">← 返回总览</a>
+    <a href="compare.html">← 横向对比</a>
+    <a href="glossary.html">术语表</a>
+    <a href="references.html">参考资料</a>
+  </div>
+  <p>候选标签为方向性梳理；规格数字的出处与代际见各专题页来源框。</p>
+</footer>
+
+</div>
+</main>
+</div>
+
+<script src="../assets/js/main.js"></script>
+<script src="../assets/js/filters.js"></script>
+</body>
+</html>

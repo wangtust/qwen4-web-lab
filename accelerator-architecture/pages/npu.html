@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NPU：端侧推理的能效优先架构 · 加速器架构图谱</title>
+<meta name="description" content="NPU 专题：神经网络处理器的类别概念、低精度量化与脉动/MAC 阵列组织、Edge TPU/昇腾/高通 Hexagon 官方案例、软件生态（LiteRT/CANN/QNN）与选型注意。">
+<link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <button class="menu-btn" aria-label="打开导航" aria-expanded="false" aria-controls="sidebar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <span class="topbar-title">NPU · 加速器架构图谱</span>
+</header>
+<div class="scrim" aria-hidden="true"></div>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="../index.html">
+    <span class="brand-mark">
+      <img src="../assets/images/logo.svg" width="34" height="34" alt="">
+      <span>
+        <span class="brand-name">加速器架构图谱</span>
+        <span class="brand-sub">DCU · GPU · TPU · NPU · DPU</span>
+      </span>
+    </span>
+  </a>
+  <nav class="nav" aria-label="主导航">
+    <div class="nav-group">
+      <div class="nav-group-title">总览</div>
+      <a class="nav-link" href="../index.html"><span class="nav-dot"></span>加速器全景</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">五类芯片专题</div>
+      <a class="nav-link" data-accent="dcu" href="dcu.html"><span class="nav-dot"></span>海光 DCU<span class="nav-en">DCU</span></a>
+      <a class="nav-link" data-accent="gpu" href="gpu.html"><span class="nav-dot"></span>GPU<span class="nav-en">GPU</span></a>
+      <a class="nav-link" data-accent="tpu" href="tpu.html"><span class="nav-dot"></span>TPU<span class="nav-en">TPU</span></a>
+      <a class="nav-link active" data-accent="npu" href="npu.html" aria-current="page"><span class="nav-dot"></span>NPU<span class="nav-en">NPU</span></a>
+      <a class="nav-link" data-accent="dpu" href="dpu.html"><span class="nav-dot"></span>DPU<span class="nav-en">DPU</span></a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">横向与选型</div>
+      <a class="nav-link" href="compare.html"><span class="nav-dot"></span>横向对比</a>
+      <a class="nav-link" href="workloads.html"><span class="nav-dot"></span>负载与选型</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">资源</div>
+      <a class="nav-link" href="glossary.html"><span class="nav-dot"></span>术语表</a>
+      <a class="nav-link" href="references.html"><span class="nav-dot"></span>参考资料</a>
+    </div>
+  </nav>
+  <div class="sidebar-foot">
+    教育性科普 · 事实可溯源<br>内容更新：2026-12 · 访问日期见各页来源
+  </div>
+</aside>
+
+<main class="main" data-accent="npu">
+<div class="content">
+
+<header class="page-head">
+  <div class="kicker">专题 · 神经网络处理 · 类别名</div>
+  <h1>NPU：为"每一次推理"精打细算</h1>
+  <p class="lede">
+    NPU（Neural Processing Unit，神经网络处理器）是一个<strong>类别名</strong>：凡是以神经网络推理为核心目标、
+    以能效和延迟为第一约束的专用处理器，都可归入此类。它广泛藏在手机 SoC、汽车座舱、物联网芯片与边缘盒子里。
+    本页用 Google Edge TPU、华为昇腾、高通 Hexagon 三个官方案例说明这个类别的设计空间。
+  </p>
+  <div class="head-meta">
+    <span>类别名（各厂商实现差异大）</span>
+    <span>案例口径：Edge TPU · 昇腾（Ascend）· Hexagon（骁龙）</span>
+    <span class="mono">关键词：量化 · INT8/INT4 · TOPS/W</span>
+  </div>
+</header>
+
+<nav class="section-nav" aria-label="页内导航">
+  <a href="#define">定义与定位</a>
+  <a href="#goals">设计目标</a>
+  <a href="#hw">硬件组成</a>
+  <a href="#flow">计算与数据流</a>
+  <a href="#mem">内存层次</a>
+  <a href="#interconnect">互连</a>
+  <a href="#sw">软件生态</a>
+  <a href="#apps">应用场景</a>
+  <a href="#limits">局限与注意</a>
+</nav>
+
+<!-- ============ 1 定义 ============ -->
+<section class="doc-section" id="define">
+  <div class="sec-head"><span class="sec-no">01</span><h2>定义与定位</h2></div>
+  <p>
+    "NPU"没有统一的指令集或结构标准——它更像一种<strong>设计取向</strong>：把神经网络推理（卷积、矩阵乘、激活、归一化）
+    映射到高度定制的 MAC 阵列 + 片上 SRAM + 低精度数据通路上，换取每瓦特最大推理能力。
+    与 GPU 的区别：NPU 通常放弃图形管线与通用编程模型，面向固定算子图优化；
+    与云端训练芯片（GPU/TPU/DCU）的区别：NPU 以<strong>推理</strong>为主战场（个别产品如昇腾 910 系列也承担训练），
+    功耗包线从毫瓦级（IoT）到数百瓦（数据中心推理卡）不等。
+  </p>
+  <p>
+    在 SoC 语境里，NPU 常与 CPU、GPU、DSP、ISP 并列出现（异构计算）：例如高通把 Hexagon NPU 作为
+    "Qualcomm AI Engine"的核心组件之一，与 CPU/GPU/传感器中枢协同<sup><a class="src" href="#ref-3">[3]</a></sup>。
+  </p>
+</section>
+
+<!-- ============ 2 设计目标 ============ -->
+<section class="doc-section" id="goals">
+  <div class="sec-head"><span class="sec-no">02</span><h2>设计目标：能效、延迟、精度可控</h2></div>
+  <ul>
+    <li><strong>能效优先（TOPS/W）</strong>：端侧设备受电池与散热约束，每瓦 inference 次数比峰值算力更重要。Google Edge TPU 的官方口径是 4 TOPS（INT8）@ 约 2 W，即 2 TOPS/W<sup><a class="src" href="#ref-1">[1]</a></sup>。</li>
+    <li><strong>低精度是入场券</strong>：INT8 是标配，INT4/混合精度被硬件原生支持（Hexagon 官方白皮书提及 INT4 硬件加速）<sup><a class="src" href="#ref-3">[3]</a></sup>；TPU 谱系的 Edge TPU 甚至只做定点运算。</li>
+    <li><strong>确定性延迟</strong>：语音唤醒、制动辅助等场景要求最坏情况可预期——静态调度、软件管理存储的 DSA 思路在此同样适用（与 TPU v1 的设计动机同源）。</li>
+    <li><strong>面积与成本</strong>：NPU 往往只占 SoC 很小一块面积，却要常开（always-on）待命，漏电与静态功耗都是设计变量。</li>
+  </ul>
+</section>
+
+<!-- ============ 3 硬件组成 ============ -->
+<section class="doc-section" id="hw">
+  <div class="sec-head"><span class="sec-no">03</span><h2>硬件组成：三个官方案例对照</h2></div>
+  <div class="table-wrap">
+    <table class="spec">
+      <thead><tr><th>产品</th><th>定位</th><th>官方关键口径</th><th>组织特征（公开资料）</th></tr></thead>
+      <tbody>
+        <tr>
+          <th>Google Edge TPU</th>
+          <td>边缘推理 ASIC（Coral 生态）</td>
+          <td><span class="num">4 TOPS</span>（INT8 定点）、约 <span class="num">2 W</span>、<span class="num">2 TOPS/W</span>；运行 TensorFlow Lite/LiteRT 模型<sup><a class="src" href="#ref-1">[1]</a></sup></td>
+          <td>只做推理、只做定点；形态含 USB 加速棒、M.2、Mini PCIe、Dev Board Micro<sup><a class="src" href="#ref-1">[1]</a></sup></td>
+        </tr>
+        <tr>
+          <th>华为昇腾 Ascend</th>
+          <td>数据中心训练/推理（Atlas 整机/超节点）</td>
+          <td>官方社区资料称采用自研"达芬奇"架构口径；配套 CANN 异构计算架构与 MindSpore 框架；产品形态覆盖 310（推理）/910（训练）系列与 Atlas 服务器<sup><a class="src" href="#ref-2">[2]</a></sup></td>
+          <td>3D Cube 矩阵计算单元（达芬奇架构公开宣传口径）+ 向量/标量单元；具体微参数以官方文档为准</td>
+        </tr>
+        <tr>
+          <th>高通 Hexagon NPU</th>
+          <td>移动端/PC 侧 SoC 集成 NPU</td>
+          <td>现行设备官方口径约 <span class="num">45 TOPS</span>，Snapdragon X 系列面向下一代模型最高 <span class="num">80 TOPS</span>；支持 INT4 硬件加速；与 CPU/GPU/传感器中枢构成 AI Engine 异构系统<sup><a class="src" href="#ref-3">[3]</a></sup></td>
+          <td>Hexagon 传统上源自 DSP 血统的众核向量/张量组织；官方强调专用电源轨与异构调度<sup><a class="src" href="#ref-3">[3]</a></sup></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="tnote">注：三者定位差异极大（边缘 ASIC / 数据中心 / 移动 SoC），表格仅对照"官方公开口径"，不构成性能比较。TOPS 数字的精度口径（INT8/INT4/稀疏）各厂商标注方式不同，横比无意义。</p>
+
+  <h3>典型内部组织（类别共性）</h3>
+  <ul>
+    <li><strong>MAC 阵列/张量单元</strong>：承担卷积与矩阵乘主体，尺寸从几十到几千个 MAC 不等；</li>
+    <li><strong>向量/标量辅助单元</strong>：激活函数、归一化、逐元素运算与控制流；</li>
+    <li><strong>片上 SRAM</strong>：KB～MB 级，存放权重分块、激活与中间特征图；</li>
+    <li><strong>DMA 与外设接口</strong>：从 DDR/Flash 流式搬运数据，对接 ISP/CPU/编解码器；</li>
+    <li><strong>量化/整形硬件</strong>：定点数缩放、移位与累加位宽管理（低精度数据通路的核心配套）。</li>
+  </ul>
+</section>
+
+<!-- ============ 4 计算与数据流 ============ -->
+<section class="doc-section" id="flow">
+  <div class="sec-head"><span class="sec-no">04</span><h2>计算与数据流：量化是第一步</h2></div>
+  <p>
+    NPU 数据流的独特之处始于<strong>量化（quantization）</strong>：训练好的 FP32 模型先被离线转换为 INT8/INT4 定点模型
+    （训练后量化 PTQ 或量化感知训练 QAT），再由编译器映射到 NPU 算子。推理时数据以低精度格式在
+    DDR ↔ 片上 SRAM ↔ MAC 阵列之间流动，累加用更高位宽保精度，输出再反量化回浮点。
+  </p>
+
+  <div class="widget" id="quant-widget" data-accent="npu">
+    <div class="widget-head">
+      <span class="widget-title">交互演示 · 仿射量化：FP32 → INT8 的映射与误差</span>
+    </div>
+    <div class="quant-grid">
+      <div class="quant-controls">
+        <label>数值范围 min <input type="range" id="q-min" min="-3" max="0" step="0.1" value="-2"><span class="mono" id="q-min-v">-2.0</span></label>
+        <label>数值范围 max <input type="range" id="q-max" min="0" max="3" step="0.1" value="2"><span class="mono" id="q-max-v">2.0</span></label>
+        <label>浮点值 v <input type="number" id="q-val" step="0.01" value="0.735" style="width:110px"></label>
+      </div>
+      <div class="quant-out" id="quant-out" aria-live="polite"></div>
+    </div>
+    <div class="quant-bar-wrap" aria-hidden="true">
+      <div class="quant-bar" id="quant-bar"></div>
+      <div class="quant-mark" id="quant-mark-f"></div>
+      <div class="quant-mark" id="quant-mark-q"></div>
+    </div>
+    <p class="widget-note">
+      公式：scale = (max−min)/255，zero-point = round(−min/scale) − 128（有符号 INT8 常用约定），q = clamp(round(v/scale)+zp, −128, 127)，反量化 ṽ = (q−zp)×scale。
+      拖动滑杆观察：量化步长（scale）越细，误差越小，但需要的位宽/存储不变——这就是"用精度换能效/容量"的微观机制。教学简化：真实 NPU 还涉及 per-channel 量化、非对称范围校准等。
+    </p>
+  </div>
+
+  <h3>一次端侧推理的路径</h3>
+  <ol>
+    <li>主机/应用提交已编译的模型包（如 LiteRT 格式）与输入张量；</li>
+    <li>NPU 驱动把任务交给片上调度器，DMA 将权重分块从 DDR/Flash 载入 SRAM；</li>
+    <li>MAC 阵列按编译期排定的数据流执行卷积/矩阵乘（权重驻留或行播等策略）；</li>
+    <li>向量单元做激活/归一化，结果写回 SRAM 或流式输出给 ISP/编解码器/应用；</li>
+    <li>全程数据保持定点格式，仅在出入口做量化/反量化——避免高精度数据通路带来的面积与功耗。</li>
+  </ol>
+</section>
+
+<!-- ============ 5 内存层次 ============ -->
+<section class="doc-section" id="mem">
+  <div class="sec-head"><span class="sec-no">05</span><h2>内存层次</h2></div>
+  <div class="mem-hier" data-accent="npu">
+    <div class="mem-tier t1"><span class="mt-name">PE 寄存器</span><span class="mt-desc">乘加流水内部</span><span class="mt-num">每 MAC 旁路</span></div>
+    <div class="mem-tier t2"><span class="mt-name">片上 SRAM</span><span class="mt-desc">权重分块/特征图/行缓冲，编译器静态调度</span><span class="mt-num">KB～MB 级（依产品）</span></div>
+    <div class="mem-tier t3"><span class="mt-name">LPDDR（SoC 共享）</span><span class="mt-desc">大模型权重与系统数据；与 CPU/GPU 共享带宽</span><span class="mt-num">依 SoC 平台</span></div>
+    <div class="mem-tier t4"><span class="mt-name">Flash/UFS</span><span class="mt-desc">模型仓库；冷启动时载入</span><span class="mt-num">依设备</span></div>
+  </div>
+  <p>
+    与数据中心芯片"HBM 堆带宽"的思路不同，NPU 的内存策略核心是<strong>少搬、早搬、复用</strong>：
+    把权重分块尽量留在 SRAM 里反复使用（tiling/分块调度由编译器决定），因为 DDR 访问的能耗比片上 SRAM 高出一到两个数量级——
+    这是端侧能效建模里"数据搬运税"的主要来源。
+  </p>
+</section>
+
+<!-- ============ 6 互连 ============ -->
+<section class="doc-section" id="interconnect">
+  <div class="sec-head"><span class="sec-no">06</span><h2>互连</h2></div>
+  <ul>
+    <li><strong>SoC 内</strong>：NPU 作为 IP 挂载在片上总线/NoC（如 ARM CMN 类互连）上，与 CPU/GPU/ISP/DSP 共享 DDR 控制器；一致性通常由片上互连协议保证。</li>
+    <li><strong>板级/设备级</strong>：Edge TPU 以 USB 2.0 / PCIe Gen2 ×1 形态外挂主机<sup><a class="src" href="#ref-1">[1]</a></sup>；昇腾以 Atlas 服务器/模组形态提供多芯片互连（整机口径见官方产品形态文档）<sup><a class="src" href="#ref-2">[2]</a></sup>。</li>
+    <li><strong>多 NPU 扩展</strong>：数据中心侧（昇腾 Atlas 超节点等）依赖专有互连与集合通信库，细节以厂商文档为准。</li>
+  </ul>
+</section>
+
+<!-- ============ 7 软件生态 ============ -->
+<section class="doc-section" id="sw">
+  <div class="sec-head"><span class="sec-no">07</span><h2>软件生态</h2></div>
+  <div class="card-grid">
+    <div class="card">
+      <h3>Google：LiteRT + Edge TPU 编译器</h3>
+      <p>模型从 TensorFlow/PyTorch 导出为 LiteRT（原 TensorFlow Lite）格式，经 Edge TPU Compiler 编译为定点算子图并在加速器上执行；不支持在 Edge TPU 上训练<sup><a class="src" href="#ref-1">[1]</a></sup>。</p>
+    </div>
+    <div class="card">
+      <h3>华为：CANN + MindSpore</h3>
+      <p>昇腾全栈：CANN 异构计算架构（算子开发支持 Ascend C/Triton 等口径）、MindSpore 框架、Atlas 硬件形态；开发者文档覆盖算子开发到整机部署<sup><a class="src" href="#ref-2">[2]</a></sup>。</p>
+    </div>
+    <div class="card">
+      <h3>高通：AI Engine Direct / QNN</h3>
+      <p>Hexagon NPU 经 Qualcomm AI Engine（QNN）对上层框架暴露；强调 CPU/GPU/NPU 异构调度与 INT4 等新数据类型的运行时支持<sup><a class="src" href="#ref-3">[3]</a></sup>。</p>
+    </div>
+  </div>
+  <p>
+    类别共性问题：<strong>碎片化</strong>。没有"写一次、到处跑 NPU"的统一接口（社区曾以 ONNX Runtime、TVM、LiteRT delegate 等尝试弥合），
+    算子覆盖度与量化工具链质量往往比峰值 TOPS 更决定实际体验。
+  </p>
+</section>
+
+<!-- ============ 8 应用 ============ -->
+<section class="doc-section" id="apps">
+  <div class="sec-head"><span class="sec-no">08</span><h2>典型应用场景</h2></div>
+  <div class="table-wrap">
+    <table class="spec">
+      <thead><tr><th>场景</th><th>典型负载</th><th>NPU 匹配点</th></tr></thead>
+      <tbody>
+        <tr><th>手机 SoC</th><td>计算摄影（ISP+NPU 协同）、语音助手、端侧小模型</td><td>常开低功耗 + 异构调度</td></tr>
+        <tr><th>AI PC</th><td>本地 Copilot 类助手、会议降噪/背景替换</td><td>数十 TOPS 级 INT8/INT4 推理（Hexagon 官方口径 45→80 TOPS）<sup><a class="src" href="#ref-3">[3]</a></sup></td></tr>
+        <tr><th>物联网/嵌入式</th><td>关键词唤醒、 anomaly 检测、简单视觉</td><td>mW～W 级功耗、定点 ASIC（Edge TPU 类）</td></tr>
+        <tr><th>汽车/机器人</th><td>舱内感知、ADAS 辅助、SLAM 前端</td><td>确定性延迟 + 功能安全配套</td></tr>
+        <tr><th>边缘服务器/云推理</th><td>视觉分析、中小模型服务</td><td>昇腾 Atlas 等整机形态（训练/推理兼有）<sup><a class="src" href="#ref-2">[2]</a></sup></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 9 局限 ============ -->
+<section class="doc-section" id="limits">
+  <div class="sec-head"><span class="sec-no">09</span><h2>局限与注意事项</h2></div>
+  <ul>
+    <li><strong>训练能力普遍弱</strong>：多数 NPU 只做推理；昇腾等少数产品覆盖训练，但生态与 GPU/TPU 仍有差距。</li>
+    <li><strong>算子覆盖与回退</strong>：不支持的算子回退 CPU/GPU 执行，可能造成"最后一公里"性能悬崖——选型时要核对目标模型的算子图。</li>
+    <li><strong>量化精度风险</strong>：INT8/INT4 转换可能损伤精度，需要 QAT/校准流程兜底；不同校准集结果差异大。</li>
+    <li><strong>TOPS 口径混乱</strong>：厂商标称可能混用 INT8/INT4、稠密/稀疏、芯片级/模组级口径；跨产品比较前必须对齐定义。</li>
+    <li><strong>生态锁定</strong>：工具链（编译器、 profiler、量化套件）与硬件深度绑定，更换 NPU 供应商 ≈ 重做软件适配。</li>
+  </ul>
+</section>
+
+<!-- ============ 来源 ============ -->
+<section class="doc-section" id="sources">
+  <div class="source-box">
+    <div class="sb-title">来源与代际说明（访问日期 2026-12-24）</div>
+    <ol>
+      <li id="ref-1">Google Coral 官方文档与数据表（Edge TPU：4 TOPS INT8 定点、约 2 W、2 TOPS/W、TensorFlow Lite/LiteRT 模型、USB/PCIe/M.2/Dev Board 形态）：FAQ <a href="https://coral.withgoogle.com/docs/edgetpu/faq" target="_blank" rel="noopener">coral.withgoogle.com/docs/edgetpu/faq</a>；Coral Accelerator Module 数据表 <a href="https://gweb-coral-full.uc.r.appspot.com/static/files/Coral-Accelerator-Module-datasheet.pdf" target="_blank" rel="noopener">PDF</a>；USB 加速棒数据表（存档）<a href="https://web.archive.org/web/20231218204215/https:/coral.ai/static/files/Coral-USB-Accelerator-datasheet.pdf" target="_blank" rel="noopener">web.archive.org</a>。</li>
+      <li id="ref-2">华为昇腾社区官方文档（产品形态说明：Atlas 800/900 系列、Ascend 910/310 口径；CANN、Ascend C 算子开发；达芬奇架构表述见社区文章）：<a href="https://www.hiascend.com/document" target="_blank" rel="noopener">hiascend.com/document</a>；产品形态 <a href="https://hiascend.com/document/detail/zh/Glossary/productform/hardwaredesc_0001.html" target="_blank" rel="noopener">链接</a>；华为企业业务页 <a href="https://e.huawei.com/cn/solutions/computing/ascend-computing" target="_blank" rel="noopener">链接</a>。</li>
+      <li id="ref-3">Qualcomm 官方页面与白皮书（Hexagon NPU：现行设备 45 TOPS 口径、Snapdragon X 系列最高 80 TOPS（下一代模型）、INT4 硬件加速、AI Engine 异构、专用电源轨）：<a href="https://www.qualcomm.com/processors/hexagon" target="_blank" rel="noopener">qualcomm.com/processors/hexagon</a>；<a href="https://qualcomm.com/processors/ai-engine" target="_blank" rel="noopener">ai-engine</a>；白皮书 <i>Unlocking on-device Generative AI with an NPU and Heterogeneous Computing</i> <a href="https://qualcomm.com/content/dam/qcomm-martech/dm-assets/documents/Unlocking-on-device-generative-AI-with-an-NPU-and-heterogeneous-computing.pdf" target="_blank" rel="noopener">PDF</a>。</li>
+    </ol>
+    <p style="margin:10px 0 0">量化公式为领域通行知识（affine quantization），widget 为教学简化；各厂商标称 TOPS 的精度/稀疏口径以其文档为准，本站不做换算横比。</p>
+  </div>
+</section>
+
+<footer class="page-foot">
+  <div class="pf-nav">
+    <a href="../index.html">← 返回总览</a>
+    <a href="tpu.html">TPU（同属矩阵加速谱系）</a>
+    <a href="dpu.html">DPU（基础设施卸载）</a>
+    <a href="compare.html">横向对比</a>
+  </div>
+  <p>示意图均为原创绘制；产品规格以厂商官方文档为准。</p>
+</footer>
+
+</div>
+</main>
+</div>
+
+<script src="../assets/js/main.js"></script>
+<script src="../assets/js/quantize.js"></script>
+<style>
+/* NPU 页专用：量化 widget 布局 */
+.quant-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.quant-controls label { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+.quant-controls input[type="range"] { flex: 1; accent-color: var(--c-npu); }
+.quant-controls input[type="number"] { font-family: var(--mono); font-size: 13px; background: var(--ink-soft); color: var(--text); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); padding: 5px 9px; }
+.quant-out { font-family: var(--mono); font-size: 12.5px; background: var(--ink-soft); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px 14px; line-height: 2; color: #cfe0ff; }
+.quant-out b { color: var(--c-npu); }
+.quant-bar-wrap { position: relative; height: 34px; margin-top: 14px; }
+.quant-bar { position: absolute; inset: 10px 0 auto; height: 14px; border-radius: 7px; background: linear-gradient(90deg, rgba(185,140,247,.25), rgba(185,140,247,.6), rgba(185,140,247,.25)); border: 1px solid var(--line); }
+.quant-mark { position: absolute; top: 2px; width: 2px; height: 30px; background: var(--text); transition: left .2s; }
+.quant-mark::after { content: attr(data-label); position: absolute; top: -2px; left: 6px; font-family: var(--mono); font-size: 10px; color: var(--muted); white-space: nowrap; }
+@media (max-width: 720px) { .quant-grid { grid-template-columns: 1fr; } }
+</style>
+</body>
+</html>

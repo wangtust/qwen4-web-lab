@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>海光 DCU：GPGPU 路线的国产加速卡 · 加速器架构图谱</title>
+<meta name="description" content="海光 DCU（深算系列）专题：产品定位与技术许可沿革、GPGPU 通用数据路径、DTK/DAS/DAP 软件生态、深算四号（DCU-4G）公开信息，严格区分官方披露与业界分析。">
+<link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <button class="menu-btn" aria-label="打开导航" aria-expanded="false" aria-controls="sidebar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <span class="topbar-title">海光 DCU · 加速器架构图谱</span>
+</header>
+<div class="scrim" aria-hidden="true"></div>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="../index.html">
+    <span class="brand-mark">
+      <img src="../assets/images/logo.svg" width="34" height="34" alt="">
+      <span>
+        <span class="brand-name">加速器架构图谱</span>
+        <span class="brand-sub">DCU · GPU · TPU · NPU · DPU</span>
+      </span>
+    </span>
+  </a>
+  <nav class="nav" aria-label="主导航">
+    <div class="nav-group">
+      <div class="nav-group-title">总览</div>
+      <a class="nav-link" href="../index.html"><span class="nav-dot"></span>加速器全景</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">五类芯片专题</div>
+      <a class="nav-link active" data-accent="dcu" href="dcu.html" aria-current="page"><span class="nav-dot"></span>海光 DCU<span class="nav-en">DCU</span></a>
+      <a class="nav-link" data-accent="gpu" href="gpu.html"><span class="nav-dot"></span>GPU<span class="nav-en">GPU</span></a>
+      <a class="nav-link" data-accent="tpu" href="tpu.html"><span class="nav-dot"></span>TPU<span class="nav-en">TPU</span></a>
+      <a class="nav-link" data-accent="npu" href="npu.html"><span class="nav-dot"></span>NPU<span class="nav-en">NPU</span></a>
+      <a class="nav-link" data-accent="dpu" href="dpu.html"><span class="nav-dot"></span>DPU<span class="nav-en">DPU</span></a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">横向与选型</div>
+      <a class="nav-link" href="compare.html"><span class="nav-dot"></span>横向对比</a>
+      <a class="nav-link" href="workloads.html"><span class="nav-dot"></span>负载与选型</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">资源</div>
+      <a class="nav-link" href="glossary.html"><span class="nav-dot"></span>术语表</a>
+      <a class="nav-link" href="references.html"><span class="nav-dot"></span>参考资料</a>
+    </div>
+  </nav>
+  <div class="sidebar-foot">
+    教育性科普 · 事实可溯源<br>内容更新：2026-12 · 访问日期见各页来源
+  </div>
+</aside>
+
+<main class="main" data-accent="dcu">
+<div class="content">
+
+<header class="page-head">
+  <div class="kicker">专题 · GPGPU 路线 · 海光信息</div>
+  <h1>海光 DCU：生态兼容路线的国产加速卡</h1>
+  <p class="lede">
+    DCU（Deep Computing Unit，"深算"）是海光信息（688041.SH）的加速处理器产品线，走 GPGPU 通用并行计算路线，
+    以"兼容主流 AI 计算生态、降低迁移成本"为核心卖点。本页最大的特点是<strong>信息分级</strong>：
+    官方公告披露什么、业界分析推测什么、哪些细节未公开不应猜测——三者严格分开标注。
+  </p>
+  <div class="head-meta">
+    <span>厂商产品线名（非行业通用类别）</span>
+    <span>代际口径：深算一号 → 深算四号（DCU-4G，2026-12-15 发布）</span>
+    <span class="mono">易混淆提醒：DCU ≠ DPU</span>
+  </div>
+</header>
+
+<nav class="section-nav" aria-label="页内导航">
+  <a href="#define">定义与命名辨析</a>
+  <a href="#history">沿革与技术来源</a>
+  <a href="#goals">设计目标</a>
+  <a href="#hw">硬件组成</a>
+  <a href="#flow">计算与数据流</a>
+  <a href="#mem">内存层次</a>
+  <a href="#interconnect">互连</a>
+  <a href="#sw">软件生态</a>
+  <a href="#apps">应用场景</a>
+  <a href="#limits">局限与注意</a>
+</nav>
+
+<!-- ============ 1 定义 ============ -->
+<section class="doc-section" id="define">
+  <div class="sec-head"><span class="sec-no">01</span><h2>定义与命名辨析</h2></div>
+  <p>
+    海光 DCU 全称 <strong>Deep Computing Unit（深度计算单元/深算）</strong>，是海光信息"CPU + DCU 双芯"产品布局中的智能计算一翼，
+    形态为加速卡/模组，面向大模型训练与推理、科学计算等通用并行负载<sup><a class="src" href="#ref-1">[1]</a></sup><sup><a class="src" href="#ref-2">[2]</a></sup>。
+    产品线以"深算"命名并按代际编号：深算一号、二号、三号，以及 2026 年 12 月 15 日发布的<strong>深算四号（DCU-4G）</strong><sup><a class="src" href="#ref-3">[3]</a></sup>。
+  </p>
+  <div class="callout warn">
+    <div class="callout-title">两个常见混淆</div>
+    <p>
+      ① <strong>DCU ≠ DPU</strong>：DPU（Data Processing Unit，数据处理器）卸载的是网络/存储/安全等基础设施负载（见 <a href="dpu.html">DPU 专题</a>）；
+      DCU 是面向计算负载的加速卡。两字母顺序之差，类别完全不同。<br>
+      ② <strong>DCU 是厂商产品名，不是行业类别名</strong>：GPU/NPU/DPU 是通用类别，"DCU"目前特指海光这条产品线；
+      在其他文献中 DCU 也可能指别的缩写（需按上下文判断）。本站中 DCU 一律指海光深算系列。
+    </p>
+  </div>
+</section>
+
+<!-- ============ 2 沿革 ============ -->
+<section class="doc-section" id="history">
+  <div class="sec-head"><span class="sec-no">02</span><h2>沿革与技术来源</h2></div>
+  <ul>
+    <li><strong>2016–2017</strong>：海光信息与 AMD 设立合资公司（海光微电子、海光集成），并与 AMD 签署《技术许可协议》，获得高端处理器（x86 CPU 核及外围）相关技术许可——此沿革在海光信息招股说明书中披露<sup><a class="src" href="#ref-4">[4]</a></sup>。</li>
+    <li><strong>2021</strong>：据海光信息披露的定期报告，DCU 产品线"深算一号"实现小批量生产，"深算二号"处于研发阶段<sup><a class="src" href="#ref-5">[5]</a></sup>。</li>
+    <li><strong>2023–2025</strong>：深算系列迭代商用；社区与 OSV 适配文档中出现 K100_AI、BW1000 等型号（第三方口径）<sup><a class="src" href="#ref-6">[6]</a></sup>。</li>
+    <li><strong>2026-12-15</strong>：海光信息发布<strong>深算四号（DCU-4G）</strong>：多芯粒（chiplet）架构、面向大模型训练/高通量推理/多智能体场景、拓展显存容量与带宽、指令集层面专项优化；同场发布新一代互连交换芯片 HySwitch 2.0 与 DTK/DAS/DAP 软件栈升级；公司公告称处于"客户送样及生态适配阶段"<sup><a class="src" href="#ref-3">[3]</a></sup><sup><a class="src" href="#ref-7">[7]</a></sup>。</li>
+  </ul>
+  <div class="callout">
+    <div class="callout-title">微架构来源：官方口径 vs 业界分析</div>
+    <p>
+      <strong>官方口径</strong>：海光公告与官网将 DCU 描述为基于 GPGPU 架构路线的通用并行计算处理器，强调生态兼容<sup><a class="src" href="#ref-1">[1]</a></sup><sup><a class="src" href="#ref-3">[3]</a></sup>；
+      招股书披露的技术许可协议主要围绕 x86 CPU 技术<sup><a class="src" href="#ref-4">[4]</a></sup>。<br>
+      <strong>业界分析（未获官方确认）</strong>：多方第三方分析认为海光 DCU 微架构与 AMD GPGPU（Vega/CDNA 谱系）存在技术渊源，
+      其 DTK 工具链亦与 ROCm/HIP 高度兼容。此说法广泛流传但海光未公开确认微架构细节，<strong>本站仅作背景标注，不作事实断言</strong>。
+    </p>
+  </div>
+</section>
+
+<!-- ============ 3 设计目标 ============ -->
+<section class="doc-section" id="goals">
+  <div class="sec-head"><span class="sec-no">03</span><h2>设计目标</h2></div>
+  <ul>
+    <li><strong>生态兼容、低迁移成本</strong>：公司公告明确深算四号"延续对主流 AI 计算生态的兼容性设计"<sup><a class="src" href="#ref-3">[3]</a></sup>；DTK 工具链面向"类 CUDA"/HIP 生态，CUDA 代码经较少改动即可迁移（开发者社区与 OSV 文档口径）<sup><a class="src" href="#ref-6">[6]</a></sup><sup><a class="src" href="#ref-8">[8]</a></sup>。</li>
+    <li><strong>国产智算与信创场景</strong>：与海光 CPU 组成"双芯"底座，服务政企、信创与国产智算中心建设（公司披露口径）<sup><a class="src" href="#ref-2">[2]</a></sup>。</li>
+    <li><strong>训推一体与多智能体</strong>：深算四号官方定位覆盖大模型训练、高通量推理与多智能体协作<sup><a class="src" href="#ref-3">[3]</a></sup>。</li>
+    <li><strong>系统级扩展</strong>：以自研互连交换芯片（HySwitch 系列）与超节点方案应对大规模集群需求（发布会口径）<sup><a class="src" href="#ref-7">[7]</a></sup>。</li>
+  </ul>
+</section>
+
+<!-- ============ 4 硬件组成 ============ -->
+<section class="doc-section" id="hw">
+  <div class="sec-head"><span class="sec-no">04</span><h2>硬件组成：官方披露到哪一层</h2></div>
+  <p>
+    海光未像 NVIDIA/AMD 那样发布 DCU 微架构白皮书。以下把"能确认的"与"不能确认的"分开列出——
+    这本身就是阅读厂商资料时应有的方法。
+  </p>
+  <div class="card-grid">
+    <div class="card blueprint" style="--chip:var(--c-gpu)">
+      <h3 style="color:#a9e8c8">✅ 官方/公告披露</h3>
+      <p>· 产品定位：GPGPU 路线的通用并行计算处理器（"深算"系列）</p>
+      <p>· 深算四号：多芯粒架构；显存容量与带宽拓展；指令集专项优化；送样及生态适配阶段</p>
+      <p>· 配套系统：HySwitch 2.0 互连交换芯片、超节点设计方案</p>
+      <p>· 软件栈：DTK / DAS / DAP 三层体系</p>
+    </div>
+    <div class="card blueprint" style="--chip:var(--c-tpu)">
+      <h3 style="color:#f3d9a4">🔶 业界分析（未官方确认）</h3>
+      <p>· 微架构与 AMD GPGPU（Vega/CDNA 谱系）同源</p>
+      <p>· DTK 为 ROCm 取向的自研发行版（HIP 兼容）</p>
+      <p>· 社区流传的型号规格（HBM 容量/带宽、FP64 支持等）——数字口径混乱，本站不采信</p>
+    </div>
+    <div class="card blueprint" style="--chip:var(--faint)">
+      <h3 style="color:var(--muted)">⬜ 未公开 · 不猜测</h3>
+      <p>· 计算单元组织（CU/核数）、频率、制程</p>
+      <p>· 片上缓存层次与容量、显存具体规格表</p>
+      <p>· 峰值算力（各精度口径）与官方实测数据</p>
+      <p>——以上均无官方白皮书/规格书可引，本站留白</p>
+    </div>
+  </div>
+  <p class="tnote">信息分级依据：公司公告/官网（✅）、第三方分析与社区资料（🔶）、无来源（⬜）。访问日期 2026-12-24。</p>
+</section>
+
+<!-- ============ 5 计算与数据流 ============ -->
+<section class="doc-section" id="flow">
+  <div class="sec-head"><span class="sec-no">05</span><h2>计算与数据流（GPGPU 通用口径）</h2></div>
+  <p>
+    既然微架构未公开，下面用 <strong>GPGPU 类芯片的通用数据路径</strong>来说明"这类卡如何干活"——
+    与 <a href="gpu.html">GPU 专题</a>第 4 节同源，但仅描述概念，不代表海光官方实现细节：
+  </p>
+  <ol>
+    <li>主机 CPU 经 PCIe 下发 kernel 与数据（驱动/运行时负责调度）；</li>
+    <li>kernel 被切分为线程块，映射到片上大规模并行计算阵列；数据从 HBM/显存经片上网络进入计算单元；</li>
+    <li>矩阵类运算由专用矩阵加速单元承担（GPGPU 通行做法；具体单元名称与组织未公开）；</li>
+    <li>多卡并行经高速互连（HySwitch 等）做集合通信；结果经 PCIe 回传主机。</li>
+  </ol>
+
+  <div class="figure" aria-label="GPGPU 类加速卡通用数据路径概念图">
+    <svg class="dgm" viewBox="0 0 860 300" width="860" role="img" aria-label="GPGPU 类加速卡通用数据路径：主机经 PCIe 连接加速卡，卡内为并行计算阵列、片上存储与显存，多卡经高速互连">
+      <defs>
+        <marker id="arrD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0L10 5L0 10z" fill="#5b9dff"/>
+        </marker>
+      </defs>
+      <rect x="20" y="90" width="150" height="110" rx="8" class="box"/>
+      <text class="box-label" x="40" y="120" font-size="12">主机（海光 CPU）</text>
+      <text class="box-sub" x="40" y="140">框架：PyTorch 等</text>
+      <text class="box-sub" x="40" y="158">运行时/驱动</text>
+      <text class="box-sub" x="40" y="176">x86 生态（许可沿革）</text>
+
+      <rect x="200" y="128" width="90" height="34" rx="6" class="box-hot"/>
+      <text class="box-label" x="216" y="150" font-size="11.5">PCIe</text>
+
+      <rect x="320" y="40" width="380" height="216" rx="10" class="box-soft" style="stroke-dasharray:6 5"/>
+      <text class="zone-label" x="336" y="64">DCU 加速卡（概念示意）</text>
+      <rect x="344" y="80" width="200" height="120" rx="8" class="box-hot"/>
+      <text class="box-label" x="362" y="106" font-size="12">并行计算阵列</text>
+      <text class="box-sub" x="362" y="126">GPGPU 路线 · SIMT 式编程</text>
+      <text class="box-sub" x="362" y="144">矩阵加速单元（名称未公开）</text>
+      <text class="box-sub" x="362" y="162">指令集专项优化（深算四号）</text>
+      <text class="box-sub" x="362" y="180" style="fill:#f3d9a4">具体组织/规模：官方未披露</text>
+
+      <rect x="564" y="80" width="112" height="56" rx="6" class="box"/>
+      <text class="box-label" x="578" y="104" font-size="11.5">显存（HBM 类）</text>
+      <text class="box-sub" x="578" y="122">容量/带宽：深算四号</text>
+      <text class="box-sub" x="578" y="136" style="fill:#f3d9a4">公告称"拓展"，规格未列</text>
+
+      <rect x="564" y="148" width="112" height="52" rx="6" class="box"/>
+      <text class="box-label" x="578" y="170" font-size="11.5">片上存储/网络</text>
+      <text class="box-sub" x="578" y="188">层次细节未公开</text>
+
+      <rect x="344" y="212" width="332" height="30" rx="6" class="box"/>
+      <text class="box-label" x="360" y="232" font-size="11.5">高速互连接口（HySwitch 系列 · 超节点方案）</text>
+
+      <rect x="730" y="90" width="110" height="110" rx="8" class="box"/>
+      <text class="box-label" x="746" y="120" font-size="11.5">更多加速卡</text>
+      <text class="box-sub" x="746" y="140">集合通信</text>
+      <text class="box-sub" x="746" y="158">all-reduce 等</text>
+      <text class="box-sub" x="746" y="176" style="fill:#f3d9a4">拓扑细节未公开</text>
+
+      <path class="flow" d="M170 145 H 196" marker-end="url(#arrD)"/>
+      <path class="flow" d="M290 145 H 316" marker-end="url(#arrD)"/>
+      <path class="flow" d="M548 140 H 560" marker-end="url(#arrD)"/>
+      <path class="flow" d="M704 145 H 726" marker-end="url(#arrD)"/>
+      <path class="flow" d="M444 204 V 208" marker-end="url(#arrD)" opacity="0"/>
+    </svg>
+    <p class="figcap"><b>图 1 · GPGPU 类加速卡通用数据路径（原创概念图）。</b>黄色文字为"官方未披露"项；本图不表示海光官方微架构，仅表达该类别芯片的通行结构。</p>
+  </div>
+</section>
+
+<!-- ============ 6 内存层次 ============ -->
+<section class="doc-section" id="mem">
+  <div class="sec-head"><span class="sec-no">06</span><h2>内存层次</h2></div>
+  <p>
+    官方未公布 DCU 的缓存/显存层次参数。可确认的官方信息仅有方向性表述：深算四号"进一步拓展显存容量与显存带宽"<sup><a class="src" href="#ref-3">[3]</a></sup>。
+    按 GPGPU 类芯片通行结构，其层次应为：寄存器 → 片上共享缓存（软件可管理程度依实现而定）→ 显存（HBM 类）→ 主机内存（PCIe）→ 跨卡互连访问。
+    社区资料中流传的具体容量/带宽数字（如 various HBM2/HBM3 规格表）口径混乱且无官方规格书佐证，<strong>本站不予采信</strong>。
+  </p>
+  <div class="callout guide">
+    <div class="callout-title">读者可以做什么</div>
+    <p>
+      若需权威参数：以海光官网产品页、正式规格书与销售渠道技术白皮书为准；采购评估时要求供应商提供实测报告（自己负载上的吞吐/延迟/功耗），
+      而非转引网络参数表。这正是"未核实细节不猜测"的落地方式。
+    </p>
+  </div>
+</section>
+
+<!-- ============ 7 互连 ============ -->
+<section class="doc-section" id="interconnect">
+  <div class="sec-head"><span class="sec-no">07</span><h2>互连</h2></div>
+  <ul>
+    <li><strong>卡间/节点内</strong>：深算四号配套发布新一代高速互连交换芯片 <strong>HySwitch 2.0</strong> 与超节点系统设计方案（发布会公开报道口径）<sup><a class="src" href="#ref-7">[7]</a></sup>。</li>
+    <li><strong>主机侧</strong>：PCIe 标准接口（GPGPU 加速卡通例；具体代数以规格书为准）。</li>
+    <li><strong>生态位</strong>：与海光 CPU 的协同（"双芯"同一底座）是其系统级卖点之一<sup><a class="src" href="#ref-2">[2]</a></sup>。</li>
+  </ul>
+  <p>互连带宽、拓扑与集合通信库（DTK 内通信组件）的具体指标未公开，留白。</p>
+</section>
+
+<!-- ============ 8 软件生态 ============ -->
+<section class="doc-section" id="sw">
+  <div class="sec-head"><span class="sec-no">08</span><h2>软件生态：DTK / DAS / DAP</h2></div>
+  <p>海光 DCU 的软件栈按发布会与社区资料分为三层<sup><a class="src" href="#ref-7">[7]</a></sup><sup><a class="src" href="#ref-8">[8]</a></sup>：</p>
+  <div class="card-grid">
+    <div class="card">
+      <h3>DTK · DCU Toolkit</h3>
+      <p>底层开发工具链：编译器、数学库、通信库等；承担生态兼容与软件迁移（"类 CUDA"/HIP 路线）。可从光源开发者社区与镜像站获取（社区资料口径）<sup><a class="src" href="#ref-8">[8]</a></sup>。</p>
+    </div>
+    <div class="card">
+      <h3>DAS · AI 软件栈</h3>
+      <p>面向训练/推理的 AI 软件层：模型适配、性能优化、软硬协同调度；2026-12 发布新版本<sup><a class="src" href="#ref-7">[7]</a></sup>。</p>
+    </div>
+    <div class="card">
+      <h3>DAP · 平台层</h3>
+      <p>算力平台与运营能力（Token 运营、平台化交付方向），面向智算中心运营场景<sup><a class="src" href="#ref-7">[7]</a></sup>。</p>
+    </div>
+  </div>
+  <p>
+    第三方 OSV 适配可作为生态存在性的旁证：OpenCloudOS 提供海光 DCU 驱动与 DTK 的 RPM 级适配，
+    文档列出支持 K100_AI、BW1000 设备（DTK 25.04.2、驱动 6.3.16）<sup><a class="src" href="#ref-6">[6]</a></sup>。
+    框架层面以 PyTorch 生态适配为主（社区部署资料口径），官方框架支持列表以开发者社区为准。
+  </p>
+</section>
+
+<!-- ============ 9 应用与局限 ============ -->
+<section class="doc-section" id="apps">
+  <div class="sec-head"><span class="sec-no">09</span><h2>典型应用场景</h2></div>
+  <div class="table-wrap">
+    <table class="spec">
+      <thead><tr><th>场景</th><th>匹配点</th><th>口径</th></tr></thead>
+      <tbody>
+        <tr><th>国产智算中心 / 信创云</th><td>CPU+DCU 双芯底座、生态兼容降低迁移成本</td><td>公司披露</td></tr>
+        <tr><th>大模型训练与推理</th><td>深算四号官方定位：训练、高通量推理、多智能体</td><td>公司公告/发布会</td></tr>
+        <tr><th>开源模型适配部署</th><td>社区已有主流开源模型（如 Qwen 系列）在 DCU 平台部署实践</td><td>第三方教程（仅证生态存在）</td></tr>
+        <tr><th>科学计算/工程仿真</th><td>GPGPU 路线通用并行能力（HPC 场景为公司"智能计算"定位组成部分）</td><td>公司披露（宽泛）</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="doc-section" id="limits">
+  <div class="sec-head"><span class="sec-no">10</span><h2>局限与注意事项</h2></div>
+  <ul>
+    <li><strong>公开技术文档有限</strong>：无微架构白皮书与完整规格书，学术/工程研究可引用的硬参数少——这是本页大量留白的根本原因。</li>
+    <li><strong>生态成熟度差异</strong>："类 CUDA"兼容降低了迁移门槛，但库覆盖度、调试工具链、社区规模与 CUDA 仍有差距；迁移≠零成本，性能调优仍需要投入。</li>
+    <li><strong>网络参数噪声大</strong>：型号命名（Z100/K100_AI/BW1000/BW150 等）与规格数字在媒体间口径不一，采购与写作务必以官方规格书为准。</li>
+    <li><strong>代际信息时效</strong>：深算四号 2026-12 才发布并处于送样/适配阶段，量产表现有待第三方实测检验。</li>
+  </ul>
+</section>
+
+<!-- ============ 来源 ============ -->
+<section class="doc-section" id="sources">
+  <div class="source-box">
+    <div class="sb-title">来源与代际说明（访问日期 2026-12-24）</div>
+    <ol>
+      <li id="ref-1">海光信息官网（产品与"双芯"布局口径）：<a href="https://www.hygon.cn/" target="_blank" rel="noopener">hygon.cn</a>（站点为动态渲染，关键事实以上交所披露文件交叉印证）。</li>
+      <li id="ref-2">海光信息对上交所的公告/定期报告（"CPU+DCU 双芯""全场景全层级全适配国产算力底座"等表述）：上交所披露平台检索 688041，例：<a href="http://big5.sse.com.cn/disclosure/listedinfo/announcement/c/new/2026-08-14/688041_20260814_OHCJ.pdf" target="_blank" rel="noopener">688041 公告 PDF（上交所）</a>。</li>
+      <li id="ref-3">海光信息《关于自愿披露公司发布新产品的公告》（深算四号 DCU-4G：多芯粒架构、生态兼容设计、显存容量与带宽拓展、送样及生态适配阶段）：同上上交所披露渠道；发布会同日报道见 [7]。</li>
+      <li id="ref-4">海光信息首次公开发行股票招股说明书（申报稿）（2016/2017 与 AMD 合资公司及《技术许可协议》沿革）：上交所披露，公开镜像 <a href="https://pdf.dfcfw.com/pdf/H2_AN202111081527833581_1.pdf" target="_blank" rel="noopener">pdf.dfcfw.com（镜像）</a>；建议以上交所原文为准。</li>
+      <li id="ref-5">海光信息 2021 年度相关披露文件（"深算一号小批量生产、深算二号研发中"）：<a href="http://static.sse.com.cn/stock/disclosure/announcement/c/202111/001043_20211108_YOGJ.pdf" target="_blank" rel="noopener">static.sse.com.cn（上交所 PDF）</a>。</li>
+      <li id="ref-6">OpenCloudOS 文档《海光环境》（第三方 OSV 适配证据：支持 K100_AI/BW1000、DTK 25.04.2、驱动 6.3.16）：<a href="https://docs.opencloudos.org/OC9/ai-deployment/GPU-optimization-practice/hygon-deployment" target="_blank" rel="noopener">docs.opencloudos.org</a>。</li>
+      <li id="ref-7">发布会报道（深算四号 + HySwitch 2.0 + DTK/DAS/DAP 升级，2026-12-15，媒体转述公司公告）：澎湃新闻 <a href="https://www.thepaper.cn/newsDetail_forward_34697304" target="_blank" rel="noopener">thepaper.cn/newsDetail_forward_34697304</a>；财联社 <a href="https://www.cls.cn/detail/2236231" target="_blank" rel="noopener">cls.cn/detail/2236231</a>；网易 <a href="https://m.163.com/news/article/LE6EHBRI0511D6RL.html" target="_blank" rel="noopener">163.com（转载）</a>。</li>
+      <li id="ref-8">DTK 获取渠道（镜像/社区）：<a href="https://mirrors.hygon.com/dcu/" target="_blank" rel="noopener">mirrors.hygon.com/dcu</a>；光源开发者社区 <a href="https://developer.sourcefind.cn/" target="_blank" rel="noopener">developer.sourcefind.cn</a>（社区入口链接来自第三方整理，域名归属以海光官方说明为准）。</li>
+    </ol>
+    <p style="margin:10px 0 0">分级说明：✅=官方披露（[1][2][3][5]）；🔶=业界分析/第三方（[4] 为官方文件但许可范围解读含第三方分析；[6][7][8] 为第三方或媒体转述）。未标注来源的内部细节，本站一律不写。</p>
+  </div>
+</section>
+
+<footer class="page-foot">
+  <div class="pf-nav">
+    <a href="../index.html">← 返回总览</a>
+    <a href="gpu.html">GPU（同类路线参照）</a>
+    <a href="compare.html">横向对比</a>
+    <a href="workloads.html">负载与选型</a>
+  </div>
+  <p>本页刻意"少写未核实内容"：留白与分级标注也是技术写作的一部分。</p>
+</footer>
+
+</div>
+</main>
+</div>
+
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

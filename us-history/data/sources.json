@@ -1,0 +1,416 @@
+{
+ "_meta": {
+  "note": "来源总登记。type: reference=权威名录/总览, primary=原始史料或档案库, secondary=机构/学术解释, news=新闻报道, court=司法文书。accessed 均为查阅日期。",
+  "cutoff": "2026-12-24"
+ },
+ "sources": {
+  "ref-wh-walk-of-fame": {
+   "title": "Presidential Walk of Fame（总统名人堂，45 人 / 47 块牌匾）",
+   "publisher": "The White House（白宫官网）",
+   "url": "https://www.whitehouse.gov/walk-of-fame/",
+   "type": "reference",
+   "accessed": "2026-12-24",
+   "note": "官方总统名录与编号基准：自华盛顿至特朗普共 47 个总统编号、45 位独立人物。"
+  },
+  "ref-wh-admin-trump": {
+   "title": "President Donald J. Trump — The Administration（现政府页面）",
+   "publisher": "The White House",
+   "url": "https://www.whitehouse.gov/administration/donald-j-trump/",
+   "type": "reference",
+   "accessed": "2026-12-24",
+   "note": "现任（第47任，第二任期）政府信息入口；副总统为 JD Vance。"
+  },
+  "ref-miller-index": {
+   "title": "The Presidency — U.S. Presidents 数据库",
+   "publisher": "Miller Center，弗吉尼亚大学",
+   "url": "https://millercenter.org/the-presidency",
+   "type": "reference",
+   "accessed": "2026-12-24",
+   "note": "逐任总统的学术级传记、政策与遗产评述；总统详情页URL形如 millercenter.org/president/{slug}。"
+  },
+  "ref-data-miller": {
+   "title": "Miller Center 公开数据下载",
+   "publisher": "Miller Center，弗吉尼亚大学",
+   "url": "https://data.millercenter.org",
+   "type": "reference",
+   "accessed": "2026-12-24",
+   "note": "总统任期的结构化数据集（就职日期、政党、副总统等）。"
+  },
+  "ref-census": {
+   "title": "美国人口普查局（人口、移民与选举数据）",
+   "publisher": "U.S. Census Bureau",
+   "url": "https://www.census.gov/",
+   "type": "reference",
+   "accessed": "2026-12-24",
+   "note": "人口迁徙、移民与统计数字的官方来源。"
+  },
+  "prim-nara-founding": {
+   "title": "Founding Documents（独立宣言、宪法、权利法案等扫描件）",
+   "publisher": "U.S. National Archives and Records Administration（美国国家档案馆）",
+   "url": "https://www.archives.gov/founding-docs",
+   "type": "primary",
+   "accessed": "2026-12-24",
+   "note": "建国文献官方高清晰扫描件。"
+  },
+  "prim-nara-milestones": {
+   "title": "Milestone Documents（里程碑文献集）",
+   "publisher": "美国国家档案馆",
+   "url": "https://www.archives.gov/milestone-documents",
+   "type": "primary",
+   "accessed": "2026-12-24",
+   "note": "按年代编排的原始文献（包括解放黑人奴隶宣言、最高法院判决等）。"
+  },
+  "prim-nara-catalog": {
+   "title": "National Archives Catalog（档案目录检索）",
+   "publisher": "美国国家档案馆",
+   "url": "https://catalog.archives.gov/",
+   "type": "primary",
+   "accessed": "2026-12-24",
+   "note": "联邦档案与总统图书馆档案的统一检索入口。"
+  },
+  "prim-loc-exhibits": {
+   "title": "Exhibits（线上展览：档案、照片、地图）",
+   "publisher": "Library of Congress（美国国会图书馆）",
+   "url": "https://www.loc.gov/exhibits/",
+   "type": "primary",
+   "accessed": "2026-12-24",
+   "note": "国会图书馆线上展览与藏品；大量公有领域影像与文献。"
+  },
+  "prim-loc-chronicling": {
+   "title": "Chronicling America（历史报纸检索）",
+   "publisher": "美国国会图书馆",
+   "url": "https://chroniclingamerica.loc.gov/",
+   "type": "primary",
+   "accessed": "2026-12-24",
+   "note": "1770s–1960s 历史报纸全文，可核查当时报道与广告。"
+  },
+  "prim-state-milestones": {
+   "title": "Office of the Historian — Milestones（各时期外交史纲）",
+   "publisher": "U.S. Department of State, Office of the Historian（国务院历史事务办公室）",
+   "url": "https://history.state.gov/milestones",
+   "type": "secondary",
+   "accessed": "2026-12-24",
+   "note": "按时期划分的外交政策权威叙述（1783 至今各分册）。"
+  },
+  "prim-scotus-tariffs": {
+   "title": "Learning Resources, Inc. v. Trump / Trump v. V.O.S. Selections（判决书 PDF）",
+   "publisher": "Supreme Court of the United States",
+   "url": "https://www.supremecourt.gov/opinions/25pdf/24-1287_4gcj.pdf",
+   "type": "court",
+   "accessed": "2026-12-24",
+   "note": "2026-02-20 判决：6-3 裁定 IEEPA 不授权总统征收关税（“对等关税”与“贩毒关税”被撤销）。"
+  },
+  "prim-crs-tariffs": {
+   "title": "CRS: Supreme Court Rules Against Tariffs Imposed Under IEEPA",
+   "publisher": "Congressional Research Service（国会研究服务处）",
+   "url": "https://www.congress.gov/crs_external_products/LSB/PDF/LSB11398/LSB11398.1.pdf",
+   "type": "secondary",
+   "accessed": "2026-12-24",
+   "note": "对上述判决的国会法律分析。"
+  },
+  "sec-nps-colon": {
+   "title": "Colonial National Historical Park（詹姆斯敦等）",
+   "publisher": "National Park Service（美国国家公园管理局）",
+   "url": "https://www.nps.gov/colon/index.htm",
+   "type": "secondary",
+   "accessed": "2026-12-24",
+   "note": "詹姆斯敦遗址与约克镇的历史解读。"
+  },
+  "sec-nps-trte": {
+   "title": "Trail of Tears National Historic Trail（血泪之路国家历史步道）",
+   "publisher": "National Park Service",
+   "url": "https://www.nps.gov/trte/index.htm",
+   "type": "secondary",
+   "accessed": "2026-12-24",
+   "note": "1830年代印第安迁徙路线与原住民被迫迁移的历史。"
+  },
+  "sec-nps-edpu": {
+   "title": "Edmund Pettus Bridge（埃德蒙·佩特斯大桥）",
+   "publisher": "National Park Service",
+   "url": "https://www.nps.gov/edpu/index.htm",
+   "type": "secondary",
+   "accessed": "2026-12-24",
+   "note": "1965 年塞尔玛“流血星期日”民权游行地点。"
+  },
+  "sec-nps-stli": {
+   "title": "Statue of Liberty（自由女神像，含埃利斯岛移民站历史）",
+   "publisher": "National Park Service",
+   "url": "https://www.nps.gov/stli/index.htm",
+   "type": "secondary",
+   "accessed": "2026-12-24",
+   "note": "移民史的标志性地点。"
+  },
+  "sec-si-nmah": {
+   "title": "National Museum of American History（美国国家历史博物馆）",
+   "publisher": "Smithsonian Institution（史密森尼学会）",
+   "url": "https://americanhistory.si.edu/",
+   "type": "secondary",
+   "accessed": "2026-12-24",
+   "note": "实物史与展览：总统文物、劳动与社会史等。"
+  },
+  "sec-si-nmai": {
+   "title": "National Museum of the American Indian（美国原住民国家博物馆）",
+   "publisher": "Smithsonian Institution",
+   "url": "https://nmai.si.edu/",
+   "type": "secondary",
+   "accessed": "2026-12-24",
+   "note": "原住民历史、文化与当代视角的一手博物馆资源。"
+  },
+  "sec-si-collections": {
+   "title": "Smithsonian Collections Search（藏品检索）",
+   "publisher": "Smithsonian Institution",
+   "url": "https://collections.si.edu/",
+   "type": "primary",
+   "accessed": "2026-12-24",
+   "note": "跨馆藏品与档案检索。"
+  },
+  "sec-belfer": {
+   "title": "Retrospective on the First Year of Trump's Second Term",
+   "publisher": "Belfer Center，哈佛大学肯尼迪政府学院",
+   "url": "https://www.belfercenter.org/research-analysis/retrospective-first-year-trumps-second-term",
+   "type": "secondary",
+   "accessed": "2026-12-24",
+   "note": "2026-01 对特朗普第二任期首年的学术回顾（解释性视角之一）。"
+  },
+  "news-cnbc-tariffs": {
+   "title": "After Supreme Court ruling, industries still face higher rates",
+   "publisher": "CNBC",
+   "url": "https://www.cnbc.com/2026-02-20/trump-tariffs-supreme-court-ruling-industry-higher-rates.html",
+   "type": "news",
+   "accessed": "2026-12-24",
+   "note": "对 2026-02-20 最高法院关税判决的报道。"
+  },
+  "sec-wiki-second-trump": {
+   "title": "Second presidency of Donald Trump",
+   "publisher": "Wikipedia（CC BY-SA，仅作线索与交叉核对）",
+   "url": "https://en.wikipedia.org/wiki/Second_presidency_of_Donald_Trump",
+   "type": "secondary",
+   "accessed": "2026-12-24",
+   "note": "第二任期事件时间线；正文事实均另注官方或学术来源。"
+  },
+  "lib-mount-vernon": {
+   "title": "Mount Vernon Ladies' Association — Digital Library（弗农山庄数字图书馆）",
+   "publisher": "Mount Vernon（华盛顿故居）",
+   "url": "https://www.mountvernon.org/library/",
+   "type": "primary",
+   "accessed": "2026-12-24",
+   "note": "华盛顿书信与文件原件数字化。"
+  },
+  "lib-monticello": {
+   "title": "Monticello（杰斐逊故居与文献）",
+   "publisher": "Thomas Jefferson Foundation",
+   "url": "https://www.monticello.org/",
+   "type": "primary",
+   "accessed": "2026-12-24",
+   "note": "杰斐逊文献、建筑与考古研究。"
+  },
+  "lib-fdr": {
+   "title": "Franklin D. Roosevelt Presidential Library and Museum",
+   "publisher": "美国国家档案馆（富兰克林·D·罗斯福总统图书馆）",
+   "url": "https://www.fdrlibrary.gov/",
+   "type": "primary",
+   "accessed": "2026-12-24",
+   "note": "罗斯福文件、照片与口述历史。"
+  },
+  "lib-truman": {
+   "title": "Harry S. Truman Presidential Library and Museum",
+   "publisher": "美国国家档案馆",
+   "url": "https://www.trumanlibrary.gov/",
+   "type": "primary",
+   "accessed": "2026-12-24",
+   "note": "杜鲁门文件与口述历史。"
+  },
+  "lib-eisenhower": {
+   "title": "Dwight D. Eisenhower Presidential Library, Museum and Boyhood Home",
+   "publisher": "美国国家档案馆",
+   "url": "https://www.eisenhowerlibrary.gov/",
+   "type": "primary",
+   "accessed": "2026-12-24",
+   "note": "艾森豪威尔文件与档案。"
+  },
+  "lib-jfk": {
+   "title": "John F. Kennedy Presidential Library and Museum",
+   "publisher": "美国国家档案馆",
+   "url": "https://www.jfklibrary.gov/",
+   "type": "primary",
+   "accessed": "2026-12-24",
+   "note": "肯尼迪文件、录音与口述历史。"
+  },
+  "lib-lbj": {
+   "title": "Lyndon B. Johnson Presidential Library",
+   "publisher": "美国国家档案馆",
+   "url": "https://www.lbjlibrary.gov/",
+   "type": "primary",
+   "accessed": "2026-12-24",
+   "note": "约翰逊文件与口述历史。"
+  },
+  "lib-nixon": {
+   "title": "Richard Nixon Presidential Library and Museum",
+   "publisher": "美国国家档案馆",
+   "url": "https://www.nixonlibrary.gov/",
+   "type": "primary",
+   "accessed": "2026-12-24",
+   "note": "尼克松文件、白宫录音带。"
+  },
+  "lib-carter": {
+   "title": "Jimmy Carter Presidential Library and Museum",
+   "publisher": "美国国家档案馆",
+   "url": "https://www.jimmycarterlibrary.gov/",
+   "type": "primary",
+   "accessed": "2026-12-24",
+   "note": "卡特文件与口述历史。"
+  },
+  "lib-reagan": {
+   "title": "Ronald Reagan Presidential Library and Museum",
+   "publisher": "美国国家档案馆",
+   "url": "https://www.reaganlibrary.gov/",
+   "type": "primary",
+   "accessed": "2026-12-24",
+   "note": "里根文件、广播与影像。"
+  },
+  "lib-clinton": {
+   "title": "William J. Clinton Presidential Library and Museum",
+   "publisher": "美国国家档案馆",
+   "url": "https://www.clintonlibrary.gov/",
+   "type": "primary",
+   "accessed": "2026-12-24",
+   "note": "克林顿文件与口述历史。"
+  },
+  "lib-bush-center": {
+   "title": "George W. Bush Presidential Center",
+   "publisher": "George W. Bush Presidential Library and Museum（非联邦，私设）",
+   "url": "https://www.bushcenter.org/",
+   "type": "primary",
+   "accessed": "2026-12-24",
+   "note": "小布什总统文件与博物馆。"
+  },
+  "lib-hoover-inst": {
+   "title": "Herbert Hoover Institution and Archives（胡佛研究所及档案）",
+   "publisher": "Stanford University, Hoover Institution",
+   "url": "https://www.hoover.org/",
+   "type": "primary",
+   "accessed": "2026-12-24",
+   "note": "胡佛总统文件及当代政策档案。"
+  },
+  "lib-obama-foundation": {
+   "title": "Obama Foundation（奥巴马基金会：总统档案移交说明）",
+   "publisher": "Obama Foundation",
+   "url": "https://www.obamafoundation.org/",
+   "type": "primary",
+   "accessed": "2026-12-24",
+   "note": "奥巴马总统任内文件依《总统文件法》移交国家档案馆（见 catalog.archives.gov）。"
+  },
+  "lib-biden-wh": {
+   "title": "拜登政府档案（白宫官网存档与国家档案馆馆藏）",
+   "publisher": "The White House / NARA",
+   "url": "https://www.whitehouse.gov/wp-content/uploads/2021/01/Transition-Fact-Sheet.pdf",
+   "type": "reference",
+   "accessed": "2026-12-24",
+   "note": "拜登政府（2021–2025）档案检索以 catalog.archives.gov 与白宫存档为准；拜登总统图书馆筹建中。"
+  },
+  "ref-wh-actions": {
+   "title": "Presidential Actions（行政令、备忘录、公告官方存档）",
+   "publisher": "The White House",
+   "url": "https://www.whitehouse.gov/presidential-actions/",
+   "type": "primary",
+   "accessed": "2026-12-24",
+   "note": "历任总统行政令与公告的官方文本入口（含特朗普第二任期行政令）。"
+  },
+  "ref-congress-gov": {
+   "title": "USCongress.gov（法案、记录与投票官方数据库）",
+   "publisher": "美国国会",
+   "url": "https://www.congress.gov/",
+   "type": "primary",
+   "accessed": "2026-12-24",
+   "note": "立法史实（法案编号、签署日期、表决记录）的权威来源。"
+  },
+  "ref-cdc": {
+   "title": "CDC 国家卫生统计中心（死亡统计）",
+   "publisher": "美国疾病控制与预防中心",
+   "url": "https://www.cdc.gov/nchs/",
+   "type": "reference",
+   "accessed": "2026-12-24",
+   "note": "疫情死亡等人口统计口径来源。"
+  },
+  "sec-battlefields": {
+   "title": "American Battlefield Trust（战场保存与内战数据）",
+   "publisher": "American Battlefield Trust（原 Civil War Trust）",
+   "url": "https://www.battlefields.org/",
+   "type": "secondary",
+   "accessed": "2026-12-24",
+   "note": "内战战役、伤亡与战场保存的常用参考。"
+  },
+  "sec-eji": {
+   "title": "Equal Justice Initiative（私刑与 lynching 记录）",
+   "publisher": "Equal Justice Initiative",
+   "url": "https://www.eji.org/",
+   "type": "secondary",
+   "accessed": "2026-12-24",
+   "note": "1877–1950 年间有据可查私刑记录（3400+起）的统计来源。"
+  },
+  "news-ap-midterms26": {
+   "title": "Calling control of Congress in the 2026 midterm elections",
+   "publisher": "Associated Press",
+   "url": "https://ap.org/the-definitive-source/behind-the-news/calling-control-of-congress-in-the-2026-midterm-elections",
+   "type": "news",
+   "accessed": "2026-12-24",
+   "note": "2026-11-03 中期选举：民主党赢得参众两院。"
+  },
+  "news-npr-shutdown25": {
+   "title": "Longest government shutdown in U.S. history ends after 43 days",
+   "publisher": "NPR",
+   "url": "https://www.npr.org/2025-11-13/nx-s1-5606921/longest-government-shutdown-in-u-s-history-ends-after-43-days",
+   "type": "news",
+   "accessed": "2026-12-24",
+   "note": "2025-10-01 至 11-12 创纪录停摆的报道。"
+  },
+  "sec-wiki-2016": {
+   "title": "2016 United States presidential election",
+   "publisher": "Wikipedia（交叉核对用）",
+   "url": "https://en.wikipedia.org/wiki/2016_United_States_presidential_election",
+   "type": "secondary",
+   "accessed": "2026-12-24",
+   "note": "选举结果数字与官方认证一致，仅作快速核对；正式记录见各州认证与国会记录。"
+  },
+  "sec-wiki-2020": {
+   "title": "2020 United States presidential election",
+   "publisher": "Wikipedia（交叉核对用）",
+   "url": "https://en.wikipedia.org/wiki/2020_United_States_presidential_election",
+   "type": "secondary",
+   "accessed": "2026-12-24",
+   "note": "同上。"
+  },
+  "sec-wiki-2024": {
+   "title": "2024 United States presidential election",
+   "publisher": "Wikipedia（交叉核对用）",
+   "url": "https://en.wikipedia.org/wiki/2024_United_States_presidential_election",
+   "type": "secondary",
+   "accessed": "2026-12-24",
+   "note": "同上；2024-11-05 特朗普胜选（选举人312–226并赢得普选票）。"
+  },
+  "lib-ghwb-tamu": {
+   "title": "George H. W. Bush Presidential Library and Museum（Texas A&M）",
+   "publisher": "George Bush Presidential Library and Museum",
+   "url": "https://bush.tamu.edu/",
+   "type": "primary",
+   "accessed": "2026-12-24",
+   "note": "老布什总统文件与博物馆（非联邦，设于德州农工大学）。"
+  },
+  "news-biden-health": {
+   "title": "Joe Biden post-presidency health coverage（2025–2026）",
+   "publisher": "The Hill / NBC News / Washington Times 等",
+   "url": "https://thehill.com/policy/healthcare/5564433-biden-completes-prostate-radiation-treatment/",
+   "type": "news",
+   "accessed": "2026-12-24",
+   "note": "拜登离任后确诊侵袭性前列腺癌并公开治疗进展的系列报道；用于当代条目中的健康事实。"
+  },
+  "news-ap-carter-death": {
+   "title": "Jimmy Carter dies at 100（2024-12-29）",
+   "publisher": "Associated Press / Wikipedia（交叉核对）",
+   "url": "https://apnews.com/article/jimmy-carter-dies-18c198c20352c835bca3eec276020dd7",
+   "type": "news",
+   "accessed": "2026-12-24",
+   "note": "卡特卒日与国葬安排；用于第39任条目。"
+  }
+ }
+}
