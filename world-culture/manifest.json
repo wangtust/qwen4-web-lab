@@ -1,0 +1,16 @@
+{
+  "name": "世界人的一天",
+  "short_name": "世界人",
+  "description": "一部关于世界风俗、城市与跨洲贸易的图文杂志：从土耳其咖啡壶到安第斯山道，看普通人的一天如何被制度、手艺与商路塑造。",
+  "lang": "zh-CN",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf7f0",
+  "theme_color": "#faf7f0",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

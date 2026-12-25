@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>世界人的一天</title>
+  <meta name="description" content="一部关于世界风俗、城市与跨洲贸易的图文杂志：从土耳其咖啡壶到安第斯山道，看普通人的一天如何被制度、手艺与商路塑造。">
+  <meta name="theme-color" content="#faf7f0">
+  <meta property="og:title" content="世界人的一天">
+  <meta property="og:description" content="从咖啡壶到结绳记事：二十五篇关于世界风俗、欧洲历史与跨洲贸易的专题。">
+  <meta property="og:image" content="assets/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23faf7f0'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23a4371a' stroke-width='3'/%3E%3Cpath d='M16 7v18' stroke='%23a4371a' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#app">跳到主要内容</a>
+  <header class="mast">
+    <a class="brand" href="#home">世界人的一天</a>
+    <nav aria-label="主导航">
+      <a href="#home">探索</a>
+      <a href="#timeline">时间轴</a>
+      <a href="#gallery">图像馆</a>
+      <a href="#atlas">线路图</a>
+      <a href="#glossary">术语表</a>
+      <a href="#about">关于</a>
+      <a href="#saved">我的收藏</a>
+    </nav>
+    <form id="search-form" role="search">
+      <button aria-label="搜索"><span class="lens"></span></button>
+      <input id="query" type="search" placeholder="搜索人物、城市、时代或主题" aria-label="搜索全文">
+      <button id="theme-toggle" class="theme-toggle" aria-pressed="false" title="切换夜间/日间">夜</button>
+    </form>
+  </header>
+  <main id="app" tabindex="-1"></main>
+  <footer class="colophon">《世界人的一天》· 纯静态图文杂志，无构建、无追踪。配图来自维基共享资源等开放许可来源，按相应协议署名；AI 示意图标注为「场景示意 / 插画」。</footer>
+  <dialog id="viewer" aria-label="查看大图">
+    <button class="close" aria-label="关闭">×</button>
+    <img alt="">
+    <div class="image-info"></div>
+    <button class="prev" aria-label="上一张">‹</button>
+    <button class="next" aria-label="下一张">›</button>
+  </dialog>
+  <script>window.STORIES = []</script>
+  <script src="chapters/hospitality.js"></script>
+  <script src="chapters/rome.js"></script>
+  <script src="chapters/florence.js"></script>
+  <script src="chapters/amsterdam.js"></script>
+  <script src="chapters/manchester.js"></script>
+  <script src="chapters/berlin.js"></script>
+  <script src="chapters/coffee.js"></script>
+  <script src="chapters/festivals.js"></script>
+  <script src="chapters/tea.js"></script>
+  <script src="chapters/mexico.js"></script>
+  <script src="chapters/ethiopia.js"></script>
+  <script src="chapters/venice.js"></script>
+  <script src="chapters/spice.js"></script>
+  <script src="chapters/silk.js"></script>
+  <script src="chapters/paper.js"></script>
+  <script src="chapters/sugar.js"></script>
+  <script src="chapters/salt.js"></script>
+  <script src="chapters/chocolate.js"></script>
+  <script src="chapters/jingdezhen.js"></script>
+  <script src="chapters/cotton.js"></script>
+  <script src="chapters/inca.js"></script>
+  <script src="chapters/time.js"></script>
+  <script src="chapters/calendar.js"></script>
+  <script src="chapters/bread.js"></script>
+  <script src="chapters/rubber.js"></script>
+  <script src="js/catalog.js"></script>
+  <script src="js/reader.js"></script>
+  <script src="js/timeline.js"></script>
+  <script src="js/gallery.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/atlas.js"></script>
+  <script src="js/glossary.js"></script>
+  <script src="js/about.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
