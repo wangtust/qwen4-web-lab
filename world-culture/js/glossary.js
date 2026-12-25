@@ -50,7 +50,11 @@
     { term: '面包计量法', orig: 'assize of bread', story: 'bread', def: '中世纪英格兰把面包重量与价格同麦价挂钩的法度；名义年份1266，实为晚出汇编的断代。' },
     { term: '面包与马戏', orig: 'panem et circenses', story: 'bread', def: '尤维纳尔讽喻罗马：给得起粮食与娱乐的子民懒得问权力从何而来——粮食即政治。' },
     { term: '流血的木头', orig: 'caoutchouc', story: 'rubber', def: '原住民对橡胶树的称呼，经法国测量队进入欧洲；英语 rubber 一词在1770—1778年间因擦铅笔痕的用途而普及。' },
-    { term: '硫化', orig: 'vulcanization', story: 'rubber', def: '硫磺与橡胶共热使其耐冷耐热、弹性可复；以火神 Vulcan 命名，把橡胶从奇品变成工业材料。' }
+    { term: '硫化', orig: 'vulcanization', story: 'rubber', def: '硫磺与橡胶共热使其耐冷耐热、弹性可复；以火神 Vulcan 命名，把橡胶从奇品变成工业材料。' },
+    { term: '干面', orig: 'itriyya', story: 'bread', def: '阿拉伯语对干面条的称呼：1154年 al-Idrisi 记录西西里 Trabia 批量生产并出口，早于马可·波罗返威尼斯一百多年。' },
+    { term: '盐走私者', orig: 'faux-saunage', story: 'salt', def: '法语「私盐」：利用旧制度 gabelle 各税区差价走私盐的人；税差本身就是走私的动机。' },
+    { term: '调温', orig: 'conching', story: 'chocolate', def: '以 conche 机搅拌充气巧克力浆的工序，林特1879年发明，赋予丝滑质地，是瑞士巧克力的技术根基。' },
+    { term: '闰秒', orig: 'leap second', story: 'time', def: '为协调原子时与地球自转而给 UTC 增补的秒，1972年被接受；因积累误差，计划于2035年取消。' }
   ];
 
   window.renderGlossary = function () {

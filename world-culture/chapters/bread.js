@@ -29,14 +29,15 @@ window.STORIES.push({
     {
       "title": "白面粉与磨坊的工业化",
       "paragraphs": [
-        "18世纪末，美国人 Oliver Evans 把磨坊改成连续作业的自动流水线；19世纪后期钢辊磨取代石磨，可以大规模分离胚芽与麸皮，产出洁白、廉价、耐存的面粉。此前「细白面粉」是身份的象征——筛得越细越贵，粗黑全麦才是穷人的粮食；辊磨之后，白面粉反转为大众食品，而「全麦=健康」的观念要到20世纪营养学兴起才倒转。［9］［8］",
+        "18世纪末，美国人 Oliver Evans 把磨坊改成连续作业的自动流水线；19世纪后期钢辊磨（Sulzberger 制式）商业化，布达佩斯的 Walzmühle 是其最成功的例子，英国的采用反而迟缓。钢辊可以大规模分离胚芽与麸皮，产出洁白、廉价、耐存的面粉。此前「细白面粉」是身份的象征——筛得越细越贵，粗黑全麦才是穷人的粮食；辊磨之后，白面粉反转为大众食品，而「全麦=健康」的观念要到20世纪营养学兴起才倒转。［9］［8］［15］",
         "美国饮食改革家 Sylvester Graham 在19世纪宣扬全麦与清淡饮食，「Graham flour」与全麦饼干（graham cracker）即以其命名——面包第一次成为健康运动的旗号。同期英国围绕《谷物法》的争论（1815年谷物法护租、1846年废除）把面包价格变成自由贸易与土地利益的国辩。［8］［10］"
       ]
     },
     {
       "title": "一碗面：四千年",
       "paragraphs": [
-        "把镜头调向东方：青海喇家遗址（齐家文化，约前2000年）出土倒扣陶碗下的炭化面条——小米（粟与黍）所制，经 Nature 报道为迄今最早的面条实物，遗址毁于地震与洪水，被称为「东方庞贝」。面条与面包是同一团面团的两个世界：一个烙于灰与灶，一个煮于水与鼎。［3］［13］",
+        "把镜头调向东方：青海喇家遗址（齐家文化，约前2000年）出土倒扣陶碗下的炭化面条——小米（粟与黍）所制，经 Nature 报道为迄今最早的面条实物，遗址毁于地震与洪水，被称为「东方庞贝」。随后的复现实验又提示：仅靠小米或许不足以成面，工艺中或另有环节。面条与面包是同一团面团的两个世界：一个烙于灰与灶，一个煮于水与鼎。［3］［13］［16］",
+        "干面则有自己的文字史：1154年，阿拉伯地理学家 al-Idrisi 为西西里诺曼王 Roger II 舆图时记录，巴勒莫东郊的 Trabia 以水磨碾磨杜兰小麦制 itriyya（干面），「船载出口」至 Calabria、穆斯林地区与基督教地区——这是意大利土地上最早的面食生产文字记录，比马可·波罗1295年返回威尼斯早了一百多年。更早，《耶路撒冷塔木德》（3—5世纪）记煮面团 itrium，贺拉斯（前1世纪）提炸面片 lagana，1279年热那亚一份士兵清册已列 maccaroni。［14］",
         "「马可·波罗把面条带回意大利」是流行谣言：《马可波罗行纪》本身说东方的面「与他常在意大利吃的差不多」；意大利的面食商业记录早于他的旅行。这个「发现」故事实为1920年代北美通心粉杂志《The Macaroni Journal》编辑的伪造。阿拉伯人把干面（itriyya）传入地中海的说法亦属传说，但干面工业确在中世纪的地中海繁荣。面条的世界史，没有单一起点。［6］"
       ]
     },
@@ -55,6 +56,8 @@ window.STORIES.push({
     {"date": "1815年", "label": "英国《谷物法》护租，面包价格成国辩"},
     {"date": "1847年", "label": "欧洲谷价与面包骚动（但泽、巴黎等地）"},
     {"date": "1846年", "label": "英国废除《谷物法》，转向自由贸易"},
+    {"date": "1154年", "label": "al-Idrisi 记录西西里Trabia批量生产出口干面 itriyya"},
+    {"date": "1279年", "label": "热那亚士兵清册出现 maccaroni"},
     {"date": "19世纪末", "label": "钢辊磨粉商业化，白面粉大规模变廉价"},
     {"date": "2005年", "label": "喇家遗址四千年小米面条发表，引发起源论战"}
   ],
@@ -96,6 +99,9 @@ window.STORIES.push({
     {"name": "维基百科：谷物法（Corn Laws）", "url": "https://en.wikipedia.org/wiki/Corn_Laws"},
     {"name": "维基百科：玛丽·安托瓦内特", "url": "https://en.wikipedia.org/wiki/Marie_Antoinette"},
     {"name": "PNAS：Shubayqa 1 一万四千四百年前的面包", "url": "https://www.pnas.org/doi/10.1073/pnas.1803107115"},
-    {"name": "BBC：中国发现最早面条（2005）", "url": "https://news.bbc.co.uk/2/hi/science/nature/4335160.stm"}
+    {"name": "BBC：中国发现最早面条（2005）", "url": "https://news.bbc.co.uk/2/hi/science/nature/4335160.stm"},
+    {"name": "Aramco World：面条的西行之路", "url": "https://archive.aramcoworld.com/issue/201301/pasta.s.winding.way.west.htm"},
+    {"name": "Mills Archive：磨粉史（钢辊磨章）", "url": "https://millsarchive.org/2016/09/06/from-quern-to-computer-the-history-of-flour-milling/10/"},
+    {"name": "PlateTales：马可·波罗与面的年表", "url": "https://www.platetales.com/stories/did-marco-polo-bring-pasta-to-italy"}
   ]
 });

@@ -8,13 +8,13 @@ window.STORIES.push({
     {
       "title": "球戏与「流血的木头」",
       "paragraphs": [
-        "前哥伦布时代的中美洲人已会取橡胶：乳胶与果汁混合，做成球戏用的重球——球戏是仪式也是城邦政治。欧洲人最初在亚马逊认识它：1736年法国大地测量小队（La Condamine 等）把当地人称为「流血的木头」的 caoutchouc 样本带回巴黎；英语在1770年代因 Priestley 注意到它能擦去铅笔痕而流行开 rubber 一词——不过近年研究指出，Priestley 本人并未写下 rubber，术语是在1770—1778年间普及的。［1］［10］"
+        "前哥伦布时代的中美洲人已会取橡胶：乳胶与果汁混合，做成球戏用的重球——球戏是仪式也是城邦政治，奥尔梅克、玛雅与阿兹特克在三千年间持续使用橡胶球。欧洲人最初在亚马逊认识它：1736年法国大地测量小队（La Condamine 等）把当地人称为「流血的木头」的 caoutchouc 样本带回巴黎；英语在1770年代因 Priestley 注意到它能擦去铅笔痕而流行开 rubber 一词——不过近年研究指出，Priestley 本人并未写下 rubber，术语是在1770—1778年间普及的。［1］［10］［13］"
       ]
     },
     {
       "title": "从黏到弹",
       "paragraphs": [
-        "早期橡胶夏天黏、冬天脆，只能用作雨衣与胶粘剂。1823年苏格兰化学家 Mackintosh 用煤焦油石脑油溶解橡胶、夹于两布之间，做出不黏的防水布，mackintosh 一词进入英语。但真正的转折是硫化：1839年 Goodyear 在债务与失败之间摸索出硫磺与橡胶共热的新路径（「炉上偶然掉落」的故事细节众说纷纭，他同年已就硫磺-橡胶组合取得专利），1844年获美国专利3633号；以火神 Vulcan 命名的硫化，让橡胶从此耐冷耐热、弹性可复。［9］［2］［3］",
+        "早期橡胶夏天黏、冬天脆，只能用作雨衣与胶粘剂。1823年苏格兰化学家 Mackintosh 用煤焦油石脑油溶解橡胶、夹于两布之间，做出不黏的防水布，mackintosh 一词进入英语。但真正的转折是硫化：1839年 Goodyear 在债务与失败之间摸索出硫磺与橡胶共热的新路径（「炉上偶然掉落」的故事细节众说纷纭，他同年已就硫磺-橡胶组合取得专利），1844年获美国专利3633号；以火神 Vulcan 命名的硫化，让橡胶从此耐冷耐热、弹性可复。英国人 Hancock 1842年见到美国硫处理橡胶样品后跟进研究，1843年11月21日在英国申请临时专利——比 Goodyear 的美国申请（1844年1月30日）早八周；「vulcanization」一词依 Hancock 自述出自 Brockendon 之手；Goodyear 当时尚未在英国申请专利。［9］［2］［3］［12］",
         "硫化把橡胶从奇品变成材料：鞋、管、绳、绝缘层——以及即将来到的轮胎。工业对弹性材料的需求，即将把一种树汁变成全球商品。［2］［3］"
       ]
     },
@@ -36,7 +36,7 @@ window.STORIES.push({
       "title": "种子离开亚马逊",
       "paragraphs": [
         "转折点是1876年：英国人 Henry Wickham 采集约七万粒橡胶种子，经 Kew 植物园送往锡兰与新加坡；约两千余株成活，南洋种植园由此建立，巴西的野生垄断在二十年内崩塌。wickham 的「走私英雄」叙事部分出于自我夸饰：当时巴西并无出口禁令，船也是定期航次。［7］",
-        "福特则反向操作：1928年在亚马逊腹地建立 Fordlandia，试图把种植园橡胶带回原产地——把美国式工作纪律、饮食与居住规则强加于工人与环境，失败于病虫害与管理冲突，1945年放弃。二战期间合成橡胶（德国的 Buna、美国的计划）更把橡胶从树上部分解放。黑金的故事，最终是一部「材料迁移史」。［8］"
+        "福特则反向操作：1928年在亚马逊腹地建立 Fordlandia，试图把种植园橡胶带回原产地——把美国式工作纪律、饮食与居住规则强加于工人与环境，失败于病虫害与管理冲突，1945年放弃。二战期间合成橡胶（德国的 Buna、美国的计划）更把橡胶从树上部分解放。而产业重心早已迁移：2024年全球约1480万吨天然橡胶产量中，泰国占32%、印尼15%、科特迪瓦11%、越南9%，前五位合计74%——亚马逊反而回到了边缘。黑金的故事，最终是一部「材料迁移史」。［8］［14］"
       ]
     },
     {
@@ -51,6 +51,7 @@ window.STORIES.push({
     {"date": "1770年", "label": "Priestley 注意到橡胶的擦除性；rubber 一词随后普及"},
     {"date": "1823年", "label": "Mackintosh 专利橡胶布防水法"},
     {"date": "1839年", "label": "Goodyear 摸索出硫化方向并就硫磺-橡胶取得专利"},
+    {"date": "1843年", "label": "Hancock 获英国硫化临时专利，早于 Goodyear 美国申请八周"},
     {"date": "1844年", "label": "Goodyear 获美国专利3633号（硫化）"},
     {"date": "1876年", "label": "Wickham 把约七万粒橡胶种子送往 Kew"},
     {"date": "1896年", "label": "马瑙斯亚马逊剧院落成：橡胶财富的顶点"},
@@ -98,6 +99,9 @@ window.STORIES.push({
     {"name": "维基百科：Fordlandia", "url": "https://en.wikipedia.org/wiki/Fordlandia"},
     {"name": "维基百科：Charles Macintosh", "url": "https://en.wikipedia.org/wiki/Charles_Macintosh"},
     {"name": "维基百科：Hevea brasiliensis", "url": "https://en.wikipedia.org/wiki/Hevea_brasiliensis"},
-    {"name": "Project Gutenberg：The Casement Report", "url": "https://www.gutenberg.org/files/50573/50573-h/50573-h.htm"}
+    {"name": "Project Gutenberg：The Casement Report", "url": "https://www.gutenberg.org/files/50573/50573-h/50573-h.htm"},
+    {"name": "Science Museum：Thomas Hancock 条目", "url": "https://collection.sciencemuseumgroup.org.uk/people/ap30249"},
+    {"name": "MIT News：中美洲的橡胶球", "url": "https://news.mit.edu/2010/mayaball-0524"},
+    {"name": "Commodity Origins：天然橡胶的产地与份额", "url": "https://commodityorigins.com/commodities/natural-rubber"}
   ]
 });

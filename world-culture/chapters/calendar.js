@@ -22,7 +22,7 @@ window.STORIES.push({
     {
       "title": "中国：把太阳藏在月亮里",
       "paragraphs": [
-        "中国行阴阳合历：月以朔望（合朔）定，大月30天、小月29天；年以闰月补齐与回归年的差。而「二十四节气」是把黄道分成24段的纯太阳坐标——立春、春分、大暑——本质是一部藏在农历里的太阳历，指导农事。前104年汉武帝行《太初历》，确立以春首月为岁首的传统；元代郭守敬等同治《授时历》，以365.2425天为回归年，与格里高利历同值而早三百年，其观测基地即登封观星台（郭守敬高表）。［5］［6］［9］［11］",
+        "中国行阴阳合历：月以朔望（合朔）定，大月30天、小月29天；年以闰月补齐与回归年的差。而「二十四节气」是把黄道分成24段的纯太阳坐标——立春、春分、大暑——本质是一部藏在农历里的太阳历，指导农事；2016年，二十四节气被联合国教科文组织列入人类非物质文化遗产代表作名录。前104年汉武帝行《太初历》，确立以春首月为岁首的传统；元代郭守敬等同治《授时历》，以365.2425天为回归年，与格里高利历同值而早三百年，其观测基地即登封观星台（郭守敬高表）。［5］［6］［9］［11］［12］",
         "1912年1月，中华民国临时政府以阳历纪年（孙文通电、袁世凯公报先后发布），农历退出官方而留于民间：春节、节气与干支继续在民间生活里计数。两套历法并行至今，是「一年的开始」可以协商的最日常证据。［5］"
       ]
     },
@@ -30,6 +30,7 @@ window.STORIES.push({
       "title": "不看季节的月亮",
       "paragraphs": [
         "伊斯兰历干脆放弃与太阳对齐：纯阴历，12个月约354或355天，以622年希吉拉（穆罕默德迁徙麦地那）为元年；月首由新月观测或推算决定。于是斋月每年提前约十一天，在四季里轮转——朝觐与斋戒因此可以在任何季节完成。［7］",
+        "但「月首」如何决定，至今仍是争论：宗教实践传统上依赖新月观测（ru'ya），民事历法则常用推算表（hisab）；两者在国家与教派之间分歧持久——新加坡、马来西亚、文莱与印尼采用月光可见性判据（imkanur rukyah：日落时月高度与日月角距门槛），而另一些社群坚持肉眼见月。十二个朔望月约33年轮遍一次四季，是这套历法最显著的代价与特征。［13］",
         "犹太历则走阴阳合历之路，以闰月（加一个普尔月）对齐太阳年，使逾越节留在春天。与中国的选择类似，但规则与神学解释各不相同：历法的「对错」从来是文明自己的约定。［7］"
       ]
     },
@@ -59,7 +60,8 @@ window.STORIES.push({
     {"date": "1873年", "label": "日本改用太阳历：明治五年十二月三日成明治六年一月一日"},
     {"date": "1912年", "label": "中华民国采用阳历纪年，农历留于民间"},
     {"date": "1918年", "label": "苏维埃俄国改历，1月31日之后是2月14日"},
-    {"date": "1926年", "label": "土耳其采用格里高利历"}
+    {"date": "1926年", "label": "土耳其采用格里高利历"},
+    {"date": "2016年", "label": "二十四节气列入 UNESCO 人类非物质文化遗产代表作名录"}
   ],
   "people": [
     {"name": "索西杰涅斯", "original": "Sosigenes of Alexandria", "years": "前1世纪", "role": "亚历山大港天文学家", "bio": "协助凯撒改历，把回归年取为365.25天；儒略历的技术起点。"},
@@ -99,6 +101,8 @@ window.STORIES.push({
     {"name": "维基百科：法国共和历（French Republican Calendar）", "url": "https://en.wikipedia.org/wiki/French_Republican_Calendar"},
     {"name": "维基百科：节气（Solar term）", "url": "https://en.wikipedia.org/wiki/Solar_term"},
     {"name": "维基百科：Sosigenes", "url": "https://en.wikipedia.org/wiki/Sosigenes"},
-    {"name": "维基百科：登封观星台（Gaocheng Observatory）", "url": "https://en.wikipedia.org/wiki/Gaocheng_Astronomical_Observatory"}
+    {"name": "维基百科：登封观星台（Gaocheng Observatory）", "url": "https://en.wikipedia.org/wiki/Gaocheng_Astronomical_Observatory"},
+    {"name": "UNESCO：二十四节气（人类非物质文化遗产）", "url": "https://ich.unesco.org/en/RL/the-twenty-four-solar-terms-knowledge-in-china-of-time-and-practices-developed-through-observation-of-the-sun-s-annual-motion-00647"},
+    {"name": "NASA：历法及其历史（伊斯兰历章）", "url": "https://eclipse.gsfc.nasa.gov/SEhelp/calendars.html"}
   ]
 });
