@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 9 章 进阶专题 · 并行计算理论与算法</title>
+<meta name="description" content="并行复杂度类 NC、P 完全性与归约；解释多项式规模和多对数深度的含义；结合随机化算法讨论期望界和高概率界；明确已知结论和开放问题。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%3E%3Cpath%20d=%27M4%204L12%2012%27%20stroke=%27%231d2733%27/%3E%3Ccircle%20cx=%274%27%20cy=%274%27%20r=%272.6%27%20fill=%27%23bf3f2b%27/%3E%3Ccircle%20cx=%2712%27%20cy=%2712%27%20r=%272.6%27%20fill=%27%23177066%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/css/main.css">
+<link rel="stylesheet" href="../assets/css/viz.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark">⫴</span> 并行计算理论与算法</a>
+    <nav class="ch-nav" data-nav aria-label="章节导航"></nav>
+    <label style="font-size:0.78rem;color:var(--ink-3);white-space:nowrap;display:inline-flex;align-items:center;gap:0.3em" title="减少动态效果">
+      <input type="checkbox" id="rm-toggle"> 减少动效
+    </label>
+  </div>
+</header>
+
+<main class="wrap">
+
+<div class="chapter-head">
+  <div class="kicker">第 09 章 · ADVANCED TOPICS</div>
+  <h1>进阶专题：<span class="term" data-term="NC 类">NC</span>、<span class="term" data-term="P 完全">P 完全</span>与概率的界</h1>
+  <div class="subtitle">已知结论与开放问题的边界在哪里</div>
+  <div class="ch-meta">先修：全书 · 本章以对照表与陈述辨析为主 · 引用见页底</div>
+</div>
+
+<div class="toc-box prose">
+  <div class="toc-title">本章目录</div>
+  <ol>
+    <li><a href="#sec-9-1">NC：多项式规模、<span class="term" data-term="多对数">多对数</span>深度</a></li>
+    <li><a href="#sec-9-2">P 完全性与归约：「本质串行」的精确含义</a></li>
+    <li><a href="#sec-9-3">随机化：期望界与<span class="term" data-term="期望界 / 高概率界">高概率</span>界</a></li>
+    <li><a href="#sec-9-4">已知与开放：一张诚实的清单</a></li>
+    <li><a href="#sec-9-5">练习</a></li>
+  </ol>
+</div>
+
+<h2 id="sec-9-1"><span class="sec-no">9.1</span>NC：多项式规模、多对数深度</h2>
+<div class="prose">
+  <p><b>NC</b>（Numerical/PolyLogarithmic Circuits）= 能用「<b>多项式多个</b>处理器、<b>多对数深度</b>（(log n)^O(1) 轮）」解决的决策问题类。等价的算法语言：PRAM 上多项式处理器、O(log^k n) 时间（k 为常数）。两个形容词缺一不可：</p>
+  <ul class="tight">
+    <li><b>多项式规模/处理器</b>排除「用 2^n 个处理器换 1 轮」的作弊——资源总量必须现实；</li>
+    <li><b>多对数深度</b>排除「用 log 轮之外的深度换简单」——深度才是并行可扩展性的度量（第 2 章的 S）。</li>
+  </ul>
+  <p>已知在 NC 里（本站已推导或引用过）：归并排序（Θ(log² n) 跨度，二分图模型<sup class="src" data-src="S2"><a href="sources.html#S2">[S2]</a></sup> §5.1）、前缀和/扫描（O(log n)<sup class="src" data-src="S2"><a href="sources.html#S2">[S2]</a></sup> §4.1）、链表排名（O(log n) 跨度<sup class="src" data-src="S16"><a href="sources.html#S16">[S16]</a></sup>）、树收缩类计算（O(log n)<sup class="src" data-src="S17"><a href="sources.html#S17">[S17]</a></sup>）。</p>
+  <p><b>确定性（去随机化）结果也要分模型与年代说清</b>（第二轮审校修正，见 <code>docs/research-notes.md</code>）：</p>
+  <ul class="tight">
+    <li><b>MIS ∈ NC（确定性）</b>：Karp–Wigderson 1985 给出第一个确定性 NC 算法（O(log⁴ n)）；Luby 1986 用成对独立性去随机化其 Monte Carlo 算法，得确定性 O(log² n) 时间、多项式处理器，确立 MIS ∈ NC²<sup class="src" data-src="S12"><a href="sources.html#S12">[S12]</a></sup>；后续「双线性目标」去随机化框架压到 Õ(log² n) 时间、(m+n)n^<sup>o(1)</sup> 处理器<sup class="src" data-src="S27"><a href="sources.html#S27">[S27]</a></sup>。</li>
+    <li><b>工作高效确定性 MIS 已解决（近期）</b>：FOCS 2025 给出 O((m+n)·polyloglog n) 工作 + poly(log n) 深度<sup class="src" data-src="S28"><a href="sources.html#S28">[S28]</a></sup>；2026 年 Hutton–Melrod（与 Ghaffari–Jiang 独立平行）给出 O(n+m) 工作 + poly(log n) 深度——即「工作高效的确定性并行 MIS」不再是开放问题<sup class="src" data-src="S29"><a href="sources.html#S29">[S29]</a></sup>。</li>
+    <li><b>无向连通性 ∈ NC²</b>：邻接矩阵在布尔半环上反复平方，⌈log n⌉ 次平方得传递闭包——多项式工作、多对数深度、<b>确定性</b>；单调电路族下深度下界 Ω(log² n)（Karchmer–Wigderson），即 log² 深度在单调族内最优<sup class="src" data-src="S26"><a href="sources.html#S26">[S26]</a></sup>。仍开放的是<b>传递闭包瓶颈</b>：能否同时做到 polylog 深度与近线性规模<sup class="src" data-src="S26"><a href="sources.html#S26">[S26]</a></sup>。</li>
+    <li><b>分布式模型另算</b>：分布式 MIS 的确定性 polylog 轮数由 STOC 2020 的 polylog 确定性网络分解解决（回答了 Linial 数十年的问题）<sup class="src" data-src="S30"><a href="sources.html#S30">[S30]</a></sup>。给问题贴「开放」标签前必须先问：哪个模型？哪一年？工作高效与否？</li>
+  </ul>
+  <p>注意「均匀 NC」（uniform NC）的额外要求：存在对数空间机器枚举电路族——工程语境里通常默认满足。</p>
+</div>
+
+<h2 id="sec-9-2"><span class="sec-no">9.2</span>P 完全性与归约：「本质串行」的精确含义</h2>
+<div class="prose">
+  <p><b>P</b> = 多项式时间顺序可解。<b>P 完全</b>：P 中最难的一类——任何 P 问题都能对数空间归约到它。含义：若某个 P 完全问题有多项式时间<b>并行</b>算法（poly 处理器 + polylog 深度），则 NC = P。所以「X 是 P 完全」= 「X 本质串行（除非 NC = P）」的精确数学表达。</p>
+  <p>教科书结论：电路值问题（CVP，给定电路与输入求输出）是 P 完全的典范<sup class="src" data-src="S7"><a href="sources.html#S7">[S7]</a></sup> 语境（HTCS 第 17 章讨论 PRAM 与电路模拟；P 完全性的标准出处为 Cook 1974 / Jones 系列工作，本站未逐篇核对原文，<b>标记为二手结论</b>）。直观理解：CVP 的依赖链就是电路深度，而「模拟任意顺序计算」正是串行性的本体——本站第 3 章的「电路深度 = 跨度」是它的微观版本。</p>
+  <div class="callout gap">
+    <span class="callout-title">标记：未直接核实的书目</span>
+    「CVP 是 P 完全」「NC ≠ P 是开放问题」属领域公认结论，但本站查阅日未下载 1974 年原始论文逐行核对（资料页 S7/S11 类似地标注核实级别）。引用时请回溯原始文献。
+  </div>
+</div>
+
+<h2 id="sec-9-3"><span class="sec-no">9.3</span>随机化：期望界与高概率界</h2>
+<div class="prose">
+  <p>随机化并行算法的「运行时间」是随机变量，界有两种形态，<b>强度不同、用途不同</b>：</p>
+  <ul class="tight">
+    <li><b>期望界</b> E[T] ≤ f(n)：由线性期望直接可得（如 Luby MIS 每轮边数期望减半 → E[总工作] = O(m)<sup class="src" data-src="S2"><a href="sources.html#S2">[S2]</a></sup> §6.6）。弱点：期望可能被极端尾部拉高——「平均很快」不保证「这次很快」。</li>
+    <li><b>高概率界</b>（w.h.p.，失败概率 ≤ n^(−c) 对任意常数 c）：需要浓度不等式。Luby 的轮数界走 Markov：P[M_i ≥ 1] ≤ E[M_i] = m·2^{−i}，取 i = k log m 得轮数 O(log m) w.h.p.；快排的递归深度走 Chernoff（定理 5.1<sup class="src" data-src="S2"><a href="sources.html#S2">[S2]</a></sup>）+ union bound 得深度 O(log n) w.h.p. → 跨度 O(log² n) w.h.p.。</li>
+  </ul>
+  <p><b>概率条件必须随陈述给出</b>：独立性（每轮重抽优先级）、种子（可复现性）、以及「条件期望可连乘」这类技术前提（Luby 分析里「每轮随机数独立于历史」是关键一步<sup class="src" data-src="S2"><a href="sources.html#S2">[S2]</a></sup>）。第 6 章练习 5-3 的教训：对抗者看穿随机源，最坏情况回归。</p>
+  <p><b>RNC</b> = 随机化 NC：多项式处理器、多对数深度。误差定义<b>约定不统一</b>，引用时须跟随被引文本：接受侧错误概率常数小于 1、单边错误（拒绝侧错误为 0）是常见约定——哈佛课程讲义取「x∈L 时接受概率 ≥ 1/2」<sup class="src" data-src="S31"><a href="sources.html#S31">[S31]</a></sup>；ETH 课程章节取「正确概率 ≥ 2/3」并附放大练习<sup class="src" data-src="S33"><a href="sources.html#S33">[S33]</a></sup>；Ruzzo 专著取「误差至多 1/4」<sup class="src" data-src="S32"><a href="sources.html#S32">[S32]</a></sup>。因为误差是常数，k 次<b>独立</b>重复 + 投票（或对接受侧取交）即可把它放大到任意小常数乃至指数小——「可放大」成立的前提是独立重复，本站第 6 章 Luby 分析里「每轮重抽随机数、条件期望可连乘」正是同一前提。</p>
+  <p>已知在 RNC：连通分量、MIS、最小生成树（Karger–Klein–Tarjan 的随机线性时间算法是顺序版本<sup class="src" data-src="S1"><a href="sources.html#S1">[S1]</a></sup> 语境）。但注意：MIS 与连通性<b>同时也在 NC</b>（确定性算法存在，见 9.1）——「在 RNC」不意味着「必须随机化」。RNC = NC 是否成立仍是基础开放问题<sup class="src" data-src="S33"><a href="sources.html#S33">[S33]</a></sup>。</p>
+</div>
+
+<h2 id="sec-9-4"><span class="sec-no">9.4</span>已知与开放：一张诚实的清单</h2>
+<div class="prose">
+  <table class="data">
+    <caption>本站核实过的结论与开放问题（核实级别见资料页）</caption>
+    <thead><tr><th>命题</th><th>状态</th><th>依据 / 缺口</th></tr></thead>
+    <tbody>
+      <tr><td>扫描、归并排序、链表排名、树收缩 ∈ NC</td><td>已知（有算法）</td><td>[S2] §4–5、[S16]、[S17]；跨度界见各章</td></tr>
+      <tr><td>MIS ∈ NC（确定性 polylog 深度）</td><td>已知</td><td>Karp–Wigderson 1985 O(log⁴ n)；Luby 去随机化 O(log² n)（MIS ∈ NC²）[S12]；双线性去随机化 Õ(log² n)、(m+n)n^o(1) 处理器 [S27]</td></tr>
+      <tr><td>工作高效确定性 MIS（O(n+m) 工作 + polylog 深度）</td><td>已知（近期解决）</td><td>FOCS 2025：(m+n)·polyloglog 工作 [S28]；2026 Hutton–Melrod / Ghaffari–Jiang：O(n+m) 工作 [S29]</td></tr>
+      <tr><td>无向连通性 ∈ NC²（反复平方，确定性）</td><td>已知</td><td>多项式工作、polylog 深度；单调深度下界 Ω(log² n) [S26]</td></tr>
+      <tr><td>分布式确定性 MIS：polylog 轮</td><td>已知（2020 解决）</td><td>STOC 2020 polylog 确定性网络分解，回答 Linial 问题 [S30]</td></tr>
+      <tr><td>连通分量、MIS ∈ RNC（随机化 polylog 深度）</td><td>已知</td><td>[S2] §6.4/§6.6、[S12]、[S21]、[S18]；注意二者同时也在 NC</td></tr>
+      <tr><td>最优调度（最少步数）是 NP-hard</td><td>已知</td><td>[S15] Ullman 1975（经 [S2] §8.3 转引）</td></tr>
+      <tr><td>字长 O(log n) 的 PRAM 上整数排序最优（O(n) 工作 + polylog 跨度）</td><td><b>开放</b></td><td>[S34] §7 与 [S2] §5.4 原文陈述；字长 n^ε 时已解决（Sen 2003：EREW、O(log n) 时间、n/log n 处理器）；多项式范围随机化最优（Rajasekaran–Reif 1989）[S34]</td></tr>
+      <tr><td>一般图上 polylog 深度构造 BFS 树</td><td><b>开放</b></td><td>[S2] §6.3 原文陈述；注意开放的是「树」（父指针），BFS 距离/层结构可经反复平方在 NC 内计算</td></tr>
+      <tr><td>传递闭包瓶颈：polylog 深度 + 近线性规模的可达性</td><td><b>开放</b></td><td>[S26]；反复平方给 polylog 深度但规模超线性</td></tr>
+      <tr><td>NC = P ？ / RNC = NC ？</td><td><b>开放</b></td><td>标准开放问题；RNC = NC 见 [S33]；NC = P 为领域公认结论（原始文献未逐行核对，二手标记）</td></tr>
+      <tr><td>多项式处理器下 n 位乘法 Ω(log n / log log n)</td><td>已知（下界）</td><td>[S7] Karp–Ramachandran 1990</td></tr>
+    </tbody>
+  </table>
+  <p>使用规则：表里「已知（有算法）」的结论可以依赖；「开放」的命题在任何工程决策里都<b>不能</b>当作已有保证；「二手标记」的结论引用前回溯原始文献。把这三档分清楚，是理论素养的一部分。</p>
+</div>
+
+<h2 id="sec-9-5"><span class="sec-no">9.5</span>练习</h2>
+
+<div class="exercise">
+  <div class="ex-head"><span class="ex-tag">练习 9-1</span>归类</div>
+  <div class="ex-body">
+    <p class="ex-q">把下列对象归入 NC / RNC / P（可能多类）：归并排序、Luby MIS、连通分量（确定性 hook+compress 教学版）、CVP、链表排名。</p>
+    <details><summary>提示</summary><div class="ex-reveal">看是否有已知的 polylog 深度算法；确定性教学版连通分量是 O(log² n) 深度——它其实也在 NC 里（多对数！）。</div></details>
+    <details><summary>解答</summary><div class="ex-reveal">归并排序、链表排名 ∈ NC（O(log² n)、O(log n) 跨度）；教学版 hook+compress 连通分量深度 O(log² n) = polylog → 也在 NC（注意：这里指本站教学版算法的界；「线性工作 + 最优深度」是另一维优化）；Luby MIS ∈ RNC，且确定性 NC 算法同样存在（Karp–Wigderson、Luby 去随机化，见 9.1）——「在 RNC」不是「只能随机化」；CVP 是 P 完全（∈ P，除非 NC=P 否则 ∉ NC）。</div></details>
+  </div>
+</div>
+
+<div class="exercise">
+  <div class="ex-head"><span class="ex-tag">练习 9-2</span>界的形态</div>
+  <div class="ex-body">
+    <p class="ex-q">「E[轮数] = O(log m)」与「轮数 = O(log m) w.h.p.」对使用者意味着什么不同？举一个「期望好但尾部坏」的直觉例子。</p>
+    <details><summary>提示</summary><div class="ex-reveal">SLA / 最坏延迟敏感场景需要 w.h.p.；摊销分析可以用期望。</div></details>
+    <details><summary>解答</summary><div class="ex-reveal">期望界允许「偶尔极慢」拉高平均——做批量摊销（如多次查询平均）可接受；做单次请求的延迟承诺（SLA）必须 w.h.p. 或最坏界。直觉例子：快排期望 O(n log n) 但最坏 O(n²)——「平均很快」的运行在对抗输入下单次可以慢到不可用；随机化把它变成「坏情况概率 n^(−c)」而非消除。</div></details>
+  </div>
+</div>
+
+<div class="exercise">
+  <div class="ex-head"><span class="ex-tag">练习 9-3</span>归约的方向</div>
+  <div class="ex-body">
+    <p class="ex-q">「若 MIS ∈ NC 则连通分量 ∈ NC」与「若连通分量 ∈ NC 则 MIS ∈ NC」哪个方向更自然？用本站第 6 章的算法结构说明。</p>
+    <details><summary>提示</summary><div class="ex-reveal">MIS 是「更局部」的问题；连通分量常由「迭代求 MIS / 收缩」构造。</div></details>
+    <details><summary>解答</summary><div class="ex-reveal">MIS → 连通分量方向更自然：经典构造是「反复求 MIS、收缩、递归」或「MIS 分解 + 低直径分解」，即 MIS 的 oracle 给连通分量 polylog 深度算法；反向（用连通分量 oracle 求 MIS）没有同样直接的构造。第二轮审校补充：这两个方向的「去随机化」在 NC 意义下都已有确定性算法（MIS：Luby 去随机化等 [S12, S27]；连通性：反复平方 [S26]）；真正长期开放的是<b>工作高效</b>维度（MIS 的线性工作确定性版本 2025/2026 才解决 [S28, S29]）与<b>分布式模型</b>的确定性版本（2020 年随网络分解解决 [S30]）。对称性打破曾是难点，但「开放」标签必须写明模型与年代。</div></details>
+  </div>
+</div>
+
+<div class="exercise">
+  <div class="ex-head"><span class="ex-tag">练习 9-4</span>开放问题的工程含义</div>
+  <div class="ex-body">
+    <p class="ex-q">「一般整数 O(n) 工作 + polylog 跨度排序开放」对你的日常工程选择意味着什么？（提示：顺序基数排序、并行 sample sort、计数排序的适用域。）</p>
+    <details><summary>提示</summary><div class="ex-reveal">开放 ≠ 不可用：现有 trade-off（O(n^α) 工作、非 polylog 跨度）已够多数场景。</div></details>
+    <details><summary>解答</summary><div class="ex-reveal">意味着：键范围多项式有界时用计数/基数排序（顺序 O(n+m)、并行用分块计数+扫描，跨度非 polylog 但常数小）；键范围大时用 sample sort / 并行快排（期望界 + 高概率跨度 O(log² n)）；不要等待「最优界」出现才动手——开放问题标记的是研究前沿，不是工程阻塞。同时注意开放性的<b>字长前提</b>：开放的是字长 O(log n) 的 PRAM 模型；字长 n^ε 时 Sen 2003 已给最优算法（EREW、O(log n) 时间、n/log n 处理器）[S34]——真实机器字长远大于 O(log n)，该开放问题几乎不阻塞工程。把「跨度非 polylog」写进设计文档：处理器数超过 W/S 后边际收益递减（第 2 章）。</div></details>
+  </div>
+</div>
+
+<h2 id="sec-9-6"><span class="sec-no">9.6</span>小结</h2>
+<div class="prose">
+  <ul class="tight">
+    <li>NC = 多项式资源 + 多对数深度；两个形容词缺一不可。</li>
+    <li>P 完全 = 「本质串行」的精确表达；NC = P 与 RNC = NC 是并行版的世纪问题。</li>
+    <li>MIS 与无向连通性<b>都已在 NC</b>（确定性）：MIS 经 Luby 去随机化等，连通性经反复平方；工作高效确定性 MIS 于 2025/2026 解决；分布式确定性 MIS 于 2020 解决。「开放」标签必须写明模型、年代与工作高效维度。</li>
+    <li>随机化的界分期望与高概率两档；RNC 误差定义约定不统一（1/2、2/3、1/4），概率条件（独立、种子）必须随陈述。</li>
+    <li>已知 / 开放 / 二手三档标记，是引用理论结论的义务。</li>
+  </ul>
+  <p>全书完。回到首页的学习路径复查一遍：你现在应该能自己推导并行算法的复杂度，并判断增加处理器为什么有时无效——以及「有时」的边界写在哪一篇文献里。</p>
+</div>
+
+<div class="callout">
+  <span class="callout-title">本章引用</span>
+  <span class="src" data-src="S2"><a href="sources.html#S2">[S2]</a></span> Blelloch 等《Introduction to Parallel Algorithms》§5.1/§5.4（排序界与开放问题）、§6.3（BFS 树开放）、§6.6（Markov/Chernoff 分析范式）、§4（扫描）；
+  <span class="src" data-src="S7"><a href="sources.html#S7">[S7]</a></span> Karp &amp; Ramachandran 1990（PRAM 下界、电路与模型）；
+  <span class="src" data-src="S12"><a href="sources.html#S12">[S12]</a></span> Luby 1986（MIS）；
+  <span class="src" data-src="S16"><a href="sources.html#S16">[S16]</a></span> Cole &amp; Vishkin 1989；
+  <span class="src" data-src="S17"><a href="sources.html#S17">[S17]</a></span> Miller &amp; Reif 1989；
+  <span class="src" data-src="S15"><a href="sources.html#S15">[S15]</a></span> Ullman 1975；
+  <span class="src" data-src="S21"><a href="sources.html#S21">[S21]</a></span> Shun 等 2014；
+  <span class="src" data-src="S18"><a href="sources.html#S18">[S18]</a></span> Shiloach &amp; Vishkin 1981；
+  <span class="src" data-src="S1"><a href="sources.html#S1">[S1]</a></span> CMU 15-852 阅读清单（Karger–Klein–Tarjan 等条目）；
+  <span class="src" data-src="S26"><a href="sources.html#S26">[S26]</a></span> Wigderson《The Complexity of Graph Connectivity》讲稿（STCONN ∈ NC² 经反复平方；传递闭包瓶颈；单调深度下界 Ω(log² n)）；
+  <span class="src" data-src="S27"><a href="sources.html#S27">[S27]</a></span> 双线性目标去随机化（MIS Õ(log² n)、(m+n)n^o(1) 处理器）；
+  <span class="src" data-src="S28"><a href="sources.html#S28">[S28]</a></span> FOCS 2025《Towards True Work-Efficiency in Parallel Derandomization》（确定性 MIS：(m+n)·polyloglog 工作 + poly(log n) 深度，定理 I.1）；
+  <span class="src" data-src="S29"><a href="sources.html#S29">[S29]</a></span> Hutton &amp; Melrod 2026（工作高效确定性 MIS / (Δ+1)-着色：O(n+m) 工作，定理 1.1/1.2；另见 Ghaffari–Jiang 独立工作）；
+  <span class="src" data-src="S30"><a href="sources.html#S30">[S30]</a></span> STOC 2020 polylog 确定性网络分解与分布式去随机化（回答 Linial 的分布式 MIS 问题）；
+  <span class="src" data-src="S31"><a href="sources.html#S31">[S31]</a></span> 哈佛 CS225 讲义 2（RNC 定义：单边错误、接受概率 ≥ 1/2、可重复放大）；
+  <span class="src" data-src="S32"><a href="sources.html#S32">[S32]</a></span> Ruzzo《Limits to Parallel Computation: P-Completeness Theory》（RNC_k 误差 ≤ 1/4；P 完全性理论）；
+  <span class="src" data-src="S33"><a href="sources.html#S33">[S33]</a></span> ETH Zurich《Parallel Algorithms》章节 6（RNC(k) 正确概率 ≥ 2/3 与放大；引理 6.2：CRCW(k) ⊂ EREW(k+1)；RNC = NC 开放）；
+  <span class="src" data-src="S34"><a href="sources.html#S34">[S34]</a></span> Sen 2003《On Parallel Integer Sorting》（字长 n^ε 最优 EREW 算法；§7：字长 O(log n) 的最优整数排序开放）。
+  另：P 完全性典范（CVP）与 NC≠P 开放为标准教科书结论，本站标记为二手（见 9.2 与资料页）。
+</div>
+
+<nav class="ch-pager" aria-label="章节上下页">
+  <a href="ch08-machine.html"><span class="pager-label">上一页</span>← 第 8 章 通信与机器成本</a>
+  <a href="../index.html" style="text-align:right"><span class="pager-label">返回</span>首页 →</a>
+</nav>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap" style="padding:0">
+    <p style="margin:0">并行计算理论与算法 · 静态站点，离线可用 · <a href="sources.html" style="color:inherit">资料来源</a> · <a href="glossary.html" style="color:inherit">术语表</a></p>
+  </div>
+</footer>
+
+<script src="../data/sources.js"></script>
+<script src="../data/glossary.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

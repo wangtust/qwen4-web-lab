@@ -1,0 +1,201 @@
+{
+ "2003-02218-catapult-mechanism-precursor": {
+  "arxiv_id": "2003.02218",
+  "local_version": 1
+ },
+ "2110-00683-atypical-phase-transitions-precursor": {
+  "arxiv_id": "2110.00683",
+  "local_version": 2
+ },
+ "2201-02177-grokking-origin-power2022": {
+  "arxiv_id": "2201.02177",
+  "local_version": 1
+ },
+ "2205-10343-effective-theory-repr-liu2022": {
+  "arxiv_id": "2205.10343",
+  "local_version": 2
+ },
+ "2206-04817-slingshot-mechanism": {
+  "arxiv_id": "2206.04817",
+  "local_version": 2
+ },
+ "2210-01117-omnigrok-liu2022": {
+  "arxiv_id": "2210.01117",
+  "local_version": 2
+ },
+ "2210-15435-phase-transitions-local-rules": {
+  "arxiv_id": "2210.15435",
+  "local_version": 1
+ },
+ "2301-02679-grokking-modular-arithmetic-gromov": {
+  "arxiv_id": "2301.02679",
+  "local_version": 1
+ },
+ "2301-05217-progress-measures-mechinterp-nanda2023": {
+  "arxiv_id": "2301.05217",
+  "local_version": 3
+ },
+ "2302-03025-toy-model-universality-chughtai": {
+  "arxiv_id": "2302.03025",
+  "local_version": 2
+ },
+ "2305-13673-physics-of-lm-part1-hierarchical-cfg": {
+  "arxiv_id": "2305.13673",
+  "local_version": 4
+ },
+ "2305-18741-structural-grokking-murty2023": {
+  "arxiv_id": "2305.18741",
+  "local_version": 1
+ },
+ "2306-13253-predicting-grokking-loss-landscape": {
+  "arxiv_id": "2306.13253",
+  "local_version": 3
+ },
+ "2306-17844-clock-and-pizza-zhong2023": {
+  "arxiv_id": "2306.17844",
+  "local_version": 2
+ },
+ "2308-09543-latent-state-models": {
+  "arxiv_id": "2308.09543",
+  "local_version": 3
+ },
+ "2309-02390-circuit-efficiency-varma": {
+  "arxiv_id": "2309.02390",
+  "local_version": 1
+ },
+ "2310-03262-passuntil-hu2023": {
+  "arxiv_id": "2310.03262",
+  "local_version": 3
+ },
+ "2310-06110-lazy-to-rich-kumar2023": {
+  "arxiv_id": "2310.06110",
+  "local_version": 3
+ },
+ "2310-13061-to-grok-or-not-doshi2023": {
+  "arxiv_id": "2310.13061",
+  "local_version": 2
+ },
+ "2310-16441-linear-estimators-levi2023": {
+  "arxiv_id": "2310.16441",
+  "local_version": 1
+ },
+ "2310-17247-beyond-neural-networks-miller2023": {
+  "arxiv_id": "2310.17247",
+  "local_version": 2
+ },
+ "2311-04163-outliers-opposing-signals": {
+  "arxiv_id": "2311.04163",
+  "local_version": 1
+ },
+ "2311-18817-early-late-implicit-biases-lyu": {
+  "arxiv_id": "2311.18817",
+  "local_version": 2
+ },
+ "2312-06581-group-multiplication-cosets-stander": {
+  "arxiv_id": "2312.06581",
+  "local_version": 2
+ },
+ "2401-10463-critical-data-size-zhu2024": {
+  "arxiv_id": "2401.10463",
+  "local_version": 3
+ },
+ "2402-08946-sharpness-miller2024": {
+  "arxiv_id": "2402.08946",
+  "local_version": 1
+ },
+ "2402-15175-circuits-competition-huang2024": {
+  "arxiv_id": "2402.15175",
+  "local_version": 2
+ },
+ "2402-15555-deep-networks-always-grok-humayun2024": {
+  "arxiv_id": "2402.15555",
+  "local_version": 2
+ },
+ "2402-16726-modular-polynomials-circuits-furuta": {
+  "arxiv_id": "2402.16726",
+  "local_version": 4
+ },
+ "2404-16367-learning-syntax-without-planting-trees": {
+  "arxiv_id": "2404.16367",
+  "local_version": 3
+ },
+ "2405-15071-implicit-reasoners-wang2024": {
+  "arxiv_id": "2405.15071",
+  "local_version": 3
+ },
+ "2405-16658-ka-representation-park2024": {
+  "arxiv_id": "2405.16658",
+  "local_version": 1
+ },
+ "2405-19454-deep-grokking-fan2024": {
+  "arxiv_id": "2405.19454",
+  "local_version": 1
+ },
+ "2405-20233-grokfast-lee2024": {
+  "arxiv_id": "2405.20233",
+  "local_version": 2
+ },
+ "2406-02550-learning-to-grok-icl-he2024": {
+  "arxiv_id": "2406.02550",
+  "local_version": 2
+ },
+ "2406-03495-modular-polynomials-doshi2024": {
+  "arxiv_id": "2406.03495",
+  "local_version": 1
+ },
+ "2407-12332-why-do-you-grok-mohamadi2024": {
+  "arxiv_id": "2407.12332",
+  "local_version": 1
+ },
+ "2407-20199-agop-non-neural-mallinar2024": {
+  "arxiv_id": "2407.20199",
+  "local_version": 3
+ },
+ "2408-08944-info-theoretic-progress-clauw2024": {
+  "arxiv_id": "2408.08944",
+  "local_version": 1
+ },
+ "2410-07041-repeated-examples-charton2024": {
+  "arxiv_id": "2410.07041",
+  "local_version": 1
+ },
+ "2411-00247-telescoping-lens-jeffares2024": {
+  "arxiv_id": "2411.00247",
+  "local_version": 1
+ },
+ "2412-04619-sometimes-i-am-a-tree": {
+  "arxiv_id": "2412.04619",
+  "local_version": 4
+ },
+ "2412-09810-complexity-dynamics-demoss2024": {
+  "arxiv_id": "2412.09810",
+  "local_version": 2
+ },
+ "2501-04697-numerical-stability-prieto2025": {
+  "arxiv_id": "2501.04697",
+  "local_version": 2
+ },
+ "2502-01774-statistical-phenomenon-2025": {
+  "arxiv_id": "2502.01774",
+  "local_version": 1
+ },
+ "2504-03162-beyond-progress-measures-2025": {
+  "arxiv_id": "2504.03162",
+  "local_version": 2
+ },
+ "2605-09724-model-capacity-determines-grokking": {
+  "arxiv_id": "2605.09724",
+  "local_version": 3
+ },
+ "2607-12735-representational-prior-grokking": {
+  "arxiv_id": "2607.12735",
+  "local_version": 1
+ },
+ "acl2023-simplicity-bias-sparse-boolean-parity": null,
+ "emnlp2024-semantic-training-signals-hierarchical": null,
+ "iclr2026-grokking-in-pretraining": null,
+ "naacl2025-lm-grok-to-copy": null,
+ "pmlr2026-masked-diffusion-kparity": null,
+ "ressquare2026-grokking-discrete-log": null,
+ "survey-grokking-acm-computing-surveys-2026": null
+}

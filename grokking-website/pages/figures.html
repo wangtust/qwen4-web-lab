@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>机制与实验：交互图解｜Grokking 研究导读</title>
+<meta name="description" content="Grokking（延迟泛化）论文群的中文互动导读：55 篇论文索引、六条研究专题、可交互的机制图解与原文定位。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script defer src="../assets/js/site.js?v=20261224"></script>
+
+<script defer src="../assets/js/curves.js?v=20261224"></script>
+<script defer src="../assets/js/modular.js?v=20261224"></script>
+<script defer src="../assets/js/measures.js?v=20261224b"></script>
+<script defer src="../assets/js/extras.js?v=20261224"></script>
+
+</head>
+<body>
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="../index.html" aria-label="返回首页">
+      <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+        <path d="M1 8 H18 L27 23" fill="none" stroke="#C64B12" stroke-width="2.6"/>
+        <path d="M1 14 H22" fill="none" stroke="#3A6EA5" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="logo-text">Grokking 研究导读</span>
+        <span class="logo-sub">PHASE TRANSITION LAB NOTES</span>
+      </span>
+    </a>
+    <button class="btn-mini nav-toggle" aria-expanded="false" aria-controls="mainnav" onclick="
+      const n=document.getElementById('mainnav');const o=n.classList.toggle('open');
+      this.setAttribute('aria-expanded',o);">菜单</button>
+    <nav class="main" id="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../pages/route-beginner.html">入门路线</a>
+      <a href="../pages/topics.html">研究专题</a>
+      <a href="../pages/papers.html">论文索引</a>
+      <a href="../pages/figures.html" aria-current="page">机制与实验</a>
+      <a href="../pages/timeline.html">时间线</a>
+      <a href="../pages/glossary.html">术语表</a>
+      <a href="../pages/about.html">关于与资料</a>
+    </nav>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="搜索论文 / 术语…"
+             autocomplete="off" aria-label="站内搜索"
+             data-rel="../">
+      <div class="search-results" id="search-results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="../index.html">首页</a><span class="sep">›</span>机制与实验
+</nav>
+
+<h1>机制与实验：交互图解</h1>
+<p class="lede">
+  七个交互图解，按任务书优先级排序。每个图解标明数据来源与生成方式：
+  <span class="src-tag src-original"><span class="dot"></span>原文数据</span>（取自论文图表/正文的数值）、
+  <span class="src-tag src-repro"><span class="dot"></span>本地复现实验</span>（固定种子的 numpy 复现，原始日志在 <code>data/curves/</code>）、
+  <span class="src-tag src-teach"><span class="dot"></span>教学模拟</span>（定性再现论文形态，参数非论文测量值）、
+  <span class="src-tag src-diagram"><span class="dot"></span>示意图</span>（结构示意，不含测量含义）。
+  示意参数一律不当作论文测量值。所有图解支持键盘操作与数据表读数。
+</p>
+
+<!-- ============ 图解 1：训练轨迹 ============ -->
+<section class="panel" id="fig-curves" aria-labelledby="fig-curves-h">
+  <div class="panel-head">
+    <span class="panel-title" id="fig-curves-h">图解 1 · 训练轨迹 explorer</span>
+    <span class="src-tag src-repro"><span class="dot"></span>本地复现实验</span>
+    <span class="src-tag src-teach"><span class="dot"></span>教学模拟</span>
+  </div>
+  <div class="panel-body">
+    <div class="ctl-row">
+      <span class="ctl"><label for="c1-src">数据源</label><select id="c1-src"></select></span>
+      <span class="ctl"><label for="c1-th">泛化阈值</label><input type="range" id="c1-th" min="0.50" max="0.99" step="0.01" value="0.95"><output id="c1-th-out">0.95</output></span>
+      <span class="ctl"><label for="c1-fit">拟合阈值</label><input type="range" id="c1-fit" min="0.90" max="1.00" step="0.01" value="0.99"><output id="c1-fit-out">0.99</output></span>
+      <span class="ctl"><button class="btn-mini" id="c1-axis" aria-pressed="false">对数横轴</button></span>
+      <span class="ctl"><button class="btn-mini" id="c1-reset">重置</button></span>
+    </div>
+    <div class="ctl-row" role="group" aria-label="曲线开关">
+      <span class="ctl"><button class="btn-mini" data-c1="train_loss" aria-pressed="true">训练损失</button></span>
+      <span class="ctl"><button class="btn-mini" data-c1="test_loss" aria-pressed="true">测试损失</button></span>
+      <span class="ctl"><button class="btn-mini" data-c1="train_acc" aria-pressed="true">训练准确率</button></span>
+      <span class="ctl"><button class="btn-mini" data-c1="test_acc" aria-pressed="true">测试准确率</button></span>
+    </div>
+    <svg id="c1-plot" viewBox="0 0 720 340" role="img" tabindex="0"
+         aria-label="训练与测试曲线。左右方向键逐点读取数据，Home/End 跳到首尾。"></svg>
+    <p class="fig-cap" id="c1-readout" aria-live="polite">焦点在图上时，用 ←/→ 逐点读数。</p>
+    <div class="ctl-row"><button class="btn-mini" id="c1-table-toggle" aria-expanded="false">显示数据表 ▾</button></div>
+    <div class="table-scroll" id="c1-table-wrap" hidden>
+      <table class="data" id="c1-table">
+        <thead><tr><th class="num">step</th><th class="num">train loss</th><th class="num">test loss</th><th class="num">train acc</th><th class="num">test acc</th><th>状态</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="panel-foot" id="c1-prov">
+    数据来源与生成方式见下方说明（随数据源切换）。判定规则：训练准确率首次 ≥ 拟合阈值记为「拟合时刻」；
+    训练与测试准确率同时首次 ≥ 泛化阈值记为「泛化时刻」。阈值为观察者选择，不是论文口径——
+    Power 等人用「验证准确率首次达到 99%」，Nanda 等人直接目测曲线拐点；不同阈值会改变结论（见入门路线 §2）。
+  </div>
+</section>
+
+<!-- ============ 图解 2：模加法与傅里叶电路 ============ -->
+<section class="panel" id="fig-modular" aria-labelledby="fig-modular-h">
+  <div class="panel-head">
+    <span class="panel-title" id="fig-modular-h">图解 2 · 模加法与傅里叶电路</span>
+    <span class="src-tag src-original"><span class="dot"></span>原文数据（P=113 关键频率）</span>
+    <span class="src-tag src-teach"><span class="dot"></span>教学构造（其他模数/频率）</span>
+  </div>
+  <div class="panel-body">
+    <div class="ctl-row">
+      <span class="ctl"><label for="m2-P">模数 P</label><select id="m2-P">
+        <option value="113" selected>113（Nanda 主线）</option>
+        <option value="13">13</option><option value="31">31</option><option value="97">97</option>
+        <option value="custom">自定义…</option></select>
+        <input type="number" id="m2-P-custom" min="5" max="211" value="17" hidden aria-label="自定义模数"></span>
+      <span class="ctl"><label for="m2-a">输入 a</label><input type="number" id="m2-a" min="0" value="37"></span>
+      <span class="ctl"><label for="m2-b">输入 b</label><input type="number" id="m2-b" min="0" value="89"></span>
+      <span class="ctl"><label for="m2-freq">频率组</label><select id="m2-freq"></select></span>
+      <span class="ctl"><button class="btn-mini" id="m2-prev" aria-label="上一步">← 上一步</button>
+      <button class="btn-mini" id="m2-next" aria-label="下一步">下一步 →</button>
+      <button class="btn-mini" id="m2-reset">重置</button></span>
+    </div>
+    <p class="fig-cap" id="m2-stepcap" aria-live="polite"></p>
+    <div id="m2-stage" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem"></div>
+    <div class="ctl-row" style="margin-top:0.8rem">
+      <span class="ctl"><label for="m2-verify">穷举验证（当前频率组）</label>
+      <button class="btn-mini" id="m2-verify" aria-pressed="false">运行：对所有 (a,b) 检查叠加峰值是否恰在 c=(a+b) mod P</button></span>
+      <output id="m2-verify-out" aria-live="polite"></output>
+    </div>
+    <div class="ctl-row">
+      <span class="ctl"><label for="m2-ambig">单一频率歧义演示</label>
+      <button class="btn-mini" id="m2-ambig" aria-pressed="false">开启：对比单频率 vs 五频率叠加的得分曲线</button></span>
+    </div>
+    <div id="m2-ambig-stage" hidden></div>
+  </div>
+  <div class="panel-foot">
+    P=113 的五个关键频率 k∈{14, 35, 41, 42, 52} 取自 Nanda et al. 2301.05217 §4.1（Fig. 3，文件页序 p.4–5，原文数据）。
+    其余模数下的频率组合为本站教学构造（真实训练不一定选出这些频率），用于演示算法结构本身。
+    余数表、单位圆、乘积公式与得分均由浏览器实时计算，非预渲染图片。
+  </div>
+</section>
+
+<!-- ============ 图解 3：机制与进度指标 ============ -->
+<section class="panel" id="fig-measures" aria-labelledby="fig-measures-h">
+  <div class="panel-head">
+    <span class="panel-title" id="fig-measures-h">图解 3 · 机制与进度指标</span>
+    <span class="src-tag src-teach"><span class="dot"></span>教学模拟（阶段曲线）</span>
+    <span class="src-tag src-teach"><span class="dot"></span>教学构造（频谱消融，实时计算）</span>
+  </div>
+  <div class="panel-body">
+    <h3 style="margin-top:0">A · 三阶段与进度指标（Nanda Fig. 7 形态的定性再现）</h3>
+    <div class="ctl-row">
+      <span class="ctl"><label for="m3-seed">模拟种子</label><input type="number" id="m3-seed" min="1" value="7" style="width:5rem"></span>
+      <span class="ctl"><button class="btn-mini" id="m3-regen">重新生成</button>
+      <button class="btn-mini" id="m3-reset">重置</button></span>
+      <span class="ctl"><span class="badge b-amber">教学模拟</span> 曲线形态参照原文 Fig. 7 定性再现；数值不是论文测量值</span>
+    </div>
+    <svg id="m3-phases" viewBox="0 0 720 300" role="img" aria-label="训练三阶段与四种进度指标的模拟曲线"></svg>
+    <h3>B · 频谱消融实验室（实时计算）</h3>
+    <p class="fig-cap">
+      构造两类定义在 ℤ_P×ℤ_P 上的「模型输出」：<b>电路型</b> f(a,b)=Σ_k α_k·cos(w_k(a+b−c))（Nanda 时钟算法的数学形式）
+      与<b>记忆型</b>（在训练对上随机幅度的稀疏分量）。对其做二维 DFT，然后按 Nanda 的定义做消融：
+      「restricted」只保留常数项与关键频率的 20 个分量；「excluded」挖掉关键频率分量。损失 = 消融后函数对真实标签 c=(a+b) mod P 的交叉熵。
+      这是<b>对构造函数的真实计算</b>，不是对训练后网络的测量——但它精确演示了两种指标为何与准确率不同步。
+    </p>
+    <div class="ctl-row">
+      <span class="ctl"><label for="m3-P">P</label><select id="m3-P"><option>17</option><option selected>31</option><option>113</option></select></span>
+      <span class="ctl"><label for="m3-type">构造函数</label><select id="m3-type">
+        <option value="circuit">电路型（关键频率叠加）</option>
+        <option value="mem">记忆型（训练对稀疏随机）</option>
+        <option value="mix" selected>混合型（电路 + 记忆）</option></select></span>
+      <span class="ctl"><label for="m3-abl">消融</label><select id="m3-abl">
+        <option value="none">无</option><option value="restricted">restricted（只留关键频率）</option>
+        <option value="excluded">excluded（挖掉关键频率）</option></select></span>
+      <span class="ctl"><label for="m3-keyfreq">关键频率</label><input type="text" id="m3-keyfreq" value="3,7,11" style="width:7rem;font-family:var(--mono)" aria-label="逗号分隔的关键频率"></span>
+      <output id="m3-out" aria-live="polite"></output>
+    </div>
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem">
+      <svg id="m3-spectrum" viewBox="0 0 340 260" role="img" aria-label="构造函数的二维傅里叶频谱"></svg>
+      <svg id="m3-scoremap" viewBox="0 0 340 260" role="img" aria-label="消融前后对真实标签的得分热图"></svg>
+    </div>
+    <p class="fig-cap" id="m3-explain"></p>
+  </div>
+  <div class="panel-foot">
+    指标定义逐项核对自 Nanda et al. 2301.05217 §5.1（文件页序 p.8）：restricted loss = 对 logits 做二维 DFT 后，
+    只保留常数项与 5 个关键频率对应的 20 个分量再计算损失；excluded loss = 在训练集上挖掉关键频率分量后计算损失。
+    原文动机：记忆化解在傅里叶域弥散（挖掉少数方向几乎无损），泛化解集中在关键频率（挖掉即崩溃）——两者可分离出「电路形成」与「记忆残留」。
+  </div>
+</section>
+
+<!-- ============ 图解 4-7：按专题推进 ============ -->
+<section class="panel" id="fig-competition" aria-labelledby="fig-competition-h">
+  <div class="panel-head">
+    <span class="panel-title" id="fig-competition-h">图解 4 · 记忆与泛化竞争</span>
+    <span class="src-tag src-teach"><span class="dot"></span>教学模拟</span>
+  </div>
+  <div class="panel-body">
+    <p class="fig-cap">两个教学分量对同一批输入给出预测：<b>记忆分量</b>只在训练对上存了答案（需要更多参数范数才能保持置信），<b>泛化分量</b>对全部输入可组合地给出答案（更「便宜」）。调节两个分量的贡献与权重衰减压力，观察训练对/未见对准确率的分化——对应 Nanda 的清理阶段与 Varma 的电路效率解释。<b>示意模型假设</b>：线性叠加、范数-置信度单调；与真实网络的差别在详情页说明。</p>
+    <div class="ctl-row">
+      <span class="ctl"><label for="c4-wmem">记忆分量贡献</label><input type="range" id="c4-wmem" min="0" max="1" step="0.05" value="0.9"><output id="c4-wmem-out">0.90</output></span>
+      <span class="ctl"><label for="c4-wgen">泛化分量贡献</label><input type="range" id="c4-wgen" min="0" max="1" step="0.05" value="0.2"><output id="c4-wgen-out">0.20</output></span>
+      <span class="ctl"><label for="c4-press">权重衰减压力</label><input type="range" id="c4-press" min="0" max="100" step="5" value="0"><output id="c4-press-out">0%</output></span>
+    </div>
+    <div id="c4-stage"></div>
+    <p class="fig-cap" id="c4-read" aria-live="polite"></p>
+  </div>
+  <div class="panel-foot">教学模拟：参数化示意模型，用于演示「记忆/泛化两解并存与竞争」的结构；数值不是任何论文的测量值。电路效率的原始证据见 Varma et al. 2309.02390 与 Nanda et al. 2301.05217 §5.2（清理阶段）。</div>
+</section>
+
+<section class="panel" id="fig-complexity" aria-labelledby="fig-complexity-h">
+  <div class="panel-head">
+    <span class="panel-title" id="fig-complexity-h">图解 5 · 局部复杂度与区域迁移</span>
+    <span class="src-tag src-teach"><span class="dot"></span>教学模拟（区域计数实时计算）</span>
+  </div>
+  <div class="panel-body">
+    <p class="fig-cap">二维分段线性（ReLU 式）函数：背景色为两个输出的差（蓝/红两侧=决策边界两边），黑线为第一层神经元的零平面（线性区域边界），红点为训练点。拖动<b>阶段滑杆 t</b>：t→1 时折点向决策边界集中、训练点附近变平滑——区域迁移的教学再现；<b>半径滑杆 r</b> 对应 Humayun 估计 LC 的邻域半径（原文 r=0.005，ResNet/Imagenette 1e-4）。LC 读数为浏览器实时计数（邻域内区域边界穿越次数）。</p>
+    <div class="ctl-row">
+      <span class="ctl"><label for="c5-t">阶段 t</label><input type="range" id="c5-t" min="0" max="1" step="0.05" value="0"><output id="c5-t-out">0.00</output></span>
+      <span class="ctl"><label for="c5-r">邻域半径 r</label><input type="range" id="c5-r" min="0.05" max="0.5" step="0.05" value="0.15"><output id="c5-r-out">0.20</output></span>
+    </div>
+    <div id="c5-stage" tabindex="0" role="application" aria-label="区域迁移可视化。方向键调整阶段 t。"></div>
+    <p class="fig-cap" id="c5-read" aria-live="polite"></p>
+  </div>
+  <div class="panel-foot">与原文测量方法的对应：Humayun et al. 2402.15555 的 LC = 数据点邻域内线性区域密度（采样点 + 半径 r 估计，附录：1024 点、r=0.005、P=25）；本面板用构造网络上的实时区域计数再现其「训练点下降、边界上升」的形态，数值非论文测量。原动画见 bit.ly/grok-splinecam。</div>
+</section>
+
+<section class="panel" id="fig-reasoning" aria-labelledby="fig-reasoning-h">
+  <div class="panel-head">
+    <span class="panel-title" id="fig-reasoning-h">图解 6 · 隐式推理与分布外泛化</span>
+    <span class="src-tag src-teach"><span class="dot"></span>教学模拟（符号电路）</span>
+  </div>
+  <div class="panel-body">
+    <p class="fig-cap">小型事实图（原子事实=公理，推断事实=定理）。调节 <b>φ</b>（训练时见过的推断事实比例）与<b>覆盖情况</b>，选择一条 OOD 查询，逐步追踪三种教学电路的信息流：C_mem（背整条）、C_gen-serial（组合：下层第一跳+上层第二跳副本）、C_par（并行检索）。<b>逻辑推导的正确答案</b>与<b>模型实际行为</b>分开呈现。</p>
+    <div class="ctl-row">
+      <span class="ctl"><label for="c6-phi">φ（推断/原子比例）</label><input type="range" id="c6-phi" min="0" max="100" step="10" value="30"><output id="c6-phi-out">0.30</output></span>
+      <span class="ctl"><label for="c6-cov">原子事实作为第二跳的覆盖</label><select id="c6-cov"><option value="full">full（当过第二跳）</option><option value="partial">partial</option></select></span>
+      <span class="ctl"><label for="c6-query">OOD 查询</label><input type="number" id="c6-query" min="0" max="2" step="1" value="2" style="width:4rem"></span>
+    </div>
+    <div id="c6-stage"></div>
+  </div>
+  <div class="panel-foot">教学模拟：结构对应 Wang et al. 2405.15071 §5 的 C_mem / C_gen / 并行比较电路与附录 E.2 的跨层共享干预；真实模型的电路需 logit lens + 因果追踪验证，本面板只再现结构逻辑。</div>
+</section>
+
+<section class="panel" id="fig-compare" aria-labelledby="fig-compare-h">
+  <div class="panel-head">
+    <span class="panel-title" id="fig-compare-h">图解 7 · 跨论文实验对照</span>
+    <span class="badge b-amber">按专题推进中</span>
+  </div>
+  <div class="panel-body">
+    <p>计划：按任务、模型、数据比例、优化器和评价指标筛选的对照表（data/experiments.json）。
+    只填已从原文核实的数值；缺失处保留空缺并注明「原文未报告」，不强行排名。已核实条目随精读进度增加。</p>
+    <div class="table-scroll">
+    <table class="data" id="fig-compare-table">
+      <thead><tr><th>论文</th><th>任务</th><th>模型</th><th>数据比例</th><th>优化器/正则</th><th>评估判据</th><th>关键结果（已核实）</th></tr></thead>
+      <tbody>
+      
+      <tr>
+        <td><a href="../pages/paper-2201-02177-grokking-origin-power2022.html">Power et al.（起源）</a></td>
+        <td>模除 mod 97（50% 数据）</td><td>2 层 transformer（宽 128，4 头，~4·10⁵ 非嵌入参数）</td>
+        <td class="num">50%</td>
+        <td>Adam，无权重衰减（该实验刻意去掉正则）</td>
+        <td>验证准确率首次 ≥99%</td>
+        <td>训练准确率 &lt;10³ 步近完美；~10⁵ 步前几乎无泛化证据；~10⁶ 步验证准确率才达到训练水平 <span class="ref">Fig. 1，文件页 p.1–2</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2201-02177-grokking-origin-power2022.html">Power et al.（起源）</a></td>
+        <td>S₅ 群乘法（数据效率曲线）</td><td>同上</td>
+        <td class="num">25–30% 区间</td>
+        <td>AdamW lr=1e-3, wd=1, β=(0.9,0.98)，全量预算 10⁵ 步（曲线实验 5·10⁵）</td>
+        <td>验证准确率首次 ≥99% 的中位步数（7 个种子）</td>
+        <td>25–30% 数据附近，训练数据每少 1%，中位泛化时间增加 40–50%；训练达 99% 只需 10³–10⁴ 步 <span class="ref">§3.1.1 + Fig. 1 中，文件页 p.2–3</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2201-02177-grokking-origin-power2022.html">Power et al.（起源）</a></td>
+        <td>S₅ 群乘法（正则消融）</td><td>同上</td>
+        <td class="num">扫描</td>
+        <td>全批量 Adam / Adam / +高斯更新噪声 / Adam+残差 dropout 0.1 / AdamW wd=1 / wd 向初始化 / lr 3e-4、3e-3 / +权重噪声 0.01</td>
+        <td>10⁵ 步预算内的最佳验证准确率</td>
+        <td>权重衰减效果最大（所需样本比多数其他干预少一半以上）；向初始化的衰减略逊于向零；噪声有益；lr 需在约 1 个数量级窗口内 <span class="ref">§3.3 + Fig. 2 左，文件页 p.3–4</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2301-05217-progress-measures-mechinterp-nanda2023.html">Nanda et al.（时钟算法）</a></td>
+        <td>模加 mod 113（30% 数据）</td><td>1 层 ReLU transformer，d=128，4 头（d_head=32），MLP 隐层 512，无 LayerNorm，不共享嵌入</td>
+        <td class="num">30%（113² 对中）</td>
+        <td>AdamW 全批量，lr=1e-3，wd λ=1，40,000 epoch</td>
+        <td>测试准确率/损失目测 + restricted/excluded loss 进度度量</td>
+        <td>~10⁴ epoch 后泛化；三阶段：记忆 0–1.4k、电路形成 1.4k–9.4k、清理 9.4k–14k epoch；grok 跳变发生在清理阶段 <span class="ref">§3 + Fig. 2 + §5.2，文件页 p.3、p.8–9</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2301-05217-progress-measures-mechinterp-nanda2023.html">Nanda et al.（时钟算法）</a></td>
+        <td>模加 mod 113（权重衰减消融）</td><td>同上（1 层）</td>
+        <td class="num">30%</td>
+        <td>AdamW λ ∈ {0, 0.3, 1.0, 3.0} 及 dropout 替代</td>
+        <td>是否 grok 及 grok 所需 epoch</td>
+        <td>λ=0 不 grok（excluded loss 不升，电路根本不形成）；λ=0.3 约 3k epoch、λ=1.0 约 5–10k、λ=3.0 约 20k epoch grok——注意原文文字表述（『wd 越大 grok 越快』）与所报数字方向相反，本站标注为原文内部矛盾、待核实 <span class="ref">附录 D.1 + Fig. 26/27，文件页 p.26</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2301-05217-progress-measures-mechinterp-nanda2023.html">Nanda et al.（时钟算法）</a></td>
+        <td>模加 mod 113（关键频率消融）</td><td>主线模型（训练后）</td>
+        <td class="num">30%</td>
+        <td>—</td>
+        <td>消融后测试损失</td>
+        <td>挖掉任一关键频率→损失显著上升；挖掉其余全部 113²−40 个傅里叶分量→损失反降 70%（至 7.24·10⁻⁸）；logits 用 5 个 cos(w_k(a+b−c)) 拟合即解释 95% 方差 <span class="ref">§4.4 + Fig. 6，文件页 p.6–7</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2306-17844-clock-and-pizza-zhong2023.html">Zhong et al.（时钟与披萨）</a></td>
+        <td>模加 mod 59</td><td>模型 A：1 层 ReLU transformer+常数注意力（≈MLP）；模型 B：标准 1 层 transformer</td>
+        <td class="num">原文未报告（训练至验证准确率 100%）</td>
+        <td>原文未报告</td>
+        <td>梯度对称性 sg 与距离无关性 q</td>
+        <td>模型 A：sg=99.37%、q=0.17（Pizza）；模型 B：sg=33.36%、q=0.85（Clock）；圆隔离后 A 前两主成分 32.8%、前六 91.4%，B 前六主成分 100% <span class="ref">§2–§4 + Fig. 2/3/7 + Table 2，文件页 p.3–9</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2402-15555-deep-networks-always-grok-humayun2024.html">Humayun et al.（总是 grok）</a></td>
+        <td>MNIST 1K 样本</td><td>4 层 ReLU MLP，宽 200</td>
+        <td class="num">1000 训练点</td>
+        <td>Adam，batch 200，wd=0.01，10⁵ 步</td>
+        <td>对抗样本（ℓ∞-PGD，ε∈{0.03,0.06,0.10,0.13,0.16,0.20}，α=0.0156，10 步；MNIST 100 步）准确率 + 局部复杂度</td>
+        <td>~10⁴ 步后开始 grok 对抗样本；数据点附近 LC 双下降，最终下降段非线性向决策边界集中（区域迁移） <span class="ref">Fig. 2 + 附录，文件页 p.2–3</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2402-15555-deep-networks-always-grok-humayun2024.html">Humayun et al.（总是 grok）</a></td>
+        <td>CIFAR-10/100、Imagenette、Shakespeare</td><td>5 卷积层+2 全连接的 CNN；ResNet18（pre-activation 宽 16，无 BN）；GPT（12 层 12 头）</td>
+        <td class="num">各数据集训练集</td>
+        <td>Adam，wd=0（Imagenette ResNet18 用 torchvision 标准架构；LC 采样 r=0.005，ResNet/Imagenette r=1e-4）</td>
+        <td>测试准确率、对抗准确率、LC/随机基线 LC</td>
+        <td>标准初始化、有无 wd 都出现延迟鲁棒性；ResNet18 在 2×10⁵ 步量级鲁棒性≈泛化性能（原文图 1/6/9） <span class="ref">§1–§3 + Fig. 1/6/9 + 附录，文件页 p.2–3</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2405-15071-implicit-reasoners-wang2024.html">Wang et al.（隐式推理者）</a></td>
+        <td>组合推理（两跳事实链接）</td><td>GPT-2 式 decoder-only，8 层/768 维/12 头</td>
+        <td class="num">φ=推断/原子事实比例（扫描）</td>
+        <td>AdamW lr=1e-4，batch 512，wd=0.1，2000 步 warmup，训练远超饱和点（~14K 步饱和）</td>
+        <td>ID（atomic_ID 演绎的未见推断事实）与 OOD（atomic_OOD 演绎）准确率</td>
+        <td>两类任务泛化都只在长期训练后涌现（grokking）；泛化速度 ∝ φ、与数据绝对量几乎无关；组合 OOD 失败（跨层记忆不共享），比较 OOD 成功（并行检索电路）；wd 越大 grok 越快（附录 E.1） <span class="ref">§3–§5 + 附录 E，文件页 p.3–8</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2405-15071-implicit-reasoners-wang2024.html">Wang et al.（隐式推理者）</a></td>
+        <td>困难隐式推理（大搜索空间）</td><td>GPT-4-Turbo、Gemini-1.5-Pro（含检索增强）vs 从零训练的小 transformer</td>
+        <td class="num">—</td>
+        <td>—</td>
+        <td>任务准确率</td>
+        <td>LLM 无论提示还是检索增强均惨败；完全 grok 的小 transformer 接近满分——参数化规则压缩优于非参数化记忆摊放 <span class="ref">§6（GPT-4 对决），文件页 p.7–8</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2205-10343-effective-theory-repr-liu2022.html">Liu et al.（有效理论）</a></td>
+        <td>模加（toy，p(p+1)/2 样本）</td><td>decoder-only + 有效理论</td>
+        <td class="num">扫描（临界大小）</td>
+        <td>wd/lr/初始化</td>
+        <td>四相相图 + 临界大小预测</td>
+        <td>有效理论准确预测临界训练集大小；四相=comprehension/grokking/memorization/confusion <span class="ref">§2-§3，文件页 p.2–3</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2206-04817-slingshot-mechanism.html">Thilak et al.（弹弓机制）</a></td>
+        <td>CIFAR-10 200 样本 / 模运算</td><td>FCN + Adam</td>
+        <td class="num">—</td>
+        <td>Adam（无显式正则）</td>
+        <td>范数循环 + 损失尖峰</td>
+        <td>无正则时 grokking 几乎 exclusively 发生在 slingshot onset <span class="ref">Fig.1/§4，文件页 p.1、p.4</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2309-02390-circuit-efficiency-varma.html">Varma et al.（电路效率）</a></td>
+        <td>模运算类</td><td>小 transformer</td>
+        <td class="num">D ≫/≪ D_crit</td>
+        <td>AdamW</td>
+        <td>测试准确率</td>
+        <td>D≫D_crit→100%；D&lt;D_crit→83%（semi-grokking）；ungrokking 可复现 <span class="ref">§2–§4，文件页 p.2</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2401-10463-critical-data-size-zhu2024.html">Zhu et al.（临界数据规模）</a></td>
+        <td>IMDb/Yelp + 模加对照</td><td>1 层 decoder-only（2000 样本）</td>
+        <td class="num">扫描数据量</td>
+        <td>重缩放初始化+wd</td>
+        <td>记忆步数 vs 泛化步数</td>
+        <td>400 步内记住全部训练数据；D_crit 随模型规模右移；Yelp 相变更平滑 <span class="ref">§3–§5，文件页 p.2、p.6</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2310-06110-lazy-to-rich-kumar2023.html">Kumar et al.（lazy→rich）</a></td>
+        <td>多项式回归 / MNIST / 1 层 transformer / student-teacher</td><td>2 层 MLP</td>
+        <td class="num">Goldilocks 数据量</td>
+        <td>vanilla GD（无 wd）</td>
+        <td>grok 有无与时刻</td>
+        <td>无 wd 也 grok；α（输出/标签缩放）可 induce/消除；无限数据极限不可能 <span class="ref">§2–§6，文件页 p.2–3、p.5</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2407-12332-why-do-you-grok-mohamadi2024.html">Mohamadi et al.（理论分析）</a></td>
+        <td>模加 mod p（p=97）</td><td>2 层二次 MLP（同 Gromov 架构）</td>
+        <td class="num">40%</td>
+        <td>GD + 小 ℓ∞ 正则</td>
+        <td>核区下界 + 逃逸时刻</td>
+        <td>核区内置换等变模型需常数比例数据；零损失+有界范数解存在且 GD 可找到；逃逸仅在 overfitting 后 <span class="ref">§3–§5，文件页 p.3</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2311-18817-early-late-implicit-biases-lyu.html">Lyu et al.（隐式偏好二分）</a></td>
+        <td>线性分类 / 模加 p=97</td><td>2 层对角线性网 / transformer</td>
+        <td class="num">40%</td>
+        <td>大初始化+小 wd</td>
+        <td>核预测器→min-norm/max-margin 转变</td>
+        <td>可证明 sharp 转变；3-稀疏可分→grokking、大 L2 边际可分→misgrokking <span class="ref">§3.2.3/§4，文件页 p.2–3</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2310-16441-linear-estimators-levi2023.html">Levi et al.（线性估计器）</a></td>
+        <td>高斯协变量线性任务</td><td>线性估计器</td>
+        <td class="num">扫描 N/维度</td>
+        <td>—（解析）</td>
+        <td>准确率阈值 ε 收敛时刻</td>
+        <td>解析 vs 数值 excellent agreement；初始化=人为重缩放至临界维度；95% 收敛判据 L(t*)=ε/4 <span class="ref">§4–§5 + Fig.1，文件页 p.5</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2402-15175-circuits-competition-huang2024.html">Huang et al.（电路竞争）</a></td>
+        <td>模运算</td><td>transformer/MLP（h=8/32/64）</td>
+        <td class="num">2600–3000 点</td>
+        <td>AdamW</td>
+        <td>四动态：progression/ungrok/grok/semi-grok</td>
+        <td>更大模型需更大临界数据集；D_crit 曲线向上弯曲 <span class="ref">Fig.2/§3，文件页 p.2–3</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2308-09543-latent-state-models.html">Hu et al.（潜状态模型）</a></td>
+        <td>模加 / 稀疏奇偶 / 图像 / MLM</td><td>transformer/MLP</td>
+        <td class="num">多 seed</td>
+        <td>—</td>
+        <td>HMM 潜状态 + detour 态</td>
+        <td>BIC 选状态、20% 轨迹留出；归一化缩小状态间隙；模加多长度路径 <span class="ref">§2–§5，文件页 p.3–5</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2310-13061-to-grok-or-not-doshi2023.html">Doshi et al.（损坏数据）</a></td>
+        <td>模加 + ξ 腐蚀标签</td><td>2 层 MLP / transformer</td>
+        <td class="num">扫描 ξ</td>
+        <td>wd / dropout / BatchNorm</td>
+        <td>训练准确率签名</td>
+        <td>泛化签名=训练准确率 100%→100(1−ξ)%；wd/dropout 全神经元泛化表征、BN 去放大 <span class="ref">§1/§3，文件页 p.1–2</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2306-13253-predicting-grokking-loss-landscape.html">Notsawo et al.（景观预测）</a></td>
+        <td>模加 p(p+1)/2</td><td>transformer（上下文表示）</td>
+        <td class="num">—</td>
+        <td>SGD</td>
+        <td>lr/batch 比率</td>
+        <td>临界控制参数=lr/batch 比率；早期曲线可预测 grokking；Parseval 去尺度 <span class="ref">§2/§4，文件页 p.2、p.4</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2301-02679-grokking-modular-arithmetic-gromov.html">Gromov（解析解）</a></td>
+        <td>模算术 f1(n)+f2(m) mod p 族</td><td>2 层 FC</td>
+        <td class="num">扫描 n/k</td>
+        <td>vanilla GD + MSE（无正则）/ AdamW</td>
+        <td>解析权重收敛</td>
+        <td>无正则 grok；解析权重被 GD/AdamW 找到；grokking 时间标度 n^{O(k)} <span class="ref">§1/§3/§8，文件页 p.1–2、p.4、p.8</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2402-16726-modular-polynomials-circuits-furuta.html">Furuta et al.（模多项式电路）</a></td>
+        <td>模减/多项式等</td><td>1–2 层 transformer / MLP</td>
+        <td class="num">Strain/Stest 无重叠</td>
+        <td>AdamW</td>
+        <td>三假设检验</td>
+        <td>独特傅里叶表征；可迁移共同特征；混合相似运算促进 grokking <span class="ref">§1–§4，文件页 p.1–3</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2406-03495-modular-polynomials-doshi2024.html">Doshi et al.（模多项式）</a></td>
+        <td>模加/模乘/多项项</td><td>MLP</td>
+        <td class="num">扫描任务族</td>
+        <td>—</td>
+        <td>可学习性分类</td>
+        <td>解析解扩展到模乘；expert 组合构造任意任务；谱稀疏度=可学习性判据 <span class="ref">§2–§4，文件页 p.1</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2504-03162-beyond-progress-measures-2025.html">Gu et al.（超越进度度量）</a></td>
+        <td>素数域运算</td><td>transformer/MLP</td>
+        <td class="num">—</td>
+        <td>wd 主导分析</td>
+        <td>attractor 区分</td>
+        <td>wd 主导优化仅导致 token uniformity（≠grok）；进度度量需任务特异性校验 <span class="ref">§2–§3，文件页 p.1</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2412-09810-complexity-dynamics-demoss2024.html">DeMoss et al.（复杂度动态）</a></td>
+        <td>模运算类</td><td>MLP/transformer</td>
+        <td class="num">扫描</td>
+        <td>wd / 谱熵正则</td>
+        <td>率失真复杂度曲线</td>
+        <td>复杂度先升后降与测试骤降对齐；未正则单调高企不泛化；压缩率优于 naïve 30–40× <span class="ref">Fig.3/4，文件页 p.2、p.6</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2405-20233-grokfast-lee2024.html">Lee et al.（GrokFast）</a></td>
+        <td>x·y mod 97（50%）/ 图像 / 语言 / 图</td><td>transformer/MLP</td>
+        <td class="num">50% / 各任务</td>
+        <td>Adam + 谱放大</td>
+        <td>加速倍数</td>
+        <td>×50.49 headline；无 wd 变体 ×43.84；EMA 对照不同 <span class="ref">§4–§5 + Fig.2，文件页 p.2、p.4</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2408-08944-info-theoretic-progress-clauw2024.html">Clauw et al.（信息论度量）</a></td>
+        <td>模运算类</td><td>2 层网（隐层 250）</td>
+        <td class="num">40%</td>
+        <td>wd 0.01 vs 2.0</td>
+        <td>协同/冗余互信息</td>
+        <td>5 相位；早期协同峰预测 grokking；低 wd→发散延迟涌现相 <span class="ref">§2–§3，文件页 p.2–3</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2501-04697-numerical-stability-prieto2025.html">Prieto et al.（数值稳定性）</a></td>
+        <td>grokking 标准数据集族</td><td>transformer</td>
+        <td class="num">40/60（另 60/40、70/30）</td>
+        <td>AdamW / ⊥AdamW / 高精度</td>
+        <td>SC 触发与缓解</td>
+        <td>SC 阻止 grokking；缓解 SC（⊥AdamW/高精度）后无正则 grok <span class="ref">§2–§4，文件页 p.2–3</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2310-03262-passuntil-hu2023.html">Hu et al.（PassUntil）</a></td>
+        <td>LLM 基准任务</td><td>0.03B–2.4B 两系列</td>
+        <td class="num">—</td>
+        <td>—</td>
+        <td>PassUntil 连续曲线 vs 阶跃</td>
+        <td>小模型在高分辨率下有渐进改善；Theorem 1：PU 为 MLE <span class="ref">§2–§5，文件页 p.2、p.5</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2410-07041-repeated-examples-charton2024.html">Charton &amp; Kempe（重复样本）</a></td>
+        <td>GCD / 模乘 / 矩阵特征值</td><td>transformer</td>
+        <td class="num">2.5M×60 vs 450M 单遍</td>
+        <td>—</td>
+        <td>重复数扫描</td>
+        <td>92%（2.5M×60）vs 68%（450M 单遍）；two-set 优于单遍；平滑分布 70% <span class="ref">§3–§6 + Fig.2，文件页 p.2、p.5</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2210-01117-omnigrok-liu2022.html">Liu et al.（Omnigrok）</a></td>
+        <td>QM9 / 图像 / 语言 + 模运算</td><td>MLP/transformer</td>
+        <td class="num">扫描</td>
+        <td>wd/初始化</td>
+        <td>LU 景观 + 双向操作</td>
+        <td>真实数据 grokking 更弱；诱导/消除 grokking 双向成功 <span class="ref">§1–§4，文件页 p.1</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2305-13673-physics-of-lm-part1-hierarchical-cfg.html">Allen-Zhu &amp; Li（CFG 层级）</a></td>
+        <td>合成 CFG（数百 token）</td><td>GPT</td>
+        <td class="num">—</td>
+        <td>—</td>
+        <td>结构恢复 + 线性探测</td>
+        <td>隐状态捕获 CFG；注意力≈动态规划；cfg3f ≥4×10⁸ 句；10% 扰动改善 <span class="ref">§1–§5，文件页 p.1–7</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2311-04163-outliers-opposing-signals.html">Rosenfeld &amp; Risteski（离群点）</a></td>
+        <td>CIFAR/ImageNet 式 + 玩具</td><td>ResNet-18 / ViT / 2 层线性</td>
+        <td class="num">—</td>
+        <td>GD / SGD / Adam</td>
+        <td>相反信号对动态</td>
+        <td>成组相反信号离群点主导优化；Adam vs SGD 对照；模式跨种子一致 <span class="ref">§2–§4 + Fig.1，文件页 p.2–4</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2404-16367-learning-syntax-without-planting-trees.html">Ahuja et al.（无 planted trees）</a></td>
+        <td>5 合成语法数据集</td><td>transformer LM（从零）</td>
+        <td class="num">—</td>
+        <td>多目标对照</td>
+        <td>层级泛化对照</td>
+        <td>仅 LM 目标持续层级泛化（76% 平均）；贝叶斯最简解释相关；子网络共存 <span class="ref">§2/§5–§6，文件页 p.2、p.6</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2412-04619-sometimes-i-am-a-tree.html">Qin et al.（树与竞争）</a></td>
+        <td>疑问句形成 / 时态屈折</td><td>LM</td>
+        <td class="num">扫描数据复杂度</td>
+        <td>—</td>
+        <td>线性 vs 层级竞争</td>
+        <td>数据复杂→竞争→延迟；简单→立即学会；多样性促进层级；跨种子不一致 <span class="ref">§1–§4，文件页 p.1–3</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-emnlp2024-semantic-training-signals-hierarchical.html">Yedetore &amp; Kim（语义信号）</a></td>
+        <td>层级语法任务</td><td>transformer</td>
+        <td class="num">—</td>
+        <td>形式 vs 形式+语义</td>
+        <td>层级泛化时刻</td>
+        <td>语义信号使层级泛化提前；仅形式走完整 grokking <span class="ref">§4/§5，文件页 p.1</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2406-02550-learning-to-grok-icl-he2024.html">He et al.（ICL 涌现）</a></td>
+        <td>线性模函数族 z=ax+by mod p</td><td>GPT 式 transformer</td>
+        <td class="num">部分预训练其余 OOD</td>
+        <td>AdamW</td>
+        <td>ICL/组合涌现</td>
+        <td>技能组合涌现经历 grokking 式延迟；OOD 任务判据=组合正确率 <span class="ref">§3–§4，文件页 p.2</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-naacl2025-lm-grok-to-copy.html">Lv et al.（grok 到复制）</a></td>
+        <td>复制能力（预训练）</td><td>GPT 式 LM</td>
+        <td class="num">扫描 token 量</td>
+        <td>—</td>
+        <td>复制曲线 + induction head</td>
+        <td>复制呈 grokking 形态；head 自浅入深；速度与 token 量无关 <span class="ref">§3–§4，文件页 p.1</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-iclr2026-grokking-in-pretraining.html">Li et al.（预训练 grokking）</a></td>
+        <td>跨域大规模语料预训练</td><td>LLM（近单遍）</td>
+        <td class="num">—</td>
+        <td>—</td>
+        <td>记忆化 vs 下游起飞</td>
+        <td>滞后存在；无测试监控指标可行；多基准下游 <span class="ref">§3–§5，文件页 p.1</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-acl2023-simplicity-bias-sparse-boolean-parity.html">Bhattamishra et al.（稀疏奇偶）</a></td>
+        <td>sparse Boolean functions</td><td>transformer / LSTM</td>
+        <td class="num">—</td>
+        <td>—</td>
+        <td>grokking 曲线 + 架构对照</td>
+        <td>sparse parity 上 robust grokking；语言简单变体 transformer&gt; LSTM <span class="ref">§4–§5，文件页 p.1</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2310-17247-beyond-neural-networks-miller2023.html">Miller et al.（非神经网络）</a></td>
+        <td>算法数据集 + 伪维度</td><td>GP / BNN / 线性回归</td>
+        <td class="num">扫描</td>
+        <td>—</td>
+        <td>grokking 有无</td>
+        <td>GP/BNN/线性均 grok；伪信息维度可诱导 <span class="ref">§3–§5，文件页 p.1</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2407-20199-agop-non-neural-mallinar2024.html">Mallinar et al.（AGOP 非神经）</a></td>
+        <td>模算术</td><td>RFM / AGOP（非梯度）</td>
+        <td class="num">—</td>
+        <td>迭代特征学习</td>
+        <td>grokking + 特征结构</td>
+        <td>非梯度非神经也 grok；block-circulant 特征 <span class="ref">§3–§4，文件页 p.1</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2411-00247-telescoping-lens-jeffares2024.html">Jeffares et al.（望远镜透镜）</a></td>
+        <td>grokking / 双下降 / 模式连通</td><td>网络 + 树集成</td>
+        <td class="num">—</td>
+        <td>—</td>
+        <td>望远镜分解</td>
+        <td>一阶贡献分解定位 grokking 阶段；boosting 同构 <span class="ref">§3–§5，文件页 p.1</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2210-15435-phase-transitions-local-rules.html">Žunkovič &amp; Ilievski（局域规则）</a></td>
+        <td>规则学习 / 细胞自动机规则 30</td><td>可解模型 / 张量网络</td>
+        <td class="num">—</td>
+        <td>GD</td>
+        <td>临界指数 + 时间分布</td>
+        <td>解析临界指数/概率/时间分布；grokking=局域性后果 <span class="ref">§2–§5，文件页 p.1</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2003-02218-catapult-mechanism-precursor.html">Catapult 机制（前身）</a></td>
+        <td>MNIST/CIFAR 式</td><td>可解网络 + 实际 DNN</td>
+        <td class="num">—</td>
+        <td>扫描 lr</td>
+        <td>相变 + 稳定窗口</td>
+        <td>大小 lr 两相相变；预测狭窄稳定窗口；大 lr→平坦极小值 <span class="ref">§3–§5，文件页 p.1</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2110-00683-atypical-phase-transitions-precursor.html">非典型相变（前身）</a></td>
+        <td>教师-学生二值网络</td><td>统计物理模型</td>
+        <td class="num">—</td>
+        <td>—</td>
+        <td>两次相变</td>
+        <td>插值点 + 非典型宽解区域；高效算法采样非典型解 <span class="ref">§3–§5，文件页 p.1</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2405-16658-ka-representation-park2024.html">Park et al.（KA 加速）</a></td>
+        <td>算术二元运算</td><td>KA-transformer</td>
+        <td class="num">—</td>
+        <td>AdamW + KA</td>
+        <td>加速对照</td>
+        <td>KA 表示加速 grokking；交换运算增强有效 <span class="ref">§3–§4，文件页 p.1</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2605-09724-model-capacity-determines-grokking.html">Song &amp; Ye（模型容量）</a></td>
+        <td>模算术</td><td>小 transformer（容量扫描）</td>
+        <td class="num">固定数据</td>
+        <td>AdamW</td>
+        <td>T_mem/T_gen 交点</td>
+        <td>容量- grok 定量关系；交点=相变点 <span class="ref">§3–§4，文件页 p.1</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2607-12735-representational-prior-grokking.html">Howe（表征先验）</a></td>
+        <td>模算术 + 对比先验</td><td>transformer</td>
+        <td class="num">188 run</td>
+        <td>—</td>
+        <td>先验四轴扫描</td>
+        <td>错误特征族先验无效（1/15 vs 0/20，p=0.43）；对齐+窗口才有效 <span class="ref">§3–§4，文件页 p.1</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-pmlr2026-masked-diffusion-kparity.html">Huang &amp; Mirzasoleiman（diffusion k-parity）</a></td>
+        <td>k-parity</td><td>masked diffusion LM</td>
+        <td class="num">—</td>
+        <td>目标/调度调节</td>
+        <td>grokking 有无</td>
+        <td>diffusion 目标下 k-parity grokking 改变/消失 <span class="ref">§4–§5，文件页 p.1</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-ressquare2026-grokking-discrete-log.html">Vesterlund（离散对数）</a></td>
+        <td>离散对数（p=113）</td><td>2 层 transformer（427k–14.4M）</td>
+        <td class="num">staged 调度</td>
+        <td>AdamW</td>
+        <td>99.8% 测试准确率</td>
+        <td>离散对数 grok；容量非单调区域（预印本，未评审） <span class="ref">§3–§5，文件页 p.1</span></td>
+      </tr>
+      
+      <tr>
+        <td><a href="../pages/paper-2502-01774-statistical-phenomenon-2025.html">Carvalho et al.（统计解释）</a></td>
+        <td>模运算类</td><td>MLP/transformer</td>
+        <td class="num">—</td>
+        <td>wd</td>
+        <td>分量分解</td>
+        <td>记忆/泛化分量此消彼长；骤降=指数截头显化 <span class="ref">§3–§4，文件页 p.1</span></td>
+      </tr>
+      
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div>
+      <strong>Grokking 研究导读与机制实验室</strong><br>
+      基于本地 55 篇 PDF 资料库构建 · 资料核验日期 2026-12-24<br>
+      正文为本站原创中文讲解；论文原文版权归原作者。原 PDF 仅在本地目录保存，本站不随附分发。
+    </div>
+    <div>
+      构建与验证说明见 <a href="../README.md">website/README.md</a><br>
+      <a href="../pages/about.html">方法论与来源标注</a> ·
+      <a href="../docs/PROGRESS.md">进度日志</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

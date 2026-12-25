@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ topic.title }}｜研究专题｜Grokking 研究导读{% endblock %}
+
+{% block body %}
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="{{ rel }}index.html">首页</a><span class="sep">›</span><a href="{{ rel }}pages/topics.html">研究专题</a><span class="sep">›</span>{{ topic.title }}
+</nav>
+
+<h1>{{ topic.title }}</h1>
+<p class="lede">{{ topic.blurb }}</p>
+<div class="badges">
+  <span class="badge b-teal">编辑归类</span>
+  <span class="badge">论文 {{ topic.papers|length }} 篇</span>
+  {% if topic.deep_reading %}<span class="badge b-solid-test">含精读论文</span>{% endif %}
+</div>
+
+<div class="paper-layout">
+  <div class="paper-main">
+    {{ content_html }}
+
+    <h2 id="papers"><span class="sec-no">§P</span>本专题论文</h2>
+    <p>按发表年份排序。归类依据见各详情页「论文关系」一节；「明确引用」指论文原文互相引用，「编辑归类」指本站依据内容归入。</p>
+    <div class="table-scroll">
+    <table class="data" id="topic-papers">
+      <thead><tr><th>年</th><th>论文</th><th>任务 / 模型</th><th>与本专题的关系（编辑归纳）</th></tr></thead>
+      <tbody>
+      {% for p in topic.papers %}
+      <tr>
+        <td class="num">{{ p.year }}</td>
+        <td><a href="{{ rel }}pages/paper-{{ p.id }}.html"><strong>{{ p.short_title }}</strong></a><br>
+            <span class="ref">{{ p.authors_short }}{% if p.arxiv_id %} · arXiv:{{ p.arxiv_id }}{% endif %}</span></td>
+        <td>{{ p.task }}<br><span class="ref">{{ p.model }}</span></td>
+        <td>{{ p.editor_note }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </div>
+  <aside class="toc" aria-label="本页目录">
+    <div class="toc-title">本页目录</div>
+    {{ toc_html }}
+  </aside>
+</div>
+{% endblock %}

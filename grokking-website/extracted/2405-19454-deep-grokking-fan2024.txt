@@ -1,0 +1,499 @@
+
+[[p.1]]
+Deep Grokking: Would Deep Neural Networks Generalize Better?
+Simin Fan 1 Razvan Pascanu 2 Martin Jaggi 1
+Abstract
+Recent research on the grokking phenomenon has
+illuminated the intricacies of neural networks’
+training dynamics and their generalization be-
+haviors. Grokking refers to a sharp rise of the
+network’s generalization accuracy on the test set,
+which occurs long after an extended overfitting
+phase, during which the network perfectly fits the
+training set. While the existing research primarily
+focus on shallow networks such as 2-layer MLP
+and 1-layer Transformer, we explore grokking
+on deep networks (e.g. 12-layer MLP). We em-
+pirically replicate the phenomenon and find that
+deep neural networks can be more susceptible to
+grokking than its shallower counterparts. Mean-
+while, we observe an intriguing multi-stage gen-
+eralization phenomenon when increase the depth
+of the MLP model where the test accuracy ex-
+hibits a secondary surge, which is scarcely seen
+on shallow models.
+We further uncover compelling correspondences
+between the decreasing of feature ranks and the
+phase transition from overfitting to the generaliza-
+tion stage during grokking. Additionally, we find
+that the multi-stage generalization phenomenon
+often aligns with a double-descent1 pattern in fea-
+ture ranks. These observations suggest that inter-
+nal feature rank could serve as a more promising
+indicator of the model’s generalization behavior
+compared to the weight-norm.
+We believe our work is the first one to dive into
+grokking in deep neural networks, and investigate
+the relationship of feature rank and generalization
+performance.
+1EPFL 2Google Deepmind. Correspondence to: Simin Fan
+<simin.fan@epfl.ch>, Razvan Pascanu <razp@google.com>,
+Martin Jaggi <martin.jaggi@epfl.ch>.
+1We distinguish our observation from previously observed
+double-descent on the loss curves.
+1. Introduction
+The efficacy of a machine learning algorithm hinges on
+minimizing the generalization gap: only with a negligible
+disparity between training and test errors, the empirically
+optimal solution obtained from the training set could be
+extended to unseen test sets.
+However, Power et al. (2022) has recently observed an unex-
+pected phenomenon named “grokking” on a simple modular
+addition task, where the generalization delays after an ex-
+tended overfitting stage: The test accuracy shows a sharp
+rise from low to near perfect level long after the training
+accuracy reach its optimum (Fig. 1, (a,b)).
+The community has dedicated substantial efforts in under-
+standing this delayed and sharp phase transition from over-
+fitting to the generalization regime (Power et al., 2022; Liu
+et al., 2022; Thilak et al., 2022; Liu et al., 2023; Lyu et al.,
+2023), while nearly all existing studies on grokking are con-
+fined to shallow networks (e.g. 2-layer transformer, 2-layer
+MLP). However, as evidenced by recent findings, markedly
+different generalization behaviors can emerge when the
+model is scaled up (Wei et al., 2022). To bridge the gap,
+we conduct the first inquiry of grokking on deep neural net-
+works (e.g. 12-layer MLPs) and investigate the correlation
+between evolution of internal feature representations and
+phase transitions during the training process.
+Following Liu et al. (2023), we replicate the grokking phe-
+nomenon on deep MLP networks applying a large initializa-
+tion and small weight decay. Specifically, we presents three
+intriguing observations on deep MLP networks:
+1. Deep MLP networks are more susceptible to grokking
+than shallow models;
+2. On deep MLP networks, we observed a correspondence
+between feature rank decrease and generalization. It
+suggests that the internal feature ranks could be a more
+promising indicator of phase transition during training
+compared to the weight-norm proposed by (Liu et al.,
+2023);
+3. We observe a multi-stage progress in generalization,
+where the test accuracy evolves in two sharp increments
+instead of a single surge observed previously. The two
+1
+arXiv:2405.19454v1  [cs.LG]  29 May 2024
+
+[[p.2]]
+Deep Grokking: Would Deep Neural Networks Generalize Better?
+(a)   |Dtrain|=2000
+Overﬁtting
+Generalization↓
+Overﬁtting
+Generalization↓
+(b)   |Dtrain|=5000
+Memorization↑
+Compression↓
+(c)   |Dtrain|=7000
+L1-5
+L6-11
+Figure 1. Generalization behaviors and internal feature learning of a 12-layer MLP network given various amount of training data
+(|Dtrain|). Middle row depicts training (blue curve) and test accuracy (orange curve) along training steps. Top/Bottom row denotes
+per-layer feature ranks/linear probing accuracy respectively. Left.&Center. Grokking-Rank Descent: On small training set, the test
+accuracy started to increase after the training accuracy reaches the optimal, which corresponds to the feature ranks started to decrease.
+Right. Grokking-Rank Double Descent: On a larger training set, the test accuracy increases in parallel with the training accuracy, which
+corresponds to an increment of feature rank. However, it shows a second surge after training accuracy reaches its optimal, corresponding
+to a second descent of the feature ranks. For all three cases, the increasing of test accuracy always correspond to the increasing of linear
+probe accuracy across all layers. Different colors of feature ranks represent different layers.
+phases are mirrored by a double-descent pattern on the
+feature rank.
+2. Experiments
+Training Setup.
+Following Liu et al. (2023), we study
+grokking on Multi-Layer Perception (MLP) networks of
+varying depth on the MNIST dataset LeCun et al. (1998).
+We apply large initialization and small weight decay to re-
+produce grokking, mimicking the set-up of Liu et al. (2023).
+All the models have the same width (400) and implemented
+with ReLU activation. For each network, we scale the stan-
+dard initialization2 by a scaling factor α.3 All the models
+are trained with the Adam optimizer (learning rate 1×10−3)
+and Mean Square Error (MSE) for 105 steps following the
+2as default initialization in Pytorch.
+3α = w/w0, where w0 and w are the weight-norm of the
+network before and after rescaling.
+setting in Liu et al. (2023). If not otherwise specified, the
+model is trained with initialization scale α = 8.0 and weight
+decay γ = 0.01.
+Probing Internal Features.
+We study the internal feature
+representation learning by measuring the (i) Linear probing
+accuracy, which indicates the quality of the internal repre-
+sentation and (ii) Numerical rank of representations, which
+indicates the extent of compression. For linear probing, we
+attach a randomly initialized linear classifier head to each
+internal layer l of the neural network. We train the linear
+head only for a fixed number of steps on the training set,
+then evaluate it on the test set. The linear probing accu-
+racy measures whether the learnt internal features are good
+enough to be linearly separable in the high-dimensional
+space. We also estimate the layer-wise numerical rank of
+feature representations to reflect to what extent the learnt in-
+ternal features can be compressed. Specifically, we compute
+the singular values of the covariance matrix of the output
+2
+
+[[p.3]]
+Deep Grokking: Would Deep Neural Networks Generalize Better?
+activation W ∈Rn×d from an internal layer l. We then
+measure its numerical rank as the number of singular val-
+ues above a certain threshold given a relative tolerance ϵ:
+σ = max(n, d) · ϵ.4
+2.1. Generalization Behavior of Deep Networks
+Deep networks are more likely to perform grokking.
+The long-standing intuition from deep learning suggests
+that deeper neural networks have the potential to overfit on
+the training set as they are more expressive (Mont´ufar et al.,
+2014). They are also meant to learn complex features and
+are known to generalize better than shallow networks (Zeiler
+& Fergus, 2013; Ozair & Bengio, 2014). Our experiments
+reveals that deeper MLP networks are more prone to experi-
+encing grokking compared to their shallower counterparts,
+which implies more sophisticated features learnt by deeper
+layers not help much with generalization. As illustrated in
+Figure 2 (a,b,c), as the network depth increases, both the
+growth in training and test accuracy are notably delayed.
+Multi-stage generalization.
+We also observed an intrigu-
+ing multi-stage generalization behavior on deep MLP net-
+works, wherein the test accuracy demonstrated several dis-
+tinct periods of improvement marked by sharp transitions.
+According to Figure 2 (d,e,f), when trained on 7000 data
+points, no significant grokking was observed during the
+training of the 4-layer MLP network, while both the 8-layer
+and 12-layer MLP networks exhibited a notable second-
+surge of test accuracy. Meanwhile, compared to the 8-layer,
+the occurrences of both the first- and second- stage of gen-
+eralization are delayed with the 12-layer model, and the
+test accuracy obtained from the first-stage generalization is
+significantly lower than the 8-layer network.
+Moreover, the multi-stage generalization behavior is corre-
+sponding to a double-descent of feature ranks. As depicted
+in Figure 1 (c), the feature ranks drop from the beginning of
+training, while starting to increase at the first surge of test
+accuracy. Concurrent to the second stage of generalization,
+the feature ranks experience a second-descent.
+2.2. Internal Feature Learning of Deep Networks
+Correlation between Phase Transitions and Rank De-
+scent.
+We have observed a concurrent feature rank de-
+scent corresponding to the phase transition of “grokking”
+phenomenon on 12-layer MLP networks. According to Fig-
+ure 1 (a), during the training of a 12-layer MLP network on
+limited data, the test accuracy (and linear probe accuracy)
+begins to rise notably as the feature ranks exhibit a signif-
+icant decrease. With larger training data size (Fig. 1, b),
+the process of grokking occurs more rapidly, in accordance
+4We use as tolerance ϵ the epsilon value of the dtype of the
+feature matrix W used Pytorch matrix rank function.
+with findings by Power et al. (2022) and Liu et al. (2023).
+In these instances as well the correlation between rank col-
+lapse and the shift from overfitting to generalization stage
+remains consistent. It suggests that the feature ranks could
+be a more promising indicator of phase transition during
+training compared to the weight-norm, which is investigated
+by (Liu et al., 2023).
+Emergence of the ”Tunnel”.
+Masarczyk et al. (2023)
+demonstrated that the architecture of an image classification
+model can split into two distinct parts: the initial layers
+(i.e. Extractor) learn a high-rank, linearly separable feature
+representation while the higher layers (i.e. Tunnel) tend to
+compress it into a low-ranked representation. As exhibited
+in Fig. 3 and Fig. 4, our observations align with these find-
+ings in two aspects: firstly, as the layer depth increases, the
+feature ranks decrease more significantly during training;
+secondly, deeper networks tend to have longer “tunnel”s.
+The empirical results from (Masarczyk et al., 2023) sug-
+gest that the longer tunnel may have a detrimental effect
+on the learned representation’s generalization ability. We
+hypothesize that the similar “tunnel effect” could lead to
+the more pronounced grokking phenomenon within deeper
+MLP networks compared to the shallower counterpart.
+2.3. Where is the Godilocks? Rethinking the
+Relationship between Weight-norm and Grokking
+Liu et al. (2023) presents a hypothesis of grokking from large
+initialization based on the Godilocks Zone theory: there ex-
+ist a thick, hollow, spherical shell in the space of model’s
+weight around the initialization which could lead to a great
+generalization behavior (Fort & Scherlis, 2018). According
+to (Liu et al., 2023), the large, bad initialization would put
+the model outside the shell of the Godilocks zone, where
+the model would quickly fit to the training set with a slight
+change of the weight-norm, while being slowly drifted to
+the Godilocks zone by the weight decay regularization, cor-
+responding to a drop of the weight-norm. However, could
+the weight-norm be considered as a proper indicator of
+grokking?
+We observed that the dynamics of the weight-norm are not
+indicative of the model’s generalization behavior. Follow-
+ing the setting as in Figure 2, we measure the weight-norm,
+defined as the L2 norm of all model parameters, in Figure 5.
+Specifically, we train two MLP models of the same depth
+on two different scales of training sets then compare the
+dynamics of the weight-norm and the feature-rank from
+the second-last layer during. Despite the distinguishable
+generalization behaviors, the weight-norm’s trajectories are
+largely overlap, which decrease smoothly throughout the
+training process, without a discernible indication of the
+phase transitions. In contrast, the feature-ranks exhibit sig-
+nificant differences indicating the phase transitions. We
+3
+
+[[p.4]]
+Deep Grokking: Would Deep Neural Networks Generalize Better?
+(e)   depth=8, |Dtrain|=7000
+(f)   depth=12, |Dtrain|=7000
+No Grokking
+Second-stage 
+Generalization
+Second-stage 
+Generalization
+First-stage 
+Generalization 
+First-stage 
+Generalization
+(a)   depth=4, |Dtrain|=5000
+(b)   depth=8, |Dtrain|=5000
+(c)   depth=12, |Dtrain|=5000
+(d)   depth=4, |Dtrain|=7000
+Overﬁtting
+Generalization
+Overﬁtting
+Generalization
+Figure 2. Generalization behaviors of various depth of MLP models. Top. Grokking: On small training set (|Dtrain| = 5000),
+both the improvement of training (blue curve) and test (orange curve) accuracy would be delayed as the depth of the model increase.
+Bottom. Multi-stage Generalization: On a larger training set (|Dtrain| = 7000), the deep (8- and 12-layer) MLP models exhibit a
+2-stage generalization, where the test accuracy experiences a second surge. The 2-stage generalization phenomenon is also correlated to a
+double-descent of feature rank (Fig. 1, c).
+(a)   depth=4, |Dtrain|=5000
+(b)   depth=8, |Dtrain|=5000
+(c)   depth=12, |Dtrain|=5000
+Tunnel
+Extractor
+Figure 3. Emergence of Tunnel on various depth of models (|Dtrain| = 5000). Left. 4-layer MLP: least extent of grokking with
+tunnel length = 1layer; Middle. 8-layer MLP: more grokking than 4-layer model with tunnel length = 3layer; Right. 12-layer
+MLP: the most severe grokking with tunnel length = 6layer. We consider the layer with output feature rank lower than 300 as a tunnel
+layer.
+consolidate our finding with experiments on various depth
+of models Fig. 5 (d = 4, 8, 12).
+3. Dependence on Weight Decay
+Following Liu et al. (2023), we also investigate the depen-
+dency on the strength of regularization by experimenting
+with three weight decay values: γ = 0.005, γ = 0.01,
+γ = 0.05. As shown in Fig. 6, on 2000 training data
+points, the smallest regularization (γ = 0.005) fails to gen-
+4
+
+[[p.5]]
+Deep Grokking: Would Deep Neural Networks Generalize Better?
+(a)   depth=4, |Dtrain|=7000
+(b)   depth=8, |Dtrain|=7000
+(c)   depth=12, |Dtrain|=7000
+Tunnel
+Extractor
+Figure 4. Emergence of Tunnel on various depth of models (|Dtrain| = 7000). Left. 4-layer MLP: grearly generalize with no grokking
+with tunnel length = 1layer; Middle. 8-layer MLP: two-stage generalization with tunnel length = 5layer; Right. 12-layer MLP:
+two-stage generalization with delays in both generalization stages, tunnel length = 6layer. We consider the layer with output feature
+rank lower than 300 as a tunnel layer.
+d=12, |Dtrain|=7000
+Accuracy
+Weight norm
+d=12, |Dtrain|=5000
+d=8, |Dtrain|=7000
+d=8, |Dtrain|=5000
+d=4, |Dtrain|=7000
+d=4, |Dtrain|=5000
+Rank (second-last layer)
+Figure 5. Trajectories of train/test accuracy, weight-norm and feature-rank. Top-left: the train and test accuracies. The dotted lines
+stand for test accuracies; Top-right: the trajectories of the weight-norms, defined as the magnitude of L2-norm of all the model parameters.
+Bottom: we present the feature rank curve from the second-last layer (the layer before output layer). When trained on various scales of
+training data, the trajectories of the weight-norms are largely overlapping while the feature-ranks exhibit significant differences indicating
+the phase transitions. The finding holds across various depths of models (d = 4, 8, 12).
+eralize; with γ = 0.01, the model demonstrates a delayed
+generalization (grokking); with the largest regularization
+(γ = 0.05), the model exhibits a two-stage generalization.
+With a larger training data size (5000), the model shows
+similar grokking (resp. two-stage generalization) behav-
+iors with γ = 0.01(resp. 0.05); while with the smallest
+5
+
+[[p.6]]
+Deep Grokking: Would Deep Neural Networks Generalize Better?
+regularization (γ = 0.005), the model is able to generalize
+without grokking. All the training data size and weight de-
+cay combinations exhibit a consistent correlation between
+the beginning of generalization and the descent of the fea-
+ture ranks. Also, the two-stage generalization phenomenons
+are aligned with a double-descent of the feature ranks.
+4. Related Work
+Grokking on Shallow Networks.
+Power et al. (2022)
+has first observed the grokking phenomenon on small al-
+gorithmic datasets, where the validation accuracy of a 2-
+layer transformer model performs a sudden increment from
+chance level toward a perfect generalization long after a
+severe overfitting stage. Following Power et al., Liu et al.
+(2023) suggested that one could induce grokking on various
+model architectures (MLP and RNN) and tasks by apply-
+ing large initialization scale and small but non-zero weight
+decay. Lyu et al. (2023) further produced a misgrokking phe-
+nomenon with diagonal linear networks, where the model
+first well generalizes to 100% test accuracy, and then drops
+to nearly 50% after training for sufficiently longer.
+Explanation of Grokking.
+Current research have also
+provided valuable insights into the grokking phenomenon
+from the dynamics of learning. Thilak et al. (2022) reported
+that the grokking happens exclusively in accordance to a
+slingshot effect, which corresponding to a cyclic phase tran-
+sitions between stable-and-unstable training regimes and
+the norm growth-and-plateau of the last layer weights. How-
+ever, for the multi-stage generalization on deep networks,
+we have not observed any significant plateaus of the norm
+of the last layer or the entire set of model parameters. Liu
+et al. (2022) first attributed grokking to the slow formulation
+of good representations. However, they mainly construct
+a theory between the representation learning effectiveness
+and the size of available training data, without diving deep
+into the detailed feature characteristics (i.e. ranks collapse
+etc.). Following that, Liu et al. (2023) further explores the
+correspondence between the weight-norm and the transi-
+tion of overfitting-generalization regimes, explaining that
+the model needs to grok slowly into the Goldilocks zone
+(Fort & Scherlis, 2018) for generalization. Lyu et al. (2023)
+explains grokking from the distinct implicit biases induced
+from overfitting and generalization phases from the kernel-
+regime where the classifier behaves like a Neural Tangent
+Kernel (NTK) to a rich-regime, which mainly based on a
+gradient-based convergence of a min-max minimizer.
+Concurrently, contemporary studies in mechanistic inter-
+pretability provided valuable insights of understanding
+model training dynamics through the lens of feature ranks
+(Feng et al., 2022; Boix-Adsera et al., 2023; Wang et al.,
+2024). However, none have yet linked layerwise feature
+ranks to the concept of grokking. Andriushchenko et al.
+(2023) suggests that sharpness-aware minimization would
+find solutions with lower feature ranks, which echos to
+our findings of the correlation between rank decrease and
+generalization. Therefore, our research presents the first evi-
+dence on the relationship between feature rank and grokking,
+aiming to enhance comprehension of generalization behav-
+ior through the analysis of internal feature representations.
+There are plentiful explorations on the double-descent phe-
+nomenon in over-parametrized networks (Nakkiran et al.,
+2019; Kuzborskij et al., 2021; Schaeffer et al., 2023; La-
+fon & Thomas, 2024), which could be connected to our
+observations.
+5. Conclusion
+In this paper, we do the first inquiry on the grokking phe-
+nomenon and generalization behaviors on deep MLP net-
+works. Unconventionally, we found that deep MLP mod-
+els are more susceptible to suffer from grokking than its
+shallower counterparts. Also, we have observed the in-
+triguing multi-stage generalization and a consistent feature
+rank-generalization correspondence on deep MLP models.
+Our observation suggests that internal feature ranks could
+serve as a promising indicator of the model’s generalization
+performance. We leave the theoretical analysis and exten-
+sive experiments on other architectures (e.g. Transformers,
+RNNs) to the future work.
+6
+
+[[p.7]]
+Deep Grokking: Would Deep Neural Networks Generalize Better?
+(a)   |Dtrain|=2000, γ=0.005
+Generalization↓
+Generalization↓
+(b)   |Dtrain|=2000, γ=0.01
+(c)   |Dtrain|=2000, γ=0.05
+Generalization↓
+Figure 6. Generalization behaviors with various weight decay on |Dtrain| = 2000. Left. γ = 0.005: Fail to Generalize; Middle.
+γ = 0.01: Grokking; Right. γ = 0.05: Two-stage Generalization.
+(a)   |Dtrain|=5000, γ=0.005
+Generalization↓
+Generalization↓
+(b)   |Dtrain|=5000, γ=0.01
+(c)   |Dtrain|=5000, γ=0.05
+Generalization↓
+Figure 7. Generalization behaviors with various weight decay on |Dtrain| = 5000. Left. γ = 0.005: Generalize without grokking;
+Middle. γ = 0.01: Grokking; Right. γ = 0.05: Two-stage Generalization.
+References
+Andriushchenko, M., Bahri, D., Mobahi, H., and Flammar-
+ion, N. Sharpness-aware minimization leads to low-rank
+features, 2023.
+Boix-Adsera, E., Littwin, E., Abbe, E., Bengio, S., and
+Susskind, J. Transformers learn through gradual rank
+increase, 2023.
+Feng, R., Zheng, K., Huang, Y., Zhao, D., Jordan, M., and
+Zha, Z.-J. Rank diminishing in deep neural networks,
+2022.
+Fort, S. and Scherlis, A. The goldilocks zone: Towards
+better understanding of neural network loss landscapes,
+2018.
+Kuzborskij, I., Szepesv´ari, C., Rivasplata, O., Rannen-Triki,
+A., and Pascanu, R. On the role of optimization in double
+descent: A least squares study, 2021.
+7
+
+[[p.8]]
+Deep Grokking: Would Deep Neural Networks Generalize Better?
+Lafon, M. and Thomas, A. Understanding the double de-
+scent phenomenon in deep learning, 2024.
+LeCun, Y., Bottou, L., Bengio, Y., and Haffner, P. Gradient-
+based learning applied to document recognition. Proc.
+IEEE, 86:2278–2324, 1998.
+URL https://api.
+semanticscholar.org/CorpusID:14542261.
+Liu, Z., Kitouni, O., Nolte, N., Michaud, E. J., Tegmark, M.,
+and Williams, M. Towards understanding grokking: An
+effective theory of representation learning, 2022.
+Liu, Z., Michaud, E. J., and Tegmark, M.
+Omnigrok:
+Grokking beyond algorithmic data, 2023.
+Lyu, K., Jin, J., Li, Z., Du, S. S., Lee, J. D., and Hu, W.
+Dichotomy of early and late phase implicit biases can
+provably induce grokking, 2023.
+Masarczyk, W., Ostaszewski, M., Imani, E., Pascanu, R.,
+Miło´s, P., and Trzci´nski, T. The tunnel effect: Building
+data representations in deep neural networks, 2023.
+Mont´ufar, G., Pascanu, R., Cho, K., and Bengio, Y. On the
+number of linear regions of deep neural networks, 2014.
+Nakkiran, P., Kaplun, G., Bansal, Y., Yang, T., Barak, B.,
+and Sutskever, I. Deep double descent: Where bigger
+models and more data hurt, 2019.
+Ozair, S. and Bengio, Y. Deep directed generative autoen-
+coders, 2014.
+Power, A., Burda, Y., Edwards, H., Babuschkin, I., and
+Misra, V. Grokking: Generalization beyond overfitting
+on small algorithmic datasets, 2022.
+Schaeffer, R., Khona, M., Robertson, Z., Boopathy, A.,
+Pistunova, K., Rocks, J. W., Fiete, I. R., and Koyejo, O.
+Double descent demystified: Identifying, interpreting &
+ablating the sources of a deep learning puzzle, 2023.
+Thilak, V., Littwin, E., Zhai, S., Saremi, O., Paiss, R.,
+and Susskind, J.
+The slingshot mechanism: An em-
+pirical study of adaptive optimizers and the grokking
+phenomenon, 2022.
+Wang, P., Li, X., Yaras, C., Zhu, Z., Balzano, L., Hu, W., and
+Qu, Q. Understanding deep representation learning via
+layerwise feature compression and discrimination, 2024.
+Wei, J., Tay, Y., Bommasani, R., Raffel, C., Zoph, B.,
+Borgeaud, S., Yogatama, D., Bosma, M., Zhou, D., Met-
+zler, D., Chi, E. H., Hashimoto, T., Vinyals, O., Liang,
+P., Dean, J., and Fedus, W. Emergent abilities of large
+language models, 2022.
+Zeiler, M. D. and Fergus, R. Visualizing and understanding
+convolutional networks, 2013.
+8

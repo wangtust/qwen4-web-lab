@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lv et al.（grok 到复制）｜论文详情｜Grokking 研究导读</title>
+<meta name="description" content="Language Models “Grok” to Copy（Ang Lv 等 5 人，2025）的中文导读：研究问题、原理推导、证据与复现、结论局限、论文关系与原文定位。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script defer src="../assets/js/site.js?v=20261224"></script>
+
+</head>
+<body>
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="../index.html" aria-label="返回首页">
+      <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+        <path d="M1 8 H18 L27 23" fill="none" stroke="#C64B12" stroke-width="2.6"/>
+        <path d="M1 14 H22" fill="none" stroke="#3A6EA5" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="logo-text">Grokking 研究导读</span>
+        <span class="logo-sub">PHASE TRANSITION LAB NOTES</span>
+      </span>
+    </a>
+    <button class="btn-mini nav-toggle" aria-expanded="false" aria-controls="mainnav" onclick="
+      const n=document.getElementById('mainnav');const o=n.classList.toggle('open');
+      this.setAttribute('aria-expanded',o);">菜单</button>
+    <nav class="main" id="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../pages/route-beginner.html">入门路线</a>
+      <a href="../pages/topics.html">研究专题</a>
+      <a href="../pages/papers.html">论文索引</a>
+      <a href="../pages/figures.html">机制与实验</a>
+      <a href="../pages/timeline.html">时间线</a>
+      <a href="../pages/glossary.html">术语表</a>
+      <a href="../pages/about.html">关于与资料</a>
+    </nav>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="搜索论文 / 术语…"
+             autocomplete="off" aria-label="站内搜索"
+             data-rel="../">
+      <div class="search-results" id="search-results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="../index.html">首页</a><span class="sep">›</span><a href="../pages/papers.html">论文索引</a><span class="sep">›</span>Lv et al.（grok 到复制）
+  <span class="sep">›</span><a href="../pages/topic-boundaries.html">现象的边界</a>
+</nav>
+
+<h1>
+  语言模型『Grok』到复制
+  <span class="en-title">Language Models “Grok” to Copy</span>
+</h1>
+
+<div class="badges">
+  
+  <span class="badge b-teal">本站已深读</span>
+  
+  <a class="badge b-train" href="../pages/topic-boundaries.html" style="text-decoration:none">现象的边界</a>
+  
+  <span class="badge">NAACL 2025 (Short)</span>
+  <span class="badge b-amber">难度：进阶</span>
+</div>
+
+<div class="specimen" aria-label="论文元数据（已联网核验）">
+  <div class="spec-row"><span class="spec-key">作者</span><span class="spec-val">Ang Lv, Ruobing Xie, Xingwu Sun, Zhanhui Kang, Rui Yan</span></div>
+  <div class="spec-row"><span class="spec-key">年份 / 状态</span><span class="spec-val">2025 · NAACL 2025 (Short)</span></div>
+  
+  <div class="spec-row"><span class="spec-key">出处</span><span class="spec-val"><a href="https://aclanthology.org/2025.naacl-short.61/">https://aclanthology.org/2025.naacl-short.61/</a></span></div>
+  
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>NAACL2025_lm-grok-to-copy.pdf</code>（7 页）· <a href="../../NAACL2025_lm-grok-to-copy.pdf">打开本地 PDF</a></span></div>
+  
+</div>
+
+<div class="paper-layout">
+  <div class="paper-main">
+    
+    <div class="quiz" style="border-style:solid;border-left:3px solid var(--test)">
+      <div class="quiz-q">这篇论文要回答的问题</div>
+      <p style="margin-bottom:0">复制能力（copying）的获得呈 grokking 形态：induction head 自浅入深形成，获得速度与 token 总量无关——NAACL 2025 这篇短文把 grokking 拉进真实 LM 训练观察。</p>
+    </div>
+    
+    <h2 id="sec-1"><span class="sec-no">§1</span>研究问题与贡献</h2>
+<p><strong>空缺</strong>：预训练动态中<strong>基础技能</strong>（如复制）的获得是否也呈延迟相变？北大/高领的 NAACL 2025 短文研究 LM 预训练中<strong>复制能力</strong>（从上下文抄写；ICL/RAG 的基础技能）的发展动态，提出新视角：复制能力的发展呈 grokking 形态，且 <strong>induction head 自浅入深形成</strong>、获得速度与 token 总量无关（<span class="ref"><a href="https://aclanthology.org/2025.naacl-short.61.pdf#page=1">p.1</a></span> 摘要）。</p>
+<p><strong>意义</strong>：把 grokking 观察从「下游任务指标」下沉到<strong>电路级技能</strong>——induction head 的形成时刻即技能获得时刻，比准确率曲线更直接地定位相变。</p>
+<h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
+<p><strong>复制 = 位置匹配电路</strong>：induction head 实现「前文匹配→抄写下一 token」；自浅入深形成暗示层级特征构建（浅层先局部匹配、深层后组合匹配）——与 Allen-Zhu 的栈/聚合图景同族。</p>
+<div class="site-math"><span class="math-kind">本站补充推导 · 「与 token 量无关」的量纲检验</span>
+<p>若复制获得由**数据规模**驱动，其时刻 $t^*$ 应随 token 量 $T$ 单调左移（更多数据=更快收敛到技能）；若由**电路搜索/优化**驱动（如归纳头形成的组合瓶颈），$t^*$ 应由步数预算/架构深度决定而与 $T$ 弱相关。原文观察「速度与 token 量无关」（<span class="ref"><a href="https://aclanthology.org/2025.naacl-short.61.pdf#page=1">p.1</a></span>）支持后者——与 Zhu 的临界数据规模（LM 侧数据驱动）形成对照：**不同技能的驱动变量不同**（数据规模 vs 电路结构）。</p>
+</div>
+
+<h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
+<ul>
+<li><strong>预训练动态中的复制能力曲线</strong>（<span class="ref"><a href="https://aclanthology.org/2025.naacl-short.61.pdf#page=1">p.1</a></span> 摘要）；</li>
+<li><strong>induction head 层级形成分析</strong>（<span class="ref"><a href="https://aclanthology.org/2025.naacl-short.61.pdf#page=1">p.1</a></span>）；</li>
+<li><strong>token 量无关性</strong>（<span class="ref"><a href="https://aclanthology.org/2025.naacl-short.61.pdf#page=1">p.1</a></span> 摘要）；</li>
+<li><strong>原文未报告</strong>（短文 7 页）：规模/种子数汇总；复制技能与下游 ICL 指标的因果链验证。</li>
+</ul>
+<h2 id="sec-4"><span class="sec-no">§4</span>结论与局限</h2>
+<p><strong>结论</strong>：<span class="badge b-teal">原文实验</span>（短文证据量有限）。基础技能的获得也可呈延迟相变；电路级指标比准确率更直接。</p>
+<p><strong>适用条件</strong>：短文设定；规模有限；「token 量无关」的外推范围未验证。</p>
+<h3 id="sec-5">自测题</h3>
+<p><strong>问</strong>：对预训练 grokking 监控（ICLR2026）的意义？
+<strong>答</strong>：单一下游指标不够；应按技能分解监控（复制/组合/推理各有其时刻与驱动变量）——induction head 形成时刻是复制技能的电路级监控量。</p>
+<h2 id="sec-6"><span class="sec-no">§5</span>论文关系</h2>
+<p><strong>明确引用</strong>：引用 Olsson et al.（induction head 传统）、ICL/RAG 文献。</p>
+<p><strong>编辑归类</strong>：boundaries 专题预训练条目的技能分解视角；与 ICLR2026（预训练主文献）、Zhu（LM 侧数据驱动）构成 LM 三部曲的「电路侧」一角。</p>
+    
+
+    
+    <h2 id="locate"><span class="sec-no">§L</span>原文定位</h2>
+    <p class="fig-cap">页码口径说明：「文件页序」= 本地 PDF 的物理页；「印刷页码」= 论文自身页脚编号。两者不一致时以括号注明。链接指向 arXiv 原文对应页（浏览器 PDF 片段定位）。</p>
+    <div class="table-scroll locate">
+    <table class="data">
+      <thead><tr><th>结论 / 细节</th><th>位置</th><th>证据类型</th><th>原文</th></tr></thead>
+      <tbody>
+      
+      <tr>
+        <td>三阶段定义：记忆（训练损失降、测试不动）→平台（双停滞）→泛化（测试骤升）；困惑主要在平台期</td>
+        <td><span class="ref">§1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://aclanthology.org/2025.naacl-short.61.pdf#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Fig. 1 示例曲线：训练损失 1000 epoch 内近零；1000–4000 epoch 停滞；4000–8000 epoch 测试准确率收敛</td>
+        <td><span class="ref">Fig. 1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://aclanthology.org/2025.naacl-short.61.pdf#page=2">PDF 第 2 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>§4 系统梳理 11 种解释：Stumbling in the Dark、LU 机制、Slingshot、Kernel/Rich、Low Complexity、Competing Sub-Networks、Maximal Margin、Different Convergence Rates、Detour States、Good Representation、Numerical Stability（+Summary）</td>
+        <td><span class="ref">§4.1–4.12</span></td>
+        <td><span class="badge b-train">编辑归类</span></td>
+        <td><a href="https://aclanthology.org/2025.naacl-short.61.pdf#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Barak et al. 对 Stumbling in the Dark 的五项反证：无幸运初始化、无更快轨迹、收敛时间不服从幂律、多副本不加速、存在持续改善的隐藏进度</td>
+        <td><span class="ref">§4.1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://aclanthology.org/2025.naacl-short.61.pdf#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>许可：CC BY-NC-ND 4.0（据首页声明）；ACM Comput. Surv. 58(13) Art. 327, June 2026, DOI 10.1145/3814603</td>
+        <td><span class="ref">首页脚注 + ACM Reference Format</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://aclanthology.org/2025.naacl-short.61.pdf#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      </tbody>
+    </table>
+    </div>
+    
+  </div>
+
+  <aside class="toc" aria-label="本页目录">
+    <div class="toc-title">本页目录</div>
+    <a class="" href="#sec-1">§1研究问题与贡献</a>
+<a class="" href="#sec-2">§2原理与推导</a>
+<a class="" href="#sec-3">§3证据与复现</a>
+<a class="" href="#sec-4">§4结论与局限</a>
+<a class="l3" href="#sec-5">自测题</a>
+<a class="" href="#sec-6">§5论文关系</a>
+    
+    <div class="toc-title" style="margin-top:1.2rem">相关交互实验</div>
+    
+  </aside>
+</div>
+
+<nav class="pager" aria-label="前后篇">
+  <a href="../pages/paper-emnlp2024-semantic-training-signals-hierarchical.html"><span class="pager-dir">← 上一篇（按 arXiv 号/年份）</span>Yedetore &amp; Kim（语义信号）</a>
+  <a href="../pages/paper-iclr2026-grokking-in-pretraining.html" style="text-align:right"><span class="pager-dir">下一篇 →</span>Li et al.（预训练 grokking）</a>
+</nav>
+
+</main>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div>
+      <strong>Grokking 研究导读与机制实验室</strong><br>
+      基于本地 55 篇 PDF 资料库构建 · 资料核验日期 2026-12-24<br>
+      正文为本站原创中文讲解；论文原文版权归原作者。原 PDF 仅在本地目录保存，本站不随附分发。
+    </div>
+    <div>
+      构建与验证说明见 <a href="../README.md">website/README.md</a><br>
+      <a href="../pages/about.html">方法论与来源标注</a> ·
+      <a href="../docs/PROGRESS.md">进度日志</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

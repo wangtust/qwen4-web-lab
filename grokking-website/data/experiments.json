@@ -1,0 +1,552 @@
+[
+ {
+  "paper": "2201-02177-grokking-origin-power2022",
+  "task": "模除 mod 97（50% 数据）",
+  "model": "2 层 transformer（宽 128，4 头，~4·10⁵ 非嵌入参数）",
+  "data_frac": "50%",
+  "optimizer": "Adam，无权重衰减（该实验刻意去掉正则）",
+  "criterion": "验证准确率首次 ≥99%",
+  "result": "训练准确率 <10³ 步近完美；~10⁵ 步前几乎无泛化证据；~10⁶ 步验证准确率才达到训练水平",
+  "ref": "Fig. 1，文件页 p.1–2"
+ },
+ {
+  "paper": "2201-02177-grokking-origin-power2022",
+  "task": "S₅ 群乘法（数据效率曲线）",
+  "model": "同上",
+  "data_frac": "25–30% 区间",
+  "optimizer": "AdamW lr=1e-3, wd=1, β=(0.9,0.98)，全量预算 10⁵ 步（曲线实验 5·10⁵）",
+  "criterion": "验证准确率首次 ≥99% 的中位步数（7 个种子）",
+  "result": "25–30% 数据附近，训练数据每少 1%，中位泛化时间增加 40–50%；训练达 99% 只需 10³–10⁴ 步",
+  "ref": "§3.1.1 + Fig. 1 中，文件页 p.2–3"
+ },
+ {
+  "paper": "2201-02177-grokking-origin-power2022",
+  "task": "S₅ 群乘法（正则消融）",
+  "model": "同上",
+  "data_frac": "扫描",
+  "optimizer": "全批量 Adam / Adam / +高斯更新噪声 / Adam+残差 dropout 0.1 / AdamW wd=1 / wd 向初始化 / lr 3e-4、3e-3 / +权重噪声 0.01",
+  "criterion": "10⁵ 步预算内的最佳验证准确率",
+  "result": "权重衰减效果最大（所需样本比多数其他干预少一半以上）；向初始化的衰减略逊于向零；噪声有益；lr 需在约 1 个数量级窗口内",
+  "ref": "§3.3 + Fig. 2 左，文件页 p.3–4"
+ },
+ {
+  "paper": "2301-05217-progress-measures-mechinterp-nanda2023",
+  "task": "模加 mod 113（30% 数据）",
+  "model": "1 层 ReLU transformer，d=128，4 头（d_head=32），MLP 隐层 512，无 LayerNorm，不共享嵌入",
+  "data_frac": "30%（113² 对中）",
+  "optimizer": "AdamW 全批量，lr=1e-3，wd λ=1，40,000 epoch",
+  "criterion": "测试准确率/损失目测 + restricted/excluded loss 进度度量",
+  "result": "~10⁴ epoch 后泛化；三阶段：记忆 0–1.4k、电路形成 1.4k–9.4k、清理 9.4k–14k epoch；grok 跳变发生在清理阶段",
+  "ref": "§3 + Fig. 2 + §5.2，文件页 p.3、p.8–9"
+ },
+ {
+  "paper": "2301-05217-progress-measures-mechinterp-nanda2023",
+  "task": "模加 mod 113（权重衰减消融）",
+  "model": "同上（1 层）",
+  "data_frac": "30%",
+  "optimizer": "AdamW λ ∈ {0, 0.3, 1.0, 3.0} 及 dropout 替代",
+  "criterion": "是否 grok 及 grok 所需 epoch",
+  "result": "λ=0 不 grok（excluded loss 不升，电路根本不形成）；λ=0.3 约 3k epoch、λ=1.0 约 5–10k、λ=3.0 约 20k epoch grok——注意原文文字表述（『wd 越大 grok 越快』）与所报数字方向相反，本站标注为原文内部矛盾、待核实",
+  "ref": "附录 D.1 + Fig. 26/27，文件页 p.26"
+ },
+ {
+  "paper": "2301-05217-progress-measures-mechinterp-nanda2023",
+  "task": "模加 mod 113（关键频率消融）",
+  "model": "主线模型（训练后）",
+  "data_frac": "30%",
+  "optimizer": "—",
+  "criterion": "消融后测试损失",
+  "result": "挖掉任一关键频率→损失显著上升；挖掉其余全部 113²−40 个傅里叶分量→损失反降 70%（至 7.24·10⁻⁸）；logits 用 5 个 cos(w_k(a+b−c)) 拟合即解释 95% 方差",
+  "ref": "§4.4 + Fig. 6，文件页 p.6–7"
+ },
+ {
+  "paper": "2306-17844-clock-and-pizza-zhong2023",
+  "task": "模加 mod 59",
+  "model": "模型 A：1 层 ReLU transformer+常数注意力（≈MLP）；模型 B：标准 1 层 transformer",
+  "data_frac": "原文未报告（训练至验证准确率 100%）",
+  "optimizer": "原文未报告",
+  "criterion": "梯度对称性 sg 与距离无关性 q",
+  "result": "模型 A：sg=99.37%、q=0.17（Pizza）；模型 B：sg=33.36%、q=0.85（Clock）；圆隔离后 A 前两主成分 32.8%、前六 91.4%，B 前六主成分 100%",
+  "ref": "§2–§4 + Fig. 2/3/7 + Table 2，文件页 p.3–9"
+ },
+ {
+  "paper": "2402-15555-deep-networks-always-grok-humayun2024",
+  "task": "MNIST 1K 样本",
+  "model": "4 层 ReLU MLP，宽 200",
+  "data_frac": "1000 训练点",
+  "optimizer": "Adam，batch 200，wd=0.01，10⁵ 步",
+  "criterion": "对抗样本（ℓ∞-PGD，ε∈{0.03,0.06,0.10,0.13,0.16,0.20}，α=0.0156，10 步；MNIST 100 步）准确率 + 局部复杂度",
+  "result": "~10⁴ 步后开始 grok 对抗样本；数据点附近 LC 双下降，最终下降段非线性向决策边界集中（区域迁移）",
+  "ref": "Fig. 2 + 附录，文件页 p.2–3"
+ },
+ {
+  "paper": "2402-15555-deep-networks-always-grok-humayun2024",
+  "task": "CIFAR-10/100、Imagenette、Shakespeare",
+  "model": "5 卷积层+2 全连接的 CNN；ResNet18（pre-activation 宽 16，无 BN）；GPT（12 层 12 头）",
+  "data_frac": "各数据集训练集",
+  "optimizer": "Adam，wd=0（Imagenette ResNet18 用 torchvision 标准架构；LC 采样 r=0.005，ResNet/Imagenette r=1e-4）",
+  "criterion": "测试准确率、对抗准确率、LC/随机基线 LC",
+  "result": "标准初始化、有无 wd 都出现延迟鲁棒性；ResNet18 在 2×10⁵ 步量级鲁棒性≈泛化性能（原文图 1/6/9）",
+  "ref": "§1–§3 + Fig. 1/6/9 + 附录，文件页 p.2–3"
+ },
+ {
+  "paper": "2405-15071-implicit-reasoners-wang2024",
+  "task": "组合推理（两跳事实链接）",
+  "model": "GPT-2 式 decoder-only，8 层/768 维/12 头",
+  "data_frac": "φ=推断/原子事实比例（扫描）",
+  "optimizer": "AdamW lr=1e-4，batch 512，wd=0.1，2000 步 warmup，训练远超饱和点（~14K 步饱和）",
+  "criterion": "ID（atomic_ID 演绎的未见推断事实）与 OOD（atomic_OOD 演绎）准确率",
+  "result": "两类任务泛化都只在长期训练后涌现（grokking）；泛化速度 ∝ φ、与数据绝对量几乎无关；组合 OOD 失败（跨层记忆不共享），比较 OOD 成功（并行检索电路）；wd 越大 grok 越快（附录 E.1）",
+  "ref": "§3–§5 + 附录 E，文件页 p.3–8"
+ },
+ {
+  "paper": "2405-15071-implicit-reasoners-wang2024",
+  "task": "困难隐式推理（大搜索空间）",
+  "model": "GPT-4-Turbo、Gemini-1.5-Pro（含检索增强）vs 从零训练的小 transformer",
+  "data_frac": "—",
+  "optimizer": "—",
+  "criterion": "任务准确率",
+  "result": "LLM 无论提示还是检索增强均惨败；完全 grok 的小 transformer 接近满分——参数化规则压缩优于非参数化记忆摊放",
+  "ref": "§6（GPT-4 对决），文件页 p.7–8"
+ },
+ {
+  "paper": "2205-10343-effective-theory-repr-liu2022",
+  "task": "模加（toy，p(p+1)/2 样本）",
+  "model": "decoder-only + 有效理论",
+  "data_frac": "扫描（临界大小）",
+  "optimizer": "wd/lr/初始化",
+  "criterion": "四相相图 + 临界大小预测",
+  "result": "有效理论准确预测临界训练集大小；四相=comprehension/grokking/memorization/confusion",
+  "ref": "§2-§3，文件页 p.2–3"
+ },
+ {
+  "paper": "2206-04817-slingshot-mechanism",
+  "task": "CIFAR-10 200 样本 / 模运算",
+  "model": "FCN + Adam",
+  "data_frac": "—",
+  "optimizer": "Adam（无显式正则）",
+  "criterion": "范数循环 + 损失尖峰",
+  "result": "无正则时 grokking 几乎 exclusively 发生在 slingshot onset",
+  "ref": "Fig.1/§4，文件页 p.1、p.4"
+ },
+ {
+  "paper": "2309-02390-circuit-efficiency-varma",
+  "task": "模运算类",
+  "model": "小 transformer",
+  "data_frac": "D ≫/≪ D_crit",
+  "optimizer": "AdamW",
+  "criterion": "测试准确率",
+  "result": "D≫D_crit→100%；D<D_crit→83%（semi-grokking）；ungrokking 可复现",
+  "ref": "§2–§4，文件页 p.2"
+ },
+ {
+  "paper": "2401-10463-critical-data-size-zhu2024",
+  "task": "IMDb/Yelp + 模加对照",
+  "model": "1 层 decoder-only（2000 样本）",
+  "data_frac": "扫描数据量",
+  "optimizer": "重缩放初始化+wd",
+  "criterion": "记忆步数 vs 泛化步数",
+  "result": "400 步内记住全部训练数据；D_crit 随模型规模右移；Yelp 相变更平滑",
+  "ref": "§3–§5，文件页 p.2、p.6"
+ },
+ {
+  "paper": "2310-06110-lazy-to-rich-kumar2023",
+  "task": "多项式回归 / MNIST / 1 层 transformer / student-teacher",
+  "model": "2 层 MLP",
+  "data_frac": "Goldilocks 数据量",
+  "optimizer": "vanilla GD（无 wd）",
+  "criterion": "grok 有无与时刻",
+  "result": "无 wd 也 grok；α（输出/标签缩放）可 induce/消除；无限数据极限不可能",
+  "ref": "§2–§6，文件页 p.2–3、p.5"
+ },
+ {
+  "paper": "2407-12332-why-do-you-grok-mohamadi2024",
+  "task": "模加 mod p（p=97）",
+  "model": "2 层二次 MLP（同 Gromov 架构）",
+  "data_frac": "40%",
+  "optimizer": "GD + 小 ℓ∞ 正则",
+  "criterion": "核区下界 + 逃逸时刻",
+  "result": "核区内置换等变模型需常数比例数据；零损失+有界范数解存在且 GD 可找到；逃逸仅在 overfitting 后",
+  "ref": "§3–§5，文件页 p.3"
+ },
+ {
+  "paper": "2311-18817-early-late-implicit-biases-lyu",
+  "task": "线性分类 / 模加 p=97",
+  "model": "2 层对角线性网 / transformer",
+  "data_frac": "40%",
+  "optimizer": "大初始化+小 wd",
+  "criterion": "核预测器→min-norm/max-margin 转变",
+  "result": "可证明 sharp 转变；3-稀疏可分→grokking、大 L2 边际可分→misgrokking",
+  "ref": "§3.2.3/§4，文件页 p.2–3"
+ },
+ {
+  "paper": "2310-16441-linear-estimators-levi2023",
+  "task": "高斯协变量线性任务",
+  "model": "线性估计器",
+  "data_frac": "扫描 N/维度",
+  "optimizer": "—（解析）",
+  "criterion": "准确率阈值 ε 收敛时刻",
+  "result": "解析 vs 数值 excellent agreement；初始化=人为重缩放至临界维度；95% 收敛判据 L(t*)=ε/4",
+  "ref": "§4–§5 + Fig.1，文件页 p.5"
+ },
+ {
+  "paper": "2402-15175-circuits-competition-huang2024",
+  "task": "模运算",
+  "model": "transformer/MLP（h=8/32/64）",
+  "data_frac": "2600–3000 点",
+  "optimizer": "AdamW",
+  "criterion": "四动态：progression/ungrok/grok/semi-grok",
+  "result": "更大模型需更大临界数据集；D_crit 曲线向上弯曲",
+  "ref": "Fig.2/§3，文件页 p.2–3"
+ },
+ {
+  "paper": "2308-09543-latent-state-models",
+  "task": "模加 / 稀疏奇偶 / 图像 / MLM",
+  "model": "transformer/MLP",
+  "data_frac": "多 seed",
+  "optimizer": "—",
+  "criterion": "HMM 潜状态 + detour 态",
+  "result": "BIC 选状态、20% 轨迹留出；归一化缩小状态间隙；模加多长度路径",
+  "ref": "§2–§5，文件页 p.3–5"
+ },
+ {
+  "paper": "2310-13061-to-grok-or-not-doshi2023",
+  "task": "模加 + ξ 腐蚀标签",
+  "model": "2 层 MLP / transformer",
+  "data_frac": "扫描 ξ",
+  "optimizer": "wd / dropout / BatchNorm",
+  "criterion": "训练准确率签名",
+  "result": "泛化签名=训练准确率 100%→100(1−ξ)%；wd/dropout 全神经元泛化表征、BN 去放大",
+  "ref": "§1/§3，文件页 p.1–2"
+ },
+ {
+  "paper": "2306-13253-predicting-grokking-loss-landscape",
+  "task": "模加 p(p+1)/2",
+  "model": "transformer（上下文表示）",
+  "data_frac": "—",
+  "optimizer": "SGD",
+  "criterion": "lr/batch 比率",
+  "result": "临界控制参数=lr/batch 比率；早期曲线可预测 grokking；Parseval 去尺度",
+  "ref": "§2/§4，文件页 p.2、p.4"
+ },
+ {
+  "paper": "2301-02679-grokking-modular-arithmetic-gromov",
+  "task": "模算术 f1(n)+f2(m) mod p 族",
+  "model": "2 层 FC",
+  "data_frac": "扫描 n/k",
+  "optimizer": "vanilla GD + MSE（无正则）/ AdamW",
+  "criterion": "解析权重收敛",
+  "result": "无正则 grok；解析权重被 GD/AdamW 找到；grokking 时间标度 n^{O(k)}",
+  "ref": "§1/§3/§8，文件页 p.1–2、p.4、p.8"
+ },
+ {
+  "paper": "2402-16726-modular-polynomials-circuits-furuta",
+  "task": "模减/多项式等",
+  "model": "1–2 层 transformer / MLP",
+  "data_frac": "Strain/Stest 无重叠",
+  "optimizer": "AdamW",
+  "criterion": "三假设检验",
+  "result": "独特傅里叶表征；可迁移共同特征；混合相似运算促进 grokking",
+  "ref": "§1–§4，文件页 p.1–3"
+ },
+ {
+  "paper": "2406-03495-modular-polynomials-doshi2024",
+  "task": "模加/模乘/多项项",
+  "model": "MLP",
+  "data_frac": "扫描任务族",
+  "optimizer": "—",
+  "criterion": "可学习性分类",
+  "result": "解析解扩展到模乘；expert 组合构造任意任务；谱稀疏度=可学习性判据",
+  "ref": "§2–§4，文件页 p.1"
+ },
+ {
+  "paper": "2504-03162-beyond-progress-measures-2025",
+  "task": "素数域运算",
+  "model": "transformer/MLP",
+  "data_frac": "—",
+  "optimizer": "wd 主导分析",
+  "criterion": "attractor 区分",
+  "result": "wd 主导优化仅导致 token uniformity（≠grok）；进度度量需任务特异性校验",
+  "ref": "§2–§3，文件页 p.1"
+ },
+ {
+  "paper": "2412-09810-complexity-dynamics-demoss2024",
+  "task": "模运算类",
+  "model": "MLP/transformer",
+  "data_frac": "扫描",
+  "optimizer": "wd / 谱熵正则",
+  "criterion": "率失真复杂度曲线",
+  "result": "复杂度先升后降与测试骤降对齐；未正则单调高企不泛化；压缩率优于 naïve 30–40×",
+  "ref": "Fig.3/4，文件页 p.2、p.6"
+ },
+ {
+  "paper": "2405-20233-grokfast-lee2024",
+  "task": "x·y mod 97（50%）/ 图像 / 语言 / 图",
+  "model": "transformer/MLP",
+  "data_frac": "50% / 各任务",
+  "optimizer": "Adam + 谱放大",
+  "criterion": "加速倍数",
+  "result": "×50.49 headline；无 wd 变体 ×43.84；EMA 对照不同",
+  "ref": "§4–§5 + Fig.2，文件页 p.2、p.4"
+ },
+ {
+  "paper": "2408-08944-info-theoretic-progress-clauw2024",
+  "task": "模运算类",
+  "model": "2 层网（隐层 250）",
+  "data_frac": "40%",
+  "optimizer": "wd 0.01 vs 2.0",
+  "criterion": "协同/冗余互信息",
+  "result": "5 相位；早期协同峰预测 grokking；低 wd→发散延迟涌现相",
+  "ref": "§2–§3，文件页 p.2–3"
+ },
+ {
+  "paper": "2501-04697-numerical-stability-prieto2025",
+  "task": "grokking 标准数据集族",
+  "model": "transformer",
+  "data_frac": "40/60（另 60/40、70/30）",
+  "optimizer": "AdamW / ⊥AdamW / 高精度",
+  "criterion": "SC 触发与缓解",
+  "result": "SC 阻止 grokking；缓解 SC（⊥AdamW/高精度）后无正则 grok",
+  "ref": "§2–§4，文件页 p.2–3"
+ },
+ {
+  "paper": "2310-03262-passuntil-hu2023",
+  "task": "LLM 基准任务",
+  "model": "0.03B–2.4B 两系列",
+  "data_frac": "—",
+  "optimizer": "—",
+  "criterion": "PassUntil 连续曲线 vs 阶跃",
+  "result": "小模型在高分辨率下有渐进改善；Theorem 1：PU 为 MLE",
+  "ref": "§2–§5，文件页 p.2、p.5"
+ },
+ {
+  "paper": "2410-07041-repeated-examples-charton2024",
+  "task": "GCD / 模乘 / 矩阵特征值",
+  "model": "transformer",
+  "data_frac": "2.5M×60 vs 450M 单遍",
+  "optimizer": "—",
+  "criterion": "重复数扫描",
+  "result": "92%（2.5M×60）vs 68%（450M 单遍）；two-set 优于单遍；平滑分布 70%",
+  "ref": "§3–§6 + Fig.2，文件页 p.2、p.5"
+ },
+ {
+  "paper": "2210-01117-omnigrok-liu2022",
+  "task": "QM9 / 图像 / 语言 + 模运算",
+  "model": "MLP/transformer",
+  "data_frac": "扫描",
+  "optimizer": "wd/初始化",
+  "criterion": "LU 景观 + 双向操作",
+  "result": "真实数据 grokking 更弱；诱导/消除 grokking 双向成功",
+  "ref": "§1–§4，文件页 p.1"
+ },
+ {
+  "paper": "2305-13673-physics-of-lm-part1-hierarchical-cfg",
+  "task": "合成 CFG（数百 token）",
+  "model": "GPT",
+  "data_frac": "—",
+  "optimizer": "—",
+  "criterion": "结构恢复 + 线性探测",
+  "result": "隐状态捕获 CFG；注意力≈动态规划；cfg3f ≥4×10⁸ 句；10% 扰动改善",
+  "ref": "§1–§5，文件页 p.1–7"
+ },
+ {
+  "paper": "2311-04163-outliers-opposing-signals",
+  "task": "CIFAR/ImageNet 式 + 玩具",
+  "model": "ResNet-18 / ViT / 2 层线性",
+  "data_frac": "—",
+  "optimizer": "GD / SGD / Adam",
+  "criterion": "相反信号对动态",
+  "result": "成组相反信号离群点主导优化；Adam vs SGD 对照；模式跨种子一致",
+  "ref": "§2–§4 + Fig.1，文件页 p.2–4"
+ },
+ {
+  "paper": "2404-16367-learning-syntax-without-planting-trees",
+  "task": "5 合成语法数据集",
+  "model": "transformer LM（从零）",
+  "data_frac": "—",
+  "optimizer": "多目标对照",
+  "criterion": "层级泛化对照",
+  "result": "仅 LM 目标持续层级泛化（76% 平均）；贝叶斯最简解释相关；子网络共存",
+  "ref": "§2/§5–§6，文件页 p.2、p.6"
+ },
+ {
+  "paper": "2412-04619-sometimes-i-am-a-tree",
+  "task": "疑问句形成 / 时态屈折",
+  "model": "LM",
+  "data_frac": "扫描数据复杂度",
+  "optimizer": "—",
+  "criterion": "线性 vs 层级竞争",
+  "result": "数据复杂→竞争→延迟；简单→立即学会；多样性促进层级；跨种子不一致",
+  "ref": "§1–§4，文件页 p.1–3"
+ },
+ {
+  "paper": "emnlp2024-semantic-training-signals-hierarchical",
+  "task": "层级语法任务",
+  "model": "transformer",
+  "data_frac": "—",
+  "optimizer": "形式 vs 形式+语义",
+  "criterion": "层级泛化时刻",
+  "result": "语义信号使层级泛化提前；仅形式走完整 grokking",
+  "ref": "§4/§5，文件页 p.1"
+ },
+ {
+  "paper": "2406-02550-learning-to-grok-icl-he2024",
+  "task": "线性模函数族 z=ax+by mod p",
+  "model": "GPT 式 transformer",
+  "data_frac": "部分预训练其余 OOD",
+  "optimizer": "AdamW",
+  "criterion": "ICL/组合涌现",
+  "result": "技能组合涌现经历 grokking 式延迟；OOD 任务判据=组合正确率",
+  "ref": "§3–§4，文件页 p.2"
+ },
+ {
+  "paper": "naacl2025-lm-grok-to-copy",
+  "task": "复制能力（预训练）",
+  "model": "GPT 式 LM",
+  "data_frac": "扫描 token 量",
+  "optimizer": "—",
+  "criterion": "复制曲线 + induction head",
+  "result": "复制呈 grokking 形态；head 自浅入深；速度与 token 量无关",
+  "ref": "§3–§4，文件页 p.1"
+ },
+ {
+  "paper": "iclr2026-grokking-in-pretraining",
+  "task": "跨域大规模语料预训练",
+  "model": "LLM（近单遍）",
+  "data_frac": "—",
+  "optimizer": "—",
+  "criterion": "记忆化 vs 下游起飞",
+  "result": "滞后存在；无测试监控指标可行；多基准下游",
+  "ref": "§3–§5，文件页 p.1"
+ },
+ {
+  "paper": "acl2023-simplicity-bias-sparse-boolean-parity",
+  "task": "sparse Boolean functions",
+  "model": "transformer / LSTM",
+  "data_frac": "—",
+  "optimizer": "—",
+  "criterion": "grokking 曲线 + 架构对照",
+  "result": "sparse parity 上 robust grokking；语言简单变体 transformer> LSTM",
+  "ref": "§4–§5，文件页 p.1"
+ },
+ {
+  "paper": "2310-17247-beyond-neural-networks-miller2023",
+  "task": "算法数据集 + 伪维度",
+  "model": "GP / BNN / 线性回归",
+  "data_frac": "扫描",
+  "optimizer": "—",
+  "criterion": "grokking 有无",
+  "result": "GP/BNN/线性均 grok；伪信息维度可诱导",
+  "ref": "§3–§5，文件页 p.1"
+ },
+ {
+  "paper": "2407-20199-agop-non-neural-mallinar2024",
+  "task": "模算术",
+  "model": "RFM / AGOP（非梯度）",
+  "data_frac": "—",
+  "optimizer": "迭代特征学习",
+  "criterion": "grokking + 特征结构",
+  "result": "非梯度非神经也 grok；block-circulant 特征",
+  "ref": "§3–§4，文件页 p.1"
+ },
+ {
+  "paper": "2411-00247-telescoping-lens-jeffares2024",
+  "task": "grokking / 双下降 / 模式连通",
+  "model": "网络 + 树集成",
+  "data_frac": "—",
+  "optimizer": "—",
+  "criterion": "望远镜分解",
+  "result": "一阶贡献分解定位 grokking 阶段；boosting 同构",
+  "ref": "§3–§5，文件页 p.1"
+ },
+ {
+  "paper": "2210-15435-phase-transitions-local-rules",
+  "task": "规则学习 / 细胞自动机规则 30",
+  "model": "可解模型 / 张量网络",
+  "data_frac": "—",
+  "optimizer": "GD",
+  "criterion": "临界指数 + 时间分布",
+  "result": "解析临界指数/概率/时间分布；grokking=局域性后果",
+  "ref": "§2–§5，文件页 p.1"
+ },
+ {
+  "paper": "2003-02218-catapult-mechanism-precursor",
+  "task": "MNIST/CIFAR 式",
+  "model": "可解网络 + 实际 DNN",
+  "data_frac": "—",
+  "optimizer": "扫描 lr",
+  "criterion": "相变 + 稳定窗口",
+  "result": "大小 lr 两相相变；预测狭窄稳定窗口；大 lr→平坦极小值",
+  "ref": "§3–§5，文件页 p.1"
+ },
+ {
+  "paper": "2110-00683-atypical-phase-transitions-precursor",
+  "task": "教师-学生二值网络",
+  "model": "统计物理模型",
+  "data_frac": "—",
+  "optimizer": "—",
+  "criterion": "两次相变",
+  "result": "插值点 + 非典型宽解区域；高效算法采样非典型解",
+  "ref": "§3–§5，文件页 p.1"
+ },
+ {
+  "paper": "2405-16658-ka-representation-park2024",
+  "task": "算术二元运算",
+  "model": "KA-transformer",
+  "data_frac": "—",
+  "optimizer": "AdamW + KA",
+  "criterion": "加速对照",
+  "result": "KA 表示加速 grokking；交换运算增强有效",
+  "ref": "§3–§4，文件页 p.1"
+ },
+ {
+  "paper": "2605-09724-model-capacity-determines-grokking",
+  "task": "模算术",
+  "model": "小 transformer（容量扫描）",
+  "data_frac": "固定数据",
+  "optimizer": "AdamW",
+  "criterion": "T_mem/T_gen 交点",
+  "result": "容量- grok 定量关系；交点=相变点",
+  "ref": "§3–§4，文件页 p.1"
+ },
+ {
+  "paper": "2607-12735-representational-prior-grokking",
+  "task": "模算术 + 对比先验",
+  "model": "transformer",
+  "data_frac": "188 run",
+  "optimizer": "—",
+  "criterion": "先验四轴扫描",
+  "result": "错误特征族先验无效（1/15 vs 0/20，p=0.43）；对齐+窗口才有效",
+  "ref": "§3–§4，文件页 p.1"
+ },
+ {
+  "paper": "pmlr2026-masked-diffusion-kparity",
+  "task": "k-parity",
+  "model": "masked diffusion LM",
+  "data_frac": "—",
+  "optimizer": "目标/调度调节",
+  "criterion": "grokking 有无",
+  "result": "diffusion 目标下 k-parity grokking 改变/消失",
+  "ref": "§4–§5，文件页 p.1"
+ },
+ {
+  "paper": "ressquare2026-grokking-discrete-log",
+  "task": "离散对数（p=113）",
+  "model": "2 层 transformer（427k–14.4M）",
+  "data_frac": "staged 调度",
+  "optimizer": "AdamW",
+  "criterion": "99.8% 测试准确率",
+  "result": "离散对数 grok；容量非单调区域（预印本，未评审）",
+  "ref": "§3–§5，文件页 p.1"
+ },
+ {
+  "paper": "2502-01774-statistical-phenomenon-2025",
+  "task": "模运算类",
+  "model": "MLP/transformer",
+  "data_frac": "—",
+  "optimizer": "wd",
+  "criterion": "分量分解",
+  "result": "记忆/泛化分量此消彼长；骤降=指数截头显化",
+  "ref": "§3–§4，文件页 p.1"
+ }
+]

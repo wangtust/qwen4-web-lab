@@ -1,0 +1,3597 @@
+
+[[p.1]]
+Grokking phase transitions in learning local rules with gradient
+descent
+Bojan ˇZunkoviˇc ∗
+Faculty of computer and information science, University of Ljubljana, Ljubljana, Slovenia
+Enej Ilievski
+Faculty of mathematics and physics, University of Ljubljana, Ljubljana, Slovenia
+Abstract
+We discuss two solvable grokking (generalisation beyond overﬁtting) models in a rule learning scenario.
+We show that grokking is a phase transition and ﬁnd exact analytic expressions for the critical exponents,
+grokking probability, and grokking time distribution. Further, we introduce a tensor-network map that
+connects the proposed grokking setup with the standard (perceptron) statistical learning theory and show
+that grokking is a consequence of the locality of the teacher model. As an example, we analyse the cellular
+automata learning task, numerically determine the critical exponent and the grokking time distributions
+and compare them with the prediction of the proposed grokking model. Finally, we numerically analyse
+the connection between structure formation and grokking.
+Contents
+1
+Introduction
+3
+2
+Related work
+4
+3
+Perceptron grokking
+5
+3.1
+1D exponential model
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+6
+3.1.1
+Test error dynamics
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+7
+3.1.2
+Grokking probability . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+8
+∗bojan.zunkovic@fri.uni-lj.si
+1
+arXiv:2210.15435v1  [cond-mat.stat-mech]  26 Oct 2022
+
+[[p.2]]
+3.1.3
+Grokking time
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+9
+3.2
+D-dimensional uniform ball model
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+9
+3.2.1
+Test error dynamics
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+11
+3.2.2
+Grokking probability . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+12
+3.2.3
+Grokking time
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+15
+3.2.4
+Critical exponents for a general isotropic data PDF
+. . . . . . . . . . . . . . . . . . .
+17
+4
+Learning local rules with shallow tensor networks
+18
+4.1
+Local teacher model
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+18
+4.2
+Uniform tensor-network student model . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+20
+4.2.1
+Short introduction to tensor network methods . . . . . . . . . . . . . . . . . . . . . . .
+20
+4.2.2
+Tensor-network attention model
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+21
+4.2.3
+Tensor network map . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+22
+4.3
+Simulation details and results . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+22
+4.3.1
+Constant attention tensors
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+23
+4.3.2
+Full model training and structure formation . . . . . . . . . . . . . . . . . . . . . . . .
+26
+5
+Summary and discussion
+28
+A Grokking time in the 1D model
+34
+B Grokking probability in the D-dimensional ball model
+35
+B.1
+Case λ1 = 0 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+36
+B.2
+Case 1 ≫λ1 > 0 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+37
+C Fixed attention
+37
+D Additional results for the 2–local and the 3–local rules
+38
+2
+
+[[p.3]]
+1
+Introduction
+Despite recent progress in understanding the double descend phenomena [1, 2, 3, 4] we still do not have a
+complete theory of generalisation in over-parameterised models. Two recent empirical observations, neural
+collapse [5] and grokking (generalisation beyond over-ﬁtting) [6], can help us understand the training and
+generalisation properties of over-parameterised models.
+Neural collapse occurs in the terminal phase of training, i.e. the phase with zero train error. It refers to the
+collapse of the N−dimensional, last-layer features (input to the last/classiﬁcation layer) [5] to a (C −1)-
+dimensional equiangular tight frame (ETF) structure, where C is the number of classes. The feature vectors
+converge towards the vertices of the ETF structure such that features for each class are close to one vertex.
+Also, the distance between the vertices is much larger than all intra-class feature variances. We can partially
+understand neural collapse within the unconstrained features and local elasticity models [7]. However, its
+role in generalisation, relation to grokking, and appearance of diﬀerent latent space structures are still not
+completely understood.
+Grokking also occurs during the terminal phase of training. When training on algorithmic datasets past
+the zero train error, a sudden decrease of the test error from approximately one to zero is observed [6].
+The grokking phenomenon has been discussed within an eﬀective theory approach [8], where an empirical
+connection between representation/structure formation and generalisation has been made. An empirical
+study [9] established a relation between grokking and training loss spikes and weight norm increase. However,
+no exactly solvable model exhibiting the grokking phenomenon has been discussed so far. Further, it is
+not clear how to reconcile grokking with the standard generalisation theory based on statistical learning
+methods [10]. The statistical learning theory predicts (in a teacher-student setting) an algebraic (as t−ν,
+where ν = 1 for most learning rules) decrease of the generalisation error with training time t (or a number
+of training samples) [10].
+Grokking and neural collapse (or latent-space structure formation in general) have been observed in over-
+parametrised models.
+However, we do not know what is the minimal framework within which we can
+understand these phenomena or if they are genuinely deep-network phenomena. We aim to formulate a
+simple solvable model of grokking and relate it to latent-space structure formation and other common deep-
+network training features, e.g. spikes in the training loss.
+Main contributions– We have four main contributions:
+• We propose a simple learning scenario that exhibits grokking (Section 3).
+We study two solvable
+models where grokking is a phase transition to zero test error and calculate exact critical exponents
+and grokking-time distributions.
+• We discuss the teacher-student model within the tensor network approach and map the standard
+supervised statistical-learning scenario in the thermodynamic limit to the proposed grokking setup
+(Section 4).
+• We numerically study grokking and structure formation on the example of learning a 1D cellular
+automaton rule 30 (Section 4). We show that sudden spikes in the training loss correspond to structural
+changes in the latent space representation of the data.
+• Our analytical results and numerical experiments show a signiﬁcant diﬀerence between L1 and L2
+regularisations. The L1 regularised models have a larger grokking probability, shorter grokking time,
+shorter generalisation time, and smaller eﬀective dimension compared to L2 regularised models.
+3
+
+[[p.4]]
+Broader impact– The proposed exactly-solvable grokking models are a step towards theoretical under-
+standing of the late learning phase and generalisation beneﬁts of the terminal phase of training. The in-
+troduced tensor-network map connects the standard teacher-student setup in the thermodynamic limit with
+the proposed grokking setup. It oﬀers a new tool for studying generalisation properties of local rules (local
+teacher-student models), which could lead to more complex learning dynamics (compared to the standard
+inﬁnite-range rules).
+Although based on simple models, our results can be relevant also for deep learning training practice. We
+conjecture that good generalisation is more likely in models with latent space data distributions with small
+eﬀective dimension. Our results hint that L1 regularisation can improve the generalisation properties of deep
+models compared to L2 regularisation. Further, we show that spikes in the loss (which often occur during
+training of deep neural networks) correspond to latent space structural changes that can be beneﬁcial or
+detrimental for generalisation. Assuming this is the case also in deep networks, we can use the information
+about the latent space eﬀective dimension to revert the model to a state before the spike or continue training
+with the current model.
+2
+Related work
+A sudden transition from zero to 100% accuracy on algorithmic datasets in over-ﬁtted transformer models
+has been ﬁrst described in [6] and named grokking. In the grokking phase, a formation of simple structures
+reﬂecting the properties of the problem have been observed. This ﬁnding contradicts the common practice of
+early stopping and supports recent observations on the beneﬁts of the terminal phase of training [11, 1, 12] and
+the double descend phenomena [1, 13, 2, 14]. In [8], an eﬀective theory of grokking has been proposed. Within
+the eﬀective theory we can calculate the critical training size to observe grokking. The authors relate grokking
+with a good representation (or structure formation) and introduce it as a phase between generalisation and
+memorisation. We go beyond these ﬁndings since we obtain exact solutions for the proposed setup and
+calculate even the grokking-time probability density function (PDF). A systematic experimental study of
+the grokking phenomena has been presented in [9]. A sling-shot mechanism (related to edge of stability [15])
+has been proposed as a necessary condition for grokking. The sling-shot mechanism refers to the occurrence
+of cyclic spikes in the training loss and steps in the weight norms during training. The sling-shot behavior is
+not restricted to algorithmic datasets but is present also in various common classiﬁcation tasks [9]. We ﬁnd
+a similar behaviour, i.e. that the grokking coincides with train loss spikes. Moreover, we connect training
+loss spikes with discontinuous step-like evolution of the eﬀective dimension of the latent space representation
+of the data, which indicate structural changes of the latent space representation.
+A particular structure formation common in deep classiﬁcation neural networks is the neural collapse (NC).
+It refers to four empirical/numerical observations in training deep neural network classiﬁers [5]:
+• (NC1) Variability collapse – variations of within class features become negligible
+• (NC2) Convergence to equiangular tight frame (ETF)– class mean vectors form an equal-sized
+angles between any given pair
+• (NC3) Convergence to self-duality– the class means and linear classiﬁers converge to each other,
+up to rescaling
+• (NC4) Simpliﬁcation to nearest class center– the network classiﬁer converges to a classiﬁer that
+selects the class with the nearest train class mean.
+4
+
+[[p.5]]
+The role of the loss function, the regularisation, the batch normalisation, and the optimizer have been
+discussed within the unconstrained features model [16, 17, 7] and the local elasticity assumption [7]. The
+relation of NC to generalisation properties has been discussed in [18, 19, 7]. However, no relation to grokking
+has been discussed so far. Although we do not observe NC as deﬁned above, our ﬁndings regarding the spikes
+in the training loss and latent-space data structure might also be relevant for the NC dynamics.
+Our main technical tools are tensor networks which are models obtained by contracting many low-dimensional
+tensors. Tensor networks have been very successful in modelling many-body quantum systems. Recently, they
+have also been applied to machine learning tasks. In particular to classiﬁcation problems [20, 21, 22, 23, 24,
+25, 26, 27], generative modelling [28, 29, 30, 31], sequence and language modelling [32, 33, 34, 35, 36], anomaly
+detection [37, 38]. Besides, tensor networks have been used as tools to advance machine learning theory by a
+derivation of interesting generalisation bounds [34], information theoretical insights [39, 40, 41, 42], and new
+connections between machine learning and physics [43, 44, 45]. Particularly relevant for latent space structure
+formation is the connection between recurrent neural networks (RNN) and matrix product states [46]. In
+[12] beneﬁts of the terminal phase of training for state automata extraction from RNNs (and hence matrix
+product state tensor networks) have been discussed. The authors ﬁnd internal state space compression and
+increased extraction in the terminal phase of training. This is similar to our ﬁndings of reduced eﬀective
+dimension in the latent (internal) space. In contrast to [12], we introduce a new tensor network, similar to
+the tensor-network attention model [36], and study grokking and structure formation in a teacher-student
+learning setup.
+Finally, our work is related to the statistical-mechanics theory of supervised learning [10]. In the supervised
+perceptron teacher-student case, an algebraic decrease of the generalisation error with the training set size
+(training time) has been predicted [10]. A ﬁrst-order phase transition has been derived only in a restricted
+setting of discrete weights [10]. These results are typically based on the replica method [47] which requires
+the thermodynamic limit, where both the number of samples and the dimension are large and their ratio
+is ﬁxed. Outstanding recent results in this direction concern the analysis of optimal generalisation errors
+of generalised linear models [48, 49]. We study the same teacher-student scenario but with a restriction to
+a local teacher (still within the thermodynamic limit). The locality of the teacher/rule enables us to map
+the problem to a ﬁnite-dimensional latent space where we discuss grokking (a second-order phase transition)
+and latent-space structure formation.
+3
+Perceptron grokking
+We consider a simple binary classiﬁcation problem that exhibits the grokking phenomena. Let us assume
+we have a dataset D consisting of (˜xi, yi) ∈D, with two linearly separable classes (yi ∈{−1, 1}) and
+D−dimensional features ˜xi ∈RD. More precisely, the probability densities for the positive (P +) and the
+negative (P −) class are linearly separable in RD. Our model class is a simple perceptron in D dimensions,
+namely
+f(˜x) = sgn(ˆy),
+ˆy = w · ˜x + b,
+(1)
+where w, x ∈RD and b ∈R. We sample N positive and N negative samples and then train the model with
+gradient descend
+∂θ
+∂t = −∂R
+∂θ ,
+(2)
+R =
+1
+2N
+2N
+X
+i=1
+1
+2|ˆyi −yi|2 + λ1||θ||1 + λ2
+2 ||θ||2,
+5
+
+[[p.6]]
+where λ1, λ2 denote regularisation parameters, θ denotes the collection of all model parameters w, b, and
+|| • ||1,2 denote the one and two norm. By construction, the setup displays the grokking phenomena due to
+the separability assumption. The grokking probability, grokking time, and the critical exponent depend on
+the setup details.
+The suggested setup is relevant in the transfer learning scenario, where we initially train a model on one
+task and then retrain only the ﬁnal classiﬁcation layer on another task.
+Additionally, in Section 4 we
+construct a tensor network map that connects the standard teacher-student statistical learning scenario in
+the thermodynamic limit to the setup described above.
+In the following, we will explicitly calculate the model parameter dynamics, the test error dynamics, the
+critical exponent, the grokking probability, and the grokking-time probability density function (PDF) for
+particular choices of the dimension D and data probability densities P ±.
+3.1
+1D exponential model
+We start by considering a simple, one-dimensional model where we obtain all results in closed form. Although
+the model is not applicable to the real-world scenario it captures several qualitative features and provides a
+starting point to study more realistic models.
+The dataset distribution is shown in Fig. 1. Positive and negative samples follow the same probability,
+i.e. P +(˜x) = P −(−˜x). The minimal distance between the positive and negative samples is 2ϵ, therefore
+P ±(|˜x| ≤ϵ) = 0.
+P +(˜x)
+P −(˜x)
+ε
+−ε
+b
+˜x
+Figure 1: A schematic representation of the linearly separable random 1D model. The model is represented
+by b. The samples between ϵ and b (marked by thick blue line) are incorrectly classiﬁed.
+Since the input x is one dimensional Eq. 1 reduces to
+f(x) = sgn(x −b),
+(3)
+where b is the sole model parameter (we ﬁx the weight w = 1). As described above, we train the model with
+6
+
+[[p.7]]
+gradient descend and loss
+R =
+1
+2N
+2N
+X
+i=1
+1
+2((˜xi −b) −yi)2 + λ2b2
+2
++ λ1|w|.
+(4)
+We also assume that the training dataset is balanced, i.e. P2N
+i=1 yi = 0.
+3.1.1
+Test error dynamics
+First, we calculate the model parameter dynamics governed by the negative gradient of the loss function
+∂b
+∂t = −∂R
+∂b =
+1
+2N
+2N
+X
+i=1
+(˜xi −b −yi) −sgn(b)λ1 −λ2b = ¯x −sgn(b)λ1 −(1 + λ2)b,
+(5)
+where ¯x =
+1
+2N
+P2N
+i=1 ˜xi denotes the average over training inputs. The solution to Eq. 5 with the initial
+condition b(0) is
+b(t) = ¯xλ −(¯xλ −b(0)) e−(1+λ2)t,
+¯xλ =
+(
+¯x−λ1
+1+λ2
+,
+b(t) ≥0
+¯x+λ1
+1+λ2
+,
+b(t) < 0 .
+(6)
+In the following, we assume that b(0) > 0. To have a nontrivial train- and test-error dynamics, we also
+assume that xmin < b(0), where xmin denotes the minimum of the positive samples in the training dataset.
+To obtain explicit expressions for the test error we choose the exponential distribution of the samples P +(x) =
+e−(x−ϵ)Θ(x −ϵ), where Θ(x) denotes the Heaviside step function. In this case, the cumulative probability
+to get a sample with b < x is given by P(x > b) = eϵ−b and the test error is
+E(t) =
+(
+1
+2(1 −eϵ−b(t))
+b(t) > ϵ
+0
+else
+,
+(7)
+where b(t) is determined by Eq. 6. We are interested in the behavior of the test error just before the test
+error drops to zero. The time at which the test error becomes zero (tϵ) is given by
+tϵ = log
+b(0) −¯xλ
+ϵ −¯xλ
+
+.
+(8)
+By expanding the test error (Eq. 7) around tϵ we get
+E(t < tϵ) ≈(ϵ −¯xλ)
+2
+(1 + λ2)(tϵ −t).
+(9)
+Interestingly, the ﬁrst-order coeﬃcient, as well as the critical exponent, do not depend on the initial condition
+(assuming b(0) > ϵ). We now calculate the average test error over diﬀerent initial conditions by aligning the
+phase-transition points tϵ. Since P(−¯x) = P(¯x), we ﬁnd the test error
+⟨⟨E(t)⟩⟩≈ϵλ
+2 (tϵ −t),
+ϵλ = ϵ(1 + λ2) + λ1,
+(10)
+where ⟨⟨•⟩⟩denotes the average over all valid initial conditions b(0) and training input averages ¯x.
+Grokking in the considered 1D exponential model is a second-order phase transition with the test-error critical
+exponent equal to one. The regularisation parameters and the distance between positive and negative class
+distributions change only the prefactor. In general, we expect that the critical exponent depends on the
+distribution as well as the training parameters, e.g. regularisation strength.
+7
+
+[[p.8]]
+3.1.2
+Grokking probability
+We are also interested in the probability to sample a training dataset with which we can train the model to
+zero test error. We name this probability the grokking probability. In the considered 1D case the ﬁnal test
+error vanishes only if |¯xλ| < ϵ. We express this condition for zero test/generalisation error of the trained
+model as
+|¯x| < ϵλ,
+(11)
+where ϵλ is given by Eq. 10. Since our training dataset has an equal number of positive and negative samples,
+we need to consider the distribution of the mean of N independent exponentially distributed variables, which
+is given by the gamma distribution
+P exp
+N
+(¯x) = N N
+Γ(N) ¯xN−1e−N ¯xΘ(¯x),
+(12)
+where Γ(N) denotes the gamma function. First, we calculate the probability PN(¯x) to get the average ¯x
+PN(¯x) =
+Z ∞
+¯x+=0
+d¯x+P exp
+N (¯x+)
+Z ∞
+¯x−=0
+d¯x−P exp
+N (¯x−)δ (¯x −(¯x+ −¯x−)/2)
+(13)
+=
+2N N+ 1
+2 ¯xN−1
+2 KN−1
+2
+(2N ¯x)
+√πΓ(N)
+,
+where Kn(z) denotes a modiﬁed Bessel function of the second kind. The probability to get the dataset with
+zero test error is then given by
+PE(∞)=0(ϵλ, N) =2
+Z ϵλ
+¯x=0
+PN(¯x)d¯x
+(14)
+=√π(−1)N(Bϵλ)2N
+1 ˜F2
+
+N; N + 1
+2, N + 1; N 2ϵ2
+λ
+
++ π(−1)N+1Nϵλ 1 ˜F2
+ 1
+2; 3
+2, 3
+2 −N; N 2ϵ2
+λ
+
+Γ(Nd)
+,
+where
+p ˜Fq (a; b; z) is the regularized generalized hypergeometric function. The above expression (Eq. 14)
+simpliﬁes for a particular choice of N, e.g. for N = 2 we get
+PE(∞)=0(ϵλ, N = 2) =1 −(1 + 2ϵλ)e−4ϵλ.
+(15)
+In Fig. 2 we show several numerically exact grokking probabilities. As expected, the grokking probability
+increases with the number of training samples and the eﬀective separation between the two classes determined
+by ϵλ.
+The eﬀect of the L1 and L2 regularisations on the trained model is diﬀerent.
+The L2 regularisation is
+multiplicative, and the L1 regularisation is additive concerning the gap between the positive and negative
+samples ϵ. Hence, in the case of a small gap, the L1 regularisation becomes much more eﬀective. In other
+words, for an inﬁnitesimal gap (ϵ ≪1) and ﬁnite N, the L1 regularisation ensures that the probability of
+zero test error is ﬁnite. This is not the case when using the L2 regularisation.
+It would be interesting to see if L1 regularisation is preferred to L2 regularisation also in more realistic
+scenarios. In fact, we ﬁnd a similar distinction between the L1 and L2 normalised models also in the more
+general grokking scenario discussed in Section 3.2.2.
+8
+
+[[p.9]]
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+ϵλ
+PE (∞)=0(ϵλ)
+N=2
+N=5
+N=10
+Figure 2: Exact numerical calculation for grokking probabilities for a diﬀerent number of training samples
+N = 2 (dashed blue line), 5 (dotted orange line), and 10 (full green line). Grokking probability increases
+with N and ϵλ.
+3.1.3
+Grokking time
+We deﬁne the grokking time as the diﬀerence between tϵ (zero-test-error time) and the time at which the
+training error becomes zero. In our simple case, we have
+tG =
+1
+1 + λ2
+log
+ϵ + xmin −¯xλ
+ϵ −¯xλ
+
+.
+(16)
+The grokking time does not depend on the initial condition as long as b(0) > xmin. To ﬁnd the grokking-
+time PDF, we need to calculate the distribution PN(¯x, xmin) and then consider only the part |¯x| ≤ϵλ. We
+provide the details of the calculation in the Appendix A. For a ﬁnite N it is possible to obtain a closed form
+expression which, however, is not very instructive. Here we provide the unnormalised grokking-time PDF
+for N = 2
+P unnorm
+N=2,ϵ,λ1(t) =1
+8e−
+4et(2et+5)ϵλ
+et+1
+−2t
+ 
+exp
+4etϵλ(3 sinh(t) + cosh(t) + 4)
+et + 1
++ 3t
+
+(17)
+−64ϵ2
+λe
+4
+
+4−
+3
+et+1
+
+ϵλ+3t
+−24ϵλe
+2
+
+8−
+6
+et+1
+
+ϵλ+t
+
+−8ϵλe
+4
+
+4−
+3
+et+1
+
+ϵλ+t
+−2e
+4(4et+1)ϵλ
+et+1
+−3e
+4
+
+4−
+3
+et+1
+
+ϵλ+t
+−
+et + 1
+
+e
+4
+
+2et−
+1
+et+1 +2
+
+ϵλ et et −8ϵλ −1
+
+−2
+
+!
+,
+which we normalise by dividing with the appropriate grokking probability, see Eq. 14.
+In Fig. 3 we show several numerically exact grokking-time PDFs. The expected grokking time is smaller
+with increasing training size N and eﬀective class separation ϵλ. This is consistent with the observations of
+[6, 8] where a shorter grokking time has been reported for increased number of training samples and a larger
+weight decay.
+3.2
+D-dimensional uniform ball model
+The second model we consider is shown in Fig. 4. The inputs are D dimensional real vectors ˜x ∈RD. Positive
+and negative samples are distributed uniformly in unit balls shifted from the origin by vectors ±ϵ ∈RD.
+9
+
+[[p.10]]
+0
+1
+2
+3
+4
+0
+1
+2
+3
+4
+tG
+P(tG )
+ϵλ=0.4
+0
+2
+4
+6
+8
+0.0
+0.1
+0.2
+0.3
+0.4
+0.5
+tG
+ϵλ=0.04
+0
+2
+4
+6
+8
+10
+0.00
+0.05
+0.10
+0.15
+0.20
+0.25
+0.30
+tG
+ϵλ=0.004
+N=2
+N=5
+N=10
+Figure 3: Numerically exact the grokking-time tG PDF at diﬀerent number of training samples N =2 (dashed
+blue line), 5 (dotted orange line), 10 (full green line). Left, middle, and right panel correspond to ϵλ =0.4
+(left), 0.04 (middle), 0.004 (right). Grokking time is shorter with increasing N and ϵλ.
+We will assume that the shift is along the ﬁrst dimension, i.e. ϵ1 = ε, and ϵj>1 = 0. The student model is a
+simple perceptron determined by the vector w ∈RD (we set the bias to zero b = 0)
+f(˜x) = sgn(˜x · w).
+(18)
+˜x1
+˜x⊥
+0
+ε
+r
+w
+P +(˜x)
+P +(˜x)
+Figure 4: A two-dimensional projection of the D−dimensional uniform-ball model on the plane deﬁned by
+the shift vector ϵ and the model vector w. The positive and negative samples are uniformly distributed in
+unit balls shifted away from the origin along the ˜x1 axis by ±ϵ, respectively. The model used to separate
+the classes is a linear model (determined by the vector w) going through the origin (green line). The volume
+of the shaded red and blue regions determines the test error.
+10
+
+[[p.11]]
+We write the training loss with L1 and L2 regularisation as
+R = 1
+2N
+2N
+X
+i=1
+1
+2(˜xi · w −yi)2 + λ2||w||2
+2
+2
++ λ1|w|1.
+(19)
+=1
+2w ·
+ 
+1
+2N
+2N
+X
+i=1
+˜xi ⊗˜xi + λ21D
+!
+w −w ·
+ 
+1
+2N
+2N
+X
+i=1
+yi˜xi −λ1sgn(w)
+!
++ 1
+2
+=1
+2w · Gw −w · a + 1
+2,
+G = 1
+2N
+2N
+X
+i=1
+˜xi ⊗˜xi + λ21D,
+a = 1
+2N
+2N
+X
+i=1
+yi˜xi −λ1sgn(w).
+Again we assume that the training dataset is balanced, i.e. yi≤N = 1, yi>N = −1, ˜xi≤N = xi + ϵ, and
+˜xi>N = xi −ϵ. In our model xi are distributed uniformly in a D−dimensional ball centered at the origin.
+The presented model is relevant in the transfer learning setting [50], if only the last layer of a network is
+retrained, and with sigmoid activation functions in the penultimate layer. If the model transfers well to a
+new classiﬁcation task, the latent-space distributions of the new classes are linearly separable and can be
+bounded by a D−dimensional ball. Since we do not know the details of the distributions, we assume the
+uniform distribution in the ball. Further, the positive and negative feature distributions might be embedded
+in a higher dimensional latent space. In this case, D corresponds to the eﬀective dimension of the data,
+which can be calculated from the covariance matrix. As we will see in the next section, the introduced
+D−dimensional ball model qualitatively reproduces the critical exponent and the grokking-time PDF in a
+local-rule learning problem.
+3.2.1
+Test error dynamics
+To determine the test error dynamics we ﬁrst specify the dynamics of the model parameters which is deter-
+mined by the negative gradient of the loss function
+∂w
+∂t = −∂R
+∂w = −Gw + a.
+(20)
+The solution to Eq. 20 with the initial condition w(0) is
+w(t) = wλ −
+wλ −w(0)
+
+e−Gt,
+wλ = G−1a.
+(21)
+If N < D/2 and λ2 = 0, the matrix G is not invertible. In this case, we use the pseudo-inverse.
+The test error is given by the volume of an ϵ-shifted, unit ball that is cut out by the plane deﬁned by the
+vector w. The relevant parameter determining this volume is the distance h between the plane and the origin
+of the ball. We ﬁnd that h = ε
+w1
+||w||2
+, where ε = ||ϵ||2 and assuming w1 > 0. The critical angle is given by
+w1/||w||2 = 1
+ε. For larger w1/||w||2 the error is zero. For smaller values of w1/||w||2 the error is given by
+ED(h) =
+
+
+
+1
+2 −
+DΓ( D
+2 )
+2√πΓ( D+1
+2 ) 2F1
+ 1
+2, 1−D
+2 ; 3
+2; h2
+h
+,
+h ≤1
+0
+,
+h > 1
+,
+(22)
+11
+
+[[p.12]]
+where 2F1(a, b; c, z) represents the Gaussian hypergeometric function. For h < 1 and close to the critical
+point h ≈1 we ﬁnd the following expression for the test error
+ED(t) ≈D2
+D−3
+2 Γ
+ D
+2
+
+√πΓ
+ D+3
+2
+ (1 −h(t))
+D+1
+2
+(23)
+=D2
+D−3
+2 Γ
+ D
+2
+
+√πΓ
+ D+3
+2
+
+
+1 −ϵ w1(t)
+||w(t)||2
+ D+1
+2
+=D2
+D−3
+2 Γ
+ D
+2
+
+√πΓ
+ D+3
+2
+ (kG(t −tϵ)))
+D+1
+2 ,
+where tϵ is deﬁned as time at which the test error vanishes, and the coeﬃcient kG is given by the linear
+expansion of w(t) around tϵ. The critical exponent is hence determined only by the dimensionality of the
+feature distribution.
+3.2.2
+Grokking probability
+Next, we will calculate the probability of training a model with zero test error (grokking probability) for a
+given number of positive/negative samples N. The condition for the ﬁnal test error to be zero is given by
+wλ
+1
+||wλ||2
+≥1
+ϵ .
+(24)
+It will be useful to write the zero test error condition in terms of components of wλ
+(ϵ2 −1)
+wλ
+1
+2
+≥
+D
+X
+j=2
+wλ
+j
+2
+= r,
+(25)
+where r denotes the 2-norm squared of the ﬁnal weights vector wλ with the ﬁrst component equal to zero.
+A general calculation of the grokking probability and the grokking-time PDF is not feasible since we would
+have to invert a random matrix G. Therefore, we consider the limit of many training samples N ≫1,
+where the matrix G decomposes into a diagonal part proportional to λ2,D = λ2 +
+1
+D+2 and an oﬀ-diagonal
+part proportional to N −1/2.
+We provide the full derivation of the grokking probability in this limit in
+Appendix B. Here we consider a simpler case, where we additionally assume that N ≫λ2,D ≫1. In this
+case, G is approximately proportional to the identity
+G ≈λ2,D1D + ϵ ⊗ϵ.
+(26)
+The inverse is
+[G−1]i,j ≈
+
+
+
+
+
+λ2,D + ε2−1
+, i = j = 1
+λ−1
+2,D
+, i = j̸ = 1
+0
+, i̸ = j
+.
+(27)
+Finally we get
+wλ
+i=1 ≈
+a1
+ε2 + λ2,D
+,
+wλ
+i>1 ≈
+ai
+λ2,D
+.
+(28)
+12
+
+[[p.13]]
+In the limit N ≫1 the probability of the mean of 2N random vectors distributed uniformly in a D-
+dimensional ball is well approximated by the normal distribution with zero mean and variance 1D/2N(D+2),
+PD,2N(¯x) ≈N0,1D/2N(D+2)(¯x).
+(29)
+In the following, we separately describe the grokking probability in the case λ1 = 0 and the case λ1 > 0.
+Case λ1 = 0 –
+Let us ﬁrst consider the case without the L1 regularisation, i.e. λ1 = 0. The grokking
+probability is given by (see Appendix B)
+PE(∞)=0 =
+Z
+d¯x PD,2N(¯x)Θ
+
+wλ
+1 (¯x)
+||wλ(¯x)||2
+−1
+ε
+
+(30)
+≈
+Z ∞
+−ε
+d¯x1 N0,1/2N(D+2)
+Z 2N(D+2)(ε2−1)
+
+¯x1+ε
+1+ε2/λ2,D
+2
+0
+dr χ2
+D−1(r)
+=
+Z ∞
+−ε
+d¯x1 N0,1/2N(D+2) P
+
+
+D −1
+2
+, N(D + 2)
+ε2 −1
+
+(¯x1 + ε)2
+
+ε2
+λ2,D
++ 1
+2
+
+
+,
+where χ2
+D−1(r) is the standard Chi-square distribution and P(s, t) is the regularized gamma function. We
+also introduced the sample average ¯x =
+1
+2N
+P2N
+i=1 yixi. The full grokking probability without the additional
+assumption has essentially the same structure with more complicated expressions for the parameters of the
+distributions (see Appendix B).
+For a given set of parameters λ2, D, and ε we can eﬃciently numerically evaluate the integral in Eq. 30 (and
+the full formula reported in Appendix B). In Fig. 5 we show the full grokking probability as a function of
+D, λ2, N, and ε. As expected, the grokking probability is larger with increasing distance ε and number of
+samples N. We also observe that the grokking probability exponentially decreases with the dimensionality
+of the latent-space data distribution D. Therefore, latent-space distribution with a low eﬀective dimension
+is preferred for better generalisation.
+This result partially explains the observation in [8] which relates
+grokking to structure formation and eﬀective dimension decrease at the transition. We expect that low
+eﬀective dimension in the latent space increases generalisation in a more general setting, beyond the simple
+grokking scenario described in this section. In other words, models with latent space distributions with small
+eﬀective dimension will more likely lead to good generalisation. Finally, by increasing the L2 regularisation
+strength λ2 the grokking probability increases up to a maximum that depends on the remaining parameters.
+These results provide, some justiﬁcation of the numerical observation in [6, 8, 9] that weight decay increases
+the parameter region where grokking is observed.
+Case λ1 > 0 –
+Let us again consider the limit N ≫λ2 ≫1. If λ1 > 0 the stationary solution wλ
+j depends
+on the sign of |¯xj| −λ1, where ¯x =
+1
+2N
+P2N
+i=1 xi. The j−th component of the stationary vector is
+wλ
+1 =
+(
+0
+, λ1 ≥|¯x1 + ε|
+¯x1+ε−λ1sgn(¯x1)
+λ2,D+ε2
+, else
+,
+wλ
+j̸=1 =
+(
+0
+, λ1 ≥|¯xj|
+¯xj−λ1sgn(¯xj)
+λ2,D
+, else
+.
+(31)
+13
+
+[[p.14]]
+N=5
+N=10
+N=20
+2
+4
+6
+8
+10
+10-4
+0.001
+0.010
+0.100
+1
+D
+PE (∞)=0
+D=5
+D=10
+D=20
+0
+1
+2
+3
+0.0
+0.1
+0.2
+0.3
+0.4
+λ2
+D=5
+D=10
+D=20
+10
+20
+30
+40
+50
+10-5
+10-4
+0.001
+0.010
+0.100
+1
+N
+D=5
+D=10
+D=20
+1
+1.1
+1.2
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+ε
+Figure 5: Grokking probability as a function of D, λ2, N, and ε. We ﬁnd that larger dimension D decreases
+the grokking probability. In contrast, larger regularisation strength λ2 increases the grokking probability.
+As expected, increased class separation ε and number of training samples N also increases the grokking
+probability. If not speciﬁed in the panels, additional parameters are set to: D = 10, λ2 = 0.1, N = 10, and
+ε = 1.01.
+The number of non-vanishing components of the stationary solution wλ depends on the value of λ1. Therefore,
+we get (in the N ≫1 limit) an additional sum over the number of non-zero elements in the wλ,
+PE(∞)=0 =
+Z ∞
+λ1−ε
+d¯x1N0,1/2N(D+2)
+"
+(1 −pλ)D−1
+(32)
++
+D−1
+X
+k=1
+D −1
+k
+
+pk
+λ(1 −pλ)D−1−k
+Z 2N(D+2)(ε2−1)
+
+¯x1+ε−λ1
+1+(ε/λ2,D)2
+2
+0
+drRk(r)
+#
+,
+where pλ = 1 −erf
+p
+N(D + 2)λ1
+
+is the probability of the variable | ¯xi| (for i > 1) to be larger than
+λ1 and Rk(r) is the PDF of the sum of squares of k random variables sampled from the truncated normal
+distribution. Since half-Gaussian distribution has a longer tail as the truncated Gaussian at λ1, we can lower
+bound (or estimate) the grokking probability by using the Chi-squared distribution instead of R(r). In the
+limit λ1 = 0 we recover Eq. 30. In the case λ1 > 0, we can approximate the inner integrals in Eq. 30 by the
+regularised gamma function and eﬃciently numerically evaluate Eq. 30.
+Further, by discarding the sum over k ≥1 in Eq. 32 we obtain a lower bound on the grokking probability
+PE(∞)=0 ≥
+Z ∞
+λ1−ε
+d¯x1N0,1/2N(D+2)(1 −pλ)D−1
+(33)
+=1
+2
+
+1 + erf
+p
+N(D + 2)(ε −λ1)
+ 
+erf
+p
+N(D + 2)λ1
+D−1
+.
+We ﬁnd a similar distinction between the L1 and L2 regularisations as in the simple 1D case. At ε = 1
+and λ1 = 0 the grokking probability vanishes for any value of λ2. In contrast, for λ1 > 0 the grokking
+probability can increase even above 90% for any D ≥2. Interestingly, the grokking probability increases
+with the dimensionality of the data distribution D. In fact, if we send D →∞the grokking probability
+becomes 100% if 0 < λ1 < ϵ. This result is a consequence of the concentration of measure of the uniform
+distribution ”around the equator”. Similarly, by using the lower bound Eq. 33 we estimate the best value
+of λ1 for any ϵ, D and N and ﬁnd that the grokking probability maximum is always larger than 0.915. In
+contrast, in the λ1 = 0 case, the grokking probability becomes exponentially small with D, independent of
+the remaining parameter values. We make similar observations also if we relax the condition λ2 ≫1 (see
+Appendix B).
+The discussed results could be applicable more generally. It would be interesting to check if L1 weight regu-
+larisation in the last (classiﬁcation) layer signiﬁcantly improves the generalisation of deep models compared
+14
+
+[[p.15]]
+to the L2 regularisation. The works [6, 8] do not study the diﬀerences between L1 and L2 regularisations.
+In [8] a consistent observation has been made, namely larger weight decay leads in most cases to a larger
+parameter region where grokking is observed. We conﬁrm this expectation on a simple model discussed in
+Section 4.3.1 and Section 4.3.2.
+3.2.3
+Grokking time
+To calculate the grokking time, we ﬁrst determine the condition for the zero train error. In contrast to the
+simple 1D case, this condition depends non-trivially on the training dataset and on the initial condition w(0).
+To simplify the calculation, we calculate the distribution of the upper bound on the grokking time in the
+limit N ≫1. We obtain the most conservative estimate for zero train error by selecting the training sample
+˜x that forms the smallest angle with the plane deﬁned shift vector ϵ. We write this condition in terms of the
+cosine of the angle as
+w1
+||w||2
+≥ξtrain = max
+i
+p
+||xi + ε||2
+2 −(xi
+1 + ε)2
+||xi + ε||2
+,
+(34)
+where ξtrain denotes the cosine of the smallest angle between the plane deﬁned by ϵ and any training sample
+˜xi. We will consider only the zeroth-order solution in 1/
+√
+N, where the grokking probability becomes 100%.
+Namely, we also discard terms proportional to 1/
+√
+N. In this limit the stationary solution is proportional
+to ϵ, i.e. wλ ≈
+ϵ
+λD+ε2 . The time dependent model parameters simplify to
+w1(t) ≈
+ε
+λD + ε2 +
+
+w1(0) −
+ε
+λD + ε2
+
+e−(λ2,D+ε2)t,
+(35)
+wj(t) ≈wj(0)e−λ2,Dt,
+j > 1.
+(36)
+Since we consider only the leading (zeroth) order in
+1
+√
+N , the value of λ1 does not have such a dramatic eﬀect
+as in Section 3.2.2. Therefore, we will study only the case λ1 = 0. To further simplify the calculation we
+will also assume λ2,D = λ2 +
+1
+D+2 ≪1. In this limit we ﬁnd
+ξtrain ≈max
+i
+s
+1 −
+
+xi
+1 + ε
+||xi + ϵ||2
+2
+≈
+xmax
+p
+x2max + ε2 ≈
+1
+√
+1 + ε2 ,
+(37)
+where xmax = maxi ||xi||2. Similarly, Eq. 35 and Eq. 36 simplify to
+w1(t) ≈1
+ε +
+
+w1(0) −1
+ε
+
+e−ε2t,
+(38)
+wj(t) ≈wj(0)e−λ2,Dt,
+j > 1.
+(39)
+We ﬁnd that the ﬁrst component of w relaxes much faster as the remaining components. Therefore, the
+parameter path can be approximated by two straight lines/paths. Along the ﬁrst path, w1(t) quickly relaxes
+towards the stationary value wλ
+1 ≈1/ε. Then, along the second path, the remaining parameters slowly relax
+towards the stationary value wλ
+j>1 ≈0. This leads to two diﬀerent zero train/test error conditions.
+First, we consider the case when grokking occurs during the fast relaxation (ﬁrst path). In this case, the
+condition for grokking to occur reads
+1 ≥1
+ε2 + ||w⊥(0)||2
+2,
+(40)
+15
+
+[[p.16]]
+where w⊥(t) is obtained from w(t) by setting w1 to zero. The zero train/test error is achieved after time
+t = 1
+ε2 ln
+
+
+1
+ε −w1(0)
+1
+ε −
+ξ
+√
+1−ξ2 ||w⊥(0)||2
+
+.
+(41)
+We assume that w1(0) < wλ
+1 ≈1
+ε and obtain the ﬁnal expression for the grokking time
+tG = 1
+ε2 ln
+
+
+1
+ε −
+ξtrain
+√
+1−ξ2
+train
+||w⊥(0)||2
+1
+ε −
+ξtest
+√
+1−ξ2
+test
+||w⊥(0)||2
+
+≈1
+ε2 ln
+ 
+1 −||w⊥(0)||2
+1 −
+ε
+√
+ε2−1||w⊥(0)||2
+!
+.
+(42)
+The grokking time in the considered limit depends only on the initial condition w⊥(0), i.e. on the initial
+distribution of the classiﬁer weights. We assume that the initial model weights are sampled independently
+from a normal distribution with zero mean and unit variance. Setting r = ||w⊥(0)||2
+2, the variable r follows
+the χ2
+D−1 distribution. Therefore, we express the grokking-time PDF as
+Pfast(tG) ≈χ2
+D−1(r(tG))∂r(tG)
+∂tG
+,
+(43)
+where
+r(tG) =
+ε2 −1
+ 
+etGε2
+−1
+2 
+ε
+
+εe2tGε2
++ 2
+√
+ε2 −1etGε2
++ ε
+
+−1
+
+ε2 e2tGε2
+−1
+
++ 1
+2
+.
+(44)
+Above result represents only one part of the grokking probability and hence the distribution Pfast(tG) is not
+normalised. In fact, integrating Pfast(t) over the whole domain we obtain the probability to start with the
+initial condition where grokking occurs during the fast relaxation
+pfast =
+Z
+w
+P(w)Θ
+
+1 −1
+ε2 −|w⊥|2
+
+dw =
+Z 1−1
+ε2
+0
+χ2
+D−1(r)dr,
+(45)
+where χ2
+D−1 is the standard Chi-squared distribution.
+The second part of the grokking-time PDF comes from the initial conditions where the zero test/train error
+is obtained during the slow relaxation process. In this case, we assume that the value w1(t) is stationary,
+i.e. w1(t) ≈wλ
+1 ≈1
+ε. The remaining model parameters evolve according to Eq. 39. The time at which the
+train/test error vanishes reads
+ttrain/test =
+1
+λ2,D
+ln
+
+
+||w⊥(0)||2
+q
+1 −ξ2
+train/testwλ
+1
+
+.
+(46)
+After simpliﬁcation we ﬁnd the grokking time in the slow relaxation regime
+tG =
+1
+2λ2,D
+ln
+
+ε4
+ε4 −1
+
+.
+(47)
+Interestingly, the grokking time is independent of the initial condition. Therefore, the distribution of the
+slow-relaxation grokking time is trivial, i.e. proportional to a Dirac delta distribution with the weight 1−pfast,
+where pfast is the probability of initialising the parameters with grokking during the fast relaxation given in
+Eq. 45.
+16
+
+[[p.17]]
+By combining the grokking-time PDFs for the fast and the slow relaxation we obtain the grokking-time PDF
+in the limit λ2 ≪ε2. In Fig. 6 we show the grokking-time PDFs for several parameters sets in the considered
+limit. Increasing the input size D reduces the probability of fast-relaxation grokking times and increases the
+slow-relaxation grokking time. While the fast-relaxation grokking time does not depend on the regularisation
+strength λ2, smaller regularisation leads to increased slow-relaxation grokking time. On the contrary, larger
+class separation decreases both fast- and slow-relaxation grokking times. We do not expect the analytically
+D=4
+D=5
+D=6
+0.0 0.1 0.2 0.3 0.4 0.5
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+tG
+P(tG)
+λ2=0
+λ2=0.01
+λ2=0.05
+0.0
+0.1
+0.2
+0.3
+0.4
+0.5
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+tG
+ε=1.5
+ε=2
+ε=2.5
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+tG
+Figure 6: Grokking-time PDF for several values of D, ε, and λ2. The short relaxation grokking-time PDFs
+are represented by full lines. The Dirac-delta long-relaxation grokking time is represented by vertical bars.
+The position of the bar is the position of the Dirac-delta function and the height of the bar represents the
+weight of the Dirac-delta part of the distribution. If not speciﬁed in the panels, additional parameters are
+set to: D = 5, λ2 = 0.01, and ε = 2.
+obtained grokking-time PDF to quantitatively describe real experiments, particularly because it is a zeroth-
+order large N solution. However, the bimodal structure and the qualitative parameter dependence should
+also be present in more realistic scenarios. We will discuss one such example in Section 4.3.
+3.2.4
+Critical exponents for a general isotropic data PDF
+By assuming isotropic probability densities on a compact domain P ± in RD we can relate the data PDF
+close to the domain boundary (D−dimensional sphere) with the critical exponent. For an isotropic data
+probability density we can write the test error close to the grokking transition as
+Etest(δh) ≈1
+2I2δh−δh−2
+D −1
+2
+, 1
+2
+ Z δh
+0
+drρ(r),
+(48)
+where, Iz(a, b) is the regularized incomplete beta function, ρ(r) is a probability distribution to ﬁnd a sample
+with ||x||2 = 1 −r, and δh ≈k(tϵ −t), and coeﬃcient k is determined by expanding Eq. 21 around tϵ. If the
+density ρ(r) admits a Taylor expansion around zero, i.e. ρ(r) = ρ0 + ρ1r + O(r2), we ﬁnd
+Etest(δh) ≈
+2
+D−1
+2 δh
+D−1
+2
+(D −1)B
+ D−1
+2 , 1
+2
+
+
+ρ0δh + 1
+2ρ1δh2
+
+(49)
+∝ρ0δh
+D+1
+2
++ 1
+2ρ1δh
+D+2
+2
+∝(t −tϵ)
+D+1
+2 ,
+where B(a, b) is the Euler beta function. Obtained critical exponent ν =
+D+1
+2
+is universal for isotropic
+probability densities that do not vanish at the ball boundary and is consistent with the result in Eq. 23. If
+17
+
+[[p.18]]
+in addition the density ρ(δh) has an algebraic divergence, e.g. ρ(δh) ≈ρξδh−ξ where 0 < ξ < 1 we get
+Etest(t) ∝(t −tϵ)
+D+1−2ξ
+2
+.
+(50)
+The critical exponent of the test error reveals the behaviour of the sample density at the boundary of the
+sample domain. While both the grokking probability and the grokking-time PDF depend on the details of the
+model’s initial parameters and the evolution, the critical exponent ν depends only on the data distribution at
+the boundary of the domain. Therefore, we expect that Eq. 50 describes the critical exponent quantitatively
+also in a more general setting. In this case we might have to relax the condition 0 < ξ < 1 to accommodate
+a more general divergence of the data distribution at the sample domain boundary.
+4
+Learning local rules with shallow tensor networks
+In standard rule-learning theory the teacher-student model describes a setting where the student model has
+to learn a rule given by the teacher model, see
+[10]. In the simplest scenario where the teacher and the
+student models are perceptrons of the form Eq. 18 we use statistical mechanics methods to calculate the
+expected generalisation error for a given number of training samples (or training time). This is achieved in
+the thermodynamic limit where the input size M, and the number of training samples N go to inﬁnity such
+that N = αM. The teacher and student weights are sampled uniformly on an M-sphere. In this setup, one
+can use the replica trick [47] to calculate the test-error behaviour as a function of α. One ﬁnds Etest ∝1
+α
+when α →∞. Although sudden transitions to zero generalisation error are possible, they are a consequence
+of a restriction on the phase space of parameters, e.g. in the Ising perceptron the parameters can take only
+values ±1.
+In summary, the standard rule-learning theory does not describe the grokking phenomenon and it is not
+clear how to reconcile the standard algebraic decay to zero test error with the grokking phase transition
+observed in deep models and presented in Section 3.
+In this section, we ﬁll this gap by introducing a local-rule learning scenario and a tensor-network map,
+allowing to interpolate between the standard mean-ﬁeld like theory and the local, grokking setup. In partic-
+ular, we introduce a local teacher and a tensor-network student setup which displays the grokking behaviour
+described in the previous section without any restriction on the values of the student model parameters.
+The tensor-network techniques will provide a correspondence between the standard teacher-student setup in
+the thermodynamic limit and the setup described in the Section 3. The grokking phase transition is then a
+consequence of the locality of the learned rule.
+4.1
+Local teacher model
+In the standard statistical-learning scenario, we determine the output of the teacher model (the rule) by
+Eq. 18 (see [10]). In this case all values of the input contribute to the ﬁnal result. In the thermodynamic
+limit this leads to a mean-ﬁeld like behaviour, i.e. the value of the input at any particular position has only
+inﬁnitesimal inﬂuence on the result/rule.
+We will study the opposite, local scenario x →y, where x, y ∈{−1, 1}M. The i-th component of the output
+vector yi will depend only on a K-neighborhood of the input at position i
+yi = rule(xi−K, . . . , xi, . . . xi+K).
+(51)
+18
+
+[[p.19]]
+We call such model a K−local model. The Eq. 51 describes a well-known cellular automata computational
+paradigm.
+Cellular automata are a universal discrete space-time dynamical systems with a ﬁnite set of
+possible states at each position [51, 52]. We deﬁne a cellular automaton by a set of rules which transform one
+conﬁguration of states into another conﬁguration. We will consider the rule 30 one-dimensional automaton
+(K = 1) [51, 52], which exhibits chaotic behaviour and is deﬁned by the rule yi = rule30(xi−1, xi, xi+1). The
+next state of the cell i, i.e. yi, is determined by the current conﬁguration at cells i −1, i, and i + 1, i.e.
+xi−1, xi, xi+1, as follows
+xi−1, xi, xi+1
+-1,-1,-1
+-1,-1,1
+-1,1,-1
+-1,1,1
+1,-1,-1
+1,-1,1
+1,1,-1
+1,1,1
+yi = rule30(xi−1, xi, xi+1)
+-1
+1
+1
+1
+1
+-1
+-1
+-1
+.
+(52)
+We show an example time evolution of the rule 30 cellular automaton in Fig. 7. The initial condition is represented
+by the ﬁrst line, black cells represent the value 1, and white cells represent the value -1. Our aim will be to learn one
+step of this evolution.
+Figure 7: Diagramatic representation of the rule-30 cellular automaton. In our convention, the black cells
+represent 1 and the white cells represent -1. The diagram is taken from Wikipedia [53].
+The rule-30 automaton has already been discussed in the context of sequence-to-sequence prediction with tensor
+networks [33, 22, 36], however, no grokking phenomena have been reported. To study the eﬀect of the neighbourhood
+size K, we shall consider a rule deﬁned by K consecutive applications of rule 30. We will refer to such rule as a
+K–local rule.
+In summary, we modify the standard perceptron teacher-student setup by restricting the teacher model to local
+instead of global rules. The teacher will be modelled by a local map transforming a sequence x into the sequence y.
+The task will be to approximate the chosen map by training on a ﬁnite set of input samples of length M. For a ﬁnite
+M we can choose open and closed boundary conditions. Open boundary conditions refer to the case when y1 and yM
+are calculated as if x0 = xM+1 = −1. In the case of closed boundary conditions we have x0 = xM and xM+1 = x1.
+The test set will include all possible input sizes from Mtest = 3, 4, . . . , ∞. We will determine the error as the ratio of
+incorrectly predicted values yi.
+Besides the change from a global to a local rule, we will also modify the student model. Instead of the standard
+perceptron student model, we will use the uniform tensor-network attention model.
+19
+
+[[p.20]]
+4.2
+Uniform tensor-network student model
+The simplest student model discussed in the literature is a perceptron model which is not applicable to our problem,
+since we will discuss inputs of diﬀerent sizes. The standard architectures applicable to variable size inputs are the
+recurrent neural network (RNN) model and the convolutional neural network model. However, we found it convenient
+to use a tensor network approach, which enables us to construct a bridge between the teacher-student rule learning
+scenario and the grokking model discussed in the previous section.1 Before introducing the tensor-network attention
+layer and the student model we will summarise the basic properties of tensor networks applied to machine learning
+[20, 21].
+4.2.1
+Short introduction to tensor network methods
+A tensor network is a tensor that is represented as a contraction of two or more tensors. The tensors that are contracted
+typically have much smaller number of dimensions (indices) and hence less parameters. A trivial example of a tensor
+network is a scalar product of two vectors, where the second vector is a result of a matrix vector multiplication,
+c = u · Av
+= v,
+= u,
+= A,
+(53)
+= c.
+We introduced a diagrammatic notation, which makes longer tensor contractions more transparent. A tensor in this
+notation is represented as a circle with legs. The direction of the legs is typically not important. The number of
+legs determines the dimensionality of the tensor, e.g. a number has zero legs, a vector has one leg, a matrix has
+two legs etc. The most prominent tensor network, related to RNNs, is the matrix product state (MPS) obtained by
+contracting 3-dimensional tensors
+ψ =
+.
+(54)
+To use a tensor network as a machine learning model, we have to transform the inputs such that they can be contracted
+with the tensor-network model in order to produce a scalar output. We do that by using an embedding function and
+transform the elements of the input vector with a vector transformation
+φ(xj) =
+.
+(55)
+The entire input vector is then transformed as
+Φ(x) = φ(x1) ⊗φ(x2) ⊗. . . ⊗φ(xM) =
+.
+(56)
+Formally, Φ(x) is an exponentially large vector with a compact MPS representation and will never be used directly.
+The output of the MPS model is then a contraction of the embedded input elements with the MPS tensor-network
+model
+ψ · Φ(x) =
+(57)
+We can produce a vector output by adding one dimension to one of the MPS tensors. The presented setup has all
+main parts of the typical tensor-network model. It is diﬀerentiable with respect to tensor-network parameters and
+applicable to the standard training methods based on gradient descent.
+1Due to a connection between RNNs and tensor networks [46] we expect that one can rephrase our tensor network model in
+the language of RNNs.
+20
+
+[[p.21]]
+4.2.2
+Tensor-network attention model
+In this section, we will introduce a simpliﬁed version of the tensor network proposed in [36]. As in the introductory
+example above, the entire model has two parts: an embedding layer and a tensor-network attention layer. Since the
+input is binary, we deﬁne the embedding layer with a local embedding function φ(xi) : {−1, 1} →R2 as
+φ(−1) =
+1
+0
+
+,
+φ(1) =
+0
+1
+
+.
+(58)
+After the embedding, we apply the tensor-network attention determined by two parameter tensors A, B ∈Rd×d×2.
+We call the tensor A the attention tensor and the tensor B the classiﬁcation tensor. The names of the tensors A and
+B reﬂect their role in the tensor-network attention layer. As we will describe below (see also Section 4.2.3), for a
+given position the tensor A determines the context of the input which is then linearly classiﬁed by the tensor B.
+First, we construct matrices A(i) by contracting the attention tensor A with the local embedding vectors φ(xi)
+Aµ,ν(i) =
+2
+X
+j=1
+Aµ,ν,jφ(xi)j.
+(59)
+Then, we use the matrices A(i) to construct the left and right context matrices HL,R(i)
+HL(1) = 1d,
+HL(i) = HL(i −1)A(i −1),
+(60)
+HR(M) = G,
+HR(i) = A(i + 1)HR(i + 1).
+(61)
+The matrix G determines the boundary conditions of the model. In the case of closed boundary conditions G = 1d.
+In the case of open boundary conditions G = vL ⊗vR, where the boundary vectors vL,R ∈Rd are additional model
+parameters. Alternatively, the boundary vectors vL,R can be determined as left and right eigenvectors of the matrix
+A0 corresponding to the largest eigenvalue. The ﬁnal local weight vector w(i) is then obtained by contracting the
+tensor B with the normalised left and right context matrices HL,R
+N
+= HL,R/||HL,R||2,
+w(i)j = Tr
+
+HL
+N(i)BjHR
+N(i)
+
+,
+j = 1, 2,
+i = 1, . . . , M,
+(62)
+where Bj denotes the matrix with elements [Bj]µ,ν = Bµ,ν,j. We calculate the attention layer output at position i as
+ˆyi = w(i) · φ(xi).
+(63)
+The ﬁnal model output is then obtained by using the sign nonlinearity f(x) = sgn(ˆy). The described tensor-network
+layer is a generalisation of the linear-dot attention mechanism (see [36]). Therefore, we refer to it as a tensor-network
+attention.
+It is instructive to present the tensor-network attention layer in a diagramatic form by using the following deﬁnitions
+φ(xi) =
+,
+A =
+,
+B =
+,
+ID =
+,
+G =
+.
+(64)
+We compactly write the entire transformation of an input at the position i as
+A(j) =
+=
+,
+(65)
+HL(i) =
+=
+,
+HR(i) =
+=
+,
+ˆyi =
+.
+21
+
+[[p.22]]
+4.2.3
+Tensor network map
+The described tensor-network attention model also implements a map from inputs of variable length M to vectors
+of length 2d2. In the case of ﬁxed attention tensors A all possible inﬁnitely many inputs deﬁne a PDF of vectors
+zi(x) ∈R2d2
+, where
+zi(x) = HR
+N(i)HL
+N(i) ⊗φ(xi).
+(66)
+We show a schematic representation of the map in Fig. 8. By considering zi(x) as input features we can interpret the
+model deﬁned by Eq. 63 as a perceptron deﬁned by the weight tensor B, namely
+ˆy = zi(x) ·⃗B.
+(67)
+In the above formula⃗B denotes the vectorised classiﬁcation tensor B. By setting D = 2d2, we have mapped the
+local-rule learning problem in the thermodynamic limit to a (grokking) classiﬁcation problem of the form discussed in
+Section 3. Interestingly, for a K−local rule, we can ﬁnd 4K-dimensional matrices A for which the transformed problem
+is solvable by a simple perceptron model and exhibits the grokking phenomena. Therefore, the 1/α dependence on
+the training set size obtained from the standard rule-learning theory seems to be a consequence of the mean-ﬁeld
+type inﬁnite-range rule. For any local rule, we will observe grokking.
+2ε
+x
+y
+M = 3
+x
+y
+M = 4
+x ∈{−1, 1}⊗M
+HR(i)HL(i)⊗Φ(xi)
+−−−−−−−−−−→R2d2
+1
+−1
+1
+−1
+−1
+1
+1
+−1
+−1
+1
+1
+1
+1
+1
+Figure 8: The tensor network map from {−1, 1}M to R2d2
+implemented with Eq. 66, with 2ε denoting the
+distance between the closest positive and negative samples.
+4.3
+Simulation details and results
+In this section, we present the results of training the uniform tensor-network student model on local algorithmic
+datasets. First, we consider the setting where the tensors A are ﬁxed and map the inputs to separable distributions
+as shown in Fig. 8.
+We compare the numerical results with the predictions of the grokking model presented in
+Section 3. Second, we train the entire student model, i.e. the tensor A and the tensor B. In this case, we also discuss
+structure formation.
+22
+
+[[p.23]]
+4.3.1
+Constant attention tensors
+We now discuss the simulation results obtained by ﬁxing the attention tensors A. Namely, we use the proposed
+tensor-network model as a map from {−1, 1}M to R2d2
+as discussed in Section 4.2.3 and shown in Fig. 8. We choose
+the left and the right boundary vectors vL,R to be the eigenvectors of A0 corresponding to the largest eigenvalue.
+We also ﬁx the bond dimension d = 2 and study the 1–local rule, which facilitates the comparison with the results
+discussed in Section 3.
+We determine the attention tensors A by independently sampling each element according to the normal distribution
+with zero mean and unit variance. Since not all attention vectors lead to solvable problems, we perform rejection
+sampling by checking if the ﬁnal model parameters given by Eq. 21 have zero test error. Once we obtain a solvable
+instance of the attention tensor A, we do not change its parameters during training.
+Exact 1–local attention
+We ﬁrst consider the learning dynamics in the case of exact attention tensors
+A0 =
+
+
+
+
+1
+1
+0
+0
+0
+0
+0
+0
+1
+1
+0
+0
+0
+0
+0
+0
+
+
+
+,
+A1 =
+
+
+
+
+0
+0
+0
+0
+0
+0
+1
+1
+0
+0
+0
+0
+0
+0
+1
+1
+
+
+
+.
+(68)
+The minimal bond dimension of the exact solution can be reduced to 2 if we generalise the model and train diﬀerent
+left and right attention tensors A. In the exact, 1-local attention case, the vectors zi(x) contain only information
+about the state of the neighbouring positions. Since the smallest size M = 3 contains all eight possible inputs, larger
+training set size M does not change the results. After averaging over many initialisations of the classiﬁer part of the
+network B we obtain the average test error shown in Fig. 9. We observe a ﬁrst-order transition with a jump of 1/4
+in the test/train error. Here the factor 1/4 comes from the fact that the neighbourhood of any given position has
+four possible diﬀerent values.
+-2.5 -2.0 -1.5 -1.0 -0.5 0.0
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+t-tϵ
+Etest
+Figure 9: The ﬁrst-order phase transition when learning with the exact attention tensors A given in Eq. 68.
+The jump in the transition is 1/4.
+In the following, we discuss results obtained by randomly sampling the attention tensors A. We show results for three
+diﬀerent attention tensors A, namely Example 1, Example 2, and Example 3 reported in Appendix C.
+Grokking probability
+We estimate the grokking probability as the fraction of the sampled attention tensors
+A that leads to linearly separable feature space data for the studied rule. In contrast to the grokking probabilities
+discussed in Section 3, we ﬁx the training set to contain all possible samples of length M = 3.
+In Fig. 10 we
+show the dependence of the grokking probability with respect to regularisation strengths λ1,2. We observe that the
+L2 regularisation decreases the grokking probability while the L1 regularisation ﬁrst slightly increases the grokking
+23
+
+[[p.24]]
+probability and then decreases compare to models without regularisation.
+In all cases the L1 regularised model
+has larger grokking probability as the L2 regularised model with the same regularisation strength. Larger grokking
+probability for L1 regularised models is another indicator that L1 regularisation could lead to better generalisation
+compared to the L2 regularisation.
+0
+0.01
+0.02
+0
+0.01
+0.02
+λ1, λ2
+PG
+Figure 10: Grokking probability (PG), representing the fraction of the attention tensors A that map the
+1–local rule to linearly separable data. We show the dependence of PG on the L1 regularisation strength
+(λ1 blue circles) and the L2 regularisation strength (λ2 orange squares). The L1 regularised models have
+larger grokking probability compared to the L2 regularised models. We used 20k random attention tensors
+to estimate the grokking probability.
+Critical exponent ν
+Sampled attention vectors HL,R(i) also contain information about the input beyond only
+the neighbouring sites.
+Moreover, information about the neighbours is not complete.
+Therefore, we observe a
+second-order transition, as discussed in Section 3. In Fig. 11 we show the average test error for three diﬀerent but
+ﬁxed attention tensors obtained by rejection sampling. The exact values of the attention vectors are reported in
+Appendix C. We ﬁnd that the critical exponent ν does not depend on the regularisation strengths λ1,2 and is in
+all cases smaller than one, which is in agreement with the predictions of the simple grokking model discussed in
+Section 3.
+λ1=0.01
+λ1=0.1
+λ2=0.1
+ν=0.86
+ν=0.85
+ν=0.82
+0.1
+1
+0.1
+1
+tϵ -t
+Etrain
+λ1,2=0
+λ1=0.05
+λ2=0.1
+ν=0.77
+ν=0.76
+ν=0.72
+0.1
+1
+0.1
+1
+tϵ -t
+Etrain
+λ1,2=0
+λ1=0.2
+λ2=0.2
+ν=0.82
+ν=0.86
+ν=0.82
+0.1
+1
+0.1
+1
+tϵ -t
+Etrain
+Figure 11: Average test error during training with ﬁxed attention vectors (log-log plot). From left to right
+we report results for Example 1, Example 2, and Example 3 attention tensors A given in Appendix C. The
+ﬁtted critical exponents ν are shown in the plots and only mildly depend on λ1,2.
+Besides the test-error critical exponent we estimate several properties of the feature distributions. In particular, we
+calculate the eﬀective dimension Deﬀ, the divergence exponent ξ of the sample PDF at the boundary of the domain,
+and the distance between positive and negative samples ε. These quantities are calculated from the training-dataset
+features zi(x).
+To calculate the eﬀective dimension Deﬀwe ﬁrst ﬁnd σk deﬁned as the fraction of the variance
+explained by the kth principal component of the training dataset features zi(x). Then we calculate the entropy S
+24
+
+[[p.25]]
+of the ratios σk deﬁned as S = −P
+k σk log σk. Finally, the eﬀective dimension is obtained as the exponent of the
+entropy, i.e. Deﬀ= eS. We report the eﬀective dimensions for the considered Examples 1-3 in Table 1.
+We also use the vectors zi(x) to estimate the divergence exponent of the sample PDF at the boundary of the domain.
+In the considered case, the vectors zi(x) are a tensor product of three vectors. Therefore, we estimate the divergence
+in the PDF by focusing separately on each of the components of the vector zi(x). One of the vectors is a constant
+vector determined by the embedding function and does not contribute to the divergence exponent. The remaining,
+important parts are the left and the right context vectors, namely vLHL
+N(i) and HR
+N(i)vR. We consider the normalised
+context vectors which, in addition, have size two (since we ﬁx d = 2). Therefore, they are uniquely determined by
+the angle with the ﬁrst component and we can accordingly estimate the divergence at the boundary of the domain by
+studying the PDF of the angle. We estimate the divergence exponent by looking at the behaviour of the estimated
+PDF at the boundary with an increasing number of bins. The ﬁnal exponent is obtained as a sum of the exponents
+obtained from the left and the right-attention part of the feature vector zi(x). We ﬁnd (see Fig. 12) that the PDF
+diverges algebraically with the powers reported in Table 1.
+100
+1000
+104
+105
+10
+50
+100
+500
+1000
+5000
+104
+#bins
+Max(prob. density)
+ξmax=1.2
+100
+1000
+104
+105
+10
+100
+1000
+104
+105
+106
+#bins
+Max(prob. density)
+ξmax=1.8
+100
+1000
+104
+105
+10
+100
+1000
+104
+105
+#bins
+Max(prob. density)
+ξmax=1.6
+Figure 12: The estimated PDF maximum of the positive (black) and negative (orange) samples. The dashed
+line ﬁts correspond to the left context vectors vLHL
+N(i) and the full line ﬁts to the right context vectors
+HR
+N(i)vR. The ﬁnal value reported in the panel title is obtained as a maximum sum of the left and right
+divergence exponents.
+From left to right we report results for Example 1, Example 2, and Example 3
+attention tensors A given in Appendix C.
+In Section 3.2.4 we derived a relation between the exponents ν, ξ and the eﬀective dimension for a simple D−dimensional
+ball model. Interestingly, we ﬁnd that the relation given by Eq. 50 obtained from a simple spherically symmetric
+model is reasonably close in two out of the three considered cases (see Table 1).
+We also estimate the class separation from the actual feature space distribution and report it in the units of the
+intra-class variance (see Table 1).
+Deﬀ
+ν
+ξ∗
+ξ = 1
+2(Deﬀ−2ν + 1) (Eq. 50)
+ϵ
+Example 1
+3.0
+0.85
+1.2
+1.15
+1.45
+Example 2
+3.8
+0.75
+1.8
+1.65
+1.46
+Example 3
+3.0
+0.84
+1.6
+1.16
+1.6
+Table 1: Critical exponent ν and numerically calculated characteristic parameters of the feature vector zi(x)
+distribution. We also compare the numerically estimated divergence of the sample PDF at the boundary ξ∗
+with the prediction of the spherical model (Eq. 50).
+Grokking time
+Finally, we estimate grokking-time PDF, see Fig. 13. We do not expect that the prediction of
+Section 3.2.3 will quantitatively describe the estimated grokking-time PDF. Besides the “worst-case” initial condition
+assumption, the condition N ≫1 is not valid. Hence, the actual value of G is far from identity. However, some
+qualitative predictions of the D−dimensional ball model can still be observed. First we notice, the bimodal structure of
+25
+
+[[p.26]]
+the estimated grokking-time PDF. In the spherical model, the two peaks are a consequence of the separation between
+the slow and fast modes, where the dynamics of the slow modes was essentially determined by the regularisation
+strength λ2. Similarly, in all three considered cases (i.e. Example 1-3) we can separate the eigenvalues of G by size
+in two sets. In one set the eigenvalues are by one order of magnitude larger than in the other. However, increasing
+the regularisation strength λ2 often leads to increased grokking time, which is not the case in the simple uniform
+ball model. The discrepancy is a consequence of the non-diagonal matrix G, which mixes diﬀerent components of
+the vector zi(x). We also observe that a larger eﬀective dimension Deﬀ(see Table 1) leads to longer grokking times
+and a larger class separation ε to smaller grokking times.
+The last two observations are in agreement with the
+D−dimensional ball model discussed in Section 3.2.3.
+λ1=0.01
+λ1=0.1
+λ2=0.1
+0
+1
+2
+3
+4
+0
+1
+2
+3
+4
+5
+tG
+P(tG )
+λ1,2=0
+λ1=0.05
+λ2=0.1
+0
+2
+4
+6
+8
+0
+1
+2
+3
+4
+tG
+P(tG )
+λ1,2=0
+λ1=0.2
+λ2=0.2
+0.0
+0.5
+1.0
+1.5
+2.0
+0
+2
+4
+6
+8
+10
+tG
+P(tG )
+Figure 13: We show the estimated grokking-time PDFs for three ﬁxed attention tensors: Example 1 (left),
+Example 2 (middle), and Example 3 (right). In most cases, the grokking-time PDF is bimodal, which is in
+agreement with the prediction of the simple grokking model discussed in Section 3.2.3.
+The presented results are obtained by averaging over many initialisations of the classiﬁcation tensor B. We sample the
+initial elements of B from a normal distribution with zero mean and unit variance. Changing the initial distribution
+can impact the results. Determining the eﬀect of the initial distribution of B on the grokking-time PDF and the
+critical exponent is left for future research.
+4.3.2
+Full model training and structure formation
+In this section, we discuss grokking and structure formation properties of the complete student model introduced in
+Section 4.2. We initialise the model with a random initial condition, where all the entries of the tensors A, B are
+uncorrelated and sampled according to a normal distribution with zero mean and unit variance. We train the model
+with the Adam optimiser (with standard parameter setting) and learning rate 0.005. We use the same loss as in the
+previous sections Eq. 4 with L1,2 regularisation strength λ1,2 ∈[0, 0.001]. The regularisation strength is the same for
+the attention tensor A and the classiﬁer tensor B. We add a sigmoid non-linearity before the ﬁnal sign non-linearity
+to improve the training stability and reduce the training time. We consider only open boundary conditions and set
+x−1 = xM+1 = −1. Finally, in the main text we consider only the 1-local rule. We discuss the 2– and 3–local rules in
+Appendix D. We perform tests in three situations, namely, without regularisation (λ1,2 = 0), with L2 regularisation
+(λ1 = 0, λ2 = 0.0001), and with L1 regularisation (λ1 = 0, λ2 = 0.001). We chose the regularisation strengths λ1,2
+to be the largest regularisation strengths with only few spikes in the training loss after the grokking time. To obtain
+zero test error it is suﬃcient (in almost all cases) to train only the attention parameters A and ﬁx the classiﬁcation
+parameters B. This is a consequence of the gauge symmetry of the tensor attention layer [36]. However, we will
+always train all model parameters. Since the full tensor-attention model is non-linear, we do not expect the theory
+developed in Section 3 to be valid. On the other hand, we do observe phenomena related to neural collapse [5] and
+structure formation [8].
+26
+
+[[p.27]]
+Average test error and average eﬀective dimension
+First, we investigate the dynamics of the average
+test error and calculate the critical exponent ν.
+In Fig. 14 we show that the critical exponent decreases upon
+increasing regularisation.
+Larger regularisation leads to a sharper transition to zero test error, in contrast with
+the linear case studied in the Section 3.2.2 and in the Section 4.3.1, where the critical exponent was found to be
+independent of the regularisation strengths λ1,2. The test error drops to zero at the grokking transition. Following
+the grokking transition, the test error is non-zero and experiences ﬂuctuations. These ﬂuctuations can be detected
+as sharp increases in the training loss and are more common in models with large regularisation. Therefore, the L1,2
+regularised models have larger average test error after the grokking transition.
+0.5
+0.0
+0.5
+1.0
+t
+t
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Etest
+1=0, 
+2=0
+d=10, =1.99
+d=20, =2.81
+d=40, =2.80
+0.5
+0.0
+0.5
+1.0
+t
+t
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Etest
+1=0, 
+2=0.0001
+d=10, =1.09
+d=20, =0.82
+d=40, =0.87
+0.5
+0.0
+0.5
+1.0
+t
+t
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Etest
+1=0.001, 
+2=0
+d=10, =0.64
+d=20, =0.72
+d=40, =0.67
+Figure 14: The average test error at the phase transition. We align the ﬁrst point where the test error
+becomes zero (i.e.
+the time tϵ) and take the average over many (∼1000) initialisations of the model
+parameters. Training without regularisation results in larger critical exponent ν ≈2.5 as training with L1
+(ν ≈0.7) or L2 (ν ≈0.9) regularisation. In all experiments we used learning rate 0.005. In the legends we
+report the bond dimension of the trained models d and the corresponding ﬁtted critical exponent ν.
+The shape of the average test error close to transition point tϵ (or the critical exponent ν) depends only slightly on the
+model size (bond dimension d). This suggests that the eﬀective dimension of the mapped data Deﬀis independent
+of the model size.
+We conﬁrm this by calculating the eﬀective dimension of the features z(i).
+Since we study
+only open boundary conditions, we consider only the eﬀective dimension of the left context vectors vLHL
+N(i). The
+right context vectors HR
+N(i)vR have the same properties because of the model symmetry. As shown in Fig. 15, the
+average eﬀective dimension drops signiﬁcantly just before the grokking transition. We observe that regularisation
+signiﬁcantly decreases the eﬀective dimension of the mapped vectors vLHL
+N(i). The eﬀective dimension is smallest
+with L1 regularisation, which is expected since the L1 regularisation enforces sparsity while the L2 regularisation
+enforces smoothness.
+Structure formation and grokking
+We relate the decrease of the eﬀective dimension to structure formation.
+As can be seen in examples shown in Fig. 16 and Fig. 17, small eﬀective dimension signals an emergent feature space
+structure which, however, can be diﬀerent in each example. Similarly, in [8] the authors argue that the grokking in
+deep models is related to structure formation. Our ﬁndings diﬀer from those of [8] in that we discuss ensemble/average
+phenomena. The authors of [8] discuss the connection between grokking and structure formation on the single-model
+level. In contrast, we argue that grokking and structure formation are related on average as shown in Fig. 14 and
+Fig. 15, and not for every training run individually. We call the structure formation and grokking for a single training
+of a model the model-wise structure formation and the model-wise grokking. We disentangle model-wise structure
+formation from model-wise grokking by observing speciﬁc training samples. We typically observe the appearance
+of a simple structure in data in the proximity of the grokking transition. This is consistent with a sharp drop of
+the average eﬀective dimension at the transition (shown in Fig. 15). Additionally, we observe that feature space
+structures can be diﬀerent for diﬀerent model parameters and initialisations.
+In Fig. 16 and Fig. 17 we show the structures appearing in the features vLHL
+n (i) with bond dimension d = 3. In
+27
+
+[[p.28]]
+0.5
+0.0
+0.5
+1.0
+t
+t
+0.0
+2.5
+5.0
+7.5
+10.0
+12.5
+15.0
+effective dimension
+Deff = 1.8
+1=0, 
+2=0
+d=10
+d=20
+d=40
+0.5
+0.0
+0.5
+1.0
+t
+t
+0
+5
+10
+15
+Deff = 1.3
+1=0, 
+2=0.0001
+d=10
+d=20
+d=40
+0.5
+0.0
+0.5
+1.0
+t
+t
+0
+5
+10
+15
+20
+Deff = 1.1
+1=0.001, 
+2=0
+d=10
+d=20
+d=40
+Figure 15: The average eﬀective dimension corresponding to the error in Fig. 14. Larger regularisation results
+in a smaller eﬀective dimension Deﬀafter the grokking transition. The horizontal dashed line corresponds
+to the average of the minimal eﬀective dimension of data with zero test error (over all samples with ﬁxed d).
+Fig. 16 we see that the structure of the feature space data changes also during a single run. This can be detected as
+a spike in the training loss or as a step-like jump in the eﬀective dimension (see Fig. 16). The structures can change
+from lower to higher dimensional and vice versa, e.f. see Fig. 16 – the transition between t = 1 and t = 1.2 increases
+the eﬀective dimension Deﬀ. of the mapped data. Appearance of geometric structures in the latent space does not
+necessary lead to good generalistion, i.e. small test error (see Fig. 17 at time t = 0.57). Finally, we also show in
+Fig. 17 that we can have a small generalisation/test error with complex or not apparent feature space structures (see
+Fig. 17 at time t = 1.19). These empirical observations suggest that grokking and structure formation are not related
+model-wise. That structure formation and grokking are in general two distinct phenomena is further corroborated
+by our simple grokking model discussed in Section 3, which does not require any special geometric structure (aside
+from the condition of linear separability).
+Grokking time
+Finally, we estimate the PDF of the grokking times, see Fig. 18 (top panels). Taking the non-
+regularised case as the baseline, we ﬁnd that L1 regularisation decreases the average grokking time tG signiﬁcantly
+more than L2 regularisation. Further, grokking times for L2 regularised models increase with the model size. On the
+other hand, non-regularised and L1 regularised models have roughly a model-size-independent grokking-time PDF,
+and hence the grokking-time average.
+Since the grokking time is measured relative to the time at which the zero train error is achieved, we estimate also
+the PDF of times tϵ (zero-test-error time). We ﬁnd that both L1 and L2 reduce the time at which the zero test
+error is attained. Therefore, both, the L1 and the L2 regularisation decrease the number of steps required for good
+generalisation. In addition, the L1 generalisation seems to be more eﬃcient, in the sense, that there is a shorter time
+interval with a large diﬀerence between training and test error.
+5
+Summary and discussion
+We analyse grokking from two perspectives. First, we propose a simple grokking setup (perceptron grokking) and
+consider two solvable grokking models.
+Second, we introduce a tensor-network attention map and connect the
+standard statistical-mechanics teacher-student setup with the perceptron grokking setup.
+28
+
+[[p.29]]
+1.0
+1.5
+2.0
+Deff.
+t=0.05 t=0.20
+t=1.00
+t=1.20
+10
+2
+10
+1
+loss
+0.0
+0.5
+1.0
+1.5
+2.0
+t
+0.0
+0.2
+0.4
+Etest
+Figure 16: Several emergent structures in the feature space (Example 1). The left plots show the eﬀective
+dimension Deﬀ(top), train loss (middle), and test error (bottom). The black markers show the value of the
+plotted quantities at speciﬁc times marked by vertical dotted lines and written on the top of the left panels.
+The right panels show the structure of the features at the marked times. We observe that an essentially
+one dimensional feature distribution with two distinct islands of features splits into an almost 2D feature
+distribution with three isolated islands. We can detect this transition as a sharp peak in the loss and a step
+in the eﬀective dimension Deﬀ.
+Perceptron grokking
+By studying two solvable grokking models, we show that grokking is a phase transition
+and calculate the critical exponent, grokking probability, and grokking-time PDF. The obtained analytic expressions
+allow us to determine the eﬀect of model and training parameters on the grokking probability and the grokking-time
+PDF. In particular, we ﬁnd a stark diﬀerence between the L1- and L2-regularised models. The L1-regularised models
+have a higher grokking probability and a shorter grokking time as the L2-regularised models.
+We also obtain a
+universal expression for the test-error critical exponent of spherically symmetric models, which is relevant in the
+transfer learning setting, where only the last layer is retrained.
+Learning local-rules with shallow tensor networks
+We use the tensor-network attention model with
+ﬁxed attention tensors A to test the predictions of the perceptron grokking setup on a 1D cellular-automaton rule-30
+learning task. Our prediction of the critical exponent roughly agrees with the numerical estimation, thereby validating
+the grokking scenario on a simple problem. On the other hand, the grokking-time PDF approximation, which invokes
+strong assumptions, predicts the actual numerical estimate only qualitatively.
+We also perform the training of the full tensor-network student model. Similarly as in solvable perceptron grokking
+models, we observe a diﬀerence between the L1-regularised and the L2-regularised models. The former have a shorter
+grokking time and a lower eﬀective dimension, which agrees with the analytic predictions of the perceptron grokking
+models. Therefore, we expect that L1 regularisation leads to improved generalisation properties (e.g. smaller test
+error) compared to L2 regularisation also in a more general classiﬁcation setting.
+In the case of training the full tensor-network student model we discuss the connection between grokking and structure
+formation. We determine the grokking transition by observing the average test error. We show that the average
+eﬀective dimension of the feature-space data sharply decreases at the grokking transition.
+By observing speciﬁc
+29
+
+[[p.30]]
+1.5
+2.0
+2.5
+Deff.
+t=0.05
+t=0.57 t=0.67
+t=1.19
+0.225
+0.250
+0.275
+loss
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+1.2
+t
+0.0
+0.2
+0.4
+Etest
+Figure 17: Several emergent structures in the feature space (Example 2). The left plots show the eﬀective
+dimension Deﬀ(top), train loss (middle), and test error (bottom). Black markers show the value of the
+plotted quantities at times marked by vertical dotted lines and written on the top of the ﬁrst plot. The right
+panels show the structure of the features at the marked times. We observe that structured data also appears
+in the case of high test error (t = 0.57). The zero-test-error structure (t = 0.67) is diﬀerent compared to the
+example in Fig. 16. Here, we see a 2D structure with four isolated feature islands. Finally, at time t = 1.19
+the structure starts to disappear while the test error is still considerably small (smaller than 1%).
+models, we also ﬁnd that small eﬀective dimensions correspond to particular feature-space structures. We accordingly
+relate grokking with structure formation on the ensemble level. By contrast, we ﬁnd several models with zero test
+error without apparent feature-space structures and vice versa. This shows that in speciﬁc (though rare) cases, the
+test error drops to zero even if no structure is present in the data. Similarly, simple structures can appear during
+training also when the test error does not vanish. We thus separate the grokking and the structure formation on the
+level of individual training runs.
+As a distinct feature of the full tensor-network training we highlight the spikes in the training loss. We observe that
+spikes become more frequent with larger L1,2 regularisation. We also relate the training-loss spikes to the changes in
+the feature-space structures, which may become less or more complex during training. We can assess the shape of the
+feature-space structures by observing the eﬀective dimension, which shows a step-like behaviour whenever we observe
+a training-loss spike. Typically less complex structures correspond to a smaller eﬀective dimension. These ﬁndings
+can be relevant for deep-neural-network training where training-loss spikes are also observed. Frequent training-loss
+spikes can be avoided by using a smaller regularisation. Moreover, we can determine whether the model parameters
+should be reverted by monitoring the feature-space eﬀective dimension. For example, we can revert the model only
+if the training-loss spikes correspond to increased eﬀective dimension.
+Finally, the proposed tensor-network map connects the grokking phenomena, which have so far been observed only
+in deep models, with the standard teacher-student learning setup. The considered local tensor-network rule learning
+setup is an extreme example of a learning rule. The standard teacher-student mean-ﬁeld setup is the opposite extreme.
+It would be interesting to study if the proposed grokking setup and the tensor-network map can be extended to study
+algebraically decaying rules which interpolate between the two extremes. Extending the presented theory to deep
+neural networks appears to be diﬃcult within the proposed framework.
+30
+
+[[p.31]]
+0.0
+2.5
+5.0
+7.5
+10.0
+tG
+0
+200
+400
+600
+800
+1000
+P(tG)
+1=0, 
+2=0
+D = 10, tG = 0.60
+D = 20, tG = 0.61
+D = 40, tG = 0.77
+0
+2
+4
+tG
+0
+200
+400
+600
+800
+1=0, 
+2=0.0001
+D = 10, tG = 0.60
+D = 20, tG = 0.54
+D = 40, tG = 0.33
+0.00
+0.25
+0.50
+0.75
+1.00
+tG
+0
+250
+500
+750
+1000
+1250
+1=0.001, 
+2=0
+D = 10, tG = 0.10
+D = 20, tG = 0.10
+D = 40, tG = 0.06
+0.0
+2.5
+5.0
+7.5
+t
+0
+200
+400
+600
+800
+P(t )
+D = 10, t = 1.05
+D = 20, t = 0.81
+D = 40, t = 0.90
+0
+2
+4
+t
+0
+200
+400
+600
+800
+D = 10, t = 0.99
+D = 20, t = 0.72
+D = 40, t = 0.44
+0
+1
+2
+3
+t
+0
+200
+400
+600
+800
+D = 10, t = 0.51
+D = 20, t = 0.41
+D = 40, t = 0.37
+Figure 18: The estimated grokking-time PDF and tϵ PDF. The colors correspond to diﬀerent models sizes,
+namely d = 10 (blue), d = 20 (orange), and d = 40 (green). The vertical lines correspond to the averages
+reported in the legends of the panels. We ﬁnd that L1 regularisation reduces tG and tϵ. By contrast, the L2
+regularisation decreases only the absolute time tϵ. In the L2 case and d = 20 we also ﬁnd a clear bimodal
+grokking time distribution. In all cases we set the learning rate to 0.005.
+Acknowledgement
+The authors received support from Sloveinan research agency (ARRS) project J1-2480. Computational resources
+were provided by SLING – Slovenian national supercomputing network. We thank Marko Robnik ˇSikonja for reading
+the ﬁrst version of the draft and providing useful comments.
+References
+[1] Mikhail Belkin, Daniel Hsu, Siyuan Ma, and Soumik Mandal. Reconciling modern machine-learning practice
+and the classical bias–variance trade-oﬀ. Proceedings of the National Academy of Sciences, 116(32):15849–15854,
+2019.
+[2] Preetum Nakkiran, Gal Kaplun, Yamini Bansal, Tristan Yang, Boaz Barak, and Ilya Sutskever. Deep double
+descent: Where bigger models and more data hurt. Journal of Statistical Mechanics: Theory and Experiment,
+2021(12):124003, 2021.
+[3] Anders Krogh and John Hertz. A simple weight decay can improve generalization. Advances in neural information
+processing systems, 4, 1991.
+31
+
+[[p.32]]
+[4] Mohammad Pezeshki, Amartya Mitra, Yoshua Bengio, and Guillaume Lajoie.
+Multi-scale feature learning
+dynamics: Insights for double descent. arXiv preprint arXiv:2112.03215, 2021.
+[5] Vardan Papyan, XY Han, and David L Donoho. Prevalence of neural collapse during the terminal phase of deep
+learning training. Proceedings of the National Academy of Sciences, 117(40):24652–24663, 2020.
+[6] Alethea Power, Yuri Burda, Harri Edwards, Igor Babuschkin, and Vedant Misra. Grokking: Generalization
+beyond overﬁtting on small algorithmic datasets. arXiv preprint arXiv:2201.02177, 2022.
+[7] Vignesh Kothapalli, Ebrahim Rasromani, and Vasudev Awatramani. Neural collapse: A review on modelling
+principles and generalization. arXiv preprint arXiv:2206.04041, 2022.
+[8] Ziming Liu, Ouail Kitouni, Niklas Nolte, Eric J Michaud, Max Tegmark, and Mike Williams. Towards under-
+standing grokking: An eﬀective theory of representation learning. arXiv preprint arXiv:2205.10343, 2022.
+[9] Vimal Thilak, Etai Littwin, Shuangfei Zhai, Omid Saremi, Roni Paiss, and Joshua Susskind. The slingshot mecha-
+nism: An empirical study of adaptive optimizers and the grokking phenomenon. arXiv preprint arXiv:2206.04817,
+2022.
+[10] Andreas Engel and Christian Van den Broeck. Statistical mechanics of learning. Cambridge University Press,
+2001.
+[11] Daniel Soudry, Elad Hoﬀer, Mor Shpigel Nacson, Suriya Gunasekar, and Nathan Srebro. The implicit bias of
+gradient descent on separable data. The Journal of Machine Learning Research, 19(1):2822–2878, 2018.
+[12] William Merrill and Nikolaos Tsilivis. Extracting ﬁnite automata from rnns using state merging. arXiv preprint
+arXiv:2201.12451, 2022.
+[13] St´ephane d’Ascoli, Levent Sagun, and Giulio Biroli. Triple descent and the two kinds of overﬁtting: Where &
+why do they appear? Advances in Neural Information Processing Systems, 33:3058–3069, 2020.
+[14] Mohammad Pezeshki, Amartya Mitra, Yoshua Bengio, and Guillaume Lajoie.
+Multi-scale feature learning
+dynamics: Insights for double descent. In International Conference on Machine Learning, pages 17669–17690.
+PMLR, 2022.
+[15] Jeremy M Cohen, Simran Kaur, Yuanzhi Li, J Zico Kolter, and Ameet Talwalkar. Gradient descent on neural
+networks typically occurs at the edge of stability. arXiv preprint arXiv:2103.00065, 2021.
+[16] Dustin G Mixon, Hans Parshall, and Jianzong Pi. Neural collapse with unconstrained features. arXiv preprint
+arXiv:2011.11619, 2020.
+[17] Cong Fang, Hangfeng He, Qi Long, and Weijie J Su. Exploring deep neural networks via layer-peeled model:
+Minority collapse in imbalanced training. Proceedings of the National Academy of Sciences, 118(43):e2103091118,
+2021.
+[18] Zhihui Zhu, Tianyu Ding, Jinxin Zhou, Xiao Li, Chong You, Jeremias Sulam, and Qing Qu.
+A geometric
+analysis of neural collapse with unconstrained features. Advances in Neural Information Processing Systems,
+34:29820–29834, 2021.
+[19] Like Hui, Mikhail Belkin, and Preetum Nakkiran. Limitations of neural collapse for understanding generalization
+in deep learning. arXiv preprint arXiv:2202.08384, 2022.
+[20] E Miles Stoudenmire and David J Schwab. Supervised learning with quantum-inspired tensor networks. arXiv
+preprint arXiv:1605.05775, 2016.
+[21] E Miles Stoudenmire. Learning relevant features of data with multi-scale tensor networks. Quantum Science
+and Technology, 3(3):034003, 2018.
+[22] Stavros Efthymiou, Jack Hidary, and Stefan Leichenauer. Tensornetwork for machine learning. arXiv preprint
+arXiv:1906.06329, 2019.
+[23] Ding Liu, Shi-Ju Ran, Peter Wittek, Cheng Peng, Raul Bl´azquez Garc´ıa, Gang Su, and Maciej Lewenstein.
+Machine learning by unitary tensor network of hierarchical tree structure. New Journal of Physics, 21(7):073059,
+2019.
+[24] John Martyn, Guifre Vidal, Chase Roberts, and Stefan Leichenauer. Entanglement and tensor networks for
+supervised image classiﬁcation. arXiv preprint arXiv:2007.06082, 2020.
+[25] Ye-Ming Meng, Jing Zhang, Peng Zhang, Chao Gao, and Shi-Ju Ran. Residual matrix product state for machine
+learning. arXiv preprint arXiv:2012.11841, 2020.
+32
+
+[[p.33]]
+[26] Yiwei Chen, Yu Pan, and Daoyi Dong. Residual tensor train: a ﬂexible and eﬃcient approach for learning
+multiple multilinear correlations. arXiv preprint arXiv:2108.08659, 2021.
+[27] Fanjie Kong, Xiao-yang Liu, and Ricardo Henao. Quantum tensor network in machine learning: An application
+to tiny object classiﬁcation. arXiv preprint arXiv:2101.03154, 2021.
+[28] Song Cheng, Lei Wang, Tao Xiang, and Pan Zhang. Tree tensor networks for generative modeling. Physical
+Review B, 99(15):155131, 2019.
+[29] James Stokes and John Terilla. Probabilistic modeling with matrix product states. Entropy, 21(12):1236, 2019.
+[30] Zheng-Zhi Sun, Cheng Peng, Ding Liu, Shi-Ju Ran, and Gang Su. Generative tensor network classiﬁcation model
+for supervised machine learning. Physical Review B, 101(7):075135, 2020.
+[31] Jing Liu, Sujie Li, Jiang Zhang, and Pan Zhang. Tensor networks for unsupervised machine learning. arXiv
+preprint arXiv:2106.12974, 2021.
+[32] Vasily Pestun and Yiannis Vlassopoulos. Tensor network language model. arXiv preprint arXiv:1710.10248,
+2017.
+[33] Chu Guo, Zhanming Jie, Wei Lu, and Dario Poletti. Matrix product operators for sequence-to-sequence learning.
+Physical Review E, 98(4):042114, 2018.
+[34] Tai-Danae Bradley, E Miles Stoudenmire, and John Terilla. Modeling sequences with quantum states: a look
+under the hood. Machine Learning: Science and Technology, 1(3):035008, 2020.
+[35] Tai-Danae Bradley and Yiannis Vlassopoulos.
+Language modeling with reduced densities.
+arXiv preprint
+arXiv:2007.03834, 2020.
+[36] Bojan ˇZunkoviˇc. Deep tensor networks with matrix product operators. Quantum Machine Intelligence volume,
+4(21), 2022.
+[37] Jinhui Wang, Chase Roberts, Guifre Vidal, and Stefan Leichenauer. Anomaly detection with tensor networks.
+arXiv preprint arXiv:2006.02516, 2020.
+[38] Ananda Streit, Gustavo Santos, Rosa Le˜ao, Edmundo de Souza e Silva, Daniel Menasch´e, and Don Towsley. Net-
+work anomaly detection based on tensor decomposition. In 2020 Mediterranean Communication and Computer
+Networking Conference (MedComNet), pages 1–8. IEEE, 2020.
+[39] Nadav Cohen, Or Sharir, and Amnon Shashua. On the expressive power of deep learning: A tensor analysis. In
+Conference on learning theory, pages 698–728. PMLR, 2016.
+[40] Dong-Ling Deng, Xiaopeng Li, and S Das Sarma. Quantum entanglement in neural network states. Physical
+Review X, 7(2):021021, 2017.
+[41] Yoav Levine, David Yakira, Nadav Cohen, and Amnon Shashua. Deep learning and quantum entanglement:
+Fundamental connections with implications to network design. arXiv preprint arXiv:1704.01552, 2017.
+[42] Ivan Glasser, Ryan Sweke, Nicola Pancotti, Jens Eisert, and Ignacio Cirac. Expressive power of tensor-network
+factorizations for probabilistic modeling. Advances in neural information processing systems, 32, 2019.
+[43] Jing Chen, Song Cheng, Haidong Xie, Lei Wang, and Tao Xiang. Equivalence of restricted boltzmann machines
+and tensor network states. Physical Review B, 97(8):085104, 2018.
+[44] Anatoly Dymarsky and Kirill Pavlenko.
+Tensor network to learn the wavefunction of data.
+arXiv preprint
+arXiv:2111.08014, 2021.
+[45] Sandesh Adhikary, Siddarth Srinivasan, Jacob Miller, Guillaume Rabusseau, and Byron Boots. Quantum tensor
+networks, stochastic processes, and weighted automata. In International Conference on Artiﬁcial Intelligence
+and Statistics, pages 2080–2088. PMLR, 2021.
+[46] Dian Wu, Riccardo Rossi, Filippo Vicentini, and Giuseppe Carleo. From tensor network quantum states to
+tensorial recurrent neural networks. arXiv preprint arXiv:2206.12363, 2022.
+[47] Elizabeth Gardner and Bernard Derrida. Three unﬁnished works on the optimal storage capacity of networks.
+Journal of Physics A: Mathematical and General, 22(12):1983, 1989.
+[48] Jean Barbier, Florent Krzakala, Nicolas Macris, L´eo Miolane, and Lenka Zdeborov´a. Optimal errors and phase
+transitions in high-dimensional generalized linear models.
+Proceedings of the National Academy of Sciences,
+116(12):5451–5460, 2019.
+33
+
+[[p.34]]
+[49] Giuseppe Carleo, Ignacio Cirac, Kyle Cranmer, Laurent Daudet, Maria Schuld, Naftali Tishby, Leslie Vogt-
+Maranto, and Lenka Zdeborov´a.
+Machine learning and the physical sciences.
+Reviews of Modern Physics,
+91(4):045002, 2019.
+[50] Karl Weiss, Taghi M Khoshgoftaar, and DingDing Wang. A survey of transfer learning. Journal of Big data,
+3(1):1–40, 2016.
+[51] Stephen Wolfram. Statistical mechanics of cellular automata. Reviews of modern physics, 55(3):601, 1983.
+[52] Stephen Wolfram et al. A new kind of science, volume 5. Wolfram media Champaign, 2002.
+[53] Wikipedia. Rule 30, 2022.
+A
+Grokking time in the 1D model
+In this appendix, we provide the details of the grokking-time PDF calculation in the 1D model discussed in the main
+text.
+First, we calculate the joint probability to ﬁnd xmin and ¯x for a given number of positive and negative training
+samples N,
+PN(xmin, ¯x) =
+N
+Y
+k=1
+Z ∞
+0
+d˜xkP(˜xk)
+Z ∞
+0
+dxkP(xk)
+
+δ (xmin −min({xl})) δ
+ 
+2¯x −1
+N
+N
+X
+l=1
+(xl −˜xl)
+!
+(69)
+= 2
+N
+Y
+k=1
+Z ∞
+0
+dxkP(xk)
+
+δ (xmin −min({xl})) P exp
+N
+(¯x+ −2¯x) .
+With ¯x+ we denote the average value of the positive samples, ¯x+ =
+1
+N
+PN
+l=1 xl. We calculate the PDF of the minimum
+given in Eq. 69 by considering its cumulative density
+CN(xmin; ¯x) =2
+N
+Y
+k=1
+Z ∞
+xmin
+dxkP(xk)
+
+P exp
+N
+(¯x+ −2¯x)
+(70)
+=2
+N
+Y
+k=1
+Z ∞
+0
+dxkP(xk + xmin)
+
+P exp
+N
+(¯x+ + xmin −2¯x)
+=2
+N
+Y
+k=1
+Z ∞
+0
+dxkP(xk)
+
+P(Nxmin)P exp
+N
+(¯x+ + xmin −2¯x)
+=2
+Z ∞
+0
+d¯x+PN(¯x+)P(Nxmin)P exp
+N
+(¯x+ + xmin −2¯x)
+=
+2
+3
+2 −NN N+ 1
+2 e−NxminΘ(2¯x −xmin)(2¯x −xmin)N−1
+2 KN−1
+2
+(2N ¯x −Nxmin)
+√πΓ(n)
++
+√π2
+3
+2 −NN N+ 1
+2 e−Nxmin csc(πN)Θ(xmin −2¯x)(xmin −2¯x)N−1
+2 KN−1
+2
+(N(xmin −2¯x))
+Γ(1 −N)Γ(N)2
+.
+For N = 2 we ﬁnd
+CN=2(xmin; ¯x) = −e−4¯x(4¯x −2xmin + 1)(Θ(2xmin −4¯x) −1)
+(71)
+−e4¯x−4xmin(4¯x −2xmin −1)Θ(2xmin −4¯x)
+We obtain the PDF by taking the derivatives of the cumulative probabilities Eq. 70 with respect to xmin, namely
+PN(¯x, xmin) = −∂CN (xmin;¯x)
+∂xmin
+. For N = 2 we get
+PN=2(¯x, xmin) =2e−4¯xΘ(2¯x −xmin) −2e4¯x−4xmin(8¯x −4xmin −1)Θ(xmin −2¯x).
+(72)
+34
+
+[[p.35]]
+Next, we calculate the joint probability for the grokking time tG and the average ¯x
+PN,ϵ,λ(tG, ¯x) =∂xmin
+∂tG
+PN(¯x, xmin(tG, ϵ, ¯xλ)).
+(73)
+While in principle we can derive a closed-form expression for in arbitrary N, they are not particularly informative
+and we thus write here only the expressions for N = 2 and λ2 = 0 (to shorten the notation we use t instead of tG)
+PN=2,ϵ,λ1(t, ¯x) =2et−4¯x(ϵλ −¯x)Θ
+
+¯x −ϵλ tanh
+ t
+2
+
+(74)
++ 2(¯x −ϵλ)e4(et(¯x−ϵλ)+ϵλ)+t 4et(¯x −ϵλ) + 4¯x + 4ϵλ −1
+
+Θ
+
+ϵλ tanh
+ t
+2
+
+−¯x
+
+.
+Finally, we integrate out the average of the samples ¯x and obtain the grokking-time PDF.
+B
+Grokking probability in the D-dimensional ball model
+In this section we derive the grokking probability in the D−dimensional ball model in the limit of many training
+samples, i.e. N ≫1. The condition for zero test error is
+wλ
+1
+||wλ||2
+> 1
+ε ,
+(75)
+and can be rewritten as
+(ϵ2 −1)(wλ
+1 )2 ≥(wλ
+2 )2 + (wλ
+3 )2 + . . . (wλ
+D)2,
+and
+(wλ
+1 ) > 0.
+(76)
+The stationary solution wλ = G−1a is
+G = 1
+2N
+2N
+X
+i=1
+˜xi ⊗˜xi + λ21D =
+1
+2N
+N
+X
+i=1
+xi ⊗xi + ϵ ⊗ϵ + ϵ ⊗¯x + ¯x ⊗ϵ + λ2ID,
+(77)
+a = 1
+2N
+2N
+X
+i=1
+yi˜xi −λ1sgn(w) = ¯x −λ1sgn(w),
+where ¯x =
+1
+2N
+P2N
+i=1 yixi. In the limit N ≫1 we can separate two contributions to the matrix G = A + B where
+A =λDID + ϵ ⊗ϵ,
+(78)
+B = 1
+2N
+2N
+X
+i=1
+xi ⊗xi −
+1
+D + 2ID + ϵ ⊗¯x + ¯x ⊗ϵ,
+where λD =
+1
+D+2 + λ2. In the limit N ≫1 we have ||B||F = O(1/
+√
+N), hence we can approximate the inverse of the
+matrix G as,
+G−1 ≈A−1 −A−1BA−1.
+(79)
+The stationary solution can thus be approximated by
+wλ ≈A−1a −A−1BA−1a
+(80)
+≈A−1(¯x + ϵ −sgn(w)λ1) −A−1BA−1(ϵ + sgn(w)λ1),
+where we have kept only the ﬁrst nontrivial order in 1/
+√
+N. We will separately consider the case λ1 = 0 and the case
+λ1 > 0.
+35
+
+[[p.36]]
+B.1
+Case λ1 = 0
+By explicitly evaluating the above expression, Eq. 80, and assuming λ1 = 0, we ﬁnd
+wλ
+1 = β + α1¯x1 + α2x2
+1,
+wλ
+j>1 = α3¯xj + α4x1xj,
+(81)
+where
+β =
+ε
+λD + ε2 +
+ε
+(λD + ε2)2(D + 2),
+(82)
+α1 =
+1
+λD + ε2 −
+2ε2
+(λD + ε2)2 ,
+α2 = −
+ε
+(λD + ε2)2 ,
+α3 = 1
+λD
+−
+ε
+λD(λD + ε2),
+α4 = −
+ε
+λD(λD + ε2).
+The ﬁrst few nontrivial moments of the uniform distribution in a D−dimensional ball are reported in Table 2.
+Considering the variances and the means in Table 2, we ﬁnd that (in the limit N ≫1) all random variables appearing
+Statistics
+Mean
+Second moment
+xj
+0
+1
+D+2
+x2
+j
+1
+D+2
+3
+8+6D+D2
+xixj, i̸ = j
+0
+1
+8+6D+D2
+Table 2: First nontrivial moments of the uniform ball distribution. All odd moments vanish.
+in Eq. 81 to be normally distributed,
+¯x1 ∼N
+
+0,
+1
+2N(D + 2)
+
+,
+(83)
+x2
+1 ∼N
+
+1
+D + 2,
+D + 1
+N(D + 2)2(D + 4)
+
+,
+x1xj>1 ∼N
+
+0,
+1
+2N(8 + 6D + D2)
+
+.
+The distributions are independent since all the necessary covariances vanish.
+The sum of independent normal distributions is again a normal distribution, leading to
+w1 ∼N1(w1) = N
+
+β +
+α2
+D + 2,
+α2
+1
+2N(D + 2) +
+α2
+2(D + 1)
+N(D + 2)2(D + 4)
+
+,
+(84)
+wj>1 ∼N
+
+0,
+α2
+3
+2N(D + 2) +
+α2
+4
+2N(8 + 6D + D2)
+
+.
+(85)
+The grokking probability is then given by
+PE(∞)=0 =
+Z ∞
+0
+dw1N1(w1)
+Z (ϵ2−1)w2
+1
+
+α2
+3
+2N(D+2) +
+α2
+4
+2N(8+6D+D2)
+
+0
+dr χ2
+D−1(r).
+(86)
+In the limit N ≫λD ≫1 we make following approximations
+β ≈
+ε
+λD + ϵ2 ,
+α1 ≈
+1
+λD + ϵ2 ,
+α2 = 0,
+α3 ≈
+1
+λD
+,
+α4 = 0.
+(87)
+With these simpliﬁcations, Eq. 86 reduces to the grokking probability obtained in the main text, see Eq. 30.
+36
+
+[[p.37]]
+B.2
+Case 1 ≫λ1 > 0
+By explicitly evaluating the expression in Eq. 80 we ﬁnd
+wλ
+1 =
+(
+β −
+λ1sgn(wλ
+1 )
+λD+ε2
++ α1¯x1 + α2x2
+1
+, (λD + ε2)|β + α1¯x1 + α2x2
+1| > λ1
+0
+, else
+,
+(88)
+wλ
+j>1 =
+(
+−
+λ1sgn(wλ
+j )
+λD
++ α3¯xj + α4x1xj
+, λD|α3¯xj + α4x1xj| > λ1
+0
+, else
+,
+with αj and β given in Eq. 82. The number of non-vanishing components of the stationary solution wλ depends on
+the value of λ1. Therefore, we get (in the N ≫1 limit) an additional sum over the number of non-zero elements in
+the wλ,
+PE(∞)=0 =
+Z ∞
+λ1
+λ2,D+ε2
+dw1N1(w1)
+"
+(1 −pλ)D−1
+(89)
++
+D−1
+X
+k=1
+ 
+D −1
+k
+!
+pk
+λ(1 −pλ)D−1−k
+Z (ϵ2−1)
+
+w1−
+λ1
+λ2,D+ε2
+2
+α2
+3
+2N(D+2) +
+α2
+4
+2N(8+6D+D2)
+
+0
+drRk(r)
+#
+,
+where pλ = 1 −erf
+
+λ1
+λD
+/
+q
+α2
+3
+2N(D+2) +
+α2
+4
+2N(8+6D+D2)
+
+is the probability that |wj>1| (sampled from Eq. 85)is larger
+than λ1/λD. With Rk(r) we denote the PDF of the sum of squares of k random variables sampled from the truncated
+normal distribution. As in the main text (see Section 3.2.2), we can calculate a lower bound on the grokking probability
+by discarding the sum over k > 1,
+PE(∞)=0 ≥(1 −pλ)D−1
+Z ∞
+λ1
+λ2,D+ε2
+dw1N1(w1)
+(90)
+≈(1 −pλ)D−1
+2
+ 
+1 + erf
+ 
+β +
+α2
+D + 2 −
+λ1
+λ2,D + ϵ2
+
+/
+s
+α2
+1
+2N(D + 2) +
+α2
+2(D + 1)
+N(D + 2)2(D + 4)
+!!
+.
+Also in the more general case, we ﬁnd the same diﬀerence between the L1 and L2 regularisations as discussed in the
+main text.
+C
+Fixed attention
+Below we specify the attention tensors for the discussed examples, see Section 4.3.1 in the main text:
+• Example 1:
+A0 =
+ 0.782735
+0.225481
+−0.21562
+0.290028
+
+,
+A1 =
+ 1.17554
+−0.275503
+1.18283
+−0.157563
+
+,
+• Example 2:
+A0 =
+
+1.6749
+−1.29059
+0.285324
+−0.708621
+
+,
+A1 =
+ 0.0462428
+−0.0797724
+−0.509457
+0.922777
+
+,
+• Example 3:
+A0 =
+
+1.37336
+−0.465853
+−1.10382
+0.720113
+
+,
+A1 =
+ 0.128517
+0.166033
+0.634426
+1.13816
+
+.
+37
+
+[[p.38]]
+D
+Additional results for the 2–local and the 3–local rules
+In this appendix we present a similar analysis as the one in Section 4.3.2, but for the 2–local rule and the 3–local
+rule. In general we observe a similar behavior as in the 1–local case discussed in the main text.
+First, we discuss the test error shown in Fig. 19. Again, we ﬁnd that the critical exponent ν is roughly independent
+on the model-size and is smaller for larger rule range K.
+0.5
+0.0
+0.5
+1.0
+t
+t
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+1=0, 
+2=0
+d=10, =1.78
+d=20, =2.72
+d=40, =2.87
+0.5
+0.0
+0.5
+1.0
+t
+t
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+1=0, 
+2=0.0001
+d=10, =1.13
+d=20, =0.92
+d=40, =0.73
+0.5
+0.0
+0.5
+1.0
+t
+t
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+1=0.001, 
+2=0
+d=10, =0.69
+d=20, =0.67
+d=40, =0.71
+1.0
+0.5
+0.0
+0.5
+1.0
+1.5
+t
+t
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+1=0, 
+2=0
+d=10, =1.59
+d=20, =2.38
+d=40, =1.98
+1.0
+0.5
+0.0
+0.5
+1.0
+1.5
+t
+t
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+1=0, 
+2=0.0001
+d=10, =1.59
+d=20, =1.33
+d=40, =0.72
+1.0
+0.5
+0.0
+0.5
+1.0
+1.5
+t
+t
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+1=0.001, 
+2=0
+d=10, =0.65
+d=20, =0.47
+d=40, =0.38
+Figure 19: The average error at the phase transition for the 2–local rule (ﬁrst row) and the 3–local rule
+(second row). We align the ﬁrst point where the test error becomes zero (i.e. the time tϵ) and take the
+average over many (∼1000) initialisations of the model parameters. As in the 1–local rule case the training
+without regularisation results in larger critical exponent ν ≈2 as training with L1 or L2 regularisation. In
+all experiments we used learning rate 0.005.
+As in the 1–local case, the grokking transition corresponds to a sharp decrease in the eﬀective dimension of the
+HL(i) attention vectors, shown in Fig. 20. In the considered rule-learning scenario, the smallest eﬀective dimension
+is determined by the locality of the rule and is expected to increase exponentially with K [36]. In contrast to the 1–
+local case, we ﬁnd that larger regularisation does not necessary correspond to a smaller eﬀective dimension. However,
+this is only the case for smaller instances where the bond dimension is very close to the eﬀective dimension (or the
+smallest possible bond dimension with zero test error). For the larger instances we again ﬁnd that larger regularisation
+corresponds to smaller eﬀective dimension Deﬀ. In this case we also ﬁnd that models with L1 regularisation have a
+slightly smaller average eﬀective dimension compared to models with L2 regularisation.
+Finally, we estimate the grokking-time PDF and the generalisation-time (tϵ) PDF for the 2–local and the 3–local
+rule, shown in Fig. 21 and Fig. 22.
+38
+
+[[p.39]]
+0.5
+0.0
+0.5
+1.0
+t
+t
+2
+4
+6
+8
+10
+12
+effective dimension
+Deff = 3.3
+1=0, 
+2=0
+d=10
+d=20
+d=40
+0.5
+0.0
+0.5
+1.0
+t
+t
+0
+5
+10
+15
+Deff = 2.7
+1=0, 
+2=0.0001
+d=10
+d=20
+d=40
+0.5
+0.0
+0.5
+1.0
+t
+t
+0
+5
+10
+15
+20
+Deff = 2.3
+1=0.001, 
+2=0
+d=10
+d=20
+d=40
+1.0
+0.5
+0.0
+0.5
+1.0
+1.5
+t
+t
+2
+4
+6
+8
+10
+effective dimension
+Deff = 4.7
+1=0, 
+2=0
+d=10
+d=20
+d=40
+1.0
+0.5
+0.0
+0.5
+1.0
+1.5
+t
+t
+2.5
+5.0
+7.5
+10.0
+12.5
+15.0
+Deff = 4.6
+1=0, 
+2=0.0001
+d=10
+d=20
+d=40
+1.0
+0.5
+0.0
+0.5
+1.0
+1.5
+t
+t
+5
+10
+15
+20
+25
+Deff = 4.8
+1=0.001, 
+2=0
+d=10
+d=20
+d=40
+Figure 20: The average eﬀective dimension of the 2–local rule (ﬁrst row) and the 3–local rule (second row)
+corresponding to the error in Fig. 19. The horizontal dashed line corresponds to the average (over the bond
+dimension d) of the minimal eﬀective dimension of data with zero test error (over all samples with ﬁxed d).
+39
+
+[[p.40]]
+0.0
+2.5
+5.0
+7.5
+10.0
+tG
+0
+200
+400
+600
+800
+1000
+1200
+P(tG)
+1=0, 
+2=0
+D = 10, tG = 0.63
+D = 20, tG = 1.07
+D = 40, tG = 1.23
+0
+1
+2
+3
+tG
+0
+200
+400
+600
+800
+1=0, 
+2=0.0001
+D = 10, tG = 0.37
+D = 20, tG = 0.49
+D = 40, tG = 0.34
+0.0
+0.2
+0.4
+tG
+0
+250
+500
+750
+1000
+1250
+1500
+1=0.001, 
+2=0
+D = 10, tG = 0.07
+D = 20, tG = 0.04
+D = 40, tG = 0.03
+0
+5
+10
+tG
+0
+200
+400
+600
+800
+1000
+P(tG)
+1=0, 
+2=0
+D = 10, tG = 1.85
+D = 20, tG = 2.29
+D = 40, tG = 2.38
+0
+2
+4
+6
+tG
+0
+200
+400
+600
+800
+1=0, 
+2=0.0001
+D = 10, tG = 0.74
+D = 20, tG = 0.85
+D = 40, tG = 0.71
+0.0
+0.2
+0.4
+0.6
+0.8
+tG
+0
+200
+400
+600
+800
+1=0.001, 
+2=0
+D = 10, tG = 0.12
+D = 20, tG = 0.09
+D = 40, tG = 0.07
+Figure 21: The estimated grokking-time PDF for the 2–local rule (ﬁrst row) and the 3–local rule (second
+row). The colors correspond to diﬀerent models sizes, namely d = 10 (blue), d = 20 (orange), and d = 40
+(green). The vertical lines correspond to the averages reported in the legends of the panels. We ﬁnd that
+grokking time increases with increased rule range K. As in the 1–local case, we ﬁnd that L1 regularisation
+reduces tG in all cases. In contrast, the use of L2 regularisation can in some cases increase the average
+grokking time. In the L2 case we also ﬁnd a clear bimodal grokking time distribution. In all cases we set
+the learning rate to 0.005.
+40
+
+[[p.41]]
+0.0
+2.5
+5.0
+7.5
+10.0
+t
+0
+200
+400
+600
+800
+1000
+P(t )
+D = 10, t = 1.27
+D = 20, t = 1.38
+D = 40, t = 1.41
+0
+2
+4
+t
+0
+200
+400
+600
+800
+D = 10, t = 0.88
+D = 20, t = 0.75
+D = 40, t = 0.51
+1
+2
+t
+0
+200
+400
+600
+800
+1000
+1200
+D = 10, t = 0.57
+D = 20, t = 0.42
+D = 40, t = 0.38
+2.5
+5.0
+7.5
+10.0
+t
+0
+100
+200
+300
+400
+500
+P(t )
+D = 10, t = 3.04
+D = 20, t = 2.79
+D = 40, t = 2.68
+2
+4
+t
+0
+100
+200
+300
+400
+500
+D = 10, t = 1.58
+D = 20, t = 1.24
+D = 40, t = 0.95
+1
+2
+3
+t
+0
+200
+400
+600
+800
+D = 10, t = 0.78
+D = 20, t = 0.59
+D = 40, t = 0.50
+Figure 22: The estimated tϵ PDF for the 2–local rule (ﬁrst row) and the 3–local rule (second row). The
+colors correspond to diﬀerent models sizes, namely d = 10 (blue), d = 20 (orange), and d = 40 (green). The
+vertical lines correspond to the averages reported in the legends of the panels. In all cases we set the learning
+rate to 0.005.
+41

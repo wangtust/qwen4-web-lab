@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>术语表｜Grokking 研究导读</title>
+<meta name="description" content="Grokking（延迟泛化）论文群的中文互动导读：55 篇论文索引、六条研究专题、可交互的机制图解与原文定位。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script defer src="../assets/js/site.js?v=20261224"></script>
+
+</head>
+<body>
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="../index.html" aria-label="返回首页">
+      <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+        <path d="M1 8 H18 L27 23" fill="none" stroke="#C64B12" stroke-width="2.6"/>
+        <path d="M1 14 H22" fill="none" stroke="#3A6EA5" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="logo-text">Grokking 研究导读</span>
+        <span class="logo-sub">PHASE TRANSITION LAB NOTES</span>
+      </span>
+    </a>
+    <button class="btn-mini nav-toggle" aria-expanded="false" aria-controls="mainnav" onclick="
+      const n=document.getElementById('mainnav');const o=n.classList.toggle('open');
+      this.setAttribute('aria-expanded',o);">菜单</button>
+    <nav class="main" id="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../pages/route-beginner.html">入门路线</a>
+      <a href="../pages/topics.html">研究专题</a>
+      <a href="../pages/papers.html">论文索引</a>
+      <a href="../pages/figures.html">机制与实验</a>
+      <a href="../pages/timeline.html">时间线</a>
+      <a href="../pages/glossary.html" aria-current="page">术语表</a>
+      <a href="../pages/about.html">关于与资料</a>
+    </nav>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="搜索论文 / 术语…"
+             autocomplete="off" aria-label="站内搜索"
+             data-rel="../">
+      <div class="search-results" id="search-results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="../index.html">首页</a><span class="sep">›</span>术语表
+</nav>
+
+<h1>术语表</h1>
+<p class="lede">保留原英文名称。每条术语注明主要出处论文；正文中带下划虚线的术语可点击跳转到这里。</p>
+
+<div class="ctl-row">
+  <span class="ctl"><label for="gl-q">过滤</label><input type="search" id="gl-q" placeholder="中文或英文…" style="font-family:var(--sans);font-size:0.84rem;padding:0.25rem 0.5rem;border:1px solid var(--rule-strong);background:var(--paper);width:14rem"></span>
+</div>
+
+<div class="glossary" id="glossary">
+  <dl>
+  
+    <dt id="term-grokking">Grokking（延迟泛化）<span class="en">grokking / delayed generalization</span></dt>
+    <dd>
+      训练集早已拟合（训练损失近零、训练准确率接近 100%），测试集表现却在很久之后才从随机水平跃升到接近完美的现象。命名来自 Power et al. 2022，取自《Understanding》中网络『突然领悟』的用法。综述将其典型形态分为记忆、平台、泛化三阶段。
+      <br><span class="ref">主要出处：<a href="../pages/paper-2201-02177-grokking-origin-power2022.html">Power et al.（起源）</a>, <a href="../pages/paper-survey-grokking-acm-computing-surveys-2026.html">Bertolotti &amp; Cazzola（ACM 综述）</a></span>
+    </dd>
+  
+    <dt id="term-memorization">记忆（记忆化解）<span class="en">memorization</span></dt>
+    <dd>
+      模型对训练样本逐个给出正确答案、但对未见样本无效解的行为。在傅里叶视角下，记忆化解的能量弥散在许多频率上；泛化解则集中在少数关键频率（Nanda et al. 的消融实验据此区分两者）。
+      <br><span class="ref">主要出处：<a href="../pages/paper-2301-05217-progress-measures-mechinterp-nanda2023.html">Nanda et al.（时钟算法）</a>, <a href="../pages/paper-2310-13061-to-grok-or-not-doshi2023.html">Doshi et al.（损坏数据）</a></span>
+    </dd>
+  
+    <dt id="term-generalization-circuit">泛化电路 / 记忆电路<span class="en">generalization circuit / memorization circuit</span></dt>
+    <dd>
+      完成同一任务的两类内部机制：记忆电路把训练样本的答案直接存入权重；泛化电路实现可组合的算法结构（如傅里叶旋转合成）。Varma et al. 用『参数范数效率』解释权重衰减为何偏向后者；Wang et al. 在推理任务上给出同型分析。
+      <br><span class="ref">主要出处：<a href="../pages/paper-2309-02390-circuit-efficiency-varma.html">Varma et al.（电路效率）</a>, <a href="../pages/paper-2405-15071-implicit-reasoners-wang2024.html">Wang et al.（隐式推理者）</a>, <a href="../pages/paper-2402-15175-circuits-competition-huang2024.html">Huang et al.（电路竞争）</a></span>
+    </dd>
+  
+    <dt id="term-weight-decay">权重衰减<span class="en">weight decay (L2 regularization)</span></dt>
+    <dd>
+      每步把参数按 λ·w 向零收缩的正则项。Power et al. 发现它大幅改善小算法数据集上的泛化（所需样本减半以上）；Nanda et al. 报告无权重衰减（或其他正则）时模加任务不 grok；其强度与数据比例共同决定 grok 的有无与快慢。
+      <br><span class="ref">主要出处：<a href="../pages/paper-2201-02177-grokking-origin-power2022.html">Power et al.（起源）</a>, <a href="../pages/paper-2301-05217-progress-measures-mechinterp-nanda2023.html">Nanda et al.（时钟算法）</a></span>
+    </dd>
+  
+    <dt id="term-modular-addition">模加法<span class="en">modular addition (a+b mod P)</span></dt>
+    <dd>
+      领域『氢原子』任务：输入 a,b∈{0,…,P−1}，预测 (a+b) mod P。共 P² 种组合，可穷举验证泛化；存在解析解（时钟算法），训练便宜。约三分之二论文使用它或模算术家族。
+      <br><span class="ref">主要出处：<a href="../pages/paper-2301-05217-progress-measures-mechinterp-nanda2023.html">Nanda et al.（时钟算法）</a>, <a href="../pages/paper-2205-10343-effective-theory-repr-liu2022.html">Liu et al.（有效理论）</a></span>
+    </dd>
+  
+    <dt id="term-modular-division">模除法<span class="en">modular division (a/b mod P)</span></dt>
+    <dd>
+      grokking 最初被报告时实际使用的任务：Power et al. 论文 Fig. 1 的经典曲线是 50% 数据的 a/b mod 97。常被忽视的史实——『被发现』时用的是除法而非加法。
+      <br><span class="ref">主要出处：<a href="../pages/paper-2201-02177-grokking-origin-power2022.html">Power et al.（起源）</a></span>
+    </dd>
+  
+    <dt id="term-clock-algorithm">时钟算法<span class="en">clock algorithm / Fourier multiplication</span></dt>
+    <dd>
+      Nanda et al. 逆向出的模加电路：嵌入矩阵把 a、b 映到单位圆上稀疏关键频率的正弦/余弦；注意力与 MLP 用三角恒等式计算 cos(w_k(a+b))、sin(w_k(a+b))；读出矩阵计算 cos(w_k(a+b−c)) 并对 k 求和，在 c=(a+b) mod P 处相长干涉。P=113 主线模型的关键频率 k∈{14,35,41,42,52}。
+      <br><span class="ref">主要出处：<a href="../pages/paper-2301-05217-progress-measures-mechinterp-nanda2023.html">Nanda et al.（时钟算法）</a>, <a href="../pages/paper-2306-17844-clock-and-pizza-zhong2023.html">Zhong et al.（时钟与披萨）</a></span>
+    </dd>
+  
+    <dt id="term-pizza-algorithm">披萨算法<span class="en">pizza algorithm</span></dt>
+    <dd>
+      Zhong et al. 发现的另一种模加机制：不用圆周上的角度相加，而是取两嵌入的中点 E_ab=(E_a+E_b)/2——对固定 c，所有 a+b=c 的样本的中点落在过原点的直线上，形成 2p 个镜像『披萨角』；只需绝对值非线性（ReLU 友好）。其 logit 含额外因子 |cos(w_k(a−b)/2)|，故正确 logit 依赖 a−b。
+      <br><span class="ref">主要出处：<a href="../pages/paper-2306-17844-clock-and-pizza-zhong2023.html">Zhong et al.（时钟与披萨）</a></span>
+    </dd>
+  
+    <dt id="term-key-frequencies">关键频率<span class="en">key frequencies</span></dt>
+    <dd>
+      模型嵌入矩阵在傅里叶基下范数显著的非零频率（P=113 主线模型为 5 个：k∈{14,35,41,42,52}）。消融关键频率使性能跌到随机水平，消融其余 95% 频率反而略有改善——这是时钟算法解释的核心证据。
+      <br><span class="ref">主要出处：<a href="../pages/paper-2301-05217-progress-measures-mechinterp-nanda2023.html">Nanda et al.（时钟算法）</a></span>
+    </dd>
+  
+    <dt id="term-restricted-loss">受限损失（restricted loss）<span class="en">restricted loss</span></dt>
+    <dd>
+      进度度量：对 logits 做二维 DFT，只保留常数项与关键频率的 20 个分量，其余置零后计算损失。它在测试准确率骤降之前就开始下降——说明泛化机制先于行为显化而形成。
+      <br><span class="ref">主要出处：<a href="../pages/paper-2301-05217-progress-measures-mechinterp-nanda2023.html">Nanda et al.（时钟算法）</a></span>
+    </dd>
+  
+    <dt id="term-excluded-loss">排除损失（excluded loss）<span class="en">excluded loss</span></dt>
+    <dd>
+      进度度量：在训练集上挖掉关键频率分量后计算的损失。电路形成阶段它上升（模型越来越依赖傅里叶电路），清理阶段趋平。与 restricted loss 一起把训练分成记忆、电路形成、清理三阶段。
+      <br><span class="ref">主要出处：<a href="../pages/paper-2301-05217-progress-measures-mechinterp-nanda2023.html">Nanda et al.（时钟算法）</a></span>
+    </dd>
+  
+    <dt id="term-progress-measure">进度度量<span class="en">progress measure</span></dt>
+    <dd>
+      在相变到来之前平滑变化、且与相变有因果联系的量（Barak et al. 提出概念）。Nanda et al. 用机制逆向发现 restricted/excluded loss；Humayun et al. 给出任务无关的几何度量（局部复杂度）；Clauw et al. 用高阶互信息。判据差异：是否用测试标签、能否实时计算。
+      <br><span class="ref">主要出处：<a href="../pages/paper-2301-05217-progress-measures-mechinterp-nanda2023.html">Nanda et al.（时钟算法）</a>, <a href="../pages/paper-2402-15555-deep-networks-always-grok-humayun2024.html">Humayun et al.（总是 grok）</a>, <a href="../pages/paper-2408-08944-info-theoretic-progress-clauw2024.html">Clauw et al.（信息论度量）</a></span>
+    </dd>
+  
+    <dt id="term-three-phases">三阶段（记忆/平台/泛化）<span class="en">memorization / plateau / generalization phases</span></dt>
+    <dd>
+      综述对 grokking 曲线形态的标准描述：训练损失下降而测试不动（记忆）→ 双双停滞（平台）→ 测试准确率骤升（泛化）。Nanda et al. 的机制三阶段（记忆/电路形成/清理）与之对应但更细：泛化跳变发生在清理阶段，而电路早已形成。
+      <br><span class="ref">主要出处：<a href="../pages/paper-survey-grokking-acm-computing-surveys-2026.html">Bertolotti &amp; Cazzola（ACM 综述）</a>, <a href="../pages/paper-2301-05217-progress-measures-mechinterp-nanda2023.html">Nanda et al.（时钟算法）</a></span>
+    </dd>
+  
+    <dt id="term-data-fraction">训练数据比例<span class="en">training data fraction / limited data</span></dt>
+    <dd>
+      训练集占全部可能输入的比例。grokking 强烈依赖它：比例越低，达到泛化所需优化步数增长越快（Power：25–30% 附近每少 1% 数据、中位泛化时间增加 40–50%）；数据足够多时训练/测试损失不再分离。它是必要条件而非充分条件。
+      <br><span class="ref">主要出处：<a href="../pages/paper-2201-02177-grokking-origin-power2022.html">Power et al.（起源）</a>, <a href="../pages/paper-2301-05217-progress-measures-mechinterp-nanda2023.html">Nanda et al.（时钟算法）</a></span>
+    </dd>
+  
+    <dt id="term-double-descent">双下降<span class="en">double descent</span></dt>
+    <dd>
+      验证损失随模型容量/训练时间先降后升再降的现象。Power et al. 明确区分 grokking 与双下降：后者的第二次下降发生在插值阈值附近、随容量变化；grokking 的第二次下降发生在训练损失早已近零之后、随训练时长变化，且准确率没有非单调行为。
+      <br><span class="ref">主要出处：<a href="../pages/paper-2201-02177-grokking-origin-power2022.html">Power et al.（起源）</a>, <a href="../pages/paper-2402-15175-circuits-competition-huang2024.html">Huang et al.（电路竞争）</a></span>
+    </dd>
+  
+    <dt id="term-goldilocks-zone">Goldilocks zone（刚刚好的表征）<span class="en">Goldilocks zone</span></dt>
+    <dd>
+      Liu et al. 有效理论中的概念：测试损失关于权重范数呈 U 形，只有在『刚刚好』的范数区域（不过拟合也不欠拟合）才存在泛化解；初始化尺度与权重衰减决定训练轨迹何时进入该区域。
+      <br><span class="ref">主要出处：<a href="../pages/paper-2205-10343-effective-theory-repr-liu2022.html">Liu et al.（有效理论）</a>, <a href="../pages/paper-2308-09543-latent-state-models.html">Hu et al.（潜状态模型）</a></span>
+    </dd>
+  
+    <dt id="term-lazy-rich">Lazy 到 Rich 转变<span class="en">lazy to rich transition</span></dt>
+    <dd>
+      核回归（lazy：参数近零、网络近似线性模型、只会插值记忆）与特征学习（rich：表征重组、学出任务结构）两种训练体制。Kumar et al. 证明 grokking 对应从 lazy 逃逸到 rich 的相变；停留时间随初始化尺度对数增长。Mohamadi et al. 给出模加的严格版本（核区→逃逸核区）。
+      <br><span class="ref">主要出处：<a href="../pages/paper-2310-06110-lazy-to-rich-kumar2023.html">Kumar et al.（lazy→rich）</a>, <a href="../pages/paper-2407-12332-why-do-you-grok-mohamadi2024.html">Mohamadi et al.（理论分析）</a></span>
+    </dd>
+  
+    <dt id="term-circuit-efficiency">电路效率<span class="en">circuit efficiency</span></dt>
+    <dd>
+      Varma et al. 的解释框架：记忆电路与泛化电路都能拟合训练集，但泛化电路达到同样损失所需参数范数更小（更『便宜』）。权重衰减于是系统性地偏向高效电路——grokking 是优化器在范数约束下重新选择电路的过程。
+      <br><span class="ref">主要出处：<a href="../pages/paper-2309-02390-circuit-efficiency-varma.html">Varma et al.（电路效率）</a>, <a href="../pages/paper-2405-15071-implicit-reasoners-wang2024.html">Wang et al.（隐式推理者）</a></span>
+    </dd>
+  
+    <dt id="term-local-complexity">局部复杂度<span class="en">local complexity (LC)</span></dt>
+    <dd>
+      Humayun et al. 的任务无关进度度量：DNN 把输入空间划分为线性区域（样条划分），LC 度量数据点邻域内这些区域的密度（用采样点与半径 r 估计，原文 r=0.005，ResNet/Imagenette 用 1e-4）。LC 在训练点附近呈双下降；其最终下降对应非线性『迁移』到决策边界附近。
+      <br><span class="ref">主要出处：<a href="../pages/paper-2402-15555-deep-networks-always-grok-humayun2024.html">Humayun et al.（总是 grok）</a></span>
+    </dd>
+  
+    <dt id="term-region-migration">区域迁移<span class="en">region migration</span></dt>
+    <dd>
+      Humayun et al. 的观察：训练后期，DNN 的非线性（线性区域边界）从数据点附近迁离、向决策边界集中，数据点附近变平滑/线性化。论文主张 grokking（含延迟鲁棒性）总是发生在区域迁移期间。
+      <br><span class="ref">主要出处：<a href="../pages/paper-2402-15555-deep-networks-always-grok-humayun2024.html">Humayun et al.（总是 grok）</a></span>
+    </dd>
+  
+    <dt id="term-delayed-robustness">延迟鲁棒性<span class="en">delayed robustness</span></dt>
+    <dd>
+      Humayun et al. 提出的新概念：DNN 在插值/泛化之后很久才『grok 掉』对抗样本（ℓ∞-PGD，ε∈{0.03,…,0.20}）变得鲁棒。它回应泛化-鲁棒性权衡之争：鲁棒性可以是延迟涌现的，与泛化同类相变。标准初始化、有无权重衰减都出现。
+      <br><span class="ref">主要出处：<a href="../pages/paper-2402-15555-deep-networks-always-grok-humayun2024.html">Humayun et al.（总是 grok）</a></span>
+    </dd>
+  
+    <dt id="term-structural-grokking">结构性 grokking<span class="en">structural grokking</span></dt>
+    <dd>
+      Murty et al.（ACL 2023）命名：模型先在域内句子（训练分布）饱和，需再训练很久才层级泛化到更长/更复杂的嵌套结构。把 grokking 从定长算法任务扩展到变长、变结构的语言任务；后续工作（Ahuja、Qin、Yedetore）围绕其成因（竞争、数据、语义信号）展开。
+      <br><span class="ref">主要出处：<a href="../pages/paper-2305-18741-structural-grokking-murty2023.html">Murty et al.（structural grokking）</a>, <a href="../pages/paper-2412-04619-sometimes-i-am-a-tree.html">Qin et al.（树与竞争）</a></span>
+    </dd>
+  
+    <dt id="term-implicit-reasoning">隐式推理<span class="en">implicit reasoning</span></dt>
+    <dd>
+      Wang et al. 研究的能力：不用思维链、直接对参数化知识做演绎——组合（两跳事实链接）与比较（实体属性排序）。核心发现：小 transformer 只能靠 grokking 学会它；组合与比较的 OOD 泛化命运不同，根因在电路结构（跨层记忆是否共享）。
+      <br><span class="ref">主要出处：<a href="../pages/paper-2405-15071-implicit-reasoners-wang2024.html">Wang et al.（隐式推理者）</a></span>
+    </dd>
+  
+    <dt id="term-phi-ratio">φ（推断/原子事实比例）<span class="en">φ = ratio of inferred to atomic facts</span></dt>
+    <dd>
+      Wang et al. 的关键自变量：知识库中由规则演绎出的推断事实与采样的原子事实之比。泛化速度随 φ 增大而加快、与数据绝对量几乎无关——把『临界数据规模』修正为『临界数据分布』；φ 越大泛化电路相对记忆电路越『高效』。
+      <br><span class="ref">主要出处：<a href="../pages/paper-2405-15071-implicit-reasoners-wang2024.html">Wang et al.（隐式推理者）</a></span>
+    </dd>
+  
+    <dt id="term-slingshot">弹弓机制<span class="en">slingshot mechanism</span></dt>
+    <dd>
+      Thilak et al. 的观察：自适应优化器下分类层权重范数呈『平台—暴涨』循环，暴涨伴随损失尖峰，且常与泛化跃升同时出现。解释：交叉熵推动分类层范数增长直到曲率过大，把权重『甩』进参数空间另一区域——一种隐式正则化。
+      <br><span class="ref">主要出处：<a href="../pages/paper-2206-04817-slingshot-mechanism.html">Thilak et al.（弹弓机制）</a></span>
+    </dd>
+  
+    <dt id="term-catapult">Catapult（弹射）机制<span class="en">catapult mechanism</span></dt>
+    <dd>
+      Lewkowycz et al.（2020）在可解网络中发现的大学习率相变：学习率超过临界值后，训练把参数甩向边缘更大、分类间隔更宽的解，测试误差反而下降。grokking 的思想前身（早于 Power et al. 两年）。
+      <br><span class="ref">主要出处：<a href="../pages/paper-2003-02218-catapult-mechanism-precursor.html">Catapult 机制（前身）</a></span>
+    </dd>
+  
+    <dt id="term-grokfast">GrokFast<span class="en">GrokFast</span></dt>
+    <dd>
+      Lee et al. 的加速方法：把参数轨迹视作时间上的随机信号做谱分解——快变分量对应过拟合、慢变分量对应泛化；仅放大慢变分量（几行代码）即把 grokking 加速超过 ×50（ headline 结果 ×50.49；无权重衰减变体 ×43.84），覆盖图像/语言/图任务。属于「怎样提前观察和加速」路线的干预型工作。
+      <br><span class="ref">主要出处：<a href="../pages/paper-2405-20233-grokfast-lee2024.html">Lee et al.（GrokFast）</a></span>
+    </dd>
+  
+    <dt id="term-passuntil">PassUntil（无穷分辨率评估）<span class="en">PassUntil</span></dt>
+    <dd>
+      Hu et al. 的评估方法：把『全对才算对』的离散指标改成逐步放宽通过比例的连续曲线（直到某道题完全通过为止的平均进度）。许多看似突变的涌现能力在高分辨率下变平滑——提醒：grokking 判据本身依赖评估分辨率。
+      <br><span class="ref">主要出处：<a href="../pages/paper-2310-03262-passuntil-hu2023.html">Hu et al.（PassUntil）</a></span>
+    </dd>
+  
+    <dt id="term-critical-data-size">临界数据规模<span class="en">critical data size</span></dt>
+    <dd>
+      Zhu et al. 在真实 LM 任务（IMDb/Yelp）上提出的假设：存在数据量阈值，低于它模型从快速学习切换到缓慢记忆+延迟泛化。Wang et al. 的 φ 定律对其修正：决定 grokking 特性的更是数据分布（推断/原子比例）而非绝对数量。
+      <br><span class="ref">主要出处：<a href="../pages/paper-2401-10463-critical-data-size-zhu2024.html">Zhu et al.（临界数据规模）</a>, <a href="../pages/paper-2405-15071-implicit-reasoners-wang2024.html">Wang et al.（隐式推理者）</a></span>
+    </dd>
+  
+    <dt id="term-universality">普适性假设<span class="en">universality hypothesis</span></dt>
+    <dd>
+      机制可解释性的核心假设：不同模型（种子、架构）训练解同一任务时学到相似特征与电路。Chughtai et al. 在群运算任务上检验：大方向一致（按不可约表示分解），细节因模型而异——普适性是程度问题。
+      <br><span class="ref">主要出处：<a href="../pages/paper-2302-03025-toy-model-universality-chughtai.html">Chughtai et al.（普适性）</a></span>
+    </dd>
+  
+    <dt id="term-coset">陪集分解<span class="en">coset decomposition</span></dt>
+    <dd>
+      Stander et al. 逆向出的群乘法机制：模型先把群元按子群陪集组织（同一陪集共享行为），再组合出完整乘法表。S₄~S₆、D₂ₙ、Frobenius 群 F₂₀ 上均观察到；循环群 C_n 即模 n 加法，是模加的自然推广。
+      <br><span class="ref">主要出处：<a href="../pages/paper-2312-06581-group-multiplication-cosets-stander.html">Stander et al.（陪集）</a></span>
+    </dd>
+  
+    <dt id="term-gradient-symmetricity">梯度对称性<span class="en">gradient symmetricity (sg)</span></dt>
+    <dd>
+      Zhong et al. 的判别指标：logit 对两个输入嵌入的梯度的余弦相似度均值。Clock 算法需要乘法（梯度不对称，sg 低）；Pizza 算法只需绝对值（梯度对称，sg 高）。主线模型 A/B 分别为 99.37% 与 33.36%。
+      <br><span class="ref">主要出处：<a href="../pages/paper-2306-17844-clock-and-pizza-zhong2023.html">Zhong et al.（时钟与披萨）</a></span>
+    </dd>
+  
+    <dt id="term-distance-irrelevance">距离无关性<span class="en">distance irrelevance (q)</span></dt>
+    <dd>
+      Zhong et al. 的判别指标：正确 logit 的方差中由输入差 a−b 解释的比例。Pizza 算法的 logit 依赖 a−b（q 低，0–0.4）；Clock 不依赖（q 高，0.4–1）。两指标冲突时以距离无关性为 Pizza 的决定性证据。
+      <br><span class="ref">主要出处：<a href="../pages/paper-2306-17844-clock-and-pizza-zhong2023.html">Zhong et al.（时钟与披萨）</a></span>
+    </dd>
+  
+    <dt id="term-attention-rate">注意力率<span class="en">attention rate (α)</span></dt>
+    <dd>
+      Zhong et al. 引入的插值超参：把注意力矩阵与全 1 矩阵线性混合 M&#39;=αM+(1−α)J。α 高→ Clock 主导，α 低→ Pizza 主导；相界随宽度近似线性上移。用于扫描『算法相图』。
+      <br><span class="ref">主要出处：<a href="../pages/paper-2306-17844-clock-and-pizza-zhong2023.html">Zhong et al.（时钟与披萨）</a></span>
+    </dd>
+  
+    <dt id="term-grokking-threshold">grokking 判定阈值<span class="en">grokking criterion / threshold</span></dt>
+    <dd>
+      判定『发生了 grokking』的观察者约定：Power et al. 用验证准确率首次 ≥99%；综述用测试损失骤降；有人用准确率跃升幅度/斜率。阈值不同会改变『是否 grok、何时 grok』的结论——本站交互图解因此把阈值做成可调参数，并要求展示未达阈值的情况。
+      <br><span class="ref">主要出处：<a href="../pages/paper-2201-02177-grokking-origin-power2022.html">Power et al.（起源）</a>, <a href="../pages/paper-survey-grokking-acm-computing-surveys-2026.html">Bertolotti &amp; Cazzola（ACM 综述）</a></span>
+    </dd>
+  
+    <dt id="term-fourier-basis">离散傅里叶基<span class="en">discrete Fourier basis (DFT)</span></dt>
+    <dd>
+      定义在 ℤ_P 上的函数可以用频率 k 的 sin(2πka/P)、cos(2πka/P) 展开。模加任务的自然坐标系：P² 维输入空间上，『a+b』型函数在二维 DFT 下集中在少数频率对上——这是时钟算法、进度度量与披萨算法分析共同使用的语言。
+      <br><span class="ref">主要出处：<a href="../pages/paper-2301-05217-progress-measures-mechinterp-nanda2023.html">Nanda et al.（时钟算法）</a>, <a href="../pages/paper-2301-02679-grokking-modular-arithmetic-gromov.html">Gromov（解析解）</a></span>
+    </dd>
+  
+    <dt id="term-trig-identity">三角恒等式合成旋转<span class="en">trigonometric identity composition</span></dt>
+    <dd>
+      cos(w(a+b))=cos(wa)cos(wb)−sin(wa)sin(wb)、sin(w(a+b))=sin(wa)cos(wb)+cos(wa)sin(wb)：把角度相加变成坐标的乘法组合。时钟算法第二步的数学核心；神经网络用注意力/MLP 的二次非线性近似它。
+      <br><span class="ref">主要出处：<a href="../pages/paper-2301-05217-progress-measures-mechinterp-nanda2023.html">Nanda et al.（时钟算法）</a></span>
+    </dd>
+  
+    <dt id="term-emergent-abilities">涌现能力<span class="en">emergent abilities</span></dt>
+    <dd>
+      随规模/训练出现而突然出现的定性新能力（Wei et al. 2022 等）。与 grokking 的关系有两种立场：真是相变，还是评估分辨率造成的错觉（PassUntil 支持后者于部分案例）？Huang et al. 试图用电路竞争把 grokking、双下降与涌现统一。
+      <br><span class="ref">主要出处：<a href="../pages/paper-2310-03262-passuntil-hu2023.html">Hu et al.（PassUntil）</a>, <a href="../pages/paper-2402-15175-circuits-competition-huang2024.html">Huang et al.（电路竞争）</a></span>
+    </dd>
+  
+    <dt id="term-in-context-learning">上下文学习<span class="en">in-context learning (ICL)</span></dt>
+    <dd>
+      模型在推理时从提示中的示例临时学会新任务、不改权重的能力。He et al. 显示模算术任务族上 ICL 与技能组合的涌现也经历 grokking 式延迟——把延迟泛化从『权重记忆→权重泛化』扩展到『记忆→上下文利用』。
+      <br><span class="ref">主要出处：<a href="../pages/paper-2406-02550-learning-to-grok-icl-he2024.html">He et al.（ICL 涌现）</a></span>
+    </dd>
+  
+    <dt id="term-delayed-generalization-llm">预训练中的记忆化→泛化滞后<span class="en">memorization-to-generalization lag in pretraining</span></dt>
+    <dd>
+      真实 LLM 预训练中的对应物：语言建模损失早已很低（记忆化完成），下游任务指标很久之后才起飞。ICLR 2026 论文声称首个系统研究，并提出无需测试集的监控指标；NAACL 2025 在复制能力上观察到 grokking 形态。
+      <br><span class="ref">主要出处：<a href="../pages/paper-iclr2026-grokking-in-pretraining.html">Li et al.（预训练 grokking）</a>, <a href="../pages/paper-naacl2025-lm-grok-to-copy.html">Lv et al.（grok 到复制）</a></span>
+    </dd>
+  
+  </dl>
+</div>
+
+</main>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div>
+      <strong>Grokking 研究导读与机制实验室</strong><br>
+      基于本地 55 篇 PDF 资料库构建 · 资料核验日期 2026-12-24<br>
+      正文为本站原创中文讲解；论文原文版权归原作者。原 PDF 仅在本地目录保存，本站不随附分发。
+    </div>
+    <div>
+      构建与验证说明见 <a href="../README.md">website/README.md</a><br>
+      <a href="../pages/about.html">方法论与来源标注</a> ·
+      <a href="../docs/PROGRESS.md">进度日志</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

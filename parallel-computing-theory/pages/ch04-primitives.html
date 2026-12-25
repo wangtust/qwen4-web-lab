@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 4 章 并行基本操作 · 并行计算理论与算法</title>
+<meta name="description" content="map、reduce、scan、filter、pack、分段扫描、直方图与冲突处理；以扫描为核心串联稳定压缩、并行划分和基数排序；结合律、单位元、运算顺序和浮点舍入。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%3E%3Cpath%20d=%27M4%204L12%2012%27%20stroke=%27%231d2733%27/%3E%3Ccircle%20cx=%274%27%20cy=%274%27%20r=%272.6%27%20fill=%27%23bf3f2b%27/%3E%3Ccircle%20cx=%2712%27%20cy=%2712%27%20r=%272.6%27%20fill=%27%23177066%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/css/main.css">
+<link rel="stylesheet" href="../assets/css/viz.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark">⫴</span> 并行计算理论与算法</a>
+    <nav class="ch-nav" data-nav aria-label="章节导航"></nav>
+    <label style="font-size:0.78rem;color:var(--ink-3);white-space:nowrap;display:inline-flex;align-items:center;gap:0.3em" title="减少动态效果">
+      <input type="checkbox" id="rm-toggle"> 减少动效
+    </label>
+  </div>
+</header>
+
+<main class="wrap">
+
+<div class="chapter-head">
+  <div class="kicker">第 04 章 · PARALLEL PRIMITIVES</div>
+  <h1>并行基本操作：<span class="term" data-term="扫描 / 前缀和">扫描</span>是杠杆</h1>
+  <div class="subtitle">map · reduce · scan · filter · pack · <span class="term" data-term="分段扫描">分段扫描</span> · <span class="term" data-term="直方图">直方图</span> · 冲突处理</div>
+  <div class="ch-meta">先修：第 1–3 章 · 本章图解：Hillis–Steele vs Blelloch 扫描、<span class="term" data-term="筛选 / 压缩">稳定压缩</span>与划分 · 引用见页底</div>
+</div>
+
+<div class="toc-box prose">
+  <div class="toc-title">本章目录</div>
+  <ol>
+    <li><a href="#sec-4-1">引子：看起来必须串行的前缀依赖</a></li>
+    <li><a href="#sec-4-2">map 与 reduce：结合律、单位元、运算顺序</a></li>
+    <li><a href="#sec-4-3">scan：两种算法的逐轮对照</a></li>
+    <li><a href="#sec-4-4">以扫描为核心：压缩、划分、基数排序</a></li>
+    <li><a href="#sec-4-5">分段扫描、直方图与冲突处理</a></li>
+    <li><a href="#sec-4-6">浮点舍入：顺序为什么重要</a></li>
+    <li><a href="#sec-4-7">练习</a></li>
+  </ol>
+</div>
+
+<h2 id="sec-4-1"><span class="sec-no">4.1</span>引子：看起来必须串行的前缀依赖</h2>
+<div class="prose">
+  <p>计算每个元素之前所有元素的和：第 i 个位置要等前 i−1 个都算完。顺序做法一目了然——一路累加下去，跨度 n。但「依赖前面所有元素」不等于「必须一步一步算」：前缀和满足结合律，(a+b)+c 与 a+(b+c) 同值，于是可以<b>先两两合并、再合并这些合并</b>——把一条长链改造成一棵树。树的高度是 log n，这就是扫描（scan / prefix sum）能并行化的全部秘密。</p>
+  <p>扫描是并行算法的「杠杆点」：压缩、划分、基数排序、树上计算、Euler tour……大量算法都归结为一次扫描<sup class="src" data-src="S2"><a href="sources.html#S2">[S2]</a></sup>。本章把它练到条件反射。</p>
+  <p>先约定记号。运算 ⊕ 是任意<b>结合律</b>运算（不要求交换律），⊥ 是它的单位元（<span class="m">a ⊕ ⊥ = ⊥ ⊕ a = a</span>）。<b><span class="term" data-term="包容式扫描">包容式</span></b>（inclusive）扫描：r<sub>i</sub> = x<sub>0</sub> ⊕ x<sub>1</sub> ⊕ … ⊕ x<sub>i</sub>（含自身）；<b><span class="term" data-term="排他式扫描">排他式</span></b>（exclusive）扫描：r<sub>i</sub> = x<sub>0</sub> ⊕ … ⊕ x<sub>i−1</sub>，r<sub>0</sub> = ⊥（不含自身）。两者只差一位移位：incl[i] = excl[i+1]。</p>
+</div>
+
+<h2 id="sec-4-2"><span class="sec-no">4.2</span>map 与 reduce：结合律、单位元、运算顺序</h2>
+<div class="prose">
+  <p><b>map</b> 对每个元素独立施加函数：W = Θ(n)，S = Θ(1)——没有任何依赖，是并行度的上限原型。<b>reduce</b>（折叠）用 ⊕ 把整个序列归成一个值：树形归约（第 1 章）W = Θ(n)，S = Θ(log n)。</p>
+  <table class="data">
+    <caption>原语速查（单位成本模型；n 为输入规模，k 为输出规模，m 为补齐到二次幂的长度）</caption>
+    <thead><tr><th>原语</th><th>做什么</th><th class="num">工作量 W</th><th class="num">跨度 S</th><th>关键条件</th></tr></thead>
+    <tbody>
+      <tr><td>map</td><td>逐元素独立计算</td><td class="num">Θ(n)</td><td class="num">Θ(1)</td><td>无</td></tr>
+      <tr><td>reduce</td><td>折叠为一个值</td><td class="num">Θ(n)</td><td class="num">Θ(log n)</td><td>⊕ 结合律（+ 单位元补位）</td></tr>
+      <tr><td>scan（Hillis–Steele）</td><td>前缀和</td><td class="num">m·log m − m + 1</td><td class="num">log m</td><td>⊕ 结合律</td></tr>
+      <tr><td>scan（Blelloch）</td><td>前缀和</td><td class="num">2m − 2</td><td class="num">2 log m</td><td>⊕ 结合律（不需交换律）</td></tr>
+      <tr><td>filter / pack（稳定压缩）</td><td>按谓词保留，保持原序</td><td class="num">Θ(n)</td><td class="num">Θ(log n)</td><td>扫描</td></tr>
+      <tr><td>partition（划分）</td><td>按 pivot 分两段</td><td class="num">Θ(n)</td><td class="num">Θ(log n)</td><td>两次扫描</td></tr>
+      <tr><td>分段扫描</td><td>段内前缀、段首重置</td><td class="num">Θ(n)</td><td class="num">Θ(log n)</td><td>扫描 + 边界标记</td></tr>
+      <tr><td>直方图</td><td>计数各键出现次数</td><td class="num">Θ(n)</td><td class="num">Θ(log n)～Θ(n)</td><td>冲突处理（见 4.5）</td></tr>
+    </tbody>
+  </table>
+  <p>reduce 与 scan 对运算的要求不同：树形 reduce 只需结合律（加单位元补位后成对合并），<b>不需要交换律</b>；但「合并的顺序」必须固定为「左结合律意义下的左⊕右」，否则结果改变。scan 同理——Blelloch 扫描的正确性论证明确不要求 f 可交换：「 whenever it combines values, it combines them in the correct order, with values on the left used as the left argument」<sup class="src" data-src="S2"><a href="sources.html#S2">[S2]</a></sup>。本章图解提供「字符串连接」运算（结合、不可交换），切换后观察扫描依然正确、而顺序敏感性一目了然。</p>
+</div>
+
+<h2 id="sec-4-3"><span class="sec-no">4.3</span>scan：两种算法的逐轮对照</h2>
+<div class="prose">
+  <p><b>Hillis–Steele（1986）</b><sup class="src" data-src="S8"><a href="sources.html#S8">[S8]</a></sup>：J = log₂m 轮，第 d 轮每个位置 i ≥ 2^d 同时执行 x[i] ← x[i−2^d] ⊕ x[i]（读旧值）。轮末每个位置持有向左最多 2^(d+1) 个元素的和。加法总数 Σ(m − 2^d) = m·log m − (m−1) ≈ n log n——<b>非工作高效</b>，但每轮就是一条并行赋值，实现最简。</p>
+  <p><b>Blelloch</b>（<span class="term" data-term="上扫 / 下扫">上扫</span>+下扫，教材版见<sup class="src" data-src="S2"><a href="sources.html#S2">[S2]</a></sup> §4.1 的递归形式；本站用等价的数组原地形式）：上扫 J 轮做 m−1 次加法（子树和），下扫 J 轮再做 m−1 次加法（分发前缀），共 <b>2m−2 次加法、2log m 轮</b>——工作高效。正确性不变式：下扫过程中每个位置保存「其子树左侧所有元素之和」；根左侧没有元素，故先重置为单位元 ⊥。补齐的单位元不影响前 n 个结果（单位元性质）。</p>
+  <p>用下面的图解逐轮对照两者：读写位置高亮、单位元补齐位、每轮加法计数、最终排他式与包容式并列。<b>验收示例</b>：输入 3, 1, 4, 1, 5 → 排他式 [0, 3, 4, 8, 9]、包容式 [3, 4, 8, 9, 14]；再试空输入、单元素、长度 6/7（非二次幂）、以及「字符串连接」运算。</p>
+</div>
+<div id="viz-scan"></div>
+
+<h2 id="sec-4-4"><span class="sec-no">4.4</span>以扫描为核心：压缩、划分、基数排序</h2>
+<div class="prose">
+  <p><b>稳定压缩</b>（filter/pack）：保留满足谓词的元素、保持相对顺序。四步曲——① 标记 flags[i] = 谓词(x[i])；② 对 flags 做排他扫描：scan[i] = 「i 之前被保留的个数」；③ 保留元素的目标下标 = scan[i]；④ 并行写回 out[scan[i]] = x[i]。因为 scan 是排他扫描，不同保留元素的目标下标<b>互不相同</b>——没有写冲突，一轮写完<sup class="src" data-src="S2"><a href="sources.html#S2">[S2]</a></sup>。稳定性自动成立：相同值的元素原下标递增 → scan 值也递增 → 按原序落位。工作量 Θ(n)（标记 n + 扫描 2m−2 + 写回 k），跨度 Θ(log n)。</p>
+  <p><b>并行划分</b>（partition，quicksort 的核心）：对「&lt; pivot」与「≥ pivot」各做一次标记+扫描，左段写 out[scanL[i]]、右段写 out[cntL + scanR[i]]（偏移 = 左段长度）。两段各自稳定，所有写回互不冲突。期望意义下递归深度 O(log n)、高概率跨度 O(log² n)（第 5 章）。</p>
+  <p><b>基数排序</b>：LSD 基数排序 = 对每一位做<b>稳定</b>计数排序。并行的计数排序 = 分块计数 + 扫描求偏移 +  scatter（本质还是「扫描定位 + 写回」）。计数排序稳定是各轮不互相破坏的前提<sup class="src" data-src="S2"><a href="sources.html#S2">[S2]</a></sup> §5.4。一般整数（范围 n^c, c &gt; 1）能否 O(n) 工作 + 多对数跨度排序，<b>仍是开放问题</b>——注意其前提：字长 O(log n) 的 PRAM 模型；字长放大到 n^ε 时 Sen 2003 已给最优算法（EREW、O(log n) 时间、n/log n 处理器）<sup class="src" data-src="S34"><a href="sources.html#S34">[S34]</a></sup>（第 9 章再遇）。</p>
+  <p>用第二个图解验证压缩与划分：输入你自己的数组和条件，观察标记 → 扫描 → 目标下标 → 写回全过程；重复元素每格下方标注原始位置 ←i，稳定性一目了然。</p>
+</div>
+<div id="viz-compact"></div>
+
+<h2 id="sec-4-5"><span class="sec-no">4.5</span>分段扫描、直方图与冲突处理</h2>
+<div class="prose">
+  <p><b>分段扫描</b>（segmented scan）：在每个段边界处重置单位元——段内做前缀和，段首取 ⊥。实现上仍是一次扫描：把「段首标记」并入运算（经典技巧：用 (值, 段标志) 二元组定义新运算，段首的 (x, 1) 会「洗掉」左侧累积）。应用：run-length 编码、文本处理、图算法中的路径压缩。</p>
+  <p><b>直方图</b>（histogram）：统计每个键值的出现次数。朴素并行做法是「每个元素原子地 increment count[key]」——大量元素同键时写冲突爆炸。三条出路：</p>
+  <ul class="tight">
+    <li><b>冲突写规则</b>（CRCW 模型内）：COMMON（都写同值，如 max/min 归约）、ARBITRARY、PRIORITY——第 3 章的写冲突规则在此直接决定算法能否成立<sup class="src" data-src="S7"><a href="sources.html#S7">[S7]</a></sup>；</li>
+    <li><b>私有化</b>（privatization）：每处理器本地直方图，最后归约——冲突变成 O(p·桶数) 的一次合并；</li>
+    <li><b>排序/分组后扫描</b>：先按键分组（基数排序思想），组内计数再扫描定位——彻底无冲突。</li>
+  </ul>
+  <p>冲突处理是「模型假设」与「算法可行性」交汇最多的地方：同一个直方图，在 EREW 上必须走扫描路线，在 CRCW-common 上一行原子加就够。第 3 章的模型对照表在这里最有用。</p>
+</div>
+
+<h2 id="sec-4-6"><span class="sec-no">4.6</span>浮点舍入：顺序为什么重要</h2>
+<div class="prose">
+  <p>整数加法满足结合律，浮点加法<b>不满足</b>：(a+b)+c 与 a+(b+c) 可以差 1 个 ulp 以上。树形归约与顺序累加的<b>树形不同</b>，舍入路径就不同，结果可以不同——这不是 bug，是 IEEE 754 的确定性定义（每种结合方式各自确定）。后果：</p>
+  <ul class="tight">
+    <li>同一程序两次并行执行（调度不同 → 归约顺序不同）结果可以 bitwise 不同——「确定性并行」需要固定归约顺序（第 7 章）；</li>
+    <li>大数吃小数：[10¹⁶, 1, −10¹⁶] 顺序求和 = (10¹⁶+1)−10¹⁶ = 0（1 被吞），树形求和 = 10¹⁶ + (1−10¹⁶) = 1——<b>相差 100%</b>；</li>
+    <li>对策：补偿求和（Kahan/Neumaier）、按绝对值排序后求和、双精度累加器、或接受误差界（n·ε·Σ|xᵢ|）。</li>
+  </ul>
+  <p>设计并行归约时，把「结合律」当作数学性质、把「舍入」当作工程约束分别检查——这是第 8 章「理论步数 vs 真实测量」的第一课。</p>
+</div>
+
+<h2 id="sec-4-7"><span class="sec-no">4.7</span>练习</h2>
+
+<div class="exercise">
+  <div class="ex-head"><span class="ex-tag">练习 4-1</span>手算扫描（非二次幂）</div>
+  <div class="ex-body">
+    <p class="ex-q">x = [2, 7, 1, 8, 2, 8, 1]（n = 7，补齐到 m = 8）。手算排他式扫描的前 5 项。excl[4] = ？</p>
+    <div class="predict"><label>我预测 excl[4] =</label><input type="text" id="ex41" data-answer="18"><button class="btn" data-pc-check="ex41" data-answer="18" data-pc-verdict="v41">检查</button><span class="verdict" id="v41"></span></div>
+    <details><summary>提示</summary><div class="ex-reveal">excl[i] = 前 i 项之和：excl[4] = 2+7+1+8。补齐位不影响前 7 项。</div></details>
+    <details><summary>解答</summary><div class="ex-reveal">excl = [0, 2, 9, 10, 18, 20, 28, 28]，excl[4] = 18。incl = [2, 9, 10, 18, 20, 28, 29, 29]。用本章图解输入这个数组逐轮验证：注意 m = 8 的补齐位 ⊥ 如何参与上扫却不污染结果。</div></details>
+  </div>
+</div>
+
+<div class="exercise">
+  <div class="ex-head"><span class="ex-tag">练习 4-2</span>工作量计数</div>
+  <div class="ex-body">
+    <p class="ex-q">n = 16（恰为二次幂）的包容式扫描：Hillis–Steele 与 Blelloch 各做多少次加法？各需几轮？</p>
+    <div class="predict"><label>我预测 Hillis–Steele 加法次数 =</label><input type="text" id="ex42" data-answer="49"><button class="btn" data-pc-check="ex42" data-answer="49" data-pc-verdict="v42">检查</button><span class="verdict" id="v42"></span></div>
+    <details><summary>提示</summary><div class="ex-reveal">HS 第 d 轮做 m − 2^d 次加法，d = 0..3；Blelloch 上扫、下扫各 m−1 次。</div></details>
+    <details><summary>解答</summary><div class="ex-reveal">HS：15+14+12+8 = 49 次（公式 m·log m − m + 1 = 64−16+1 = 49），4 轮；Blelloch：2×16−2 = 30 次，8 轮（4+4）。HS 多 63% 的工作换更少轮数与最简实现；处理器紧张时 Blelloch 更优。</div></details>
+  </div>
+</div>
+
+<div class="exercise">
+  <div class="ex-head"><span class="ex-tag">练习 4-3</span>概念辨析</div>
+  <div class="ex-body">
+    <p class="ex-q">「Blelloch 扫描不要求运算可交换」对吗？如果 ⊕ 是「减法」呢？</p>
+    <details><summary>提示</summary><div class="ex-reveal">两个条件分开检查：结合律、交换律。减法满足哪个？</div></details>
+    <details><summary>解答</summary><div class="ex-reveal">前半句对：扫描只需要结合律与单位元，左右操作数位置固定（左⊕右），<sup class="src" data-src="S2"><a href="sources.html#S2">[S2]</a></sup> §4.1 明确不要求交换律。后半句：减法既不结合也不交换——(a−b)−c ≠ a−(b−c)，前缀和的定义本身失效，任何扫描算法都不适用。能用的例子：字符串连接（结合、不交换）、min/max（结合、交换）、区间并（结合、交换）。</div></details>
+  </div>
+</div>
+
+<div class="exercise">
+  <div class="ex-head"><span class="ex-tag">练习 4-4</span>浮点顺序</div>
+  <div class="ex-body">
+    <p class="ex-q">双精度浮点下，顺序求和 [10¹⁶, 1, −10¹⁶] 的结果是 0 还是 1？树形求和（先算 1 + (−10¹⁶)）呢？</p>
+    <div class="predict"><label>我预测顺序求和结果 =</label><input type="text" id="ex44" data-answer="0"><button class="btn" data-pc-check="ex44" data-answer="0" data-pc-verdict="v44">检查</button><span class="verdict" id="v44"></span></div>
+    <details><summary>提示</summary><div class="ex-reveal">10¹⁶ 附近的 ulp 是 2：10¹⁶ + 1 舍入回 10¹⁶。而 1 + (−10¹⁶) = −(10¹⁶ − 1) 能被精确表示吗？</div></details>
+    <details><summary>解答</summary><div class="ex-reveal">顺序：(10¹⁶ + 1) = 10¹⁶（1 被吞），再 −10¹⁶ = 0。树形：1 + (−10¹⁶) = −9999999999999999（可精确表示，&lt; 2⁵³），再 10¹⁶ + (−9999999999999999) = 1。同一组数、两种顺序、结果 0 vs 1。并行归约的树形由调度决定时，这个差异会进入「不可复现」清单（第 7 章确定性）。</div></details>
+  </div>
+</div>
+
+<div class="exercise">
+  <div class="ex-head"><span class="ex-tag">练习 4-5</span>分段扫描</div>
+  <div class="ex-body">
+    <p class="ex-q">对 [1, 2, 3, 4, 5] 做分段扫描，段为 [1,2,3] 与 [4,5]（段首重置 ⊥ = 0）。第 4 个位置（值 4 处）的结果是？整个输出是？</p>
+    <div class="predict"><label>我预测第 4 位结果 =</label><input type="text" id="ex45" data-answer="4"><button class="btn" data-pc-check="ex45" data-answer="4" data-pc-verdict="v45">检查</button><span class="verdict" id="v45"></span></div>
+    <details><summary>提示</summary><div class="ex-reveal">段首不累加左侧段；第二段从 0 重新起算。</div></details>
+    <details><summary>解答</summary><div class="ex-reveal">输出 [1, 3, 6, 4, 9]：第一段内前缀和 1, 3, 6；第二段重置后 4, 9。第 4 位 = 4（段首）。若不分段，该位置会是 10——分段扫描就是「带重置键的扫描」。</div></details>
+  </div>
+</div>
+
+<h2 id="sec-4-8"><span class="sec-no">4.8</span>小结</h2>
+<div class="prose">
+  <ul class="tight">
+    <li>扫描把「前缀依赖」的长链改造成 log 深的树；包容式与排他式差一位移位。</li>
+    <li>Hillis–Steele：实现最简，~n log n 工作；Blelloch：2n−2 工作、工作高效；两者都只要结合律。</li>
+    <li>压缩/划分/基数排序 = 标记 → 扫描 → 定位 → 并行写回；稳定性由排他扫描自动保证。</li>
+    <li>冲突处理决定直方图等操作在哪个模型上可行；浮点舍入让「顺序」成为工程约束。</li>
+  </ul>
+  <p>第 5 章把扫描与分治组合：归并排序的并行合并、快速排序的划分、以及不用数据的比较器网络。</p>
+</div>
+
+<div class="callout">
+  <span class="callout-title">本章引用</span>
+  <span class="src" data-src="S2"><a href="sources.html#S2">[S2]</a></span> Blelloch 等《Introduction to Parallel Algorithms》§4.1（扫描递归版与不变式）、§4.2（filter/flatten）、§5.4（计数/基数排序与开放问题）；
+  <span class="src" data-src="S8"><a href="sources.html#S8">[S8]</a></span> Hillis &amp; Steele 1986（doubling 扫描原始文献）；
+  <span class="src" data-src="S7"><a href="sources.html#S7">[S7]</a></span> Karp &amp; Ramachandran 1990（写冲突规则）；
+  <span class="src" data-src="S22"><a href="sources.html#S22">[S22]</a></span> Blelloch 1990 技术报告（扫描应用综述）；
+  <span class="src" data-src="S23"><a href="sources.html#S23">[S23]</a></span> GPU Gems 3 第 39 章（CUDA 扫描实现，第 8 章展开）；
+  <span class="src" data-src="S34"><a href="sources.html#S34">[S34]</a></span> Sen 2003《On Parallel Integer Sorting》（字长 n^ε 的最优 EREW 整数排序；§7：字长 O(log n) 的最优整数排序开放）。
+  工作量精确计数（HS：m·log m − m + 1；Blelloch：2m−2）由本站实现逐步计数并经 <code>scripts/verify.mjs</code> 校验。
+</div>
+
+<nav class="ch-pager" aria-label="章节上下页">
+  <a href="ch03-models.html"><span class="pager-label">上一页</span>← 第 3 章 计算模型</a>
+  <a href="ch05-sorting.html" style="text-align:right"><span class="pager-label">下一页</span>第 5 章 分治与排序 →</a>
+</nav>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap" style="padding:0">
+    <p style="margin:0">并行计算理论与算法 · 静态站点，离线可用 · <a href="sources.html" style="color:inherit">资料来源</a> · <a href="glossary.html" style="color:inherit">术语表</a></p>
+  </div>
+</footer>
+
+<script src="../data/sources.js"></script>
+<script src="../data/glossary.js"></script>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/stepper.js"></script>
+<script src="../assets/js/viz/shared.js"></script>
+<script src="../assets/js/algorithms/scan.js"></script>
+<script src="../assets/js/algorithms/compaction.js"></script>
+<script src="../assets/js/viz/scan-viz.js"></script>
+<script src="../assets/js/viz/compact-viz.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  PC.vizInit.scan(document.getElementById("viz-scan"));
+  PC.vizInit.compact(document.getElementById("viz-compact"));
+});
+</script>
+</body>
+</html>

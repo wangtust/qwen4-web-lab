@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Humayun et al.（总是 grok）｜论文详情｜Grokking 研究导读</title>
+<meta name="description" content="Deep Networks Always Grok and Here is Why（Ahmed Imtiaz Humayun 等 3 人，2024）的中文导读：研究问题、原理推导、证据与复现、结论局限、论文关系与原文定位。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script defer src="../assets/js/site.js?v=20261224"></script>
+
+</head>
+<body>
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="../index.html" aria-label="返回首页">
+      <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+        <path d="M1 8 H18 L27 23" fill="none" stroke="#C64B12" stroke-width="2.6"/>
+        <path d="M1 14 H22" fill="none" stroke="#3A6EA5" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="logo-text">Grokking 研究导读</span>
+        <span class="logo-sub">PHASE TRANSITION LAB NOTES</span>
+      </span>
+    </a>
+    <button class="btn-mini nav-toggle" aria-expanded="false" aria-controls="mainnav" onclick="
+      const n=document.getElementById('mainnav');const o=n.classList.toggle('open');
+      this.setAttribute('aria-expanded',o);">菜单</button>
+    <nav class="main" id="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../pages/route-beginner.html">入门路线</a>
+      <a href="../pages/topics.html">研究专题</a>
+      <a href="../pages/papers.html">论文索引</a>
+      <a href="../pages/figures.html">机制与实验</a>
+      <a href="../pages/timeline.html">时间线</a>
+      <a href="../pages/glossary.html">术语表</a>
+      <a href="../pages/about.html">关于与资料</a>
+    </nav>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="搜索论文 / 术语…"
+             autocomplete="off" aria-label="站内搜索"
+             data-rel="../">
+      <div class="search-results" id="search-results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="../index.html">首页</a><span class="sep">›</span><a href="../pages/papers.html">论文索引</a><span class="sep">›</span>Humayun et al.（总是 grok）
+  <span class="sep">›</span><a href="../pages/topic-boundaries.html">现象的边界</a><span class="sep">/</span><a href="../pages/topic-delay.html">为什么泛化会延迟</a><span class="sep">/</span><a href="../pages/topic-observe.html">怎样提前观察和加速</a>
+</nav>
+
+<h1>
+  深度网络总是 Grok，原因在此
+  <span class="en-title">Deep Networks Always Grok and Here is Why</span>
+</h1>
+
+<div class="badges">
+  
+  <span class="badge b-teal">本站已深读</span>
+  
+  <a class="badge b-train" href="../pages/topic-boundaries.html" style="text-decoration:none">现象的边界</a><a class="badge b-train" href="../pages/topic-delay.html" style="text-decoration:none">为什么泛化会延迟</a><a class="badge b-train" href="../pages/topic-observe.html" style="text-decoration:none">怎样提前观察和加速</a>
+  <span class="badge b-solid-test">两篇深读之一</span>
+  <span class="badge">ICML 2024</span>
+  <span class="badge b-amber">难度：进阶</span>
+</div>
+
+<div class="specimen" aria-label="论文元数据（已联网核验）">
+  <div class="spec-row"><span class="spec-key">作者</span><span class="spec-val">Ahmed Imtiaz Humayun, Randall Balestriero, Richard Baraniuk</span></div>
+  <div class="spec-row"><span class="spec-key">年份 / 状态</span><span class="spec-val">2024 · ICML 2024 · arXiv v2（本地）= 线上最新 v2</span></div>
+  
+  <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2402.15555">https://arxiv.org/abs/2402.15555</a> · <a href="https://arxiv.org/pdf/2402.15555v2">PDF 原文</a></span></div>
+  
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2402.15555_deep-networks-always-grok-Humayun2024.pdf</code>（24 页）· <a href="../../2402.15555_deep-networks-always-grok-Humayun2024.pdf">打开本地 PDF</a></span></div>
+  
+</div>
+
+<div class="paper-layout">
+  <div class="paper-main">
+    
+    <div class="quiz" style="border-style:solid;border-left:3px solid var(--test)">
+      <div class="quiz-q">这篇论文要回答的问题</div>
+      <p style="margin-bottom:0">如果测试集上看不到 grokking，是不是只是我们看错了地方？Rice/Brown 这篇 ICML 论文在 CIFAR、Imagenette、Shakespeare 上展示：DNN 早已泛化，却很久之后才『grok 掉』对抗样本（延迟鲁棒性）；统一解释是输入空间划分的区域迁移相变。</p>
+    </div>
+    
+    <h2 id="sec-1"><span class="sec-no">§1</span>研究问题与贡献</h2>
+<p><strong>针对的空缺</strong>：2022–2023 年的 grokking 报告几乎都依赖受控设定（大范数初始化、算法数据集、小 transformer）。于是两个疑问悬而未决：(1) 真实视觉/文本任务上到底有没有 grokking？(2) 如果测试集上看不到跳变，是不是只是<strong>观测窗口</strong>选错了？Rice/Brown 的这篇 ICML 2024 论文（CLOSE-READINGS 精读一）用两个新概念回答：<strong>延迟鲁棒性</strong>与<strong>区域迁移</strong>。</p>
+<p><strong>核心主张</strong>（Claim，<span class="ref"><a href="https://arxiv.org/pdf/2402.15555v2#page=3">p.3</a></span>）：grokking 源于 DNN 形成「鲁棒的输入空间划分」——训练动态使映射在训练点附近<strong>线性化</strong>（训练点周围长出大线性区域），而非线性向<strong>决策边界</strong>集中积累。论文进而主张：grokking <strong>总是发生在区域迁移期间</strong>；并把样条（spline）视角与电路（circuits）视角首次连接。</p>
+<p><strong>三项贡献</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2402.15555v2#page=2">p.2</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2402.15555v2#page=3">p.3</a></span>）：
+1. 首次观察 <strong>delayed robustness</strong>：DNN 在插值/泛化之后很久才「grok 掉」对抗样本（ℓ∞-PGD），广泛存在于多种训练设定；
+2. 提出任务无关的进度度量 <strong>局部复杂度（LC）</strong>：DNN 输入空间划分的线性区域密度，不依赖数据集/标签/损失；检测到「两次下降 + 一次上升」的三阶段动态与<strong>区域迁移</strong>；
+3. 用样条视角定位 grokking 起源，并声称与电路视角相通。</p>
+<h2 id="sec-2"><span class="sec-no">§2</span>原理与推导：LC 与区域迁移在量什么</h2>
+<p><strong>样条视角</strong>：ReLU DNN 是连续分段线性函数（仿样条）：输入空间被超曲面（神经元平面 $\{x: w^\top x + b = 0\}$）划分成线性区域；区域边界即「非线性」所在。LC 就是数据点邻域内这些区域边界的<strong>密度</strong>——局部非线性的代理量。</p>
+<p><strong>LC 的估计</strong>（概念重述；原文以超平面 arrangement 的区域计数表达，见其式 (5)，<span class="ref"><a href="https://arxiv.org/pdf/2402.15555v2#page=5">p.5</a></span>）：在采样点 $x$ 的半径 $r$ 邻域内统计线性区域数（或区域边界穿越数），归一化后作为 LC(x)。附录实现：每实验采样 1024 个训练/测试/随机点（MNIST 用 1000 训练 + 10000 测试/随机），$r=0.005$、探测参数 $P=25$；ResNet18/Imagenette 用 $r=10^{-4}$（<span class="ref"><a href="https://arxiv.org/pdf/2402.15555v2#page=6">p.6</a></span>）。<strong>关键性质</strong>：计算 LC 不需要标签与损失——它是纯几何量，因此是「任务无关」的进度度量候选。</p>
+<div class="site-math"><span class="math-kind">本站补充推导 · 一维例子：看 LC 怎么随训练变</span>
+<p>取一维 ReLU 网络 $f(x)=\sum_{j=1}^{J} a_j\,\mathrm{relu}(w_j x + b_j)$。它的线性区域边界就是各折点 $-b_j/w_j$；在邻域 $[x_0-r, x_0+r]$ 内，LC 正比于落入的折点数 $|\{j: -b_j/w_j \in [x_0-r,x_0+r]\}|$。训练早期折点散布全轴（LC 高）；若训练把折点推离训练点、只保留决策边界附近的折点，则训练点邻域 LC 下降而边界邻域 LC 上升——这正是原文「双下降 + 区域迁移」的一维镜像。读者可用本站图解 5 在二维上实时计算区域划分验证这一直觉。</p>
+</div>
+
+<p><strong>区域迁移（Region Migration）</strong>：LC 在数据点附近呈双下降（两次下降夹一次上升，三个训练阶段）；最终下降段中，解析计算的输入空间划分可视化显示大量非线性（黑色折线）向决策边界（红线）集中（Fig. 2 中/右，<span class="ref"><a href="https://arxiv.org/pdf/2402.15555v2#page=2">p.2</a></span>）。整段训练的动画见原文 bit.ly/grok-splinecam。</p>
+<p><strong>延迟鲁棒性的逻辑</strong>：对抗样本（PGD 生成的最坏扰动点）落在训练点之间的「空隙」里。若测试集上已泛化而对对抗样本仍不鲁棒，说明模型在数据点附近已经「学会规则」，但规则边界附近的划分还不够鲁棒——而 LC/区域迁移显示这部分非线性正是最后才被组织好的。于是「grokking 在测试集上看不见」可以被解释为：<strong>grokking 的对象换了</strong>（从测试集换成对抗样本集）。</p>
+<h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
+<p><strong>覆盖范围与设定</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2402.15555v2#page=2">p.2</a></span>、附录 <span class="ref"><a href="https://arxiv.org/pdf/2402.15555v2#page=6">p.6</a></span>、<span class="ref"><a href="https://arxiv.org/pdf/2402.15555v2#page=18">p.18</a></span>）：</p>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>数据</th>
+<th>关键设定</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4 层 ReLU MLP 宽 200</td>
+<td>MNIST 1K 样本</td>
+<td>10⁵ 步、batch 200、wd=0.01</td>
+<td>~10⁴ 步后开始 grok 对抗样本；数据点附近 LC 双下降（Fig. 2）</td>
+</tr>
+<tr>
+<td>CNN（5 卷积+2 全连接）</td>
+<td>CIFAR-10 / CIFAR-100</td>
+<td>Adam、wd=0</td>
+<td>LC 双下降；延迟鲁棒性（Fig. 6）</td>
+</tr>
+<tr>
+<td>ResNet18（pre-activation 宽 16，无 BN）</td>
+<td>CIFAR-10 / Imagenette</td>
+<td>同上；Imagenette 用 torchvision 标准 ResNet</td>
+<td>~10⁴ 步起 grok PGD 对抗样本；2×10⁵ 步量级鲁棒性≈泛化（Fig. 1/6）</td>
+</tr>
+<tr>
+<td>GPT（12 层 12 头）</td>
+<td>Shakespeare 字符级</td>
+<td>—</td>
+<td>同样显现（Fig. 9）</td>
+</tr>
+<tr>
+<td>Transformer</td>
+<td>模加（对照）</td>
+<td>与文献一致</td>
+<td>Fig. 8</td>
+</tr>
+</tbody>
+</table>
+<p><strong>对抗样本生成</strong>：每步训练后用 ℓ∞-PGD，$\epsilon\in\{0.03,0.06,0.10,0.13,0.16,0.20\}$、$\alpha=0.0156$、10 步 PGD（MNIST 100 步）（<span class="ref"><a href="https://arxiv.org/pdf/2402.15555v2#page=2">p.2</a></span>）。</p>
+<p><strong>关键对照</strong>：
+- <strong>标准初始化、有无 weight decay 都发生</strong>——不需要 Liu et al. 式的大范数初始化特权（<span class="ref"><a href="https://arxiv.org/pdf/2402.15555v2#page=2">p.2</a></span>）；
+- <strong>诱导实验</strong>（Fig. 7，<span class="ref"><a href="https://arxiv.org/pdf/2402.15555v2#page=6">p.6</a></span>）：对随机初始化做缩放可<strong>主动诱导</strong>测试集 grokking，且与延迟鲁棒性同现——说明两种 grokking 共享同一内部动态；
+- <strong>无 BatchNorm</strong>：附录 B 论证 BN 会改变逐层映射、干扰 LC 解释（<span class="ref"><a href="https://arxiv.org/pdf/2402.15555v2#page=18">p.18</a></span>）；
+- LC 的「随机基线」曲线（random）作为对照：真实数据的 LC 轨迹与随机划分显著不同（Fig. 1/2 蓝线）。</p>
+<p><strong>原文未报告/局限</strong>：LC 的统计不确定性（多 seed 方差）未系统报告；「grokking 总是发生在区域迁移期间」是观察归纳（Claim 措辞为主张），反例扫描范围原文未列全；对抗样本的 PGD 步数/ε 选择对「鲁棒性跃升时刻」的影响原文以多 ε 曲线呈现但未做敏感性分析汇总。</p>
+<h2 id="sec-4"><span class="sec-no">§4</span>结论与局限</h2>
+<p><strong>结论</strong>（逐条带依据）：
+1. 真实任务上 DNN「总是 grok」——只要看对指标（对抗样本而非测试集）（依据：Fig. 1/2/6/9，原文实验）；
+2. LC 是任务无关的进度度量，呈双下降三阶段（依据：Fig. 1/2/6，原文实验）；
+3. 区域迁移是 grokking 的内部几何签名（依据：Fig. 2 中/右解析可视化，原文实验+作者主张）；
+4. 延迟鲁棒性回应泛化-鲁棒性权衡：鲁棒性可延迟涌现（依据：与 Tsipras 2019 一脉的讨论，作者假说成分）。</p>
+<p><strong>哪些条件变化会影响结论</strong>：加 BatchNorm（附录 B 表明会改变动态）；更换评估样本集（结论随之移动——这既是论文的洞见也是其判据相对性的承认）；更大规模预训练（原文未覆盖，见 ICLR2026 补采）。</p>
+<p><strong>与 Wang et al. 的对照</strong>（CLOSE-READINGS 合读表）：Humayun 的进度度量是<strong>几何的、任务无关的</strong>（LC/区域迁移），回答「grokking 在哪显现」；Wang 的度量是<strong>机制的、任务相关的</strong>（因果强度/MRR/电路效率），回答「grokking 内部是什么」。共同点：两者都延续 Nanda 范式——跳变不是玄学，而是内部结构渐进形成在阈值后的显化。</p>
+<h3 id="sec-5">自测题</h3>
+<p><strong>问</strong>：某 ResNet 在 CIFAR-10 上测试准确率早已 95%，但 PGD-ε=0.1 的对抗准确率长期停在 5%。按本文框架，接下来该看什么指标、预期看到什么？</p>
+<p><strong>答</strong>：看 LC（数据点邻域）与其三阶段动态，以及输入空间划分的非线性分布。预期：LC 进入最终下降段、非线性向决策边界集中（区域迁移），随后对抗准确率跃升——即「延迟鲁棒性」的 grokking 形态；若 LC 早已平直且非线性仍散布在数据点附近，则按本文主张不该期待 grokking，应检查是否另有机制（如数值问题）。</p>
+<h2 id="sec-6"><span class="sec-no">§5</span>论文关系</h2>
+<p><strong>明确引用</strong>：本文引用 Power et al.（现象）、Liu et al.（大范数初始化 grokking）、Nanda et al.（进度度量概念）、Barak et al.（progress measure）、Balestriero &amp; Baraniuk（样条视角）、Olah et al.（电路视角）、Xu &amp; Mannor / Li et al.（鲁棒性与表达力）、Tsipras et al.（泛化-鲁棒性权衡）；被 Zhu、Fan、Prieto 等接续。</p>
+<p><strong>编辑归类</strong>（本站归纳）：
+- 与 Wang et al. 2405.15071 构成本站「两篇精读」：几何视角 vs 电路视角（合读对照表见两页 §4/§5）；
+- 与 Omnigrok（2210.01117）构成「真实数据上 grokking 强弱」的正反对照：Omnigrok 说算法数据才戏剧性，本文说换指标就总是存在；
+- LC 与 Nanda 的 restricted/excluded loss、DeMoss 的压缩率同属「怎样提前观察」专题的度量家族，但本文是唯一不依赖标签的；
+- 区域迁移为图解 5（二维分段线性函数的区域计算）提供对应关系：LC 的采样-邻域估计 ↔ 本站图解的实时区域计数。</p>
+<p><strong>合读建议</strong>：先读本文 §1–§3 建立几何直觉，再读 Wang 页看机制侧的同一现象；两页的自测题互为镜像（「测试集没 grok 看哪里」vs「grok 了什么电路」）。</p>
+    
+
+    
+    <h2 id="locate"><span class="sec-no">§L</span>原文定位</h2>
+    <p class="fig-cap">页码口径说明：「文件页序」= 本地 PDF 的物理页；「印刷页码」= 论文自身页脚编号。两者不一致时以括号注明。链接指向 arXiv 原文对应页（浏览器 PDF 片段定位）。</p>
+    <div class="table-scroll locate">
+    <table class="data">
+      <thead><tr><th>结论 / 细节</th><th>位置</th><th>证据类型</th><th>原文</th></tr></thead>
+      <tbody>
+      
+      <tr>
+        <td>三阶段定义：记忆（训练损失降、测试不动）→平台（双停滞）→泛化（测试骤升）；困惑主要在平台期</td>
+        <td><span class="ref">§1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2402.15555v2#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Fig. 1 示例曲线：训练损失 1000 epoch 内近零；1000–4000 epoch 停滞；4000–8000 epoch 测试准确率收敛</td>
+        <td><span class="ref">Fig. 1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2402.15555v2#page=2">PDF 第 2 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>§4 系统梳理 11 种解释：Stumbling in the Dark、LU 机制、Slingshot、Kernel/Rich、Low Complexity、Competing Sub-Networks、Maximal Margin、Different Convergence Rates、Detour States、Good Representation、Numerical Stability（+Summary）</td>
+        <td><span class="ref">§4.1–4.12</span></td>
+        <td><span class="badge b-train">编辑归类</span></td>
+        <td><a href="https://arxiv.org/pdf/2402.15555v2#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Barak et al. 对 Stumbling in the Dark 的五项反证：无幸运初始化、无更快轨迹、收敛时间不服从幂律、多副本不加速、存在持续改善的隐藏进度</td>
+        <td><span class="ref">§4.1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2402.15555v2#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>许可：CC BY-NC-ND 4.0（据首页声明）；ACM Comput. Surv. 58(13) Art. 327, June 2026, DOI 10.1145/3814603</td>
+        <td><span class="ref">首页脚注 + ACM Reference Format</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2402.15555v2#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      </tbody>
+    </table>
+    </div>
+    
+  </div>
+
+  <aside class="toc" aria-label="本页目录">
+    <div class="toc-title">本页目录</div>
+    <a class="" href="#sec-1">§1研究问题与贡献</a>
+<a class="" href="#sec-2">§2原理与推导：LC 与区域迁移在量什么</a>
+<a class="" href="#sec-3">§3证据与复现</a>
+<a class="" href="#sec-4">§4结论与局限</a>
+<a class="l3" href="#sec-5">自测题</a>
+<a class="" href="#sec-6">§5论文关系</a>
+    
+    <div class="toc-title" style="margin-top:1.2rem">论文关系（编辑归纳）</div>
+    
+    <a href="../pages/paper-2301-05217-progress-measures-mechinterp-nanda2023.html">方法源头：任务无关进度度量思想</a>
+    
+    <a href="../pages/paper-2210-01117-omnigrok-liu2022.html">对照：真实数据上 grokking 变弱</a>
+    
+    <a href="../pages/paper-2405-15071-implicit-reasoners-wang2024.html">合读：几何视角 vs 电路视角（见 CLOSE-READINGS）</a>
+    
+    
+    <div class="toc-title" style="margin-top:1.2rem">相关交互实验</div>
+    
+    <a href="../pages/figures.html#fig-complexity">fig-complexity</a>
+    
+  </aside>
+</div>
+
+<nav class="pager" aria-label="前后篇">
+  <a href="../pages/paper-2402-15175-circuits-competition-huang2024.html"><span class="pager-dir">← 上一篇（按 arXiv 号/年份）</span>Huang et al.（电路竞争）</a>
+  <a href="../pages/paper-2402-16726-modular-polynomials-circuits-furuta.html" style="text-align:right"><span class="pager-dir">下一篇 →</span>Furuta et al.（模多项式电路）</a>
+</nav>
+
+</main>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div>
+      <strong>Grokking 研究导读与机制实验室</strong><br>
+      基于本地 55 篇 PDF 资料库构建 · 资料核验日期 2026-12-24<br>
+      正文为本站原创中文讲解；论文原文版权归原作者。原 PDF 仅在本地目录保存，本站不随附分发。
+    </div>
+    <div>
+      构建与验证说明见 <a href="../README.md">website/README.md</a><br>
+      <a href="../pages/about.html">方法论与来源标注</a> ·
+      <a href="../docs/PROGRESS.md">进度日志</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,129 @@
+# 研究原始记录（research-notes）
+
+查阅日期：2026-12-24。本文件保留研究过程的原始核对记录，供追溯。
+所有「结论核对」均指：下载或打开来源后，逐节比对本站正文所陈述的定理/界/定义。
+
+## 一、任务书指定入口的核实结果
+
+| # | 入口 | 查阅日状态 | 处理 |
+|---|------|-----------|------|
+| 1 | CMU 15-852 sched.html | ✓ 200 可访问（Spring 2024，Blelloch） | 直接引用；其阅读清单用于追溯原始论文 |
+| 2 | CMU 15-210 parallelism.pdf | ✗ 404 | Wayback 2025-08-27 副本下载并逐页提取文本核对（6 页全文） |
+| 3 | MIT 6.172 L13 Cilk | ✓ 200 可访问（Fall 2018，Schardl 主讲） | 引用讲次主题与 work-first 原则 |
+| 4 | UC Berkeley CS267 | ✓ 200 可访问（Spring 1996，Demmel） | 引用主页讲次目录（矩阵乘、排序、Poisson、内存层次） |
+| 5 | CMU 15-418 schedule.html | ✗ 404（路径随学期切换） | AFS Spring 2025 镜像 + Wayback 2025-10-10 副本核对讲次名称 |
+
+## 二、关键结论的逐条核对（来源 → 结论）
+
+### S2 Blelloch/Dhulipala/Sun《Introduction to Parallel Algorithms》(2026-02-01 草稿, 59 页)
+下载 PDF（965 KB）用 pypdf 提取全文后逐节核对：
+- §1：并行度 = W/S 的定义动机；工作高效定义。
+- §2（p.5-7）：MP-RAM、fork/join、parfor、`||` 语义；竞争与线性化；「无竞争则所有线性化同结果」。
+- §4.1（p.12-14）：scan 递归版 scanUp/scanDown；不变式「s = 子树左侧元素之和」；**不要求交换律**；W=O(n)、S=O(log n)（二分图模型）；MP-RAM 上 plusScan O(log n/log log n)（Cole-Vishkin）。
+- §4.2（p.15）：filter = 标记→plusScan→写回；O(n) 工作、O(log n) 跨度；flatten。
+- §4.4（p.17-18）：二路 D&C 归并 W=O(m)、D=O(log² m)；√n 路（f(n)=√n + 双二分）W=O(m)、D=O(log m)；**Bound 4.1**：二分图模型 O(n)/O(log n)，MP-RAM O(n)/O(log log n)；实用变体 f(n)=0.1n/log n。
+- §5.1（p.20-21）：归并排序 W=O(n log n)；MP-RAM S=O(log n log log n)；二分图模型 S=O(log² n)。
+- §5.2（p.21-23）：快排期望工作 O(n log n)（E[B] < 2n ln n）；Chernoff（定理 5.1）+ union bound → 深度 O(log n) w.h.p. → 跨度 O(log² n) w.h.p.。
+- §5.4（p.23-24）：计数排序稳定、O(n+m)；基数排序 O(cn)；**开放问题**：[0:n^c], c>1 整数 O(n) 工作 + polylog 跨度排序。
+- §6.2（p.26-27）：并行 BFS O(m) 工作、O(diam·log n) 深度（TS-MP-RAM）；test-and-set 去重；**一般图 polylog 深度 BFS 树未解**。
+- §6.6（p.32-35）：Luby MIS；**定理 6.2** 每轮期望移除 ≥ 一半边；E[M_i] ≤ m·β^i（条件期望连乘，β=1/2）；Markov → 轮数 O(log m) w.h.p.；「保留顶点比例可能 > 1/2」。
+- §8.1（p.52-53）：PRAM 同步语义（读先于写）；EW/ACW/PCW 命名（对应 EREW/CREW/CRCW-arbitrary/CRCW-priority）。
+- §8.3（p.53-54）：最优调度 NP-hard（引 Ullman75 = 参考文献 [28]）。
+- §8.4（p.54）：**观察 8.1** 下界 max(w/p, d)；**定理 8.1** p-贪心 ≤ w/p + d；2-近似；忙碌步/不完整步计数证明。
+- §8.5（p.54-56）：工作窃取双端队列（己方底端、窃取顶端）；**定理 8.2** ECP prime 节点；**定理 8.3** w/p + O(d + log(1/ε))，概率 1−ε；Chernoff 证明骨架。
+- 参考文献表核对：[12] Cole-Vishkin 89、[13] CLRS、[23] Shiloach-Vishkin 81、[25] Shun-Dhulipala-Blelloch 14、[28] Ullman 75、[5] Awerbuch 85。
+
+### S3 15-210《Parallelism》章节（Wayback 2025-08-27 副本，6 页全文提取）
+- Def 2.1：顺序组合 W=1+W1+W2, S=1+S1+S2；并行组合 S=1+max(S1,S2)。
+- Ex 2.7：煮蛋例；**贪心上界 W/P + S** 原文陈述。
+- Ex 2.8：并行归并排序 W=O(n lg n)、S=O(lg² n)；百万键时工作 >10⁷、跨度 <500。
+- Def 2.2：工作高效定义；§3.2「先减工作再降跨度」。
+- Ex 2.3：32 核实测表（排序 2.9→0.095s 等）；能耗论证（频率立方 → 能量）。
+
+### S7 Karp & Ramachandran 1990（CMU 镜像 PDF 可达）
+- EREW/CREW/CRCW 定义与强弱关系；COMMON/ARBITRARY/PRIORITY 写规则；多项式处理器下 n 位乘法 Ω(log n/log log n)。
+
+### S8 Hillis & Steele 1986（ACM 页面元数据 + 检索摘要）
+- 树形求和 O(log n)（O(n) 处理器）；doubling 步长前缀和；O(n) 处理器 O(log n) 时间；Connection Machine 实测。
+- 工作量精确计数 n·log₂n − n + 1 由本站实现逐步计数验证（verify.mjs），与文献 O(n log n) 一致。
+
+### S9 Brent 1974（作者出版物页，引理原文）
+- **Lemma 2**：t 步 q 操作（无限处理器）→ p 处理器 t + (q−t)/p 步。本站第 2 章同时给出 S2 定理 8.1 的 w/p + d 版本并说明两者关系（Brent 更紧）。
+
+### S10 Gustafson 1988（作者页面全文）
+- Amdahl 表述 Speedup = 1/(s + p/N)；「运行时间恒定、规模随处理器扩展」假设对比；σ(p−1) 折扣形式。
+
+### S12 Luby 1986（CMU 镜像 PDF 可达）
+- MIS 原始文献存在性核对；算法描述以 S2 §6.6 整理版为准（含定理 6.2 证明）。
+
+### S13/S14/S18/S21（CMU paralg papers 镜像，HTTP 200）
+- Cole88、Valiant75、ShiloachVishkin81、ShunDhulipalaBlelloch14 PDF 均 200 可达；本站仅按 S2 转述引用其结论与历史地位，未逐行核对原文（在 sources.js 中如实标注）。
+
+## 三、二手核对（未下载原文，书目交叉核对）
+
+- S11 Amdahl 1967：经 S10 与 Springer 百科词条「Amdahl's Law」交叉核对；正文仅用公认结论。
+- S15 Ullman 1975：经 S2 参考文献 [28] 核对。
+- S16 Cole-Vishkin 1989：经 S2 [12] 核对。
+- S17 Miller-Reif 1989：经 S1 阅读清单核对。
+- S19 Arora-Blumofe-Plaxton：经 S1 阅读清单核对条目名与年份。
+- S20 Awerbuch 1985：经 S2 [5] 核对。
+- S22 Blelloch 1990 TR：经检索摘要核对标题/年份。
+- P 完全典范 CVP、NC≠P 开放：标准教科书结论，**标记二手**（第 9 章 callout）。
+
+## 四、补充来源（检索发现，可达）
+
+- S23 GPU Gems 3 Ch.39（NVIDIA 开发者站，公开）：CUDA 扫描三层实现。
+- S24 MIT 18.337 2004 L3：p 处理器前缀和 O(n/p + log p)。
+- MIT OCW 站点级许可 CC BY-NC-SA 4.0（仅链接不转载）。
+
+## 五、缺口与未核实项（明示）
+
+1. 1967 Amdahl 原文扫描件未获取（二手标记）。
+2. CVP P 完全、NC≠P 的原始论文（Cook 1974 / Jones 系列）未逐行核对（二手标记）。
+3. CS267 1996 各讲 HTML 未逐篇下载；引用限于主页可见讲次标题与日期。
+4. MIT 6.172 L13 视频/文字稿未逐句核对；引用限于 OCW 页面描述（work-first 原则）。
+5. MIS/CC 去随机化的「开放」状态：本站未找到 2026 年的权威综述直接陈述，按领域共识标记为「开放（本站标记）」并提示回溯最新文献。
+6. Cole-Vishkin 在 MP-RAM 上的前缀和/排名最优界：仅经 S2 §4.1 转述引用。
+
+## 六、研究过程工具记录
+
+- 抓取：webfetch（HTML 页面）、curl（PDF/状态码）、Wayback availability API + 副本下载。
+- PDF 文本提取：python3 + pypdf 7.4.2（环境无 pdftotext）。
+- 临时文件位于 /private/var/folders/.../T/opencode/（parallelism-archived.pdf/txt、paralg-parallel.pdf/txt），**未进入站点目录**；站点不分发任何第三方原文。
+
+## 七、第二轮审校研究记录（2026-12-24 同日）
+
+触发：用户指出第 9 章把「确定性 MIS / 无向连通性 polylog 深度」列为开放问题是错误。
+检索与核对结果（均为检索全文摘录核对，未逐篇下载原文，来源页状态标 excerpt）：
+
+1. **MIS 确定性 NC**：Karp–Wigderson（STOC'84/85）首个确定性 NC 算法 O(log⁴ n)；
+   Luby 1986 摘要明言「second strategy … removing randomization … establishes that the MIS
+   problem is in NC²」（CMU 镜像 PDF 摘录）；双线性去随机化（arXiv:1711.08494 / Algorithmica）
+   Õ(log² n)、(m+n)n^o(1) 处理器；FOCS 2025 定理 I.1：(m+n)·polyloglog 工作 + poly(log n) 深度；
+   arXiv:2608.08296（Hutton–Melrod，2026）与 Ghaffari–Jiang：O(n+m) 工作——工作高效确定性 MIS 已解决。
+   → 第 9 章原「开放」行删除，改为已知结果链 + 真正开放项（传递闭包瓶颈等）。
+2. **无向连通性**：IAS 讲稿摘录「STCONN ∈ NC² by repeatedly squaring the adjacency matrix」；
+   单调电路深度下界 Ω(log² n)（Karchmer–Wigderson）；「transitive closure bottleneck …
+   resisted many attacks」= polylog 深度 + 近线性规模仍开放；Reingold 2008 为**顺序** logspace 结果
+   （L 类），与并行深度问题不同轴。→ 第 6/9 章区分「决策问题 ∈ NC²」与「工作高效/树构造开放」。
+3. **分布式模型**：STOC 2020 摘要明言解决 Linial 的确定性分布式 MIS 问题（polylog 确定性网络分解）。
+   → 第 9 章加「模型 × 年代」维度。
+4. **RNC 误差定义**：三个约定并存——哈佛 CS225（≥1/2、单边）、ETH 章节（≥2/3 + 放大练习）、
+   Ruzzo 专著（≤1/4）。→ 第 9 章 9.3 改为约定依赖陈述 + 放大前提（独立重复）。
+5. **整数排序**：Sen 2003（Acta 镜像 PDF 摘录）：字长 n^ε 时 [1,n^c] 最优（EREW、O(log n)、n/log n）；
+   §7 明言字长 O(log n) 的最优整数排序开放；CMU 15-451 2025 讲义交叉印证「still an open problem」。
+   Rajasekaran–Reif 1989（SIAM 摘要）：多项式范围随机化最优。→ 第 4/9 章加字长前提。
+6. **Cole 1988**：SIAM 摘要原文「CREW PRAM … n processors … O(log n) time; EREW version … more complex」。
+   → 修正第 5 章「CRCW、n/log n」误记（该误记源于第一轮凭印象书写，未核摘要）。
+7. **Cilk 窃取语义**：OCW L13 文字稿/幻灯片（底端 stack-like push/pop、顶端 steal、乐观无锁 pop）、
+   Blumofe–Leiserson JACM 1998 摘录（top/bottom 语义、迁移线程从 top 移除）、
+   Cilk-5 论文摘录（贼从 head 偷单个过程、fast→slow clone）、Leiserson 2006 讲义（期望界伪证明）。
+   → 重写第 7 章 7.2；删除未核实的「chunk 半队列」「新任务局部性」说法。
+8. **粒度练习 vs 模拟**：node 实测（depth 3 / p=3 / seed 5）：轮数 7/10/16/28、绝对窃取 6/7/9/15、
+   单位窃取率 0.75→0.23、轮数/下界 2.6→1.3。原练习答案「窃取显著减少」与模拟相反（绝对量上升），
+   已按实测重写并把数字固化为 verify.mjs 断言。
+9. **CC 教学版轮数**：node 实测 12 图族（n≤100）hook 外轮 2–4；原「O(log² n) 跨度」为未经证明的
+   转述，改为实测陈述 + 指向原始文献；verify.mjs 增加 ≤6 断言。
+
+遗留（第二轮）：S26–S36 中除 Luby86（S12，已有 PDF）外均为「检索摘录核对」级别；
+若需逐行引用其定理，请下载原文复核（链接见来源页）。

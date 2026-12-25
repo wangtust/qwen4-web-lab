@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}时间线｜Grokking 研究导读{% endblock %}
+
+{% block body %}
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="{{ rel }}index.html">首页</a><span class="sep">›</span>时间线
+</nav>
+
+<h1>可筛选时间线</h1>
+<p class="lede">按首次公开年份排序（arXiv v1 日期）。领域演化：2022 合成任务发现现象 → 2023 机制逆向 → 2024 真实数据与理论严格化 → 2025+ 数值稳定性、统计物理与统一理论。</p>
+
+<div class="chips" role="group" aria-label="按专题筛选">
+  <button class="chip chip-test" data-tf="" aria-pressed="true">全部</button>
+  {% for t in topics %}<button class="chip chip-test" data-tf="{{ t.slug }}" aria-pressed="false">{{ t.title }}</button>{% endfor %}
+</div>
+<div class="ctl-row">
+  <span class="ctl"><label for="tl-task">任务</label><select id="tl-task"><option value="">全部</option>{% for v in facets.task %}<option>{{ v }}</option>{% endfor %}</select></span>
+  <span class="ctl"><label for="tl-year">年代</label><select id="tl-year"><option value="">全部</option>{% for v in facets.year %}<option>{{ v }}</option>{% endfor %}</select></span>
+</div>
+
+<ul class="timeline" id="timeline">
+  {% for p in papers %}
+  <li data-topics="{{ p.topics|join(',') }}" data-task="{{ p.task }}" data-year="{{ p.year }}">
+    <span class="tl-year">{{ p.year }}</span>
+    <div class="tl-item">
+      <a href="{{ rel }}pages/paper-{{ p.id }}.html">{{ p.short_title }}</a>
+      <div class="tl-meta">{% if p.arxiv_id %}arXiv:{{ p.arxiv_id }} ·{% endif %} {{ p.authors_short }} · {{ p.venue }} · {{ p.task }} / {{ p.model }}</div>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+<p class="fig-cap">同年内按 arXiv 编号排序。年份为 arXiv v1 提交年；正式发表年份可能不同（见各详情页）。</p>
+{% endblock %}

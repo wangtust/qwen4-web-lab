@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jeffares et al.（望远镜透镜）｜论文详情｜Grokking 研究导读</title>
+<meta name="description" content="Deep Learning Through A Telescoping Lens: A Simple Model Provides Empirical Insights On Grokking, Gradient Boosting &amp; Beyond（Alan Jeffares 等 3 人，2024）的中文导读：研究问题、原理推导、证据与复现、结论局限、论文关系与原文定位。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script defer src="../assets/js/site.js?v=20261224"></script>
+
+</head>
+<body>
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="../index.html" aria-label="返回首页">
+      <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+        <path d="M1 8 H18 L27 23" fill="none" stroke="#C64B12" stroke-width="2.6"/>
+        <path d="M1 14 H22" fill="none" stroke="#3A6EA5" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="logo-text">Grokking 研究导读</span>
+        <span class="logo-sub">PHASE TRANSITION LAB NOTES</span>
+      </span>
+    </a>
+    <button class="btn-mini nav-toggle" aria-expanded="false" aria-controls="mainnav" onclick="
+      const n=document.getElementById('mainnav');const o=n.classList.toggle('open');
+      this.setAttribute('aria-expanded',o);">菜单</button>
+    <nav class="main" id="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../pages/route-beginner.html">入门路线</a>
+      <a href="../pages/topics.html">研究专题</a>
+      <a href="../pages/papers.html">论文索引</a>
+      <a href="../pages/figures.html">机制与实验</a>
+      <a href="../pages/timeline.html">时间线</a>
+      <a href="../pages/glossary.html">术语表</a>
+      <a href="../pages/about.html">关于与资料</a>
+    </nav>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="搜索论文 / 术语…"
+             autocomplete="off" aria-label="站内搜索"
+             data-rel="../">
+      <div class="search-results" id="search-results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="../index.html">首页</a><span class="sep">›</span><a href="../pages/papers.html">论文索引</a><span class="sep">›</span>Jeffares et al.（望远镜透镜）
+  <span class="sep">›</span><a href="../pages/topic-delay.html">为什么泛化会延迟</a><span class="sep">/</span><a href="../pages/topic-boundaries.html">现象的边界</a>
+</nav>
+
+<h1>
+  透过望远镜透镜看深度学习：一个简单模型对 Grokking、梯度提升等的实证洞察
+  <span class="en-title">Deep Learning Through A Telescoping Lens: A Simple Model Provides Empirical Insights On Grokking, Gradient Boosting &amp; Beyond</span>
+</h1>
+
+<div class="badges">
+  
+  <span class="badge b-teal">本站已深读</span>
+  
+  <a class="badge b-train" href="../pages/topic-delay.html" style="text-decoration:none">为什么泛化会延迟</a><a class="badge b-train" href="../pages/topic-boundaries.html" style="text-decoration:none">现象的边界</a>
+  
+  <span class="badge">NeurIPS) 2024</span>
+  <span class="badge b-amber">难度：进阶</span>
+</div>
+
+<div class="specimen" aria-label="论文元数据（已联网核验）">
+  <div class="spec-row"><span class="spec-key">作者</span><span class="spec-val">Alan Jeffares, Alicia Curth, Mihaela van der Schaar</span></div>
+  <div class="spec-row"><span class="spec-key">年份 / 状态</span><span class="spec-val">2024 · NeurIPS) 2024 · arXiv v1（本地）= 线上最新 v1</span></div>
+  
+  <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2411.00247">https://arxiv.org/abs/2411.00247</a> · <a href="https://arxiv.org/pdf/2411.00247v1">PDF 原文</a></span></div>
+  
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2411.00247_telescoping-lens-Jeffares2024.pdf</code>（29 页）· <a href="../../2411.00247_telescoping-lens-Jeffares2024.pdf">打开本地 PDF</a></span></div>
+  
+</div>
+
+<div class="paper-layout">
+  <div class="paper-main">
+    
+    <div class="quiz" style="border-style:solid;border-left:3px solid var(--test)">
+      <div class="quiz-q">这篇论文要回答的问题</div>
+      <p style="margin-bottom:0">树集成（梯度提升）里也有 grokking 吗？这篇 NeurIPS 论文用一个可完全可视化的『望远镜』模型（树集成）展示：延迟泛化来自组件按难度依次被学会——简单模型也能承载复杂现象的直觉。</p>
+    </div>
+    
+    <h2 id="sec-1"><span class="sec-no">§1</span>研究问题与贡献</h2>
+<p><strong>空缺</strong>：树集成/梯度提升里有没有 grokking 式的延迟？剑桥的 NeurIPS 2024 论文提出「望远镜透镜」（telescoping lens）：把训练好的网络近似为<strong>一阶近似序列的 telescoping 组合</strong>，构成可操作的实证分析工具；在双下降、grokking、线性模式连通性等案例中导出新实证洞察（<span class="ref"><a href="https://arxiv.org/pdf/2411.00247v1#page=1">p.1</a></span> 摘要）。</p>
+<p><strong>贡献</strong>：(1) 望远镜分解工具（把轨迹拆成逐阶段一阶贡献）；(2) 三案例研究（含 grokking）的新洞察；(3) 与 gradient boosting 视角的连接（标题「Grokking, Gradient Boosting &amp; Beyond」）。</p>
+<h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
+<p><strong>望远镜分解</strong>：最终函数 $f = f_0 + \sum_{s} (f_{s} - f_{s-1})$，其中 $f_s$ 是第 $s$ 阶段（或第 $s$ 层/步）的近似——逐段测量贡献，定位 grokking 前后哪一段贡献突变。与 Hu 的 HMM 互补：HMM 离散化状态序列，望远镜线性化贡献序列。</p>
+<div class="site-math"><span class="math-kind">本站补充推导 · boosting 视角的 grokking</span>
+<p>梯度提升 = 逐轮拟合残差：前几轮拟合「平均模式」（简单结构），后几轮拟合残差（逐样本噪声）→ 天然的两阶段 = 记忆/泛化竞争的 boosting 版。grokking 形态对应：前段残差损失快速下降（简单结构习得）、测试指标不动；后段残差被结构化解吸收 → 测试跃升。望远镜透镜可把「哪一轮开始结构解接管」读出来——这是 boosting 模型上 grokking 的可测量定义。</p>
+</div>
+
+<h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
+<ul>
+<li><strong>三案例研究（含 grokking）</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2411.00247v1#page=1">p.1</a></span> 摘要及正文）；</li>
+<li><strong>与 gradient boosting 的联系</strong>（标题/正文）；</li>
+<li><strong>原文未报告</strong>：分解近似误差的界；跨任务普适性汇总。</li>
+</ul>
+<h2 id="sec-4"><span class="sec-no">§4</span>结论与局限</h2>
+<p><strong>结论</strong>：<span class="badge b-teal">原文实验</span>。简单可操作模型可承载对复杂现象的实证洞察；boosting 侧存在 grokking 同构。</p>
+<p><strong>适用条件</strong>：一阶近似在强非线性阶段可能失效；工具性论文（解释框架而非新现象主张）。</p>
+<h3 id="sec-5">自测题</h3>
+<p><strong>问</strong>：望远镜透镜与进度度量的关系？
+<strong>答</strong>：前者是分析工具（分解贡献）、后者是监控量；组合使用可把「指标变化」归因到「贡献变化」——例如 restricted loss 下降时望远镜分解显示哪一段一阶贡献在增长。</p>
+<h2 id="sec-6"><span class="sec-no">§5</span>论文关系</h2>
+<p><strong>明确引用</strong>：引用 Power、Hu（HMM 对照）、boosting 文献（Freund &amp; Schapire 传统）。</p>
+<p><strong>编辑归类</strong>：「怎样提前观察」家族的工具分支；与 Hu（HMM）、Notsawo（早期曲线）构成「动态分解/预测」三连；boosting 视角与 Miller/Mallinar 的非神经家族互补（算法侧 vs 模型侧）。</p>
+    
+
+    
+    <h2 id="locate"><span class="sec-no">§L</span>原文定位</h2>
+    <p class="fig-cap">页码口径说明：「文件页序」= 本地 PDF 的物理页；「印刷页码」= 论文自身页脚编号。两者不一致时以括号注明。链接指向 arXiv 原文对应页（浏览器 PDF 片段定位）。</p>
+    <div class="table-scroll locate">
+    <table class="data">
+      <thead><tr><th>结论 / 细节</th><th>位置</th><th>证据类型</th><th>原文</th></tr></thead>
+      <tbody>
+      
+      <tr>
+        <td>三阶段定义：记忆（训练损失降、测试不动）→平台（双停滞）→泛化（测试骤升）；困惑主要在平台期</td>
+        <td><span class="ref">§1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2411.00247v1#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Fig. 1 示例曲线：训练损失 1000 epoch 内近零；1000–4000 epoch 停滞；4000–8000 epoch 测试准确率收敛</td>
+        <td><span class="ref">Fig. 1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2411.00247v1#page=2">PDF 第 2 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>§4 系统梳理 11 种解释：Stumbling in the Dark、LU 机制、Slingshot、Kernel/Rich、Low Complexity、Competing Sub-Networks、Maximal Margin、Different Convergence Rates、Detour States、Good Representation、Numerical Stability（+Summary）</td>
+        <td><span class="ref">§4.1–4.12</span></td>
+        <td><span class="badge b-train">编辑归类</span></td>
+        <td><a href="https://arxiv.org/pdf/2411.00247v1#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Barak et al. 对 Stumbling in the Dark 的五项反证：无幸运初始化、无更快轨迹、收敛时间不服从幂律、多副本不加速、存在持续改善的隐藏进度</td>
+        <td><span class="ref">§4.1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2411.00247v1#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>许可：CC BY-NC-ND 4.0（据首页声明）；ACM Comput. Surv. 58(13) Art. 327, June 2026, DOI 10.1145/3814603</td>
+        <td><span class="ref">首页脚注 + ACM Reference Format</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2411.00247v1#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      </tbody>
+    </table>
+    </div>
+    
+  </div>
+
+  <aside class="toc" aria-label="本页目录">
+    <div class="toc-title">本页目录</div>
+    <a class="" href="#sec-1">§1研究问题与贡献</a>
+<a class="" href="#sec-2">§2原理与推导</a>
+<a class="" href="#sec-3">§3证据与复现</a>
+<a class="" href="#sec-4">§4结论与局限</a>
+<a class="l3" href="#sec-5">自测题</a>
+<a class="" href="#sec-6">§5论文关系</a>
+    
+    <div class="toc-title" style="margin-top:1.2rem">相关交互实验</div>
+    
+  </aside>
+</div>
+
+<nav class="pager" aria-label="前后篇">
+  <a href="../pages/paper-2410-07041-repeated-examples-charton2024.html"><span class="pager-dir">← 上一篇（按 arXiv 号/年份）</span>Charton &amp; Kempe（重复样本）</a>
+  <a href="../pages/paper-2412-04619-sometimes-i-am-a-tree.html" style="text-align:right"><span class="pager-dir">下一篇 →</span>Qin et al.（树与竞争）</a>
+</nav>
+
+</main>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div>
+      <strong>Grokking 研究导读与机制实验室</strong><br>
+      基于本地 55 篇 PDF 资料库构建 · 资料核验日期 2026-12-24<br>
+      正文为本站原创中文讲解；论文原文版权归原作者。原 PDF 仅在本地目录保存，本站不随附分发。
+    </div>
+    <div>
+      构建与验证说明见 <a href="../README.md">website/README.md</a><br>
+      <a href="../pages/about.html">方法论与来源标注</a> ·
+      <a href="../docs/PROGRESS.md">进度日志</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

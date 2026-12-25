@@ -1,0 +1,27 @@
+[
+ {
+  "file": "repro-P17-frac0.4-wd1.0-p17.json",
+  "label": "P=17 模加 · 40% 数据 · wd=1.0 · lr=0.0001 · 100000 步",
+  "tag": "repro"
+ },
+ {
+  "file": "repro-P31-frac0.4-wd0.0-nowd2.json",
+  "label": "P=31 模加 · 40% 数据 · wd=0.0 · lr=0.0001 · 40000 步",
+  "tag": "repro"
+ },
+ {
+  "file": "repro-P31-frac0.4-wd1.0-long.json",
+  "label": "P=31 模加 · 40% 数据 · wd=1.0 · lr=0.0001 · 200000 步",
+  "tag": "repro"
+ },
+ {
+  "file": "repro-P31-frac0.4-wd1.0-main2.json",
+  "label": "P=31 模加 · 40% 数据 · wd=1.0 · lr=0.0001 · 60000 步",
+  "tag": "repro"
+ },
+ {
+  "file": "repro-P31-frac0.4-wd3.0-wd3.json",
+  "label": "P=31 模加 · 40% 数据 · wd=3.0 · lr=0.0001 · 60000 步",
+  "tag": "repro"
+ }
+]

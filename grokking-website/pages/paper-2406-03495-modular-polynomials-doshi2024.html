@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doshi et al.（模多项式）｜论文详情｜Grokking 研究导读</title>
+<meta name="description" content="Grokking Modular Polynomials（Darshil Doshi 等 4 人，2024）的中文导读：研究问题、原理推导、证据与复现、结论局限、论文关系与原文定位。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script defer src="../assets/js/site.js?v=20261224"></script>
+
+</head>
+<body>
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="../index.html" aria-label="返回首页">
+      <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+        <path d="M1 8 H18 L27 23" fill="none" stroke="#C64B12" stroke-width="2.6"/>
+        <path d="M1 14 H22" fill="none" stroke="#3A6EA5" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="logo-text">Grokking 研究导读</span>
+        <span class="logo-sub">PHASE TRANSITION LAB NOTES</span>
+      </span>
+    </a>
+    <button class="btn-mini nav-toggle" aria-expanded="false" aria-controls="mainnav" onclick="
+      const n=document.getElementById('mainnav');const o=n.classList.toggle('open');
+      this.setAttribute('aria-expanded',o);">菜单</button>
+    <nav class="main" id="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../pages/route-beginner.html">入门路线</a>
+      <a href="../pages/topics.html">研究专题</a>
+      <a href="../pages/papers.html">论文索引</a>
+      <a href="../pages/figures.html">机制与实验</a>
+      <a href="../pages/timeline.html">时间线</a>
+      <a href="../pages/glossary.html">术语表</a>
+      <a href="../pages/about.html">关于与资料</a>
+    </nav>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="搜索论文 / 术语…"
+             autocomplete="off" aria-label="站内搜索"
+             data-rel="../">
+      <div class="search-results" id="search-results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="../index.html">首页</a><span class="sep">›</span><a href="../pages/papers.html">论文索引</a><span class="sep">›</span>Doshi et al.（模多项式）
+  <span class="sep">›</span><a href="../pages/topic-learns.html">模型学到了什么</a>
+</nav>
+
+<h1>
+  Grokking 模多项式
+  <span class="en-title">Grokking Modular Polynomials</span>
+</h1>
+
+<div class="badges">
+  
+  <span class="badge b-teal">本站已深读</span>
+  
+  <a class="badge b-train" href="../pages/topic-learns.html" style="text-decoration:none">模型学到了什么</a>
+  
+  <span class="badge">ICLR 2024 Workshop</span>
+  <span class="badge b-amber">难度：深入</span>
+</div>
+
+<div class="specimen" aria-label="论文元数据（已联网核验）">
+  <div class="spec-row"><span class="spec-key">作者</span><span class="spec-val">Darshil Doshi, Tianyu He, Aritra Das, Andrey Gromov</span></div>
+  <div class="spec-row"><span class="spec-key">年份 / 状态</span><span class="spec-val">2024 · ICLR 2024 Workshop · arXiv v1（本地）= 线上最新 v1</span></div>
+  
+  <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2406.03495">https://arxiv.org/abs/2406.03495</a> · <a href="https://arxiv.org/pdf/2406.03495v1">PDF 原文</a></span></div>
+  
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2406.03495_modular-polynomials-Doshi2024.pdf</code>（11 页）· <a href="../../2406.03495_modular-polynomials-Doshi2024.pdf">打开本地 PDF</a></span></div>
+  
+</div>
+
+<div class="paper-layout">
+  <div class="paper-main">
+    
+    <div class="quiz" style="border-style:solid;border-left:3px solid var(--test)">
+      <div class="quiz-q">这篇论文要回答的问题</div>
+      <p style="margin-bottom:0">哪些模多项式任务能被网络学会、哪些永远只会被死记？这篇论文给出解析解与可学习性分类：任务函数在傅里叶基下的稀疏度决定 grok 的成败。</p>
+    </div>
+    
+    <h2 id="sec-1"><span class="sec-no">§1</span>研究问题与贡献</h2>
+<p><strong>空缺</strong>：网络 readily 学会模算术的<strong>一部分</strong>任务、对其余失败，且架构/训练策略不改变这一局限；同时模加已有解析解（Gromov）。马里兰大学的 ICLR 2024 workshop 论文：(i) 把解析解类扩展到<strong>模乘</strong>与<strong>多项项模加</strong>，并证明训练后的网络在 grokking 时学到<strong>类似解</strong>；(ii) 用「expert」解<strong>组合</strong>构造在<strong>任意</strong>模算术任务上泛化的网络（<span class="ref"><a href="https://arxiv.org/pdf/2406.03495v1#page=1">p.1</a></span> 摘要 (i)(ii)）；(iii) 给出<strong>可学习性分类</strong>：哪些任务可 grok、哪些只能记忆。</p>
+<p><strong>分类判据</strong>：任务函数在傅里叶基下的<strong>谱稀疏度</strong>——稀疏任务可 grok、弥散任务只能记忆。这为 Power 的失败案例（$x^3+xy^2+y \bmod 97$ 始终不泛化）给出预测性解释。</p>
+<h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
+<p><strong>expert 组合</strong>：把各任务的解析特征块拼接/门控——相当于手工构造「多任务电路」，与 Chughtai 的表示论算法同属构造性路线；组合的可行性来自谱稀疏任务的特征块<strong>互不干扰</strong>（支撑集不相交或正交）。</p>
+<div class="site-math"><span class="math-kind">本站补充推导 · 谱稀疏度的手算判据</span>
+<p>任务函数 $f:\mathbb{Z}_p^2\to\mathbb{Z}_p$ 的二维 DFT 系数 $\hat f(k_1,k_2)$。若 $\hat f$ 集中在 $O(1)$ 个系数上（如 $a+b$：支撑在 $(k,k)$ 与 $(P-k,P-k)$ 对角线；模乘经原根映射后同样稀疏），网络可用 $O(1)$ 个特征单元表达 → 样本效率高 → 可 grok。若 $\hat f$ 弥散（如随机二元运算表：$O(p^2)$ 个系数各占 $O(p^{-1})$），表达需 $\Omega(p^2)$ 单元 → 记忆相即终态 → 「只能记忆」。判据可手算：对 $p=5$ 的加法表算 DFT 得对角支撑；对随机表算得平坦谱——两者对比即分类的最小实例。</p>
+</div>
+
+<h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
+<ul>
+<li><strong>解析解扩展 + 训练收敛验证</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2406.03495v1#page=1">p.1</a></span> 摘要 (i)）；</li>
+<li><strong>组合构造实验</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2406.03495v1#page=1">p.1</a></span> 摘要 (ii)：任意模算术任务泛化）；</li>
+<li><strong>可学习性分类</strong>（摘要判据：谱稀疏度）；</li>
+<li><strong>原文未报告</strong>：分类的完备证明（哪些任务在边界上）；transformer 上的验证（以 MLP 为主）。</li>
+</ul>
+<h2 id="sec-4"><span class="sec-no">§4</span>结论与局限</h2>
+<p><strong>结论</strong>：<span class="badge b-plum">理论构造</span> + <span class="badge b-teal">原文实验</span>。任务的可 grok 性由解析结构（谱稀疏度）决定；组合构造可突破单任务限制。</p>
+<p><strong>适用条件</strong>：MLP 设定为主；谱判据是充分非必要方向的启发（边界任务未刻画）；workshop 篇幅。</p>
+<h3 id="sec-5">自测题</h3>
+<p><strong>问</strong>：该分类对「为什么 transformer 在部分任务上 grok 部分不 grok」的预测？
+<strong>答</strong>：按谱稀疏度预测：稀疏任务 grok、弥散任务不 grok——与 Power 的 $x^3+xy^2+y$ 失败案例、Doshi-13061 的噪声临界一致：失败不是优化运气而是任务的信息结构。</p>
+<h2 id="sec-6"><span class="sec-no">§5</span>论文关系</h2>
+<p><strong>明确引用</strong>：引用 Gromov（解析解传统）、Nanda；与 Furuta 2402.16726 同专题对照（实证解剖 vs 解析分类）。</p>
+<p><strong>编辑归类</strong>：「模型学到了什么」+「现象与条件」双归属（可学习性=条件）；谱稀疏度判据与本站图解 2/3 的频谱展示直接对应；与 Mohamadi 的核区下界互补（下界=信息论侧、谱判据=表达侧）。</p>
+    
+
+    
+    <h2 id="locate"><span class="sec-no">§L</span>原文定位</h2>
+    <p class="fig-cap">页码口径说明：「文件页序」= 本地 PDF 的物理页；「印刷页码」= 论文自身页脚编号。两者不一致时以括号注明。链接指向 arXiv 原文对应页（浏览器 PDF 片段定位）。</p>
+    <div class="table-scroll locate">
+    <table class="data">
+      <thead><tr><th>结论 / 细节</th><th>位置</th><th>证据类型</th><th>原文</th></tr></thead>
+      <tbody>
+      
+      <tr>
+        <td>三阶段定义：记忆（训练损失降、测试不动）→平台（双停滞）→泛化（测试骤升）；困惑主要在平台期</td>
+        <td><span class="ref">§1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2406.03495v1#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Fig. 1 示例曲线：训练损失 1000 epoch 内近零；1000–4000 epoch 停滞；4000–8000 epoch 测试准确率收敛</td>
+        <td><span class="ref">Fig. 1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2406.03495v1#page=2">PDF 第 2 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>§4 系统梳理 11 种解释：Stumbling in the Dark、LU 机制、Slingshot、Kernel/Rich、Low Complexity、Competing Sub-Networks、Maximal Margin、Different Convergence Rates、Detour States、Good Representation、Numerical Stability（+Summary）</td>
+        <td><span class="ref">§4.1–4.12</span></td>
+        <td><span class="badge b-train">编辑归类</span></td>
+        <td><a href="https://arxiv.org/pdf/2406.03495v1#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Barak et al. 对 Stumbling in the Dark 的五项反证：无幸运初始化、无更快轨迹、收敛时间不服从幂律、多副本不加速、存在持续改善的隐藏进度</td>
+        <td><span class="ref">§4.1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2406.03495v1#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>许可：CC BY-NC-ND 4.0（据首页声明）；ACM Comput. Surv. 58(13) Art. 327, June 2026, DOI 10.1145/3814603</td>
+        <td><span class="ref">首页脚注 + ACM Reference Format</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2406.03495v1#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      </tbody>
+    </table>
+    </div>
+    
+  </div>
+
+  <aside class="toc" aria-label="本页目录">
+    <div class="toc-title">本页目录</div>
+    <a class="" href="#sec-1">§1研究问题与贡献</a>
+<a class="" href="#sec-2">§2原理与推导</a>
+<a class="" href="#sec-3">§3证据与复现</a>
+<a class="" href="#sec-4">§4结论与局限</a>
+<a class="l3" href="#sec-5">自测题</a>
+<a class="" href="#sec-6">§5论文关系</a>
+    
+    <div class="toc-title" style="margin-top:1.2rem">相关交互实验</div>
+    
+  </aside>
+</div>
+
+<nav class="pager" aria-label="前后篇">
+  <a href="../pages/paper-2406-02550-learning-to-grok-icl-he2024.html"><span class="pager-dir">← 上一篇（按 arXiv 号/年份）</span>He et al.（ICL 涌现）</a>
+  <a href="../pages/paper-2407-12332-why-do-you-grok-mohamadi2024.html" style="text-align:right"><span class="pager-dir">下一篇 →</span>Mohamadi et al.（理论分析）</a>
+</nav>
+
+</main>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div>
+      <strong>Grokking 研究导读与机制实验室</strong><br>
+      基于本地 55 篇 PDF 资料库构建 · 资料核验日期 2026-12-24<br>
+      正文为本站原创中文讲解；论文原文版权归原作者。原 PDF 仅在本地目录保存，本站不随附分发。
+    </div>
+    <div>
+      构建与验证说明见 <a href="../README.md">website/README.md</a><br>
+      <a href="../pages/about.html">方法论与来源标注</a> ·
+      <a href="../docs/PROGRESS.md">进度日志</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}关于本站：方法论、来源与验证｜Grokking 研究导读{% endblock %}
+
+{% block body %}
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="{{ rel }}index.html">首页</a><span class="sep">›</span>关于与资料
+</nav>
+
+<h1>关于本站：方法论、来源与验证</h1>
+
+<div class="wrap-narrow">
+<h2><span class="sec-no">§1</span>本站是什么</h2>
+<p>
+本站是围绕本地 55 篇 grokking（延迟泛化）论文 PDF 建立的中文互动导读。
+目标读者：学过线性代数、概率与神经网络基础的读者。
+每篇论文都有独立详情页，从「一个问题 + 直观例子」开始，展开研究问题与贡献、原理与推导、证据与复现、结论与局限、论文关系与原文定位。
+</p>
+
+<h2><span class="sec-no">§2</span>资料库与核验方法</h2>
+<ul>
+  <li><strong>本地资料</strong>：55 份 PDF（48 篇 arXiv + 7 篇非 arXiv），保存于上一级目录，本站不随附分发原文件。</li>
+  <li><strong>全文提取</strong>：PyMuPDF 提取全文至 <code>extracted/</code>（保留 <code>[[p.N]]</code> 页码标记，N 为文件页序）。提取失真的公式/图表以原页为准。</li>
+  <li><strong>在线核验</strong>（2026-12-24）：48 篇 arXiv 论文经 arXiv API 核对题名、作者、提交/更新日期、版本与评论；本地 PDF 版本戳与线上最新一致（48/48）。7 篇非 arXiv 文献分别经 ACL Anthology、PMLR、OpenReview、Research Square DOI、ACM DOI 核验。</li>
+  <li><strong>官方代码</strong>：openai/grok、neelnanda-io/Grokking、fjzzq2002/pizza、OSU-NLP-Group/GrokkedTransformer、Xuekai-Zhu/Critical-Data-Size 均确认可达。</li>
+  <li><strong>页码口径</strong>：正文与「原文定位」中的页码默认指<strong>本地 PDF 的文件页序</strong>；与论文印刷页码不一致处会注明。</li>
+</ul>
+
+<h2><span class="sec-no">§3</span>证据分级与标注体系</h2>
+<p>每条关键结论标注证据类型，四类来源严格区分：</p>
+<ul>
+  <li><span class="badge b-teal">原文实验</span> 论文中实际做过的实验及其报告数值（附位置）。</li>
+  <li><span class="badge b-plum">理论证明</span> 论文中的定理/命题/推导（附假设与边界）。</li>
+  <li><span class="badge b-amber">作者假说</span> 作者提出但未完全证实的解释或猜想。</li>
+  <li><span class="badge b-train">本站推导/复现</span> 本站补充的教学推导或本地复现实验（与原文推导明确区分；复现固定种子并记录环境）。</li>
+  <li><span class="badge">待核实</span> 无法核实或原文自相矛盾之处，保留具体缺口，不补造细节。</li>
+</ul>
+<p>「论文关系」区分两种边：<strong>明确引用</strong>（论文原文引用，可在参考文献中查证）与<strong>编辑归类</strong>（本站依据内容归入专题或推荐合读）。</p>
+
+<h2><span class="sec-no">§4</span>交互图解的数据来源规则</h2>
+<ul>
+  <li><span class="src-tag src-original"><span class="dot"></span>原文数据</span>：数值取自论文图表/正文，标注出处与页码。</li>
+  <li><span class="src-tag src-repro"><span class="dot"></span>本地复现实验</span>：<code>scripts/repro_grokking.py</code>（numpy，梯度经数值校验），固定种子，原始日志在 <code>data/curves/</code> 与 <code>docs/repro-*.log</code>。未观察到延迟泛化时如实记录。</li>
+  <li><span class="src-tag src-teach"><span class="dot"></span>教学模拟</span>：定性再现论文形态的参数化曲线/构造，参数不是论文测量值。</li>
+  <li><span class="src-tag src-diagram"><span class="dot"></span>示意图</span>：仅表达结构关系。</li>
+</ul>
+
+<h2><span class="sec-no">§5</span>已知缺口与未决问题</h2>
+<ul>
+  <li>部分论文正文仍在分批撰写（进度见 <code>docs/PROGRESS.md</code>）；未撰写完成前，页面提供已核验的元数据与原文入口。</li>
+  <li>跨论文实验对照表只收录已回原文核实的数值，缺失处保留空缺。</li>
+  <li>Nanda et al. 附录 D.1 中关于权重衰减大小与 grok 速度的表述存在原文内部矛盾（文字方向与所报 epoch 数相反），本站在详情页如实并列标注「待核实」。</li>
+  <li>Clock &amp; Pizza 论文 §4 开头一句将 Model A/B 与 Clock/Pizza 的对应关系写反（与 §2–§3 及图注矛盾），详情页已标注。</li>
+  <li>ICLR 2026 预训练论文的 OpenReview 线上标题与本地 PDF 首页措辞略异，已在索引中注明。</li>
+</ul>
+
+<h2><span class="sec-no">§6</span>构建与运行</h2>
+<p>
+本站为静态网站，无外部依赖（KaTeX 已本地化）。构建：<code>python3 scripts/build.py</code>；
+预览：在仓库根目录 <code>python3 -m http.server 8080</code> 后访问 <code>/website/</code>（本地 PDF 链接需要上一级目录可服务）。
+验证：<code>python3 scripts/verify.py</code>（PDF↔页面对应、链接、空白页检查）。详见 <code>website/README.md</code>。
+</p>
+
+<h2><span class="sec-no">§7</span>版权与许可</h2>
+<p>
+论文原文版权归原作者；本站仅保存链接与本地文件定位，不随附分发原论文、原图或官方代码。
+正文讲解与自绘图解为本站原创。ACM 综述原文以 CC BY-NC-ND 4.0 发布（据其首页许可声明），本站不复制其图表。
+</p>
+</div>
+{% endblock %}

@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>为什么泛化会延迟｜研究专题｜Grokking 研究导读</title>
+<meta name="description" content="Grokking（延迟泛化）论文群的中文互动导读：55 篇论文索引、六条研究专题、可交互的机制图解与原文定位。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script defer src="../assets/js/site.js?v=20261224"></script>
+
+</head>
+<body>
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="../index.html" aria-label="返回首页">
+      <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+        <path d="M1 8 H18 L27 23" fill="none" stroke="#C64B12" stroke-width="2.6"/>
+        <path d="M1 14 H22" fill="none" stroke="#3A6EA5" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="logo-text">Grokking 研究导读</span>
+        <span class="logo-sub">PHASE TRANSITION LAB NOTES</span>
+      </span>
+    </a>
+    <button class="btn-mini nav-toggle" aria-expanded="false" aria-controls="mainnav" onclick="
+      const n=document.getElementById('mainnav');const o=n.classList.toggle('open');
+      this.setAttribute('aria-expanded',o);">菜单</button>
+    <nav class="main" id="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../pages/route-beginner.html">入门路线</a>
+      <a href="../pages/topics.html">研究专题</a>
+      <a href="../pages/papers.html">论文索引</a>
+      <a href="../pages/figures.html">机制与实验</a>
+      <a href="../pages/timeline.html">时间线</a>
+      <a href="../pages/glossary.html">术语表</a>
+      <a href="../pages/about.html">关于与资料</a>
+    </nav>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="搜索论文 / 术语…"
+             autocomplete="off" aria-label="站内搜索"
+             data-rel="../">
+      <div class="search-results" id="search-results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="../index.html">首页</a><span class="sep">›</span><a href="../pages/topics.html">研究专题</a><span class="sep">›</span>为什么泛化会延迟
+</nav>
+
+<h1>为什么泛化会延迟</h1>
+<p class="lede">十一种解释假说的对照：电路效率、记忆-泛化竞争、隐式偏置、lazy-to-rich、表征学习、损失景观、局部复杂度。</p>
+<div class="badges">
+  <span class="badge b-teal">编辑归类</span>
+  <span class="badge">论文 20 篇</span>
+  <span class="badge b-solid-test">含精读论文</span>
+</div>
+
+<div class="paper-layout">
+  <div class="paper-main">
+    <h2 id="sec-1"><span class="sec-no">§1</span>概念预备：「延迟」需要一个解释吗？</h2>
+<p>平台期本身不神秘——训练损失近零后梯度消失，参数几乎不动，测试指标当然可以长期不变。真正的问题是：<strong>是什么机制在平台期里把模型从记忆解推向泛化解，以及为什么这个推动是迟来的、又是突然显化的？</strong> 综述（Bertolotti &amp; Cazzola 2026 §4）把现有解释系统梳理为 11 种假说。本页按「解释家族」重组它们，每种给出：主张、成立条件、可检验预测、支持与反例。</p>
+<p><strong>先区分三类陈述</strong>（全站通用）：
+- <strong>理论证明</strong>：在可解模型/简化设定下定理成立（Kumar、Lyu、Mohamadi、Levi）；
+- <strong>实验相关</strong>：某量与 grok 时刻共变（Varma 的范数、DeMoss 的复杂度、Nanda 的进度度量）；
+- <strong>作者假说</strong>：机制叙事未完成证明（slingshot 的因果链、彩票-ticket 等）。</p>
+<h2 id="sec-2"><span class="sec-no">§2</span>机制图景：三个家族、十一种假说</h2>
+<p><strong>家族 A：优化动力学</strong>（延迟=优化轨迹的几何/噪声性质）</p>
+<ul>
+<li><strong>A1 Stumbling in the Dark</strong>（黑暗摸索）：过参数化使零风险集 $\Theta^*$ 连成一片；训练损失近零后，参数在 $\Theta^*$ 内被梯度噪声驱动做随机游走，「摸索」到与泛化解连通的区域才 grok。→ 预测： lucky 初始化更快、多副本并行应加速、收敛时间应服从随机搜索的幂律。</li>
+<li><strong>A2 Slingshot</strong>（弹弓，Thilak）：交叉熵持续推高分类层范数，直到损失面曲率过大，把权重「甩」进另一区域；甩动伴随损失尖峰与泛化跃升。是隐式正则化（与 wd 同效：都阻止范数无界增长）。</li>
+<li><strong>A3 Detour States</strong>（绕行态，Hu）：权重统计量的马尔可夫分解中存在系统拖慢收敛的隐状态；LayerNorm/BatchNorm/skip connection 可把状态链简化为直链从而<strong>消除</strong>绕行。</li>
+<li><strong>A4 Different Convergence Rates</strong>（速率差，Levi 等）：不需要任何复杂机制——训练损失与泛化损失<strong>收敛速率不同</strong>（线性模型里可解析求出），延迟只是速率差的显化。Davies 等的玩具统计模型同族：记忆/泛化特征以不同速率学习。</li>
+</ul>
+<p><strong>家族 B：损失景观与几何</strong>（延迟=轨迹在景观中的位置问题）</p>
+<ul>
+<li><strong>B1 LU 机制 / Goldilocks</strong>（Liu）：训练损失关于权重范数 L 形、测试损失 U 形；高范数区多记忆解，只有「刚刚好」的范数区（Goldilocks zone）有泛化解。大范数初始化→快速拟合→卡住；小初始化+wd→缓慢移向 Goldilocks 区。</li>
+<li><strong>B2 Kernel &amp; Rich</strong>（核区与富区）：核区（lazy，参数近零）里网络是线性模型、只会插值记忆；停留在核区的时间 $\sim \mathcal{O}(\log \alpha/\lambda)$（α 初始化尺度、λ wd）——低初始化+高 wd 更快逃逸到 rich 区（特征学习），泛化随 rich 区出现。Kumar（ICLR 2024）给出可解模型证明：grokking = lazy→rich 相变。Mohamadi（ICML 2024）对模加给出严格版：早期困在核区、特征缓慢生长、逃逸时间预测 grok 时刻。</li>
+<li><strong>B3 Low Complexity</strong>（低复杂度，多篇）：泛化解更「简单」。DeMoss：参数压缩率（Kolmogorov 复杂度代理）在测试损失骤降时骤降，显式惩罚复杂度可加速；Golechha：dropout 敏感度骤降；Humayun：局部复杂度（LC）双下降；Liu et al.：线性区域穿越数下降。Power 附录的 sharpness 相关（−0.795，p&lt;1.4e-5）是早期证据。</li>
+</ul>
+<p><strong>家族 C：电路与表征</strong>（延迟=两套解之间的竞争/选择）</p>
+<ul>
+<li><strong>C1 Competing Sub-Networks</strong>（子网络竞争）：网络能多种方式的表示数据；记忆子网络先主导，泛化子网络在 wd 压力下逐渐接管。Merrill：稠密 vs 稀疏子网络，grok 时稀疏子网络范数陡升；Nanda 的 cleanup 阶段、Wang 的 C_mem→C_gen 转变是同族证据。<strong>反例/修正</strong>（Bhaskar 等）：文本任务上不是「选边」而是「核心启发式的组合改进」。</li>
+<li><strong>C2 Circuit Efficiency</strong>（电路效率，Varma）：C1 的经济学版本——泛化电路达到同样训练损失的参数范数<strong>更小</strong>（更高效），wd 于是系统性地偏向它。可检验预测：grok 时刻与两电路的「范数-损失效率比」交叉相关；φ 越大（推断事实越多）C_gen 越高效、grok 越快（Wang 证实）。</li>
+<li><strong>C3 Good Representation</strong>（好表征，Liu）：泛化当且仅当嵌入空间达到「组织良好」的表征；有效损失的梯度流镜像真实训练动态。四阶段+Goldilocks 的机制化版本。</li>
+<li><strong>C4 Maximal Margin</strong>（最大边际）：梯度下降+交叉熵缓慢收敛到最大边际解；早期先记忆、后期逐步逼近最大边际→泛化改善。Mohamadi 等提供支持（核区逃逸≈逼近最大边际）。</li>
+<li><strong>C5 Numerical Stability</strong>（数值稳定性，Prieto ICLR 2025）：grokking 出现在数值稳定性边缘——浮点精度、logit 缩放、优化器数值细节移动甚至制造现象。是对「纯机制解释」的约束条件：任何理论都要过数值关。</li>
+</ul>
+<h2 id="sec-3"><span class="sec-no">§3</span>对照表：每种解释的预测与判别证据</h2>
+<table>
+<thead>
+<tr>
+<th>假说</th>
+<th>核心预测</th>
+<th>支持证据（已核实）</th>
+<th>反例/限度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A1 黑暗摸索</td>
+<td>lucky init 更快；多副本加速；幂律时间</td>
+<td>——</td>
+<td>Barak 五项反证：无 lucky init、无更快轨迹、幂律不成立、多副本不加速、存在隐藏进度（综述 §4.1）</td>
+</tr>
+<tr>
+<td>A2 Slingshot</td>
+<td>损失尖峰与层范数暴涨共现；grok run 必有 slingshot</td>
+<td>Thilak：分类层范数平台-暴涨循环伴随尖峰与泛化跃升</td>
+<td>因果链是假说；wd 存在时 slingshot 消失（与 wd 解释部分重叠）</td>
+</tr>
+<tr>
+<td>A3 绕行态</td>
+<td>特定隐状态拖慢收敛；归一化可消除</td>
+<td>Hu：HMM 分解识别 detour 状态</td>
+<td>「grok 源于尖锐景观」猜想未获支持（综述 §4.9）</td>
+</tr>
+<tr>
+<td>A4 速率差</td>
+<td>训练/泛化损失速率差可解析预测</td>
+<td>Levi：线性模型梯度流精确符合；Davies 玩具模型再现双下降+grokking</td>
+<td>线性模型结论；深度网络未证</td>
+</tr>
+<tr>
+<td>B1 Goldilocks</td>
+<td>测试损失-范数 U 形；just-right 范数降伴随泛化</td>
+<td>Liu：有效理论+四阶段；Hu：「just-right」范数下降</td>
+<td>Levi 等指出初始化尺度只重标定损失、不改变机制解释力</td>
+</tr>
+<tr>
+<td>B2 Kernel→Rich</td>
+<td>停留时间 ~log(α/λ)；逃逸时刻≈grok 时刻</td>
+<td>Kumar 定理（可解模型）；Mohamadi 模加严格分析</td>
+<td>可解设定；真实 transformer 的特征学习图谱未完整证明</td>
+</tr>
+<tr>
+<td>B3 低复杂度</td>
+<td>复杂度骤降与测试骤降重合；惩罚复杂度加速</td>
+<td>DeMoss：压缩率相变+显式惩罚加速；Humayun：LC 双下降</td>
+<td>Xu 等记录到<strong>无显式正则</strong>的 grokking——复杂度是相关还是原因待定</td>
+</tr>
+<tr>
+<td>C1 子网络竞争</td>
+<td>记忆/泛化分量可分解；一方接管时另一方衰减</td>
+<td>Nanda cleanup（Gini 陡升）；Wang C_mem→C_gen；Merrill 稀疏子网络范数陡升</td>
+<td>Bhaskar：文本上是组合改进而非选边</td>
+</tr>
+<tr>
+<td>C2 电路效率</td>
+<td>效率比交叉预测 grok；φ↑→快</td>
+<td>Varma 模加/群任务；Wang φ 定律+wd 效应（附录 E.1）</td>
+<td>电路「效率」的度量依赖分析者选择</td>
+</tr>
+<tr>
+<td>C3 好表征</td>
+<td>有效损失梯度流=真实动态</td>
+<td>Liu 实证镜像</td>
+<td>有效理论自身的近似误差未完全刻画</td>
+</tr>
+<tr>
+<td>C4 最大边际</td>
+<td>边际增长曲线预测 grok</td>
+<td>Mohamadi 支持</td>
+<td>与 B2/C2 的边界未完全划清</td>
+</tr>
+<tr>
+<td>C5 数值稳定性</td>
+<td>精度/缩放改变现象有无</td>
+<td>Prieto：边缘设定下 grok 行为随数值细节变化</td>
+<td>是约束条件而非独立机制</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sec-4"><span class="sec-no">§4</span>哪些实验能区分这些解释</h2>
+<p>这是任务书的核心关切，本站整理为「判别实验设计」：</p>
+<ol>
+<li><strong>wd 扫描 × 初始化尺度扫描</strong>（区分 B1/B2 与 C2）：B2 预测停留时间 ~log(α/λ) 的干净标度；C2 预测 grok 时刻由「效率比交叉」决定、对 α 的依赖经由记忆电路容量；</li>
+<li><strong>记忆/泛化准确率分解</strong>（区分 C1/C2 与 A4）：在可分解设定（如 Wang 的原子/推断事实）下，两电路各自的训练/测试曲线应此消彼长；A4 则预测两条损失曲线光滑交叉、无「电路接管」结构；</li>
+<li><strong>多副本并行</strong>（区分 A1 与其余）：A1 预测并行加速（搜索效应），机制类解释预测无加速——Barak 实测无加速，A1 受挫；</li>
+<li><strong>干预实验</strong>（因果检验）：显式惩罚复杂度（B3：DeMoss 加速✓）、放大慢梯度（GrokFast：加速✓）、跨层记忆共享（Wang 附录 E.2：改善组合 OOD✓）——干预成功支持对应机制，干预无效则削弱；</li>
+<li><strong>数值压力测试</strong>（C5 对所有解释的约束）：改变浮点路径/缩放后现象是否还在？</li>
+<li><strong>判据敏感性</strong>（PassUntil）：把离散指标换成连续评估，跳变是否消失？若消失，则「延迟」部分是测量学 artefact。</li>
+</ol>
+<p><strong>现状判断</strong>（截至本站核验日）：没有一种解释能在所有设定下独赢。较稳的共识是：<strong>wd（或等效正则）+ 受限数据 + 两套解（记忆/泛化）的并存</strong>是多数设定的共同背景，各假说描述的是这个背景的不同侧面（优化路径、几何、电路选择、数值）。综述 §4.12 的结论也是多机制并存、分阶段起作用。</p>
+<h2 id="sec-5"><span class="sec-no">§5</span>开放问题</h2>
+<ol>
+<li>lazy→rich（B2）与电路竞争（C1/C2）是同一现象的两种语言，还是可区分的机制？Mohamadi 的核区逃逸与 Varma 的效率交叉能否统一到同一动力学？</li>
+<li>「复杂度」（B3）的多种度量（压缩率、LC、线性区域数、dropout 敏感度）测的是同一个量吗？</li>
+<li>数值稳定性（C5）是边界条件还是被低估的机制？Prieto 之后尚无系统 follow-up。</li>
+<li>真实任务（非合成）上，哪种解释有直接证据？（目前主要是 Humayun 的几何度量与 Zhu 的临界数据规模。）</li>
+</ol>
+<h2 id="sec-6"><span class="sec-no">§6</span>深入阅读顺序</h2>
+<ol>
+<li>综述 §4（11 假说地图，含每项的支持/反驳文献）→ 2. Varma（电路效率，最优雅的单解释）→ 3. Kumar + Mohamadi（两个可证明版本）→ 4. Nanda §5.2（cleanup 阶段的实验证据）→ 5. DeMoss（复杂度干预）→ 6. Prieto（数值边界）→ 7. Huang（统一视角尝试）。交互验证：图解 3（进度指标）、图解 4（竞争教学模型）、图解 5（区域迁移）。</li>
+</ol>
+
+    <h2 id="papers"><span class="sec-no">§P</span>本专题论文</h2>
+    <p>按发表年份排序。归类依据见各详情页「论文关系」一节；「明确引用」指论文原文互相引用，「编辑归类」指本站依据内容归入。</p>
+    <div class="table-scroll">
+    <table class="data" id="topic-papers">
+      <thead><tr><th>年</th><th>论文</th><th>任务 / 模型</th><th>与本专题的关系（编辑归纳）</th></tr></thead>
+      <tbody>
+      
+      <tr>
+        <td class="num">2020</td>
+        <td><a href="../pages/paper-2003-02218-catapult-mechanism-precursor.html"><strong>Catapult 机制（前身）</strong></a><br>
+            <span class="ref">Aitor Lewkowycz 等 5 人 · arXiv:2003.02218</span></td>
+        <td>real-vision<br><span class="ref">theory+mlp</span></td>
+        <td>大学习率相变（catapult）：grokking 思想的统计物理前身；可解网络+MNIST/CIFAR 实证</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2021</td>
+        <td><a href="../pages/paper-2110-00683-atypical-phase-transitions-precursor.html"><strong>非典型相变（前身）</strong></a><br>
+            <span class="ref">Carlo Baldassi 等 6 人 · arXiv:2110.00683</span></td>
+        <td>teacher-student<br><span class="ref">spin-glass</span></td>
+        <td>过参数化网络非典型相变：统计物理路线，grokking 前身的理论工作</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2022</td>
+        <td><a href="../pages/paper-2205-10343-effective-theory-repr-liu2022.html"><strong>Liu et al.（有效理论）</strong></a><br>
+            <span class="ref">Ziming Liu 等 6 人 · arXiv:2205.10343</span></td>
+        <td>modular-addition<br><span class="ref">toy+transformer</span></td>
+        <td>表征学习有效理论：四阶段、Goldilocks zone、权重范数与初始化尺度</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2022</td>
+        <td><a href="../pages/paper-2206-04817-slingshot-mechanism.html"><strong>Thilak et al.（弹弓机制）</strong></a><br>
+            <span class="ref">Vimal Thilak 等 6 人 · arXiv:2206.04817</span></td>
+        <td>real-vision+op-tables<br><span class="ref">transformer</span></td>
+        <td>弹弓机制：自适应优化器下最后一层范数的循环增长与损失尖峰，隐式正则化</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2022</td>
+        <td><a href="../pages/paper-2210-01117-omnigrok-liu2022.html"><strong>Liu et al.（Omnigrok）</strong></a><br>
+            <span class="ref">Ziming Liu 等 3 人 · arXiv:2210.01117</span></td>
+        <td>real-data+op-tables<br><span class="ref">mlp+transformer</span></td>
+        <td>Omnigrok：推广到 QM9 等非算法数据（效应更弱）；训练/测试损失景观失配解释</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2023</td>
+        <td><a href="../pages/paper-2308-09543-latent-state-models.html"><strong>Hu et al.（潜状态模型）</strong></a><br>
+            <span class="ref">Michael Y. Hu 等 4 人 · arXiv:2308.09543</span></td>
+        <td>multi-task<br><span class="ref">transformer+mlp</span></td>
+        <td>潜状态模型（HMM）：延迟、绕行（detour）与分叉的训练动态分解</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2023</td>
+        <td><a href="../pages/paper-2309-02390-circuit-efficiency-varma.html"><strong>Varma et al.（电路效率）</strong></a><br>
+            <span class="ref">Vikrant Varma 等 5 人 · arXiv:2309.02390</span></td>
+        <td>modular-addition+group<br><span class="ref">transformer</span></td>
+        <td>电路效率解释：泛化电路参数范数更高效，权重衰减推动从记忆电路切换</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2023</td>
+        <td><a href="../pages/paper-2310-06110-lazy-to-rich-kumar2023.html"><strong>Kumar et al.（lazy→rich）</strong></a><br>
+            <span class="ref">Tanishq Kumar 等 4 人 · arXiv:2310.06110</span></td>
+        <td>modular-addition<br><span class="ref">theoretical</span></td>
+        <td>lazy→rich 转变理论：核区到时滞后的相变解释</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2023</td>
+        <td><a href="../pages/paper-2310-13061-to-grok-or-not-doshi2023.html"><strong>Doshi et al.（损坏数据）</strong></a><br>
+            <span class="ref">Darshil Doshi 等 4 人 · arXiv:2310.13061</span></td>
+        <td>modular-addition+noise<br><span class="ref">transformer</span></td>
+        <td>损坏数据上的 grokking：标签噪声下 disentangle 记忆与泛化</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2023</td>
+        <td><a href="../pages/paper-2310-16441-linear-estimators-levi2023.html"><strong>Levi et al.（线性估计器）</strong></a><br>
+            <span class="ref">Noam Levi 等 3 人 · arXiv:2310.16441</span></td>
+        <td>synthetic-regression<br><span class="ref">linear-estimator</span></td>
+        <td>线性估计器中的可解 grokking：&#39;会 grok 却不懂&#39;，收敛速率差解释</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2023</td>
+        <td><a href="../pages/paper-2311-04163-outliers-opposing-signals.html"><strong>Rosenfeld &amp; Risteski（离群点）</strong></a><br>
+            <span class="ref">Elan Rosenfeld 等 2 人 · arXiv:2311.04163</span></td>
+        <td>theory+vision<br><span class="ref">theory</span></td>
+        <td>相反信号的离群点对优化的超额影响：与 grokking 关联待细读核实</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2023</td>
+        <td><a href="../pages/paper-2311-18817-early-late-implicit-biases-lyu.html"><strong>Lyu et al.（隐式偏好二分）</strong></a><br>
+            <span class="ref">Kaifeng Lyu 等 6 人 · arXiv:2311.18817</span></td>
+        <td>two-layers-net<br><span class="ref">theory</span></td>
+        <td>早/晚相位隐式偏好的二分可证明诱导 grokking（流形/特征学习视角）</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2024</td>
+        <td><a href="../pages/paper-2402-15175-circuits-competition-huang2024.html"><strong>Huang et al.（电路竞争）</strong></a><br>
+            <span class="ref">Yufei Huang 等 5 人 · arXiv:2402.15175</span></td>
+        <td>unified-view<br><span class="ref">theory+transformer</span></td>
+        <td>电路竞争统一视角：grokking=双下降=涌现能力？</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2024</td>
+        <td><a href="../pages/paper-2402-15555-deep-networks-always-grok-humayun2024.html"><strong>Humayun et al.（总是 grok）</strong></a><br>
+            <span class="ref">Ahmed Imtiaz Humayun 等 3 人 · arXiv:2402.15555</span></td>
+        <td>real-vision+text<br><span class="ref">mlp+cnn+resnet+gpt</span></td>
+        <td>精读一：延迟鲁棒性、局部复杂度、区域迁移；&#39;DNN 总是 grok&#39;</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2024</td>
+        <td><a href="../pages/paper-2407-12332-why-do-you-grok-mohamadi2024.html"><strong>Mohamadi et al.（理论分析）</strong></a><br>
+            <span class="ref">Mohamad Amin Mohamadi 等 4 人 · arXiv:2407.12332</span></td>
+        <td>modular-addition<br><span class="ref">theory</span></td>
+        <td>核区→逃逸核区的严格理论：最大边际与特征学习</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2024</td>
+        <td><a href="../pages/paper-2411-00247-telescoping-lens-jeffares2024.html"><strong>Jeffares et al.（望远镜透镜）</strong></a><br>
+            <span class="ref">Alan Jeffares 等 3 人 · arXiv:2411.00247</span></td>
+        <td>toy+boosting<br><span class="ref">telescoping-model</span></td>
+        <td>望远镜透镜：简单树集成模型给 grokking/梯度提升以实证洞察</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2024</td>
+        <td><a href="../pages/paper-2412-09810-complexity-dynamics-demoss2024.html"><strong>DeMoss et al.（复杂度动态）</strong></a><br>
+            <span class="ref">Branton DeMoss 等 5 人 · arXiv:2412.09810</span></td>
+        <td>modular+vision<br><span class="ref">transformer+cnn</span></td>
+        <td>复杂度动态：压缩率代理的复杂度相变；惩罚复杂度可加速</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2025</td>
+        <td><a href="../pages/paper-2501-04697-numerical-stability-prieto2025.html"><strong>Prieto et al.（数值稳定性）</strong></a><br>
+            <span class="ref">Lucas Prieto 等 4 人 · arXiv:2501.04697</span></td>
+        <td>modular+algorithmic<br><span class="ref">transformer</span></td>
+        <td>数值稳定性边缘：grokking 与浮点精度/训练稳定性的关系</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2025</td>
+        <td><a href="../pages/paper-2502-01774-statistical-phenomenon-2025.html"><strong>Carvalho et al.（统计解释）</strong></a><br>
+            <span class="ref">Breno W. Carvalho 等 4 人 · arXiv:2502.01774</span></td>
+        <td>modular<br><span class="ref">theory+empirical</span></td>
+        <td>统计现象解释：grokking 是记忆/泛化分解的统计结果</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2026</td>
+        <td><a href="../pages/paper-survey-grokking-acm-computing-surveys-2026.html"><strong>Bertolotti &amp; Cazzola（ACM 综述）</strong></a><br>
+            <span class="ref">Francesco Bertolotti 等 2 人</span></td>
+        <td>survey<br><span class="ref">survey</span></td>
+        <td>ACM 综述：三阶段定义；11 种解释假说系统梳理（§4）</td>
+      </tr>
+      
+      </tbody>
+    </table>
+    </div>
+  </div>
+  <aside class="toc" aria-label="本页目录">
+    <div class="toc-title">本页目录</div>
+    <a class="" href="#sec-1">§1概念预备：「延迟」需要一个解释吗？</a>
+<a class="" href="#sec-2">§2机制图景：三个家族、十一种假说</a>
+<a class="" href="#sec-3">§3对照表：每种解释的预测与判别证据</a>
+<a class="" href="#sec-4">§4哪些实验能区分这些解释</a>
+<a class="" href="#sec-5">§5开放问题</a>
+<a class="" href="#sec-6">§6深入阅读顺序</a>
+  </aside>
+</div>
+
+</main>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div>
+      <strong>Grokking 研究导读与机制实验室</strong><br>
+      基于本地 55 篇 PDF 资料库构建 · 资料核验日期 2026-12-24<br>
+      正文为本站原创中文讲解；论文原文版权归原作者。原 PDF 仅在本地目录保存，本站不随附分发。
+    </div>
+    <div>
+      构建与验证说明见 <a href="../README.md">website/README.md</a><br>
+      <a href="../pages/about.html">方法论与来源标注</a> ·
+      <a href="../docs/PROGRESS.md">进度日志</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,849 @@
+
+[[p.1]]
+Grokking the Discrete Logarithm: Scaling Across
+Model Capacity and Mechanistic Analysis
+David Vesterlund 
+Vesterlund Ventures Holding AB https://orcid.org/0009-0000-6455-1141
+Research Article
+Keywords: Grokking, algorithmic generalization, discrete logarithm, mechanistic interpretability,
+representation learning, DLP
+Posted Date: October 13th, 2026
+DOI: https://doi.org/10.21203/rs.3.rs-11336985/v1
+License:   This work is licensed under a Creative Commons Attribution 4.0 International License.  
+Read Full License
+Additional Declarations: The authors declare no competing interests.
+
+[[p.2]]
+Grokking the Discrete Logarithm
+Grokking the Discrete Logarithm: Scaling Across Model
+Capacity and Mechanistic Analysis
+David Vesterlund
+david@vesterlundventures.se
+Industrial Research at Vesterlund Ventures Holding AB
+Torphagsvägen 50
+564 91 Bankeryd, Sweden
+Preprint DOI: https://doi.org/10.5281/zenodo.22813397
+Abstract
+To the best of our knowledge, we provide the ﬁrst systematic demonstration that a trans-
+former can exhibit grokking on the full variable-base ﬁnite-ﬁeld discrete logarithm mapping,
+(g, h) 7→x with gx ≡h (mod p). A 427k-parameter, two-layer transformer reaches 99.8%
+test accuracy at p = 113 only after a long memorization phase, giving a clear instance of
+delayed algorithmic generalization on a structured inverse problem. We then perform a
+12-model capacity sweep spanning 90k–14.4M parameters. Grokking is observed at the
+427k anchor and again from 1.64M through 14.4M parameters under a staged training-data
+schedule, with a non-monotonic region whose outcome changes when training data are
+increased. Mechanistically, the grokking transition is accompanied by increasing alignment
+with multiplicative-character structure. Symbolic regression on hidden states preferentially
+recovers character-aligned trigonometric features, while a free operator set independently
+recovers Fourier harmonics. Finally, prime-order and disjoint-generator controls show that
+the phenomenon is not restricted to smooth composite-order groups or to generators seen
+during training. These results position DLP as a compact benchmark for studying how
+memorization, representation formation, and generalization interact across neural scale.
+Keywords:
+grokking, algorithmic generalization, discrete logarithm, mechanistic inter-
+pretability, representation learning
+Key ﬁndings.
+To the best of our knowledge, this is the ﬁrst systematic grokking study
+of the full variable-base DLP mapping. A 427k-parameter transformer reaches 99.8% test
+accuracy only after prolonged memorization. Across a 12-model sweep from 90k to 14.4M
+parameters, DLP grokking reappears at multiple neural scales, with a data-dependent non-
+monotonic region. Spectral and symbolic analyses identify multiplicative-character/Fourier
+structure, while prime-order and disjoint-generator controls preserve successful generalization.
+1
+Introduction
+The grokking phenomenon (Power et al., 2022)—in which a neural network abruptly transitions
+from memorization to generalization long after overﬁtting—has emerged as a powerful lens
+for studying representation learning. While initially observed on modular arithmetic tasks
+(addition, multiplication, permutation composition), the phenomenon has been studied
+extensively through mechanistic interpretability (Nanda et al., 2023), eﬀective theories of
+representation learning (Liu et al., 2022), circuit eﬃciency (Varma et al., 2023), and the
+slingshot mechanism (Thilak et al., 2022).
+1
+
+[[p.3]]
+Vesterlund
+Prior grokking work has largely focused on forward algebraic operations such as modular
+addition and multiplication, where the target map is directly speciﬁed by a simple group
+operation (Power et al., 2022; Nanda et al., 2023; Nguyen, 2026). The discrete logarithm
+problem (DLP)—given a generator g of F∗
+p and an element h ∈F∗
+p, ﬁnd x such that gx ≡h
+(mod p)—is qualitatively diﬀerent: it is an inverse map on a cyclic group, and no polynomial-
+time classical algorithm is known for generic groups of large prime order. However, DLP
+provides an excellent learning benchmark because it combines highly structured algebra (the
+cyclic group F∗
+p) with a nontrivial inverse mapping that has no simple local input-output
+rule.
+To the best of our knowledge, this is the ﬁrst systematic study demonstrating grokking on
+the full variable-base discrete logarithm mapping, complementing prior work in which discrete-
+log coordinates arise as an internal representation for modular multiplication (Nguyen, 2026).
+Takhanov et al. (2024) showed that gradient-based methods provably cannot eﬃciently learn
+the parity bit of the discrete logarithm in cyclic groups of large prime order; our experiments
+use small ﬁnite groups and make no claims about practical cryptanalysis.
+In this work, we make the following contributions:
+1. First full-DLP grokking benchmark (to our knowledge). A two-layer, 427k-
+parameter transformer groks the variable-base map (g, h) 7→x at p = 113, reaching 99.8%
+held-out accuracy after a pronounced memorization plateau (Section 3).
+2. Scaling across neural capacity. We run a 12-model sweep from 90k to 14.4M parameters.
+Grokking occurs at multiple model scales, while an intermediate non-monotonic region is
+sensitive to the amount of training data (Section 4).
+3. Training dynamics and mechanistic signatures.
+The anchor model exhibits a
+ﬁve-stage trajectory with repeated slingshot events, and its hidden representation be-
+comes increasingly aligned with multiplicative-character structure during generalization
+(Sections 6 and 7).
+4. Symbolic regression of hidden states. Algebra-aware symbolic regression preferentially
+ﬁts character-aligned trigonometric features, while free regression independently recovers
+valid Fourier harmonics without access to modular features (Section 7.3).
+5. Structural controls. DLP also groks in a prime-order subgroup, and a disjoint-generator
+split reaches 100% test accuracy, showing generalization beyond generators seen during
+training (Section 8).
+2
+DLP Learning Benchmark
+2.1
+Task Deﬁnition
+We study the variable-base discrete logarithm problem. Given a prime p, the model receives
+a generator g drawn uniformly from the set of primitive roots of F∗
+p and an element h ∈F∗
+p,
+and must predict the discrete logarithm x ∈{0, . . . , p −2} such that:
+gx ≡h
+(mod p),
+(g, h) 7→x.
+(1)
+2
+
+[[p.4]]
+Grokking the Discrete Logarithm
+The model predicts x as a classiﬁcation target over p −1 classes. The input is tokenized as
+[BOS, g, SEP, h, EOS] where g and h are encoded as integer tokens.
+The full primitive-generator domain for prime p has size:
+|domain| = φ(p −1) × (p −1),
+(2)
+where φ is Euler’s totient function (counting primitive roots) and p −1 is the group order
+(number of possible x values per generator). For p = 113, this gives φ(112)×112 = 48×112 =
+5,376 unique (g, h, x) triples. At a train fraction ρ = 0.30, the training set has 1,612 examples
+and the test set has 3,764 examples, with no overlap between train and test (g, h) pairs.
+2.2
+Architecture
+We use a GrokkingTransformer: a standard transformer encoder with pre-norm (LayerNorm
+before attention and FFN), GELU activations, and learned positional embeddings. The
+architecture is:
+h = Dropout(Embed(t) + PosEmbed(p))
+L layers
+−−−−−→h′ Unembed
+−−−−−−→ˆy
+(3)
+where each layer is a pre-norm TransformerEncoderLayer (Vaswani et al., 2017) with dmodel
+dimensions, nheads attention heads, and FFN dimension 4 · dmodel.
+The primary model (M04) has dmodel = 128, nheads = 4, nlayers = 2, yielding Ptotal =
+427,253 parameters (Pcore = 396,544 excluding embeddings and unembedding). The model
+grid spans M01–M12 with dmodel from 56 to 768 (Table 1).
+2.3
+Training
+Optimizer.
+AdamW (Loshchilov and Hutter, 2019) with learning rate η = 10−3, β1 = 0.9,
+β2 = 0.999, and weight decay λ applied via the decoupled formulation. Full-batch training
+(no mini-batching for p = 113).
+Progressive Weight Decay Schedule.
+Weight decay follows a progressive ramp schedule:
+λ(t) =
+(
+λstart
+if t < Tmem
+min
+
+λstart + ∆λ ·
+j
+t−Tmem
+∆tramp
+k
+, wdmax
+
+if t ≥Tmem
+(4)
+where λstart = 0.05, ∆λ = 0.05, ∆tramp = 1000 epochs, and wdmax = 0.30. The ramp begins
+only after the model achieves > 99% train accuracy (Tmem), and increases by 0.05 every
+1000 epochs until reaching wdmax = 0.30. The learning rate is held constant (η = 10−3)
+throughout training.
+Weight Decay Auto-Scaling.
+For models of diﬀerent sizes, wdmax is scaled based on
+core parameter count:
+wdmax = min
+ 
+0.30, 0.30 ·
+r
+393k
+Pcore
+!
+(5)
+3
+
+[[p.5]]
+Vesterlund
+This decreases wdmax for larger models (which have more capacity for memorization and thus
+need less regularization pressure to eventually favor generalization). For M04 (Pcore = 396.5k),
+this yields wdmax ≈0.30. We treat WD as a controlled scaling variable and report it explicitly
+for each experiment.
+Early Stopping.
+Training stops when test accuracy exceeds 0.99 for 100 consecutive
+evaluations (eval interval = 10 epochs).
+2.4
+Evaluation Metrics
+We deﬁne the following milestones:
+• Tmem: ﬁrst epoch where train accuracy > 99%
+• T50: ﬁrst epoch where test accuracy > 50%
+• T90: ﬁrst epoch where test accuracy > 90%
+• T95: ﬁrst epoch where test accuracy > 95%
+• T99: ﬁrst epoch where test accuracy > 99%
+• G = T90/Tmem: grokking delay ratio
+For scaling comparisons, we report milestones in both epochs and example presentations
+(Ntrain × epochs), since epochs are not comparable across diﬀerent dataset sizes.
+3
+Discovery of DLP Grokking
+3.1
+L6 Groks at p = 113
+The anchor M04 model (427k parameters, dmodel = 128, L = 2) groks the variable-base
+DLP at p = 113 with a 30% training fraction. This anchor run is distinct from the later
+capacity-sweep runs, which use the training fractions listed in Table 1. Figure 1 shows the
+training and test accuracy curves over 37,481 epochs.
+4
+
+[[p.6]]
+Grokking the Discrete Logarithm
+Figure 1: Training curves for M04 (p = 113, ρ = 0.30, seed 42). Top: Train and test
+accuracy. The model memorizes at epoch 90, remains at chance test accuracy for
+∼22k epochs, then groks to 99.8% by epoch 37k. Bottom: Weight decay schedule
+(progressive ramp from 0.05 to 0.30) and weight norm (decreasing from 148 to 30
+post-grokking).
+Key milestones for M04 (seed 42):
+Metric
+Value
+Metric
+Value
+Tmem
+90
+T90
+26,830
+T50
+22,650
+T95
+28,870
+T99
+33,320
+Best test acc
+0.9981
+G
+298
+Final ∥w∥
+30.2
+The grokking delay G ≈298 is substantial—the model requires ∼300× more training
+steps to generalize than to memorize. This is consistent with grokking delays observed in
+modular addition (Power et al., 2022), but notable given that DLP is an inverse problem
+with no trivial local solution rule.
+4
+Scaling Across Model Capacity
+4.1
+Twelve-Model Capacity Sweep
+We deﬁne a model grid spanning M01–M12 with dmodel from 56 to 768 (Table 1). All models
+use L = 2 layers and are trained on p = 113 with the progressive WD schedule.
+5
+
+[[p.7]]
+Vesterlund
+Table 1: Model grid for the capacity scaling sweep. All models use L = 2 transformer layers,
+p = 113. Pcore excludes embedding and unembedding parameters. Results from
+LUMI-G (MI250X). Tmem, T90, T99 are epochs to > 99% train, > 90% test, > 99%
+test accuracy. “—” indicates the milestone was not reached. Example presentations
+= Ntrain × T90.
+Model
+dmodel
+nheads
+Ptotal
+Train%
+Best Acc
+Tmem
+T90
+T99
+ExPres×106
+M01
+56
+2
+90,221
+33%
+7.6%
+420
+—
+—
+—
+M02
+80
+4
+174,917
+33%
+11.9%
+150
+—
+—
+—
+M03
+104
+4
+287,261
+33%
+15.5%
+120
+—
+—
+—
+M04
+128
+4
+427,253
+33%
+96.2%
+90
+467,720
+—
+754
+M05
+160
+5
+656,917
+33%
+25.7%
+80
+—
+—
+—
+M06
+208
+8
+1,093,573
+33%
+28.5%
+60
+—
+—
+—
+M07
+256
+8
+1,640,821
+35%
+99.8%
+100
+652,450
+678,600
+1,224
+M08
+320
+10
+2,542,517
+40%
+99.8%
+100
+420,150
+451,500
+903
+M09
+384
+12
+3,640,821
+45%
+99.7%
+100
+372,450
+405,000
+813
+M10
+480
+15
+5,656,917
+50%
+99.5%
+100
+236,850
+289,400
+636
+M11
+608
+19
+9,033,173
+55%
+99.2%
+100
+226,500
+247,500
+660
+M12
+768
+24
+14,359,413
+60%
+99.8%
+100
+121,900
+145,650
+395
+Figure 2: Empirical capacity–data map (p = 113). Each point is one model at its training
+fraction; because training fraction varies across the sweep, the shaded regions
+are descriptive rather than ﬁtted phase boundaries. Green circles = grokked, red
+crosses = failed. The M05 point at 40% (local run) shows the non-monotonicity
+is train-fraction dependent. Shaded regions indicate approximate zones: red =
+underﬁtting, yellow = transition, green = grokking.
+4.2
+Non-Monotonic Capacity Dependence
+A striking feature of the sweep is a non-monotonic region around M05–M06. M04 (427k
+parameters) reaches 96.2% at 33% training data, while M05 (657k) and M06 (1.09M) remain
+6
+
+[[p.8]]
+Grokking the Discrete Logarithm
+at 25.7% and 28.5%, respectively. Grokking reappears at M07 (1.64M), after which M07–M12
+all reach at least 99.2% under the staged data schedule. Because the training fraction is
+not ﬁxed across the full sweep, we treat this as an empirical scaling map rather than a
+one-variable capacity law.
+We interpret this as a possible capacity-dependent sample-complexity frontier: models in
+the M05–M06 range may require more training data to grok, and the 33% fraction used in
+the initial sweep was insuﬃcient. Supporting this interpretation, a local experiment shows
+that M05 does grok at 99.6% test accuracy when given 40% training data (18,321 epochs).
+The recovery of M05 at a higher training fraction suggests that the non-monotonicity is at
+least partly data-dependent. We therefore interpret the sweep as evidence for an interaction
+between model capacity and sample availability, not as evidence for a ﬁxed “capacity valley.
+For M07–M12, we increase the training fraction (35%–60%) to compensate. All larger
+models grok, with grokking time decreasing with model size: M12 (14.4M params) groks in
+151k epochs, compared to M07’s 687k epochs.
+Figure 3: Capacity scaling results from LUMI-G. Left: Best test accuracy by model size.
+Green = grokked (≥90%), red = failed. Numbers above bars indicate train
+fraction. Right: T90 vs total parameters (log-log). Grokking time decreases with
+model size for M07–M12.
+Data dependence.
+The capacity sweep already indicates that data availability materially
+changes whether a model reaches the grokking regime: M05 fails at 33% training data in the
+sweep but succeeds in a separate 40% run. We therefore treat matched sample-complexity
+estimation as a separate conﬁrmatory study rather than folding pilot data into the present
+scaling claim.
+5
+Problem-Size Extension
+As a preliminary extension beyond p = 113, we veriﬁed that DLP grokking is not speciﬁc to
+a single prime. On LUMI-G, a model with dmodel = 256 (M14, 2 layers) grokked p = 521
+at 99.93% test accuracy (epoch 30,100), demonstrating that the phenomenon extends to
+primes an order of magnitude larger. We report this only as an extension check, not as a
+7
+
+[[p.9]]
+Vesterlund
+problem-size scaling law: the main paper focuses on the model-capacity and mechanistic
+results at p = 113.
+6
+Training Dynamics of the Anchor Model
+6.1
+Five-Phase Training Dynamics
+Figure 4 shows ﬁve distinct phases of DLP grokking for M04. This phase-based description
+is an empirical decomposition of the observed trajectory, in the same broad mechanistic
+tradition as prior work that tracks progress measures, representation formation, and circuit
+eﬃciency during grokking (Nanda et al., 2023; Liu et al., 2022; Varma et al., 2023):
+Figure 4: Five phases of DLP grokking (M04). A schematic “stepping board” view showing
+the progression from random initialization through memorization, plateau, circuit
+formation, and cleanup. Each step shows the dominant accuracy behavior and key
+event. Compare with the full training curves in Figure 1.
+1. Initialization (epochs 0–90): Both train and test accuracy near chance (∼1%).
+2. Memorization + WD Ramp (epochs 90–4090): Train accuracy jumps to > 99% at
+epoch 90. Weight decay ramps: 0.05 →0.10 →0.15 →0.20 →0.25 →0.30.
+3. Memorization Plateau (epochs 4090–22650): The model is stuck in a memorizing
+regime. Weight decay is at maximum (0.30), weight norm slowly decreases from 148 to
+∼70. Test accuracy ﬂuctuates between 7–15%.
+4. Circuit Formation (epochs 22650–33320): Test accuracy rises from chance to 99%.
+5. Cleanup (epochs 33320–37480): Weight decay removes remaining memorization compo-
+nents. Test accuracy stabilizes at 99.8%, weight norm converges to ∼30.
+8
+
+[[p.10]]
+Grokking the Discrete Logarithm
+6.2
+Slingshot Events
+Figure 5 zooms into the grokking transition, showing 18 distinct slingshot events—periodic
+train-accuracy collapses caused by the adaptive optimizer (AdamW) interacting with weight
+decay.
+Figure 5: Slingshot events during the grokking transition (epochs 20k–35k, M04). Red
+vertical lines mark 18 slingshot events—periodic train-accuracy collapses where
+the adaptive optimizer (AdamW) destabilizes the memorizing circuit.
+The slingshots follow the mechanism described by Thilak et al. (2022): adaptive optimizers
+at late stages of training exhibit cyclic phase transitions between stable and unstable regimes.
+In our setting, slingshot events coincide with and precede the grokking transition. The ﬁnal
+slingshot at epoch 26,780 (train accuracy drops from 1.0 to 0.15) is followed by test accuracy
+rising from ∼8% to 93% within 200 epochs. We do not claim that slingshots are necessary
+for grokking—establishing necessity would require an intervention that eliminates slingshots
+and shows grokking disappears. Rather, we observe that slingshots consistently accompany
+the transition in our experiments.
+9
+
+[[p.11]]
+Vesterlund
+6.3
+Weight Decay Schedule
+Figure 6: Progressive weight decay schedule and weight norm trajectory (M04). WD ramps
+from 0.05 to 0.30 in steps of 0.05 every 1000 epochs after memorization. Weight
+norm decreases from 148 (initialization) to 30 (post-grokking).
+The WD schedule must satisfy three conditions for grokking:
+1. wdmax must be high enough (≥0.25): With wdmax = 0.10, the model never grokked
+even after 81k epochs.
+2. WD ramp interval must be short (≤1000 epochs): With ∆tramp = 200,000, WD
+never reached wdmax within the training budget.
+3. Learning rate must not drop: With lr_drop_factor = 0.1, the LR collapses to
+10−8 after WD ramps, freezing the model. Setting lr_drop_factor = 1.0 (no drop) is
+essential.
+7
+Mechanistic Analysis
+7.1
+Group Structure Probes
+We probe checkpoints for group-theoretic structure. Mechanistic grokking studies have shown
+that internal progress measures can evolve before or alongside held-out generalization (Nanda
+et al., 2023; Liu et al., 2022); here we use exact task-speciﬁc group identities as probes. The
+discrete logarithm satisﬁes three key algebraic identities:
+Composition:
+logg(h1 · h2) = logg(h1) + logg(h2)
+(mod q)
+(6)
+Cyclic shift:
+logg(g · h) = logg(h) + 1
+(mod q)
+(7)
+Inverse:
+logg(h−1) = −logg(h)
+(mod q)
+(8)
+10
+
+[[p.12]]
+Grokking the Discrete Logarithm
+Figure 7 shows that group structure consistency rises in tandem with test accuracy—the
+model is not merely memorizing input-output pairs but discovering the algebraic structure
+of the discrete logarithm.
+Figure 7: Group structure emergence vs. test accuracy (M04). Composition consistency
+and cyclic shift accuracy rise in tandem with test accuracy during the grokking
+transition.
+7.2
+Fourier Spectral Analysis
+We project hidden states onto both the multiplicative character basis {χk} and the additive
+character basis {ψk}. This spectral view is motivated by prior evidence that transformer
+representations for modular arithmetic can organize around discrete-log/Fourier coordinates
+(Nguyen, 2026). The multiplicative characters of F∗
+p are naturally parameterized by discrete-
+log coordinates:
+χk(h) = exp
+2πi · k · logg(h)
+q
+
+,
+k = 0, 1, . . . , q −1,
+(9)
+where logg(h) is the discrete logarithm. The additive characters of Fp are:
+ψk(h) = exp
+2πi · k · h
+p
+
+,
+k = 0, 1, . . . , p −1.
+(10)
+11
+
+[[p.13]]
+Vesterlund
+Figure 8: Fourier spectrum sparsity evolution (M04, block_1 layer). Top: Participation
+ratio for multiplicative and additive character bases, overlaid with test accuracy.
+Bottom: Top-4 energy concentration. A decrease in participation ratio indicates
+the model is developing a sparse Fourier representation.
+Figure 8 shows that during grokking, the multiplicative spectrum becomes increasingly
+sparse (participation ratio drops, top-4 concentration rises), while the additive spectrum
+remains relatively diﬀuse. This indicates the model’s internal representation aligns with the
+multiplicative character basis—the natural Fourier basis for operations on F∗
+p (Nguyen, 2026),
+since multiplicative characters are parameterized by discrete-log coordinates.
+7.3
+Symbolic Regression as a Mechanistic Microscope
+Motivation.
+The Fourier analysis above shows that the model’s representation is sparse in
+the multiplicative character basis. We now ask a stronger question: can symbolic regression
+(SR) discover explicit equations relating hidden states to the DLP solution? We apply SR
+as a mechanistic microscope on the hidden states of the grokked M04 model, following the
+Cranmer-style symbolic distillation approach (Cranmer et al., 2020).
+Setup.
+We extract activations from the pre-unembedding layer of the grokked M04 check-
+point across all 5,376 (g, h) pairs. For each pair, we compute the analysis coordinates g = ga
+0,
+h = gb
+0, and the DLP solution x = a−1b (mod q). We then run PySR (Cranmer, 2023) on
+individual latent dimensions zj as a function of (a, b), using two operator sets:
+12
+
+[[p.14]]
+Grokking the Discrete Logarithm
+• Free SR: +, −, ×, /, sin, cos, exp, log—no modulo knowledge. This serves as an anti-leakage
+control.
+• Algebra-aware SR: standard operators plus the precomputed modular features a, b, a−1,
+x, cos(2πx/q), and sin(2πx/q).
+Finding 1: Algebra-aware SR discovers multiplicative character structure.
+Algebra-
+aware SR preferentially selects cos(2πx/q) and sin(2πx/q) among the supplied modular
+features. These correspond to character coordinates after expressing group elements in DLP
+coordinates. The best ﬁt achieves R2 = 0.42 on dimension 54, compared to R2 = 0.04
+for free SR on the same dimension—a 9.7× improvement. Across 5 selected dimensions,
+algebra-aware SR achieves 3.3× higher mean R2 than free SR.
+Finding 2: Free SR independently discovers Fourier structure.
+Even without
+modulo knowledge, the free SR discovers Fourier-like structure: cos(b · 1.5707) (where
+1.5707 ≈π/2) and sin(b · 3.1206) (where 3.1206 ≈π) appear repeatedly. For q = 112, the
+recovered angular frequencies are close to valid Fourier harmonics: π/2 = 2π(28)/112 and
+π = 2π(56)/112. Thus the unconstrained search independently recovers harmonic structure
+without being given modular features.
+Finding 3:
+Character structure is present throughout training.
+A temporal
+trajectory analysis across 12 checkpoints (epochs 499–37,481) on dimension 54 shows that
+cos(2πx/q) and sin(2πx/q) appear in the SR-discovered equations at every checkpoint,
+including epoch 499 (post-memorization, pre-grokking). The correlation between the latent
+dimension and the DLP solution x increases from 0.027 (epoch 499) to 0.066 (ﬁnal), indicating
+that the character-based representation becomes more aligned with the DLP solution over
+training. Because this temporal analysis follows one selected dimension, we treat it as
+suggestive rather than deﬁnitive evidence: the character-aligned signal is detectable before
+generalization and changes during the grokking transition.
+13
+
+[[p.15]]
+Vesterlund
+Figure 9: Free SR vs. algebra-aware SR on 5 latent dimensions (pre-unembedding layer,
+M04). Algebra-aware SR achieves 3.3× higher mean R2 across these ﬁve dimensions,
+consistent with character-aligned structure in the hidden representation.
+14
+
+[[p.16]]
+Grokking the Discrete Logarithm
+Figure 10: Temporal trajectory of symbolic structure (dimension 54, pre-unembedding layer).
+Top: SR complexity. Middle: Algebra-aware SR R2. Bottom: Correlation
+between the latent dimension and the DLP solution x. Character-aligned features
+are detectable throughout this selected trajectory and change during grokking.
+Interpretation.
+The SR results are consistent with the spectral analysis: hidden states
+contain character-aligned trigonometric structure, and that structure evolves during training.
+The fact that free SR (without modulo knowledge) independently discovers Fourier structure
+provides an anti-leakage conﬁrmation that the result is not an artifact of the algebra-aware
+operator set.
+15
+
+[[p.17]]
+Vesterlund
+8
+Structural Control: Prime-Order DLP
+8.1
+Motivation
+The DLP in F∗
+p for p = 113 has group order q = 112 = 16 × 7, which is smooth. This raises a
+natural concern: does grokking depend on the smooth factorization of q, perhaps exploiting
+CRT-like shortcuts? To test this, we study DLP in the order-113 subgroup of F∗
+227, where
+113 is prime and no smooth factorization is available. This serves as a structural control: if
+grokking still occurs, the phenomenon is not an artifact of smooth group structure.
+8.2
+Results
+Table 2: Prime-order DLP in the order-113 subgroup of F∗
+227. All experiments use 30%
+training data. “IID” = random split, “OOD” = disjoint-generator split. Results
+from LUMI-G.
+Model
+Seed
+Split
+Best Acc
+Tmem
+T90
+T99
+Total Epochs
+M04
+42
+IID
+100.0%
+150
+130,000
+132,400
+145,650
+M04
+123
+IID
+100.0%
+150
+177,950
+182,150
+199,750
+M04
+7
+IID
+99.99%
+150
+184,050
+210,750
+243,150
+M06
+42
+IID
+100.0%
+100
+344,000
+368,050
+407,850
+M08
+42
+IID
+99.90%
+100
+369,200
+400,600
+416,850
+M04
+42
+OOD
+100.0%
+200
+236,100
+254,950
+326,150
+8.3
+Key Findings
+DLP grokking is not restricted to smooth composite-order groups.
+All 6 exper-
+iments grok, including 3 seeds of M04 on the IID split. The model reaches near-perfect
+held-out accuracy in a prime-order group, where the short subgroup decompositions available
+at order 112 are absent.
+The model generalizes to generators unseen during training.
+The OOD split
+(disjoint generators between train and test) groks at 100% in 326K epochs. The model learns
+a mapping that transfers to generators not seen during training. We do not claim this proves
+a generator-independent algorithm without further mechanistic evidence.
+Spectral analysis shows a diﬀerent spectral proﬁle.
+Extraction analysis of the grokked
+P113 model yields a decision-suﬃcient Fourier surrogate with 4 selected raw frequencies at
+100% argmax accuracy (|K|/q = 4/113 = 3.5%), all with period 113 (no subgroup shortcuts).
+The spectral participation ratio is 96.0, compared to M04’s 28.9 on the composite-order
+problem—a more diﬀuse representation adapted to the prime-order structure.
+16
+
+[[p.18]]
+Grokking the Discrete Logarithm
+Figure 11: Prime-order DLP results from LUMI-G. All experiments grok, including the OOD
+(disjoint-generator) split. Green: IID split, Blue: OOD split.
+9
+Limitations
+• Modest mathematical scale. The primary experiments use p = 113, with a single
+extension check at p = 521. These settings are useful for studying learning dynamics but
+do not support claims about practical cryptanalysis.
+• Capacity and data are partially entangled. Training fraction changes across M07–
+M12.
+The sweep therefore demonstrates multi-scale grokking and a data-dependent
+non-monotonic region, but it is not a controlled one-variable scaling law.
+• Most capacity points are single-seed. The prime-order control includes multiple seeds,
+but the main M01–M12 capacity sweep is primarily exploratory. Multi-seed replication is
+needed to estimate grokking probabilities near the empirical boundary.
+• Tokenizer growth with p. The integer-token vocabulary expands with the ﬁeld size,
+so the p = 521 extension is not used to claim ﬁxed-capacity problem-size scaling. A
+ﬁxed-vocabulary study is better treated separately.
+• Optimization sensitivity. The anchor result uses a progressive weight-decay schedule.
+Additional optimizer and regularization controls would be required to establish which
+training ingredients are causal rather than merely associated with grokking.
+• Symbolic regression is exploratory. Fits to individual hidden dimensions remain
+moderate (R2 up to 0.42). Stronger mechanistic claims require multi-dimensional symbolic
+models, exact full-domain veriﬁcation, and causal intervention.
+• Compute normalization. We report example presentations alongside epochs where
+available. Exact training FLOP accounting is implementation-dependent and is not used
+as a primary claim here.
+17
+
+[[p.19]]
+Vesterlund
+10
+Discussion and Conclusion
+10.1
+Why Does DLP Grok?
+Our observations are consistent with mechanistic accounts of grokking based on progress
+measures, representation learning, and circuit eﬃciency (Nanda et al., 2023; Liu et al., 2022;
+Varma et al., 2023). One plausible interpretation is that weight decay increasingly favors
+a lower-norm, structure-aligned solution over a memorizing solution. The spectral and
+symbolic analyses support the presence of multiplicative-character structure, but the present
+experiments do not establish a complete causal circuit.
+10.2
+Open Questions
+Our results raise several questions for future work:
+• Why does delayed generalization occur on this inverse problem, and what determines the
+grokking delay?
+• How does the grokking boundary move under a fully matched capacity–data sweep with
+multiple seeds?
+• Do the same representation transitions recur across model scales, or do larger models reach
+generalization by diﬀerent internal routes?
+• Does problem-size scaling eventually exceed the model’s learnability frontier, and if so,
+where?
+10.3
+Conclusion
+To the best of our knowledge, this work provides the ﬁrst systematic demonstration of
+grokking on the full variable-base ﬁnite-ﬁeld discrete logarithm mapping. A 427k-parameter
+transformer reaches 99.8% held-out accuracy only after a long memorization phase, and the
+phenomenon reappears across a 12-model sweep extending to 14.4M parameters. The sweep
+also reveals a non-monotonic, data-dependent region, emphasizing that neural scale alone
+does not determine whether grokking occurs. Mechanistic analyses show that successful
+generalization is accompanied by multiplicative-character/Fourier structure, with symbolic
+regression independently recovering harmonic features from hidden states. Prime-order and
+disjoint-generator controls further show that successful generalization is not conﬁned to the
+smooth order-112 setting. Together, these results establish DLP as a compact but nontrivial
+benchmark for studying how neural networks transition from memorization to structured
+generalization across model scale.
+Data and Code Availability
+The mathematical datasets in this study are deterministically generated from the task
+deﬁnitions. Code, data, exact split manifests, run-level metrics, ﬁgure source data, model
+conﬁgurations, and training and analysis pipelines are publicly available at https://github.
+com/VesterlundCoder/dlp-grokking. A non-peer-reviewed preprint of this manuscript is
+18
+
+[[p.20]]
+Grokking the Discrete Logarithm
+archived on Zenodo at https://doi.org/10.5281/zenodo.22813397 (DOI: 10.5281/zen-
+odo.22813397). The repository includes hashes for the principal checkpoints used in the
+mechanistic analyses so that the reported trajectories can be reproduced exactly.
+Acknowledgments and Disclosure of Funding
+Use of AI-assisted tools. AI-assisted tools were used for programming assistance, code
+generation, language drafting, and editorial support. The research questions, hypotheses,
+experimental design, experiment selection, mathematical reasoning, code review, test ex-
+ecution and validation, result interpretation, proofreading, and ﬁnal editing were carried
+out or directly veriﬁed by the author. All scientiﬁc claims and conclusions are the author’s
+responsibility.
+Funding and competing interests. Compute resources were provided by the LUMI-G
+supercomputer (EuroHPC JU) under project 465003364. Additional experiments were run
+on local Apple MPS hardware. No other third-party funding or support was received. The
+author declares no competing interests.
+References
+Power, A., Burda, Y., Edwards, H., Babuschkin, I., and Misra, V. (2022). Grokking: Gener-
+alization Beyond Overﬁtting on Small Algorithmic Datasets. ICLR.
+Nanda, N., Chan, L., Lieberum, T., Smith, J., and Steinhardt, J. (2023). Progress Measures
+for Grokking via Mechanistic Interpretability. ICLR.
+Liu, Z., Kitouni, O., Nolte, N., Michaud, E. J., Tegmark, M., and Williams, M. (2022).
+Towards Understanding Grokking: An Eﬀective Theory of Representation Learning.
+NeurIPS.
+Varma, V., Davies, W., et al. (2023). Explaining Grokking Through Circuit Eﬃciency.
+arXiv:2309.02390.
+Thilak, N., Lai, E., Goh, L., Wattenberg, M., et al. (2022). The Slingshot Mechanism: An
+Empirical Study of Adaptive Optimizers and the Grokking Phenomenon. arXiv:2206.04817.
+Takhanov, R., Tezekbayev, M., Pak, A., Bolatov, A., Kadyrsizova, Z., and Assylbekov, Z.
+(2024). Intractability of Learning the Discrete Logarithm with Gradient-Based Methods.
+Proceedings of Machine Learning Research, 222.
+Nguyen, H. D. (2026). The Discrete-Log Clock: How a Transformer Learns Modular Multi-
+plication. arXiv:2606.17399.
+Cranmer, M., Sanchez-Gonzalez, A., Battaglia, P., Xu, R., Cranmer, K., Spergel, D., and
+Ho, S. (2020). Discovering Symbolic Models from Deep Learning with Inductive Biases.
+NeurIPS 33.
+19
+
+[[p.21]]
+Vesterlund
+Cranmer, M. (2023). Interpretable Machine Learning for Science with PySR and Symboli-
+cRegression.jl. arXiv:2305.01582.
+Loshchilov, I. and Hutter, F. (2019). Decoupled Weight Decay Regularization. ICLR.
+Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, L., and
+Polosukhin, I. (2017). Attention Is All You Need. NeurIPS.
+20

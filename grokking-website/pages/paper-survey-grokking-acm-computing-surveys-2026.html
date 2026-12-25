@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bertolotti &amp; Cazzola（ACM 综述）｜论文详情｜Grokking 研究导读</title>
+<meta name="description" content="A Survey on Grokking（Francesco Bertolotti 等 2 人，2026）的中文导读：研究问题、原理推导、证据与复现、结论局限、论文关系与原文定位。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script defer src="../assets/js/site.js?v=20261224"></script>
+
+</head>
+<body>
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="../index.html" aria-label="返回首页">
+      <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+        <path d="M1 8 H18 L27 23" fill="none" stroke="#C64B12" stroke-width="2.6"/>
+        <path d="M1 14 H22" fill="none" stroke="#3A6EA5" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="logo-text">Grokking 研究导读</span>
+        <span class="logo-sub">PHASE TRANSITION LAB NOTES</span>
+      </span>
+    </a>
+    <button class="btn-mini nav-toggle" aria-expanded="false" aria-controls="mainnav" onclick="
+      const n=document.getElementById('mainnav');const o=n.classList.toggle('open');
+      this.setAttribute('aria-expanded',o);">菜单</button>
+    <nav class="main" id="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../pages/route-beginner.html">入门路线</a>
+      <a href="../pages/topics.html">研究专题</a>
+      <a href="../pages/papers.html">论文索引</a>
+      <a href="../pages/figures.html">机制与实验</a>
+      <a href="../pages/timeline.html">时间线</a>
+      <a href="../pages/glossary.html">术语表</a>
+      <a href="../pages/about.html">关于与资料</a>
+    </nav>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="搜索论文 / 术语…"
+             autocomplete="off" aria-label="站内搜索"
+             data-rel="../">
+      <div class="search-results" id="search-results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="../index.html">首页</a><span class="sep">›</span><a href="../pages/papers.html">论文索引</a><span class="sep">›</span>Bertolotti &amp; Cazzola（ACM 综述）
+  <span class="sep">›</span><a href="../pages/topic-phenomena.html">现象与条件</a><span class="sep">/</span><a href="../pages/topic-delay.html">为什么泛化会延迟</a>
+</nav>
+
+<h1>
+  Grokking 综述
+  <span class="en-title">A Survey on Grokking</span>
+</h1>
+
+<div class="badges">
+  <span class="badge b-plum">综述</span>
+  <span class="badge b-teal">本站已深读</span>
+  
+  <a class="badge b-train" href="../pages/topic-phenomena.html" style="text-decoration:none">现象与条件</a><a class="badge b-train" href="../pages/topic-delay.html" style="text-decoration:none">为什么泛化会延迟</a>
+  
+  <span class="badge">ACM Computing Surveys 58(13), Article 327</span>
+  <span class="badge b-amber">难度：入门</span>
+</div>
+
+<div class="specimen" aria-label="论文元数据（已联网核验）">
+  <div class="spec-row"><span class="spec-key">作者</span><span class="spec-val">Francesco Bertolotti, Walter Cazzola</span></div>
+  <div class="spec-row"><span class="spec-key">年份 / 状态</span><span class="spec-val">2026 · ACM Computing Surveys 58(13), Article 327</span></div>
+  
+  <div class="spec-row"><span class="spec-key">出处</span><span class="spec-val"><a href="https://doi.org/10.1145/3814603">https://doi.org/10.1145/3814603</a> · DOI <a href="https://doi.org/10.1145/3814603">10.1145/3814603</a></span></div>
+  
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>survey-grokking-ACM Computing Surveys 2026.pdf</code>（25 页）· <a href="../../survey-grokking-ACM%20Computing%20Surveys%202026.pdf">打开本地 PDF</a></span></div>
+  
+</div>
+
+<div class="paper-layout">
+  <div class="paper-main">
+    
+    <div class="quiz" style="border-style:solid;border-left:3px solid var(--test)">
+      <div class="quiz-q">这篇论文要回答的问题</div>
+      <p style="margin-bottom:0">五十多篇论文各说各话，grokking 到底有没有统一定义与解释分类？ACM Computing Surveys 2026 这篇综述给出三阶段定义，并把解释系统梳理为 11 种假说（§4）——本站专题组织的直接参照。</p>
+    </div>
+    
+    <h2 id="sec-1"><span class="sec-no">§0</span>综述的定位与读法</h2>
+<p>这篇 ACM Computing Surveys 2026 综述（Bertolotti &amp; Cazzola，米兰大学）是本站「现象与条件」「为什么延迟」两个专题的<strong>地图参照</strong>：它把 50 余篇工作收敛为三阶段定义（§1）与 11 种解释假说（§4），并单列任务/数据集（§6）与模型/架构（§7）两章。综述类论文的「贡献」不是新实验，而是<strong>分类与判据的整理</strong>——读它的正确方式是把它当索引与对照表，而不是当证据来源（本站所有结论仍回到原始论文核对）。</p>
+<p><strong>三阶段定义</strong>（<span class="ref"><a href="https://doi.org/10.1145/3814603#page=1">p.1</a></span>）：记忆期（训练损失降、训练准确率升、测试不动）→ 平台期（训练与测试双双停滞）→ 泛化期（测试准确率骤升）。Fig. 1 的示例曲线：训练损失 1000 epoch 内近零；1000–4000 epoch 停滞；4000–8000 epoch 测试收敛（<span class="ref"><a href="https://doi.org/10.1145/3814603#page=2">p.2</a></span>）。综述明确说：困惑主要集中在<strong>平台期</strong>——「如果训练损失不驱动泛化（它已近零），是什么在驱动？」（<span class="ref"><a href="https://doi.org/10.1145/3814603#page=2">p.2</a></span>）</p>
+<h2 id="sec-2"><span class="sec-no">§1</span>11 种解释假说（§4 的结构）</h2>
+<p>综述 §4 把解释系统分为 12 小节（11 种假说 + 小结），本站按其原文顺序整理（详见「为什么泛化会延迟」专题页的对照表）：</p>
+<table>
+<thead>
+<tr>
+<th>§4.x</th>
+<th>假说</th>
+<th>一句话机制</th>
+<th>代表文献（综述所引）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4.1</td>
+<td>Stumbling in the Dark</td>
+<td>零风险集内的随机游走「摸索」到泛化解</td>
+<td>Millidge；Barak 等五项反证</td>
+</tr>
+<tr>
+<td>4.2</td>
+<td>LU 机制</td>
+<td>训练损失 L 形/测试损失 U 形关于权重范数；Goldilocks 区</td>
+<td>Liu et al.</td>
+</tr>
+<tr>
+<td>4.3</td>
+<td>Slingshot</td>
+<td>分类层范数平台-暴涨循环甩进新区域</td>
+<td>Thilak et al.</td>
+</tr>
+<tr>
+<td>4.4</td>
+<td>Kernel &amp; Rich</td>
+<td>核区停留 O(log α/λ) 后逃逸到特征学习</td>
+<td>Kumar；Mohamadi</td>
+</tr>
+<tr>
+<td>4.5</td>
+<td>Low Complexity</td>
+<td>泛化解更简单；复杂度骤降伴随测试骤降</td>
+<td>DeMoss；Golechha；Humayun</td>
+</tr>
+<tr>
+<td>4.6</td>
+<td>Competing Sub-Networks</td>
+<td>稠密/稀疏子网络竞争接管</td>
+<td>Merrill；Nanda；Wang</td>
+</tr>
+<tr>
+<td>4.7</td>
+<td>Maximal Margin</td>
+<td>梯度下降缓慢逼近最大边际解</td>
+<td>Mohamadi</td>
+</tr>
+<tr>
+<td>4.8</td>
+<td>Different Convergence Rates</td>
+<td>训练/泛化损失速率差</td>
+<td>Levi；Davies</td>
+</tr>
+<tr>
+<td>4.9</td>
+<td>Detour States</td>
+<td>HMM 隐状态绕行拖慢收敛</td>
+<td>Hu et al.</td>
+</tr>
+<tr>
+<td>4.10</td>
+<td>Good Representation</td>
+<td>嵌入组织良好才泛化</td>
+<td>Liu et al.</td>
+</tr>
+<tr>
+<td>4.11</td>
+<td>Numerical Stability</td>
+<td>数值稳定性边缘的现象</td>
+<td>Prieto et al.</td>
+</tr>
+<tr>
+<td>4.12</td>
+<td>Summary</td>
+<td>多机制并存、分阶段起作用（综述立场）</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>综述对每种假说都列了<strong>支持观察与反驳观察</strong>（如 §4.1 引 Barak et al. 的五项反证：无幸运初始化、无更快轨迹、收敛时间不服从幂律、多副本不加速、存在隐藏进度），这是它最有用的部分：<strong>把「哪种解释在哪个设定下成立/失败」做成对照表</strong>。</p>
+<h2 id="sec-3"><span class="sec-no">§2</span>本站对综述的核对与修正</h2>
+<ul>
+<li><strong>定义核对</strong>：三阶段定义与 Power（起源）、Nanda（机制三阶段：记忆/电路形成/清理）一致但不相同——综述的「平台期」在 Nanda 框架里拆成「电路形成（内部在动）+ 清理（外部不动）」。本站在 Nanda 页与 delay 专题页标明这一差异。</li>
+<li><strong>假说清单核对</strong>：§4.1–4.11 的标题与代表文献逐条回查原始论文（本站 delay 专题页的对照表即基于此）；综述未覆盖 2025 年后的工作（如 Song &amp; Ye 的容量定律、Howe 的表征先验），本站在 phenomena 专题页补充。</li>
+<li><strong>许可</strong>：原文以 CC BY-NC-ND 4.0 发布（首页声明，<span class="ref"><a href="https://doi.org/10.1145/3814603#page=1">p.1</a></span>）——本站不复制其图表，仅引用其分类结构与文献指向。</li>
+<li><strong>版本</strong>：ACM Comput. Surv. 58(13) Art. 327, June 2026, DOI 10.1145/3814603；本地 PDF 为米兰大学机构库免费作者版（25 页）。</li>
+</ul>
+<h2 id="sec-4"><span class="sec-no">§3</span>证据与复现（综述特有）</h2>
+<p>综述不含新实验；其「证据」是对原始文献的转述。本站可核对的量化点：
+- Fig. 1 示例曲线的 epoch 区间（1000/4000/8000）（<span class="ref"><a href="https://doi.org/10.1145/3814603#page=2">p.2</a></span>）；
+- §4.4 的核区停留时间 O(log α/λ) 与 Kumar/Mohamadi 定理的对应（<span class="ref"><a href="https://doi.org/10.1145/3814603#page=9">p.9</a></span> 一带）；
+- §4.5 列出的四种复杂度度量（压缩率、dropout 敏感度、神经元平面穿越、线性区域穿越）与各自原始论文的对应；
+- §4.6 引 Bhaskar et al. 作为竞争假说的反例（文本任务上是「核心启发式组合改进」而非选边）。
+<strong>原文未报告</strong>：无统一的判据（阈值）讨论——这正是本站把「判据敏感性」单列为入门路线 §2 的原因。</p>
+<h2 id="sec-5"><span class="sec-no">§4</span>结论与局限</h2>
+<p><strong>综述的结论</strong>：grokking 是多机制现象，不同设定下主导机制不同；统一理论尚不存在（§4.12）。<strong>局限</strong>：(1) 截止 2025 年的文献覆盖，2026 年新工作（容量定律、预训练 grokking、diffusion 反例）未纳入；(2) 假说对照表未给出「判别实验设计」——本站 delay 专题 §4 补上了这一层；(3) 对判据（阈值/观察窗）的敏感性讨论不足。</p>
+<p><strong>自测题</strong>：问：某 run 的训练损失近零后测试损失<strong>上升</strong>然后骤降，按综述三阶段定义这算 grokking 吗？答：平台期的定义是「双双停滞」，上升不属于平台；但若上升后进入长停滞再骤降，仍可归入 grokking 形态——综述定义对「平台期形状」留了模糊空间，本站判据（入门路线 §2）要求明确报告平台期形态。</p>
+<h2 id="sec-6"><span class="sec-no">§5</span>论文关系</h2>
+<p><strong>明确引用</strong>：综述引用 Power（起源）、Barak、Liu、Thilak、Kumar、Mohamadi、Varma、Nanda、Wang、DeMoss、Hu、Prieto 等约 90 篇；本站将其作为「编辑归类」的核对基准而非证据。</p>
+<p><strong>编辑归类</strong>：本站六个专题中，phenomena 与 delay 两专题的骨架直接参照综述 §4/§6；learns 专题参照其机制逆向章节；observe 专题参照其进度度量讨论。两篇精读（Humayun/Wang）在综述中分别归于「真实数据 grokking」与「推理任务」条目。</p>
+<p><strong>合读建议</strong>：先读 Power 页建立现象直觉，再读本综述页拿地图，然后进 delay 专题看 11 假说的判别实验设计；综述本身适合在写相关工作时当索引用。</p>
+    
+
+    
+    <h2 id="locate"><span class="sec-no">§L</span>原文定位</h2>
+    <p class="fig-cap">页码口径说明：「文件页序」= 本地 PDF 的物理页；「印刷页码」= 论文自身页脚编号。两者不一致时以括号注明。链接指向 arXiv 原文对应页（浏览器 PDF 片段定位）。</p>
+    <div class="table-scroll locate">
+    <table class="data">
+      <thead><tr><th>结论 / 细节</th><th>位置</th><th>证据类型</th><th>原文</th></tr></thead>
+      <tbody>
+      
+      <tr>
+        <td>三阶段定义：记忆（训练损失降、测试不动）→平台（双停滞）→泛化（测试骤升）；困惑主要在平台期</td>
+        <td><span class="ref">§1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://doi.org/10.1145/3814603#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Fig. 1 示例曲线：训练损失 1000 epoch 内近零；1000–4000 epoch 停滞；4000–8000 epoch 测试准确率收敛</td>
+        <td><span class="ref">Fig. 1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://doi.org/10.1145/3814603#page=2">PDF 第 2 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>§4 系统梳理 11 种解释：Stumbling in the Dark、LU 机制、Slingshot、Kernel/Rich、Low Complexity、Competing Sub-Networks、Maximal Margin、Different Convergence Rates、Detour States、Good Representation、Numerical Stability（+Summary）</td>
+        <td><span class="ref">§4.1–4.12</span></td>
+        <td><span class="badge b-train">编辑归类</span></td>
+        <td><a href="https://doi.org/10.1145/3814603#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Barak et al. 对 Stumbling in the Dark 的五项反证：无幸运初始化、无更快轨迹、收敛时间不服从幂律、多副本不加速、存在持续改善的隐藏进度</td>
+        <td><span class="ref">§4.1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://doi.org/10.1145/3814603#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>许可：CC BY-NC-ND 4.0（据首页声明）；ACM Comput. Surv. 58(13) Art. 327, June 2026, DOI 10.1145/3814603</td>
+        <td><span class="ref">首页脚注 + ACM Reference Format</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://doi.org/10.1145/3814603#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      </tbody>
+    </table>
+    </div>
+    
+  </div>
+
+  <aside class="toc" aria-label="本页目录">
+    <div class="toc-title">本页目录</div>
+    <a class="" href="#sec-1">§0综述的定位与读法</a>
+<a class="" href="#sec-2">§111 种解释假说（§4 的结构）</a>
+<a class="" href="#sec-3">§2本站对综述的核对与修正</a>
+<a class="" href="#sec-4">§3证据与复现（综述特有）</a>
+<a class="" href="#sec-5">§4结论与局限</a>
+<a class="" href="#sec-6">§5论文关系</a>
+    
+    <div class="toc-title" style="margin-top:1.2rem">论文关系（编辑归纳）</div>
+    
+    <a href="../pages/paper-2201-02177-grokking-origin-power2022.html">起点：现象的原始报告</a>
+    
+    <a href="../pages/paper-2301-05217-progress-measures-mechinterp-nanda2023.html">核心机制文献</a>
+    
+    <a href="../pages/paper-2407-12332-why-do-you-grok-mohamadi2024.html">理论支柱：核区逃逸</a>
+    
+    
+    <div class="toc-title" style="margin-top:1.2rem">相关交互实验</div>
+    
+  </aside>
+</div>
+
+<nav class="pager" aria-label="前后篇">
+  <a href="../pages/paper-ressquare2026-grokking-discrete-log.html"><span class="pager-dir">← 上一篇（按 arXiv 号/年份）</span>Vesterlund（离散对数）</a>
+  
+</nav>
+
+</main>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div>
+      <strong>Grokking 研究导读与机制实验室</strong><br>
+      基于本地 55 篇 PDF 资料库构建 · 资料核验日期 2026-12-24<br>
+      正文为本站原创中文讲解；论文原文版权归原作者。原 PDF 仅在本地目录保存，本站不随附分发。
+    </div>
+    <div>
+      构建与验证说明见 <a href="../README.md">website/README.md</a><br>
+      <a href="../pages/about.html">方法论与来源标注</a> ·
+      <a href="../docs/PROGRESS.md">进度日志</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

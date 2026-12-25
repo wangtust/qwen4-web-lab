@@ -1,0 +1,9 @@
+{
+ "2201-02177-grokking-origin-power2022": {"figures": ["fig-curves"]},
+ "2301-05217-progress-measures-mechinterp-nanda2023": {"figures": ["fig-modular", "fig-measures"]},
+ "2306-17844-clock-and-pizza-zhong2023": {"figures": ["fig-modular"]},
+ "2402-15555-deep-networks-always-grok-humayun2024": {"figures": ["fig-complexity"]},
+ "2405-15071-implicit-reasoners-wang2024": {"figures": ["fig-reasoning"]},
+ "2309-02390-circuit-efficiency-varma": {"figures": ["fig-competition"]},
+ "2402-15175-circuits-competition-huang2024": {"figures": ["fig-competition", "fig-compare"]}
+}

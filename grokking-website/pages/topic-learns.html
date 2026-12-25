@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>模型学到了什么｜研究专题｜Grokking 研究导读</title>
+<meta name="description" content="Grokking（延迟泛化）论文群的中文互动导读：55 篇论文索引、六条研究专题、可交互的机制图解与原文定位。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script defer src="../assets/js/site.js?v=20261224"></script>
+
+</head>
+<body>
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="../index.html" aria-label="返回首页">
+      <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+        <path d="M1 8 H18 L27 23" fill="none" stroke="#C64B12" stroke-width="2.6"/>
+        <path d="M1 14 H22" fill="none" stroke="#3A6EA5" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="logo-text">Grokking 研究导读</span>
+        <span class="logo-sub">PHASE TRANSITION LAB NOTES</span>
+      </span>
+    </a>
+    <button class="btn-mini nav-toggle" aria-expanded="false" aria-controls="mainnav" onclick="
+      const n=document.getElementById('mainnav');const o=n.classList.toggle('open');
+      this.setAttribute('aria-expanded',o);">菜单</button>
+    <nav class="main" id="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../pages/route-beginner.html">入门路线</a>
+      <a href="../pages/topics.html">研究专题</a>
+      <a href="../pages/papers.html">论文索引</a>
+      <a href="../pages/figures.html">机制与实验</a>
+      <a href="../pages/timeline.html">时间线</a>
+      <a href="../pages/glossary.html">术语表</a>
+      <a href="../pages/about.html">关于与资料</a>
+    </nav>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="搜索论文 / 术语…"
+             autocomplete="off" aria-label="站内搜索"
+             data-rel="../">
+      <div class="search-results" id="search-results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="../index.html">首页</a><span class="sep">›</span><a href="../pages/topics.html">研究专题</a><span class="sep">›</span>模型学到了什么
+</nav>
+
+<h1>模型学到了什么</h1>
+<p class="lede">逆向工程出的算法与电路：时钟算法、披萨算法、模多项式、群运算与陪集——不同电路如何完成相似任务。</p>
+<div class="badges">
+  <span class="badge b-teal">编辑归类</span>
+  <span class="badge">论文 11 篇</span>
+  <span class="badge b-solid-test">含精读论文</span>
+</div>
+
+<div class="paper-layout">
+  <div class="paper-main">
+    <h2 id="sec-1"><span class="sec-no">§1</span>概念预备：三种「学到」的含义</h2>
+<p>「模型学到了算法」这句话有三种强度，本专题严格区分：</p>
+<ol>
+<li><strong>数学上能实现</strong>：存在一组权重使网络精确计算任务函数（构造性存在证明）。例：Gromov 的解析权重解——直接把离散傅里叶基写进权重，训练只是「找到它」。</li>
+<li><strong>训练后实际学到</strong>：梯度训练<strong>真的</strong>收敛到该结构，且可用频谱/消融/干预验证。例：Nanda 对主线模型的四路证据（周期性、权重组合、神经元近似、消融忠实性）。</li>
+<li><strong>唯一地学到</strong>：任务是该结构的「吸引子」，不同种子/架构都收敛到它。例：<strong>不存在</strong>——Zhong 的披萨算法证明同一任务至少有两族机制解；Chughtai 证明细节因种子而异。</li>
+</ol>
+<p>「数学上能实现」与「训练后实际学到」之间的鸿沟，是本专题所有论文的公分母。</p>
+<h2 id="sec-2"><span class="sec-no">§2</span>机制图景：从时钟到陪集</h2>
+<p><strong>模加法家族</strong>（循环群 $\mathbb{Z}_P$）：
+- <strong>时钟算法</strong>（Nanda）：嵌入→圆上稀疏关键频率的正余弦；注意力+MLP 用三角恒等式合成 $\cos(w_k(a+b))$；$W_L$ 打分 $\cos(w_k(a+b-c))$ 并对 k 求和干涉。P=113 关键频率 $\{14,35,41,42,52\}$。
+- <strong>披萨算法</strong>（Zhong）：中点 $E_{ab}=(E_a+E_b)/2$ 落进 2p 个镜像扇区；logit 多因子 $|\cos(w_k(a-b)/2)|$；只需绝对值非线性。判别：sg 高 + q 低。
+- <strong>解析解</strong>（Gromov）：权重直接由傅里叶基构造，grokking 动力学可压缩为少数分量的竞争。</p>
+<p><strong>群运算家族</strong>（模加的自然推广）：
+- <strong>不约表示分解</strong>（Chughtai）：$S_n$、二面体群上，网络按群的不可约表示组织特征——普适性假设的检验场：大结构普适、细节因模型而异。
+- <strong>陪集分解</strong>（Stander）：$S_4$–$S_6$、$D_{2n}$、$F_{20}$ 上，模型先学子群的陪集结构（同陪集共享行为），再组合出完整乘法表。</p>
+<p><strong>多项式家族</strong>：
+- <strong>模多项式电路</strong>（Furuta）：grokked transformer 对模减等运算呈现<strong>不对称电路</strong>；不同运算复用不同频率组件。
+- <strong>可学习性分类</strong>（Doshi）：哪些模多项式任务可 grok、哪些只能记忆——任务函数在傅里叶基下的稀疏度是判据（解析解+实验）。</p>
+<p><strong>验证机制的三把刀</strong>（方法论核心，贯穿所有论文）：
+1. <strong>频谱分析</strong>：对权重/激活/logits 做 DFT，看能量是否集中在预测的稀疏频率上（Nanda Fig. 3/4；Gromov 构造）；
+2. <strong>消融</strong>：挖掉预测的关键成分看性能崩塌（Nanda §4.4：挖关键频率→随机水平；挖其余 95%→反升），或把组件替换为解析近似（84.6% 神经元可替换）；
+3. <strong>干预/因果追踪</strong>：主动改写内部状态看输出变化（Wang 的 causal tracing：S[5,r₁]→预测的因果强度随 grok 增长）。</p>
+<h2 id="sec-3"><span class="sec-no">§3</span>代表实验与对照</h2>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>论文</th>
+<th>关键证据（已核实）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>时钟算法存在吗</td>
+<td>Nanda §4</td>
+<td>W_L 秩 10 近似（残差 &lt;0.55%）；5 项拟合解释 95% logits 方差；消融关键频率→损失显著升</td>
+</tr>
+<tr>
+<td>唯一吗</td>
+<td>Zhong §2–4</td>
+<td>A 模型 sg=99.37%/q=0.17（Pizza），B 模型 33.36%/0.85（Clock）；相图尖锐相变</td>
+</tr>
+<tr>
+<td>数学上能实现吗</td>
+<td>Gromov</td>
+<td>解析权重解存在且 grok（构造性）</td>
+</tr>
+<tr>
+<td>群上如何</td>
+<td>Chughtai / Stander</td>
+<td>不约表示分解 / 陪集分解的逆向证据</td>
+</tr>
+<tr>
+<td>电路忠实吗</td>
+<td>Nanda §4.4</td>
+<td>433 神经元多项式替换损失仅 +3%；限制关键频率损失改善 77%</td>
+</tr>
+<tr>
+<td>机制因任务而异吗</td>
+<td>Furuta / Doshi</td>
+<td>减法不对称电路；可学习性=频谱稀疏度</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sec-4"><span class="sec-no">§4</span>反例、边界与开放问题</h2>
+<ul>
+<li><strong>披萨算法是对「时钟=模加标准答案」的直接反例</strong>；伴随披萨的「彩票-ticket→补偿→剪枝」叙事仍是猜想（实测：伴随披萨单独准确率 16.7% vs 被陪伴 99.7%）。</li>
+<li><strong>普适性的限度</strong>（Chughtai）：不同种子的电路细节不同——「学到同一算法」要加引号。</li>
+<li><strong>超越进度度量的机制</strong>（Gu 2504.03162）：素数域运算上，某些 grokking 机制超出现有度量框架——机制逆向的「仪器」本身有盲区。</li>
+<li><strong>开放问题</strong>：(1) 解族如何随任务结构分岔（相图的普适形状）？(2) 非圆解（Zhong 附录 B）的功能意义？(3) 跨任务/跨模型的电路共享能否定量刻画（普适性的度量）？</li>
+</ul>
+<h2 id="sec-5"><span class="sec-no">§5</span>深入阅读顺序</h2>
+<ol>
+<li>Nanda §3–§4（时钟算法+四路证据，全站机制标杆）→ 2. 本站图解 2（亲手算傅里叶电路）→ 3. Zhong §2–§4（第二解与相图）→ 4. Gromov（解析解）→ 5. Chughtai + Stander（群推广）→ 6. Furuta + Doshi（多项式家族）→ 7. Gu（机制的边界）。</li>
+</ol>
+
+    <h2 id="papers"><span class="sec-no">§P</span>本专题论文</h2>
+    <p>按发表年份排序。归类依据见各详情页「论文关系」一节；「明确引用」指论文原文互相引用，「编辑归类」指本站依据内容归入。</p>
+    <div class="table-scroll">
+    <table class="data" id="topic-papers">
+      <thead><tr><th>年</th><th>论文</th><th>任务 / 模型</th><th>与本专题的关系（编辑归纳）</th></tr></thead>
+      <tbody>
+      
+      <tr>
+        <td class="num">2023</td>
+        <td><a href="../pages/paper-2301-02679-grokking-modular-arithmetic-gromov.html"><strong>Gromov（解析解）</strong></a><br>
+            <span class="ref">Andrey Gromov · arXiv:2301.02679</span></td>
+        <td>modular-arithmetic<br><span class="ref">analytic-net</span></td>
+        <td>模算术的解析权重解：完全可解释的 grokking 网络，离散傅里叶结构</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2023</td>
+        <td><a href="../pages/paper-2301-05217-progress-measures-mechinterp-nanda2023.html"><strong>Nanda et al.（时钟算法）</strong></a><br>
+            <span class="ref">Neel Nanda 等 5 人 · arXiv:2301.05217</span></td>
+        <td>modular-addition<br><span class="ref">transformer</span></td>
+        <td>逆向工程出时钟算法（傅里叶乘法）；restricted/excluded loss 进度度量；三阶段</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2023</td>
+        <td><a href="../pages/paper-2302-03025-toy-model-universality-chughtai.html"><strong>Chughtai et al.（普适性）</strong></a><br>
+            <span class="ref">Bilal Chughtai 等 3 人 · arXiv:2302.03025</span></td>
+        <td>group-operations<br><span class="ref">transformer+toy</span></td>
+        <td>普适性玩具模型：S_n 不可约表示、二面体群；网络如何学群运算</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2023</td>
+        <td><a href="../pages/paper-2306-17844-clock-and-pizza-zhong2023.html"><strong>Zhong et al.（时钟与披萨）</strong></a><br>
+            <span class="ref">Ziqian Zhong 等 4 人 · arXiv:2306.17844</span></td>
+        <td>modular-addition<br><span class="ref">transformer+mlp</span></td>
+        <td>时钟 vs 披萨算法：同一任务的不同机制解；梯度对称性/距离无关性指标；算法相图</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2023</td>
+        <td><a href="../pages/paper-2309-02390-circuit-efficiency-varma.html"><strong>Varma et al.（电路效率）</strong></a><br>
+            <span class="ref">Vikrant Varma 等 5 人 · arXiv:2309.02390</span></td>
+        <td>modular-addition+group<br><span class="ref">transformer</span></td>
+        <td>电路效率解释：泛化电路参数范数更高效，权重衰减推动从记忆电路切换</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2023</td>
+        <td><a href="../pages/paper-2312-06581-group-multiplication-cosets-stander.html"><strong>Stander et al.（陪集）</strong></a><br>
+            <span class="ref">Dashiell Stander 等 4 人 · arXiv:2312.06581</span></td>
+        <td>group-multiplication<br><span class="ref">transformer</span></td>
+        <td>陪集分解学群乘法：S4~S6、D2n、Frobenius 群 F20</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2024</td>
+        <td><a href="../pages/paper-2402-16726-modular-polynomials-circuits-furuta.html"><strong>Furuta et al.（模多项式电路）</strong></a><br>
+            <span class="ref">Hiroki Furuta 等 4 人 · arXiv:2402.16726</span></td>
+        <td>modular-polynomials<br><span class="ref">transformer</span></td>
+        <td>模多项式 grokked transformer 的内部电路实证解释（减法等不对称性）</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2024</td>
+        <td><a href="../pages/paper-2405-15071-implicit-reasoners-wang2024.html"><strong>Wang et al.（隐式推理者）</strong></a><br>
+            <span class="ref">Boshi Wang 等 4 人 · arXiv:2405.15071</span></td>
+        <td>implicit-reasoning<br><span class="ref">gpt2</span></td>
+        <td>精读二：组合/比较隐式推理只能靠 grokking 学会；φ 分布定律；两种电路两种 OOD 命运</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2024</td>
+        <td><a href="../pages/paper-2406-03495-modular-polynomials-doshi2024.html"><strong>Doshi et al.（模多项式）</strong></a><br>
+            <span class="ref">Darshil Doshi 等 4 人 · arXiv:2406.03495</span></td>
+        <td>modular-polynomials<br><span class="ref">transformer+theory</span></td>
+        <td>模多项式 grokking：解析解与可学习性分类</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2025</td>
+        <td><a href="../pages/paper-2504-03162-beyond-progress-measures-2025.html"><strong>Gu et al.（超越进度度量）</strong></a><br>
+            <span class="ref">Zihan Gu 等 5 人 · arXiv:2504.03162</span></td>
+        <td>prime-field-ops<br><span class="ref">transformer+theory</span></td>
+        <td>超越进度度量：素数域运算上 grokking 机制的理论洞察</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2026</td>
+        <td><a href="../pages/paper-ressquare2026-grokking-discrete-log.html"><strong>Vesterlund（离散对数）</strong></a><br>
+            <span class="ref">David Vesterlund</span></td>
+        <td>discrete-log<br><span class="ref">transformer</span></td>
+        <td>离散对数的首次系统 grokking：staged 数据调度；乘性特征结构（预印本，未同行评审）</td>
+      </tr>
+      
+      </tbody>
+    </table>
+    </div>
+  </div>
+  <aside class="toc" aria-label="本页目录">
+    <div class="toc-title">本页目录</div>
+    <a class="" href="#sec-1">§1概念预备：三种「学到」的含义</a>
+<a class="" href="#sec-2">§2机制图景：从时钟到陪集</a>
+<a class="" href="#sec-3">§3代表实验与对照</a>
+<a class="" href="#sec-4">§4反例、边界与开放问题</a>
+<a class="" href="#sec-5">§5深入阅读顺序</a>
+  </aside>
+</div>
+
+</main>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div>
+      <strong>Grokking 研究导读与机制实验室</strong><br>
+      基于本地 55 篇 PDF 资料库构建 · 资料核验日期 2026-12-24<br>
+      正文为本站原创中文讲解；论文原文版权归原作者。原 PDF 仅在本地目录保存，本站不随附分发。
+    </div>
+    <div>
+      构建与验证说明见 <a href="../README.md">website/README.md</a><br>
+      <a href="../pages/about.html">方法论与来源标注</a> ·
+      <a href="../docs/PROGRESS.md">进度日志</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

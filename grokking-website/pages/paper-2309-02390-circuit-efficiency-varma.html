@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Varma et al.（电路效率）｜论文详情｜Grokking 研究导读</title>
+<meta name="description" content="Explaining grokking through circuit efficiency（Vikrant Varma 等 5 人，2023）的中文导读：研究问题、原理推导、证据与复现、结论局限、论文关系与原文定位。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script defer src="../assets/js/site.js?v=20261224"></script>
+
+</head>
+<body>
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="../index.html" aria-label="返回首页">
+      <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+        <path d="M1 8 H18 L27 23" fill="none" stroke="#C64B12" stroke-width="2.6"/>
+        <path d="M1 14 H22" fill="none" stroke="#3A6EA5" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="logo-text">Grokking 研究导读</span>
+        <span class="logo-sub">PHASE TRANSITION LAB NOTES</span>
+      </span>
+    </a>
+    <button class="btn-mini nav-toggle" aria-expanded="false" aria-controls="mainnav" onclick="
+      const n=document.getElementById('mainnav');const o=n.classList.toggle('open');
+      this.setAttribute('aria-expanded',o);">菜单</button>
+    <nav class="main" id="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../pages/route-beginner.html">入门路线</a>
+      <a href="../pages/topics.html">研究专题</a>
+      <a href="../pages/papers.html">论文索引</a>
+      <a href="../pages/figures.html">机制与实验</a>
+      <a href="../pages/timeline.html">时间线</a>
+      <a href="../pages/glossary.html">术语表</a>
+      <a href="../pages/about.html">关于与资料</a>
+    </nav>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="搜索论文 / 术语…"
+             autocomplete="off" aria-label="站内搜索"
+             data-rel="../">
+      <div class="search-results" id="search-results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="../index.html">首页</a><span class="sep">›</span><a href="../pages/papers.html">论文索引</a><span class="sep">›</span>Varma et al.（电路效率）
+  <span class="sep">›</span><a href="../pages/topic-delay.html">为什么泛化会延迟</a><span class="sep">/</span><a href="../pages/topic-learns.html">模型学到了什么</a>
+</nav>
+
+<h1>
+  用电路效率解释 Grokking
+  <span class="en-title">Explaining grokking through circuit efficiency</span>
+</h1>
+
+<div class="badges">
+  
+  <span class="badge b-teal">本站已深读</span>
+  
+  <a class="badge b-train" href="../pages/topic-delay.html" style="text-decoration:none">为什么泛化会延迟</a><a class="badge b-train" href="../pages/topic-learns.html" style="text-decoration:none">模型学到了什么</a>
+  
+  <span class="badge">arXiv 预印本</span>
+  <span class="badge b-amber">难度：进阶</span>
+</div>
+
+<div class="specimen" aria-label="论文元数据（已联网核验）">
+  <div class="spec-row"><span class="spec-key">作者</span><span class="spec-val">Vikrant Varma, Rohin Shah, Zachary Kenton, János Kramár, Ramana Kumar</span></div>
+  <div class="spec-row"><span class="spec-key">年份 / 状态</span><span class="spec-val">2023 · arXiv 预印本 · arXiv v1（本地）= 线上最新 v1</span></div>
+  
+  <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2309.02390">https://arxiv.org/abs/2309.02390</a> · <a href="https://arxiv.org/pdf/2309.02390v1">PDF 原文</a></span></div>
+  
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2309.02390_circuit-efficiency-Varma.pdf</code>（28 页）· <a href="../../2309.02390_circuit-efficiency-Varma.pdf">打开本地 PDF</a></span></div>
+  
+</div>
+
+<div class="paper-layout">
+  <div class="paper-main">
+    
+    <div class="quiz" style="border-style:solid;border-left:3px solid var(--test)">
+      <div class="quiz-q">这篇论文要回答的问题</div>
+      <p style="margin-bottom:0">为什么权重衰减能『选择』出泛化解？DeepMind 这篇论文给出优雅的经济学解释：记忆电路与泛化电路都能拟合训练集，但泛化电路的参数范数小得多（更『便宜』），权重衰减于是慢慢把模型推向它。</p>
+    </div>
+    
+    <h2 id="sec-1"><span class="sec-no">§1</span>研究问题与贡献</h2>
+<p><strong>空缺</strong>：2023 年已有多种解释但缺少<strong>给出可证伪新预测</strong>的理论。DeepMind 的这篇论文选择「简单性/效率」路线并做成定量理论：<strong>电路效率</strong>——任务同时 admitting 泛化解 $C_{gen}$ 与记忆解 $C_{mem}$ 时，$C_{gen}$ 学得更慢但<strong>更高效</strong>（同等参数范数产生更大 logits / 达到给定 logit 所需范数更小）（<span class="ref"><a href="https://arxiv.org/pdf/2309.02390v1#page=1">p.1</a></span>）；记忆电路随数据集变大更低效，泛化电路不然 → 存在<strong>临界数据集大小</strong> $D_{crit}$ 使两者效率相等（<span class="ref"><a href="https://arxiv.org/pdf/2309.02390v1#page=1">p.1</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2309.02390v1#page=2">p.2</a></span>）。</p>
+<p><strong>四项新预测 + 两种新行为</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2309.02390v1#page=1">p.1</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2309.02390v1#page=2">p.2</a></span>）：理论推出四个可检验预测并逐条确认；最惊人的是 <strong>ungrokking</strong>（从完美泛化回退到低测试准确率）与 <strong>semi-grokking</strong>（延迟泛化到部分而非完美准确率）——<span class="ref"><a href="https://arxiv.org/pdf/2309.02390v1#page=2">p.2</a></span> 实测：$D \gg D_{crit}$ 时收敛到 100% 测试准确率；$D &lt; D_{crit}$ 时测试准确率停在 83%（semi-grokking 实例）。</p>
+<h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
+<p><strong>效率排序</strong>：设达到训练损失 $\ell^*$ 所需范数 $N_{mem}(D)=c_1 D$（逐样本存储）、$N_{gen}(D)=c_2$（结构压缩，与 $D$ 无关）。wd 的选择压力 ∝ 范数差。$D &lt; D_{crit}=c_2/c_1$ 时记忆解范数更小 → wd 偏向记忆；$D &gt; D_{crit}$ 时泛化解范数更小 → wd 偏向泛化 = grokking。</p>
+<div class="site-math"><span class="math-kind">本站补充推导 · 手算 $D_{crit}$ 与两条曲线</span>
+<p>取示意常数 $c_1=0.02$、$c_2=1.0$（非论文测量）：$D_{crit}=50$。$D=30$：$N_{mem}=0.6 &lt; N_{gen}=1.0$ → wd 偏向记忆（不 grok 或晚）；$D=80$：$N_{mem}=1.6 &gt; 1.0$ → 偏向泛化。注意方向与 Power 的观察（数据少→grok 更晚而非不发生）相容：$D$ 略大于 $D_{crit}$ 时两解效率接近 → 切换慢 → 延迟长；$D$ 在 $D_{crit}$ 附近 → semi-grokking（效率差小 → 泛化解只能部分胜出，对应 <span class="ref"><a href="https://arxiv.org/pdf/2309.02390v1#page=2">p.2</a></span> 的 83% 实例）；$D \ll D_{crit}$ 且任务含可记忆子集 → ungrokking 的可能路径（记忆解重新占优）。</p>
+</div>
+
+<p><strong>ungrokking/semi-grokking 作为因果检验</strong>：训练中途改变 $D$ 或 wd 可使已 grok 网络回退/半 grok——效率排序可翻转是两解竞争框架的直接后果；单一解框架难以解释「已学会又忘掉」。</p>
+<h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
+<ul>
+<li><strong>$D_{crit}$ 两侧行为</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2309.02390v1#page=2">p.2</a></span>）：$D\gg D_{crit}$ → 100% 测试准确率；$D&lt;D_{crit}$ → 83%（semi-grokking）；</li>
+<li><strong>四预测确认</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2309.02390v1#page=1">p.1</a></span> 摘要声明；正文 §2–§3 逐条：数据大小扫描、wd 扫描、架构对照等）；</li>
+<li><strong>ungrokking 演示</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2309.02390v1#page=1">p.1</a></span>、<span class="ref"><a href="https://arxiv.org/pdf/2309.02390v1#page=2">p.2</a></span> 一带）：中途缩小数据集/撤 wd → 测试准确率回退；</li>
+<li><strong>机制强化</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2309.02390v1#page=4">p.4</a></span>）：扩大承载机制的参数量可加强相应电路；</li>
+<li><strong>原文未报告</strong>：效率度量的绝对标定（logit-范数曲线解析形式以图呈现）；$D_{crit}$ 的闭式估计。</li>
+</ul>
+<h2 id="sec-4"><span class="sec-no">§4</span>结论与局限</h2>
+<p><strong>结论</strong>：<span class="badge b-teal">原文实验</span>（预测确认）+ <span class="badge b-amber">作者假说</span>（效率度量定义依赖分析者选择；两解存在性在算法任务上成立、真实任务上需验证）。</p>
+<p><strong>适用条件</strong>：任务同时 admitting 两解；wd（或等效正则）存在；「效率」= logit/范数比是理论选择的度量，换度量可能改变排序。与 Kumar 的反例（无 wd 也 grok）不矛盾：Kumar 提供的是<strong>另一条</strong>到达泛化解的路径（特征学习速率），本文解释的是 wd 存在时的<strong>选择压力</strong>。</p>
+<h3 id="sec-5">自测题</h3>
+<p><strong>问</strong>：ungrokking（grok 后回退）为什么是本文框架的有力证据而不是反例？
+<strong>答</strong>：回退意味着 $C_{gen}$ 失去优势（数据分布变化使记忆解重新高效，或 wd 撤除）。两解竞争允许效率排序随条件翻转，故 ungrokking 是<strong>预测内</strong>行为；纯表征难度框架难以解释「已学会又忘掉」。</p>
+<h2 id="sec-6"><span class="sec-no">§5</span>论文关系</h2>
+<p><strong>明确引用</strong>：引用 Power（现象）、Liu 2022/2023、Thilak（slingshot）、Millidge、Nanda（附录 E 简单性）作为竞争/相近解释；被 Wang et al. 2405.15071 直接用于推理任务 φ 定律（$N_{mem}/N_{gen}$ 增长律是本文框架的定量延伸）；被 Huang 2402.15175 扩展为统一框架。</p>
+<p><strong>编辑归类</strong>：「为什么延迟」家族 C 的核心文本；与 Nanda 清理阶段（实验侧）、Wang φ 定律（应用侧）构成「理论—机制—应用」三点一线。本站图解 4（记忆/泛化竞争教学模型）即本文框架的教学化；图解 7 对照表收录其 $D_{crit}$ 两侧结果。</p>
+    
+
+    
+    <h2 id="locate"><span class="sec-no">§L</span>原文定位</h2>
+    <p class="fig-cap">页码口径说明：「文件页序」= 本地 PDF 的物理页；「印刷页码」= 论文自身页脚编号。两者不一致时以括号注明。链接指向 arXiv 原文对应页（浏览器 PDF 片段定位）。</p>
+    <div class="table-scroll locate">
+    <table class="data">
+      <thead><tr><th>结论 / 细节</th><th>位置</th><th>证据类型</th><th>原文</th></tr></thead>
+      <tbody>
+      
+      <tr>
+        <td>三阶段定义：记忆（训练损失降、测试不动）→平台（双停滞）→泛化（测试骤升）；困惑主要在平台期</td>
+        <td><span class="ref">§1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2309.02390v1#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Fig. 1 示例曲线：训练损失 1000 epoch 内近零；1000–4000 epoch 停滞；4000–8000 epoch 测试准确率收敛</td>
+        <td><span class="ref">Fig. 1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2309.02390v1#page=2">PDF 第 2 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>§4 系统梳理 11 种解释：Stumbling in the Dark、LU 机制、Slingshot、Kernel/Rich、Low Complexity、Competing Sub-Networks、Maximal Margin、Different Convergence Rates、Detour States、Good Representation、Numerical Stability（+Summary）</td>
+        <td><span class="ref">§4.1–4.12</span></td>
+        <td><span class="badge b-train">编辑归类</span></td>
+        <td><a href="https://arxiv.org/pdf/2309.02390v1#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Barak et al. 对 Stumbling in the Dark 的五项反证：无幸运初始化、无更快轨迹、收敛时间不服从幂律、多副本不加速、存在持续改善的隐藏进度</td>
+        <td><span class="ref">§4.1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2309.02390v1#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>许可：CC BY-NC-ND 4.0（据首页声明）；ACM Comput. Surv. 58(13) Art. 327, June 2026, DOI 10.1145/3814603</td>
+        <td><span class="ref">首页脚注 + ACM Reference Format</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2309.02390v1#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      </tbody>
+    </table>
+    </div>
+    
+  </div>
+
+  <aside class="toc" aria-label="本页目录">
+    <div class="toc-title">本页目录</div>
+    <a class="" href="#sec-1">§1研究问题与贡献</a>
+<a class="" href="#sec-2">§2原理与推导</a>
+<a class="" href="#sec-3">§3证据与复现</a>
+<a class="" href="#sec-4">§4结论与局限</a>
+<a class="l3" href="#sec-5">自测题</a>
+<a class="" href="#sec-6">§5论文关系</a>
+    
+    <div class="toc-title" style="margin-top:1.2rem">论文关系（编辑归纳）</div>
+    
+    <a href="../pages/paper-2301-05217-progress-measures-mechinterp-nanda2023.html">机制证据：清理阶段的电路竞争</a>
+    
+    <a href="../pages/paper-2405-15071-implicit-reasoners-wang2024.html">应用：推理任务上的 C_mem/C_gen</a>
+    
+    <a href="../pages/paper-2402-15175-circuits-competition-huang2024.html">统一：电路竞争框架</a>
+    
+    
+    <div class="toc-title" style="margin-top:1.2rem">相关交互实验</div>
+    
+    <a href="../pages/figures.html#fig-competition">fig-competition</a>
+    
+  </aside>
+</div>
+
+<nav class="pager" aria-label="前后篇">
+  <a href="../pages/paper-2308-09543-latent-state-models.html"><span class="pager-dir">← 上一篇（按 arXiv 号/年份）</span>Hu et al.（潜状态模型）</a>
+  <a href="../pages/paper-2310-03262-passuntil-hu2023.html" style="text-align:right"><span class="pager-dir">下一篇 →</span>Hu et al.（PassUntil）</a>
+</nav>
+
+</main>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div>
+      <strong>Grokking 研究导读与机制实验室</strong><br>
+      基于本地 55 篇 PDF 资料库构建 · 资料核验日期 2026-12-24<br>
+      正文为本站原创中文讲解；论文原文版权归原作者。原 PDF 仅在本地目录保存，本站不随附分发。
+    </div>
+    <div>
+      构建与验证说明见 <a href="../README.md">website/README.md</a><br>
+      <a href="../pages/about.html">方法论与来源标注</a> ·
+      <a href="../docs/PROGRESS.md">进度日志</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

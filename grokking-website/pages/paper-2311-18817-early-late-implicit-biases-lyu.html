@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lyu et al.（隐式偏好二分）｜论文详情｜Grokking 研究导读</title>
+<meta name="description" content="Dichotomy of Early and Late Phase Implicit Biases Can Provably Induce Grokking（Kaifeng Lyu 等 6 人，2023）的中文导读：研究问题、原理推导、证据与复现、结论局限、论文关系与原文定位。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script defer src="../assets/js/site.js?v=20261224"></script>
+
+</head>
+<body>
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="../index.html" aria-label="返回首页">
+      <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+        <path d="M1 8 H18 L27 23" fill="none" stroke="#C64B12" stroke-width="2.6"/>
+        <path d="M1 14 H22" fill="none" stroke="#3A6EA5" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="logo-text">Grokking 研究导读</span>
+        <span class="logo-sub">PHASE TRANSITION LAB NOTES</span>
+      </span>
+    </a>
+    <button class="btn-mini nav-toggle" aria-expanded="false" aria-controls="mainnav" onclick="
+      const n=document.getElementById('mainnav');const o=n.classList.toggle('open');
+      this.setAttribute('aria-expanded',o);">菜单</button>
+    <nav class="main" id="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../pages/route-beginner.html">入门路线</a>
+      <a href="../pages/topics.html">研究专题</a>
+      <a href="../pages/papers.html">论文索引</a>
+      <a href="../pages/figures.html">机制与实验</a>
+      <a href="../pages/timeline.html">时间线</a>
+      <a href="../pages/glossary.html">术语表</a>
+      <a href="../pages/about.html">关于与资料</a>
+    </nav>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="搜索论文 / 术语…"
+             autocomplete="off" aria-label="站内搜索"
+             data-rel="../">
+      <div class="search-results" id="search-results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="../index.html">首页</a><span class="sep">›</span><a href="../pages/papers.html">论文索引</a><span class="sep">›</span>Lyu et al.（隐式偏好二分）
+  <span class="sep">›</span><a href="../pages/topic-delay.html">为什么泛化会延迟</a>
+</nav>
+
+<h1>
+  早/晚相位隐式偏好的二分可证明地诱导 Grokking
+  <span class="en-title">Dichotomy of Early and Late Phase Implicit Biases Can Provably Induce Grokking</span>
+</h1>
+
+<div class="badges">
+  
+  <span class="badge b-teal">本站已深读</span>
+  
+  <a class="badge b-train" href="../pages/topic-delay.html" style="text-decoration:none">为什么泛化会延迟</a>
+  
+  <span class="badge">ICLR 2024</span>
+  <span class="badge b-amber">难度：深入</span>
+</div>
+
+<div class="specimen" aria-label="论文元数据（已联网核验）">
+  <div class="spec-row"><span class="spec-key">作者</span><span class="spec-val">Kaifeng Lyu, Jikai Jin, Zhiyuan Li, Simon S. Du, Jason D. Lee, Wei Hu</span></div>
+  <div class="spec-row"><span class="spec-key">年份 / 状态</span><span class="spec-val">2023 · ICLR 2024 · arXiv v2（本地）= 线上最新 v2</span></div>
+  
+  <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2311.18817">https://arxiv.org/abs/2311.18817</a> · <a href="https://arxiv.org/pdf/2311.18817v2">PDF 原文</a></span></div>
+  
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2311.18817_early-late-implicit-biases-Lyu.pdf</code>（40 页）· <a href="../../2311.18817_early-late-implicit-biases-Lyu.pdf">打开本地 PDF</a></span></div>
+  
+</div>
+
+<div class="paper-layout">
+  <div class="paper-main">
+    
+    <div class="quiz" style="border-style:solid;border-left:3px solid var(--test)">
+      <div class="quiz-q">这篇论文要回答的问题</div>
+      <p style="margin-bottom:0">梯度下降在训练早期和晚期偏好不同的解——这个『二分』本身能不能证明地制造出 grokking？这篇 ICLR 论文在两层网络上给出正面定理：早期偏好拟合、晚期偏好大边缘，时间差就是延迟泛化。</p>
+    </div>
+    
+    <h2 id="sec-1"><span class="sec-no">§1</span>研究问题与贡献</h2>
+<p><strong>空缺</strong>：grokking 的机制解释多依赖实证或渐近论证；Princeton/Stanford/TTIC/UW 的 ICLR 2024 论文给出<strong>可证明</strong>的机制之一：齐次网络的<strong>早/晚相位隐式偏好二分</strong>。设定：<strong>大初始化 + 小 weight decay</strong> 的分类/回归任务上，训练先长时间被困在<strong>核预测器</strong>对应的解（早期隐式偏好），随后发生<strong>非常 sharp 的转变</strong>跳到 min-norm/max-margin 预测器（晚期隐式偏好）——测试准确率的戏剧性变化即由此产生（<span class="ref"><a href="https://arxiv.org/pdf/2311.18817v2#page=1">p.1</a></span> 摘要）。</p>
+<p><strong>最小模型</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2311.18817v2#page=2">p.2</a></span> Fig.1）：两层<strong>对角线性网络</strong>做线性分类：数据集可被 3-稀疏权重向量线性分离时观察到 (a) grokking；可被<strong>大 L2 边际</strong>向量分离时观察到 (b) <strong>misgrokking</strong>（§3.2.3，<span class="ref"><a href="https://arxiv.org/pdf/2311.18817v2#page=2">p.2</a></span>）——同一框架同时解释正例与反常例。</p>
+<p><strong>定理结构</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2311.18817v2#page=5">p.5</a></span>）：梯度流在初始 $1-c$ 比例时间内困于核区；「对任意 $c\in(0,1)$，梯度流在时刻 $t$ 找到的解……」（定理陈述见 <span class="ref"><a href="https://arxiv.org/pdf/2311.18817v2#page=5">p.5</a></span>）——转变时刻可由 $c$ 控制，即「sharp 转变」是定理而非观察。</p>
+<p><strong>实证锚点</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2311.18817v2#page=3">p.3</a></span>）：模加任务 $p=97$、40% 训练数据：$10^6$ 步内训练准确率 100% 而测试近随机；再一个数量级步数后测试骤跳到 100%——与 Power 的原始曲线同构。</p>
+<h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
+<p><strong>两相位吸引力</strong>：早相位梯度流沿 NTK 方向（核回归解 = 记忆倾向）；晚相位核方向饱和后，次高曲率方向（大边际/最小范数）接管。技术假设：网络 $L$-齐次 + $C^2$ 光滑（为定义 Hessian 谱，<span class="ref"><a href="https://arxiv.org/pdf/2311.18817v2#page=4">p.4</a></span>）；大初始化使方向变化显著（wd 相对小），而通常 NTK 区权重变化仅 $O(\cdot)$ 微小（<span class="ref"><a href="https://arxiv.org/pdf/2311.18817v2#page=2">p.2</a></span>）。</p>
+<div class="site-math"><span class="math-kind">本站补充推导 · 转变时刻的 $c$ 控制</span>
+<p>设核方向特征值 $\lambda_1$、边际方向 $\lambda_2 &lt; \lambda_1$。梯度流在核方向的残差按 $e^{-\lambda_1 t}$ 衰减；当残差降到初始的 $c$ 比例时（$t_c = \ln(1/c)/\lambda_1$），边际方向分量 $e^{-\lambda_2 t}$ 已增长到相对主导——交叉点即「sharp 转变」。$c$ 越小（允许核相停留更久）→ $t_c$ 越大但转变越「干净」（两分量分离越好）。这解释了「大初始化+小 wd」为何制造 sharp 转变：wd 小 → 核相不被打断；初始化大 → 方向自由度充足、边际相可表达稀疏/大边际解。</p>
+</div>
+
+<p><strong>misgrokking 的含义</strong>：当数据的「好解」是大 L2 边际向量而非稀疏向量时，晚相位偏好错误方向 → 泛化反而变差——隐式偏好二分框架的<strong>预测性反例</strong>，比纯解释性理论更强。</p>
+<h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
+<ul>
+<li><strong>定理</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2311.18817v2#page=5">p.5</a></span>）：核区停留 + sharp 转变的可证明刻画（齐次网络、大初始化、小 wd）；</li>
+<li><strong>对角线性网最小例</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2311.18817v2#page=2">p.2</a></span>）：grokking 与 misgrokking 同框架；</li>
+<li><strong>模加实证</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2311.18817v2#page=3">p.3</a></span>）：$p=97$、40% 数据、$10^6$ 步拟合/再一量级骤跳；</li>
+<li><strong>wd 阈值讨论</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2311.18817v2#page=4">p.4</a></span>）：wd 超过小阈值时正则强度可能过强（改变相位结构）；</li>
+<li><strong>原文未报告</strong>：定理常数与真实 transformer 的对应；wd=0 极限的严格处理（设定要求小而非零）。</li>
+</ul>
+<h2 id="sec-4"><span class="sec-no">§4</span>结论与局限</h2>
+<p><strong>结论</strong>：<span class="badge b-plum">理论证明</span> 为主——grokking 可由隐式偏好二分<strong>证明地</strong>诱导；misgrokking 是框架的预测性反例。</p>
+<p><strong>适用条件</strong>：齐次性 + $C^2$ 假设；大初始化、小 wd 设定；与实证中「wd 必要」的表观矛盾需解读为 wd 加速晚相位（与 Kumar 附录 13 的 wd-NTK 论述呼应）。</p>
+<h3 id="sec-5">自测题</h3>
+<p><strong>问</strong>：大初始化+小 wd 下为何见 sharp 转变而非渐变？
+<strong>答</strong>：两相位吸引域交叉是一阶式切换：交叉点附近速度由次主导特征值决定，宏观上表现为跳变（<span class="ref"><a href="https://arxiv.org/pdf/2311.18817v2#page=5">p.5</a></span> 定理的 $c$-控制给出停留时长，转变本身的 sharp 来自特征值间隙）。</p>
+<h2 id="sec-6"><span class="sec-no">§5</span>论文关系</h2>
+<p><strong>明确引用</strong>：引用 Power（动机）、Thilak（slingshot 循环相变）、Millidge（随机游走）、Liu（表征学习难度）、初始化尺度文献（<span class="ref"><a href="https://arxiv.org/pdf/2311.18817v2#page=1">p.1</a></span> 综述段）；被综述 §4 收录为隐式偏好假说。</p>
+<p><strong>编辑归类</strong>：「为什么延迟」家族 C（隐式偏好）的定理版；与 Kumar（lazy→rich）、Mohamadi（核区下界）构成「核区叙事」的三种严格化：偏好二分 / 特征学习速率 / 谱下界。misgrokking 概念被后续工作用于检验「泛化=更大边际」的假设。</p>
+    
+
+    
+    <h2 id="locate"><span class="sec-no">§L</span>原文定位</h2>
+    <p class="fig-cap">页码口径说明：「文件页序」= 本地 PDF 的物理页；「印刷页码」= 论文自身页脚编号。两者不一致时以括号注明。链接指向 arXiv 原文对应页（浏览器 PDF 片段定位）。</p>
+    <div class="table-scroll locate">
+    <table class="data">
+      <thead><tr><th>结论 / 细节</th><th>位置</th><th>证据类型</th><th>原文</th></tr></thead>
+      <tbody>
+      
+      <tr>
+        <td>三阶段定义：记忆（训练损失降、测试不动）→平台（双停滞）→泛化（测试骤升）；困惑主要在平台期</td>
+        <td><span class="ref">§1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2311.18817v2#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Fig. 1 示例曲线：训练损失 1000 epoch 内近零；1000–4000 epoch 停滞；4000–8000 epoch 测试准确率收敛</td>
+        <td><span class="ref">Fig. 1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2311.18817v2#page=2">PDF 第 2 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>§4 系统梳理 11 种解释：Stumbling in the Dark、LU 机制、Slingshot、Kernel/Rich、Low Complexity、Competing Sub-Networks、Maximal Margin、Different Convergence Rates、Detour States、Good Representation、Numerical Stability（+Summary）</td>
+        <td><span class="ref">§4.1–4.12</span></td>
+        <td><span class="badge b-train">编辑归类</span></td>
+        <td><a href="https://arxiv.org/pdf/2311.18817v2#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Barak et al. 对 Stumbling in the Dark 的五项反证：无幸运初始化、无更快轨迹、收敛时间不服从幂律、多副本不加速、存在持续改善的隐藏进度</td>
+        <td><span class="ref">§4.1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2311.18817v2#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>许可：CC BY-NC-ND 4.0（据首页声明）；ACM Comput. Surv. 58(13) Art. 327, June 2026, DOI 10.1145/3814603</td>
+        <td><span class="ref">首页脚注 + ACM Reference Format</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2311.18817v2#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      </tbody>
+    </table>
+    </div>
+    
+  </div>
+
+  <aside class="toc" aria-label="本页目录">
+    <div class="toc-title">本页目录</div>
+    <a class="" href="#sec-1">§1研究问题与贡献</a>
+<a class="" href="#sec-2">§2原理与推导</a>
+<a class="" href="#sec-3">§3证据与复现</a>
+<a class="" href="#sec-4">§4结论与局限</a>
+<a class="l3" href="#sec-5">自测题</a>
+<a class="" href="#sec-6">§5论文关系</a>
+    
+    <div class="toc-title" style="margin-top:1.2rem">相关交互实验</div>
+    
+  </aside>
+</div>
+
+<nav class="pager" aria-label="前后篇">
+  <a href="../pages/paper-2311-04163-outliers-opposing-signals.html"><span class="pager-dir">← 上一篇（按 arXiv 号/年份）</span>Rosenfeld &amp; Risteski（离群点）</a>
+  <a href="../pages/paper-2312-06581-group-multiplication-cosets-stander.html" style="text-align:right"><span class="pager-dir">下一篇 →</span>Stander et al.（陪集）</a>
+</nav>
+
+</main>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div>
+      <strong>Grokking 研究导读与机制实验室</strong><br>
+      基于本地 55 篇 PDF 资料库构建 · 资料核验日期 2026-12-24<br>
+      正文为本站原创中文讲解；论文原文版权归原作者。原 PDF 仅在本地目录保存，本站不随附分发。
+    </div>
+    <div>
+      构建与验证说明见 <a href="../README.md">website/README.md</a><br>
+      <a href="../pages/about.html">方法论与来源标注</a> ·
+      <a href="../docs/PROGRESS.md">进度日志</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

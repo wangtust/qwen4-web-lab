@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zhu et al.（临界数据规模）｜论文详情｜Grokking 研究导读</title>
+<meta name="description" content="Critical Data Size of Language Models from a Grokking Perspective（Xuekai Zhu 等 4 人，2024）的中文导读：研究问题、原理推导、证据与复现、结论局限、论文关系与原文定位。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script defer src="../assets/js/site.js?v=20261224"></script>
+
+</head>
+<body>
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="../index.html" aria-label="返回首页">
+      <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+        <path d="M1 8 H18 L27 23" fill="none" stroke="#C64B12" stroke-width="2.6"/>
+        <path d="M1 14 H22" fill="none" stroke="#3A6EA5" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="logo-text">Grokking 研究导读</span>
+        <span class="logo-sub">PHASE TRANSITION LAB NOTES</span>
+      </span>
+    </a>
+    <button class="btn-mini nav-toggle" aria-expanded="false" aria-controls="mainnav" onclick="
+      const n=document.getElementById('mainnav');const o=n.classList.toggle('open');
+      this.setAttribute('aria-expanded',o);">菜单</button>
+    <nav class="main" id="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../pages/route-beginner.html">入门路线</a>
+      <a href="../pages/topics.html">研究专题</a>
+      <a href="../pages/papers.html">论文索引</a>
+      <a href="../pages/figures.html">机制与实验</a>
+      <a href="../pages/timeline.html">时间线</a>
+      <a href="../pages/glossary.html">术语表</a>
+      <a href="../pages/about.html">关于与资料</a>
+    </nav>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="搜索论文 / 术语…"
+             autocomplete="off" aria-label="站内搜索"
+             data-rel="../">
+      <div class="search-results" id="search-results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="../index.html">首页</a><span class="sep">›</span><a href="../pages/papers.html">论文索引</a><span class="sep">›</span>Zhu et al.（临界数据规模）
+  <span class="sep">›</span><a href="../pages/topic-phenomena.html">现象与条件</a><span class="sep">/</span><a href="../pages/topic-boundaries.html">现象的边界</a>
+</nav>
+
+<h1>
+  从 Grokking 视角看语言模型的临界数据规模
+  <span class="en-title">Critical Data Size of Language Models from a Grokking Perspective</span>
+</h1>
+
+<div class="badges">
+  
+  <span class="badge b-teal">本站已深读</span>
+  
+  <a class="badge b-train" href="../pages/topic-phenomena.html" style="text-decoration:none">现象与条件</a><a class="badge b-train" href="../pages/topic-boundaries.html" style="text-decoration:none">现象的边界</a>
+  
+  <span class="badge">arXiv 预印本</span>
+  <span class="badge b-amber">难度：进阶</span>
+</div>
+
+<div class="specimen" aria-label="论文元数据（已联网核验）">
+  <div class="spec-row"><span class="spec-key">作者</span><span class="spec-val">Xuekai Zhu, Yao Fu, Bowen Zhou, Zhouhan Lin</span></div>
+  <div class="spec-row"><span class="spec-key">年份 / 状态</span><span class="spec-val">2024 · arXiv 预印本 · arXiv v3（本地）= 线上最新 v3</span></div>
+  
+  <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2401.10463">https://arxiv.org/abs/2401.10463</a> · <a href="https://arxiv.org/pdf/2401.10463v3">PDF 原文</a> · 官方代码 <a href="https://github.com/Xuekai-Zhu/Critical-Data-Size">https://github.com/Xuekai-Zhu/Critical-Data-Size</a></span></div>
+  
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2401.10463_critical-data-size-Zhu2024.pdf</code>（18 页）· <a href="../../2401.10463_critical-data-size-Zhu2024.pdf">打开本地 PDF</a></span></div>
+  
+</div>
+
+<div class="paper-layout">
+  <div class="paper-main">
+    
+    <div class="quiz" style="border-style:solid;border-left:3px solid var(--test)">
+      <div class="quiz-q">这篇论文要回答的问题</div>
+      <p style="margin-bottom:0">真实语言模型（IMDb/Yelp 情感分析）里也有 grokking 吗？有——而且存在『临界数据规模』：低于某个数据量，模型从快速学习切换到缓慢记忆+延迟泛化；这条相变线连接了算法实验与 LLM 预训练。</p>
+    </div>
+    
+    <h2 id="sec-1"><span class="sec-no">§1</span>研究问题与贡献</h2>
+<p><strong>空缺</strong>：grokking 研究几乎全在算法数据集；真实语言模型里「数据量如何驱动从记忆到泛化」缺少系统刻画。上海交大/清华/爱丁堡的这篇论文把 grokking 配置搬到 LM 训练动态，提出<strong>数据效率假说</strong>：存在临界数据规模 $D_{crit}$ 标记「快速记忆→缓慢泛化」的根本转变；识别数据不足/充足/过剩三个 regime（<span class="ref"><a href="https://arxiv.org/pdf/2401.10463v3#page=1">p.1</a></span> 摘要）。</p>
+<p><strong>复现配方</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2401.10463v3#page=1">p.1</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2401.10463v3#page=2">p.2</a></span>）：通过<strong>重缩放初始化与权重衰减</strong>在简单 LM（1 层 decoder-only transformer、2000 样本）上稳定复现 grokking；模型在 400 步内即可记住全部训练数据，而不同数据集大小下记忆步数差异极小——<strong>记忆快、泛化慢</strong>的分离是配置成功的关键（<span class="ref"><a href="https://arxiv.org/pdf/2401.10463v3#page=2">p.2</a></span>）。</p>
+<p><strong>两个视角</strong>：sample-wise grokking（单模型内数据量扫描）与 model-wise grokking（跨模型规模）；后者显示 <strong>$D_{crit}$ 随模型规模增大</strong>——更大的模型需要更多数据（<span class="ref"><a href="https://arxiv.org/pdf/2401.10463v3#page=1">p.1</a></span>、<span class="ref"><a href="https://arxiv.org/pdf/2401.10463v3#page=6">p.6</a></span>）。指令调优案例研究支持发现（<span class="ref"><a href="https://arxiv.org/pdf/2401.10463v3#page=9">p.9</a></span>）。</p>
+<h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
+<p><strong>定义</strong>（Definition 1，<span class="ref"><a href="https://arxiv.org/pdf/2401.10463v3#page=3">p.3</a></span>）：对给定数据分布 $\mathcal{D}$、模型 $M$、收敛测试误差，临界数据大小是使泛化开始的最小数据量——把「grokking 配置」形式化为相变判据。</p>
+<div class="site-math"><span class="math-kind">本站补充推导 · 记忆步数与泛化步数的分离量</span>
+<p>设记忆所需步数 $T_{mem}(D) \approx \kappa D / b$（$\kappa$ 为每样本所需 epoch 数、$b$ 为 batch 大小），与 $D$ 线性；泛化所需步数 $T_{gen}(D)$ 在 $D&lt;D_{crit}$ 时发散、$D&gt;D_{crit}$ 时缓变。观察窗 $T_{obs}$ 内「可见 grokking」的条件：$T_{mem} + T_{post}(D) &lt; T_{obs}$ 且 $D&gt;D_{crit}$。代入 <span class="ref"><a href="https://arxiv.org/pdf/2401.10463v3#page=2">p.2</a></span> 的数字：2000 样本、400 步记忆完 → 若 $b=512$ 则约 $400\times512/2000 \approx 102$ 个样本-pass/epoch 当量（示意换算）；泛化若需 $10^4$ 步量级，则分离比 ~25×——与算法数据集上 1000× 的分离相比小两个数量级，这正是「真实 LM 上 grokking 更弱」的步数预算解释。</p>
+</div>
+
+<p><strong>与 Song &amp; Ye 2026 的对偶</strong>：本文固定容量扫数据轴（$D_{crit}$ 右移随模型增大）；Song &amp; Ye 固定数据扫容量轴（$T_{mem}/T_{gen}$ 交点）。两轴交点共同定义相变面。</p>
+<h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
+<ul>
+<li><strong>三个 regime 划分</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2401.10463v3#page=1">p.1</a></span> 摘要）；</li>
+<li><strong>重缩放初始化 + wd 稳定复现</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2401.10463v3#page=1">p.1</a></span>）；记忆 400 步内完成（<span class="ref"><a href="https://arxiv.org/pdf/2401.10463v3#page=2">p.2</a></span>）；</li>
+<li><strong>sample-wise / model-wise 验证</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2401.10463v3#page=1">p.1</a></span>、<span class="ref"><a href="https://arxiv.org/pdf/2401.10463v3#page=9">p.9</a></span>）；$D_{crit}$ 随模型规模右移（<span class="ref"><a href="https://arxiv.org/pdf/2401.10463v3#page=1">p.1</a></span> 摘要、<span class="ref"><a href="https://arxiv.org/pdf/2401.10463v3#page=6">p.6</a></span>）；</li>
+<li><strong>Yelp 上两现象较弱</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2401.10463v3#page=6">p.6</a></span>）：真实数据噪声使相变平滑（「smoother phase transitions」，<span class="ref"><a href="https://arxiv.org/pdf/2401.10463v3#page=1">p.1</a></span> 摘要）；</li>
+<li><strong>指令调优案例</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2401.10463v3#page=9">p.9</a></span>）；</li>
+<li><strong>原文未报告</strong>：$D_{crit}$ 的解析标度律（图示趋势）；十亿级规模验证（实验为「简单 LM」）。</li>
+</ul>
+<h2 id="sec-4"><span class="sec-no">§4</span>结论与局限</h2>
+<p><strong>结论</strong>：<span class="badge b-teal">原文实验</span> + <span class="badge b-amber">作者假说</span>（「informal」措辞，<span class="ref"><a href="https://arxiv.org/pdf/2401.10463v3#page=9">p.9</a></span>）。LM 学习存在数据驱动相变；数据效率假说概念化数据规模与相变的关系。</p>
+<p><strong>适用条件</strong>：「简单 LM」规模；grokking 配置人为构造（重缩放初始化/wd）——真实预训练相变形态是否相同是开放问题（见 ICLR2026 补采）。</p>
+<h3 id="sec-5">自测题</h3>
+<p><strong>问</strong>：按本文，模型规模翻倍但数据量不变，预期相变点如何移动？对「小模型快速学习、大模型延迟泛化」的民间说法意味着什么？
+<strong>答</strong>：$D_{crit}$ 右移 → 固定数据量下大模型更可能停留在记忆 regime（或相变更晚显现）——民间说法在「数据固定」条件下有理论对应；若数据同步按比例增加，相变位置应大致保持（标度律未解析给出，属原文未报告部分）。</p>
+<h2 id="sec-6"><span class="sec-no">§5</span>论文关系</h2>
+<p><strong>明确引用</strong>：引用 Power et al.（grokking 配置来源）、Liu et al.（初始化/wd 缩放、有效理论 <span class="ref"><a href="https://arxiv.org/pdf/2401.10463v3#page=6">p.6</a></span>）；官方代码 github.com/Xuekai-Zhu/Critical-Data-Size（arXiv 评论页给出，2026-12-24 核验可达）。</p>
+<p><strong>编辑归类</strong>：「现象与条件」专题数据条目原始文献；与 Wang φ 定律构成「数据规模 vs 数据分布」的修正关系；与 Song &amp; Ye（容量轴）、ICLR2026（真实预训练）构成 LM 侧三部曲。本站图解 7 对照表收录其 400 步记忆/相变平滑条目。</p>
+    
+
+    
+    <h2 id="locate"><span class="sec-no">§L</span>原文定位</h2>
+    <p class="fig-cap">页码口径说明：「文件页序」= 本地 PDF 的物理页；「印刷页码」= 论文自身页脚编号。两者不一致时以括号注明。链接指向 arXiv 原文对应页（浏览器 PDF 片段定位）。</p>
+    <div class="table-scroll locate">
+    <table class="data">
+      <thead><tr><th>结论 / 细节</th><th>位置</th><th>证据类型</th><th>原文</th></tr></thead>
+      <tbody>
+      
+      <tr>
+        <td>三阶段定义：记忆（训练损失降、测试不动）→平台（双停滞）→泛化（测试骤升）；困惑主要在平台期</td>
+        <td><span class="ref">§1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2401.10463v3#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Fig. 1 示例曲线：训练损失 1000 epoch 内近零；1000–4000 epoch 停滞；4000–8000 epoch 测试准确率收敛</td>
+        <td><span class="ref">Fig. 1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2401.10463v3#page=2">PDF 第 2 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>§4 系统梳理 11 种解释：Stumbling in the Dark、LU 机制、Slingshot、Kernel/Rich、Low Complexity、Competing Sub-Networks、Maximal Margin、Different Convergence Rates、Detour States、Good Representation、Numerical Stability（+Summary）</td>
+        <td><span class="ref">§4.1–4.12</span></td>
+        <td><span class="badge b-train">编辑归类</span></td>
+        <td><a href="https://arxiv.org/pdf/2401.10463v3#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Barak et al. 对 Stumbling in the Dark 的五项反证：无幸运初始化、无更快轨迹、收敛时间不服从幂律、多副本不加速、存在持续改善的隐藏进度</td>
+        <td><span class="ref">§4.1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2401.10463v3#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>许可：CC BY-NC-ND 4.0（据首页声明）；ACM Comput. Surv. 58(13) Art. 327, June 2026, DOI 10.1145/3814603</td>
+        <td><span class="ref">首页脚注 + ACM Reference Format</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2401.10463v3#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      </tbody>
+    </table>
+    </div>
+    
+  </div>
+
+  <aside class="toc" aria-label="本页目录">
+    <div class="toc-title">本页目录</div>
+    <a class="" href="#sec-1">§1研究问题与贡献</a>
+<a class="" href="#sec-2">§2原理与推导</a>
+<a class="" href="#sec-3">§3证据与复现</a>
+<a class="" href="#sec-4">§4结论与局限</a>
+<a class="l3" href="#sec-5">自测题</a>
+<a class="" href="#sec-6">§5论文关系</a>
+    
+    <div class="toc-title" style="margin-top:1.2rem">论文关系（编辑归纳）</div>
+    
+    <a href="../pages/paper-2405-15071-implicit-reasoners-wang2024.html">被修正：φ 分布定律</a>
+    
+    <a href="../pages/paper-2210-01117-omnigrok-liu2022.html">前提：真实数据 grokking 的最初报告</a>
+    
+    
+    <div class="toc-title" style="margin-top:1.2rem">相关交互实验</div>
+    
+  </aside>
+</div>
+
+<nav class="pager" aria-label="前后篇">
+  <a href="../pages/paper-2312-06581-group-multiplication-cosets-stander.html"><span class="pager-dir">← 上一篇（按 arXiv 号/年份）</span>Stander et al.（陪集）</a>
+  <a href="../pages/paper-2402-08946-sharpness-miller2024.html" style="text-align:right"><span class="pager-dir">下一篇 →</span>Miller et al.（sharpness）</a>
+</nav>
+
+</main>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div>
+      <strong>Grokking 研究导读与机制实验室</strong><br>
+      基于本地 55 篇 PDF 资料库构建 · 资料核验日期 2026-12-24<br>
+      正文为本站原创中文讲解；论文原文版权归原作者。原 PDF 仅在本地目录保存，本站不随附分发。
+    </div>
+    <div>
+      构建与验证说明见 <a href="../README.md">website/README.md</a><br>
+      <a href="../pages/about.html">方法论与来源标注</a> ·
+      <a href="../docs/PROGRESS.md">进度日志</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

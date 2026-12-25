@@ -1,0 +1,4900 @@
+
+[[p.1]]
+Why Do You Grok?
+A Theoretical Analysis of Grokking Modular Addition
+Mohamad Amin Mohamadi† ‡
+Zhiyuan Li†
+Lei Wu§
+Danica J. Sutherland‡ ¶
+Abstract
+We present a theoretical explanation of the “grokking” phenomenon (Power et al., 2022),
+where a model generalizes long after overfitting, for the originally-studied problem of modular
+addition. First, we show that early in gradient descent, when the “kernel regime” approximately
+holds, no permutation-equivariant model can achieve small population error on modular addition
+unless it sees at least a constant fraction of all possible data points. Eventually, however, models
+escape the kernel regime. We show that two-layer quadratic networks that achieve zero training
+loss with bounded ℓ∞norm generalize well with substantially fewer training points, and further
+show such networks exist and can be found by gradient descent with small ℓ∞regularization. We
+further provide empirical evidence that these networks as well as simple Transformers, leave the
+kernel regime only after initially overfitting. Taken together, our results strongly support the case
+for grokking as a consequence of the transition from kernel-like behavior to limiting behavior of
+gradient descent on deep networks.
+1
+Introduction
+Understanding the generalization patterns of modern over-parameterized neural networks has been a
+long-standing goal of the deep learning community. Power et al. (2022) demonstrated an intriguing
+phenomenon they called “grokking” when learning transformers on small algorithmic tasks: neural
+networks can find a generalizing solution long after overfitting to the training dataset with poor
+generalization. This observation has lead to a stream of recent works aimed at uncovering the
+mechanisms that can lead a network to “grok,” and properties of the final solutions, on various
+algorithmic tasks. Later, it was discovered that grokking can happen in tasks beyond modular
+arithmetic: in learning sparse parities (Barak et al., 2022; Bhattamishra et al., 2023), image classifiers
+(Liu et al., 2023), greatest common divisors (Charton, 2024), matrix completion (Lyu et al., 2024),
+and k-sparse linear predictors (Lyu et al., 2024).
+Grokking has been variously attributed to difficulty of representation learning (Liu et al., 2022),
+the “slingshot” mechanism (Thilak et al., 2022), weight norm (Liu et al., 2023; Varma et al., 2023),
+properties of the loss landscape (Notsawo et al., 2023), simplicity of the learned solution (Nanda et al.,
+2023) and other feature learning mechanisms (Levi et al., 2024; Rubin et al., 2024). Theoretically,
+Gromov (2023) presented an analytical construction for a two-layer MLP that solves modular addition
+is compatible with a grokking pattern.1 Kumar et al. (2024) demonstrated grokking when training a
+two-layer MLP on a polynomial regression problem, as did Xu et al. (2024) for XOR data. The notion
+of delayed generalization was perhaps earlier observed by Li et al. (2022) when training diagonal
+†Toyota Technological Institute at Chicago
+‡University of British Columbia
+§Peking University
+¶Amii
+Correspondence to {mohamadamin,zhiyuanli}@ttic.edu, dsuth@cs.ubc.ca.
+1Gromov (2023) claims this solution is the one found by gradient descent, but this did not seem to be the case in our
+experience.
+1
+arXiv:2407.12332v1  [cs.LG]  17 Jul 2024
+
+[[p.2]]
+102
+103
+104
+5 104
+Step
+0
+10000
+20000
+30000
+40000
+50000
+60000
+||
+t
+0||F
+Change of NTK
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Accuracy
+Train
+Test
+102
+103
+5 103
+2.5 104
+Step
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Accuracy
+Scale of init
+= 10
+= 7.5
+= 5
+= 2.5
+×10
+9
+2 p1.5
+3 p1.5
+4 p1.5
+2 p5/3
+Train Size
+0.00
+0.20
+0.40
+0.60
+0.80
+1.00
+Best Test Accuracy
+Sample Complexity
+p=113
+p=233
+p=313
+p=433
+p=547
+p=613
+Figure 1: Empirical investigation into grokking modular addition on two-layer networks in the classification
+task with cross-entropy loss. Left: Change of empirical NTK1 (∥ˆΘt −ˆΘ0∥F ) is negligible before fitting the
+training data. NTK changes drastically after overfitting, implying that the delayed generalization might be
+caused by delayed a transitioning from kernel to rich regime. Middle: Reducing initialization scale can
+mitigate grokking, to the point of completely eliminating the gap between train and test curves. α denotes
+scale multiplied by θ0, the initial weights according to default PyTorch initialization (He et al., 2015). The
+dashed lines indicate train set statistics, and the solid lines correspond to the test set. Right: Empirical
+evaluations support a sample complexity of ˜O(p5/3) on the classification task with cross-entropy loss. More
+details in Section 4.
+linear networks with label noise SGD and through sharpness minimization, before it was known as
+grokking (Power et al., 2022).
+Lyu et al. (2024) present a rigorous theoretical framework in which grokking can be provably
+demonstrated through a dichotomy of early and late implicit biases of the training algorithm. More
+specifically, they attribute the overfitting stage of grokking to the initial behavior of gradient descent
+being similar to a kernel predictor (Jacot et al., 2018; Arora et al., 2019b; Lee et al., 2019), and the
+generalization stage is to different late-phase implicit biases such as sharpness minimization (Blanc
+et al., 2020; Li et al., 2022; Damian et al., 2021; HaoChen et al., 2020), margin maximization (Soudry
+et al., 2018; Nacson et al., 2019; Wei et al., 2019; Lyu and Li, 2020), or parameter norm minimization
+(Gunasekar et al., 2017; Gunasekar et al., 2018; Arora et al., 2019a). This transition from kernel to
+rich regime has been widely observed (Chizat et al., 2019; Moroshko et al., 2020; Geiger et al., 2020;
+Telgarsky, 2022; Lyu et al., 2024). Consistent with this framework, Kumar et al. (2024) hypothesized
+that grokking can be explained through the transition from the kernel regime to the “rich” regime, as
+long as the size of the training dataset is neither too small (where generalization would be impossible)
+nor too large (where generalization would be easy). They provided empirical support by considering
+scaling the model output, which is a rough proxy for the rate of feature learning in modular addition
+on two-layer MLPs.
+This dichotomy between early kernel regime and late feature learning triggered by weak implicit
+or explicit regularization (i.e. the transition from lazy to rich regime) seems to be the most promising
+theory to explain grokking. Even so, two fundamental questions as to why grokking occurs on the
+original problem of modular addition have remained unanswered:
+1. Why do a wide variety of architectures all fail to generalize in the initial phase of training, i.e.
+in the kernel regime? Is it because their kernels accidentally share some common property, or
+it is indeed a property of the modular addition task itself?
+2. How does weak regularization encourage the network to learn generalizable features later in
+1 ˆΘt is the NTK of the model output on the training data using the parameter at step t. When the model output
+f is a vector, we use the NTK of its first coordinate as an approximation, following (Mohamadi et al., 2023), where
+ˆΘt ≜[∇θf1(θt; Xtrain)][∇θf1(θt; Xtrain)]⊤.
+2
+
+[[p.3]]
+training?
+Our Contributions. In this work, we address these questions with rigorous theoretical analyses
+of learning modular addition with gradient descent on two-layer MLPs.
+We specifically focus on the problem
+a + b ≡c
+(mod p)
+(1.1)
+where a, b, c ∈Zp for a fixed p ∈N. We use (regularized) gradient descent on a two-layer MLP with
+quadratic activations, the same architecture as Gromov (2023). We consider two different tasks: it
+is somewhat easier to analyze a “regression” task where we use square loss to learn a function of
+(a, b, c) that indicates whether (1.1) holds, but we also study the “classification” task in which we
+use cross-entropy loss to learn a p-way classifier to predict which c value satisfies (1.1) for a given
+(a, b). This discrete, noiseless setting has only a finite number of possible distinct data points: p3 for
+regression, p2 for classification.
+To address the first question, we prove in Sections 3.1 and 4.1 that this task is fundamentally
+hard for permutation-equivariant kernel methods, due to inherent symmetries. Thus, permutation-
+equivariant networks which are well-approximated by their neural tangent kernel approximation
+cannot generalize well. We also prove that, although no such method can generalize, neural tangent
+kernel approaches based on our architecture with realistic widths can achieve zero training error. This
+result is highly suggestive of why drastic overfitting with poor generalization has been empirically
+observed on this problem across a wide variety of architectures, losses, and learning algorithms (e.g.
+Power et al., 2022; Liu et al., 2022; Gromov, 2023).
+To prove the generalization lower bounds, we develop a novel general technique to analyze the
+population ℓ2 loss of learning general function classes with predictors of intrinsic dimension n (for
+instance kernel predictors with n training points), presented in Appendix D.4. This framework allows
+us to prove lower bounds on population ℓ2 loss for the general case of learning modular addition on
+m summands (rather than 2 or 3) with kernels, and might be of independent interest.
+To address the second question – why this occurs – we identify ℓ∞norm as an effective and
+practically-relevant complexity measure for generalization, which is closely related to the implicit
+bias of Adam (Xie and Li, 2024; Zhang et al., 2024), and show that networks with small ℓ∞norm
+in the regression setting (Section 3.2) and large ℓ∞-normalized margin in the classification setting
+(Section 4.2) can both provably generalize with far fewer samples than required in the kernel regime.
+Thus, models with corresponding implicit biases can generalize well, answering the second question.
+In regression, our proofs are based on “optimistic rates” (Srebro et al., 2010) for the smooth ℓ2 loss in
+terms of the Rademacher complexity of networks with bounded ℓ∞parameter norm. In classification,
+our proof applies the PAC-Bayesian framework of McAllester (2003) to networks with bounded ℓ∞
+parameter norm.
+In summary, our main contributions are as follows:
+1. We prove that networks in the kernel regime can only generalize if trained on at least a
+constant fraction of all possible data points, i.e. an Ω(1) portion, for regression (Section 3.1)
+and classification (Section 4.1).
+2. We prove that networks with appropriate regularization can generalize with many fewer samples:
+O(1/p) portion of all possible data points for square loss generalization on the regression task
+(Section 3.2), and ˜O(1/p1/3) for zero-one loss generalization on classification (Section 4.2).
+3
+
+[[p.4]]
+2
+Preliminaries and Setup
+Notations.
+We use [p] to denote the set {1, . . . , p}. We use ei to denote the i standard basis vector,
+i.e., the vector with 1 in its ith component and 0 elsewhere. For vector a, we use a⊙2 denotes the
+element-wise square of the vector a For any nonempty set X, a symmetric function K : X × X →R
+is called a positive semi-definite kernel (p.s.d.) kernel on X if for all n ∈N, all x1, . . . , xn ∈X, and
+all λ1, . . . , λn ∈R, it holds that Pn
+i=1
+Pn
+j=1 λiλjK(xi, xj) ≥0. Given two non-negative functions
+f, g, we say that f(n) = O(g(n)) (resp. f(n) = Ω(g(n))) iff. there exists absolute constant C > 0,
+such that for all n ≥0, f(n) ≤Cg(n) (resp. f(n) ≥Cg(n)). We use f(n) = ω(g(n)) to denote
+that for all C > 0, there exists n0 > 0 such that for all n ≥n0, f(n) > Cg(n).
+Setup.
+We focus on learning modular addition, (1.1), with a two-layer network with no biases and
+quadratic activation, following Gromov (2023). More specifically, given parameters θ = (W, V ), the
+model f maps the pair of integers (a, b) – represented as the vector (ea, eb) ∈R2p – to a vector in
+Rp. We use the form
+f(θ; (ea, eb)) = V (W(ea, eb))⊙2 ,
+(2.1)
+where W ∈Rh×2p, V ∈Rp×h for some integer h. We call h the width of the hidden layer and it will
+be set later.
+In the classification setting (Section 4), we train f with cross-entropy loss to identify the c such
+that a + b ≡c (mod p) in a multi-classification setting. Letting Z = {ei : i ∈[p]}, the set of all
+possible inputs is X = Z × Z and outputs is Y = Z; there are N = p2 distinct data points.
+In the regression setting (Section 3), we instead aim to learn for each tuple (a, b, c), if a + b ≡
+c (mod p), that is, map x = (ea, eb, ec) to the scalar y = p 1(a + b ≡c (mod p)) using
+g(θ; (ea, eb, ec))) ≜e⊤
+c f(θ; (ea, eb)).2 Here X = Z3, Y = {0, p}, and N = p3; we train the model
+g(θ; x) = ⟨ec, f(θ; (ea, eb))⟩to minimize the square loss.
+In either setting, we use D to denote the distribution over X × Y which is uniform over all N
+possible input-output pairs, while Dtrain = {(xi, yi)}n
+i=1 is the training dataset of size n. Given
+parameters θ, we use Ψ(θ; ·) : X →ˆY to denote the predictor (g(θ; ·) for regression, f(θ; ·) for
+classification), we train the model with gradient descent with tiny ℓ∞regularization,3 which is
+intended to emulate the implicit bias of Adam (AdamW) which might lead to grokking. In general,
+we define loss as
+Lλ
+ℓ(Ψ, θ, Dtrain) ≜1
+n
+X
+(x,y)∈Dtrain
+ℓ(Ψ(θ; x), y) + λ ∥θ∥∞,
+(2.2)
+where ℓ: ˆY × Y →R≥0 denotes either square (ℓ2) or cross-entropy loss and λ ≥0 controls the
+strength of regularization. Omitting λ refers to the case where no regularization is used and omitting
+Dtrain means the whole population is used in evaluating the loss. For non-parametric functions (like
+Ψ0 denoted as the predictor which returns zero on any input) we drop θ as well.
+Connection between ℓ∞-norm Regularization and Grokking.
+Power et al. (2022) shows that
+grokking phenomenon happens for Adam and gets more prominent with decoupled weight decay
+(AdamW). Recent works by Xie and Li (2024) and Zhang et al. (2024) show that Adam implicitly
+regularizes the ℓ∞norm of the weights. In detail, Xie and Li (2024) shows that AdamW can only
+converge to KKT points of ℓ∞-norm constrained optimization. Zhang et al. (2024) shows that Adam
+converges to max-margin solutions w.r.t. ℓ∞norm for linear models on separable datasets and
+2This scaling implies that the predictor Ψ0(·) = 0 has population square loss p; this scaling allows bounded ∥θ∥∞.
+3More details about the regularization strength can be found in Appendix A.
+4
+
+[[p.5]]
+conjecture this result could be generalized to general homogeneous models (including our model f,
+which is 3-homogeneous). This connection motivates us to use the explicit ℓ∞-norm regularization
+on top of gradient descent to understand grokking in the modular addition setting.
+Definition 2.1. A deterministic supervised learning algorithm A is a mapping from a sequence of
+training data, Dtrain ∈(X × Y)n, to a hypothesis A(Dtrain) : X →ˆY. The algorithm A could also
+be randomized, in which case the output A(Dtrain) is a distribution over hypotheses. Two randomized
+algorithms A and A′ are the same if for any input, their outputs have the same distribution in function
+space, written as A(Dtrain) d= A′(Dtrain).
+We further define equivariance of learning algorithms which is the main component of our
+analysis in deriving lower bounds. This definition is used in Theorem 3.3 and Proposition 4.2 to
+prove equivariance of GD in learning modular addition.
+Definition 2.2 (Equivariant Algorithms). A learning algorithm is equivariant under group GX
+(or GX -equivariant) if for any dataset Dtrain ∈(X × Y)n and for all T ∈GX , it holds that
+A({(T(xi), yi)}n
+i=1) ◦T
+d= A({(xi, yi)}n
+i=1).
+For deterministic learning algorithms, this is
+equivalent to saying that for all x ∈X, A({(T(xi), yi)}n
+i=1)(T(x)) = [A({(xi, yi)}n
+i=1)](x).
+Definition 2.3 (Kernel Methods). For ˆY ⊆R, we say a learning algorithm A is a kernel method if it
+first picks a (potentially random) positive semi-definite kernel K on X before seeing the data,4 and
+then outputs some hypothesis Ψ such that there exist {λi}n
+i=1 ∈R for which Ψ(·) = Pn
+i=1 K(·, xi)λi,
+where λi can depend on the training dataset Dtrain.
+In particular, when λ(Dtrain) = K†y, where K = (K(xi, xj))n
+i,j=1, y = (yi)n
+i=1 , the kernel
+method is called a (ridgeless) kernel regression method.
+Theorem 2.4. For any p.s.d. kernel K : X × X →R and transformation group GgX, kernel
+regression (Definition 2.3) with respect to kernel K is GX -equivariant if and only if kernel K is
+equivariant to GgX, i.e., K(T(x), T(x′)) = K(x, x′) for any T ∈GgX and x, x′ ∈X.
+Proof of Theorem 2.4. For any Dtrain = {(xi, yi)}n
+i=1 and transformation T ∈GX , let DT
+train be the
+transformed dataset {(T(xi), yi)}n
+i=1, and AK be the kernel regression algorithm w.r.t. K. For any
+x, we have that
+A(T(Dtrain))(T(x)) =
+n
+X
+i=1
+K(T(x), T(xi))λi(DT
+train) =
+n
+X
+i=1
+K(x, xi)λi(Dtrain) = A(Dtrain)(x),
+where the second equality follows from the equivariance of the kernel K w.r.t. GX .
+3
+Regression Task
+We will first present our theoretical analysis of the grokking phenomenon on modular arithmetic with
+two-layer quadratic networks in the regression setting, where we learn a function from (ea, eb, ec) to
+p1(a + b = c (mod p)). Although this is perhaps a less natural way to model modular arithmetic
+than the classification task, it admits some useful theoretical tools.
+In this section, we show that networks in the kernel regime will provably fail to generalize as long
+as they do not have access to nearly all the points in the dataset (Theorem 3.4), although they can
+achieve zero training error (Theorem 3.1). However, the network eventually leave the kernel regime
+4Our definition of kernel methods does not cover learning algorithms that choose the kernel based on the training data.
+Any learning algorithm could be framed as a kernel method with a data-dependent kernel K(x, x′) = Ψ(x)Ψ(x′).
+5
+
+[[p.6]]
+102
+103
+104
+105
+Step
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Accuracy
+Scale of init
+= 0.1
+= 0.05
+= 0.01
+= 0.005
+102
+103
+104
+105
+Step
+0
+5000
+10000
+15000
+20000
+25000
+30000
+||
+t
+0||F
+Change of NTK
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Accuracy
+Train
+Test
+Figure 2: Empirical evidence for kernel regime in early training. Left: Train (dashed) and test
+(solid) accuracy while training in the regression setting with various initialization scales α and a
+fixed p = 47. Shrinking the scale of initialization can mitigate grokking in the regression task,
+eventually eliminating of the gap between train and test accuracies (at the cost of slower improvement
+in each). Right: eNTK continues to significantly change after overfitting.
+because of the weak ℓ∞norm regularization. We further establish that if the network manages to
+achieve zero training error with small ∥θ∥∞, it will generalize with only a n
+N = ˜ω(1/p) portion of
+the overall dataset, as long as the width of the network is larger than 4p (Theorem 3.6). We also prove
+that such networks exist (Proposition 3.8), and demonstrate that gradient descent can find them with a
+small amount of explicit regularization (Figure 3).
+3.1
+Kernel Regime
+A recent line of work on the neural tangent kernel (NTK) framework (Jacot et al., 2018; Arora
+et al., 2019b; Lee et al., 2019; Chizat et al., 2019; Yang and Hu, 2021) has shown that with
+typical initialization schemes, gradient descent in over-parameterized neural networks locally
+approximates the behavior of a kernel model using the empirical neural tangent kernel (eNTK)
+Kθ(x, x′) ≜∇g(θ; x)∇g(θ; x′)T. In the “kernel regime,” the change in θ over the course of gradient
+descent does not substantially change the eNTK Kθ, and hence the neural network behaves similarly
+to a kernel predictor trained with Kθ0. With square loss, as here, these kernel predictors follow a
+particularly simple optimization path for which a closed form (corresponding to kernel regression) is
+available.
+For networks of finite width (and in certain infinite-width cases), the eNTK will stay roughly
+constant and the network will closely track the kernel model for the first phase of optimization, but
+the tiny regularization will eventually lead it to depart the kernel regime. Thus, bounds on kernel
+models are informative about deep networks in the first part of optimization.
+In the first phase of grokking, the model overfits to the training data, achieving very low training
+loss but retaining high loss on test points.We establish that both phenomena occur in the kernel
+regime.
+3.1.1
+Empirical Neural Tangent Kernels Can Achieve Zero Training Error
+Our first result shows that kernel regression with the empirical neural tangent kernel of our quadratic
+network achieves zero training loss if the network is mildly wide, for instance, n = ˜Θ(p2) and
+width h = ˜Θ(p). This implies, for example, that in a “lazy training” setting (Chizat et al., 2019), or
+alternatively when the first layer is initialized with huge weights and the second layer with tiny ones,
+gradient descent can achieve zero training loss. Informally, this also strongly suggests that networks
+6
+
+[[p.7]]
+with more typical initializations can achieve very small training error without needing to leave the
+“kernel regime.”
+Theorem 3.1. Initialize the network of Section 2 with any values for V , and entries of W all
+independently Uniform([−sW , sW ]) for some sW > 0. Let the most frequent value of c ∈[p] appear
+ρc times. Then, if h > 36ρc log(n/δ), it holds with probability at least 1 −δ over the random
+initialization of W that kernel regression using the network’s empirical neural tangent kernel can
+achieve zero training loss for any target labels such that if xi = xj then yi = yj. Conversely, if
+h < n/(3p), there exist target labels (with yi = yj when xi = xj) for which this method cannot
+achieve zero training loss.
+Uniform initialization is the default behavior e.g. in PyTorch (Ansel et al., 2024). Note that ρc
+is always between n/p and n. Moreover, in the usual setting with randomly selected Dtrain and
+n = Ω
+p log p
+
+– recall that full knowledge of a single (a, b) pair requires n = p in the regression
+setting – we have that ρc = Θ(n/p) with high probability (Raab and Steger, 1998, Theorem 1). Thus
+in this usual setting, the threshold for interpolation is at a network width h = ˜Θ(n/p).
+Proof sketch of Theorem 3.1. Kernel regression can achieve all possible target labels iff its kernel
+matrix is strictly positive definite (Lemmas B.1 and B.2). Evaluating the expected neural tangent
+kernel, we can see it is strictly positive definite under only mild assumptions on the weights
+(Proposition B.3). With bounded weights, a matrix Chernoff bound controls the convergence of the
+lowest eigenvalue of the kernel matrix to that of the expected kernel matrix (Proposition B.4). The
+lower bound follows from the rank of the kernel matrix (Proposition B.6).
+3.1.2
+Permutation-Equivariant Kernel Methods Cannot Generalize
+We now show that for any permutation-equivariant kernel method (Definition 2.3) (and hence for
+networks trained by gradient descent close enough to initialization), generalization is possible only
+when training on n = Ω(p3) samples, i.e. the portion of all possible data points is n
+N = Ω(1).
+The key component of our analysis is the permutation equivariance of learning modular addition
+in this setting. We first define the permutation group on the modular addition data:
+Definition 3.2. Let Sp denote the set of all permutations on [p]. We define the permutation group GX
+on X as the group
+
+(ea, eb, ec) 7→(eσ1(a), eσ2(b), eσ3(c)) : σ1, σ2, σ3 ∈Sp
+	
+,
+with the group operation being composition of each permutation.
+The following theorem establishes that our learning algorithm is equivariant (Definition 2.2) under
+this permutation group, which we call permutation-equivariant for short. Note that this result applies
+to the actual process of gradient descent on our neural network, not only to its NTK approximation.
+(This result is not particularly specific to the architecture defined in Section 2; it holds broadly.)
+Theorem 3.3 (Permuation Equivariance in Regression). Training a two-layer neural network with
+quadratic activations (such as g(θ; x)) initialized with random i.i.d. parameters using gradient-based
+update rules (such as gradient descent) on the modular addition problem in the regression setting
+is an equivariant learning algorithm (as defined in Definition 2.2) with respect to the permutation
+group of Definition 3.2 applied on the input data.
+7
+
+[[p.8]]
+More details and the full proof are in Appendix C.
+Roughly speaking, this indicates that learning the modular addition task on this setup is exactly
+the same difficulty as learning any permuted version of the dataset. Following the same argument, we
+can show that the kernel method corresponding to the neural nets in the early phase of training is also
+permutation-equivariant.
+Further, as the distribution D is uniform and thus invariant under permutation, Theorem 3.3
+shows that the difficulty of learning the original ground-truth is the same as simultaneously learning
+all the permuted versions of the ground-truths, which turns out to be difficult for any kernel method.
+The following theorem formalizes this idea, establishing that any such kernel predictor needs at least
+n = Ω(p3), or equivalently n
+N = Ω(1), to generalize on the modular addition task; otherwise it
+cannot do substantially better than the trivial all-zero predictor.
+Theorem 3.4 (Lower Bound). There exists a constant C > 0 such that for any p ≥2, training data
+size n < Cp3, and any permutation-equivariant kernel method A, it holds that
+E
+(xi,yi)n
+i=1∼Dn
+E
+A
+Lℓ2 (A ({(xi, yi)}n
+i=1)) ≥w
+2 Lℓ2 (Ψ0) = p
+2,
+where EA takes the mean over the randomness in algorithm A.
+A full proof of this result is deferred to Appendix D.
+Theorem 3.4 is in fact a special case of a more general theorem that lower bounds the population ℓ2
+loss of learning modular addition with m-summands using permutation-equivariant kernels, showing
+that poor generalization is inevitable. We present an informal version of this result below and refer
+the reader to Corollary D.8 for the formal version.
+Theorem 3.5 (Informal). Consider the problem of learning modular addition over m-summands
+with a training set of size n using a permutation equivariant kernel method A. For any p ≥2 and
+training data size n < Cpm the expected population ℓ2 loss is at least Ω(p), which is of the same
+magnitude as the trivial all-zero predictor.
+Poor population loss is thus inevitable for models which are well-approximated by a permutation-
+equivariant kernel; since our quadratic network can also achieve zero training error in the kernel
+regime, this strongly suggests drastic overfitting in early training. Fortunately, however, regularized
+gradient descent on finite networks will eventually leave the kernel regime and begin learning features.
+3.2
+Rich Regime
+While the transient behavior of gradient descent after leaving the kernel regime may be complicated, it
+is often the case that the limiting behavior can be better-understood based on analyses of implicit bias.
+Motivated by this, we present a generalization analysis of networks that achieve zero training error
+(as we expect in the long-term optimization limit) with bounded ∥θ∥∞. This assumption is motivated
+by recent work of Xie and Li (2024), who show that full-batch AdamW can only converge to KKT
+points of the ℓ∞norm-constrained optimization problem, min∥θ∥∞≤1
+λ
+L(Ψ, θ, Dtrain), where λ is
+the weight decay coefficient. We will discuss the feasibility of this assumption more afterwards.
+Theorem 3.6 (Upper Bound). For any width h ≥8p, with probability at least 1 −δ over the
+randomness of training dataset Dtrain of size n, define the set of interpolating solutions as ˜Θ∗= {θ |
+Lℓ2(Ψ, θ, Dtrain) = 0}. For any interpolating solution θ∗∈˜Θ∗with small ℓ∞norm, i.e., satisfying
+that ∥θ∗∥∞= O(minθ∈˜Θ∗∥θ∥∞), it holds that
+Lℓ2(g, θ∗) = O
+p2
+n
+
+log3 n + 1
+p log 1
+δ
+
+· Lℓ2 (Ψ0) .
+8
+
+[[p.9]]
+102
+103
+104
+105
+Step
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Accuracy
+p=113
+p=233
+p=313
+p=433
+102
+103
+104
+105
+Step
+0
+1
+2
+3
+4
+5
+|| ||
+ norm of parameters
+p=113
+p=233
+p=313
+p=433
+Figure 3: Empirical verification of our theoretical explanation for generalization. We train a network
+of width h = 4p with gradient descent on ℓ2 loss and 10−4 ℓ∞-regularization on 2 × p2.25 training
+samples (out of p3) in the regression setting. Left: Generalization happens when the number of
+samples are more than Ω(p2), as predicted by Proposition 3.7. The dashed and solid lines indicate
+train and test set statistics respectively. Right: ℓ∞norm of parameters after grokking remains the
+same for different problem dimensions p, as predicted by
+Comparing Theorem 3.6 to Theorem 3.4, we see that when n = ˜ω(p2) and h = Ω(p), there is
+a strict separation between generalization in the kernel and rich regimes. Note that the classifier
+ϕ(ea, eb) ≜arg maxc fc(θ∗; (ea, eb)) has population error rate at most 2
+pLℓ2(ϕ) (as shown in
+Proposition E.7) and thus, its population error goes to zero when n = ˜ω(p2).
+The proof of
+Theorem 3.6 consists of showing all networks with small training error and small ℓ∞norms generalize
+(Proposition 3.7), and at least one such network exists (Proposition 3.8).
+Proposition 3.7. For any R > 0, δ ∈(0, 1), Dtrain of size n, and θ∗∈{θ = (W, V ) :
+Lℓ2(g, θ, Dtrain) = 0 ∧∥θ∥∞≤R}, there exists a positive constant C > 0 such that with
+probability at least 1 −δ over the randomness of Dtrain,
+Lℓ2(g, θ∗) ≤CR6h2
+n
+
+p log3 n + log 1
+δ
+
+.
+Proof sketch of Proposition 3.7. We bound the Rademacher complexity of the set of networks with
+small ℓ∞weights, and then apply Theorem E.6, due to Srebro et al. (2010), which gives an “optimistic”
+bound on the excess risk of smooth loss functions. Details in Appendix E.
+Proposition 3.8. Let the set of models with zero population loss be Θ∗≜{θ | Lℓ2(g, θ) = 0}. For
+any p ≥2 and h ≥8p, Θ∗is nonempty and minθ∈Θ∗∥θ∥∞≤
+j
+h
+8p
+k−1
+3
+.
+Proof sketch of Proposition 3.8. The main difficulty is a manual Fourier-based construction of a
+zero-loss solution with h = 8p and ℓ∞norm at most one; this is inspired by similar constructions
+of Gromov (2023) and results of Nanda et al. (2023). In a concurrent work, Morwani et al. (2024)
+presented a similar construction. Once we have that, because our model is 3-homogeneous in
+its parameters, we can easily reduce the ℓ∞norm by duplicating neurons, without changing the
+input-output function. Details in Appendix F.
+We know that an interpolating solution with small ℓ∞norm exist, and that any such solution will
+generalize. Does gradient descent find such a solution? In Figure 3, we empirically evaluate the ℓ∞
+norm of weights learned by running gradient descent on the regression task, with varying p, and a
+9
+
+[[p.10]]
+very small ℓ∞regularizer.5 Consistent with our manual construction of weights, the ℓ∞norm of the
+network weights does not grow with the problem dimension p. This supports the applicability of
+Theorem 3.6 and a far better sample complexity compared to the kernel regime.
+Empirical Evidence that Kernel Lower Bounds Lead to Overfitting: One way to mitigate the
+grokking effect in learning modular addition is by preventing the network from overfitting the training
+set in the kernel regime. To do so, one can reduce the scale of initialization (e.g. smaller variance
+scales for weight initializations in the scheme of He et al. (2015)). Roughly speaking, networks
+initialized with a very small scale of parameters need to undergo a significant growth in the norm of
+parameters to be able to fit the training data. This norm growth will eventually lead the network to
+leave the kernel regime and begin learning features before overiftting the data. Figure 2 confirms that
+in our setting: using a very small weight initialization can substantially mitigate the grokking effect
+by preventing the network from overfitting in the kernel regime, incidacting that grokking is indeed
+caused by a delayed transition from kernel (overiftting) to rich (generalizing) regime. However, this
+comes at a cost: training becomes increasingly more difficult as the scale of initialization decreases
+(Chizat et al., 2019; Moroshko et al., 2020; Telgarsky, 2022).
+In Figure 2, we also evaluate the change of the empirical NTK during training, by computing the
+difference in eNTK matrices through training. To make this empirical investigation computationally
+feasible, we evaluated the eNTK approximation of Mohamadi et al. (2023) on 20,000 random data
+points, similar to previous schemes (Fort et al., 2020; Wei et al., 2019; Mohamadi et al., 2023). We
+see that the change in empirical NTK is orders of magnitude larger after overfitting the training set,
+implying that most feature learning happens only later, supporting our hypothesis that the initial
+overfitting occurs roughly in the kernel regime.
+4
+Classification Task
+We now move onto the multi-class classification setting established in Section 2, where we train with
+cross-entropy loss. Similar to the regression problem, we first analyze the early stage of training
+where the network operates like a kernel machine, and then move onto the rich regime and focus
+on the weights learned through margin-maximization implicit bias of gradient descent. We prove
+that a sample complexity gap between kernel (Theorem 4.3) and rich (Theorem 4.6) regime exists
+when learning a two-layer neural network with gradient descent on modular addition modeled as
+a multi-class classification task. Our results imply that as long as the max-margin implicit bias of
+gradient descent on exponential-type loss functions drives the net to leave the kernel regime and
+ˆΩ(p5/3) samples are used for training, generalization to the whole population is guaranteed.
+4.1
+Kernel Regime
+In the multi-class setting, the output is p-dimensional, and thus the eNTK for each pair of points is a
+p × p psd matrix (see Álvarez et al., 2012). Our notion of kernel methods (Definition 4.1) slightly
+changes due to account for multi-output functions, and the main lower bound result is similar to that
+in the regression case: kernel methods must see a constant fraction of data before learning.
+Definition 4.1. For Y ⊆Rp, we say a learning algorithm A is a kernel method if before seeing the
+data it first picks a (potentially random) kernel K on X such that for any x, x′ ∈X, K(x, x′) is a p
+5We used a regularization weight of 10−4. Without explicit regularization, a small number of network weights do grow
+with p, but we believe this phenomenon is not important to the overall behavior of gradient descent on this task.
+10
+
+[[p.11]]
+102
+103
+104
+5 104
+Step
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Accuracy
+p=113
+p=233
+p=313
+p=433
+102
+103
+104
+5 104
+Step
+0.0
+2.5
+5.0
+7.5
+10.0
+12.5
+15.0
+Loss
+p=113
+p=233
+p=313
+p=433
+Figure 4: Empirical investigation of grokking in the classification setting with tiny ℓ∞regu-
+larization on different problem dimensions p. Networks are trained with normalized gradient
+descent8 on cross-entropy loss and an ℓ∞regularization of 10−20 strength. The dashed lines in the
+indicate train set statistics, and the solid lines correspond to the test set.
+by p positive semi-definite matrix, and then outputs some hypothesis h based on Dtrain such that
+there exist {λi}n
+i=1 ∈Rp for which h(·) = Pn
+i=1 K(·, xi)λi.
+We next establish the permutation-equivariance of gradient-based learning algorithms in the
+classification setting. They key difference is that in the multi-output setting, gradient-based learning
+algorithms are equivariant to permutations on both input data and output labels. More details are
+available in Appendix C.
+Proposition 4.2 (Permuation Equivariance in Classification). We define the permutation group GX,Y
+on X × Y (defined in Section 2) as the group
+
+(ea, eb), ec 7→(eσ1(a), eσ2(b)), eσ3(c) : σ1, σ2, σ3 ∈Sp
+	
+.
+Training a two-layer neural network with quadratic activations (such as f(θ; x)) initialized with
+random i.i.d. parameters using gradient-based update rules (as defined in Definition C.1)6 on the
+modular addition problem in the classification setting is an equivariant learning algorithm (as defined
+in Definition 2.2) with respect to GX,Y.7
+We say a learning algorithm is input-output permutation-equivariant it is equivariant with respect
+to GX,Y. The following theorem establishes that any such kernel learning algorithm needs at least
+n = Ω(p2), or equivalently n
+N = Ω(1), to generalize on the modular addition task in the classification
+setting.
+Theorem 4.3 (Kernel Lower Bound). There exists a constant C > 0 such that for any training data
+size n < Cp2 and any kernel method A which is input-output permutation-equivariant (with respect
+to GX,Y), it holds that
+E
+(xi,yi)n
+i=1∼Dn
+E
+A
+Lℓ2 (A ({xi, yi}n
+i=1)) ≥1
+2 Lℓ2 (Ψ0) ,
+where EA takes expectation over the randomness in algorithm A.
+Intuitively, the classification setting is not very different from the regression setting. They share
+the same goal and the amount of knowledge contained in each data in the classification setting is
+exactly equal to p data in the regression setting, where these p data share the same first two coordinates
+and only differ in the last coordinate.
+6GD is an example of such algorithm.
+7A similar result holds for adaptive algorithms like Adam as well, as discussed in Corollary C.7.
+8We refer the reader to Appendix A for the definition of normalized GD.
+11
+
+[[p.12]]
+More formally, we can define the following correspondence: given one data point in classification
+(x, y) ∈R2p × Rp, we can view it as p data points in regression, {((x, ei), yi)}p
+i=1, denoted by
+F(x, y). Similarly, any function Ψ mapping from x = {(ei, ej)} to Rp can be viewed as a function
+mapping {(ei, ej, ek)} to R by defining Ψ′(x, ek) = [Ψ(x)]k. Moreover, these two functions Ψ
+and Ψ′ share the same population ℓ2 loss. Under this view, matrix-valued kernel learning with n
+classification data points is exactly the same as scalar-valued kernel learning with np regression data
+points.
+The only obstacle to directly applying Theorem 3.4 is that the data distribution is different. For the
+regression setting, each data is sampled independently and uniformly, and the number of data points
+can be any integer; in the classification setting, the data points are sampled in independent groups
+and the number of data must be a multiple of p. However, it is easy to see this new distribution is still
+invariant under permutations as in Definition 3.2. Thus, we can directly apply Theorem 3.4 on this
+new distribution to get Theorem 4.3. A formal version of this argument is available in Appendix D.3.
+Therefore, for networks operating in the kernel regime, generalization to unseen data in ℓ2 loss
+is impossible unless n/N = Ω(1), i.e. we have observed a constant fraction of all the N = p2
+possible data points. It is worth emphasizing, however, that a large ℓ2 loss does not necessarily
+imply a large classification error. It remains open to prove a classification error lower bound for
+permutation-equivariant kernel methods.
+4.2
+Rich Regime
+To analyze the behaviour of the network in the rich regime, we first introduce the notion of margin
+and elaborate on the margin-maximization implicit bias of gradient descent. For a multi-class
+classification problem with p classes and a fixed network f, the margin of a data point (x, y) is
+q(θ; x, y) ≜fy(θ; x) −max
+y′̸=y
+fy′(θ; x).
+The margin for a dataset D is defined as the minimum margin of all points on the dataset:
+qmin(θ; D) ≜
+min
+(x,y)∈D
+q(θ; x, y).
+When the network f is homogeneous with respect to its parameters (as is the case in our setup),
+one can observe that as long as θ linearly separates the dataset D , i.e., qmin(θ; D) > 0, it is possible
+to arbitrary scale the minimum margin, through scaling the parameters of the network. Hence, in
+such homogenous networks, one is usually concerned with a normalized margin qmin(θ/ ∥θ∥; D)
+according to some norm.
+Lyu and Li (2020) proved that gradient descent on homogeneous models with the cross-entropy
+(or similar) losses on dataset D, in the absence of explicit regularization, maximizes the normalized
+margin. Specifically, although ∥θ∥2 →∞as t →∞, θ/∥θ∥2 converges to a solution (or more
+generally, a KKT point) of the following problem when one exists:
+min 1
+2 ∥θ∥2
+2
+s.t.
+qmin(θ; D) ≥1.
+(4.1)
+To establish our results in the classification setting, we borrow the following theorem from Wei
+et al. (2019), who prove that when the strength of the regularization used in (2.2) is small enough, the
+maximum normalized margin of the regularized loss converges to that of the unregularized loss.
+Proposition 4.4 (Wei et al., 2019, Theorem 4.1). Consider a positively homogeneous function f
+with respect to parameters θ and a dataset Dtrain separable with f. Let ∥·∥be any norm. Let γ∗
+12
+
+[[p.13]]
+be the maximum normalized margin of the unregularized loss and γλ be normalized margin of the
+minimizer of the regularized loss with strength λ. As λ →0, γλ →γ∗.
+That is, if we use a small enough regularization weight λ with any norm in (2.2), we will obtain
+approximately the same solution as the unregularized problem. This confirms that training our
+two-layer network using gradient descent with a small enough ℓ∞regularizer can lead to weights
+close to the solution of the max ℓ∞-normalized margin problem. Next we present the main result
+of this subsection, a upper bound on test error, showing that all parameters whose ℓ∞-normalized
+margin is close enough to the max ℓ∞-normalized margin solution will generalize with a sample
+complexity of ˜O(p5/3)
+Theorem 4.5 (Upper Bound). Let δ ∈(0, 1) be positive constants such that 8p ≤h = O(p)
+independent of p and n. For any n representing the size of the training set Dtrain it holds with
+probability at least 1 −δ over randomness of Dtrain, for all interpolating solutions θ with normalized
+ℓ∞-margin Ω(p), it holds that
+L0(f, θ, D) ≤˜O
+ r
+p5/3
+n
+!
+.
+(4.2)
+In other words, any interpolating solution θ with approximately maximal normalized ℓ∞-margin,
+i.e., qmin(θ/ ∥θ∥∞; Dtrain) ≥Ω(max∥θ′∥∞≤1 qmin(θ′; Dtrain)), has a sample complexity of ˜O(p5/3),
+since Proposition 3.8 shows that the maximal normalized ℓ∞-margin is at least Ω(p).
+Our proof of Theorem 4.5 is based on the PAC-Bayesian framework (McAllester, 2003),
+specifically using Lemma 1 of Neyshabur et al. (2018). This result provides a margin-based high
+probability generalization bound for any predictor based on the margin loss, which counts a prediction
+as correct only if it predicts with a margin at least γ:
+Lγ (f, θ, D) ≜
+Pr
+(x,y)∼D
+h
+q(θ, x, y) > γ
+i
+.
+(4.3)
+L0 is simply the misclassification rate, or 0-1 error. The following statement uses this result to prove
+an upper bound on the population 0-1 error of networks using margin loss on the training dataset.
+Theorem 4.6. For any p ≥2, training set size n ≥1, δ ∈(0, 1), norm r > 0, width h′ > 4 log 2
+δ
+and normalized margin γ/r3 = ˜Ω(
+√
+h) it holds with probability at least 1 −δ over the randomness
+of the training set Dtrain that for any θ′ of width h′ with ∥θ′∥∞≤r
+L0(f, θ′, D) ≤Lγ(f, θ′, Dtrain) + ˜O
+ r p
+n ·
+3
+s
+h2
+γ/r3
+!
+(4.4)
+where D denotes the population and f, L are defined in Equations (2.1) and (4.3) respectively.
+Proof Sketch of Theorem 4.6. Through a series of concentration inequalities, we show that as long as
+the assumptions of Theorem 4.6 are met, the output logits under gaussian perturbation on parameters,
+f(θ′ + ˜θ′; ·), where ˜θ′ is entry-wise Gaussian noise of mean zero and variance σ2, are close to that of
+f(θ′; ·) up to an absolute difference of ˜O(
+√
+hσ3). The proof is completed by applying a PAC-bayesian
+generalization bound, e.g., using Lemma 1 of Neyshabur et al. (2018) and setting σ based on the
+value of ℓ∞-normalized margin γ/r3 and width h. The full proof is available in Appendix G.
+13
+
+[[p.14]]
+102
+103
+104
+5 104
+Step
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Accuracy
+p=113
+p=233
+p=313
+102
+103
+104
+5 104
+Step
+0
+1
+2
+3
+4
+5
+6
+7
+8
+Loss
+p=113
+p=233
+p=313
+102
+103
+104
+5 104
+Step
+0
+10000
+20000
+30000
+40000
+||
+t
+0||F
+Change of NTK
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Accuracy
+Train
+Test
+Figure 5: Grokking in transformers happens after a delayed transition from kernel to rich
+regime. A one-layer transformer is trained with gradient descent using cross-entropy loss and a tiny
+ℓ∞regularization of 10−20 strength on 2 × p5/3 training samples from the modular addition problem
+with various ps. Change of eNTK up to the point of fitting the training set is negligible. The eNTK
+has a drastic change only after fitting the whole training set, implying minimal feature learning until
+past overfitting. The dashed lines in the middle and left figures indicate train set statistics, and the
+solid lines correspond to the test set.
+Now we show how to derive Theorem 4.5 using Theorem 4.6. Because Theorem 4.6 only relies
+on the normalized margin and our model is 3-homogeneous, without loss of generality, we can fix
+norm bound r = 1. Then it suffices to set 8p < h = O(p) and γ = Ω(p) in Equation (4.4), where the
+first term becomes 0 because Theorem 4.5 assumes θ has normalized margin Ω(p) and the second
+term becomes ˜O(
+q
+p5/3
+n ).
+Theorem 4.5 confirms and explains previous observations (e.g. Power et al., 2022; Gromov,
+2023; Nanda et al., 2023; Liu et al., 2023) on the minimum threshold for the fraction of data used to
+achieve generalization. In combination with Theorem 4.2 of Lyu and Li (2020), this shows that with
+enough training data, gradient descent will eventually find a generalizing solution for this setting of
+the modular addition problem.
+Empirical Verification of Our Theory: In terms of whether gradient descent finds a model
+satisfying these conditions: Figure 4 empirically evaluates the ℓ∞norm of the learned weights
+through gradient descent on the classification task, with tiny ℓ∞regularization (weight of 10−20),
+across different values of p. Again, it can be seen that the ℓ∞norm of the weights of the network do
+not grow with the problem dimension. These experiment use n = 2 p5/3 data points for each p, with
+a learning rate of 10.
+Similar to the regression setting, Figure 1 presents empirical evidence on the impact of kernel
+regime on the poor generalization capabilities in the early phase of training by showing the minimal
+change of empirical NTK until after overfitting in the classification setting.
+Through changing the scale of initialization, in Figure 1 we demonstrate that by decreasing the
+scale of initialization in the classification task one can mitigate grokking such that the gap between
+overfitting and generalization becomes larger or smaller. This further supports that as long as the
+network lies in the kernel regime, generalization without having access to the a constant fraction of
+the dataset is impossible.
+Grokking Modular Addition in Transformers: Figure 5 suggests that, similarly to the two-layer
+network, grokking in the original Transformer studied by Power et al. (2022) might be explainable
+through the same mechanism. In fact, Theorem 3.3, albeit with small modifications to incorporate
+the shared embeddings in the transformer architecture, applies to transformers as well.
+14
+
+[[p.15]]
+5
+Additional Related Works
+Limitations imposed by Equivariance of Learning Algorithms. Abbe and Boix-Adsera (2022)
+study the impact of equivariance of the training algorithms on the efficiency of learning different
+functions on different networks. In particular, they consider two main setups: a) learning with FCNs
+using noisy GD with clipped gradients throughout the training, and b) learning a specific instance of
+the modular addition task (p = 2 with noisy inputs) with FCNs using SGD. Although their approach
+in studying lower bounds for efficient learning shares some high level similarity with ours in using
+equivariance of the training algorithm, the settings considered are significantly differs from ours.
+Moreover, in Appendix D.4 we present a novel abstract framework for analyzing lower bounds on
+population ℓ2 loss for general function classes. Malach and Shalev-Shwartz (2022) present another
+technique in analysis of population loss lower bounds, which shares some high-level similarity with
+our framework, albeit their analysis is more restrictive on function classes. Ng (2004) also discusses
+rotational equivariance of many learning algorithms and presents a general lower bound on the 0-1
+population error of such algorithms in the general case.
+Margin Maximization as the Late Phase Implicit Bias. Morwani et al. (2024) present an
+analytical solution for the max-margin solution of learning modular addition in a classification setting
+similar to Section 4 when using all of the dataset in training the network. Similar to our analysis
+of the rich regime in this setting, they face difficulties in proving results under the assumption of
+bounded ℓ2 norm for weights of the network, and assume an ℓ2,3 bound instead.
+6
+Conclusion
+In this work, we studied the phenomenon of grokking in learning modular addition with gradient
+descent on two-layer networks, modeled as regression or classification. We showed that learning
+modular addition as presented is fundamentally a difficult task for kernel models (for example neural
+networks in kernel regime) due to the inherent symmetry and permutation-equivariance of the task.
+We theoretically established this difficulty by presenting sample complexity lower bounds of order of
+constant fraction of the whole dataset. We further showed that networks satisfying certain conditions
+generalize far better than those in the kernel regime, that such networks exist, and showed empirical
+evidence that simple regularized gradient descent can eventually find them, once it escapes the kernel
+regime. These results, in combination, attempt to address why grokking is observed when learning
+modular addition. We provide strong evidence to the hypothesis (Lyu et al., 2024; Kumar et al.,
+2024) that, on this important problem, it is indeed due to a separation between kernel and non-kernel
+behavior of gradient descent.
+Future Work. We have guaranteed large ℓ2 population loss for networks in kernel regime on
+both regression and classification settings. It is possible, however, for networks to have arbitrarily
+high ℓ2 loss while having perfect classification accuracy. We conjecture that impossibility results
+for accuracy-based generalization may also be possible based on permutation equivariance in the
+early phase of training, but leave it as future work. Moreover, we only study the cause of grokking in
+these settings, but do not analyze possible training techniques to enable quick generalization on this
+task. Although we are able to eliminate grokking through changing the scale of initialization, doing
+so actually slows down the time to final generalization; finding practical methods to enable quick
+generalization would be more useful.
+15
+
+[[p.16]]
+Acknowledgments
+We would like to thank Kaifeng Lyu and Wei Hu for helpful discussions. This work was enabled
+in part by support provided by the Natural Sciences and Engineering Research Council of Canada,
+the Canada CIFAR AI Chairs program, Advanced Research Computing at the University of British
+Columbia, Calcul Québec, the BC DRI Group, and the Digital Research Alliance of Canada.
+References
+Emmanuel Abbe and Enric Boix-Adsera (2022). “On the non-universality of deep learning: quantifying
+the cost of symmetry.” NeurIPS. arXiv: 2208.03113.
+Jason Ansel, Edward Yang, Horace He, Natalia Gimelshein, Animesh Jain, Michael Voznesensky,
+Bin Bao, Peter Bell, David Berard, Evgeni Burovski, Geeta Chauhan, Anjali Chourdia, Will
+Constable, Alban Desmaison, Zachary DeVito, Elias Ellison, Will Feng, Jiong Gong, Michael
+Gschwind, Brian Hirsh, Sherlock Huang, Kshiteej Kalambarkar, Laurent Kirsch, Michael Lazos,
+Mario Lezcano, Yanbo Liang, Jason Liang, Yinghai Lu, C. K. Luk, Bert Maher, Yunjie Pan,
+Christian Puhrsch, Matthias Reso, Mark Saroufim, Marcos Yukio Siraichi, Helen Suk, Shunting
+Zhang, Michael Suo, Phil Tillet, Xu Zhao, Eikan Wang, Keren Zhou, Richard Zou, Xiaodong
+Wang, Ajit Mathews, William Wen, Gregory Chanan, Peng Wu, and Soumith Chintala (2024).
+“PyTorch 2: Faster Machine Learning Through Dynamic Python Bytecode Transformation and
+Graph Compilation.” Architectural Support for Programming Languages and Operating Systems.
+Sanjeev Arora, Nadav Cohen, Wei Hu, and Yuping Luo (2019a). “Implicit Regularization in Deep
+Matrix Factorization.” NeurIPS. arXiv: 1905.13655.
+Sanjeev Arora, Simon S Du, Wei Hu, Zhiyuan Li, Russ R Salakhutdinov, and Ruosong Wang (2019b).
+“On exact computation with an infinitely wide neural net.” NeurIPS. arXiv: 1904.11955.
+Boaz Barak, Benjamin Edelman, Surbhi Goel, Sham Kakade, Eran Malach, and Cyril Zhang (2022).
+“Hidden progress in deep learning: SGD learns parities near the computational limit.” NeurIPS.
+arXiv: 2207.08799.
+Satwik Bhattamishra, Arkil Patel, Varun Kanade, and Phil Blunsom (2023). “Simplicity Bias in
+Transformers and their Ability to Learn Sparse Boolean Functions.” ACL. arXiv: 2211.12316.
+Guy Blanc, Neha Gupta, Gregory Valiant, and Paul Valiant (2020). “Implicit regularization for deep
+neural networks driven by an Ornstein-Uhlenbeck like process.” arXiv: 1904.09080.
+James Bradbury, Roy Frostig, Peter Hawkins, Matthew James Johnson, Chris Leary, Dougal
+Maclaurin, George Necula, Adam Paszke, Jake VanderPlas, Skye Wanderman-Milne, and Qiao
+Zhang (2018). “JAX: composable transformations of Python+NumPy programs.” Version 0.3.13.
+url: http://github.com/google/jax.
+François Charton (2024). “Learning the greatest common divisor: explaining transformer predictions.”
+ICLR. arXiv: 2308.15594.
+Lenaic Chizat, Edouard Oyallon, and Francis Bach (2019). “On Lazy Training in Differentiable
+Programming.” NeurIPS. arXiv: 1812.07956.
+Richard Courant and David Hilbert (1953). Methods of Mathematical Physics. Vol. 1. Interscience
+Publishers.
+Alex Damian, Tengyu Ma, and Jason D. Lee (2021). “Label Noise SGD Provably Prefers Flat Global
+Minimizers.” NeurIPS. arXiv: 2106.06530.
+Stanislav Fort, Gintare Karolina Dziugaite, Mansheej Paul, Sepideh Kharaghani, Daniel M. Roy, and
+Surya Ganguli (2020). “Deep learning versus kernel learning: an empirical study of loss landscape
+geometry and the time evolution of the Neural Tangent Kernel.” NeurIPS. arXiv: 2010.15110.
+16
+
+[[p.17]]
+Mario Geiger, Stefano Spigler, Arthur Jacot, and Matthieu Wyart (Nov. 2020). “Disentangling
+feature and lazy training in deep neural networks.” Journal of Statistical Mechanics: Theory and
+Experiment 2020.11, p. 113301. arXiv: 1906.08034.
+Andrey Gromov (2023). “Grokking modular arithmetic.” arXiv: 2301.02679.
+Suriya Gunasekar, Jason Lee, Daniel Soudry, and Nathan Srebro (2018). “Characterizing Implicit
+Bias in Terms of Optimization Geometry.” ICML. arXiv: 1802.08246.
+Suriya Gunasekar, Blake Woodworth, Srinadh Bhojanapalli, Behnam Neyshabur, and Nathan Srebro
+(2017). “Implicit Regularization in Matrix Factorization.” NeurIPS. arXiv: 1705.09280.
+Jeff Z. HaoChen, Colin Wei, Jason D. Lee, and Tengyu Ma (2020). “Shape Matters: Understanding
+the Implicit Bias of the Noise Covariance.” COLT. arXiv: 2006.08680.
+Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun (2015). “Delving deep into rectifiers:
+Surpassing human-level performance on ImageNet classification.” ICCV. arXiv: 1502.01852.
+Arthur Jacot, Franck Gabriel, and Clément Hongler (2018). “Neural tangent kernel: Convergence and
+generalization in neural networks.” NeurIPS. arXiv: 1806.07572.
+Tanishq Kumar, Blake Bordelon, Samuel J. Gershman, and Cengiz Pehlevan (2024). “Grokking as
+the Transition from Lazy to Rich Training Dynamics.” ICLR. arXiv: 2310.06110.
+Jaehoon Lee, Lechao Xiao, Samuel Schoenholz, Yasaman Bahri, Roman Novak, Jascha Sohl-Dickstein,
+and Jeffrey Pennington (2019). “Wide neural networks of any depth evolve as linear models under
+gradient descent.” NeurIPS. arXiv: 1902.06720.
+Noam Levi, Alon Beck, and Yohai Bar-Sinai (2024). “Grokking in Linear Estimators – A Solvable
+Model that Groks without Understanding.” ICLR. arXiv: 2310.16441.
+Zhiyuan Li, Tianhao Wang, and Sanjeev Arora (2022). “What Happens after SGD Reaches Zero
+Loss? –A Mathematical Framework.” ICLR. arXiv: 2110.06914.
+Zhiyuan Li, Yi Zhang, and Sanjeev Arora (2021). “Why are convolutional nets more sample-efficient
+than fully-connected nets?” ICLR. arXiv: 2010.08515.
+Ziming Liu, Ouail Kitouni, Niklas S Nolte, Eric Michaud, Max Tegmark, and Mike Williams (2022).
+“Towards understanding grokking: An effective theory of representation learning.” NeurIPS.
+arXiv: 2205.10343.
+Ziming Liu, Eric J Michaud, and Max Tegmark (2023). “Omnigrok: Grokking beyond algorithmic
+data.” ICLR. arXiv: 2210.01117.
+Kaifeng Lyu, Jikai Jin, Zhiyuan Li, Simon S. Du, Jason D. Lee, and Wei Hu (2024). “Dichotomy of
+Early and Late Phase Implicit Biases Can Provably Induce Grokking.” ICLR. arXiv: 2311.18817.
+Kaifeng Lyu and Jian Li (2020). “Gradient descent maximizes the margin of homogeneous neural
+networks.” ICLR. arXiv: 1906.05890.
+Eran Malach and Shai Shalev-Shwartz (2022). “When Hardness of Approximation Meets Hardness
+of Learning.” Journal of Machine Learning Research 23.91, pp. 1–24. arXiv: 2008.08059.
+David A. McAllester (2003). “Simplified PAC-Bayesian Margin Bounds.” COLT.
+Mohamad Amin Mohamadi, Wonho Bae, and Danica J Sutherland (2023). “A fast, well-founded
+approximation to the empirical neural tangent kernel.” International Conference on Machine
+Learning. PMLR, pp. 25061–25081.
+Mehryar Mohri, Afshin Rostamizadeh, and Ameet Talkwalkar (2018). Foundations of Machine
+Learning. 2nd ed. MIT Press. url: https://cs.nyu.edu/~mohri/mlbook/.
+Edward Moroshko, Suriya Gunasekar, Blake Woodworth, Jason D. Lee, Nathan Srebro, and Daniel
+Soudry (2020). “Implicit Bias in Deep Linear Classification: Initialization Scale vs Training
+Accuracy.” NeurIPS. arXiv: 2007.06738.
+Depen Morwani, Benjamin L. Edelman, Costin-Andrei Oncescu, Rosie Zhao, and Sham Kakade
+(2024). “Feature emergence via margin maximization: case studies in algebraic tasks.” ICLR.
+arXiv: 2311.07568.
+17
+
+[[p.18]]
+Mor Shpigel Nacson, Suriya Gunasekar, Jason D. Lee, Nathan Srebro, and Daniel Soudry (2019).
+“Lexicographic and Depth-Sensitive Margins in Homogeneous and Non-Homogeneous Deep
+Models.” ICML. arXiv: 1905.07325.
+Neel Nanda, Lawrence Chan, Tom Liberum, Jess Smith, and Jacob Steinhardt (2023). “Progress
+measures for grokking via mechanistic interpretability.” ICLR. arXiv: 2301.05217.
+Behnam Neyshabur, Srinadh Bhojanapalli, and Nathan Srebro (2018). “A PAC-Bayesian Approach
+to Spectrally-Normalized Margin Bounds for Neural Networks.” ICLR. arXiv: 1707.09564.
+Andrew Y Ng (2004). “Feature selection, L1 vs. L2 regularization, and rotational invariance.” ICML.
+Pascal Jr. Tikeng Notsawo, Hattie Zhou, Mohammad Pezeshki, Irina Rish, and Guillaume Dumas
+(2023). “Predicting Grokking Long Before it Happens: A look into the loss landscape of models
+which grok.” arXiv: 2306.13253.
+Alethea Power, Yuri Burda, Harri Edwards, Igor Babuschkin, and Vedant Misra (2022). “Grokking:
+Generalization Beyond Overfitting on Small Algorithmic Datasets.” arXiv: 2201.02177.
+Martin Raab and Angelika Steger (1998). “‘Balls into Bins’ — A Simple and Tight Analysis.”
+Randomization and Approximation Techniques in Computer Science.
+Noa Rubin, Inbar Seroussi, and Zohar Ringel (2024). “Grokking as a First Order Phase Transition in
+Two Layer Networks.” ICLR. arXiv: 2310.03789.
+Daniel Soudry, Elad Hoffer, Mor Shpigel Nacson, Suriya Gunasekar, and Nathan Srebro (2018).
+“The Implicit Bias of Gradient Descent on Separable Data.” JMLR 19.70. arXiv: 1710.10345.
+Nathan Srebro, Karthik Sridharan, and Ambuj Tewari (2010). “Smoothness, low noise and fast rates.”
+arXiv: 1009.3896.
+Matus Telgarsky (2022). “Feature selection with gradient descent on two-layer networks in low-rotation
+regimes.” arXiv: 2208.02789.
+Vimal Thilak, Etai Littwin, Shuangfei Zhai, Omid Saremi, Roni Paiss, and Joshua Susskind
+(2022). “The slingshot mechanism: An empirical study of adaptive optimizers and the grokking
+phenomenon.” arXiv: 2206.04817.
+Joel A. Tropp (2015). “An Introduction to Matrix Concentration Inequalities.” Foundations and
+Trends® in Machine Learning 8.1-2, pp. 1–230. arXiv: 1501.01571.
+Vikrant Varma, Rohin Shah, Zachary Kenton, János Kramár, and Ramana Kumar (2023). “Explaining
+grokking through circuit efficiency.” arXiv: 2309.02390.
+Martin J. Wainwright (2019). High-Dimensional Statistics: A Non-Asymptotic Viewpoint. Cambridge
+University Press.
+Colin Wei, Jason D. Lee, Qiang Liu, and Tengyu Ma (2019). “Regularization Matters: Generalization
+and Optimization of Neural Nets v.s. their Induced Kernel.” NeurIPS. arXiv: 1810.05369.
+Shuo Xie and Zhiyuan Li (2024). “Implicit Bias of AdamW: ℓ∞Norm Constrained Optimization.”
+ICML. arXiv: 2404.04454.
+Zhiwei Xu, Yutong Wang, Spencer Frei, Gal Vardi, and Wei Hu (2024). “Benign Overfitting and
+Grokking in ReLU Networks for XOR Cluster Data.” ICLR. arXiv: 2310.02541.
+Greg Yang and Edward J. Hu (2021). “Tensor Programs IV: Feature Learning in Infinite-Width
+Neural Networks.” ICML. arXiv: 2011.14522.
+Chenyang Zhang, Difan Zou, and Yuan Cao (2024). “The Implicit Bias of Adam on Separable Data.”
+arXiv: 2406.10650.
+Mauricio A Álvarez, Lorenzo Rosasco, and Neil D Lawrence (2012). “Kernels for vector-valued
+functions: A review.” Foundations and Trends® in Machine Learning 4.3, pp. 195–266. arXiv:
+1106.6251.
+18
+
+[[p.19]]
+A
+Experimental Setup
+In this section, we briefly explain the setup used for our experimental evaluations.
+A.1
+Regression
+We use vanilla gradient descent with squared loss and tiny ℓ∞regularization for 50,000, 100,000
+or 200,000 steps for each experiment. In regression, our learning rate has been fixed to 1, and the
+regularization strength has been set to 10−4. The network has been initialized according to He et al.
+(2015). The amount of data used for training in regression task has been set to 2 × p2.25.
+A.2
+Classification
+We use vanilla gradient descent with cross-entropy loss and tiny ℓ∞regularization, for up to 100,000
+steps. The learning rate in the presented experiments was set to 10 and was kept constant during
+the training. The regularization strength of ℓ∞regularizer has been set to 10−20. To accelerate the
+training with cross-entropy loss, we use the "normalized" GD trick, where the learning rate of each
+step is scaled by the inverse of the norm of the gradient:
+θt+1 = θt −η
+∇θℓ(θt)
+∥∇θℓ(θt)∥2
+(A.1)
+where ℓdenotes the loss function and η denotes the learning rate. The network has been initialized
+according to He et al. (2015). The amount of data used for training in regression task has been set to
+2 × p5/3.
+A.3
+Transformer
+To train the one-layer transformer we have used full-batch gradient descent with a learning rate
+of η = 0.25 and a tiny ℓ∞regularization with the strength of 1.0e −20. The network has been
+initialized according to default PyTorch initialziation (migrated ot JAX). We have used 2 × p5/3 of
+the data for training.
+A.4
+Logistics
+We used the JAX framework (Bradbury et al., 2018) to implement and run the experiments on
+machines using NVIDIA V100 or A100 GPUs.
+B
+Ability of Neural Tangent Kernel Models to Interpolate
+In this section, we prove Theorem 3.1, that neural tangent kernel models for our one-hidden-layer
+quadratic network are able to exactly interpolate their training data, in the regression setting.
+If the training set contains duplicate x, say xi = xj for i̸ = j, then K cannot be full rank – the
+ith and jth rows are necessarily identical. Of course, there also exist unattainable targets; just set
+yi̸ = yj. Call a labeling consistent if for all i and j such that xi = xj, yi = yj. A learning algorithm
+can achieve any consistent labeling if and only if that algorithm applied to the largest distinct subset
+(e.g. removing j but keeping i) can achieve any labeling. Thus, we assume without loss of generality
+in the remainder of this section that the training set contains no duplicates.
+19
+
+[[p.20]]
+B.1
+Full-Rank Kernels are Expressive
+Recalling that neural tangent kernel models correspond to “ridgeless” kernel regression (e.g. Jacot
+et al., 2018; Lee et al., 2019), we first notice that this method can interpolate any set of training labels
+when the kernel is strictly positive definite.
+Specifically, empirical neural tangent kernel regression corresponds to ridgeless regression with
+a prior mean corresponding to the network at initialization f0,
+argmin
+f:∀i, f(xi)=yi
+∥f −f0∥K = f0 +
+argmin
+f:∀i, f(xi)=yi−f0
+∥f∥K = f0 +
+n
+X
+i=1
+K(·, xi)λi
+for λ = K†y′,
+where K† is the Moore-Penrose pseudoinverse of the n × n kernel matrix [K(xi, xj)]ij, and y′ has
+ith entry yi −f0(xi). By changing variables between y′ and y, we need not explicitly consider f0 in
+the following two results.
+Lemma B.1. Let Dtrain = {(xi, yi)}i∈[n], and let K be a kernel such that the kernel matrix
+K = [K(xi, xj)]ij is strictly positive definite. Then kernel ridgeless regression achieves zero training
+error on Dtrain.
+Proof. This well-known result follows from the fact that [ ˆf(xi)]i = KK†y. If K is strictly positive
+definite, K† = K−1, and so [ ˆf(xi)]i = y.
+The following result is a partial converse.
+Lemma B.2. Let {xi}i∈[n] and K be a kernel such that the kernel matrix K = [K(xi, xj)]ij is
+singular. Then there exists an assignment of yi ∈R such that kernel ridgeless regression achieves
+nonzero training error on Dtrain = {(xi, yi)}i∈[n].
+Proof. Let y be any nonzero vector in the null space of K; such vectors exist since K is singular.
+Then y is also in the null space of K†, and the training set predictions are KK†y = 0̸ = y.
+B.2
+Expected NTK is Full-Rank
+We next show that, in the regression setting, the expected neural tangent kernel is strictly positive
+definite. While perhaps of interest of its own accord, this will be a key component in our analysis of
+finite-width networks that follows.
+Proposition B.3. Let the entries of W follow a distribution PW , all mutually independent. Assume PW
+has mean zero, variance σ2
+W > 0, skewness zero, and kurtosis κW such that Ew∼PW w4 = κW σ4
+W .
+The entries of V can be arbitrary. Then the expected neural tangent kernel for the regression network
+with any finite h ≥1 is strictly positive definite on any set of distinct inputs {xi : i ∈[n]}, with
+minimum eigenvalue at least 4hσ4
+W .
+We first note that if PW = N(0, σ2
+W ), κV = 3. If PW = Unif([−sW , sW ]), σ2
+W = 1
+3s2
+W and
+κW = 9
+5. These two distributions cover the vast majority of initialization schemes used in practice.
+Proof. It will be more convenient in this proof to give different names to the sub-matrix of the
+parameter vector W that act on the a inputs and the b inputs; we will write W =
+
+Q
+R
+
+, where
+Q, R are each h × p matrices. Then we can write the full model as
+g (θ; (ea, eb, ec)) = eT
+c V (Qea + Reb)⊙2 =
+h
+X
+k=1
+Vck(Qka + Rkb)2.
+20
+
+[[p.21]]
+The empirical neural tangent kernel between two inputs x = (ea, eb, ec) and x′ = (ea′, eb′, ec′) is
+then given by
+Kθ(x, x′) =
+h
+X
+k=1
+"
+p
+X
+c′′=1
+∂g(θ; x)
+∂Vc′′k
+∂g(θ; x′)
+∂Vc′′k
++
+p
+X
+a′′=1
+∂g(θ; x)
+∂Qka′′
+∂g(θ; x′)
+∂Qka′′
++
+p
+X
+b′′=1
+∂g(θ; x)
+∂Rkb′′
+∂g(θ; x′)
+∂Rkb′′
+#
+.
+(B.1)
+Evaluating the V derivatives,
+∂g(θ; x)
+∂Vc′′k
+=
+(
+(Qka + Rkb)2
+if c = c′′
+0
+otherwise
+p
+X
+c′′=1
+∂g(θ; x)
+∂Vc′′k
+∂g(θ; x′)
+∂Vc′′k
+=
+(
+(Qka + Rkb)2(Qka′ + Rkb′)2
+if c = c′
+0
+otherwise.
+While it would not be difficult to analyze the Q and R derivatives as well, their exact form will
+not be important. Instead, we only need to write
+Kθ(x, x′) = Jθ(x, x′) +
+h
+X
+k=1
+Lθk(x, x′)
+(B.2)
+Jθ(x, x′) =
+h
+X
+k=1
+p
+X
+a′′=1
+∂g(θ; x)
+∂Qka′′
+∂g(θ; x′)
+∂Qka′′
++
+p
+X
+b′′=1
+∂g(θ; x)
+∂Rkb′′
+∂g(θ; x′)
+∂Rkb′′
+Lθk(x, x′) = (Qka + Rkb)2(Qka′ + Rkb′)21(c = c′).
+(B.3)
+The function Jθ has an explicit feature map corresponding to the relevant gradients; thus, for any
+set of inputs {xi : i ∈[n]} and any value of θ, the kernel matrix Jθ = [Jθ(xi, xj)]ij is positive
+semi-definite. This implies, e.g. via Weyl’s inequality, that Eθ Jθ is also positive semi-definite.
+For any fixed set of inputs {xi : i ∈[n]}, the kernel matrices Lθk = [Lθk(xi, xj)]ij are
+independent and identically distributed, and in particular have the same mean E Lθk for any arbitrary
+choice of k ∈[p]. Thus the expected neural tangent kernel matrix can be written as
+[E Kθ(xi, xj)]ij = E Jθ + h E Lθk.
+We will show that E Lθk has minimum eigenvalue at least 4σ4
+W , from which the result follows.
+To do so, we will evaluate
+E Lθk(x, x′) = E
+h
+(Qka + Rkb)2(Qka′ + Rkb′)2
+i
+1(c = c′)
+for arbitrary nonrandom x = (ea, eb, ec) and x′ = (ea′, eb′, ec′), where all expectations will be over
+the relevant parameters {Qka : a ∈[p]} ∪{Rkb : b ∈[p]}.
+If a = a′ and b = b′,
+E
+
+(Qka + Rkb)4
+= E Q4
+ka
+| {z }
+κW σ4
+W
++4 E Q3
+ka
+| {z }
+0
+E Rkb
+| {z }
+0
++6 E Q2
+ka
+| {z }
+σ2
+W
+E R2
+kb
+| {z }
+σ2
+W
++4 E Qka
+| {z }
+0
+E R3
+kb
+| {z }
+0
++ E R4
+kb
+| {z }
+κW σ4
+W
+= (2κW + 6)σ4
+W .
+21
+
+[[p.22]]
+If instead a = a′ but b̸ = b′, then
+E
+
+(Qka + Rkb)2(Qka + Rkb′)2
+= E
+
+(Q2
+ka + 2QkaRkb + R2
+kb)(Q2
+ka + 2QkaRkb′ + R2
+kb′)
+
+= E Q4
+ka
+| {z }
+κW σ4
+W
++2 E Q3
+ka
+| {z }
+0
+E Rkb′
+| {z }
+0
++ E Q2
+ka
+| {z }
+σ2
+W
+E R2
+kb′
+| {z }
+σ2
+W
++ 2 E Q3
+ka
+| {z }
+0
+E Rkb
+| {z }
+0
++4 E Q2
+ka
+| {z }
+σ2
+W
+E Rkb
+| {z }
+0
+E Rkb′
+| {z }
+0
++2 E Qka
+| {z }
+0
+E Rkb
+| {z }
+0
+E R2
+kb′
+| {z }
+σ2
+W
++ E R2
+kb
+| {z }
+σ2
+W
+E Q2
+ka
+| {z }
+σ2
+W
++2 E R2
+kb
+| {z }
+σ2
+W
+E Qka
+| {z }
+0
+E Rkb′
+| {z }
+0
++ E R2
+kb
+| {z }
+σ2
+W
+E R2
+kb′
+| {z }
+σ2
+W
+= (κW + 3) σ4
+W ;
+the case where a̸ = a′ but b = b′ is the same by symmetry.
+Finally, when a̸ = a′ and b̸ = b′, we have by independence that
+E
+
+(Qka + Rkb)2(Qka′ + Rkb′)2
+= E
+
+(Qka + Rkb)2
+E
+
+(Qka′ + Rkb′)2
+=
+
+E
+
+(Qka + Rkb)22
+=
+
+E Q2
+ka
+| {z }
+σ2
+W
++2 E Qka
+| {z }
+0
+E Rkb
+| {z }
+0
++ E R2
+kb
+| {z }
+σ2
+W
+2
+= (2σ2
+W )2 = 4σ4
+W .
+Combining the cases, it holds in general that
+E Lθk(x, x′) = σ4
+W 1(c = c′)
+
+
+
+
+
+
+
+
+
+
+
+4
+if a̸ = a′, b̸ = b′
+κW + 3
+if a = a′, b̸ = b′
+κW + 3
+if a̸ = a′, b = b′
+2κW + 6
+if a = a′, b = b′
+= 4σ4
+W 1(c = c′)
++ (κW −1)σ4
+W 1(a = a′, c = c′)
++ (κW −1)σ4
+W 1(b = b′, c = c′)
++ 4σ4
+W 1(a = a′, b = b′, c = c′).
+The kurtosis of any probability distribution is at least 1 by Jensen’s inequality, so all the coefficients
+in this last form are nonnegative. We can then use this to construct an explicit feature map for each
+term in E Lθk, because if γ ≥0,
+γ1(c = c′) =
+
+
+√γ1(c = 1)
+√γ1(c = 2)
+...
+√γ1(c = p)
+
+
+T 
+
+√γ1(c′ = 1)
+√γ1(c′ = 2)
+...
+√γ1(c′ = p)
+
+
+(B.4)
+corresponds to explicit features in Rp. The other indicator functions can be implemented in the same
+way, in Rp2
+or Rp3
+; their sum can then be obtained by concatenating the individual features together.
+This construction makes it clear that the function
+M(x, x′) = 4σ4
+W 1(c = c′) + (κW −1)σ4
+W 1(a = a′, c = c′) + (κW −1)σ4
+W 1(b = b′, c = c′)
+22
+
+[[p.23]]
+is a positive semi-definite kernel, so M = [M(xi, xj)]ij is a positive semi-definite matrix for any set
+of inputs {xi}.
+It remains to show that the final component of the kernel is strictly positive definite. Noticing that
+1(a = a′, b = b′, c = c′) = 1(x = x′), if the {xi : i ∈[n]} are distinct, the expected kernel matrix
+is E Lθk = M + 4σ4
+W I. Since M is positive semi-definite, this has minimum eigenvalue at least
+4σ4
+W > 0, as desired.
+B.3
+Empirical NTKs are Likely Full-Rank
+Now, for bounded initialization schemes, we use matrix concentration inequalities to show that the
+empirical neural tangent kernel is also likely to be full-rank when h is large enough.
+Proposition B.4. In the setting of Proposition B.3, further assume that Prw∼PW (|w| ≤sW ) = 1.
+Let the set of inputs {xi : i ∈[n]} be distinct and such that the most common c value is seen ρc times.
+Then the empirical neural tangent kernel for the regression network is strictly positive definite with
+probability at least 1 −δ over the choice of random parameters θ as long as
+h > 4s4
+W
+σ4
+W
+ρc log n
+δ .
+If PW is uniform on [−sW , sW ] for sW > 0, this condition is equivalent to
+h > 36ρc log n
+δ .
+Proof. Recall the decomposition of Kθ(x, x′) = Jθ(x, x′) + Ph
+k=1 Lθk(x, x′) from (B.2), and the
+corresponding n×n matrices Kθ = [Kθ(xi, xj)]ij, Jθ = [Jθ(xi, xj)]ij, and Lθk = [Lθk(xi, xj)]ij,
+so that Kθ = Jθ + Ph
+k=1 Lθk. As shown in the proof of Proposition B.3, Jθ is positive semi-definite;
+we now wish to show that the sum of h iid matrices Lθk, whose mean h E Lθk has minimum eigenvalue
+µmin := 4hσ4
+W , is likely to be full-rank. We can do so by applying Lemma B.5, a direct corollary of
+matrix Chernoff bounds, if we additionally have an almost sure upper bound on the operator norm
+∥Lθk∥.
+Notate the input xi as (eai, ebi, eci) for ai, bi, ci ∈[p]. Using (B.3), we can write
+Lθk = diag(wθk)C diag(wθk),
+(B.5)
+where diag : Rn →Rn×n constructs a diagonal matrix with the given vector on its diagonal and
+(C)ij = 1(ci = cj)
+(wθk)i = (Qkai + Rkbi)2.
+Using ∥AB∥≤∥A∥∥B∥and ∥diag(v)∥= maxi|vi|, we obtain that
+∥Lθk∥≤(2sW )2∥C∥(2sW )2 = 16s4
+W ∥C∥.
+Using (B.4), we can write C = ΦcΦT
+c so that ∥C∥= ∥Φc∥2, where Φc ∈Rn×p is given by
+Φc =
+
+
+1(c1 = 1)
+· · ·
+1(c1 = p)
+...
+...
+...
+1(cn = 1)
+· · ·
+1(cn = p)
+
+.
+23
+
+[[p.24]]
+We can evaluate this operator norm with
+(Φcx)i =
+p
+X
+ℓ=1
+1(ci = ℓ)xℓ= xci
+∥Φcx∥2 =
+n
+X
+i=1
+x2
+ci =
+p
+X
+ℓ=1
+x2
+ℓ
+ n
+X
+i=1
+1(ci = ℓ)
+!
+∥Φc∥2 = sup
+∥x∥=1
+p
+X
+ℓ=1
+x2
+ℓ
+ n
+X
+i=1
+1(ci = ℓ)
+!
+= max
+ℓ∈[p]
+n
+X
+i=1
+1(ci = ℓ) = ρc.
+Thus it holds almost surely that
+∥Lθk∥≤16s4
+W ρc =: L.
+Plugging in Lemma B.5, we have shown that
+Pr (λmin (Kθ) > 0) ≥1 −n exp
+
+−4hσ4
+W
+16s4
+W ρc
+
+,
+and so Kθ is full rank with probability at least 1 −δ as long as
+h > 4s4
+W
+σ4
+W
+ρc log n
+δ .
+If the entries of W are iid Unif([−sw, sw]) for sw > 0, σ2
+W = 1
+3s2
+W , giving the condition
+h > 36ρc log n
+δ .
+Lemma B.5. Consider a finite sequence of independent positive semi-definite d × d real random
+matrices X1, . . . , Xm. Assume that ∥Xk∥≤L almost surely, and that µmin = λmin (Pm
+k=1 E Xk) >
+0. Then
+Pr
+ 
+λmin
+ m
+X
+k=1
+Xk
+!
+> 0
+!
+≥1 −d exp
+
+−µmin
+L
+
+.
+Proof. A matrix Chernoff bound (Tropp, 2015, Theorem 5.1.1) in gives that for each ϵ ∈[0, 1),
+Pr
+ 
+λmin
+ h
+X
+k=1
+Xk
+!
+> (1 −ϵ)µmin
+!
+≥1 −d
+
+e−ϵ
+(1 −ϵ)1−ϵ
+µmin/L
+.
+(B.6)
+If the smallest eigenvalue is strictly positive, it must exceed some δ > 0, which corresponds to
+some ϵ < 1. Thus the event of being full-rank is the limit of the events of exceeding each ϵ, and
+since the right-hand side of (B.6) is continuous for ϵ < 1, we can take the limit as ϵ ↗1; since
+e−ϵ/(1 −ϵ)1−ϵ →1/e, this gives the desired result.
+This threshold is indeed tight up to logarithmic factors, in the sense that there are some labels
+which kernel ridgeless regression cannot achieve when h = o(n/p).
+Proposition B.6. In the setting of Proposition B.3, the empirical neural tangent kernel of the
+regression network Kθ is guaranteed to be singular when h < n/(3p).
+24
+
+[[p.25]]
+Proof. Expanding on (B.1), we will additionally need to evaluate the Q and R derivatives:
+∂g(θ; x)
+∂Qka′′
+=
+(
+2Vck(Qka + Rkb)
+if a = a′′
+0
+otherwise
+p
+X
+a′′=1
+∂g(θ; x)
+∂Qka′′
+∂g(x′)
+∂Qka′′
+=
+(
+4VckVc′k(Qka + Rkb)(Qka + Rkb′)
+if a = a′
+0
+otherwise
+∂g(θ; x)
+∂Rkb′′
+=
+(
+2Vck(Qka + Rkb)
+if b = b′′
+0
+otherwise
+p
+X
+b′′=1
+∂g(x)
+∂Rkb′′
+∂g(x′)
+∂Rkb′′
+=
+(
+4VckVc′k(Qka + Rkb)(Qka′ + Rkb)
+if b = b′
+0
+otherwise.
+Writing as in (B.2) and (B.5), we have that
+Kθ =
+h
+X
+k=1
+diag(wθk)C diag(wθk) + diag(vθk)A diag(vθk) + diag(vθk)B diag(vθk),
+where (vθk)i = 2Vck(Qka + Rkb), Aij = 1(ai = aj), and Bij = 1(bi = bj). By (B.4), each of the
+matrices A, B, and C have rank at most p; thus rank(Kθ) ≤3ph. If 3ph < n, this n × n matrix
+cannot be full-rank.
+C
+Permutation-Equivariance of Gradient-Based Training
+We first define the notion of permutation equivariance. Towards this, we borrow the following proof
+from Appendix C of Li et al. (2021):
+Definition C.1 (Gradient-Based Algorithm A). We borrow the definition of Algorithm 1 in Li et al.
+(2021) with the slight modification of restricting the update rule F(U, M, Dtrain) where U denotes
+the parameters and M : U →(X →R) denotes the model mapping parameters to a function. We
+restrict the update rule to only allow gradient-based update rules, such that
+F(U, M, Dtrain) = U −η∇UL(M(U), Dtrain)
+for some η ∈R and loss function L mapping a function and a dataset to a loss (X →R) × D →R.
+Theorem C.2. Suppose GX is a group acting on X. The gradient-based iterative algorithm A
+(defined in Definition C.1) is GX -equivariant if:
+1. There exists a group Gθ acting on parameters U and a group isomorphism τ : GX →Gθ such
+that for all x ∈X, T ∈GX , U we have that g(U; x) = g(τ(T)(U); T(x)).
+2. The gradient update rule is invariant under joint group action (T, τ(T)) for all T ∈GX :
+τ(T)(∇Ug(U; x)) = ∇Ug(τ(T)(U); T(x)).
+3. The initialization distribution Pinit is invariant under GX .
+We now present our permutation-equivariance results.
+25
+
+[[p.26]]
+Definition C.3. We define Gθ as a group of actions to be applied on U = (W, V ) as
+Gθ ≜{πσ1,σ2,σ3 | σ1, σ2, σ3 ∈Sp}
+where πσ1,σ2,σ3 is defined as πσ1,σ2,σ3(W, V ) ≜(W ′, V ′), where ∀i ∈[h], j ∈[p], W ′
+ij =
+Wi,σ1(j), W ′
+i(j+p) = Wi,σ2(j), V ′
+σ3(j),i = Vj,i. This means the concatenation of the row is per-
+muted in the same way as the data does. Furthermore, the rows of V also get permuted according to
+σ3.
+Remark C.4. There is a one-to-one mapping τ between Gθ and GX , which is τ(σ1, σ2, σ3) = πσ1,σ2,σ3.
+Lemma C.5. For every x = (i, j, k) where i, j, k ∈[p], T ∈GX we have
+g(U; x) = g(τ(T)(U); T(x)).
+Proof. For each x = (i, j, k) ∈X; σ1, σ2, σ3 ∈Sp; U = (W, V ) we have that
+g(τ(σ1, σ2, σ3)(U); (σ1, σ2, σ3)(x)) =
+*
+eσ3(k), V ′
+σ3
+
+
+
+
+
+
+
+W ′⊤
+1 (σ1(i), σ2(j))
+W ′⊤
+2 (σ1(i), σ2(j))
+...
+W ′⊤
+h (σ1(i), σ2(j))
+
+
+
+
+
+
+
+⊙2
++
+=
+*
+ek, V
+
+
+
+
+
+
+
+
+W ′
+1,σ1(i) + W ′
+1,σ2(j)+p
+W ′
+2,σ1(i) + W ′
+2,σ2(j)+p
+...
+W ′
+h,σ1(i) + W ′
+h,σ2(j)+p
+
+
+
+
+
+
+
+
+⊙2
++
+=
+*
+ek, V
+
+
+
+
+
+
+
+W1,i + W1,j+p
+W2,i + W2,j+p
+...
+Wh,i + Wh,j+p
+
+
+
+
+
+
+
+⊙2
++
+=
+
+ek, V (Wx)⊙2
+= g(U; x).
+Lemma C.6. For every x = (i, j, k) where i, j, k ∈[p], T ∈GX we have
+τ(T)(∇Ug(U; x)) = ∇Ug(τ(T)(U); T(x)).
+Proof. We first consider the gradient of the second layer. For all a, b ∈[p] and σ1, σ2, σ3 ∈Sp:
+τ −1(πσ1,σ2,σ3) (∇Vbg(τ(σ1, σ2, σ3)(U); (σ1, σ2, σ3)(x)))
+= I(σ3(k) = σ3(b))∇Vbg (τ(σ1, σ2, σ3)(U); (σ1, σ2, σ3)(x))
+= I(k = b)(W ′(σ1, σ2)(x))⊙2
+= I(k = b)(Wx)⊙2
+= ∇Vbg(U; x).
+For the gradients of the first layer we have:
+26
+
+[[p.27]]
+τ −1(πσ1,σ2,σ3) (∇W g(τ(σ1, σ2, σ3)(U); (σ1, σ2, σ3)(x)))
+= τ −1(πσ1,σ2,σ3)
+
+2Vk ⊙(W ′
+(σ1,σ2)(eσ1(i), eσ2(j))⊤) (eσ1(i), eσ2(j))
+
+= τ −1(σ1, σ2, σ3)
+
+2Vk ⊙(W(ei, ej)) (eσ1(i), eσ2(j))⊤
+
+= 2Vk ⊙(Wx) (σ1, σ2)−1 (eσ1(i), eσ2(j))
+
+= 2Vk ⊙(W(ei, ej)⊤) (ei, ej)
+= ∇W g(U; x).
+Theorem 3.3 (Permuation Equivariance in Regression). Training a two-layer neural network with
+quadratic activations (such as g(θ; x)) initialized with random i.i.d. parameters using gradient-based
+update rules (such as gradient descent) on the modular addition problem in the regression setting
+is an equivariant learning algorithm (as defined in Definition 2.2) with respect to the permutation
+group of Definition 3.2 applied on the input data.
+Proof. We show that training a neural network with gradient descent in our setting satisfies the
+three conditions proposed in Theorem C.2 and thus, this theorem applies to the training process.
+Equivariance of the forward pass and the backward pass (update rule) are settled through Lemmas C.5
+and C.6. Finally, it is straightforward to see that the initialization is invariant under Gθ defined in
+Definition C.3. Since the distribution of initialization is symmetric and each parameter is initialized
+independently and identically from the same distribution, the action of swapping rows or columns
+doesn’t change the distribution.
+Proposition 4.2 (Permuation Equivariance in Classification). We define the permutation group GX,Y
+on X × Y (defined in Section 2) as the group
+
+(ea, eb), ec 7→(eσ1(a), eσ2(b)), eσ3(c) : σ1, σ2, σ3 ∈Sp
+	
+.
+Training a two-layer neural network with quadratic activations (such as f(θ; x)) initialized with
+random i.i.d. parameters using gradient-based update rules (as defined in Definition C.1)8 on the
+modular addition problem in the classification setting is an equivariant learning algorithm (as defined
+in Definition 2.2) with respect to GX,Y.9
+Proof Sketch. Consider the permutation group Gθ defined in Definition C.3. Note that there is a
+one-to-one mapping κ mapping GX,Y defined in Definition 3.2 to GX and another one-to-one mapping
+τ mapping GX to Gθ where τ(σ1, σ2, σ3) = πσ1,σ2,σ3. Since f and g share the parameters, it’s clear
+that the distribution of initialization for f is equivariant under Gθ. To see the equivariance of forward
+and backward passes on f(U; ·) it suffices to see that Lemmas C.5 and C.6 hold for (GX,Y, Gθ) and
+function f under the isomorphism τ ◦κ since for any parameters U and inputs i, j, k ∈[p] it holds
+that fk(U; (i, j)) = g(U; (i, j, k)).
+Corollary C.7 (Equivariance of Adam). Theorem 3.3 (and similarly Proposition 4.2) applies to
+other gradient-based training algorithms that need memory, such as Adam.
+8GD is an example of such algorithm.
+9A similar result holds for adaptive algorithms like Adam as well, as discussed in Corollary C.7.
+27
+
+[[p.28]]
+Proof Sketch for Corollary C.7. To prove that other gradient-based algorithms, particularly Adam,
+are also equivariant to the permutation group GX we just need to ensure that the update rule of these
+algorithms is equivariant under the joint group action (T, τ(T)). First, note that linear operations
+(such as weight decay) on gradients and parameters equivariant. To track the momentum at different
+steps of the algorithm we can apply an induction on equivariance of these variables on the step
+number. At t = 0 they’re both zero. mt is a linear combination mt−1 and gt which both are equivarint
+under the joint action (T, τ(T)). Since the gradient is equivariant, the coordinate-wise squared
+gradient is also equivariant and the linear combination of it with vt1 is also equivariant. This settles
+the equivariance of the update rule of Adam and other similar gradient-based algorithms that need
+memory and buffers.
+D
+Lower Bound of Population Loss for Kernel Methods
+In this section we present the formal version of Theorem 3.4 alongside a proof of it. Note that a kernel-
+based predictor h on a training data {(xi, yi)}n
+i=1 can be expressed as h(x) = Pn
+i=1 λiK(xi, x)
+where λi; i ∈[n] are constants. Assuming that the kernel’s feature maps are of dimension d, the
+predictions are linear combinations of d-dimensional feature maps. We first present a general proof
+that every permutation invariant kernel requires Ω(p2) training points to outperform the null predictor
+in terms of ℓ2 loss, and then show that this theorem applies to the distribution of empirical NTKs at
+initialization.
+D.1
+Notation
+We use [p] to denote the set {1, . . . , p}. We use Sp to denote the permutation groups over p elements,
+Sm as permutation group over m elements and id is the identity mapping. For any nonempty set X, a
+symmetric function K : X × X →R is called a positive semi-definite kernel (p.s.d) kernel on X if
+for any n ∈N, any x1, . . . , xn and λ1, . . . , λn ∈R, it holds that Pn
+i=1
+Pn
+j=1 λiλjK(xi, xj) ≥0.
+For a subspace V of Rn and vector x ∈Rn, we define dist(x, V ) ≜minv∈V ∥x −v∥2.
+For any pm-dimensional vector v ∈Rpm
+we denote by v(x) the vector v indexed by an
+m-dimensional index vector x ∈[p]m. We define the vector si,a ∈Rpm
+whose entries are
+si,a(x) ≜
+(
+1,
+x[i] = a;
+0,
+otherwise.
+(D.1)
+which helps us denote the all-once slices in this vector space, Vs ≜span{si,a}i∈[m],a∈[p]. We further
+define ∆(x, x′) where x, x′ are two index vectors of size m as the number of equal indices between
+them, formally:
+∆(x, x′) =
+m
+X
+i=1
+1x[i]=x′[i].
+We also define Xa,b as the set of all x, x′ ∈[p]b index vector pairs such that dist(x, x′) = a, formally:
+Xa,b ≜{(x, x′) : x, x′ ∈[p]b ∧∆(x, x′) = a}.
+When b = m, we drop the second index and write Xa (instead of Xa,m) for simplicity. It’s clear that
+the collection of all Xd for 0 ≤d ≤m is a partitioning of the set of all pairs of index vectors. Unless
+stated otherwise, x refers to the m-dimensional index vector. Finally, we define Um ≜[Unif(Sp)]m
+as the product of m Uniform distribution on Sp.
+28
+
+[[p.29]]
+D.2
+Loss Lower Bound: Regression Setting
+For convenience of notation, we will use the (i, j, k) and ei + ej+p + ek+2p interchangebly for
+i, j, k ∈[p]. We denote the function K(xt, ·) : [p] × [p] × [p] →R as a tensor on Rp×p×p by vt(·) for
+each t ∈[n]. We also define function Ψσ1,σ2,σ3(i, j, k) ≜1
+
+σ1(i) + σ2(j) ≡σ3(k) (mod p)
+
+. We
+can view a function mapping from [p] × [p] × [p] →R as a vector of size p3 and define inner products
+and dist on the function space, i.e., ⟨Ψ, Ψ′⟩≜P
+i,j,k∈[p] Ψ(i, j, k)Ψ′(i, j, k) and ∥h∥2
+2 ≜⟨h, h⟩.
+Theorem D.1. For any integers n ≥1, p ≥2 and kernel K : ([p] × [p] × [p])×([p] × [p] × [p]) →R,
+for any xt = (it, jt, kt) ∈[p]3 for each t ∈[n], it holds that
+min
+x1,...,xn
+E
+σ1,σ2,σ3∼Unif(Sp)
+inf
+λ1,...,λn∈R
+
+n
+X
+t=1
+λtK(xt, ·) −Ψσ1,σ2,σ3(·)
+
+2
+2
+≥p2
+
+1 −1
+p −n
+p3 exp
+
+2
+p −1
+ 
+(D.2)
+In other words, if n ≤(1 −Ω(1))p3, then the expected population ℓ2 loss is at least Ω(p2), which
+is of the same magnitude as the trivial all-zero predictor.
+Proof of Theorem D.1. This Theorem is a direct result of Corollary D.8 for the case where m = 3.
+Theorem 3.4 (Lower Bound). There exists a constant C > 0 such that for any p ≥2, training data
+size n < Cp3, and any permutation-equivariant kernel method A, it holds that
+E
+(xi,yi)n
+i=1∼Dn
+E
+A
+Lℓ2 (A ({(xi, yi)}n
+i=1)) ≥w
+2 Lℓ2 (Ψ0) = p
+2,
+where EA takes the mean over the randomness in algorithm A.
+Proof of Theorem 3.4. Because A is permutation-equivariant, we have that
+E
+(xi,yi)n
+i=1∼Dn
+E
+A
+Lℓ2 (A ({(xi, yi)}n
+i=1))
+=
+E
+(xi,yi)n
+i=1∼Dn
+E
+A
+∥A ({(xi, yi)}n
+i=1) −p · Ψid,id,id∥2/p3
+=
+E
+(xi,yi)n
+i=1∼Dn
+E
+A
+∥A ({(xi, yi)}n
+i=1) /p −Ψid,id,id∥2/p
+=
+E
+(xi,yi)n
+i=1∼Dn
+E
+σ1,σ2,σ3∼Unif(Sp)
+E
+A
+∥A ({(xi, yi)}n
+i=1) /p −Ψσ1,σ2,σ3∥2/p.
+Because A is a kernel method, we have for any (xi, yi)n
+i=1 and σ1, σ2, σ3 ∈Sp
+∥A ({(xi, yi)}n
+i=1) /p −Ψσ1,σ2,σ3∥2 ≥
+inf
+λ1,...,λn∈R
+
+n
+X
+t=1
+λtK(xt, ·) −Ψσ1,σ2,σ3(·)
+
+2
+2
+.
+Applying Theorem D.1 completes the proof.
+D.3
+Loss Lower Bound: Classification Setting
+For this subsection, we define the modular addition function Ψ : [p] × [p] →[p] as
+
+Ψσ3
+σ1,σ2(i, j)
+
+k ≜
+1
+
+σ1(i) + σ2(j) ≡σ3(k) (mod p)
+
+for all k ∈[p], σ1, σ2, σ3 ∈Sp.
+29
+
+[[p.30]]
+Theorem D.2. For any integers n > 1, p ≥2 and input-output permutation equivariant kernel
+K : ([p] × [p]) × ([p] × [p]) →Rp×p (according to Proposition 4.2), suppose xt = (it, jt) i.i.d.
+∼
+Unif([p] × [p]) for each t ∈[n] it holds that
+E
+x1,...,xn
+E
+σ1,σ2σ3∼Unif(Sp)
+inf
+λ1,...,λn∈Rp
+X
+x∈[p]×[p]
+
+n
+X
+t=1
+K(xt, x)λt −Ψσ3
+σ1,σ2(x)
+
+2
+2
+≥p2
+
+1−1
+p−n
+p2 exp
+
+2
+p −1
+ 
+.
+In other words, if n ≤(1 −Ω(1))p2, then the expected population ℓ2 loss is at least Ω(p2), which is
+of the same magnitude as the trivial all-zero predictor.
+Proof. Note that
+E
+x1,...,xn
+E
+σ1,σ2,σ3∼Unif(Sp)
+inf
+λ∈Rn×p
+X
+x∈[p]×[p]
+
+n
+X
+i=1
+K(xi, x)λi −Ψσ3
+σ1,σ2(x)
+
+2
+2
+=
+E
+x1,...,xn
+E
+σ1,σ2∼Unif(Sp)
+inf
+λ∈Rn×p
+X
+x∈[p]×[p]
+p
+X
+j=1
+ n
+X
+i=1
+D
+[K(xi, x)]j,: , λi
+E
+−
+
+Ψσ3
+σ1,σ2(x)
+
+j
+!2
+=
+E
+x1,...,xn
+E
+σ1,σ2,σ3∼Unif(Sp)
+inf
+λ∈Rn×p
+X
+x∈[p]×[p]
+p
+X
+j=1
+ n
+X
+i=1
+p
+X
+k=1
+λi,k [K(xi, x)]j,k −
+
+Ψσ3
+σ1,σ2(x)
+
+j
+!2
+.
+(D.3)
+We define
+K′(i, j, k), (i′, j′, k′)
+
+≜K
+(i, j), (i′, j′)
+
+k,k′,
+Ψ′
+σ1,σ2,σ3
+(i, j, k)
+
+≜
+
+Ψσ3
+σ1,σ2
+(i, j)
+
+k ,
+λ′
+t ≜λ⌊t/p⌋,t mod p,
+x′
+t ≜(i⌊t/p⌋, j⌊t/p⌋, t mod p)
+(D.4)
+for any i, j, k, i′, j′, k′ ∈[p], σ1, σ2, σ3 ∈Sp, t ∈[np], λ ∈Rn×p and λ′ ∈Rnp. It can be seen that
+E
+x1,...,xn
+σ1,σ2,σ3∼Unif(Sp)
+inf
+λ∈Rn×p
+X
+x∈[p]×[p]
+p
+X
+j=1
+ n
+X
+i=1
+p
+X
+k=1
+λi,k [K(xi, x)]j,k −
+
+Ψσ3
+σ1,σ2(x)
+
+j
+!2
+E
+x′
+1,...,x′
+np
+σ1,σ2,σ3∼Unif(Sp)
+inf
+λ′∈Rnp
+X
+x∈[p]×[p]
+p
+X
+j=1
+ np
+X
+i=1
+λ′
+iK′x′
+i, (x[0], x[1], i mod p)
+
+−Ψ′
+σ1,σ2,σ3(x)
+!2
+.
+(D.5)
+This is similar to Theorem D.1 except that the underlying data is generated through sampling from
+independent groups each having a size of p (we sample i.i.d from Unif([p] × [p]) and for each sample
+we consider the set of all possible responses). Applying the result of Theorem D.1 yields
+E
+x′
+1,...,x′
+np
+σ1,σ2,σ3∼Unif(Sp)
+inf
+λ′∈Rnp
+X
+x∈[p]×[p]
+p
+X
+j=1
+ np
+X
+i=1
+λ′
+iK′x′
+i, (x[0], x[1], i mod p)
+
+−Ψ′
+σ1,σ2,σ3(x)
+!2
+≥p2
+
+1 −1
+p −n
+p2 exp
+
+2
+p −1
+
+(D.6)
+which completes the proof.
+30
+
+[[p.31]]
+Theorem 4.3 (Kernel Lower Bound). There exists a constant C > 0 such that for any training data
+size n < Cp2 and any kernel method A which is input-output permutation-equivariant (with respect
+to GX,Y), it holds that
+E
+(xi,yi)n
+i=1∼Dn
+E
+A
+Lℓ2 (A ({xi, yi}n
+i=1)) ≥1
+2 Lℓ2 (Ψ0) ,
+where EA takes expectation over the randomness in algorithm A.
+Proof of Theorem 4.3. Because A is input-output permutation-equivariant, we have that
+E
+(xi,yi)n
+i=1∼Dn
+E
+A
+Lℓ2
+A
+{(xi, yi)}n
+i=1
+
+=
+E
+(xi,yi)n
+i=1∼Dn
+E
+A
+X
+x∈[p]×[p]
+A
+{(xi, yi)}n
+i=1
+
+(x) −p · Ψid
+id,id(x)
+
+2
+2
+/p2
+=
+E
+(xi,yi)n
+i=1∼Dn
+E
+A
+X
+x∈[p]×[p]
+A
+{(xi, yi)}n
+i=1
+
+(x)/p −Ψid
+id,id(x)
+
+2
+2
+=
+E
+(xi,yi)n
+i=1∼Dn
+E
+σ1,σ2,σ3∼Unif(Sp)
+E
+A
+X
+x∈[p]×[p]
+A
+{(xi, yi)}n
+i=1
+
+(x)/p −Ψσ3
+σ1,σ2(x)
+2
+2 .
+Because A is a kernel method, we have for any (xi, yi)n
+i=1 and σ1, σ2, σ3 ∈Sp
+X
+x∈[p]×[p]
+A
+{(xi, yi)}n
+i=1
+
+(x)/p −Ψσ3
+σ1,σ2(x)
+2
+2 ≥
+inf
+λ1,...,λn∈R
+X
+x∈[p]×[p]
+
+n
+X
+t=1
+λtK(xt, x) −Ψσ3
+σ1,σ2(x)
+
+2
+2
+.
+Applying Theorem D.2 completes the proof.
+D.4
+Loss Lower Bound: General Theorem For Arbitrary Functions
+Lemma D.3. For any subspace V of Rn and vector x ∈Rn, let {vi}m
+i=1 be an orthonormal basis of
+V . It holds that dist2(x, V ) = ∥x∥2
+2 −Pm
+i=1 ⟨x, vi⟩2.
+The proof of Lemma D.3 is straightforward and thus omitted.
+Lemma D.4. For any distribution D over functions mapping from X →R and n functions {ki}n
+i=1
+where ki : X →R for each i ∈[n] it holds that
+E
+h∼D
+
+min
+α∈Rn
+1
+|X|
+X
+x∈X
+ 
+Ψ(x) −
+n
+X
+i=1
+αiki(x)
+!2
+≥
+1
+|X|
+|X|
+X
+i=n+1
+λi(Σ).
+where ΣD(x, x′) ≜EΨ∼D [Ψ(x)Ψ(x′)] and λi denotes the i’th largest eigenvalue function. For
+notational convenience, we also view ΣD as a R|X|×|X| matrix.
+Proof of Lemma D.4. For each Ψ, we define rΨ ∈R|X| whose entries are realization of the function
+Ψ on inputs x ∈X. It suffices to show that
+E
+h∼D
+
+dist2(rΨ, V )
+
+≥
+|X|
+X
+i=n+1
+λi(ΣD)
+31
+
+[[p.32]]
+for any subspace V = span{v1, v2, · · · , vn} ⊂R|X|×|X| where vi for i ∈[n] are orthonormal
+vectors. Note that
+E
+Ψ∼D
+
+dist2(rΨ, V )
+
+=
+E
+Ψ∼D
+"
+∥rΨ∥2
+2 −
+n
+X
+t=0
+⟨vt, rΨ⟩2
+#
+= Tr
+
+E
+Ψ∼D
+h
+ΨΨ⊤
+i
+−
+n
+X
+t=1
+v⊤
+t
+
+E
+Ψ∼D
+h
+ΨΨ⊤
+i
+vt
+≥Tr (ΣD) −
+n
+X
+i=1
+λi (ΣD)
+=
+|X|
+X
+i=n+1
+λi(ΣD)
+(D.7)
+where the inequality in the second to last line is due to the min-max theorem (also called
+Courant–Fischer–Weyl min-max principle) (Courant and Hilbert, 1953).
+This completes the
+proof.
+The following Corollary D.5 is a direct consequence of Lemma D.4, noting thatEΨ∼D
+h
+1
+|X|
+P
+x∈X Ψ(x)2
+i
+=
+Tr(ΣD).
+Corollary D.5. For any distribution D over functions mapping from X →R and n functions {ki}n
+i=1
+where ki : X →R for each i ∈[n], if Pn
+i=1 λi(ΣD) ≤1
+2 Tr(ΣD) then it is guaranteed that
+E
+Ψ∼D
+
+min
+α∈Rn
+1
+|X|
+X
+x∈X
+ 
+Ψ(x) −
+n
+X
+i=1
+αiki(x)
+!2
+≥1
+2
+E
+Ψ∼D
+"
+1
+|X|
+X
+x∈X
+Ψ(x)2
+#
+where the right-hand side denotes the expected loss of the all-0 predictor.
+Lemma D.6. For any matrix Σ ∈Rd×d, subspace V and projection matrix PV ∈Rd×d corresponding
+to V , it holds that
+n
+X
+i=1
+λi(Σ) ≤n · λ1
+
+(I −PV )Σ(I −PV )
+
++ Tr (PV ΣPV ) .
+Proof. Let Vn = span{αi}n
+i=1 where αi ∈Rd is the i’th eigenvector of Σ and let PVn be its
+corresponding projection matrix. Let PVn+V be the projection onto the sum of two subspaces Vn +V ,
+it holds that
+n
+X
+i=1
+λi(Σ) = Tr(PVnΣPVn)
+≤Tr(PVn+V ΣPVn+V )
+= Tr(PV ΣPV ) + Tr
+(PVn+V −PV )Σ(PVn+V −PV )
+
+≤Tr(PV ΣPV ) + n · λ1
+(PVn+V −PV )Σ(PVn+V −PV )
+
+≤Tr(PV ΣPV ) + n · λ1
+(I −PV )Σ(I −PV )
+
+.
+(D.8)
+Here the second to last inequality is because PVn+V −PV is at most rank-n and so is (PVn+V −
+PV )Σ(PVn+V −PV ). The last inequality is because PVn+V ≤I and thus (PVn+V −PV )Σ(PVn+V −
+PV ) ⪯(I −PV )Σ(I −PV ).
+32
+
+[[p.33]]
+D.5
+Loss Lower Bound: Modular Addition with m Summands
+Lemma D.7. Let D be the uniform distribution over
+H ≜
+(
+Ψ(x) = 1
+ m
+X
+i=1
+σi(xi) ≡0 (mod p)
+  σi ∈Sp for all i ∈[m]
+)
+(D.9)
+and ΣD(x, x′) = EΨ∼D [Ψ(x)Ψ(x′)]. It holds that
+n
+X
+i=1
+λi(Σ) ≤pm−2 + n
+p exp
+m −1
+p −1
+
+.
+Proof of Lemma D.7. Consider the vector space Vs defined in Equation (D.1) and the projection
+matrix PVs ∈R|X|×|X| onto VS. To find Tr
+PVsΣPVs
+
+we can first derive Tr
+PVsΨΨ⊤PVs
+
+where
+Ψ ∈R|X| is a sample from D. Note that since (I −PVs)h should be orthogonal to Vs (the sum of
+each slice of the projected vector should be zero) we have that
+h
+(I −PVs)Ψ
+i
+(x) =
+(
+−1
+p
+Ψ(x) = 0
+p−1
+p
+Ψ(x) = 1 .
+Hence, PVsΨ(x) = 1
+p for all x ∈X. Thus,
+Tr
+
+PVsΣPVs
+
+=
+E
+Ψ∼D
+
+Tr
+
+PVsΨΨ⊤PVs
+
+=
+E
+Ψ∼D
+
+Tr
+ 1
+p2 1|X|×|X|
+
+= |X|
+p2
+= pm−2
+(D.10)
+where 1|X|×|X| denotes the all-one square matrix of size |X|. Moreover, by Lemma D.9 we have that
+n · λ1
+
+(I −PVs)Σ(I −PVs)
+
+=
+sup
+∥v∥2≤1,v⊥Vs
+v⊤ΣDv ≤n
+p exp
+m −1
+p −1
+
+.
+(D.11)
+Combining the two equations above, we can see that
+n
+X
+i=1
+λi(Σ) ≤pm−2 + n
+p exp
+m −1
+p −1
+
+.
+This concludes the proof.
+Corollary D.8. Consider the function class H defined in Equation (D.9) and the uniform distribution
+over it denoted by D. For any integers n ≥1, p ≥2, 1 ≤m < p, permutation-equivariant kernel
+K : [p]m × [p]m →R it holds that
+min
+x1,x2,···xn
+E
+Ψ∼D
+inf
+α∈Rn
+
+n
+X
+t=1
+λtK(xt, ·) −Ψ
+
+2
+2
+≥pm−1
+
+1 −1
+p −n
+pm exp
+m −1
+p −1
+ 
+.
+for any x1, x2, · · · , xn ∈[p]m. In other words, if n < (1 −Ω(1))pm, then the expected population
+ℓ2 loss is at least Ω(pm−1), which is of the same magnitude as the trivial all-zero predictor.
+33
+
+[[p.34]]
+Proof of Corollary D.8. It suffices to show that for any n-dimensional subspace V ⊂Rpm
+it holds
+that
+E
+Ψ∼D
+dist2(V, Ψ) ≥pm−1
+
+1 −1
+p −
+n
+pm −1 exp
+m −1
+p −1
+ 
+.
+Combining Lemma D.7 and Corollary D.5 yields this statement.
+Lemma D.9. For any v ∈Rpm
+such that ∥v∥= 1 and v ⊥Vs (defined in Equation (D.1)), it holds
+that
+E
+σ∼Um
+h
+⟨Ψσ, v⟩2
+i
+≤1
+p exp
+m −1
+p −1
+
+.
+The main implication of this Lemma D.9 is that for any n-dimensional space V ⊂Rpm
+can
+not "cover" the vector space of all Ψσ functions for different permutations σ ∈Sp. To prove this
+Lemma, we decompose the inner product ⟨v, hσ⟩to d + 1 sums using the Multinomial Theorem.
+This decomposition is enabled through observing the fact that there are d + 1 equivalence groups
+in the possible set of indices of v. Based on Lemma D.10, we can use the Binomial Theorem to
+decompose the expectation of the inner product as follows
+E
+σ∼Um
+h
+⟨v, Ψσ⟩2
+i
+=
+E
+σ∼Um
+
+
+ X
+x
+v(x)Ψσ(x)
+!2
+
+=
+E
+σ∼Um
+
+
+m
+X
+d=0
+X
+x,x′
+dist(x,x′)=d
+Ψσ(x)Ψσ(x′)v(x)v(x′)
+
+
+=
+m
+X
+d=0
+Cd
+X
+x,x′
+dist(x,x′)=d
+v(x)v(x′)
+(D.12)
+where Cd ≜Eσ∼Um [Ψσ(x)Ψσ(x′)] for any (x, x′) ∈Xd.
+To complete the proof, we now have to bound two terms. First, we need to show that the
+expectation Eσ∼Um [Ψσ(x)Ψσ(x′)] for each (x, x′) in the same equivalence group is bounded. Next,
+we need to show that for each set Xd, the sum P
+(x,x′)∈Xd v(x)v(x′) is also bounded. These are
+correspondingly shown in Lemmas D.10 and D.11. Based on these two Lemmas, we can now present
+the proof of Lemma D.9.
+Proof of Lemma D.9.
+E
+σ∼Um
+h
+⟨v, Ψσ⟩2
+i
+=
+m
+X
+d=0
+Cd
+X
+x,x′
+dist(x,x′)=d
+v(x)v(x′)
+=
+m
+X
+d=0
+1
+p2
+
+1 −
+1
+(1 −p)d−1
+
+(−1)d
+m
+d
+
+= 1
+p
+
+1 +
+1
+p −1
+m−1
+≤1
+p exp
+m −1
+p −1
+
+.
+(D.13)
+34
+
+[[p.35]]
+where the second to last step is due to the binomial Theorem and the last step is due to the fact that
+for all x ∈R, 1 + x ≤exp(x).
+Lemma D.10. For any index vector pair (x, x′) ∈Xd it holds that
+E
+σ∼Um
+
+Ψσ(x)Ψσ(x′)
+
+= 1
+p2
+
+1 −
+1
+(1 −p)d−1
+
+.
+Proof of Lemma D.10. Let us re-iterate the definition of h:
+Ψσ(x) = 1
+ m
+X
+i=1
+σi(xi) ≡0 (mod p)
+
+.
+For each pair (x′, x′) we define I(x, x′) ≜{i : x[i]̸ = x′[i]} and E(x, x′) ≜{i : x[i] = x′[i]}. We
+also define
+Cd ≜
+E
+σ∼Um
+
+Ψσ(x)Ψσ(x′)
+
+where for each (x, x′) ∈Xd. Note that for d = 0, we have that
+C0 =
+E
+σ∼Um
+
+Ψσ(x)Ψσ(x′)
+
+=
+E
+σ∼Um
+[Ψσ(x)]
+=
+E
+σ∼Um
+"
+1
+ m
+X
+i=1
+σi(xi) ≡0
+(mod p)
+#
+=
+E
+a∼Unif([p])
+[a ≡0
+(mod p)]
+= 1/p.
+(D.14)
+For any 2 ≤d ≤m it holds that
+Cd =
+E
+σ∼Um
+"
+1
+ m
+X
+i=1
+σi(xi) ≡
+m
+X
+i=1
+σi(x′
+i) ≡0 (mod p)
+#
+=
+E
+σ∼Um
+
+1
+
+X
+i∈I(x,x′)
+σi(xi) +
+X
+i∈E(x,x′)
+σi(xi) ≡
+X
+i∈I(x,x′)
+σi(x′
+i) +
+X
+i∈E(x,x′)
+σi(xi) ≡0 (mod p)
+
+
+=
+E
+σ∼Um
+
+1
+
+X
+i∈I(x,x′)
+σi(xi) ≡
+X
+i∈I(x,x′)
+σi(x′
+i) ≡−
+X
+i∈E(x,x′)
+σi(xi) (mod p)
+
+
+=
+E
+σ∼Um
+ζ∼Unif([p])
+
+1
+
+X
+i∈I(x,x′)
+σi(xi) ≡
+X
+i∈I(x,x′)
+σi(x′
+i) ≡ζ (mod p)
+
+
+=
+E
+(y,y′)∼Unif(Xd,d)
+ζ∼Unif([p])
+"
+1
+
+d
+X
+i=1
+yi ≡
+d
+X
+i=1
+yi ≡ζ (mod p)
+#
+(D.15)
+where in the second to last line, we replaced Eσ∼Um
+h
+−P
+i∈E(x,x′) σi(xi)
+i
+with Eζ∼Unif([p])[ζ]
+(assuming d ≥1). We aim to find the closed form formula for the general d ≥2. As ζ ∼Unif([p])
+35
+
+[[p.36]]
+is independent of the two sums, we can absorb it and write (from here until the rest of the proof we
+drop (mod p) from equivalences for ease of presentation)
+Qd ≜
+Pr
+(y,y′)∼Unif(Xd,d)
+"
+1
+ d
+X
+i=1
+yi ≡
+d
+X
+i=1
+y′
+i
+!#
+= p · Cd.
+(D.16)
+Note that for d ≥2 we have that
+Qd =
+Pr
+(y,y′)∈Unif(Xd,d)
+"
+1
+ d−1
+X
+i=1
+yi ≡
+d−1
+X
+i=1
+y′
+i
+!
+· 1(yd = y′
+d)
+#
++
+Pr
+(y,y′)∈Unif(Xd,d)
+"
+1
+ d−1
+X
+i=1
+yi̸ ≡
+d−1
+X
+i=1
+y′
+i
+!
+· 1
+ 
+yd ≡y′
+d +
+d−1
+X
+i=1
+y′
+i −
+d−1
+X
+i=1
+yi
+!#
+= (1 −Qd−1) ·
+1
+p −1.
+(D.17)
+Hence for d ≥2 we have that
+Cd =
+1
+p(p −1)(1 −p · Cd−1)
+=
+1
+p(p −1) −Cd−1
+p −1
+= 1
+p2
+
+1 −
+1
+(1 −p)d−1
+
+.
+(D.18)
+This completes the proof.
+Lemma D.11. For any Xd where d ∈[m] and v ∈Rpm
+such that ∥v∥2 = 1 and v ⊥Vs (defined in
+Equation (D.1)) it holds that
+X
+(x,x′)∈Xd
+v(x)v(x′) = (−1)d
+m
+d
+
+.
+Proof of Lemma D.11. Let us define G(d) as
+G(d) ≜
+1
+m
+d
+
+X
+(x,x′)∈Xd
+v(x)v(x′)
+=
+E
+σ∈Sm
+X
+y∈[p]m−d
+X
+(t,t′)∈Xd,d
+v
+σ(y∥t)
+
+v
+σ(y∥t′)
+
+.
+(D.19)
+Since v ⊥Vs we have that
+E
+σ∈Sm
+
+X
+y∈[p]d
+X
+(t,t′)∈Xd−1,d−1
+
+X
+s∈[p]
+v
+σ(y∥s∥t)
+
+
+
+
+X
+s∈[p]
+v
+σ(y∥s∥t′)
+
+
+
+
+
+=
+E
+σ∈Sm
+
+
+X
+(y∥s)∈[p]m−d+1
+X
+(t,t′)∈Xd−1,d−1
+v
+σ(y∥s∥t)
+
+v
+σ(y∥s∥t′)
+
+
+
++
+E
+σ∈Sm
+
+
+X
+y∈[p]m−d
+X
+(s∥t,s′∥t′)∈Xd,d
+v
+σ(y∥s∥t′)
+
+v
+σ(y∥s′∥t′)
+
+
+
+= G(d −1) + G(d) = 0.
+(D.20)
+36
+
+[[p.37]]
+Note that G(0) = P
+x v(x)2 = ∥v∥2
+2 = 1. Hence, G(d) = (−1)d. This completes the proof.
+E
+Generalization Upper Bound for Regression
+The original model isf
+ei, ej
+⊤
+= V (W
+ei, ej
+⊤)⊙2. We consider the model g
+ei, ej, ek
+⊤
+=
+D
+ek, f
+ei, ej
+⊤E
+and the function class H is defined over g with different weights θ = (W, V )
+where W ∈Rh×2p and V ∈Rp×h. For an input x ∈R3p, we define two slices x′ ≜x [: 2p] and
+x′′ ≜x [2p: ]. We also define Wh,r ≜{W ∈Rh×2p : ∥W∥∞≤r} and Vh,r ≜{V ∈Rp×h :
+∥V ∥∞≤r} which we will use later to denote parameters of our function. We further define
+Dn = {x1, x2, · · · , xn} such that for all a ∈[n] we have xa =
+ei, ej, ek
+⊤for some i, j, k ∈[p].
+For this section, we fix the set {x1, x2, · · · , xn} ∼Unif(X) and denote by Rn(H) the empirical
+Rademacher complexity of the function class H defined as
+Rn(H) ≜
+E
+σ∼Unif({±1}n)
+"
+sup
+Ψ∈H
+1
+n
+n
+X
+i=1
+Ψ(xi)σi
+#
+(E.1)
+where H maps X →R and n ∈N.
+Lemma E.1. Consider the function classes
+Hw
+r,r′ ≜
+n
+Ψ : R3p →R | ∃
+h
+W ⊤∈Ww,r ∧V ∈Vw,r′
+i
+s.t. Ψ(x) =
+D
+x′′, V
+
+W, x′2Eo
+(E.2)
+and
+Gr ≜
+(
+g : R3p →R | ∃
+
+U ∈R4×3p ∧∥U∥∞≤r
+
+s.t. g(x) =
+4
+X
+i=1
+⟨U⊤
+i , x⟩3
+)
+(E.3)
+where Ui denotes the i’th row of U. The function class H1
+r,r′ is contained in Gmax(r,r′) (and hence
+Rn(Hr,r′) ≤Rn(Gmax(r,r′))).
+Proof of Lemma E.1. We prove this lemma by showing that for each pair of matrices W, V of
+Ψ ∈H1
+r,r′, we can construct a matrix U of g ∈Gmax(r,r′) such that for all x ∈R3p, h(x) = g(x).
+Consider an arbitrary parameterization W, V of h such that Ψ(x) =
+D
+x′′, V ⟨W, x′⟩2
+E
+. We can
+construct U =
+3
+q
+2
+9
+Q1, Q2, Q3, Q4
+⊤where
+Q1 =
+W
+V
+
+,
+Q2 =
+−W
+V
+
+,
+Q3 =
+−W/2
+V
+
+,
+Q4 =
+W/2
+−V
+
+.
+(E.4)
+Observe that
+g(x) =
+4
+X
+i=1
+D
+U⊤
+i , x
+E3
+= 2
+9
+h
+⟨U1, x⟩3 + ⟨U2, x⟩3 + ⟨U3, x⟩3 + ⟨U4, x⟩3
+i
+= 2
+9
+"
+
+W, x′
++
+
+V, x′′3 −
+
+W, x′
+−
+
+V, x′′3 −
+⟨W, x′⟩
+2
++
+
+V, x′′3
++
+⟨W, x′⟩
+2
+−
+
+V, x′′3#
+=
+D
+x′′, V
+
+W, x′2E
+= Ψ(x).
+(E.5)
+37
+
+[[p.38]]
+It is straightforward to see that ∥U∥∞= max (∥W∥∞, ∥V ∥∞), which completes the proof.
+Lemma E.2. Consider the function class Gr defined in Equation (E.3). It holds that
+Rn(Gr) ≤324r3√p
+√n
+.
+Proof of Lemma E.2. We can derive the Rademacher complexity of Gr as
+Rn(Gr) =
+E
+σ∼Unif({±1}n)
+"
+sup
+U∈R4×3p,∥U∥∞≤r
+1
+n
+n
+X
+a=1
+σa
+4
+X
+c=1
+⟨U⊤
+c , xa⟩3
+#
+≤
+E
+σ∼Unif({±1}n)
+"
+sup
+U∈R3p,∥U∥∞≤r
+4
+n
+n
+X
+a=1
+σa⟨U, xa⟩3
+#
+≤
+E
+σ∼Unif({±1}n)
+"
+sup
+U∈R3p,∥U∥∞≤r
+108r2
+n
+n
+X
+a=1
+σa⟨U, xa⟩
+#
+(E.6)
+where we used Talagrand’s contraction lemma (Lemma E.3) using the fact that f(x) = x3 is
+27r2-lipschitzness in [−3r, 3r] and that |⟨U, xa⟩| ≤3r for all ∥U∥∞≤r, and we can continue:
+≤
+E
+σ∼Unif({±1}n)
+"
+sup
+U∈R3p,∥U∥∞≤r
+108r2
+n
+∥U∥2
+
+n
+X
+a=1
+σaxa
+
+2
+#
+≤108r3√3p
+n
+E
+σ∼Unif({±1}n)
+"
+n
+X
+a=1
+σaxa
+
+2
+#
+≤324r3√p
+√n
+.
+(E.7)
+where the last step follows from Rademacher complexity of linear model and the fact that ∥x∥2 =
+√
+3
+for all x ∈Dn and Eσ∼Unif({±1}n)
+h
+PN
+a=1 σa
+
+2
+i
+≤√n.
+Lemma E.3 (Talagrand’s Contraction Lemma). Let H be an arbitrary function class and g be an
+L-Lipschitz function. It holds that
+Rn (g ◦H) ≤L · Rn (H) .
+A proof of this standard result can be found, for instance, as Lemma 5.7 of Mohri et al. (2018).
+Remark E.4. Lemma E.2 directly implies the following Rademacher complexity bound for the
+function class H1
+r,r′ defined in Equation (E.2):
+Rn(H1
+r,r′) ≤324√p
+√n
+max(r, r′)3.
+Lemma E.5.
+Rn(Hh
+r,r′) ≤324h√p
+√n
+max(r, r′)3.
+38
+
+[[p.39]]
+Proof of Lemma E.5.
+Rn(Hh
+r,r′) =
+E
+σ∼Unif({±1}n)
+
+sup
+Ψ∈Hh
+r,r′
+1
+n
+n
+X
+i=1
+σiΨ(xi)
+
+
+=
+E
+σ∼Unif({±1}n)
+"
+sup
+W∈Wh,r,V ∈Vh,r′
+1
+n
+n
+X
+a=1
+σa
+*
+eka, V
+
+W
+eia
+eja
+⊙2+#
+=
+E
+σ∼Unif({±1}n)
+"
+sup
+W∈Wh,r,V ∈Vh,r′
+1
+n
+n
+X
+a=1
+σa
+*
+eka,
+h
+X
+b=1
+V:,b
+
+Wb
+eia
+eja
+⊙2+#
+≤
+E
+σ∼Unif({±1}n)
+"
+sup
+W∈W1,r,V ∈V1,r′
+h
+n
+n
+X
+a=1
+σa
+*
+eka, V
+
+W,
+eia
+eja
+2+#
+= hRn(H1
+r,r′)
+(E.8)
+where in the second to last line we used the fact that the Rademacher complexity of a two-layer NN
+with h hidden neurons is bounded by h times that of a single-hidden-neuron counterpart. Thus,
+applying Remark E.4 we can conclude that
+Rn(Hh
+r,r′) ≤324h√p
+√n
+max(r, r′)3.
+We are now ready to present the proof of the sample complexity upper bound for one-hidden-layer
+networks in the regression task. We first present the following Theorem from Srebro et al. (2010) on
+bounding the excess risk of H-smooth loss functions.
+Theorem E.6 (Theorem 1 from Srebro et al. (2010)). For an H-smooth non-negative loss ℓsuch
+that for all x, y, Ψ, |ℓ(Ψ(x), y)| ≤b , for any δ > 0 we have with probability at least 1 −δ over a
+random sample size of n, for any Ψ ∈H,
+L(Ψ) ≤ˆL(Ψ)+K
+ q
+ˆL(Ψ)
+ 
+√
+H log1.5 nRn(H) +
+r
+b log(1/δ)
+n
+!
++ H log3 nR2
+n(H) + b log(1/δ)
+n
+!
+where K is a positive constant, L(Ψ) denotes the population loss of Ψ according to ℓand ˆL(Ψ)
+denotes the loss of Ψ on the mentioned sample of size n according to ℓ.
+We now present the proof of Proposition 3.7.
+Proposition 3.7. For any R > 0, δ ∈(0, 1), Dtrain of size n, and θ∗∈{θ = (W, V ) :
+Lℓ2(g, θ, Dtrain) = 0 ∧∥θ∥∞≤R}, there exists a positive constant C > 0 such that with
+probability at least 1 −δ over the randomness of Dtrain,
+Lℓ2(g, θ∗) ≤CR6h2
+n
+
+p log3 n + log 1
+δ
+
+.
+Proof. Consider the function class Hh
+R,R for whom we have already proved a Rademacher complexity
+upper bound. As ∥θ∥∞≤R, and all the inputs are one-hot, for all x = (ei, ej, ek) and g ∈Hh
+R,R
+39
+
+[[p.40]]
+it holds that g(x) ≤4hR3. This boundedness accordingly implies smoothness of ℓ2 loss on this
+function class with H = 1. Hence, Theorem E.6 directly applies to our function class, yielding:
+Ll2(g(θ, ·)) ≤CR6h2
+n
+
+p log3 n + log(1/δ)
+
+for some positive constant C independet of other values.
+Finally, we remark that if the ℓ2 loss is small enough, then the misclassification error is guaranteed
+to be zero.
+Proposition E.7. Consider a predictor g : X →R. The population misclassification error is
+upper-bounded by 2Lℓ2(g)/p.
+Proof. Note that each (x, y) ∈X × Y that is misclassified induces an ℓ2 loss of at least p2/2. To see
+that why, for each pair (ea, eb) to be misclassified while attaining minimum possible ℓ2 loss we need
+g((ea, eb, ec)) < p
+2
+g((ea, eb, ed)) > p
+2
+g((ea, eb, ek)) = 0
+for all k̸ ∈{c, d}
+where c = a + b (mod p), d ∈[p]̸ = c and k ∈[p]. Hence, each of (ea, eb, ec) and (ea, eb, ed)
+introduce an ℓ2 loss of at least p2/4 in the regerssion task.
+F
+Construction of Interpolating Solution with Small ℓ∞Norm
+In this section, we prove Proposition 3.8. We present a construction of weights that interpolates the
+dataset for h = 8p. Then we generalize this result to any h ≥8p by duplicating the first 8p neurons
+j
+h
+8p
+k
+times, where each copy is
+j
+h
+8p
+k−1
+3
+times smaller in magnitude.
+Proposition 3.8. Let the set of models with zero population loss be Θ∗≜{θ | Lℓ2(g, θ) = 0}. For
+any p ≥2 and h ≥8p, Θ∗is nonempty and minθ∈Θ∗∥θ∥∞≤
+j
+h
+8p
+k−1
+3
+.
+Proof of Proposition 3.8. We begin by constructing 8 matrices of size p × 2p denoted by W (i). For
+every n, m ∈[p], we have that
+40
+
+[[p.41]]
+W (1)
+k,n = cos
+2πk
+p n
+
+W (1)
+k,m+p = + cos
+2πk
+p m
+
+W (2)
+k,n = cos
+2πk
+p n
+
+W (2)
+k,m+p= −cos
+2πk
+p m
+
+W (3)
+k,n = sin
+2πk
+p n
+
+W (3)
+k,m+p = + sin
+2πk
+p m
+
+W (4)
+k,n = sin
+2πk
+p n
+
+W (4)
+k,m+p = −sin
+2πk
+p m
+
+W (5)
+k,n = sin
+2πk
+p n
+
+W (5)
+k,m+p = + cos
+2πk
+p m
+
+W (6)
+k,n = sin
+2πk
+p n
+
+W (6)
+k,m+p = −cos
+2πk
+p m
+
+W (7)
+k,n = cos
+2πk
+p n
+
+W (7)
+k,m+p = + sin
+2πk
+p m
+
+W (8)
+k,n = −cos
+2πk
+p n
+
+W (8)
+k,m+p = sin
+2πk
+p m
+
+(F.1)
+Vq, 8k:8(k+1) =
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
++ cos
+
+2πk
+p q
+
+−cos
+
+2πk
+p q
+
+−cos
+
+2πk
+p q
+
++ cos
+
+2πk
+p q
+
++ sin
+
+2πk
+p q
+
+−sin
+
+2πk
+p q
+
++ sin
+
+2πk
+p q
+
+−sin
+
+2πk
+p q
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+⊤
+(F.2)
+Each W (i) for 1 ≤i ≤8 is a p × 2p matrix, whose elements are given by the equations presented
+above. Hence, in each equation k, n, m ∈{0, 1, · · · , p}. The construction of the first layer is based
+on stacking W (i) for 1 ≤i ≤8 to construct W ∈R8p×2p. The weights of the second layer are given
+in Equation (F.2), where Vq, 8k:8(k+1) presents a slice of the second layer and q, k ∈{0, 1, · · · , p −1}.
+To show that this construction solves the modular addition problem analytically, we will
+analytically perform the inference step for two arbitrary inputs n, m where x = (en, em). We denote
+h = (Wx)⊙2 ∈R8p as the post-activations of the first layer, which is given by
+h8k:8(k+1) =
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+cos
+
+2πk
+p n
+
++ cos
+
+2πk
+p m
+
+cos
+
+2πk
+p n
+
+−cos
+
+2πk
+p m
+
+sin
+
+2πk
+p n
+
++ sin
+
+2πk
+p m
+
+sin
+
+2πk
+p n
+
+−sin
+
+2πk
+p m
+
+sin
+
+2πk
+p n
+
++ cos
+
+2πk
+p m
+
+sin
+
+2πk
+p n
+
+−cos
+
+2πk
+p m
+
+cos
+
+2πk
+p n
+
++ sin
+
+2πk
+p m
+
+cos
+
+2πk
+p n
+
+−sin
+
+2πk
+p m
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+2
+.
+(F.3)
+Note that for each k, we have that (after dropping (en, em) for simplicity)
+h8k −h8k+1 = 2 cos
+2πk
+p (n + m)
+
++ 2 cos
+2πk
+p (n −m)
+
+(F.4)
+and
+h8k+2 −h8k+3 = 2 cos
+2πk
+p (n −m)
+
+−2 cos
+2πk
+p (n + m)
+
+(F.5)
+and
+h8k+4 −h8k+5 = 2 sin
+2πk
+p (n + m)
+
++ 2 sin
+2πk
+p (n −m)
+
+(F.6)
+41
+
+[[p.42]]
+and
+h8k+6 −h8k+7 = 2 sin
+2πk
+p (n + m)
+
+−2 sin
+2πk
+p (n −m)
+
+.
+(F.7)
+Hence,
+h8k −h8k+1 −h8k+2 + h8k+3 = 4 cos
+2πk
+p (n + m)
+
+(F.8)
+and
+h8k+4 −h8k+5 + h8k+6 −h8k+7 = 4 sin
+2πk
+p (n + m)
+
+.
+(F.9)
+Using the fact that cos(a −b) = cos(a) cos(b) −sin(a) sin(b), we can see that
+[f(en, em)]q = ⟨Vq,:, h⟩= 4
+p−1
+X
+k=0
+cos
+2πk
+p q
+
+cos
+2πk
+p (n + m)
+
+−sin
+2πk
+p q
+
+sin
+2πk
+p (n + m)
+
+= 4
+p−1
+X
+k=0
+cos
+2πk
+p (m + n −q)
+
+= 4p 1
+(m + n −q) mod p = 0
+
+(F.10)
+where the last equality follows from Euler’s identity and needs p to be odd.
+Remark F.1. Assuming p is odd, we need at most 4p hidden neurons to interpolate the modular
+addition task.
+Observing the fact that cos(2π −a) = cos(a), we can see that
+p−1
+X
+k=0
+cos
+2πk
+p (m + n −q)
+
+= 1 + 2
+p−1
+2
+X
+k=1
+cos
+2πk
+p (m + n −q)
+
+(F.11)
+where we replaced cos
+
+2π0
+p (m + n −q)
+
+with 1. Based on Equation (F.11), we can cut out half of
+the weights of the first and second layer, and only construct the frequencies up to p−1
+2 , which results
+in only needing 4p hidden neurons to construct the interpolating solution.
+G
+Margin-Based Generalization Bound for Classification
+We begin by providing some background and notation on sub-exponential random variables, which
+will be later used in the proof of our margin-based generalization bound.
+G.1
+Background on sub-exponential variables
+The following proofs rely heavily on concentration inequalities for sub-exponential random variables;
+we will first review some background on these quantities.
+A real-valued random variable X with mean µ is called sub-exponential (see e.g. Wainwright,
+2019) if there are non-negative parameters (ν, α) such that
+E[eλ(X−µ)] ≤e
+ν2λ2
+2
+for all |λ| < 1
+α.
+(G.1)
+42
+
+[[p.43]]
+We use X ∼SE(ν, α) to denote that X is a sub-exponential random variable with parameters (ν, α),
+but note that this is not a particular distribution.
+One famous sub-exponential random variable is the product of the absolute value of two
+standard normal distributions, zi ∼N(0, 1), such that the two factors are either independent
+(X1 = |z1||z2| ∼SE(νp, αp) with mean 2/π) or the same (X2 = z2 ∼SE(2, 4) with mean 1). We
+now present a few lemmas regarding sub-exponential random variables that will come in handy in the
+later subsections of the appendix.
+Lemma G.1. Assume X is sub-exponential with parameters (ν, α). It holds that the random variable
+sX where s ∈R+ is also sub-exponential, but with parameters (sν, sα).
+Proof. Consider X ∼SE(ν, α) and X′ = sX with E[X′] = s E[X]. Based on the definition of
+sub-exponential random variables
+E [exp (λ(X −µ))] ≤exp(ν2λ2
+2
+)
+for all |λ| < 1
+α
+=⇒E
+
+exp
+λ
+s (sX −sµ)
+
+≤exp(ν2s2 λ2
+s2
+2
+)
+for all |λ
+s | < 1
+sα
+λ′= λ
+s
+===⇒E
+
+exp
+λ′(X′ −µ′)
+
+≤exp(ν2s2λ′2
+2
+)
+for all |λ′| < 1
+sα
+(G.2)
+Defining α′ = sα and ν′ = sν we see that X′ ∼SE(sν, sα).
+Proposition G.2. If all of the random variables Xi for i ∈[N] for N ∈N+ are sub-exponential with
+parameters (νi, αi), and all of them are independent, then PN
+i=1 Xi ∈SE(
+qPN
+i=1 ν2
+i , maxi αi),
+and 1
+N
+PN
+i=1 Xi ∼SE
+
+1
+√
+N
+q
+1
+N
+PN
+i=1 ν2
+i , 1
+N maxi αi
+
+.
+Proof. This is a simplification of the discussion prior to equation 2.18 of Wainwright (2019).
+Proposition G.3. For a random variable X ∼SE(ν, α), the following concentration inequality
+holds:
+Pr (|X −µ| ≥t) ≤2 exp
+
+−min
+ t2
+2ν2 , t
+2α
+
+.
+Proof. The proof is straightforward from multiplying the result derived in Equation 2.18 of Wainwright
+(2019) by a scalar.
+Corollary G.4. Consider X ∼SE(ν, α), the following bound holds with probability at least 1 −δ:
+|X −µ| < max
+ 
+ν
+r
+2 log 2
+δ , 2α log 2
+δ
+!
+.
+A sub-Gaussian random variable, SG(ν), is one which satisfies (G.1) for all λ, i.e. it is the limit
+of SE(ν, α) as α →0.
+Proposition G.5 (Chernoff bound). If X is SG(ν), then with probability at least 1 −δ, |X −µ| ≤
+ν
+q
+2 log 2
+δ.
+Proposition G.6 (Hoeffding’s inequality). If X1, . . . , Xn are independent variables with means µi
+and each SG(νi), then |Pn
+i=1 Xi −Pn
+i=1 µi| ≤
+q
+2
+Pn
+i=1 ν2
+i
+
+log 2
+δ with probability at least 1 −δ.
+43
+
+[[p.44]]
+G.2
+Generalization Bound
+We are now ready to state the main theorem for proving an upper bound on the number of training
+points needed to generalize. We begin by defining some notations and operators that will be useful in
+the main proof. First, we define 0a×b to be the zero matrix (or vector in case its one-dimensional) of
+shape a × b.
+Definition G.7. Assume p ≥2 is an integer. We define Θh,b
+r
+as the set of possible parameters of
+one-hidden layer quadratic networks of width h whose ℓ∞norm is bounded by r and have b output
+logits. Formally,
+Θh,b
+r
+≜
+
+(W, V )
+ W ∈Rh×2p, V ∈Rb×h, ∥V ∥∞≤r, ∥W∥∞≤r
+
+.
+We also define Mh
+r ≜
+n
+(W, V ) ∈Θh
+r | ∀i ∈[p]; Ph
+j=1 Vij = 0
+o
+as the parameters whose second
+layer weights’ rows have a zero sum.
+Definition G.8. We next define an operator for adding gaussian noise to input matrices or vectors:
+Λσ(A) = A + ˜A
+where A is any matrix or vector and ˜A has the same shape as A except its entries are i.i.d sampled
+from the Gaussian distribution N(0, σ2).
+Our proof relies on Lemma 1 from Neyshabur et al. (2018). For convenience, we re-iterate this
+lemma here.
+Lemma G.9 (Lemma 1 from (Neyshabur et al., 2018)). Let f(θ; ·) be a predictor X →RK
+for some integer K > 0 with parameters θ and P be any distribution on parameters that
+is independent of the training data.
+For any γ, δ > 0, it holds with probability at least
+1 −δ over randomness of training for any θ and any distribution on parameters Pθ such that
+Pru∼Pθ
+
+maxx∈X,k∈[K]
+fk(θ + u; x) −fk(θ; x)
+ < γ/4
+
+> 1/2
+L0(f, θ, D) ≤Lγ(f, θ, Dtrain) + 4
+s
+KL(θ + u∥P) + log 6m
+δ
+m −1
+where D denotes the population.
+The following is main Theorem for this section.
+Theorem 4.6. For any p ≥2, training set size n ≥1, δ ∈(0, 1), norm r > 0, width h′ > 4 log 2
+δ
+and normalized margin γ/r3 = ˜Ω(
+√
+h) it holds with probability at least 1 −δ over the randomness
+of the training set Dtrain that for any θ′ of width h′ with ∥θ′∥∞≤r
+L0(f, θ′, D) ≤Lγ(f, θ′, Dtrain) + ˜O
+ r p
+n ·
+3
+s
+h2
+γ/r3
+!
+(4.4)
+where D denotes the population and f, L are defined in Equations (2.1) and (4.3) respectively.
+44
+
+[[p.45]]
+Proof. Let us first construct θ = (W, V ) ∈Mh,p
+r
+where h = 2h′ from θ′ = (W ′, V ′) such that
+W =
+W ′
+W ′
+
+and V =
+
+V ′
+−V ′
+. This network has the same outputs as the original one with
+parameters θ′, while each row in V has a zero sum (and hence θ ∈Mh,p
+r ). Since the outputs of
+the network with parameters θ are the same as those of θ′, any generalization bound applying to
+parameters θ also applies to the parameters θ′. Note that
+fc
+Λσ(V ), Λσ(W)
+
+, (ea, eb)
+
+= (Vc + ˜Vc)⊤
+W + ˜W
+
+(ea, eb)
+⊙2
+= fc(θ, (ea, eb)) + Vc
+
+˜Q⊙2 + 2Q ⊙˜Q
+
+|
+{z
+}
+Lemma G.11
++ ˜Vc(Q + ˜Q)⊙2
+|
+{z
+}
+Lemma G.13
+. (G.3)
+where we denoted ˜V = Λσ(V ) −V, ˜W = Λσ(W) −W, Q = (Wa + Wb) and ˜Q = ( ˜Wa + ˜Wb).
+As noted in the inequality, we can apply Lemmas G.11 and G.13 to show that for any δ1 ∈(0, 1) with
+probability at least 1 −δ1 over the randomness of perturbation it holds that
+fc
+Λσ(V ), Λσ(W)
+
+, (ea, eb)
+
+−fc
+θ, (ea, eb)
+
+≤16
+r
+2h log 2
+δ1
+max
+r2σ, rσ2
++ 32
+√
+2h
+
+log 2(h + 1)
+δ1
+3/2
+max(σ3, rσ2, r2σ)
+≤64
+√
+2h
+
+log 2(h + 1)
+δ1
+3/2
+max(σ3, rσ2, r2σ).
+(G.4)
+Apply a union bound on all different c ∈[p] to see that for any δ2 ∈(0, 1) with probability at least
+1 −δ2 over randomness of perturbation
+max
+c∈[p]
+fc
+Λσ(V ), Λσ(W)
+
+, (ea, eb)
+
+−fc
+θ, (ea, eb)
+
+
+(G.5)
+≤64
+√
+2h
+
+log 2p(h + 1)
+δ2
+3/2
+max(σ3, rσ2, r2σ).
+(G.6)
+Hence, we’d want
+64
+√
+2h
+
+log 2p(h + 1)
+δ2
+3/2
+max
+(σ/r)3, (σ/r)2, σ/r
+
+≤
+γ
+4r3
+=⇒max
+(σ/r)3, (σ/r)2, σ/r
+
+≤
+γ/r3
+256
+√
+2h
+
+log 2(h+1)
+δ1
+3/2
+(G.7)
+=⇒σ =
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+γ/r3
+256
+√
+2h
+
+log 2(h+1)
+δ1
+3/2
+!1/3
+r
+(*)
+γ/r3
+256
+√
+2h
+
+log 2(h+1)
+δ1
+3/2 r
+(**)
+(G.8)
+where
+γ/r3
+256
+√
+2h
+
+log 2(h+1)
+δ1
+3/2 > 1 decides the event (*) and
+γ/r3
+256
+√
+2h
+
+log 2(h+1)
+δ1
+3/2 ≤1 decides the
+event (**). Assuming we’re in the regime where σ > r, we can choose δ2 < 1/2 to see that with
+45
+
+[[p.46]]
+probability at least 1/2
+max
+c∈[p]
+fc
+Λσ(V ), Λσ(W)
+
+, (ea, eb)
+
+−fc
+θ, (ea, eb)
+
+ ≤γ/4.
+(G.9)
+Note that KL(Λσ(A)∥N(0, σ2)) ≤∥A∥2
+F
+2σ2
+for any matrix A. Apply Lemma G.9 to see that with
+probability at least 1 −δ over randomness of Dtrain of size n we have that
+L0(f, θ, D) ≤Lγ(f, θ, Dtrain) + 4
+v
+u
+u
+u
+u
+t
+3hp log 2(h+1)
+δ1
+
+γ/r3
+256
+√
+2h
+2/3 + log 6n
+δ
+n −1
+≤Lγ(f, θ, Dtrain) + ˜O
+ r p
+n ·
+3
+s
+h2
+γ/r3
+!
+(G.10)
+for any θ ∈Mh,p
+r .
+Lemma G.10. Choose σ, δ > 0 and integer p ≥2. For any r > 0 and integers h ≥1, a, b ∈[p] it
+holds with probability at least 1 −δ that
+Λσ(V )⊤W(ea, eb)
+⊙2 −V ⊤W(ea, eb)
+⊙2
+ ≤4r2σ
+r
+h log 2
+δ
+where (W, V ) ∈Θh,1
+r .
+Proof. Denote by ˜V = Λσ(V ) −V and Q =
+W(ea, eb)
+⊙2.
+We can expand the target as
+V ⊤Q + ˜V ⊤Q where the first summand is constant and the second summand is distributed according
+to N
+
+0, σ2 ∥Q∥2
+2
+
+.
+Note that since ∥W∥∞≤r, we have that ∥Q∥2
+2 ≤16hr4.
+Applying
+Proposition G.5 on this Gaussian random variable, one can see that with probability at least 1 −δ
+over randomness of perturbation
+Λσ(V )⊤W(ea, eb)
+⊙2 −V ⊤Q
+ ≤4r2σ
+r
+h log 2
+δ .
+(G.11)
+Lemma G.11. Choose σ, δ > 0 and integer p ≥2. For any r > 0 and integers h ≥8 log 2
+δ, a, b ∈[p]
+it holds with probability at least 1 −δ that
+V ⊤Λσ(W)(ea, eb)
+⊙2 −V ⊤
+
+W(ea, eb)
+⊙2
+ ≤16
+r
+h log 2
+δ max
+r2σ, rσ2
+where (W, V ) ∈Mh,1
+r .
+Proof. Denote by ˜W = Λσ(W) −W, Q =
+W(ea, eb)
+⊙2 and ˜Q =
+ ˜W(ea, eb)
+⊙2. Note that
+each coordinate of ˜Q is sub-exponential with parameters SE(4σ2, 8σ2) and mean 2. We can expand
+V ⊤Λσ(W)(ea, eb)
+⊙2 = V ⊤Q + V ⊤˜Q + 2V ⊤
+
+(Wa + Wb) ⊙( ˜Wa + ˜Wb)
+
+.
+46
+
+[[p.47]]
+Note that V ⊤˜Q is sub-exponential with parameters SE(4rσ2√
+h, 8rσ2) 10 and mean 0 (due to
+Ph
+i=1 Vi = 0 and linearity of expectation). We can apply Corollary G.4 to see that with probability
+at least 1 −δ/2
+V ⊤˜Q
+ ≤8rσ2 max
+ r
+2h log 2
+δ , 4 log 2
+δ
+!
+.
+Moreover, Since 2V ⊤
+
+(Wa+Wb)⊙( ˜Wa+ ˜Wb)
+
+is distributed according to N(0, 8σ2 ∥V ⊙(Wa + Wb)∥2
+2)
+and ∥V ⊙(Wa + Wb)∥2
+2 ≤4hr4, applying Proposition G.5 reveals that with probability at least
+1 −δ/2 over randomness of perturbation
+2V ⊤
+
+(Wa + Wb) ⊙( ˜Wa + ˜Wb)
+ ≤8r2σ
+r
+h log 2
+δ .
+Combining the two equations above shows that with probability at least 1 −δ over randomness of
+perturbation it holds that
+V ⊤Λσ(W)(ea, eb)
+⊙2 −V ⊤Q
+ ≤16
+r
+h log 2
+δ max
+r2σ, rσ2
+.
+Lemma G.12. Choose σ, δ > 0 and integer p ≥2. For any r > 0 and integers h ≥eδ, a, b ∈[p] it
+holds with probability at least 1 −δ over randomness of perturbation that
+Λσ(0h)⊤
+
+Λσ(0h×2p)(ea, eb)
+⊙2
+ ≤
+
+2σ2 + 8
+√
+2σ2 log 2(h + 1)
+δ
+
+σ
+r
+h log 2(h + 1)
+δ
+.
+Proof. Denote by ˜V = Λσ(0h) and ˜Q =
+
+Λσ(0h×2p)(ea, eb)
+⊙2
+.
+It’s easy to see that each
+coordinate of ˜Q is sub-exponential with parameters SE(2σ2√
+2, 4σ2√
+2) and mean 2σ2. To bound
+˜V ⊤˜Q, we employ the following strategy: since each coordinate of ˜Q is a sub-exponential random
+variable, we can use a union bound in combination with Corollary G.4 to derive a bound on the
+maximum value of them. Next, we pull this maximum value out of the sum, and apply Proposition G.6
+to bound the sum of remaining independent Gaussians. Combining these two high probability events,
+we present a high probability bound on ˜V ⊤˜Q being bounded. Formally, for arbitrary δ1, δ2 > 0:
+Pr
+"
+˜Qi ≤2σ2 + σ2 max
+ 
+4
+r
+log 2h
+δ1
+, 8
+√
+2 log 2h
+δ1
+!
+for all i ∈[h]
+#
+≥1 −δ1
+=⇒Pr
+" ˜V ⊤˜Q
+ ≤
+
+2σ2 + 8
+√
+2σ2 log 2h
+δ1
+ 
+h
+X
+i=1
+˜Vi
+
+#
+≥1 −δ1
+=⇒Pr
+ ˜V ⊤˜Q
+ ≤
+
+2σ2 + 8
+√
+2σ2 log 2h
+δ1
+
+σ
+r
+h log 2
+δ2
+
+≥1 −δ1 −δ2
+=⇒Pr
+" ˜V ⊤˜Q
+ ≤
+
+2σ2 + 8
+√
+2σ2 log 2(h + 1)
+δ
+
+σ
+r
+h log 2(h + 1)
+δ
+#
+≥1 −δ
+(G.12)
+where for the last step to be correct we chose δ1 =
+h
+h+1δ and δ2 =
+1
+h+1δ.
+10Note that these parameters are not tight, but this doesn’t affect the correctness of this argument. For example, a random
+variable that is SE(a, b) is also SE(2a, 2b), or if it’s SG(a), then it is also SG(2a).
+47
+
+[[p.48]]
+Lemma G.13. Choose σ, δ > 0 and integer p ≥2. For any r > 0 and integers h ≥8 log 2
+δ, a, b ∈[p]
+it holds that
+Λσ(0h)⊤
+
+Λσ(W)(ea, eb)
+⊙2
+ ≤32
+√
+h
+
+log 2(h + 1)
+δ4
+3/2
+max(σ3, rσ2, r2σ, σ).
+where W ∈Rh×p such that ∥W∥∞≤r.
+Proof. Denote by ˜V = Λσ(0h), ˜W = Λσ(W) −W, Q = W(ea, eb) and ˜Q = ˜W(ea, eb). We have
+that
+Λσ(0h)⊤
+
+Λσ(W)(ea, eb)
+⊙2
+= ˜V ⊤
+
+Wa + Wb + ˜Wa + ˜Wb
+⊙2
+= ˜V ⊤
+
+Q⊙2 + ˜Q⊙2 + 2Q ⊙˜Q
+
+(G.13)
+In Lemma G.10 we have already shown that for any δ1 > 0 with probability at least 1 −δ1 over
+randomness of perturbation it holds that
+ ˜V ⊤Q⊙2
+ ≤4r2σ
+r
+h log 2
+δ1
+.
+(G.14)
+Denote ξ = ˜V ⊙˜Q. ξ, the vector of product of two independent Gaussians, is sub-exponential with
+parametersSE(2σ2√
+2, 4σ2√
+2) and mean 0 (and hence sum of its coordinates is SE(2σ2√
+2h, 4σ2√
+2)).
+Since ∥W∥∞≤r, applying Corollary G.4 yields that for any δ2 > 0, it holds with probability at
+least 1 −δ2 that
+2 ˜V ⊤Q ⊙˜Q
+ ≤4
+√
+2rσ2 max
+r
+2h log 2
+δ2
+, 4 log 2
+δ2
+
+≤16rσ2
+r
+h log 2
+δ2
+.
+(G.15)
+Finally, we employ Lemma G.12 to show that for any δ3 > 0 it holds with probability at least
+1 −δ3 that
+ ˜V ⊤˜Q⊙2
+ ≤
+
+2σ2 + 8
+√
+2σ2 log 2(h + 1)
+δ3
+
+σ
+s
+h log 2(h + 1)
+δ3
+.
+(G.16)
+Applying a union bound on Equations (G.14) to (G.16) and choosign δ4 = δ1/3 = δ2/3 =
+δ3/(3h + 3) reveals that with probability at least 1 −δ4
+Λσ(0h)⊤
+
+Λσ(W)(ea, eb)
+⊙2
+ ≤16
+r
+h log h
+δ4
+max
+rσ2, r2σ
+
++ 16
+√
+2hσ3
+
+log 2(h + 1)
+δ4
+3/2
+≤32
+√
+h
+
+log 2(h + 1)
+δ4
+3/2
+max(σ3, rσ2, r2σ).
+(G.17)
+48

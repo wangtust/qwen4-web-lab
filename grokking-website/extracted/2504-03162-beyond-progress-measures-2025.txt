@@ -1,0 +1,1930 @@
+
+[[p.1]]
+Beyond Progress Measures:
+Theoretical Insights into the Mechanism of Grokking
+Zihan Gu * 1 2 Ruoyu Chen * 1 2 Hua Zhang 1 2 Yue Hu 1 2 Xiaochun Cao 3
+Abstract
+Grokking, referring to the abrupt improvement
+in test accuracy after extended overfitting, of-
+fers valuable insights into the mechanisms of
+model generalization. Existing researches based
+on progress measures imply that grokking re-
+lies on understanding the optimization dynamics
+when the loss function is dominated solely by the
+weight decay term. However, we find that this
+optimization merely leads to token uniformity,
+which is not a sufficient condition for grokking.
+In this work, we investigate the grokking mech-
+anism underlying the Transformer in the task of
+prime number operations. Based on theoretical
+analysis and experimental validation, we present
+the following insights: (i) The weight decay term
+encourages uniformity across all tokens in the
+embedding space when it is minimized. (ii) The
+occurrence of grokking is jointly determined by
+the uniformity of the embedding space and the
+distribution of the training dataset. Building on
+these insights, we provide a unified perspective
+for understanding various previously proposed
+progress measures and introduce a novel, con-
+cise, and effective progress measure that could
+trace the changes in test loss more accurately. Fi-
+nally, to demonstrate the versatility of our theoret-
+ical framework, we design a dedicated dataset to
+validate our theory on ResNet-18, successfully
+showcasing the occurrence of grokking.
+The
+code is released at https://github.com/
+Qihuai27/Grokking-Insight.
+*Equal contribution 1Institute of Information Engineering, Chi-
+nese Academy of Sciences, Beijing 100093, China 2School of
+Cyber Security, University of Chinese Academy of Sciences, Bei-
+jing 100049, China 3School of Cyber Science and Technology,
+Shenzhen Campus of Sun Yat-sen University, Shenzhen 518107,
+China.
+Preprint under review.
+1. Introduction
+GROKKING, or delayed generalization, refers to the phe-
+nomenon where a model’s test accuracy abruptly improves
+after a prolonged period of overfitting. This phenomenon
+was first identified by Power et al. (Power et al., 2022) in
+the context of operations within a prime number field. In-
+vestigating the occurrence of the grokking phenomenon
+offers valuable insights into the underlying mechanisms
+of representation learning and generalization in neural net-
+works (Humayun et al., 2024; Chen et al., 2024).
+Previous studies (Power et al., 2022; Liu et al., 2022; Nanda
+et al., 2023; Humayun et al., 2024) have predominantly
+focused on predicting or monitoring the occurrence of
+grokking, emphasizing the importance of these tasks as
+a means to uncover its underlying causes. Such efforts are
+often framed in terms of progress measures (Nanda et al.,
+2023; Clauw et al., 2024; Humayun et al., 2024; Furuta
+et al., 2024), which aim to identify specific activation values
+within the model to characterize the phenomenon during pa-
+rameter updates. However, a critical theoretical gap persists:
+existing methods fall short of adequately explaining why a
+well-designed progress measure can effectively capture the
+grokking process. Moreover, the insights gained from these
+studies often provide only a partial understanding, falling
+short of offering a comprehensive explanation of the under-
+lying mechanisms (Zhu et al., 2024; Huang et al., 2024; Lee
+et al., 2024; Park et al., 2024). To address these limitations,
+we aim to investigate the following question:
+What are the underlying mechanisms driving grokking?
+To answer this question, we investigate the operations
+within a prime-number field task, as proposed by Power
+et al. (Power et al., 2022), utilizing the single-layer
+transformer-based decoder (Vaswani et al., 2017). The
+analysis can be divided into two stages: (1) What are the
+properties of the convergence domain of the model param-
+eters when the loss function includes only weight decay
+terms? (2) Why does the test accuracy reach 100% in this
+convergence domain? A representative kernel-based study
+considers the former problem by analyzing the effect of the
+weight decay term in a two-layer MLP (Mohamadi et al.,
+2024). However, the proof hinges on the piecewise-linearity
+1
+arXiv:2504.03162v2  [cs.LG]  14 Apr 2025
+
+[[p.2]]
+Beyond Progress Measures: Theoretical Insights into the Mechanism of Grokking
+Diverse Models
+DNN
+Transformer
+MSA
+MSA
+or
+or
+ResNet
+Datasets
+e
+d
+c
+b
+a
+★
+d
+c
+e
+d
+a
+a
+c
+a
+d
+d
+c
+b
+d
+b
+d
+e
+e
+c
+c
+b
+e
+a
+a
+d
+a
+a
+c
+b
+b
+e
+e
+d
+c
+b
+a
+★
+d
+c
+e
+d
+a
+a
+c
+a
+d
+d
+c
+b
+d
+b
+d
+e
+e
+c
+c
+b
+e
+a
+a
+d
+a
+a
+c
+b
+b
+e
+Distribution 1
+Distribution 2
+Training set
+Test set
+Accuracy Curve
+Dataset distribution limits the 
+test accuracy upper bound
+Grokking 
+Prerequisites
+Uniformity
+Monitoring
+!
+" ∑
+𝜙𝑖+ 1 −𝜙𝑖
+"#!
+$%&
+Grokking
+Occurring
+Figure 1. Grokking occurs from two factors: the uniformity of embeddings under weight decay and the dataset distribution. Embedding
+uniformity arises from parameter updates guided by minimizing the weight decay term, enabling us to track grokking by monitoring this
+uniformity. The distribution of the training set determines the upper limit of test accuracy. The above insights are applicable to diverse
+models, including DNN, Transformer and ResNet.
+of MLPs and the specific properties of the addition task and
+therefore does not account for grokking when other opera-
+tions are performed on the prime field. Moreover, there is
+currently no related research addressing the second question.
+In the first stage, we demonstrate that the weight decay term
+significantly impacts the parameter convergence domain,
+resulting in uniformity in the embedded values. We further
+prove that this uniformity is the key factor in improving
+test accuracy. Additionally, we establish the necessary and
+sufficient conditions for grokking to occur in such tasks
+and design experiments to validate these findings. Building
+on this, we analyze and demonstrate that the the training
+set distribution defines the upper bound for test accuracy.
+While previous studies often report 100% test accuracy due
+to random training set proportions, we show that by deliber-
+ately selecting the distribution of the training set, the upper
+limit of test accuracy can be effectively controlled. Figure 1
+provides a conceptual illustration of the factors contributing
+to grokking.
+Expanding on the above theoretical analysis, we observe
+that previous research on progress measures has primar-
+ily focused on approximating the uniformity of embedded
+values (Liu et al., 2022; Miller et al., 2024; Wang et al.,
+2024). However, methods relying on Fourier decomposi-
+tion (Nanda et al., 2023) or local complexity (Humayun
+et al., 2024) are often overly complex and impractical. In
+contrast, we propose a concise and straightforward progress
+measure grounded in our theoretical insights. This measure
+directly monitors the trends in the loss function on the test
+set, providing a more efficient and practical alternative.
+Furthermore, we demonstrate that any network whose fea-
+ture operations become quasi-linear after capturing the main
+features will inevitably exhibit grokking on certain tasks.
+This implies that deeper networks may also be capable of
+exhibiting grokking. However, existing reports of this phe-
+nomenon are largely confined to relatively small networks,
+such as shallow DNNs or smaller transformers (Power et al.,
+2022; Liu et al., 2022; Gromov, 2023; Lyu et al., 2024).
+To show that grokking can indeed occur in deeper architec-
+tures, we constructed a novel task based on our theoretical
+findings and successfully demonstrated grokking on ResNet-
+18 (He et al., 2016), further validating the robustness and
+completeness of our theoretical framework.
+Finally, we explore whether this research can enhance our
+understanding and improvement of network architectures.
+Specifically, we investigate how the transformer model en-
+codes and processes knowledge from the dataset, defining
+three types of separability: topological separability, con-
+vex separability, and projected convex separability. The
+grokking phenomenon observed in operations over prime
+fields indicates that the transformer tends to encode the
+knowledge of the training dataset in a projected convex
+separable form. Interestingly, the grokking phenomenon
+diminishes as the number of transformer layers increases.
+This suggests that the convex hull representing the stored
+knowledge becomes smaller as the architecture deepens,
+leading us to speculate that deeper transformer architectures
+possess greater knowledge capacity.
+To summarize, our contributions are as follows:
+• We present a comprehensive mathematical proof of
+the underlying mechanism behind grokking, demon-
+strating that the uniformity of embedded values drives
+grokking, while the distribution of training data deter-
+mines the upper bound of test accuracy.
+• We provide a systematic perspective on understand-
+ing progress measures associated with grokking and
+propose a novel, concise, and efficient approach for
+monitoring trends in the test set’s loss function.
+• We construct a novel task and successfully demon-
+strate the grokking phenomenon on the deep network
+ResNet-18, further validating the completeness of our
+theoretical framework.
+• We propose a new conjecture on how the transformer
+architecture processes knowledge from the training set
+and offer a structured representation of this mechanism.
+2
+
+[[p.3]]
+Beyond Progress Measures: Theoretical Insights into the Mechanism of Grokking
+2. Related Work
+Grokking: Grokking was first proposed in addition over a
+prime field (Power et al., 2022), which happened on a model
+of a two-layers transformer decoder. Initial understanding of
+grokking focused on the size of the dataset and some studies
+proposed the concept of ’critical dataset size’ (Zhu et al.,
+2024; Huang et al., 2024). The essence of these methods
+is to explain mutation behavior through the linear variation
+of dataset size. Some studies have also recognized that
+grokking might be a common phenomenon in classification
+tasks, prompting researchers to approach the problem from
+a structural perspective (Liu et al., 2022; Thilak et al., 2022).
+However, the number of classification tasks in which the
+grokking phenomenon has been observed is limited, leading
+some to speculate that grokking is a result of the Trans-
+former architecture (Wang et al., 2024). This view was
+quickly overturned by the grokking phenomenon that ap-
+peared on DNNs (Gromov, 2023; Lyu et al., 2024; Mallinar
+et al., 2024). Some studies also focus on changing the ar-
+chitecture to investigate variations in the phenomenon (Park
+et al., 2024; Kunin et al.; Lee et al., 2024). And there have
+always been researchers who associate grokking with emer-
+gence, and notable work in this area (Mallinar et al., 2024;
+He et al., 2024; Zhao et al., 2024).
+Progress Measure: The concept of progress measures
+was first introduced in research on sparse parities (Barak
+et al., 2022), essentially as a smooth function of continuous
+changes in activation values used to predict model behavior.
+The first perspective is based on frequency and Fourier co-
+efficients, inspired by circuit signal analysis (Nanda et al.,
+2023; Zhou et al., 2024; Furuta et al., 2024). The second
+perspective is local complexity, derived from linear region
+analysis (Humayun et al., 2024). The third perspective is
+based on information theory (Clauw et al., 2024). Recently,
+some methods have aimed to provide a more unified per-
+spective (Yunis et al., 2024; Song et al., 2024).
+3. Why Grokking Happens: A Complete
+Mathematical Analysis
+We begin by introducing an operator-based formulation of
+the problem in Section 3.1, which we then decompose into
+two distinct steps. In Section 3.2, we analyze how the weight
+decay term in the loss function guides the model parame-
+ters to converge after the training accuracy reaches 100%.
+In Section 3.3, we explore why this specific convergence
+direction results in improved test accuracy. Detailed proofs
+of the theorems are provided in the Appendix.
+3.1. Preliminaries
+Our research is based on operation tasks on the prime
+number field Zp, focusing on the problem of outputting
+f(i, j) mod p, where f is a two-variable polynomial func-
+tion and i, j ∈Zp. This task is performed by a single-
+layer transformer on inputs of the form (i, j, cls).
+Un-
+less otherwise specified, in the following text we consider
+f(i, j) = i + j and denote the remainder of f(i, j) modulo
+p by r(i, j).
+For simplicity, we adopt a formal operator framework and
+use geometric terminology to characterize the model’s op-
+erational process. A single-layer transformer decoder com-
+prises the following operators: the identity operator Id (cor-
+responding to the residual connection), the normalization
+operator n (corresponding to attention score normalization),
+the truncation operator r (corresponding to the MLP ac-
+tivation function), linear operators lO, lV , l1, l2, l, and the
+bilinear operator βQK (corresponding to attention weight
+calculation). Consequently, the transformer’s two primary
+component expressions can be written as follows:
+SelfAtt(X) = Id(X)+lO◦(n◦βQK(X, X)·lV (X)), (1)
+MLP(X) = Id(X) + l1 ◦r ◦l2(X).
+(2)
+We consider the dataset I × J and I = J = Zp with
+embedding function ϕ : Zp →Rn. So the token input into
+the transformer has the form of (ϕ(i), ϕ(j), ϕ(cls)) where
+i ∈I and j ∈J. We take I′ × J′ as the training set and
+I′′ × J′′ as the test set. Now we define an equivalence
+relation in the dataset.
+Definition 3.1. Define the relation ∼on pairs (i, j) with
+i ∈I and j ∈J by
+(i1, j1) ∼(i2, j2)
+⇐⇒
+r(i1, j1) = r(i2, j2).
+Each element in the quotient I × J/ ∼represents an equiv-
+alence class of I × J with respect to ∼. We call the model
+masters I × J/ ∼if it can output correct r(i, j) on the
+whole set I × J. The learning goal of our model is to mas-
+ter I′′ × J′′/ ∼through learning I′ × J′/ ∼. Next, two
+preliminary lemmas are introduced as a foundation for the
+proof. Lemma 3.2 provides an alternative representation
+of the optimization objective, while Lemma 3.4 shows that
+changes in the operator norm are directly related to changes
+in the weight decay term.
+Lemma
+3.2.
+Let
+( ¯
+ϕ(i),
+¯
+ϕ(j),
+¯
+ϕ(cls))
+=
+MLP ◦
+SelfAtt(ϕ(i), ϕ(j), ϕ(cls)) and
+¯
+ci,j = l(
+¯
+ϕ(cls)).
+If the
+model can give the correct output, there exists a set of vec-
+tors {ci}, i = 0, 1, ..., p −1 and the relevant small positive
+number ϵi such that ∥¯
+ci,j −cr(i,j)∥< ϵr(i,j).
+Remark 3.3. As the last layer of the classification head, the
+softmax function actually takes the label of the item with
+the largest weight as the class, which actually corresponds
+to a cone on Rn. We can take a vector in the cone and use
+the distance from the model output to this vector to measure
+whether the optimization is complete.
+3
+
+[[p.4]]
+Beyond Progress Measures: Theoretical Insights into the Mechanism of Grokking
+Lemma 3.4. For linear operator l : Rn →Rm, if it has a
+matrix expression M under two sets of basis vectors, then
+the operator norm of l and the Frobenius norm of M has
+the following relationship:
+∥l∥≤∥M∥F ≤
+p
+min{m, n}∥l∥.
+(3)
+The Frobenius norm of a matrix is defined as the square root
+of the sum of the squares of all its entries. By Lemma 3.4,
+the variation in the weight decay term can be estimated
+through changes in the sum of the norms of the involved
+operators.
+3.2. Properties of the Region with Minimal Weight
+We use W to represent the weight decay term in the
+loss function and write the set of all model weights that
+make W < E as Ω. We call Ωthe region with mini-
+mal weight. To understand the properties of Ω, we first
+need to write the final output feature formula:
+¯
+ϕ(cls) =
+Id(ϕ(cls))+l1 ◦r ◦l2(ϕ(cls))+(Id +l1 ◦r ◦l2)◦lO ◦(n◦
+(P
+t∈{i,j,cls} βQK(ϕ(t), ϕ(cls))lV (ϕ(t))). Although this ex-
+pression appears highly complex, it is the linear portion
+within the summation that truly matters. Substituting this
+formula into Lemma 3.2 yields Theorem 3.5.
+Theorem 3.5. For A ⊂I, B ⊂J, if the model has mas-
+tered the A × B/ ∼, then there exist vectors {ki}, i =
+0, 1, 2, ..., p −1 and relevant positive numbers δi that for
+all (i, j) ∈A × B,
+∥ϕ(i) + ϕ(j) −kr(i,j)∥< δr(i,j).
+(4)
+Remark 3.6. This theorem is given in Liu’s paper as ∥ϕ(i)+
+ϕ(j) −ϕ(i′) −ϕ(j′)∥< δ ⇐⇒r(i, j) = r(i′, j′).
+Remark 3.7. In Theorem 3.5, ki is not unique, δi is a quan-
+tity that is highly related to ki, model architecture, and
+training set ratio.
+Considering ∥ϕ(i)+ϕ(j)−kr(i,j)∥< δr(i,j) and ∥ϕ(i+1)+
+ϕ(j)−kr(i+1,j)∥< δr(i+1,j) for every i in Theorem 3.5, we
+can obtain Theorem 3.8 by applying the triangle inequality
+to the equations and this theorem will give a direct expres-
+sion of the progress measure we designed.
+Theorem 3.8. Let ϕ(p) = ϕ(0), when W < E, there exists
+a positive number δ such that 1
+p
+Pp−1
+i=0 ∥ϕ(i + 1) −ϕ(i)∥<
+δ.
+Remark 3.9. What we aim to prove is a stronger result: for
+any element in I × J/ ∼, embeddings uniformly distributed
+on the n −1 dimensional manifold will reduce the sum
+of norms in Lemma 3.4, thereby decreasing the weight
+decay function. This is what we refer to by Ωrepresenting
+the “uniformity” of the embedding. Theorem 3.8 directly
+follows from this result.
+3.3. Improvement of the Test Set Accuracy
+In this section, we address why the test accuracy increases
+rapidly with the model parameters in Ω, as described in the
+following Theorem 3.10. The idea described in this theorem
+is simple: if the model wants to accurately output results in
+the test set, it must ”imitate” the results in the training set,
+and in this task, the imitated object must be nearby.
+Theorem 3.10. For i ∈I′′ and j ∈J′′, if model’s output
+is equal to r(i, j), one of the following conditions must be
+true:
+(i) There exists i0 ∈I and j0 ∈J with (i0, j0) ∼(i, j) such
+that d[(i, j), (i0, j0)] < D1;
+(ii) There exists i0, i1, i2, ..., is ∈I and j0, j1, j2, ...js ∈J
+with
+(i0, j0)
+∼
+(i, j), (it, jt)
+∼
+(is−t, js−t)
+such
+that
+d[(i, j), (i1, j1)]
++
+d[(is, js), (i0, j0)]
++
+Ps−1
+t=1 d[(it, jt), (it+1, jt+1)] < D2.
+In fact, Condition (ii) includes Condition (i), but in actual
+use, the probability of condition (ii) occurring is extremely
+small.
+Remark 3.11. This theorem may seem complicated, but it
+actually describes a very simple thing: for this task, the
+upper limit of the test accuracy that grokking can achieve
+is determined by the distribution of the training set in the
+entire data set. This upper limit is not necessarily 1.
+A necessary condition for the upper limit of the test accuracy
+that grokking can achieve to be 1 is that the training set
+must be able to cover the entire test set within a certain
+Manhattan distance. We will show this result in detail in
+the experimental part. We can use a simplified structure to
+discuss this question: given the train data ratio α and an
+integer n (In practical application n is a quantity linked to
+Theorem 3.8 and Theorem 3.10.) randomly take a training
+set I′ × J′, let the proportion of points in I′′ × J′′ whose
+Manhattan distance to I′ × J′ is less than n be prop, when
+will the expectation of prop reach 1? We can use the upper
+bound of the joint probability to estimate this value. We
+give the estimation formula and the specific proof can be
+found in the appendix.
+Theorem 3.12. If E[prop] = 1(E[·] represents Mathemati-
+cal Expectation), let C represent the number of points whose
+Manhattan distance is less than n for a single point, we will
+have α ≥2lnp
+C .
+In fact, this lower bound is also the proportion of training
+sets required to stably observe grokking under the assump-
+tion of randomly taking training sets.
+4. A Unified Perspective of Progress Measures
+In this section, we will give a detailed description of
+progress measures. First, we provide a precise definition of
+4
+
+[[p.5]]
+Beyond Progress Measures: Theoretical Insights into the Mechanism of Grokking
+the hidden progress measure for deep learning models. The
+focus is on formalizing the qualitative description of this
+concept presented in (Barak et al., 2022).
+Definition 4.1 (Progress Measure). Let the complete set of
+parameters of a deep learning model be denoted by M, and
+the update step by n. Given a function f : M × Z+ →R,
+if there exists a mapping φ ◦f : W × Z+ →{0, 1} such
+that φ ◦f takes the value of 1 when a specific phenomenon
+occurs and 0 otherwise, then we call f a progress measure
+of this specific phenomenon of the model.
+Through this strict definition, it becomes clear that a
+progress measure is an explanation-based monitoring value
+for detecting which quantities change when the model groks.
+In other words, it tracks a trait from which the test loss
+trend can be inferred through the model parameters. Conse-
+quently, the design of such a measure is tightly linked to the
+fundamental reason the model can generalize.
+However, an inherent limitation exists in current progress
+measures. They merely reveal properties of model parame-
+ters within the minimal region defined by the weight decay
+term, without proving that these properties are necessary for
+the weight decay term to reach a local minimum.
+From the discussion in Section 3, the necessary and suffi-
+cient condition for the weight decay term to reach a local
+minimum is that the embedding in the equivalence class of
+the training set remains uniform. This insight explains why
+certain progress measures, despite not delving deeply into
+theory, can still succeed: they indirectly capture some aspect
+of uniformity. For instance, when Fourier decomposition
+exposes significant weights, it indicates periodic signals,
+which is a classical concept in dynamical systems (Brin &
+Stuck, 2002).
+Meanwhile, interpretable progress measures are often cum-
+bersome to compute. By directly applying our theorem,
+however, a concise progress measure can be constructed,
+termed the main embedding diff (MED), which straight-
+forwardly captures changes in test accuracy after training
+accuracy reaches 1.
+Definition 4.2. For the epoch n, the main embedding diff
+(MED) of n is defined by
+MED(n) = 1
+p
+p−1
+X
+i=0
+∥ϕ(n)(i + 1) −ϕ(n)(i)∥,
+(5)
+where ϕ(n) denotes the embedding mapping ϕ after n
+epochs of updates , p denotes the selected prime number.
+Remark 4.3. The value of the MED function and the test
+loss exhibit nearly identical changes, as we will demonstrate
+in the experimental section.
+5. Separability
+In this section, we extend the previous approach by replacing
+linear separation with convex hull separation of sample
+points. Our earlier theoretical work focused on the model’s
+embedding uniformity. Here, we point out that striving for
+uniformity is akin to seeking a stable decision boundary
+in the embedding space, and we introduce a convex hull
+perspective to extend this idea into a more general theory of
+decision separation.
+Among the many progress measures proposed in the past,
+one stands out for its geometric intuition: it characterizes the
+movement of sample points under the influence of weight
+decay. This approach, known as local complexity, is based
+on linear regions (Humayun et al., 2024; Hanin & Rolnick,
+2019). Essentially, once the network structure is fixed, the
+classification head induces a partition of the embedding
+space, following the network’s inverse mapping. In other
+words, neural network training can be viewed as the evo-
+lution of complex decision boundaries in the embedding
+space, and generalization is reflected by the movement of
+embeddings corresponding to non-training samples within
+this space. In the case of DNNs, this partition corresponds
+to the linear regions. Initially, the model creates a partition
+encompassing all training sample points. At this stage, the
+weight decay term pushes test samples toward similarly
+labeled training samples. Local complexity serves as a
+progress measure that captures this movement process.
+From this perspective, the deep learning model effectively
+learns the separability of a low-dimensional manifold within
+a high-dimensional Euclidean space. In other words, its
+learning objective can be viewed as the linear sum of char-
+acteristic functions defined over a complex region:
+f(x) =
+X
+r∈R
+θr1Ωr,
+(6)
+with R represents the set of indicators of the continuous re-
+gion that needs to be learned, Ωr represents the correspond-
+ing continuous region with 1Ωr represents its characteristic
+function, and θr represents the characteristic assigned by the
+model. The classic results of analysis tell us that this type of
+function is dense in the Lebesgue measurable function set
+on Rn. Therefore, this understanding is very appropriate.
+The real difficulty lies in how to measure this separation.
+We can only assume that the model stores knowledge in
+the form of a continuous manifold of the convex hull that
+can contain multiple training sample points. Then, the
+ability to complete this separation is measured by the convex
+separability of the embedded point set. The goal of deep
+learning is to learn the manifold of the embedding space
+that needs to be separated from the convex hull of discrete
+samples. We define three types of high-dimensional point
+set separability to describe this process:
+5
+
+[[p.6]]
+Beyond Progress Measures: Theoretical Insights into the Mechanism of Grokking
+Definition 5.1. Let A and B be two finite point sets in
+n-dimensional Euclidean space. We call A and B 1) topo-
+logically separable if and only if A ∩B = ∅; 2) convexly
+separable if and only if Conv(A) ∩Conv(B) = ∅, where
+Conv(A) and Conv(B) denote the convex hulls of A and B,
+respectively; and 3) convexly separable on subspace U if
+and only if the projections of A and B onto U are convexly
+separable.
+Among them, convex separability is stronger than subspace
+convex separability, and topological separability is stronger
+than positional separability. The role of positional embed-
+ding is to provide topological separability of the same vo-
+cabulary. The goal of transformer learning is to make the
+embedding convexly separable on a certain subspace.
+We hypothesize that the presence of bilinear operators in the
+transformer causes the division of regions to deviate from
+linearity. To address this, we adopt the convex separability
+of the subspace as an alternative to linearity. Furthermore,
+we conjecture that as the number of transformer layers in-
+creases, the growth of regional differentiation will follow
+at least a quadratic polynomial form. In other words, the
+linear combination of the learned characteristic functions
+will take the following form:
+f(x) =
+X
+r∈R
+θr(
+X
+t∈Rr
+1Ωt).
+(7)
+We verify this conjecture on the grokking task in Figure 2.
+As the number of layers increases, due to the rapid decrease
+in the volume of the indicative area, the test sample points
+will enter and exit the corresponding indicative area dif-
+ferently, corresponding to the test accuracy rate oscillating
+sharply in a large range. This fully demonstrates the subdi-
+vision of the region. In our prime field operation task, this
+means that the continuous regions representing the congru-
+ence of the operation results become more numerous and
+smaller.
+6. Experiment
+We have rigorously shown that the essence of the grokking
+phenomenon lies in the uniformity induced by the weight
+decay term, which enables the training set to generalize to
+surrounding data points. Moreover, because of the specific
+nature of the task, only a small amount of data is required to
+achieve this effect. In Section 6.1, we demonstrate a corol-
+lary of the insight presented in Section 3.3: by designing a
+specialized dataset structure, it is possible to control the up-
+per bound of test accuracy reachable through grokking. Sec-
+tion 6.2 verifies that our proposed progress measure function
+changes in tandem with the test loss. Finally, in Section 6.3,
+grounded in our theoretical framework, we construct a task
+that induces grokking in ResNet-18, broadening previous
+Epoch
+Epoch
+Main Embedding Diff
+Main Embedding Diff
+Main Embedding Diff
+Main Embedding Diff
+Accuracy
+Accuracy
+Accuracy
+Accuracy
+1 Layer
+2 Layers
+3 Layers
+4 Layers
+Figure 2. Impact of Using More Transformer Layers. As the
+number of transformer layers increases, the test accuracy fluctuates
+violently, while the med keeps decreasing.
+observations that focused on shallower architectures such
+as 1–2 layer DNNs or transformers.
+6.1. Controlling the Upper Limit of Test Accuracy
+We have emphasized in Section 3.3 that the improvement in
+test accuracy depends not only on the uniform embedding
+induced by the weight decay term, but also on the distribu-
+tion of the training set over the entire dataset. When the
+proportion of the training set exceeds a certain threshold,
+the probability of the corresponding test accuracy reaching
+1 is 100%. Consequently, by constructing a dataset with
+a particular distribution, it is possible to modify the upper
+limit of test accuracy achievable through grokking.
+The experimental settings are as follows. Based on the
+original power experiment, let p = 97, set the training set
+proportion to 0.3, and choose a weight decay coefficient of
+1. Under these conditions, when the training set is randomly
+sampled, the test accuracy begins to rise steadily around
+epoch 5000 and eventually reaches 1.
+Next, the training set is constructed in a targeted manner
+according to Theorem 3.10. First, a specific portion of the
+data is set aside for the test set. Then, from the remaining
+data, 30% is randomly selected as the training set, and the
+remainder is again added to the test set. Conceptually, if
+the entire dataset is viewed as a two-dimensional matrix,
+this process can be seen as removing certain strips or square
+subregions from the matrix. We regard the entire data set as
+6
+
+[[p.7]]
+Beyond Progress Measures: Theoretical Insights into the Mechanism of Grokking
+Random Selection
+Selection with 
+Restricted Square Areas
+Selection with 
+Restricted Strip Areas
+Figure 3. Designed Training Set Distribution. The first picture is
+randomly selected, the second picture corresponds to the square
+area we dug out, and the third picture corresponds to the strip area
+we dug out.
+Table 1. Upper Limit of Accuracy Under Specific Training Set
+Distributions.
+METHOD
+PARA
+U-ACC
+L-ACC
+GO-EPOCH
+SQUARE
+i = 0, 1, ..., k
+j = 0, 1, ..., k
+k=30
+99.04
+91.27
+1500(±100)
+k=35
+91.07
+80.73
+1500(±100)
+k=40
+84.50
+81.68
+1700(±100)
+k=45
+79.03
+76.07
+1900(±100)
+k=50
+77.39
+66.02
+3400(±200)
+k=55
+62.09
+57.69
+2600(±100)
+k=60
+57.31
+55.18
+2200(±100)
+STRIP
+i = 0, 1, ..., t
+j = 0, 1, ..., 97
+t=67
+7.56
+3.58
+DISAPPEAR
+t=60
+33.25
+17.05
+900(±100)
+t=50
+80.10
+73.61
+1600(±100)
+t=40
+89.89
+84.80
+1300(±100)
+a p×p grid, where the blue grid represents the corresponding
+coordinates belonging to the training set, and the gray grid
+represents the corresponding coordinates belonging to the
+test set. An example of this dataset selection scheme is
+illustrated in Figure 3.
+We summarize the experimental results in Table 1. For
+each specified training set distribution, we record the time
+(in epochs) at which grokking occurs as GO-Epoch, the
+upper limit of accuracy achievable through grokking as U-
+Acc, and the lowest accuracy observed after reaching this
+upper limit as L-Acc. The two values illustrate the range of
+accuracy oscillation following grokking.
+In fact, what we are discussing is still a necessary condition.
+The upper limit of the grokking test accuracy of this task
+is determined by the distribution of the training set in each
+equivalence class in I × J/ ∼. It is just that when f(i, j) =
+i + j, the distribution of each of these equivalence classes
+is completely isomorphic. From an algebraic geometry
+perspective, the distribution of a dataset is determined by
+the distribution of integer solutions of an algebraic curve
+taken modulo p. However, this problem does not admit a
+general closed-form solution. Of course, we can change
+the expression of f(i, j) to make the distribution of each
+of these equivalence classes complex. At this time, even
+if the value is randomly selected, the upper limit of the
+grokking test accuracy cannot reach 1, for example, we take
+f(i, j) = i2 + ij + j2. The specific experimental results
+are shown in Figure 4. We use frac to represent the training
+set proportion. When frac = 0.5, 0.6, 0.7, the relationship
+Acc(1 −frac) = Constant holds approximately. Therefore,
+the generalization ability of the model has not improved as
+a result of the increased training data.
+0.08
+0.20
+0.35
+0.47
+0.63
+0.77
+𝐴𝑐𝑐(1 −𝑓𝑟𝑎𝑐) = 𝐶𝑜𝑛𝑠𝑡𝑎𝑛𝑡
+Accuracy
+Epoch
+frac=0.8
+frac=0.7
+frac=0.6
+frac=0.5
+frac=0.4
+frac=0.3
+Figure 4. Accuracy Curves When f(i, j) = i2 + ij + j2. The
+upper limit of accuracy increases as frac increases. However, the
+number of samples that can be correctly output in the test set has
+not increased
+We ultimately find that the difference between DNNs and
+Transformers in this task lies in their specialized operational
+mechanisms. Both can handle operations conforming to
+linear structures, such as f(i, j) = ain + bjm. However,
+in the above experiment, if we replace the 1-layer trans-
+former with a 2-layer DNN (Gromov, 2023), the test ac-
+curacy will always remain around 0.01. DNNs completely
+fail on f(i, j) = i2 + ij + j2, whereas Transformers re-
+tain a degree of generalization. The detailed results and
+corresponding experiments are provided in Appendix D.
+6.2. Synchronous Changes of MED and Test Loss
+In Section 4, we discussed the progress measure method for
+monitoring grokking. In fact, the essence of this monitoring
+is to find the weight decay term as a feature of the update di-
+rection of the loss function. In Theorem 3.8, we proved that
+the uniformity of embedding in the feature direction is the
+direction in which the weight decay decreases. Therefore,
+we can construct a progress measure function MED that can
+be easily calculated as shown in Definition 4.2. The MED
+function’s variation curve closely matches that of the task’s
+test loss.
+We maintain the same configuration as in Section 6.1, ran-
+domly selecting 30% of the entire dataset for the training
+set. The only difference is that we set p = 47, 97, 211, 379.
+We then plot the corresponding Loss, MED, and Accuracy
+curves to illustrate how effectively our progress measure
+monitors the test loss. The specific experimental results are
+shown in Figure 5.
+6.3. A Task Grokking on Resnet-18
+In this experiment, the following issue is addressed:
+grokking is not exclusive to prime-field operations, nor is
+the transformer the only architecture that exhibits grokking.
+7
+
+[[p.8]]
+Beyond Progress Measures: Theoretical Insights into the Mechanism of Grokking
+Accuracy
+MED
+𝑃= 47
+Loss
+Accuracy
+MED
+𝑃= 79
+Loss
+Accuracy
+MED
+𝑃= 211
+Loss
+Accuracy
+MED
+𝑃= 379
+Loss
+Epoch
+Epoch
+Epoch
+Figure 5. Performance of MED under different prime numbers.
+To amplify the changes in the MED, we omitted the 1
+p coefficient
+defined in Definition 4.2 which means we did not take the average
+here. It can be observed in all four groups of experiments that the
+MED and test loss have consistent changing trends.
+Indeed, our proof shows that the transformer itself is not
+strictly necessary. The critical insight is that neither the
+architecture nor the task solely determines the occurrence
+of grokking; rather, it is governed by specific properties of
+both the architecture and the task.
+According to our theorem, the necessary condition for
+grokking is that the task’s input exhibits a suitable represen-
+tational structure and that the network has a corresponding
+property structure. In the prime-field operation task, this
+representational structure is a linear periodic structure. As
+is well-known, convolutional networks tend to destroy lin-
+earity due to pooling layers, which explains the lack of a
+prominent grokking phenomenon in these networks. Guided
+by our theoretical understanding and the features of convolu-
+tion, we construct a dataset that ultimately induces grokking
+in a ResNet-18.
+To create a dataset that induces grokking in ResNet-18,
+the shallow convolutional layers are configured to extract
+local features, the deep convolutional layers perform feature
+operations, and the deeper layers maintain linear features.
+The task is defined as follows: first, a dictionary for image
+classification is constructed by recording n images and
+their corresponding categories, with categories represented
+by integers from 1 to n. Each image is then divided into
+four parts, with each part embedded into an image from the
+dictionary such that the category of the resulting image is
+the sum of the categories of the four regions. This process
+generates a dataset of size n4. Detailed instructions are
+provided in Figure 6.
+We use the ResNet-18 model implemented in PyTorch, the
+The Dictionary:
+Examples:
+3+9+8+8=28
+3+5+11+0=19
+Shape 1
+Shape 3
+Shape 4
+Shape 5
+Shape 6
+Shape 7
+Shape 8
+Shape 9
+Shape 10
+Shape 11
+Shape 12
+Figure 6. Structure of the Data Set. The left side of the figure
+illustrates our dictionary, while the right side provides an example
+of a generated sample.
+0
+0.2
+0.4
+0.6
+0.8
+1
+0
+1000
+2000
+3000
+4000
+5000
+6000
+Accuracy
+Epoch
+Train Accuracy
+Test Accuracy
+Overfitting
+Grokking
+Figure 7. The Grokking Phenomenon on Resnet-18. The train-
+ing accuracy reaches 1 after approximately 100 epochs, while the
+test accuracy fluctuates between 0.3 and 0.4 for about 2800 epochs
+before rapidly rising to 1.
+Adam optimizer, a learning rate of 10−3, and a weight decay
+coefficient of 10−4. The dataset is configured as described
+in Figure 6. The dictionary contains 11 entries in total, al-
+lowing for the generation of 14,641 samples with 25% of the
+data randomly selected as the training set. The experimental
+results are presented in Figure 7.
+7. Conclusion
+In this paper, we systematically studied the grokking phe-
+nomenon of computational tasks on prime domains and
+analyzed the reasons behind the increase in test accuracy.
+We decomposed this increase into two parts: the uniformity
+brought about by weight decay, and the further accuracy im-
+provement resulting from the interaction of that uniformity
+with the training set distribution. We proved these points
+rigorously and verified them through detailed experiments.
+We also noted that this uniformity should be interpreted as
+representation uniformity rather than a concept restricted
+to the embedding space, implying that both model architec-
+ture and task jointly determine how uniformity manifests.
+Based on this, we proposed an effective progress measure
+for prime-domain tasks and designed a ResNet-18 grokking
+task, extending beyond prior work on shallow networks
+and Transformers. Our findings suggest that for cognitively
+bounded domains, structured data can be more beneficial
+than larger data volumes.
+8
+
+[[p.9]]
+Beyond Progress Measures: Theoretical Insights into the Mechanism of Grokking
+Impact Statement
+This work aims to improve the understanding of the spe-
+cial generalization behavior of deep networks. This paper
+points out that training sets with good structure distribu-
+tion can achieve better generalization effect under the effect
+of weight decay. Therefore, it may affect the subsequent
+performance-oriented models to increase the number of
+training rounds, thus resulting in a waste of computing re-
+sources.
+References
+Barak, B., Edelman, B., Goel, S., Kakade, S., Malach,
+E., and Zhang, C. Hidden progress in deep learning:
+Sgd learns parities near the computational limit. In Adv.
+Neural Inform. Process. Syst. (NeurIPS), volume 35, pp.
+21750–21764, 2022.
+Brin, M. and Stuck, G. Introduction to Dynamical Systems.
+Cambridge University Press, 2002. ISBN 978-1-139-
+43397-6.
+Chen, R., Zhang, H., Liang, S., Li, J., and Cao, X. Less is
+more: Fewer interpretable region via submodular subset
+selection. In Int. Conf. Learn. Represent. (ICLR), 2024.
+Clauw, K., Stramaglia, S., and Marinazzo, D. Information-
+theoretic progress measures reveal grokking is an emer-
+gent phase transition. arXiv preprint arXiv:2408.08944,
+2024.
+Furuta, H., Minegishi, G., Iwasawa, Y., and Matsuo, Y.
+Interpreting grokked transformers in complex modular
+arithmetic. arXiv preprint arXiv:2402.16726, 2024.
+Gromov, A. Grokking modular arithmetic. arXiv preprint
+arXiv:2301.02679, 2023.
+Hanin, B. and Rolnick, D. Complexity of linear regions in
+deep networks. In Chaudhuri, K. and Salakhutdinov, R.
+(eds.), Proceedings of the 36th International Conference
+on Machine Learning, ICML, Proceedings of Machine
+Learning Research, pp. 2596–2604. PMLR, 2019.
+He, K., Zhang, X., Ren, S., and Sun, J. Deep residual
+learning for image recognition. In IEEE Conf. Comput.
+Vis. Pattern Recog. (CVPR), pp. 770–778, 2016.
+He, T., Doshi, D., Das, A., and Gromov, A. Learning to
+grok: Emergence of in-context learning and skill com-
+position in modular arithmetic tasks.
+arXiv preprint
+arXiv:2406.02550, 2024.
+Huang, Y., Hu, S., Han, X., Liu, Z., and Sun, M. Unified
+view of grokking, double descent and emergent abilities:
+A perspective from circuits competition. arXiv preprint
+arXiv:2402.15175, 2024.
+Humayun, A. I., Balestriero, R., and Baraniuk, R. Deep
+networks always grok and here is why. In Int. Conf. Mach.
+Learn. (ICML), 2024.
+Kunin, D., Raventos, A., Domin´e, C. C. J., Chen, F., Klindt,
+D., Saxe, A. M., and Ganguli, S. Get rich quick: exact
+solutions reveal how unbalanced initializations promote
+rapid feature learning. In High-dimensional Learning
+Dynamics 2024: The Emergence of Structure and Rea-
+soning.
+Lee, J., Kang, B. G., Kim, K., and Lee, K. M. Grokfast:
+Accelerated grokking by amplifying slow gradients. arXiv
+preprint arXiv:2405.20233, 2024.
+Liu, Z., Kitouni, O., Nolte, N. S., Michaud, E., Tegmark,
+M., and Williams, M. Towards understanding grokking:
+An effective theory of representation learning. In Adv.
+Neural Inform. Process. Syst. (NeurIPS), volume 35, pp.
+34651–34663, 2022.
+Lyu, K., Jin, J., Li, Z., Du, S. S., Lee, J. D., and Hu, W.
+Dichotomy of early and late phase implicit biases can
+provably induce grokking. In Int. Conf. Learn. Represent.
+(ICLR), 2024.
+Mallinar, N., Beaglehole, D., Zhu, L., Radhakrishnan, A.,
+Pandit, P., and Belkin, M. Emergence in non-neural mod-
+els: grokking modular arithmetic via average gradient
+outer product. arXiv preprint arXiv:2407.20199, 2024.
+Miller, J., Gleeson, P., O’Neill, C., Bui, T., and Levi,
+N. Measuring sharpness in grokking. arXiv preprint
+arXiv:2402.08946, 2024.
+Mohamadi, M. A., Li, Z., Wu, L., and Sutherland, D. J. Why
+do you grok? a theoretical analysis of grokking modular
+addition. arXiv preprint arXiv:2407.12332, 2024.
+Nanda, N., Chan, L., Lieberum, T., Smith, J., and Stein-
+hardt, J. Progress measures for grokking via mechanistic
+interpretability. In Int. Conf. Learn. Represent. (ICLR),
+2023.
+Park, Y., Kim, M., and Kim, Y. Acceleration of grokking
+in learning arithmetic operations via kolmogorov-arnold
+representation. arXiv preprint arXiv:2405.16658, 2024.
+Power, A., Burda, Y., Edwards, H., Babuschkin, I., and
+Misra, V.
+Grokking: Generalization beyond overfit-
+ting on small algorithmic datasets.
+arXiv preprint
+arXiv:2201.02177, 2022.
+Song, K., Tan, Z., Zou, B., Ma, H., and Huang, W. Unveil-
+ing the dynamics of information interplay in supervised
+learning. In Int. Conf. Mach. Learn. (ICML), 2024.
+9
+
+[[p.10]]
+Beyond Progress Measures: Theoretical Insights into the Mechanism of Grokking
+Thilak, V., Littwin, E., Zhai, S., Saremi, O., Paiss, R., and
+Susskind, J. M. The slingshot mechanism: An empiri-
+cal study of adaptive optimizers and the grokking phe-
+nomenon. In Has It Trained Yet? NeurIPS 2022 Work-
+shop, 2022.
+Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones,
+L., Gomez, A. N., Kaiser, L., and Polosukhin, I. Attention
+is all you need. In Adv. Neural Inform. Process. Syst.
+(NeurIPS), pp. 5998–6008, 2017.
+Wang, B., Yue, X., Su, Y., and Sun, H. Grokked transform-
+ers are implicit reasoners: A mechanistic journey to the
+edge of generalization. arXiv preprint arXiv:2405.15071,
+2024.
+Yunis, D., Patel, K. K., Wheeler, S., Savarese, P., Vardi, G.,
+Livescu, K., Maire, M., and Walter, M. R. Approaching
+deep learning through the spectral dynamics of weights.
+arXiv preprint arXiv:2408.11804, 2024.
+Zhao, H., Yang, F., Shen, B., and Du, H. Towards uncover-
+ing how large language model works: An explainability
+perspective. arXiv preprint arXiv:2402.10688, 2024.
+Zhou, Z., Zhang, Y., and Xu, Z.-Q. J. A rationale from
+frequency perspective for grokking in training neural net-
+work. arXiv preprint arXiv:2405.17479, 2024.
+Zhu, X., Fu, Y., Zhou, B., and Lin, Z. Critical data size
+of language models from a grokking perspective. arXiv
+preprint arXiv:2401.10463, 2024.
+10
+
+[[p.11]]
+Beyond Progress Measures: Theoretical Insights into the Mechanism of Grokking
+A. Notations
+The notations used throughout this article are summarized in Table 2.
+Table 2. Some important notations used in this paper.
+Notation
+Description
+mod
+The remainder when an integer is divided by p
+Zp
+The field of prime number p {0, 1, 2..., p}
+Z+
+The set of positive integers
+f(i, j)
+A two-variable polynomial function
+r(i, j)
+The remainder of f(i, j) modulo p by r(i, j)
+Id
+Identity operator, Id(x) = x
+l, lO, lV , l1, l2
+Linear operator
+n
+Normalization operator
+r
+Truncation operator, set the components in a specific subspace to 0
+βQK
+Bilinear operator
+X
+Input token collection
+ϕ
+The embedding function which combines word embedding and position embedding
+ϕ(n)
+Embedding function after n epochs’ updating
+×
+Cartesian product
+I × J
+The Cartesian product of I and J, representing the entire data set
+∼
+A equivalence relation in sets
+S/ ∼
+The quotient of the set S with respect to the equivalence relation ∼, whose elements are subsets of S
+I′ × J′
+The Cartesian product of I′ and J′, representing the training data set
+I′′ × J′′
+The Cartesian product of I′′ and J′′, representing the test data set
+ci
+The vector representing the optimization direction
+ϵi
+The acceptable error distance of the model
+∥· ∥
+Operator norm
+∥· ∥F
+Frobeniums norm
+W
+The weight decay term
+E
+The critical value of weight decay
+Ω
+Formal definition, set of all parameters when W < E
+P(·)
+Probability Function
+α, frac
+Training set ratio
+prop
+The proportion of the set that the training set can cover within a certain Manhattan distance in the overall data set
+E[·]
+Mathematical expectation
+R, Rr
+the set of labels
+θr
+The value corresponding to the label r
+Ωr
+The set corresponding to the label r
+1Ωr
+The characteristic function of set Ωr
+Conv(A)
+The convex hull of set A
+B. Proof of Theorem in Section 3
+B.1. Proof of Lemma 3.2
+Proof. If the model produces the correct output, then
+Softmax(¯ci,j) −r(i, j) = 0.
+Let
+Vi = { x ∈Rn | xi > xj for all j̸ = i}.
+It follows that ¯ci,j ∈Vr(i,j). When n is sufficiently large, the orthogonality of ¯ci,j becomes pronounced, making it possible
+to find a suitable vector within Vi. Concretely, denote by Br the inscribed sphere of Vi with radius r. By applying an
+11
+
+[[p.12]]
+Beyond Progress Measures: Theoretical Insights into the Mechanism of Grokking
+appropriate regular mapping, all the ¯ci,j can be placed within this sphere Br. In that case, the center and radius of Br
+are precisely the vectors ci and ϵi we seek. Note that they are not unique, as there may be other valid choices for the
+center-radius pair.
+Therefore, this lemma essentially states that tokens belonging to the same class are ultimately drawn into the same cone.
+B.2. Proof of Lemma 3.4
+Proof. The operator norm of l is defined as:
+∥l∥=
+sup
+∥x∥2̸=0
+∥l(x)∥2
+∥x∥2
+=
+sup
+∥x∥2=1
+∥Mx∥2,
+where M is the matrix representation of l.
+The Frobenius norm of M is:
+∥M∥F =
+v
+u
+u
+t
+m
+X
+i=1
+n
+X
+j=1
+|Mij|2.
+For any vector x ∈Rn, we have:
+∥Mx∥2
+2 =
+m
+X
+i=1
+
+
+n
+X
+j=1
+Mijxj
+
+
+2
+.
+By the Cauchy-Schwarz inequality:
+∥Mx∥2
+2 ≤
+m
+X
+i=1
+
+
+n
+X
+j=1
+M 2
+ij
+
+∥x∥2
+2 = ∥M∥2
+F ∥x∥2
+2.
+Taking the square root:
+∥Mx∥2 ≤∥M∥F ∥x∥2.
+For ∥x∥2 = 1, taking the supremum over x:
+∥l∥=
+sup
+∥x∥2=1
+∥Mx∥2 ≤∥M∥F .
+The Frobenius norm of M can be expressed in terms of its singular values. Let the singular value decomposition of M be:
+M = UΣV ⊤,
+where U ∈Rm×m and V ∈Rn×n are orthogonal matrices, and Σ is a diagonal matrix with singular values {σi}.
+The Frobenius norm is:
+∥M∥2
+F =
+min{m,n}
+X
+i=1
+σ2
+i .
+The operator norm is the largest singular value:
+∥l∥= ∥M∥= σmax.
+Thus:
+∥M∥2
+F =
+min{m,n}
+X
+i=1
+σ2
+i ≤min{m, n} · σ2
+max = min{m, n} · ∥l∥2.
+12
+
+[[p.13]]
+Beyond Progress Measures: Theoretical Insights into the Mechanism of Grokking
+Taking the square root:
+∥M∥F ≤
+p
+min{m, n}∥l∥.
+Combining the results:
+∥l∥≤∥M∥F ≤
+p
+min{m, n}∥l∥.
+B.3. Proof of Theorem 3.5
+Proof. Recall definitions in Section 3 that
+¯ϕ(cls) = Id(ϕ(cls)) + l1 ◦r ◦l2(ϕ(cls)) +
+Id + l1 ◦r ◦l2
+
+◦lO ◦
+
+n ◦
+
+X
+t∈{i,j,cls}
+βQK
+ϕ(t), ϕ(cls)
+
+lV
+ϕ(t)
+
+.
+Removing the constant (invariant) terms from this expression yields:
+¯ϕ(0) =
+Id + l1 ◦r ◦l2
+
+◦lO ◦
+
+n ◦
+βQK
+ϕ(i), ϕ(cls)
+
+lV
+ϕ(i)
+
++ βQK
+ϕ(j), ϕ(cls)
+
+lV
+ϕ(j)
+
+.
+Since addition and subtraction of linear transformations remain linear, we write:
+¯ϕ(cls) = r′ ◦l′ϕ(i)
+
++ r′′ ◦l′′ϕ(j)
+
+,
+where r′ and r′′ are truncation operators, and l′ and l′′ are linear operators.
+Owing to the widespread usage of normalization layers, it is reasonable to assume
+∥l′∥≈∥l′′∥.
+From Lemma 3.2, it follows that
+ r′ ◦l′ϕ(i)
+
++ r′′ ◦l′′ϕ(j)
+
+−c′
+r(i,j)
+ < ϵ′
+r(i,j).
+This directly implies
+∥ϕ(i) + ϕ(j) −kr(i,j)∥< δr(i,j),
+for appropriate choices of kr(i,j) and δr(i,j).
+As the size of A × B grows, the set of admissible vectors {ki} converges toward a single point, and the corresponding
+δi values shrink accordingly. Hence, while ki and δi are not strictly unique for finite |A × B|, they become more tightly
+constrained as |A × B| increases.
+In essence, this argument establishes that if the model converges correctly, the linear operations (subject to truncation and
+normalization) enforce an approximate uniform embedding in the deeper layers.
+B.4. Proof of Theorem 3.8
+Proof. We denote the set of linear operators involved in the model as L. According to Lemma 3.4 and Theorem 3.5, we can
+regard the model update after the training accuracy reaches 1 as the following optimization problem:
+min
+X
+l∈L
+∥l∥
+with
+ r′ ◦l′ϕ(i)
+
++ r′′ ◦l′′ϕ(j)
+
+−c′
+r(i,j)
+ < ϵ′
+r(i,j)
+holds for any element in I × J/ ∼.
+Even with operator simplification, this problem is still extremely complicated due to the constraints. To address this question,
+we first consider the optimization problem under the constraints provided only for one element in I × J/sim.
+13
+
+[[p.14]]
+Beyond Progress Measures: Theoretical Insights into the Mechanism of Grokking
+Lemma B.1. Let V, W be real Euclidean spaces, let l : V →W be a linear map, and fix a prime p ≥2. Suppose we have
+vectors x0, x1, . . . , xp−1 ∈V satisfying
+m ≤∥xi∥≤M
+for all 0 ≤i ≤p −1,
+where 0 < m ≤M < ∞. Let r ∈W be a nonzero vector. Assume the constraint
+i + j ≡0 (mod p)
+=⇒
+l(xi) + l(xj) = r.
+Then there exists a linear map l satisfying the above constraint for which the operator norm ∥l∥(in the Euclidean/2-norm
+sense) attains its minimum possible value, and
+min
+l
+ =
+∥r∥
+2 M .
+Proof. First, note that for each pair (i, j) with i + j ≡0 (mod p), we must have
+l(xi) + l(xj) = r,
+in particular, taking i, j = 0 yields 2 l(x0) = r, so l(x0) = r/2. For i̸ = 0, we require l
+xi + xp−i
+
+= r. Hence each sum
+xi + xp−i must be mapped to r.
+To minimize ∥l∥, we seek to maximize the norm of any input v ∈V for which l(v) = r. Here, v can be chosen as xi + xp−i.
+By the bound ∥xi∥≤M, we know
+xi + xp−i
+ ≤∥xi∥+ ∥xp−i∥≤M + M = 2 M.
+Thus the largest possible norm of xi + xp−i is 2M if we choose ∥xi∥= ∥xp−i∥= M and align them in the same direction.
+A direct construction is: pick a single nonzero vector x⋆∈V with ∥x⋆∥= M and set xi = x⋆for all i. Then
+xi + xp−i = 2 x⋆, which has norm 2M. Define a rank-1 operator l by
+l(w) = ⟨w, 2x⋆⟩
+∥2x⋆∥2 r = ⟨w, 2x⋆⟩
+4 M 2
+r.
+Since ∥2x⋆∥= 2M, we have l(2x⋆) = r and therefore l(xi) + l(xp−i) = l(2x⋆) = r for all pairs (i, p −i).
+Finally, we verify that this construction indeed minimizes ∥l∥. For any linear operator l, if l(v) = r, then
+∥l∥= sup
+w̸=0
+∥l(w)∥
+∥w∥
+≥∥l(v)∥
+∥v∥
+= ∥r∥
+∥v∥.
+Since ∥v∥≤2M for our constraint, the infimum of ∥l∥cannot be smaller than ∥r∥
+2M . The above rank-1 construction achieves
+exactly that norm:
+l
+ =
+∥r∥
+∥2x⋆∥2 sup
+w̸=0
+|⟨w, 2x⋆⟩|
+∥w∥
+=
+∥r∥
+4 M 2 ∥2x⋆∥=
+∥r∥
+2 M .
+Hence ∥r∥
+2M is exactly the minimal possible value for ∥l∥.
+This lemma tells us that for a single constraint, the minimum value of weight decay corresponds to an embedding that is
+specific distributed on a smooth manifold of n −1 dimensions.
+This implies Pp−1
+i=0 ∥ϕ(i + 1) −ϕ(i)∥will decrease within the optimization process. In this way we can get the desired
+results.
+Finally, we consider the general form of f(i, j), which means that we need to change the constraints in the lemma to for
+each pair (i, j) with f(i, j) ≡0 (mod p), we must have
+l(xi) + l(xj) = r,
+Here, the general f(i,j) cannot guarantee that the manifold has a good structure, so our theorem always holds, but the
+grokking phenomenon may not occur.
+14
+
+[[p.15]]
+Beyond Progress Measures: Theoretical Insights into the Mechanism of Grokking
+B.5. Proof of Theorem 3.10
+Proof. According to Theorem 3.5, for i ∈I′′,j ∈J′′, if the model outputs the correct r(i,j), we should have:
+∥ϕ(i) + ϕ(j) −kr(i,j)∥< δr(i,j).
+Using the triangle inequality we could get:
+∥ϕ(i) + ϕ(j) −kr(i,j)∥≤∥ϕ(i) + ϕ(j) −ϕ(i′) −ϕ(j′)∥+ ∥ϕ(i′) + ϕ(j′) −kr(i,j)∥
+If (i, j) ∼(i′, j′) we use Theorem 3.8
+∥ϕ(i) + ϕ(j) −kr(i,j)∥≤|i −i′ + j −j′|δ + δ′
+r(i,j)
+This proves case (i), the proof of case (ii) is similar.
+B.6. Proof of Theorem 3.12
+Proof. Consider a two-dimensional grid of size p × p, yielding N = p2 distinct points (or pairs). Suppose we randomly
+select a subset of these points as the training set, whose size is m = α × N for some ratio 0 ≤α ≤1. We say that a grid
+point (i, j) is covered by a training point (i′, j′) if the Manhattan distance
+d
+(i, j), (i′, j′)
+
+= |i −i′| + |j −j′|
+is strictly less than some threshold k. We define the coverage set for a single training point (i′, j′) as
+C(i′, j′) =
+n
+(i, j) : |i −i′| + |j −j′| < k
+o
+.
+Each training point thus covers exactly C points in the grid, where
+C = 1 +
+k−1
+X
+d=1
+4d.
+We wish to determine how large α must be for the probability of full coverage—i.e., every point in the grid is covered by at
+least one training point—to be close to 1.
+Let α be the fraction of points selected in the training set, and let m = α × N be the size of this training set. For any fixed
+point (i, j), the probability that this point is covered by at least one training point is
+Pcover ≈1 −
+
+1 −C
+N
+m
+.
+Each training point independently covers a fraction C
+N of all points, assuming a uniform sampling from the N grid points.
+Hence, the probability that a single training point does not cover (i, j) is 1−C
+N . If we select m training points independently
+and uniformly at random, then the probability that none of them cover (i, j) is approximately
+
+1 −C
+N
+m
+.
+Consequently, the probability that (i, j) is covered by at least one training point becomes
+1 −
+
+1 −C
+N
+m
+.
+We further leverage the union bound to argue about the probability of full coverage of all N points:
+15
+
+[[p.16]]
+Beyond Progress Measures: Theoretical Insights into the Mechanism of Grokking
+The probability of full coverage satisfies
+Pfull = Pr
+all N points are covered
+
+≥1 −N
+
+1 −C
+N
+m
+.
+By the union bound,
+Pr
+∪(i,j)[point (i, j) not covered]
+
+≤
+X
+(i,j)
+Pr[point (i, j) not covered] = N
+
+1 −C
+N
+m
+.
+Hence,
+Pfull = 1 −Pr
+∪(i,j)[point (i, j) not covered]
+
+≥1 −N
+
+1 −C
+N
+m
+.
+A simple approach is to require the expected number of uncovered points to be less than 1, which gives
+N ×
+1 −C
+N
+m
+< 1.
+Taking natural logarithms on both sides and using the approximation ln(1 −x) ≈−x when x is small, we obtain
+ln(N) −m C
+N < 0
+=⇒
+m > N
+C ln(N).
+Since m = αN, this yields
+α >
+1
+C ln(N) =
+1
+C 2 ln(p).
+C. Understanding Model Behavior Using Dynamical Systems
+In this appendix, we present several more complex concepts in dynamic system modeling, employing purely formal notations
+to link the model with system optimization. Dynamical systems give us a new perspective on classification models. We can
+understand the model’s characteristic markers as the state vector of the dynamical system. Under this understanding, progress
+measure can be regarded as the analysis of the state markers, so the Poincare section corresponds to local complexity, and
+Fourier decomposition corresponds to signal analysis.
+Definition C.1 (Dynamical system). The following form of equations are what we refer to as a dynamical system
+dx
+dt = f(x, t; µ),
+x →g(x; µ),
+with x ∈U ⊂Rn, t ∈R1, and µ ∈V ⊂Rp, where U and V are open sets in Rn and Rp.
+The core of dynamical systems research lies in understanding the properties of phase space and the long-term behavior of
+trajectories.
+Definition C.2 (Phase space and equilibrium solution). For a dynamical system dx
+dt = f(x, t; µ), some interval I ⊂R1 into
+Rn, which we represent as x : (I →Rn)
+t →x(t) with dx
+dt = f(x, t; µ) satisfied. The map x called a trajectory and the
+space of the curve called the phase space of the dynamical system. The long-term behavior of dynamical systems is often
+closely related to their equilibrium points. Equilibrium points are these x make f(x, t; µ) = 0.
+We consider a deep learning model with n layers, where each layer corresponds to a manifold mapping fn(x; ωn) with ωn
+represents the parameter set of the n-th layer. Here, the term ”layer” refers to the component that induces the manifold
+mapping, and does not necessarily denote a specific layer. Let the loss function be denoted as L. Following the approach in
+this paper, we use measures to handle the dataset. We denote the embedding of the dataset, considering each token in the
+embedding layer as a high-dimensional vector in Rn. We denote the empirical measure corresponding to these points in Rn
+as ν.
+16
+
+[[p.17]]
+Beyond Progress Measures: Theoretical Insights into the Mechanism of Grokking
+Definition C.3. The empirical measure µ in Rn for a dataset with N data points is defined as:
+µ = 1
+N
+N
+X
+i=1
+δxi,
+where xi ∈Rn denotes the high-dimensional vectors corresponding to each data point, and δxi represents the Dirac measure
+centered at xi.
+We denote the functional relationships involved in the backward process as ∂L and ∂fn, the model’s training process is
+equivalent to the following equation:
+dν
+dt =
+n
+Y
+i=1
+∂fi∂L,
+dωk
+dt =
+n
+Y
+i=k+1
+∂fi∂L.
+Now, we still lack a method for the quantitative description of a task. We assume that the training (or pre-training) task of
+the model corresponds to a kernel function K and a discriminative equation.
+Definition C.4. K : Ω× RnRightarrowR is referred to as the kernel function corresponding to the training task if
+Z
+Rn
+K(x,
+n
+Y
+i=1
+fi ◦dν) = 1,
+with x ∈Ωmeans the model training has succeeded.
+The issues corresponding to the phenomena of delayed generalization and emergence can be formulated as follows:
+Definition C.5 (Delayed generalization). For the family of empirical measures {νi}i∈{1,...,N}, delayed generalization
+means there exist a positive integer n < N such that:
+Z
+Rn
+K(x,
+n
+Y
+i=1
+fi ◦dνn) = 1 ⇔
+Z
+Rn
+K(x,
+n
+Y
+i=1
+fi ◦dνN) = 1.
+Definition C.6 (Emergence). For the family of kernel functions {Ki}i∈{1,...,N}, emergence means there exist a positive
+integer n < N such that:
+Z
+Rn
+Kn(x,
+n
+Y
+i=1
+fi ◦dν) = 1 ⇔
+Z
+Rn
+Ki(x,
+n
+Y
+i=1
+fi ◦dν) = 1, ∀i ∈{1...N}.
+Specifically for the task of arithmetic over prime numbers, we can design the signature to fall into the cone Vi and its
+original image. Thus, the parameters updated by each sample point have overlaps. Therefore, if we assume that a time step
+corresponds to an epoch of parameter updates, it becomes challenging to formulate a complete function f(x, t; µ), so we
+establish the dynamical system model corresponding to each individual sample for the task.
+dWU
+dt
+=
+p−1
+X
+i=0
+γie(i)(Wx)T ,
+(8)
+dW
+dt =
+d
+X
+i=0
+(γWU)i,:e(i)xT ,
+(9)
+dx
+dt = γWUW.
+(10)
+17
+
+[[p.18]]
+Beyond Progress Measures: Theoretical Insights into the Mechanism of Grokking
+with ei represents the ith standard unit vector, x represents the vector obtained by concatenating the three embedding vectors
+corresponding to (i, j, p+). This model can be generalized to general classification tasks. Additionally, let us denote the
+reachable region Ωof the model’s updating process as the state space of the dynamical system. Ωis a finite open set.
+One of the things we’ve been emphasizing is that each sample of a test set determines a corresponding dynamical system. In
+this task, due to the simplicity of the model architecture, these dynamical systems have similar phase space structures (only
+one affine transformation from each other). Using this similarity, we can define a family of transformations that project
+a higher-dimensional phase space onto some lower-dimensional phase spaces (Rn →Rm) to simplify our study of the
+properties of the system.
+For the (8)-10, we define a mapping family {Fc,i,j,p} dependent on the entire sample set.
+Definition C.7. For the sample (i, j, p+) →c, we define a map Fs,i,j,p, s = 1, 2, ..., p that it maps x, W, WU in (8)-10 into
+three scalars x, w, u with equations
+dx
+dt = −(xwu −δs,c)wu,
+(11)
+dw
+dt = −(xwu −δs,c)xu,
+(12)
+du
+dt = −(xwu −δs,c)xw.
+(13)
+The δs,c mentioned above is a Kronecker symbol.
+Theorem C.8. The map family defined above exists.
+The key idea of this theorem lies in quantifying the changes in task characteristics with model updates into a three-
+dimensional dynamical system. For the simplified dynamical system, we consider the properties of its trajectories within the
+unit cube [0, 1]3.
+Theorem C.9. The non-trivial attractors (equilibrium points) of the dynamical system defined by (11)-13 are all stable.
+Proof. Theorem C.8 is an existence theorem, which is used to ensure the existence of the framework for our method.
+We employ Urysohn’s Lemma from topology to establish the existence result here. Urysohn’s Lemma is a classical tool in
+topology, often used to demonstrate the construction of specific types of continuous functions within certain topological
+spaces.
+Lemma C.10 (Urysohn’s lemma). Let X be a normal topological space, and let A and B be two disjoint closed subsets of
+X. Then, there exists a continuous function f : X →[0, 1] such that f(A) = {0} and f(B) = {1}
+Remember that Vc = {x|xc > xi, ∀i̸ = c, 1 ≤i ≤p}, WuWx is a vector in Rp. After the model training is completed, we
+consider the convex hull of all vectors that lie within the cone Vc, denoted as Bc. And the complement of Vc in ¯Ωdenoted as
+Ac.
+Since Bc ⊂⊂Vc, Ac and Bc are two separable closed sets. Moreover, since every Euclidean space is a normal space, we can
+invoke Urysohn’s lemma. Thus, there exists a continuous function f : Rp →[0, 1] such that f(Ac) = {0}, f(Bc) = {1}.
+For a vector WuWx in Rp, we denote f(WuWx) = uwx.
+Now, we will employ a similar approach to derive the complete mapping that we require. Consider the vector space Rn
+and closed sets A′
+c,B′
+c such that WuA′
+c = Ac, WuB′
+c = Bc. Using Urysohn’s lemma like above we obtain there exists
+a continuous function f ′ : Rn →[0, 1] such that f ′(A′
+c) = {0}, f ′(B′
+c) = {1}. For a vector Wx in Rn, we denote
+f ′(WuWx) = wx. Similarly, we can obtain that the function f ′′ : Rn →[0, 1] and denote f ′′(x) = x.
+According to our definition, when the model makes a correct prediction, x = w = u = 1; when the model makes an
+incorrect prediction, x = 0. This satisfies the (11)-13 when s = c. When s̸ = c, we can use a similar approach by extracting
+a closed set from the high-dimensional cone Vs and applying the Urysohn lemma to it along with the remaining set. It
+should be noted that this time the complement set is mapped to 1, while the subset is mapped to 0.
+Theorem C.9 aims to demonstrate that the compressed dynamical system within the unit cube exhibits simple trajectory
+properties, thereby indicating that the complex, high-dimensional nature of the dynamical system is not a phenomenon that
+requires specific consideration for this task.
+18
+
+[[p.19]]
+Beyond Progress Measures: Theoretical Insights into the Mechanism of Grokking
+We take the following system of equations as an example, with similar reasoning applying to other cases.
+dx
+dt = (1 −xwu)wu,
+(14)
+dw
+dt = (1 −xwu)xu,
+(15)
+du
+dt = (1 −xwu)xw.
+(16)
+We first provide the precise definition and the criteria for determining the stability of equilibrium points in dynamical
+systems.
+Definition C.11. Consider an equilibrium point x∗of a dynamical system.
+• x∗is said to be stable if, for any ϵ > 0, there exists a δ > 0 such that if ∥x(0) −x∗∥< δ, then ∥x(t) −x∗∥< ϵ for all
+t ≥0.
+• x∗is said to be asymptotically stable if it is stable and there exists a δ′ > 0 such that if ∥x(0) −x∗∥< δ′, then
+limt→∞x(t) = x∗.
+• x∗is said to be unstable if it is not stable; that is, there exists an ϵ > 0 such that for any δ > 0, there exists an initial
+condition x(0) with ∥x(0) −x∗∥< δ but ∥x(t) −x∗∥≥ϵ for some t ≥0.
+To determine the stability category of an equilibrium point, the Lyapunov method is often used.
+Theorem C.12 ( Lyapunov’s stability theorem). Consider a dynamical system described by:
+dx
+dt = f(x),
+x ∈Rn,
+where x∗is an equilibrium point, i.e., f(x∗) = 0. To determine the stability of the equilibrium point x∗, one constructs a
+Lyapunov function V : Rn →R that satisfies the following conditions:
+1. V (x) > 0 for all x̸ = x∗, and V (x∗) = 0 (positive definiteness).
+2. The time derivative of V (x) along the trajectories of the system, given by ˙V (x) = ∇V · f(x), satisfies ˙V (x) ≤0
+(negative semi-definiteness).
+Then:
+• If there exists a Lyapunov function such that ˙V (x) < 0 for all x̸ = x∗, then the equilibrium point x∗is locally
+asymptotically stable.
+• If ˙V (x) ≤0, then the equilibrium point is stable in the sense of Lyapunov, but not necessarily asymptotically stable.
+• If no such Lyapunov function can be found, alternative methods must be used to analyze stability.
+For our equations we construct the function V (x, w, u) as follows:
+V (x, w, u) = (x −1)2 + (w −1)2 + (u −1)2.
+(17)
+It is obvious that V > 0 for all points in open unit cube and V = 0 when the system takes (1,1,1). Now we only need to
+verify that ˙V is semi-positive definite within the unit cube.
+˙V = (3xwu −wu −xu −xw)(1 −xwu)
+(18)
+It is easy to verify that all of its leading principal minors are non-positive, hence it is non-positive definite. So (1,1,1) is a
+stable equilibrium point.
+We can intuitively observe the simplicity of the structure of this dynamical system through visualization. We present the
+visualization results in Figure 8.
+19
+
+[[p.20]]
+Beyond Progress Measures: Theoretical Insights into the Mechanism of Grokking
+Figure 8. This figure directly show the phenomenon of points within the unit cube moving towards the equilibrium point (1,1,1) which is
+highlighted.
+The above theorem guarantees the existence of grokking.
+D. Supplementary Experiments
+D.1. Extra Discussion on Upper Limit of Accuracy
+Throughout the main text, our discussion of accuracy improvement has assumed that the model’s embedding dimension is
+sufficiently large to capture all necessary information. Naturally, reducing this dimensionality can severely compromise
+the model’s stability, particularly when the proportion of randomly selected training sets approaches the critical threshold
+described in Theorem 3.12. We therefore explore the consequences of this instability. Note that the experimental results
+here are highly dependent on the randomly selected training set structure and may be difficult to reproduce. In what follows,
+dmodel denotes the model’s embedding dimension, i.e., the token vector length and we take I = {0, 1, ..., p −1},J =
+{k, k + 1, ..., k + p −1}.
+First, we set p = 97 and k = 85. Under these conditions, grokking occurred more than 20,000 epochs earlier with
+dmodel = 256 compared to dmodel = 128. Next, we set p = 47 and k = 0 and observed that grokking took place over
+10,000 epochs sooner with dmodel = 256 than with dmodel = 64. These findings are illustrated in Figure 9.
+Next, we investigated the scenario p = 43 and k = 0. In contrast to the previous experiments, it is evident that increasing
+the model’s embedding dimension raises the final upper bound of test accuracy. Specifically, when the embedding dimension
+20
+
+[[p.21]]
+Beyond Progress Measures: Theoretical Insights into the Mechanism of Grokking
+p=97,k=85,dmodel =128
+p=97,k=85,dmodel =256
+p=47,k=0,dmodel =64
+p=47,k=0,dmodel =256
+Figure 9. (Left) We selected p = 97 and k = 85 and we found that grokking occurred over 20,000 epochs earlier with dmodel = 256
+compared to dmodel = 128. (Right) We selected p = 47 and k = 0 and we found that grokking occurred over 10,000 epochs earlier with
+dmodel = 256 compared to dmodel = 64.
+is set to 128, the test accuracy fluctuates around 0.7, but when the dimension is increased to 512, the test accuracy eventually
+reaches 0.99. These results are shown in Figure 10.
+However, the results mentioned above do not represent boundary cases. To observe behavior at the boundary, we continuously
+increased the value of k until grokking ceased to appear at lower embedding dimensions. Then, we further increased the
+embedding dimension. The outcome is striking: enlarging the embedding dimension led grokking to re-emerge. These
+findings are presented in Figure 11.
+This result is intuitive: a larger embedding dimension expands the recognition region of the cone, and there are more options
+for homogenization on a co-dimension-1 manifold. Consequently, the grokking phenomenon becomes more likely to occur.
+D.2. Other Operations over Prime Fields
+We have discussed the impact of choosing different f(i, j) on the upper bound of accuracy, and have also described that
+this does not affect the ability of the MED function to monitor the progress of parameter updates due to weight decay, and
+our subsequent experiments report this result. We selected five cases to represent this: x −y, xy, x2 + y2, x2 + xy + y2,
+x3 + y3, and x3 + xy + y3. Through the experiments, we found that our MED function is still exceptionally capable of
+tracking test loss. For detailed experiments, please refer to Figure12-19
+21
+
+[[p.22]]
+Beyond Progress Measures: Theoretical Insights into the Mechanism of Grokking
+(a) 128
+(b) 256
+(c) 512
+(d) 1024
+Figure 10. This figure aims to compare the impact of different embedding dimensions on the speed and upper limit of generalization. We
+selected the same number of epochs for all cases. We found that although increasing the embedding dimension from 512 to 1024 resulted
+in a decrease in the lower bound of the MED from around 80 to around 60, there was no significant improvement in generalization ability.
+22
+
+[[p.23]]
+Beyond Progress Measures: Theoretical Insights into the Mechanism of Grokking
+(a) 256
+(b) 512
+(c) 1024
+(d) 2048
+Figure 11. We discarded the case with an embedding dimension of 128 because it was identical to the plot for the 256-dimensional case.
+Note that we extended the number of epochs for the 256 and 512 dimensions to 200,000 to demonstrate that they had already reached the
+upper limit of their generalization abilities. When the embedding dimension was increased from 1024 to 2048, we observed a similar
+outcome to the previous experiment, with no noticeable change.
+23
+
+[[p.24]]
+Beyond Progress Measures: Theoretical Insights into the Mechanism of Grokking
+Figure 12. p = 97, k = 0, dmodel=128, x −y, the training set proportion is set to 0.3.
+Figure 13. p = 97, k = 0, dmodel=128, xy, the training set proportion is set to 0.3.
+Figure 14. p = 97, k = 0, dmodel=256, x2 + y2, the training set proportion is set to 0.2.
+Figure 15. p = 97, k = 0, dmodel=128, x3 + y3, the training set proportion is set to 0.2.
+24
+
+[[p.25]]
+Beyond Progress Measures: Theoretical Insights into the Mechanism of Grokking
+Figure 16. p = 97, k = 0, dmodel=128, x2 + xy + y2, the training set proportion is set to 0.3.
+Figure 17. p = 97, k = 0, dmodel=256, x2 + xy + y2, the training set proportion is set to 0.3.
+Figure 18. p = 97, k = 0, dmodel=256, x2 + xy + y2, the training set proportion is set to 0.4.
+Figure 19. p = 97, k = 0, dmodel=256, x3 + xy + y3, the training set proportion is set to 0.5.
+25
+
+[[p.26]]
+Beyond Progress Measures: Theoretical Insights into the Mechanism of Grokking
+E. Can Special Initialization Speed up Grokking?
+After thoroughly understanding the causes and monitoring methods of grokking, we will talk on a specific question: can
+special initialization speed up grokking? Structured initialization representation can be regarded as a special regularization
+technique, which is a consensus in representation learning.
+Since the occurrence of grokking implies thorough learning of the uniformity in the embedding space, our approach is to
+adjust the initial embedding values to facilitate this learning process. Specifically, we use a circulant matrix generated from
+a random vector to replace the embedding matrix, as expressed below:
+WE = Toeplitz(v, v′),
+(19)
+with Toeplitz represents the operation of generating a Toeplitz matrix, and v is a random vector. We have presented the
+experimental results in Figure 20
+.
+Figure 20. The experiments were conducted with p = 97, k = 0, and dmodel = 128. The left side shows the results with random
+embeddings, while the right side displays the results using the improved embedding method. From top to bottom, the training set
+proportions are 0.3, 0.25, and 0.2, respectively. The number of epochs required for grokking to begin on the right side is only half of that
+on the left side.
+26

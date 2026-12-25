@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>研究｜比较不同解释｜Grokking 研究导读</title>
+<meta name="description" content="Grokking（延迟泛化）论文群的中文互动导读：55 篇论文索引、六条研究专题、可交互的机制图解与原文定位。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script defer src="../assets/js/site.js?v=20261224"></script>
+
+<script defer src="../assets/js/curves.js?v=20261224"></script>
+<script defer src="../assets/js/modular.js?v=20261224"></script>
+
+</head>
+<body>
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="../index.html" aria-label="返回首页">
+      <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+        <path d="M1 8 H18 L27 23" fill="none" stroke="#C64B12" stroke-width="2.6"/>
+        <path d="M1 14 H22" fill="none" stroke="#3A6EA5" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="logo-text">Grokking 研究导读</span>
+        <span class="logo-sub">PHASE TRANSITION LAB NOTES</span>
+      </span>
+    </a>
+    <button class="btn-mini nav-toggle" aria-expanded="false" aria-controls="mainnav" onclick="
+      const n=document.getElementById('mainnav');const o=n.classList.toggle('open');
+      this.setAttribute('aria-expanded',o);">菜单</button>
+    <nav class="main" id="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../pages/route-beginner.html">入门路线</a>
+      <a href="../pages/topics.html">研究专题</a>
+      <a href="../pages/papers.html">论文索引</a>
+      <a href="../pages/figures.html">机制与实验</a>
+      <a href="../pages/timeline.html">时间线</a>
+      <a href="../pages/glossary.html">术语表</a>
+      <a href="../pages/about.html">关于与资料</a>
+    </nav>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="搜索论文 / 术语…"
+             autocomplete="off" aria-label="站内搜索"
+             data-rel="../">
+      <div class="search-results" id="search-results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="../index.html">首页</a><span class="sep">›</span>学习路线<span class="sep">›</span>研究｜比较不同解释
+</nav>
+
+<div class="wrap-narrow">
+  <h1>研究｜比较不同解释</h1>
+  <p class="lede">按研究问题组织专题，串联代表论文、验证、反例与开放问题。</p>
+  
+</div>
+
+<div class="paper-layout">
+  <div class="paper-main wrap-narrow" style="max-width:none">
+    <h2 id="sec-1"><span class="sec-no">§0</span>这条路线做什么</h2>
+<p>把 55 篇论文按<strong>研究问题</strong>组织成六个专题。每个专题给出：概念预备 → 机制图/对照 → 代表实验 → 反例与开放问题 → 深入阅读顺序。专题之间允许交叉（一篇论文可属多个专题），每篇论文详情页会说明归类依据，并区分<strong>明确引用</strong>（论文原文的引用关系）与<strong>编辑归类</strong>（本站的依据内容划分）。</p>
+<h2 id="sec-2"><span class="sec-no">§1</span>六个专题一览</h2>
+<table>
+<thead>
+<tr>
+<th>专题</th>
+<th>核心问题</th>
+<th>代表论文（非完整）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="topic-phenomena.html">现象与条件</a></td>
+<td>grokking 何时出现、何时消失？数据比例、wd、初始化、容量、先验各起什么作用？</td>
+<td>Power、Omnigrok、Zhu（临界数据规模）、Song &amp; Ye（容量）、Howe（表征先验）</td>
+</tr>
+<tr>
+<td><a href="topic-learns.html">模型学到了什么</a></td>
+<td>延迟期间内部形成了什么结构？如何用频谱/消融/干预验证？</td>
+<td>Nanda（时钟）、Zhong（披萨）、Gromov（解析解）、Chughtai（群表示）、Stander（陪集）、Furuta/Doshi（模多项式）</td>
+</tr>
+<tr>
+<td><a href="topic-delay.html">为什么泛化会延迟</a></td>
+<td>十一种解释假说各自成立的条件、预测与可区分证据</td>
+<td>Varma（电路效率）、Kumar（lazy→rich）、Lyu（隐式偏好）、Mohamadi（核区逃逸）、Humayun（区域迁移）、综述 §4</td>
+</tr>
+<tr>
+<td><a href="topic-observe.html">怎样提前观察和加速</a></td>
+<td>哪些指标能预测 grok？哪些干预能加速？指标用没用测试标签？</td>
+<td>Nanda（进度度量）、Notsawo（景观预测）、Clauw（信息论）、DeMoss（复杂度）、GrokFast、PassUntil（判据本身）</td>
+</tr>
+<tr>
+<td><a href="topic-boundaries.html">现象的边界</a></td>
+<td>模运算之外，grokking 还在哪里存在/变形/消失？</td>
+<td>Murty（语法）、Wang（推理）、He（ICL）、Zhu（LM）、Miller（非神经网络）、Prieto（数值稳定性）、PMLR2026（diffusion 不 grok）</td>
+</tr>
+<tr>
+<td>两篇深读</td>
+<td>见 CLOSE-READINGS 对照</td>
+<td>Humayun（几何视角）× Wang（电路视角）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sec-3"><span class="sec-no">§2</span>建议的研究式读法</h2>
+<p><strong>第一步：把判据握在手里。</strong> 读任何一篇新论文前，先问四个问题（本站归纳的核查清单）：
+1. 任务与划分是什么？（定长/变长、数据比例、测试集怎么构造）
+2. grokking 的<strong>判据</strong>是什么？（准确率阈值？损失骤降？别的指标？）阈值多少？
+3. 观察窗多长？有没有报告「不 grok 的 run」？
+4. 结论的适用范围：只对该设定成立，还是作者主张普适？</p>
+<p><strong>第二步：沿「解释—证据—反例」三角读。</strong> 每个专题页都按这个结构组织：先给机制图景（解释），再列能区分解释的实验（证据），最后列反例与未决问题。例如「为什么延迟」专题里，电路效率解释预测「wd 越大切换越早」，竞争解释预测「记忆/泛化准确率曲线可分解」，lazy→rich 解释预测「停留时间随初始化尺度对数增长」——三个预测在 Mohamadi、Kumar、Lyu 的定理里分别被证明或修正。</p>
+<p><strong>第三步：用交互实验把纸面结论压一遍。</strong> 每个专题页嵌有对应的交互图解（图解 1–7 在「机制与实验」页）。凡是标「教学模拟」的曲线，形态参照原文但参数不是测量值；凡是标「本地复现」的，代码与日志可查。</p>
+<h2 id="sec-4"><span class="sec-no">§3</span>领域演化的一条主线</h2>
+<p>55 篇论文按年份排开（见<a href="timeline.html">时间线</a>），有一条清晰的演化线：</p>
+<ul>
+<li><strong>2020–2021（前身）</strong>：catapult（大学习率相变）、非典型相变（统计物理）——「训练动态可以有相变」的思想已存在；</li>
+<li><strong>2022（发现）</strong>：Power 报告现象；Liu 有效理论、Thilak slingshot、Žunkovič 可解模型给出第一批解释；</li>
+<li><strong>2023（机制逆向）</strong>：Nanda 时钟算法、Gromov 解析解、Chughtai 普适性、Zhong 披萨算法、Varma 电路效率、Kumar lazy→rich——「延迟期间内部在发生什么」成为主战场；</li>
+<li><strong>2024（真实数据+理论严格化）</strong>：Humayun（CIFAR/Imagenette/Shakespeare）、Wang（隐式推理）、Zhu（LM 临界数据规模）、Mohamadi/Lyu（定理）——现象离开玩具世界，解释变成定理；</li>
+<li><strong>2025–2026（边界与统一）</strong>：Prieto（数值稳定性）、Carvalho（统计解释）、Song &amp; Ye（容量定律，NeurIPS 2026）、Howe（表征先验）、预训练 grokking（ICLR 2026）、diffusion 不 grok（ICML 2026）——开始划定现象的边界条件，并尝试统一框架。</li>
+</ul>
+<p>这条线的终点尚未到达：「grokking 是普适相变还是评估假象」「真实 LLM 预训练中的 grokking 与算法任务中的是否同一现象」都是开放问题（见各专题页的「开放问题」节）。</p>
+  </div>
+  <aside class="toc" aria-label="本页目录">
+    <div class="toc-title">本页目录</div>
+    <a class="" href="#sec-1">§0这条路线做什么</a>
+<a class="" href="#sec-2">§1六个专题一览</a>
+<a class="" href="#sec-3">§2建议的研究式读法</a>
+<a class="" href="#sec-4">§3领域演化的一条主线</a>
+    <div class="toc-title" style="margin-top:1.2rem">路线包含的论文</div>
+    
+  </aside>
+</div>
+
+</main>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div>
+      <strong>Grokking 研究导读与机制实验室</strong><br>
+      基于本地 55 篇 PDF 资料库构建 · 资料核验日期 2026-12-24<br>
+      正文为本站原创中文讲解；论文原文版权归原作者。原 PDF 仅在本地目录保存，本站不随附分发。
+    </div>
+    <div>
+      构建与验证说明见 <a href="../README.md">website/README.md</a><br>
+      <a href="../pages/about.html">方法论与来源标注</a> ·
+      <a href="../docs/PROGRESS.md">进度日志</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

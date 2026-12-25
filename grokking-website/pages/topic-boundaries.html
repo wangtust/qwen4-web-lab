@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>现象的边界｜研究专题｜Grokking 研究导读</title>
+<meta name="description" content="Grokking（延迟泛化）论文群的中文互动导读：55 篇论文索引、六条研究专题、可交互的机制图解与原文定位。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script defer src="../assets/js/site.js?v=20261224"></script>
+
+</head>
+<body>
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="../index.html" aria-label="返回首页">
+      <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+        <path d="M1 8 H18 L27 23" fill="none" stroke="#C64B12" stroke-width="2.6"/>
+        <path d="M1 14 H22" fill="none" stroke="#3A6EA5" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="logo-text">Grokking 研究导读</span>
+        <span class="logo-sub">PHASE TRANSITION LAB NOTES</span>
+      </span>
+    </a>
+    <button class="btn-mini nav-toggle" aria-expanded="false" aria-controls="mainnav" onclick="
+      const n=document.getElementById('mainnav');const o=n.classList.toggle('open');
+      this.setAttribute('aria-expanded',o);">菜单</button>
+    <nav class="main" id="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../pages/route-beginner.html">入门路线</a>
+      <a href="../pages/topics.html">研究专题</a>
+      <a href="../pages/papers.html">论文索引</a>
+      <a href="../pages/figures.html">机制与实验</a>
+      <a href="../pages/timeline.html">时间线</a>
+      <a href="../pages/glossary.html">术语表</a>
+      <a href="../pages/about.html">关于与资料</a>
+    </nav>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="搜索论文 / 术语…"
+             autocomplete="off" aria-label="站内搜索"
+             data-rel="../">
+      <div class="search-results" id="search-results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="../index.html">首页</a><span class="sep">›</span><a href="../pages/topics.html">研究专题</a><span class="sep">›</span>现象的边界
+</nav>
+
+<h1>现象的边界</h1>
+<p class="lede">从模运算到奇偶、语法、推理、上下文学习、预训练与非神经网络模型：哪些地方 grokking 存在、消失或变形。</p>
+<div class="badges">
+  <span class="badge b-teal">编辑归类</span>
+  <span class="badge">论文 22 篇</span>
+  <span class="badge b-solid-test">含精读论文</span>
+</div>
+
+<div class="paper-layout">
+  <div class="paper-main">
+    <h2 id="sec-1"><span class="sec-no">§1</span>概念预备：边界问题的三种问法</h2>
+<p>「grokking 的边界」= 现象在哪些任务/模型/目标下<strong>存在</strong>、<strong>变形</strong>、<strong>消失</strong>。三种问法：
+1. <strong>换任务</strong>：模运算之外——parity、语法、推理、图、变长输入输出、真实 LM——还有延迟泛化吗？判据分别是什么？
+2. <strong>换模型</strong>：非神经网络（高斯过程、随机森林、AGOP、张量网络、梯度提升）也能 grok 吗？
+3. <strong>换目标函数/训练范式</strong>：masked diffusion、预训练、上下文学习——现象对「怎么训」有多敏感？</p>
+<p>每篇边界论文都必须回答：<strong>它用什么判据宣称 grokking（或宣称没有）</strong>——这是跨论文比较的最大陷阱（任务书：「比较训练分布内、分布外和长度泛化，明确各论文使用的判据」）。</p>
+<h2 id="sec-2"><span class="sec-no">§2</span>机制图景：边界地图</h2>
+<p><strong>A. 变长输入/结构任务（structural grokking 一脉）</strong>
+- Murty（ACL 2023，开山）：语法句子（变长变结构），域内饱和后需超长训练才<strong>层级泛化</strong>；深度呈倒 U 型。判据：层级结构句子的准确率跃升。
+- Allen-Zhu &amp; Li（Physics of LM Part 1）：GPT 学数百 token 的 CFG；隐状态捕获结构、注意力≈动态规划——结构学习的内部图景。
+- Ahuja（TACL 2025）：LM 目标本身就是层级泛化的归纳偏置（无需 planted trees）；多规则子网络共存；贝叶斯视角。
+- Yedetore &amp; Kim（EMNLP 2024）：<strong>语义信号</strong>使层级泛化提前；纯形式训练走完整 grokking。
+- Qin（EMNLP 2025）：structural grokking = 线性 vs 层级子网络<strong>竞争</strong>；无竞争则立即学会、无延迟——把「延迟」归因于数据驱动的竞争而非普适规律。</p>
+<p><strong>B. 真实 LM 与预训练</strong>
+- Zhu（临界数据规模）：IMDb/Yelp 上构造 grokking；临界数据量假设。
+- ICLR 2026：首个真实 LLM 预训练 grokking 研究（记忆化完成 vs 下游起飞滞后）；无测试集监控。
+- NAACL 2025：复制能力的 grokking 形态；induction head 自浅入深；速度与 token 量无关。
+- He（NeurIPS 2024 Oral）：模算术任务族上 <strong>ICL 与技能组合的涌现</strong>——部分任务预训练、其余 OOD 测试；延迟泛化扩展到「记忆→上下文利用」。</p>
+<p><strong>C. 推理与知识</strong>
+- Wang（NeurIPS 2024，精读二）：组合/比较隐式推理只能靠 grokking 学会；ID/OOD 分开考；φ 定律；两种电路两种 OOD 命运。</p>
+<p><strong>D. Parity/布尔函数</strong>
+- Bhattamishra（ACL 2023）：sparse parity 上 robust grokking；语言简单变体上 transformer &gt; LSTM。
+- PMLR 2026（ICML 2026）：masked diffusion 目标下 k-parity <strong>不再 grok</strong>——目标函数重塑学习景观（隐式正则器视角）。</p>
+<p><strong>E. 非神经网络</strong>
+- Miller（TMLR 2024）：高斯过程/BNN/决策树/随机森林；模型复杂度匹配度框架。
+- Mallinar（ICML 2025 Oral）：AGOP/RFM 迭代特征学习 grok 模算术，学 block-circulant 特征。
+- Levi：线性估计器「会 grok 却不懂」。
+- Jeffares：树集成（梯度提升）的望远镜模型。
+- Žunkovič：细胞自动机规则 30 的可解模型（统计物理）。</p>
+<p><strong>F. 分布内/外/长度泛化的判据差异</strong>（本站归纳）
+- 算法任务：测试=全部未见组合（穷举）——判据最干净；
+- structural grokking：分布内句子 vs <strong>更长/更复杂结构</strong>句子——两种泛化分开报告；
+- Wang：ID（规则内新演绎）vs OOD（新原子事实上的演绎）——<strong>系统性泛化</strong>单列；
+- 预训练/ICLR2026：下游任务指标 vs 语言建模损失——判据最间接；
+- 阅读时先问：「它的测试集是怎么构造的？」</p>
+<h2 id="sec-3"><span class="sec-no">§3</span>代表实验与对照</h2>
+<table>
+<thead>
+<tr>
+<th>设定</th>
+<th>论文</th>
+<th>grokking 形态（已核实部分）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>语法层级泛化</td>
+<td>Murty</td>
+<td>域内饱和→超长训练→层级跃升；深度倒 U</td>
+</tr>
+<tr>
+<td>语义 vs 形式信号</td>
+<td>Yedetore &amp; Kim</td>
+<td>形式+语义→层级泛化提前</td>
+</tr>
+<tr>
+<td>竞争机制</td>
+<td>Qin</td>
+<td>有竞争→延迟；无竞争→立即学会</td>
+</tr>
+<tr>
+<td>隐式推理</td>
+<td>Wang</td>
+<td>组合/比较都 grok；OOD 命运分裂</td>
+</tr>
+<tr>
+<td>ICL 涌现</td>
+<td>He</td>
+<td>技能组合涌现伴随 grokking 式延迟</td>
+</tr>
+<tr>
+<td>LLM 预训练</td>
+<td>ICLR2026</td>
+<td>记忆化 vs 下游起飞滞后（细节待深读）</td>
+</tr>
+<tr>
+<td>复制能力</td>
+<td>NAACL2025</td>
+<td>grokking 形态；induction head 分层形成</td>
+</tr>
+<tr>
+<td>sparse parity</td>
+<td>Bhattamishra</td>
+<td>robust grok；架构差异</td>
+</tr>
+<tr>
+<td>diffusion k-parity</td>
+<td>PMLR2026</td>
+<td><strong>不 grok</strong>（目标函数效应）</td>
+</tr>
+<tr>
+<td>非神经网络</td>
+<td>Miller/Mallinar/Levi/Jeffares</td>
+<td>都能 grok（模型族各异）</td>
+</tr>
+<tr>
+<td>离散对数</td>
+<td>Vesterlund（预印本）</td>
+<td>首次系统 grok；staged 调度（未同行评审，谨慎引用）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sec-4"><span class="sec-no">§4</span>反例、边界与开放问题</h2>
+<ul>
+<li><strong>最强反例</strong>：PMLR2026——同一任务（k-parity）、换目标函数（masked diffusion）现象消失。说明 grokking 不是任务的内在属性，而是「任务×目标函数×优化器」的联合属性。</li>
+<li><strong>预印本风险</strong>：ResSquare 离散对数论文未经同行评审；ICLR2026 论文线上标题与本地 PDF 措辞略异（已记录）。本站对其结论降级处理。</li>
+<li><strong>开放问题</strong>：(1) 变长<strong>输出</strong>（seq2seq 生成）的受控 grokking 实验仍是空白（README 补采说明也指出）；(2) 预训练 grokking 与算法任务 grokking 是否同一机制（判据、指标、干预都未打通）；(3) 非神经网络 grokking 是否共享「记忆/泛化两解竞争」结构，还是纯核方法现象。</li>
+</ul>
+<h2 id="sec-5"><span class="sec-no">§5</span>深入阅读顺序</h2>
+<ol>
+<li>Murty（structural grokking 开山）→ 2. Qin（竞争解释）→ 3. Ahuja + Yedetore &amp; Kim（归纳偏置与信号）→ 4. Wang（推理，精读）→ 5. He（ICL）→ 6. Zhu + ICLR2026 + NAACL2025（真实 LM/预训练）→ 7. Miller + Mallinar（非神经网络）→ 8. PMLR2026（消失的案例）。交互验证：图解 6（隐式推理与 OOD）。</li>
+</ol>
+
+    <h2 id="papers"><span class="sec-no">§P</span>本专题论文</h2>
+    <p>按发表年份排序。归类依据见各详情页「论文关系」一节；「明确引用」指论文原文互相引用，「编辑归类」指本站依据内容归入。</p>
+    <div class="table-scroll">
+    <table class="data" id="topic-papers">
+      <thead><tr><th>年</th><th>论文</th><th>任务 / 模型</th><th>与本专题的关系（编辑归纳）</th></tr></thead>
+      <tbody>
+      
+      <tr>
+        <td class="num">2022</td>
+        <td><a href="../pages/paper-2210-01117-omnigrok-liu2022.html"><strong>Liu et al.（Omnigrok）</strong></a><br>
+            <span class="ref">Ziming Liu 等 3 人 · arXiv:2210.01117</span></td>
+        <td>real-data+op-tables<br><span class="ref">mlp+transformer</span></td>
+        <td>Omnigrok：推广到 QM9 等非算法数据（效应更弱）；训练/测试损失景观失配解释</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2022</td>
+        <td><a href="../pages/paper-2210-15435-phase-transitions-local-rules.html"><strong>Žunkovič &amp; Ilievski（局域规则）</strong></a><br>
+            <span class="ref">Bojan Žunkovič 等 2 人 · arXiv:2210.15435</span></td>
+        <td>cellular-automaton<br><span class="ref">solvable+tensor-network</span></td>
+        <td>局部规则（1D 规则 30）学习的 grokking 相变：临界指数与 grokking 时间分布的解析结果</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2023</td>
+        <td><a href="../pages/paper-2305-13673-physics-of-lm-part1-hierarchical-cfg.html"><strong>Allen-Zhu &amp; Li（CFG 层级）</strong></a><br>
+            <span class="ref">Zeyuan Allen-Zhu 等 2 人 · arXiv:2305.13673</span></td>
+        <td>hierarchical-cfg<br><span class="ref">gpt</span></td>
+        <td>Physics of LM Part 1：GPT 学数百 token 的 CFG 层级结构；隐状态捕获结构、注意力≈动态规划</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2023</td>
+        <td><a href="../pages/paper-2305-18741-structural-grokking-murty2023.html"><strong>Murty et al.（structural grokking）</strong></a><br>
+            <span class="ref">Shikhar Murty 等 4 人 · arXiv:2305.18741</span></td>
+        <td>hierarchical-syntax<br><span class="ref">transformer</span></td>
+        <td>structural grokking 开山（ACL 2023）：语法句子域内饱和后需超长训练才层级泛化；深度呈倒 U 型</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2023</td>
+        <td><a href="../pages/paper-2310-03262-passuntil-hu2023.html"><strong>Hu et al.（PassUntil）</strong></a><br>
+            <span class="ref">Shengding Hu 等 12 人 · arXiv:2310.03262</span></td>
+        <td>llm-benchmarks<br><span class="ref">llm</span></td>
+        <td>PassUntil：无穷分辨率评估把突变能力解析为平滑曲线，预测涌现</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2023</td>
+        <td><a href="../pages/paper-2310-16441-linear-estimators-levi2023.html"><strong>Levi et al.（线性估计器）</strong></a><br>
+            <span class="ref">Noam Levi 等 3 人 · arXiv:2310.16441</span></td>
+        <td>synthetic-regression<br><span class="ref">linear-estimator</span></td>
+        <td>线性估计器中的可解 grokking：&#39;会 grok 却不懂&#39;，收敛速率差解释</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2023</td>
+        <td><a href="../pages/paper-2310-17247-beyond-neural-networks-miller2023.html"><strong>Miller et al.（非神经网络）</strong></a><br>
+            <span class="ref">Jack Miller 等 3 人 · arXiv:2310.17247</span></td>
+        <td>parity+synthetic<br><span class="ref">gp+bnn+rf</span></td>
+        <td>非神经网络（高斯过程/BNN/随机森林）也能 grok：模型复杂度视角</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2024</td>
+        <td><a href="../pages/paper-2401-10463-critical-data-size-zhu2024.html"><strong>Zhu et al.（临界数据规模）</strong></a><br>
+            <span class="ref">Xuekai Zhu 等 4 人 · arXiv:2401.10463</span></td>
+        <td>lm-sentiment<br><span class="ref">gpt2</span></td>
+        <td>语言模型临界数据规模：IMDb/Yelp 上构造 grokking，提出临界数据量假设</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2024</td>
+        <td><a href="../pages/paper-2402-15555-deep-networks-always-grok-humayun2024.html"><strong>Humayun et al.（总是 grok）</strong></a><br>
+            <span class="ref">Ahmed Imtiaz Humayun 等 3 人 · arXiv:2402.15555</span></td>
+        <td>real-vision+text<br><span class="ref">mlp+cnn+resnet+gpt</span></td>
+        <td>精读一：延迟鲁棒性、局部复杂度、区域迁移；&#39;DNN 总是 grok&#39;</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2024</td>
+        <td><a href="../pages/paper-2404-16367-learning-syntax-without-planting-trees.html"><strong>Ahuja et al.（无 planted trees）</strong></a><br>
+            <span class="ref">Kabir Ahuja 等 7 人 · arXiv:2404.16367</span></td>
+        <td>hierarchical-syntax<br><span class="ref">transformer</span></td>
+        <td>无 planted trees 学层级语法：LM 目标是层级泛化的归纳偏置；贝叶斯视角</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2024</td>
+        <td><a href="../pages/paper-2405-15071-implicit-reasoners-wang2024.html"><strong>Wang et al.（隐式推理者）</strong></a><br>
+            <span class="ref">Boshi Wang 等 4 人 · arXiv:2405.15071</span></td>
+        <td>implicit-reasoning<br><span class="ref">gpt2</span></td>
+        <td>精读二：组合/比较隐式推理只能靠 grokking 学会；φ 分布定律；两种电路两种 OOD 命运</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2024</td>
+        <td><a href="../pages/paper-2406-02550-learning-to-grok-icl-he2024.html"><strong>He et al.（ICL 涌现）</strong></a><br>
+            <span class="ref">Tianyu He 等 4 人 · arXiv:2406.02550</span></td>
+        <td>modular-linear-family<br><span class="ref">transformer</span></td>
+        <td>上下文学习与技能组合的涌现：部分任务预训练、其余 OOD 测试</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2024</td>
+        <td><a href="../pages/paper-2407-20199-agop-non-neural-mallinar2024.html"><strong>Mallinar et al.（AGOP 非神经）</strong></a><br>
+            <span class="ref">Neil Mallinar 等 6 人 · arXiv:2407.20199</span></td>
+        <td>modular-arithmetic<br><span class="ref">agop-rfm</span></td>
+        <td>非梯度模型（AGOP/随机森林类）也 grok：学 block-circulant 特征</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2024</td>
+        <td><a href="../pages/paper-2410-07041-repeated-examples-charton2024.html"><strong>Charton &amp; Kempe（重复样本）</strong></a><br>
+            <span class="ref">François Charton 等 2 人 · arXiv:2410.07041</span></td>
+        <td>gcd+modular+eigenvalue<br><span class="ref">transformer</span></td>
+        <td>重复样本（two-set 训练）带来的涌现性质：GCD、模乘、矩阵特征值</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2024</td>
+        <td><a href="../pages/paper-2411-00247-telescoping-lens-jeffares2024.html"><strong>Jeffares et al.（望远镜透镜）</strong></a><br>
+            <span class="ref">Alan Jeffares 等 3 人 · arXiv:2411.00247</span></td>
+        <td>toy+boosting<br><span class="ref">telescoping-model</span></td>
+        <td>望远镜透镜：简单树集成模型给 grokking/梯度提升以实证洞察</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2024</td>
+        <td><a href="../pages/paper-2412-04619-sometimes-i-am-a-tree.html"><strong>Qin et al.（树与竞争）</strong></a><br>
+            <span class="ref">Tian Qin 等 3 人 · arXiv:2412.04619</span></td>
+        <td>hierarchical-syntax<br><span class="ref">lm</span></td>
+        <td>structural grokking=线性 vs 层级训练子集竞争；无竞争则立即学会</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2023</td>
+        <td><a href="../pages/paper-acl2023-simplicity-bias-sparse-boolean-parity.html"><strong>Bhattamishra et al.（稀疏奇偶）</strong></a><br>
+            <span class="ref">Satwik Bhattamishra 等 4 人</span></td>
+        <td>sparse-boolean-parity<br><span class="ref">transformer+lstm</span></td>
+        <td>稀疏布尔奇偶上的 simplicity bias：transformer 语言简单变体泛化优于 LSTM</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2024</td>
+        <td><a href="../pages/paper-emnlp2024-semantic-training-signals-hierarchical.html"><strong>Yedetore &amp; Kim（语义信号）</strong></a><br>
+            <span class="ref">Aditya Yedetore 等 2 人</span></td>
+        <td>hierarchical-syntax<br><span class="ref">transformer</span></td>
+        <td>语义训练信号促进层级句法泛化：形式+语义使层级泛化提前</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2025</td>
+        <td><a href="../pages/paper-naacl2025-lm-grok-to-copy.html"><strong>Lv et al.（grok 到复制）</strong></a><br>
+            <span class="ref">Ang Lv 等 5 人</span></td>
+        <td>copying<br><span class="ref">gpt2</span></td>
+        <td>复制能力的 grokking：induction head 自浅入深形成，速度与 token 量无关</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2026</td>
+        <td><a href="../pages/paper-iclr2026-grokking-in-pretraining.html"><strong>Li et al.（预训练 grokking）</strong></a><br>
+            <span class="ref">Ziyue Li 等 3 人</span></td>
+        <td>llm-pretraining<br><span class="ref">llm</span></td>
+        <td>真实 LLM 预训练中的 grokking：记忆化完成 vs 下游泛化起飞的滞后；无测试集监控</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2026</td>
+        <td><a href="../pages/paper-pmlr2026-masked-diffusion-kparity.html"><strong>Huang &amp; Mirzasoleiman（diffusion k-parity）</strong></a><br>
+            <span class="ref">Jianhao Huang 等 2 人</span></td>
+        <td>k-parity<br><span class="ref">diffusion-lm</span></td>
+        <td>masked diffusion 目标下 k-parity 不再 grok：目标函数重塑学习景观（ICML 2026）</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2026</td>
+        <td><a href="../pages/paper-ressquare2026-grokking-discrete-log.html"><strong>Vesterlund（离散对数）</strong></a><br>
+            <span class="ref">David Vesterlund</span></td>
+        <td>discrete-log<br><span class="ref">transformer</span></td>
+        <td>离散对数的首次系统 grokking：staged 数据调度；乘性特征结构（预印本，未同行评审）</td>
+      </tr>
+      
+      </tbody>
+    </table>
+    </div>
+  </div>
+  <aside class="toc" aria-label="本页目录">
+    <div class="toc-title">本页目录</div>
+    <a class="" href="#sec-1">§1概念预备：边界问题的三种问法</a>
+<a class="" href="#sec-2">§2机制图景：边界地图</a>
+<a class="" href="#sec-3">§3代表实验与对照</a>
+<a class="" href="#sec-4">§4反例、边界与开放问题</a>
+<a class="" href="#sec-5">§5深入阅读顺序</a>
+  </aside>
+</div>
+
+</main>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div>
+      <strong>Grokking 研究导读与机制实验室</strong><br>
+      基于本地 55 篇 PDF 资料库构建 · 资料核验日期 2026-12-24<br>
+      正文为本站原创中文讲解；论文原文版权归原作者。原 PDF 仅在本地目录保存，本站不随附分发。
+    </div>
+    <div>
+      构建与验证说明见 <a href="../README.md">website/README.md</a><br>
+      <a href="../pages/about.html">方法论与来源标注</a> ·
+      <a href="../docs/PROGRESS.md">进度日志</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

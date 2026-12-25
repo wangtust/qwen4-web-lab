@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>符号与术语表 · 并行计算理论与算法</title>
+<meta name="description" content="全站统一数学符号与关键术语中英对照。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%3E%3Cpath%20d=%27M4%204L12%2012%27%20stroke=%27%231d2733%27/%3E%3Ccircle%20cx=%274%27%20cy=%274%27%20r=%272.6%27%20fill=%27%23bf3f2b%27/%3E%3Ccircle%20cx=%2712%27%20cy=%2712%27%20r=%272.6%27%20fill=%27%23177066%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark">⫴</span> 并行计算理论与算法</a>
+    <nav class="ch-nav" data-nav aria-label="章节导航"></nav>
+    <label style="font-size:0.78rem;color:var(--ink-3);white-space:nowrap;display:inline-flex;align-items:center;gap:0.3em" title="减少动态效果">
+      <input type="checkbox" id="rm-toggle"> 减少动效
+    </label>
+  </div>
+</header>
+
+<main class="wrap">
+
+<div class="chapter-head">
+  <div class="kicker">REFERENCE · GLOSSARY</div>
+  <h1>符号与术语表</h1>
+  <div class="subtitle">全站统一记号 · 关键术语中英对照</div>
+  <div class="ch-meta">正文中点线术语悬停/聚焦即显对照；本页为完整清单</div>
+</div>
+
+<h2 id="notation">数学符号（全站统一）</h2>
+<div class="prose">
+  <p>约定优先于文献：跨度一律记 <span class="m">S</span>（部分文献记 <span class="m">D</span>，depth）；工作量一律记 <span class="m">W</span>；加速比不用 <span class="m">S</span> 表示以避免与跨度冲突。引用外部文献时，若其记号不同，在本章就近注明对应关系。</p>
+</div>
+<div id="notation-mount" class="prose-wide"></div>
+
+<h2 id="terms">术语中英对照（按章）</h2>
+<div id="terms-mount"></div>
+
+<div class="callout" style="margin-top:2rem">
+  <span class="callout-title">维护约定</span>
+  新增术语须同时更新 <code>data/glossary.js</code>（本页数据源）与正文中的 <code>&lt;span class="term" data-term="…"&gt;</code> 标记；符号若与既有约定冲突，以本页为准并在章节内说明差异。
+</div>
+
+<nav class="ch-pager" aria-label="章节上下页">
+  <a href="../index.html"><span class="pager-label">返回</span>← 首页</a>
+  <a href="sources.html" style="text-align:right"><span class="pager-label">下一页</span>资料来源 →</a>
+</nav>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap" style="padding:0">
+    <p style="margin:0">并行计算理论与算法 · 静态站点，离线可用</p>
+  </div>
+</footer>
+
+<script src="../data/glossary.js"></script>
+<script src="../assets/js/site.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  PC.renderGlossary("notation-mount", "terms-mount");
+});
+</script>
+</body>
+</html>

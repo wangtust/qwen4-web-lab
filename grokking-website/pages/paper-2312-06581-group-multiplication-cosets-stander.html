@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stander et al.（陪集）｜论文详情｜Grokking 研究导读</title>
+<meta name="description" content="Grokking Group Multiplication with Cosets（Dashiell Stander 等 4 人，2023）的中文导读：研究问题、原理推导、证据与复现、结论局限、论文关系与原文定位。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script defer src="../assets/js/site.js?v=20261224"></script>
+
+</head>
+<body>
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="../index.html" aria-label="返回首页">
+      <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+        <path d="M1 8 H18 L27 23" fill="none" stroke="#C64B12" stroke-width="2.6"/>
+        <path d="M1 14 H22" fill="none" stroke="#3A6EA5" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="logo-text">Grokking 研究导读</span>
+        <span class="logo-sub">PHASE TRANSITION LAB NOTES</span>
+      </span>
+    </a>
+    <button class="btn-mini nav-toggle" aria-expanded="false" aria-controls="mainnav" onclick="
+      const n=document.getElementById('mainnav');const o=n.classList.toggle('open');
+      this.setAttribute('aria-expanded',o);">菜单</button>
+    <nav class="main" id="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../pages/route-beginner.html">入门路线</a>
+      <a href="../pages/topics.html">研究专题</a>
+      <a href="../pages/papers.html">论文索引</a>
+      <a href="../pages/figures.html">机制与实验</a>
+      <a href="../pages/timeline.html">时间线</a>
+      <a href="../pages/glossary.html">术语表</a>
+      <a href="../pages/about.html">关于与资料</a>
+    </nav>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="搜索论文 / 术语…"
+             autocomplete="off" aria-label="站内搜索"
+             data-rel="../">
+      <div class="search-results" id="search-results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="../index.html">首页</a><span class="sep">›</span><a href="../pages/papers.html">论文索引</a><span class="sep">›</span>Stander et al.（陪集）
+  <span class="sep">›</span><a href="../pages/topic-learns.html">模型学到了什么</a>
+</nav>
+
+<h1>
+  用陪集 Grok 群乘法
+  <span class="en-title">Grokking Group Multiplication with Cosets</span>
+</h1>
+
+<div class="badges">
+  
+  <span class="badge b-teal">本站已深读</span>
+  
+  <a class="badge b-train" href="../pages/topic-learns.html" style="text-decoration:none">模型学到了什么</a>
+  
+  <span class="badge">arXiv 预印本</span>
+  <span class="badge b-amber">难度：进阶</span>
+</div>
+
+<div class="specimen" aria-label="论文元数据（已联网核验）">
+  <div class="spec-row"><span class="spec-key">作者</span><span class="spec-val">Dashiell Stander, Qinan Yu, Honglu Fan, Stella Biderman</span></div>
+  <div class="spec-row"><span class="spec-key">年份 / 状态</span><span class="spec-val">2023 · arXiv 预印本 · arXiv v2（本地）= 线上最新 v2</span></div>
+  
+  <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2312.06581">https://arxiv.org/abs/2312.06581</a> · <a href="https://arxiv.org/pdf/2312.06581v2">PDF 原文</a></span></div>
+  
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2312.06581_group-multiplication-cosets-Stander.pdf</code>（27 页）· <a href="../../2312.06581_group-multiplication-cosets-Stander.pdf">打开本地 PDF</a></span></div>
+  
+</div>
+
+<div class="paper-layout">
+  <div class="paper-main">
+    
+    <div class="quiz" style="border-style:solid;border-left:3px solid var(--test)">
+      <div class="quiz-q">这篇论文要回答的问题</div>
+      <p style="margin-bottom:0">模加是循环群上的加法；换成 S₄、S₆、二面体群、Frobenius 群呢？EleutherAI 这篇论文逆向出网络按『陪集分解』组织知识：先学子群陪集结构，再组合出整个乘法表。</p>
+    </div>
+    
+    <h2 id="sec-1"><span class="sec-no">§1</span>研究问题与贡献</h2>
+<p><strong>空缺</strong>：群运算任务上「网络到底用什么电路」存在争议（与 Chughtai et al. 的算法主张冲突）。EleutherAI 的这篇论文对<strong>已 grok 的单隐层全连接网络</strong>在 $S_5$、$S_6$ 上做完全逆向工程：模型发现群的<strong>真实子群结构</strong>，收敛到用子群/陪集分解群乘法的电路（<span class="ref"><a href="https://arxiv.org/pdf/2312.06581v2#page=1">p.1</a></span> 摘要）。贡献：(1) 完整逆向 + 忠实性确认（<span class="ref"><a href="https://arxiv.org/pdf/2312.06581v2#page=1">p.1</a></span> 摘要「confirmed our theory was a faithful description」）；(2) 与 Chughtai et al. 的方法论对照（<span class="ref"><a href="https://arxiv.org/pdf/2312.06581v2#page=1">p.1</a></span> 摘要末句；附录 7  extensive comparison）；(3) 提出<strong>陪集集中度阈值</strong>（coset concentration threshold，<span class="ref"><a href="https://arxiv.org/pdf/2312.06581v2#page=7">p.7</a></span>）作为自动检测电路成分的工具。</p>
+<p><strong>架构</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2312.06581v2#page=2">p.2</a></span>、<span class="ref"><a href="https://arxiv.org/pdf/2312.06581v2#page=4">p.4</a></span>）：全连接单隐层 + ReLU + unembedding；左/右输入的 one-hot 向量进入（<span class="ref"><a href="https://arxiv.org/pdf/2312.06581v2#page=2">p.2</a></span>，与 Chughtai 设定对照）；「group-level」机制由 feed-forward 层与注意力头承载（<span class="ref"><a href="https://arxiv.org/pdf/2312.06581v2#page=2">p.2</a></span>）。</p>
+<h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
+<p><strong>陪集分解机制</strong>：网络先把群元按子群 $H$ 的陪集组织（同陪集共享中间表示），再在商结构上组合。检测量：神经元 $N_i$ 的激活模式与子群陪集的互信息/集中度 $C_H(N_i)$，取 $\min_{H\in Sub(G)} C_H(N_i)$ 超阈值的神经元判定为「陪集编码」（<span class="ref"><a href="https://arxiv.org/pdf/2312.06581v2#page=6">p.6</a></span>）。</p>
+<div class="site-math"><span class="math-kind">本站补充推导 · S₃ 陪集手算</span>
+<p>$G=S_3=\{e,(12),(13),(23),(123),(132)\}$，取 $H=\{e,(12)\}$。左陪集 $gH$：$\{e,(12)\}$、$\{(13),(123)\}$、$\{(23),(132)\}$——3 个陪集、每个 2 元素。乘法表按陪集分块后：块内行元左乘 $g$ 置换陪集索引（$g\cdot$ 陪集索引 = 另一陪集索引），块内具体元素由 $H$ 内自由度决定。网络若用 3 个隐单元分别承载 3 个陪集指示，则复合 = 「先算陪集索引置换、再补 $H$ 内修正」——两步小电路替代 36 格全表记忆。$S_5$ 中子群更多、陪集结构更深，对应 <span class="ref"><a href="https://arxiv.org/pdf/2312.06581v2#page=6">p.6</a></span> 观察到的多层陪集组织。</p>
+</div>
+
+<p><strong>与 Chughtai 的争议焦点</strong>：表示基（对角化复合）vs 陪集基（分块复合）是同一群代数的两组基；逆向方法的成分替换是否忠实于原计算，是双方分歧的方法论核心（<span class="ref"><a href="https://arxiv.org/pdf/2312.06581v2#page=1">p.1</a></span>、附录 7）。</p>
+<h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
+<ul>
+<li><strong>完全逆向</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2312.06581v2#page=1">p.1</a></span> 摘要）：$S_5/S_6$ 子群结构发现 + 陪集电路；</li>
+<li><strong>神经元级量化</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2312.06581v2#page=6">p.6</a></span>）：99.2% 线性层神经元呈陪集集中度超阈值；消融后下降者只降到 99%（冗余存在）；</li>
+<li><strong>阈值工具</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2312.06581v2#page=7">p.7</a></span>）：coset concentration threshold 的上下分位图；</li>
+<li><strong>忠实性确认</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2312.06581v2#page=1">p.1</a></span> 摘要）；</li>
+<li><strong>原文未报告</strong>：多 seed 下陪集选择的一致性统计。</li>
+</ul>
+<h2 id="sec-4"><span class="sec-no">§4</span>结论与局限</h2>
+<p><strong>结论</strong>：<span class="badge b-teal">原文实验</span>：grok 后网络用子群/陪集结构解群乘法；逆向工程必须做忠实性检验。</p>
+<p><strong>适用条件</strong>：单隐层全连接 + 已 grok 模型；$S_5/S_6$；对 Chughtai 的批评依赖本文忠实性标准，社区未完全定论。</p>
+<h3 id="sec-5">自测题</h3>
+<p><strong>问</strong>：为什么「消融后性能崩塌」足以支持电路解释，但「消融后性能不变」不一定否定它？
+<strong>答</strong>：崩塌说明成分<strong>必要</strong>（覆盖其因果贡献）；不变只说明<strong>不必要</strong>——可能有冗余路径（<span class="ref"><a href="https://arxiv.org/pdf/2312.06581v2#page=6">p.6</a></span> 的 99.2% vs 降到 99% 正是冗余证据）。否定性结论需更强检验（替换为解析形式后性能保持=充分性方向）；本文与 Chughtai 之争是双向检验的教科书案例。</p>
+<h2 id="sec-6"><span class="sec-no">§5</span>论文关系</h2>
+<p><strong>明确引用</strong>：直接对话 Chughtai et al. 2302.03025（同任务算法之争，附录 7）；引用 Nanda et al.（grokking 与逆向范式）。</p>
+<p><strong>编辑归类</strong>：「模型学到了什么」专题群运算条目第二解（陪集 vs 表示）；与 Zhong 披萨算法共同支撑「等效率多基并存」图像；方法论上为「消融忠实性」提供反例教学。本站图解 6 的陪集/表示对照叙述与此呼应。</p>
+    
+
+    
+    <h2 id="locate"><span class="sec-no">§L</span>原文定位</h2>
+    <p class="fig-cap">页码口径说明：「文件页序」= 本地 PDF 的物理页；「印刷页码」= 论文自身页脚编号。两者不一致时以括号注明。链接指向 arXiv 原文对应页（浏览器 PDF 片段定位）。</p>
+    <div class="table-scroll locate">
+    <table class="data">
+      <thead><tr><th>结论 / 细节</th><th>位置</th><th>证据类型</th><th>原文</th></tr></thead>
+      <tbody>
+      
+      <tr>
+        <td>三阶段定义：记忆（训练损失降、测试不动）→平台（双停滞）→泛化（测试骤升）；困惑主要在平台期</td>
+        <td><span class="ref">§1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2312.06581v2#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Fig. 1 示例曲线：训练损失 1000 epoch 内近零；1000–4000 epoch 停滞；4000–8000 epoch 测试准确率收敛</td>
+        <td><span class="ref">Fig. 1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2312.06581v2#page=2">PDF 第 2 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>§4 系统梳理 11 种解释：Stumbling in the Dark、LU 机制、Slingshot、Kernel/Rich、Low Complexity、Competing Sub-Networks、Maximal Margin、Different Convergence Rates、Detour States、Good Representation、Numerical Stability（+Summary）</td>
+        <td><span class="ref">§4.1–4.12</span></td>
+        <td><span class="badge b-train">编辑归类</span></td>
+        <td><a href="https://arxiv.org/pdf/2312.06581v2#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Barak et al. 对 Stumbling in the Dark 的五项反证：无幸运初始化、无更快轨迹、收敛时间不服从幂律、多副本不加速、存在持续改善的隐藏进度</td>
+        <td><span class="ref">§4.1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2312.06581v2#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>许可：CC BY-NC-ND 4.0（据首页声明）；ACM Comput. Surv. 58(13) Art. 327, June 2026, DOI 10.1145/3814603</td>
+        <td><span class="ref">首页脚注 + ACM Reference Format</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2312.06581v2#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      </tbody>
+    </table>
+    </div>
+    
+  </div>
+
+  <aside class="toc" aria-label="本页目录">
+    <div class="toc-title">本页目录</div>
+    <a class="" href="#sec-1">§1研究问题与贡献</a>
+<a class="" href="#sec-2">§2原理与推导</a>
+<a class="" href="#sec-3">§3证据与复现</a>
+<a class="" href="#sec-4">§4结论与局限</a>
+<a class="l3" href="#sec-5">自测题</a>
+<a class="" href="#sec-6">§5论文关系</a>
+    
+    <div class="toc-title" style="margin-top:1.2rem">相关交互实验</div>
+    
+  </aside>
+</div>
+
+<nav class="pager" aria-label="前后篇">
+  <a href="../pages/paper-2311-18817-early-late-implicit-biases-lyu.html"><span class="pager-dir">← 上一篇（按 arXiv 号/年份）</span>Lyu et al.（隐式偏好二分）</a>
+  <a href="../pages/paper-2401-10463-critical-data-size-zhu2024.html" style="text-align:right"><span class="pager-dir">下一篇 →</span>Zhu et al.（临界数据规模）</a>
+</nav>
+
+</main>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div>
+      <strong>Grokking 研究导读与机制实验室</strong><br>
+      基于本地 55 篇 PDF 资料库构建 · 资料核验日期 2026-12-24<br>
+      正文为本站原创中文讲解；论文原文版权归原作者。原 PDF 仅在本地目录保存，本站不随附分发。
+    </div>
+    <div>
+      构建与验证说明见 <a href="../README.md">website/README.md</a><br>
+      <a href="../pages/about.html">方法论与来源标注</a> ·
+      <a href="../docs/PROGRESS.md">进度日志</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

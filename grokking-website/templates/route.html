@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ route.title }}｜Grokking 研究导读{% endblock %}
+
+{% block body %}
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="{{ rel }}index.html">首页</a><span class="sep">›</span>学习路线<span class="sep">›</span>{{ route.title }}
+</nav>
+
+<div class="wrap-narrow">
+  <h1>{{ route.title }}</h1>
+  <p class="lede">{{ route.sub }}</p>
+  {% if route.subtitle %}<p class="hero-sub">{{ route.subtitle }}</p>{% endif %}
+</div>
+
+<div class="paper-layout">
+  <div class="paper-main wrap-narrow" style="max-width:none">
+    {{ content_html }}
+  </div>
+  <aside class="toc" aria-label="本页目录">
+    <div class="toc-title">本页目录</div>
+    {{ toc_html }}
+    <div class="toc-title" style="margin-top:1.2rem">路线包含的论文</div>
+    {% for p in route_papers %}
+    <a href="{{ rel }}pages/paper-{{ p.id }}.html">{{ loop.index }}. {{ p.short_title }}</a>
+    {% endfor %}
+  </aside>
+</div>
+{% endblock %}
+
+{% block head %}
+<script defer src="{{ rel }}assets/js/curves.js?v=20261224"></script>
+<script defer src="{{ rel }}assets/js/modular.js?v=20261224"></script>
+{% endblock %}

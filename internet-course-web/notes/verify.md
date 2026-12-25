@@ -1,0 +1,124 @@
+# 核对记录（来源核实）
+
+核对时间：2026-12-24。方法：rfc-editor.org 官方 JSON 元数据接口逐条核实 RFC 状态与取代/更新关系；HTTP 请求核实外部链接可达性。所有结论以当日接口返回为准。
+
+## 一、RFC 核实表（rfc-editor.org/rfc/rfcN.json）
+
+| RFC | 标题 | 状态 | 取代关系（核实所得） |
+|---|---|---|---|
+| 768 | User Datagram Protocol | INTERNET STANDARD | — |
+| 791 | Internet Protocol | INTERNET STANDARD | 取代 RFC 760 |
+| 792 | ICMP | INTERNET STANDARD | 取代 RFC 777 |
+| 793 | Transmission Control Protocol | INTERNET STANDARD | 取代 RFC 761；**已被 RFC 9293 取代** |
+| 826 | Ethernet Address Resolution Protocol (ARP) | INTERNET STANDARD | — |
+| 9293 | Transmission Control Protocol (TCP) | INTERNET STANDARD | **取代 RFC 793**、879、2873、6093、6429、6528、6691（现行 TCP 规范） |
+| 1034 / 1035 | Domain names — concepts / implementation | INTERNET STANDARD | 取代 RFC 882、883、973 |
+| 1058 | RIP | HISTORIC | （RIP v1，历史文档） |
+| 1112 | Host extensions for IP multicasting (IGMPv1) | INTERNET STANDARD | 取代 RFC 988、1054 |
+| 1633 | Integrated Services in the Internet Architecture | INFORMATIONAL | — |
+| 2002 | IP Mobility Support | PROPOSED STANDARD | 后被 3344 取代、5944 再取代 3344（演进链 2002→3344→5944） |
+| 2205 | RSVP Version 1 | PROPOSED STANDARD | — |
+| 2236 | IGMP Version 2 | PROPOSED STANDARD | — |
+| 2328 | OSPF Version 2 | INTERNET STANDARD | 取代 RFC 2178 |
+| 2453 | RIP Version 2 | INTERNET STANDARD | 取代 RFC 1723 |
+| 2460 | IPv6 Specification | DRAFT STANDARD（历史） | 取代 RFC 1883；**已被 RFC 8200 取代** |
+| 2474 | DS Field（取代 TOS） | PROPOSED STANDARD | 取代 RFC 1349、1455 |
+| 2475 | An Architecture for Differentiated Services | INFORMATIONAL | — |
+| 2597 | Assured Forwarding PHB Group | PROPOSED STANDARD | — |
+| 2598 | An Expedited Forwarding PHB | PROPOSED STANDARD | **已被 RFC 3246 取代** |
+| 3021 | Using 31-Bit Prefixes on IPv4 Point-to-Point Links | PROPOSED STANDARD | — |
+| 3246 | An Expedited Forwarding PHB | PROPOSED STANDARD | 取代 RFC 2598 |
+| 3315 | DHCPv6 | PROPOSED STANDARD | **已被 RFC 8415 取代** |
+| 3376 | IGMP Version 3 | PROPOSED STANDARD | — |
+| 3775 | Mobility Support in IPv6 | PROPOSED STANDARD | **已被 RFC 6275 取代** |
+| 3810 | MLDv2 for IPv6 | PROPOSED STANDARD | — |
+| 3973 | PIM-DM | **EXPERIMENTAL**（注意：非标准轨） | — |
+| 4191 | Default Router Preferences and More-Specific Routes | PROPOSED STANDARD | 更新 RFC 4861（标准常识，接口 updatedBy 字段未回显） |
+| 4271 | A Border Gateway Protocol 4 (BGP-4) | DRAFT STANDARD（现行标准） | 取代 RFC 1771 |
+| 4291 | IP Version 6 Addressing Architecture | DRAFT STANDARD | 取代 RFC 3513 |
+| 4443 | ICMPv6 | INTERNET STANDARD | 取代 RFC 2463 |
+| 4607 | Source-Specific Multicast for IP | PROPOSED STANDARD | — |
+| 4632 | CIDR: The Internet Address Assignment Strategy | BEST CURRENT PRACTICE | 取代 RFC 1519 |
+| 4861 | Neighbor Discovery for IPv6 | DRAFT STANDARD | 取代 RFC 2461；RFC 4191 对其有更新 |
+| 4862 | IPv6 Stateless Address Autoconfiguration | DRAFT STANDARD | 取代 RFC 2462 |
+| 5944 | IP Mobility Support for IPv4, Revised | PROPOSED STANDARD | 取代 RFC 3344 |
+| 5952 | IPv6 Address Text Representation | PROPOSED STANDARD | — |
+| 6275 | Mobility Support in IPv6 | PROPOSED STANDARD | **取代 RFC 3775** |
+| 7761 | PIM-SM | INTERNET STANDARD | 取代 RFC 4601 |
+| 8200 | IPv6 Specification | INTERNET STANDARD | **取代 RFC 2460**（2017-07） |
+| 8415 | DHCPv6 | PROPOSED STANDARD | 取代 RFC 3315、3633、3736、4242、7083、7283、7550 |
+
+要点结论：
+1. TCP 现行规范是 RFC 9293（2022），RFC 793 是 1981 原始文本、已被取代——课件若引用 793 需注明历史地位。
+2. IPv6 规范演进：RFC 1883 → 2460 → 8200；地址架构 3513 → 4291；ND/SLAAC：2461→4861（4191 更新）、2462→4862；DHCPv6：3315 → 8415。
+3. 移动 IP：IPv4 侧 2002 → 3344 → 5944；IPv6 侧 3775 → 6275。
+4. 组播：IGMPv1=1112、v2=2236、v3=3376；MLDv2=3810；PIM-DM=3973（EXPERIMENTAL）；PIM-SM=7761（取代 4601）；SSM=4607。
+5. QoS：DiffServ 字段 2474（取代 TOS 1349/1455）、架构 2475（INFORMATIONAL）、AF=2597、EF=3246（取代 2598）；IntServ 框架 1633（INFORMATIONAL）、RSVP=2205。
+6. CIDR=4632（BCP，取代 1519）；/31 点对点=3021。
+7. BGP-4=4271（取代 1771）；OSPFv2=2328（取代 2178）；RIPv2=2453（取代 1723）、RIPv1=1058（HISTORIC）。
+
+## 二、外部链接可达性（2026-12-24 HTTP 实测）
+
+| 链接 | 结果 | 处理 |
+|---|---|---|
+| https://www.cs.cmu.edu/~prs/15-441-F16/ | 200 可达 | 用作扩展阅读 |
+| https://www.cs.cmu.edu/~srini/15-441/S10/lectures/11-BGP.pdf | **404 失效** | 换用一手资料：RFC 4271；记录缺口 |
+| https://www.cs.cmu.edu/~srini/15-441/S05/lectures/12-Mcast.pdf | **404 失效** | 换用一手资料：RFC 1112/3973/7761；记录缺口 |
+| https://ocw.mit.edu/courses/6-829-computer-networks-fall-2002/pages/lecture-notes/ | 200 可达 | 用作扩展阅读（含 resources/lecture-notes/ 亦 200） |
+| https://cs144.github.io/ | 200 可达 | 用作扩展阅读 |
+| https://www.bittorrent.org/beps/bep_0003.html | 200 可达 | 第 8 章直接引用 |
+| Chord 论文 ACM DOI https://doi.org/10.1145/502034.502050 | 403（反自动化抓取） | 引用规范 DOI；作者 Stoica et al., SOSP 2001；备用：Berkeley 作者论文页 https://people.eecs.berkeley.edu/~istoica/papers/ （200 可达）；记录缺口 |
+| https://www.rfc-editor.org/rfc/rfcN（及 .json） | 可达 | 全部 RFC 引用的规范入口 |
+
+## 三、缺口清单
+
+- CMU 15-441 两份指定讲义 PDF（BGP、组播）已 404，网站改引 RFC 原文与 MIT 6.829/CS144 作扩展阅读。
+- Chord 论文全文需 ACM 订阅或作者主页，自动访问被拒；以 DOI + 作者主页为引用。
+- 课件第 7 章存在约 8 个无文字页（纯图片页），其图示内容无法从文本恢复，网站以原创示意图补位并明确标注"依据上下文重绘"。
+- 课件文本由 PPT 提取，个别图形/公式可能缺失，涉及处按"上下文推断+权威文献核对"处理，不虚构页码内容。
+
+## 四、随写随核记录（写作过程中补充）
+
+- 2026-12-24 第 2 批（rfc-editor JSON 接口）：
+  - RFC 6298（RTO 计算）PROPOSED STANDARD，取代 2988、更新 1122 → s6 引用 μ=1、φ=4 的出处成立。
+  - RFC 3168（ECN）PROPOSED STANDARD，**更新 RFC 2474**（DS 字段）→ ECN 与 DiffServ 的衔接有据。
+  - RFC 6633 PROPOSED STANDARD，更新 792/1122/1812 → "源抑制已废弃"结论成立。
+  - RFC 2131（DHCP）DRAFT STANDARD，取代 1541；RFC 1542 取代 1532（BOOTP/DHCP 中继）。
+  - RFC 9110（HTTP 语义）INTERNET STANDARD，取代 7230–7235 等；RFC 9114（HTTP/3）PROPOSED STANDARD。
+  - RFC 5321（SMTP）取代 2821；RFC 3501（IMAP4rev1）取代 2060。
+  - RFC 1918（私有地址）BCP，取代 1597/1627；RFC 950（子网化）INTERNET STANDARD。
+  - RFC 6410 BCP，**更新 RFC 2026**，标题即"Reducing the Standards Track to Two Maturity Levels" → 第 1 章"草案标准一级被取消"结论成立。
+  - RFC 1922 INFORMATIONAL "Chinese Character Encoding for Internet Messages" → 第 1 章 pp.33 清华 RFC 说法与标题吻合。
+  - RFC 5737（IPv4 文档地址块）、RFC 3849（IPv6 文档前缀 2001:db8::/32）均 INFORMATIONAL → 实验与 IPv6 示例地址出处成立。
+- 2026-12-24 第 3 批（IPv6/移动/P2P 相关）：
+  - RFC 3879（废弃站点本地）PROPOSED STANDARD、RFC 4193（ULA fc00::/7）PROPOSED STANDARD → 第 7 章"站点本地已废弃"结论成立。
+  - RFC 2766（NAT-PT）状态 **HISTORIC** → "NAT-PT 已废弃"结论成立。
+  - RFC 3056（6to4）PROPOSED STANDARD、RFC 5214（ISATAP）INFORMATIONAL（取代 4214）、RFC 4380（Teredo）PROPOSED STANDARD → 过渡技术现状标注依据。
+  - RFC 4443（ICMPv6）INTERNET STANDARD 取代 2463；RFC 5175（RA 标志位）PROPOSED STANDARD 取代 5075；RFC 8415（DHCPv6）取代 3315 等。
+  - IPv4 兼容地址 ::/96 的废弃：依 RFC 4291 现行架构口径（第 7 章 s3 表已标注）。
+  - 第 8 章：Chord 论文以 ACM DOI 为规范入口（自动抓取 403，作者 Berkeley 主页论文列表 200 可达）；BEP 3 直接可达并引用。
+- 2026-12-24 第四批（技术审校：rfc-editor JSON `obsoleted_by`/`updated_by` 字段全量扫描站点引用的 78 个 RFC）：
+  - **已取代且站点原引作现行 → 已修正**：
+    - IGMPv3：RFC 3376 → **RFC 9776**（INTERNET STANDARD，2025-03，取代 3376、更新 2236）；ch4 正文/来源/注记已改引 9776，3376 标为历史原文。
+    - MLDv2：RFC 3810 → **RFC 9777**（INTERNET STANDARD）；ch4 注记/来源已改。
+    - OSPF NSSA：RFC 1587 → **RFC 3101**；ch3 来源已改。
+    - IPv6 PMTUD：RFC 1981 → **RFC 8201**（INTERNET STANDARD）；ch7 来源已改。
+    - AQM/RED 建议：RFC 2309 → **RFC 7567**（BCP）；ch6 来源已改。
+    - IMAP：RFC 3501 → **RFC 9051**（IMAP4rev2）；ch2 来源已改。
+    - DHCPv6：RFC 8415 → **RFC 9915**（INTERNET STANDARD）；ch7 正文/来源已改。
+    - STUN：RFC 5389 → **RFC 8489**；ch8 来源已改（3489/5389 标为历史）。
+  - **历史链补充标注**：Mobile IPv4 取代链 2002→3220→3344→5944（ch5 正文与来源已显式标注）；NAT-PT RFC 2766 另被 RFC 4966（INFORMATIONAL）取代，维持 HISTORIC 标注。
+  - **仍现行但有更新关系（无需改站，仅记录）**：RFC 768 被 RFC 9868 更新；RFC 3973（PIM-DM, EXPERIMENTAL）被 8736/9436 更新；RFC 2236 被 3376/9776 更新；RFC 1112 仍为 INTERNET STANDARD（仅被 2236 更新）；RFC 791/792/793/8200/4291/4861/4862/2328/4271/7761/4607/5944/6275/2474/2475/2597/3246/4443/5952/6298 等状态与 verify 前三批记录一致。
+  - 扫描方法：对每个被引 RFC 调 `https://www.rfc-editor.org/rfc/rfcN.json`，检查 `obsoleted_by`、`updated_by`、`status`；`obsoleted_by` 非空即视为"已被取代"。
+- 2026-12-24 第五批（内容补全轮：新增 7 幅串接/对照动画图的依据）：
+  - IPv4 分片数值（1480 B 数据、偏移 185/370、MF）：RFC 791 §3（片偏移以 8 字节为单位）+ 课件 pp.13–14 字段定义；重组行为按 RFC 791（目的端重组、无片级重传通知）。
+  - OSPF 邻接→LSDB→SPF→转发表串接：RFC 2328 §10（状态机 Down/Init/2-Way/ExStart/Exchange/Loading/Full 与 DBD/LSR/LSU/LSAck）+ 课件 pp.39–66；DR/BDR 与 P2P 邻接差异按课件 pp.50–53。
+  - BGP 三 AS 串接：通告/AS_PATH 防环/Withdrawn-Routes 按 RFC 4271 §4.2、§6.3；选路链按 §9.1.2；LOCAL_PREF 数值明确标注为示例策略。
+  - 组播 IP→MAC 多对一：课件 pp.17–18（低 23 位、01-00-5e、第 25 位 0）+ IANA 组播 MAC 登记惯例；32:1 重叠推论按课件 pp.33–34（Snooping）。
+  - 代理发现/注册（含失败分支）：RFC 5944（通告/请求/注册/注销/lifetime）+ 课件 pp.38–56；指数退避按课件 pp.47、50。
+  - 整形 vs 监管同突发对照：课件 pp.38–43、64–65；令牌桶参数对应 RFC 2697/2698（补充）。
+  - IPv6 主机上线时序（含失败分支）：RFC 4861（RS/RA/NS/NA、solicited-node）、RFC 4862（DAD、tentative）、RFC 5175（M/O 标志）+ 课件 pp.43–49、65–90。
+  - 索引审计：补齐 ch2–ch8 内容索引；ch7 pp.125–132 判定为**实际内容缺口**（ISATAP/6to4 实例纯图页），与目录过渡页（ch7 pp.10/18/38/99/105/107/145 等）明确区分；各章仅标题图页清单见对应索引文件。
+- 第 7 章课件 pp.125–132 为连续 8 个无文字页（ISATAP 实例等图示），已按任务要求记录缺口并以文字+原创图补位。
+
+

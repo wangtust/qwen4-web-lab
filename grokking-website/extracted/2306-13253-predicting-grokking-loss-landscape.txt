@@ -1,0 +1,8803 @@
+
+[[p.1]]
+Predicting Grokking Long Before it Happens:
+A look into the loss landscape of models which grok
+Pascal Jr. Tikeng Notsawo 1 2 Hattie Zhou 1 2 Mohammad Pezeshki 3 Irina Rish 1 2 Guillaume Dumas 2 4
+Abstract
+This paper focuses on predicting the occurrence
+of grokking in neural networks, a phenomenon in
+which perfect generalization emerges long after
+signs of overfitting or memorization are observed.
+It has been reported that grokking can only be ob-
+served with certain hyper-parameters. This makes
+it critical to identify the parameters that lead to
+grokking. However, since grokking occurs after a
+large number of epochs, searching for the hyper-
+parameters that lead to it is time-consuming. In
+this paper, we propose a low-cost method to pre-
+dict grokking without training for a large number
+of epochs. In essence, by studying the learning
+curve of the first few epochs, we show that one
+can predict whether grokking will occur later on.
+Specifically, if certain oscillations occur in the
+early epochs, one can expect grokking to occur
+if the model is trained for a much longer period
+of time. We propose using the spectral signa-
+ture of a learning curve derived by applying the
+Fourier transform to quantify the amplitude of
+low-frequency components to detect the presence
+of such oscillations. We also present additional
+experiments to explain the cause of these oscilla-
+tions and characterize the loss landscape.
+1. Introduction
+Despite the recent growth of theoretical studies and empir-
+ical successes of neural networks (Graves et al., 2013; He
+et al., 2015; Krizhevsky et al., 2012; Silver et al., 2016),
+understanding why such networks find generalizable solu-
+tions in over-parameterized regimes, where the number of
+learnable parameters is much larger than the number of
+training samples, remains an open question. Indeed, one
+of the major challenges of deep learning is that, in practice,
+1Mila, Montréal, Quebec, Canada 2Université de Montréal,
+Montréal, Quebec, Canada 3Meta AI Research 4CHU Sainte-
+Justine Research Center, Montréal, Quebec, Canada. Correspon-
+dence to: Pascal Tikeng Notsawo <pascal.tikeng@mila.quebec>.
+neural networks are highly overparameterized (Allen-Zhu
+et al., 2019; Zhang et al., 2017), and in some cases, it is
+observed that overparameterization empirically improves
+optimization and generalization, which seems to contradict
+traditional learning theory. For example, Livni et al. (2014)
+observed that in synthetic data generated from a target net-
+work, the learned network converges faster when it has
+more parameters than the target network. Arora et al. (2018)
+also found that, in practice, trained overparameterized net-
+works can often be compressed into simpler networks with
+far fewer parameters, without affecting their generalizabil-
+ity. Nakkiran et al. (2020) experiment a double-descent
+phenomenon where, as the model size increases, perfor-
+mance first gets worse and then gets better. Recently, Power
+et al. (2022) have shown through a phenomenon they named
+grokking that long after severe overfitting, validation accu-
+racy sometimes suddenly begins to increase from chance
+level to perfect generalization, and that the amount of opti-
+mization required for this generalization increases rapidly
+as the size of the data set decreases.
+The grokking phenomenon opens the way to new studies
+concerning the structure of the minimum found by Stochas-
+tic Gradient Descent (SGD), and how networks behave in
+the neighbourhood of SGD training convergence. Indeed,
+neural activity is often characterized by an exploratory early
+phase of rapid learning with a rapid and sometimes abrupt
+decrease in the loss function (Nakkiran et al., 2020; Feng
+& Tu, 2021). This phase is followed by a second phase,
+often called the diffusion phase (Shwartz-Ziv & Tishby,
+2017), when the learning error reaches its minimum value
+and the global loss decreases again, but much more slowly
+and gradually. This second phase, often chaotic (Herrmann
+et al., 2022; Cohen et al., 2021; Thilak et al., 2022), is
+characteristic of the structure of the minimum found by the
+optimization algorithm (Goodfellow & Vinyals, 2015; Im
+et al., 2016; Smith & Topin, 2017; Keskar et al., 2017; Li
+et al., 2018; Jastrz˛ebski et al., 2018; Feng & Tu, 2021). Opti-
+mization hyper-parameters and initialization strongly affect
+training dynamics during the above phases, the convergence
+to a specific region in parameter space, and the geometries
+and generalization properties of solutions found by SGD
+(Keskar et al., 2017; Jastrz˛ebski et al., 2018). For example,
+Keskar et al. (2017) empirically showed that a larger batch
+arXiv:2306.13253v3  [cs.LG]  28 Sep 2023
+
+[[p.2]]
+Predicting Grokking Long Before it Happens
+size correlates with sharper or isolated minima and worse
+generalization performance, while small batch methods cor-
+relates with flater minima. Jastrz˛ebski et al. (2018) find that
+the critical control parameter for SGD is not the batch size
+alone, but the ratio of the learning rate and the batch size,
+and that higher values for this ratio result in convergence to
+wider minima.
+Recent work has shown that grokking is observed only with
+a certain range of hyperparameters (Power et al., 2022; Liu
+et al., 2022). Others have studied microscopic phenomena
+that coincide or come in tandem with delayed generalization,
+such as the emergence of structure in embedding space (Liu
+et al., 2022) and the slingshot effect (Thilak et al., 2022).
+But observing grokking often requires training the model
+for a very long time, making it difficult to construct a phase
+diagram of generalization covering all the hyperparameters.
+In this work, we propose a low-cost method that can predict
+grokking long before it occurs. Our main contributions are:
+• We study the learning curves of a transformer network
+(Vaswani et al., 2017) trained on arithmetic data in
+settings with and without grokking (section 2).
+• We propose spectral signature to quantify the oscilla-
+tions of the loss in the early phases of training, and
+show that empirically it can be used to predict a poten-
+tial generalization (section 3).
+• To understand the origin of the oscillations and the
+shape of the minimizer, we analyze the model’s loss
+landscape along the training trajectory, and present
+evidence linking the shape of this landscape to the
+different phenomena related to grokking such as the
+slingshot mechanism (Thilak et al., 2022) (section 4).
+2. Preliminaries
+2.1. Notations
+The index t is used to characterize the training steps (θt,
+etc.). Lt = L(θt) denotes the loss at θt (the parameter
+update at time t given the optimization algorithm of choice),
+Gt = ∇L(θt) the gradient of the loss function at θt and
+Ht = ∇2L(θt) the local Hessian matrix of the loss at θt
+(θ(t), L(t), G(t) and H(t) in the continuous case). We
+define ˙x = ∂x(t)/∂t for a time function x = x(t).
+2.2. Task definition and training scheme
+Let ◦be a binary mathematical operator (such as addition
+or multiplication), and let p and q be two strictly positive
+integers. The task is to predict (a ◦b) mod q for any pair
+of numbers (a, b) ∈[p]2, with [p] = {0, . . . , p −1}. The
+dataset D that we can thus constitute has a size of p(p+1)/2
+if ◦is symmetric (and we consider a◦b and b◦a as the same
+operation), and p2 otherwise. D is randomly partitioned
+into two disjoint and non-empty sets Dtrain and Dval, the
+training and the validation dataset respectively. The training
+data fraction r = |Dtrain|/|D| is a hyperparameter.
+This problem can be solved with an auto-regressive ap-
+proach. For a, b ∈[p], let s = s1 . . . s5 = ⟨a⟩⟨◦⟩⟨b⟩⟨=
+⟩⟨(a ◦b) mod q⟩where si = ⟨x⟩stands for the token cor-
+responding to the element x. The training is performed
+by maximizing the likelihood under the direct autoregres-
+sive factorization, and the loss (as well as the accuracy) is
+calculated only on the answer part s5 of the equation :
+max
+θ
+log pθ(s5|s<5) = log
+exp(hθ(s<5)T e(s5))
+P
+x∈[q] exp(hθ(s<5)T e(⟨x⟩))
+where hθ(s<5) ∈Rm is a context representation produced
+by neural models parameterized by θ for s<5 = s1 . . . s4;
+and e(si) the trainable embedding vector of si (the em-
+bedding weights are used as weights for the output linear
+classification layer).
+We focus on the following binary operations, for a prime
+number p = 97, and q = p : modular addition (+), a ◦b =
+a + b (mod p) for a, b ∈[p]; and multiplication in the
+permutation group S5, a ◦b = a · b for a, b ∈S5.
+For all experiments, we used a transformer with 2 layers,
+128 embeddings, and 4 attention heads, with a total of
+roughly 4 · 105 non-embedding parameters. We use the fol-
+lowing hyperparameters unless stated otherwise: AdamW
+optimizer with a learning rate of 10−4, weight decay of 1
+and (β1, β2) = (0.9, 0.98), linear learning rate warm up
+over the first 10 updates, and minibatch size of |Dtrain|.
+2.3. Grokking and Non-grokking
+The phenomenon of grokking is characterized by three
+phases in order: 1) the initial learning phase where both
+training and validation performance are poor, 2) the second
+phase where training performance is near perfect while vali-
+dation performance is low, 3) and the generalization phase
+where validation performance improves to match training
+performance. The grokking phenomenon is marked by a
+long memorization phase (figure 1). More specifically, let
+t1 be the transition step from phase 1 to phase 2 (when the
+training accuracy reaches a value strictly greater than 0%
+for the first time), t2 the step at which the training data is
+completely memorized (when the training accuracy reaches
+100% for the first time), t3 the transition step from mem-
+orization to comprehension (when the validation accuracy
+reaches a value strictly greater than 0% for the first time),
+and t4 the step at which the model generalizes (when the
+validation accuracy reaches 100% for the first time). It is
+the delay between memorization and generalization t4 −t2
+that allow, in general, to name the learning process grokking
+
+[[p.3]]
+Predicting Grokking Long Before it Happens
+or simple generalization. But in our case, for the sake of
+simplicity, we will characterize all situations with general-
+ization as grokking.
+0
+2000
+4000
+6000
+8000
+10000
+steps
+0
+20
+40
+60
+80
+100
+accuracy
+0
+1000
+2000
+3000
+4000
+5000
+6000
+7000
+steps
+0
+20
+40
+60
+80
+100
+accuracy
+Figure 1: Oscillation in training and validation accuracies.
+We train on modular addition with r = 0.5. The left curve
+shows a case where the model did not grok after 10k steps
+of training. The right curve shows the generalization after
+overfitting. Training accuracy becomes close to perfect at
+t2 < 300 optimization steps, but it takes close to t4 ≈7k
+steps for validation accuracy to reach that level.
+Although it is easy to identify grokking, it is very difficult
+to give a formal definition of its opposite, since in practice
+we cannot train a model for an infinite number of steps. We
+proceeded empirically by training the models for a large
+range of hyperparameters, and we fit a function that predicts
+t4, the generalization step, for each training data fraction
+r. That is, if for other hyper-parameters, and for a given
+training data fraction r, we train a model for t4(r) + ϵ
+(we used ϵ = 1k) steps and have no generalization, we
+can stop the training. In general, more data leads to faster
+grokking (i.e. t2(r) and t4(r) are decreasing functions of
+r). Empirically, t4 follows a power law of the form t4(r) =
+ar−γ + b. This was first predicted by Žunkoviˇc & Ilievski
+(2022). We give more details in the appendix (A).
+3. Predicting grokking
+A starting observation is that the learning curves of mod-
+els that grok exhibit oscillatory behaviors (Figure 1). A
+related phenomenon, the slingshot effect, was observed and
+named recently by Thilak et al. (2022). Cyclic transitions
+between a stable and unstable training regime characterize
+this phenomenon. Thilak et al. (2022) characterized this
+phenomenon as the complete cycle starting with the norm
+growth phase and ending with the norm plateau phase, and
+found that it is ubiquitous and can be easily replicated in
+multiple scenarios, encompassing a variety of models and
+data sets. They observe that slingshots and grokking tend
+to come in tandem, that is grokking almost exclusively hap-
+pens at the onset of slingshots, and is absent without it.
+As pointed by Thilak et al. (2022), this type of transition
+is reminiscent of the catapult phenomenon (Lewkowycz
+et al., 2020), where the loss initially increases and begins to
+decrease once the model catapults to a region of lower cur-
+vature early in the training, for a sufficiently large training
+step.
+Based on this observation, we conjecture that the spectral
+signature of training loss in early epochs can hint us about
+the existence of an upcoming grokking. We first try to com-
+paratively quantify the oscillations in the training loss when
+the model groks and when it does not grok, the ideal being
+to stop the training if the model does not seem to be able to
+grok, in order to save computational resources. From the gra-
+dient flow equation ˙θ = −G(t), it holds that ˙L ≈−∥G(t)∥2
+and ¨L ≈2G(t)T H(t)G(t) = 2 P
+i λi(t)⟨G(t), vi(t)⟩2
+with {λi(t)}i the spectrum of H(t), and {vi(t)}i the as-
+sociated eigenvectors. From this, it becomes clear that the
+evolution of L over time depends on the norm of the gradi-
+ent, and how fast it changes depends on the curvature of its
+landscape. Any signal that can be represented as a variable
+that varies in time has a corresponding frequency spectrum.
+We considered the training loss L over the training steps
+(and in the early stages of training) as signals and analyzed
+its spectral signature. By spectral signature of the loss, we
+mean any measure or set of measures that can quantify the
+oscillations in the loss, such as the spectral energy or the
+Hjorth parameters (Hjorth, 1970) - activity, mobility and
+complexity. The Hjorth activity, which is the variance of
+the signal in the time domain, is equal to the spectral en-
+ergy if the signal L has zero mean. The latter condition is
+obtained by passing L through a sufficiently low-pass filter
+in the frequency domain, which removes its non-oscillatory
+components 1 that are not necessary for the quantification
+of the oscillations. In this case, the Hjorth parameters are
+directly related to the loss landscape as illustrated below.
+Let F(L) denote the Fourier transform of L(t) and
+mn(L) =
+R
+ωn|F(L)(ω)|2dω, the nth moment of F2(L),
+with |F(L)(ω)|2 the energy spectral density present in the
+pulse ω. The Hjorth activity represents the signal power,
+the surface of the power spectrum in the frequency domain.
+It is given by m0(L), which is equal to
+R
+L2(t)dt by the
+parseval’s theorem 2. Figure 2 shows a similarity between
+the oscillation in the training loss in the early phases of train-
+ing and the validation accuracy for r = 0.5 (more results
+in the appendix, A), suggesting that the spectral signature
+1A non-oscillatory component of a signal is any component
+that does not vary rapidly with time, such as a constant value, a
+linear trend, or a smooth curve. These components are generally
+considered to be low-frequency signals, and can be removed by
+passing the signal through a low-pass filter.
+2The Hjorth mobility is the mean frequency or the propor-
+tion of standard deviation of the power spectrum, and is given
+by
+p
+m2(L)/m0(L) with m2(L) =
+R
+|ωF(L)(ω)|2dω
+=
+R ˙L2(t)dt ≈m0( ˙L) the activity of the gradient norm ∥G(t)∥2.
+In a similar way, The Hjorth complexity, which indicates how
+the shape of a signal is similar to a pure sine wave, is given
+by
+p
+m4(L)/m2(L) with m4(L) =
+R
+|ω2F(L)(ω)|2dω =
+R ¨L2(t)dt ≈m0(¨L) the activity of the hessian spectrum.
+
+[[p.4]]
+Predicting Grokking Long Before it Happens
+can serve as a proxy to upcoming grokking phenomenon.
+The generalization is most observed for small learning rate
+and small weight decay. Although large learning rates have
+the effect of increasing the oscillations, this does not di-
+rectly result in grokking and is not necessarily visible in the
+early steps, but more near the basin of attraction of the min-
+imum. Importantly, the spectral signature of the loss is not
+an explicit capacity measure so either positive or negative
+correlation with generalization could potentially be informa-
+tive. Our observations is related to the empirical findings of
+Jiang et al. (2019). They investigate more than 40 complex-
+ity measures derived from both theoretical and empirical
+studies and train a variety of models by systematically vary-
+ing commonly used hyperparameters. Their results suggest
+that the difficulty of optimization during the initial phase
+of the optimization benefits the final generalization, but the
+evolution of the loss when it reaches a certain value is not
+correlated to the generalization of the final solution.
+0.0
+0.2
+0.4
+0.7
+0.9
+1.1
+1.3
+1.6
+1.8
+2.0
+2.5
+3.0
+3.5
+5.0
+0.001
+0.002
+0.003
+0.004
+0.005
+learning rate
+45.95
+56.41
+100.0
+100.0
+100.0
+100.0
+100.0
+100.0
+100.0
+100.0
+100.0
+99.77
+99.96
+0.0
+39.0
+100.0
+100.0
+100.0
+100.0
+100.0
+100.0
+100.0
+100.0
+100.0
+100.0
+95.47
+82.78
+1.08
+10.56
+100.0
+100.0
+100.0
+100.0
+100.0
+100.0
+100.0
+42.15
+100.0
+1.08
+81.89
+47.89
+0.98
+2.59
+100.0
+100.0
+78.47
+54.37
+100.0
+17.02
+1.06
+1.04
+1.15
+1.06
+1.02
+0.98
+0.96
+88.84
+98.51
+99.83
+1.11
+57.53
+1.17
+1.17
+1.11
+1.19
+1.08
+1.06
+1.06
+0.94
+1.17
+0.0
+0.2
+0.4
+0.7
+0.9
+1.1
+1.3
+1.6
+1.8
+2.0
+2.5
+3.0
+3.5
+5.0
+weight decay
+0.001
+0.002
+0.003
+0.004
+0.005
+learning rate
+504.37
+492.13
+481.48
+430.05
+425.28
+403.43
+387.8
+352.84
+295.16
+299.6
+225.47
+176.5
+101.28
+0.0
+491.81
+491.64
+461.14
+447.3
+438.94
+389.31
+390.67
+347.03
+327.75
+190.67
+134.53
+95.2
+98.05
+46.44
+290.84
+456.76
+261.03
+439.6
+409.58
+210.11
+357.66
+186.2
+106.43
+188.26
+68.99
+110.86
+80.31
+40.51
+48.87
+42.41
+108.47
+102.72
+41.73
+214.11
+97.59
+51.02
+48.88
+56.83
+45.93
+40.44
+59.4
+37.07
+43.34
+38.69
+78.07
+95.12
+102.67
+91.53
+87.8
+82.27
+48.2
+67.87
+61.99
+47.85
+85.14
+46.92
+Figure 2: The first figure (top) represents the validation
+accuracy (%) at the end of the training (10k steps), and
+the second figure (bottom) represents the spectral energy
+(activity) in the training loss for the first 400 training steps
+(r = 0.5). On the x-axis we have the weight decay strength,
+and on the y-axis we have the learning rate. A similarity is
+observed between the oscillation patterns in the training loss
+during the initial stages of training and the validation accu-
+racy. This suggests that the spectral signature can be used
+as an indicator or proxy for the upcoming grokking phe-
+nomenon. The highest degree of generalization is typically
+observed when using small learning rates and small weight
+decay. While large learning rates may increase oscillations,
+this does not directly lead to grokking and is not necessarily
+evident in the early stages of training. Instead, such effects
+become more noticeable near the basin of attraction of the
+minimum.
+4. Grokking loss landscape
+What can be a possible explanation of the oscillations ob-
+served in the early phases and the slingshot phenomenon?
+Many hypotheses can in fact be put forward to reconcile
+oscillations with delayed generalization. Does the model,
+during the confusion, memorization and comprehension
+phases, oscillate around a local minimum, cross a very flat
+region, or circumvent a large obstacle? One initial intu-
+itive explanation for delayed generalization could be that
+the model gets stuck in local solutions during the memo-
+rization phase. The ease of escaping these local solutions
+depends on factors such as initialization or hyperparameters
+like the amount of training data, and the model achieves
+grokking when it successfully breaks free from the basin
+of attraction of such solutions. This explanation is similar
+to the working hypothesis of Dziugaite & Roy (2017) that
+SGD finds good solutions only if they are surrounded by a
+relatively large volume of solutions that are nearly as good.
+A second attempt to explain grokking landscape is that the
+model crosses an ill-conditioned surface, potentially a valley
+with almost no curvature in the majority of directions and
+very high curvature in some directions. This results in a
+weak progression in the directions of low curvature, and a
+lot of back and forth in the directions of high curvature. A
+third attempt is to consider the first two hypotheses together.
+That is, the model goes through several ill-conditioned local
+minima during training. We present in the following the
+loss landscape of grokking, a discussion on how they are
+linked to our hypothesis.
+Since neural loss functions live in a very high-dimensional
+space,
+visualizations
+are
+only
+possible
+using
+low-
+dimensional 1D (line) or 2D (surface) plots. In this work,
+we consider the approach of Li et al. (2018). Let θ be
+the point near which we want to observe the loss land-
+scape. We plot the loss and the accuracy as a function
+of A ⊆R, f(α) = L(θ + α⃗δ), where⃗δ is a direction
+vector carefully chosen in⃗Θ 3. Due to scale invariance in
+network weights, this approach may fail to capture the in-
+trinsic geometry of loss surfaces. To remove this scaling
+effect, we plot the loss functions using an adaptation of the
+filter-wise normalized directions (Li et al., 2018), that is
+wk(⃗δ) ←
+wk(⃗δ)
+∥wk(⃗δ)∥∥wk(θ)∥and bk(⃗δ) ←
+bk(⃗δ)
+|bk(⃗δ)||bk(θ)| for
+each weight W = [. . . , wk, . . . ]T (wk is a vector) and bias
+b = [. . . , bk, . . . ] (bk is a scalar) in each layer of θ and⃗δ 4.
+This loss-landscape visualization approach, although simple,
+has the advantage of allowing to visualize the potential local
+3In 2D, the loss is plot as a function of A×B ⊆R2, f(α, β) =
+L(θ + α⃗δ + β⃗η), where⃗δ and⃗η are two carefully chosen direction
+vectors in⃗Θ.⃗δ and⃗η can be randomly chosen or defined by⃗
+δ = θ
+′
+−θ and⃗η = θ
+′′
+−θ, with θ
+′
+and θ
+′′
+another points whose
+choice will be specified.
+4The same as for⃗η when applied
+
+[[p.5]]
+Predicting Grokking Long Before it Happens
+convexity of the loss in the chosen direction 5. For r = 0.3,
+figure 3 shows the 1D projection of the grokking loss sur-
+face for a single epoch of training (just after the grokking
+step), while figures 4 (⃗δt ∝θ∗−θt), 6 (⃗δt ∝θt+1 −θt),
+11 (⃗δt ∝θ0 −θt) and 10 (random⃗δt) show it for different
+training epochs (more experiments in the Appendix B). We
+can see that the 1-D subspace from initial to final parameters
+and from one minimizer to another contains many difficult
+and exotic structures.
+3
+2
+1
+0
+1
+2
+3
+2.5
+5.0
+7.5
+10.0
+12.5
+Loss
+0
+20
+40
+60
+80
+100
+Accuracy
+train
+validation
+(a) multiplication (S5)
+3
+2
+1
+0
+1
+2
+3
+2
+4
+6
+8
+10
+12
+Loss
+0
+20
+40
+60
+80
+100
+Accuracy
+train
+validation
+(b) addition (+)
+Figure 3: 1D projection of the grokking loss and accuracy
+surface (r = 0.3). The x-axis is α ∈[−3, 3], and the y-axis
+are the loss (left axis) and accuracy (right axis) at θ∗+ αδ
+with δ ∝θ0 −θ∗(with an adaptation of the filter-wise nor-
+malization (Li et al., 2018)), where θ0 is the initial parameter
+and θ∗the parameter just after the model has grokked (a)
+and before grokking (b). We can see that the 1-D subspace
+from initialization to grokking contains many difficult and
+exotic structures. In (a), we have two minimizers of the train-
+ing loss (solid line), but only one of them also minimizes
+the validation loss (dashed line).
+To measure the level of curvature of the loss function, we
+compute the maximum (λmax) and minimum (λmin) eigen-
+value of its Hessian (more details in the Appendix B.1). We
+observe that there is no significant negative curvature in the
+trajectory. The curvature remains generally positive and is
+greatly disturbed at the slingshot points (λmin remains in
+general close to 0 while λmax is large, but during slingshot
+λmin becomes negative). Our loss is λmax-smooth, i.e. its
+gradient is λmax-Lipschitz. It is known from optimization
+literature that a function with bounded Hessian eigen-values
+has the gradient that tend to decay when the parameter gets
+closer to the minimum, in constrast to non-smooth one that
+generaly have abrupt bends at the minimum, which cause
+significant oscillations for gradient descent (Bubeck et al.,
+2015). We also observed that more than 98% of the to-
+tal variance in the parameter space occurs in the first 2
+PCA modes much smaller than the total number of weights,
+suggesting that the optimization dynamics are embedded
+in a low-dimensional space (Li et al., 2018; Feng & Tu,
+2021). Moreover, the model remains in a lazy training
+regime (Chizat et al., 2019; Berner et al., 2021) most of the
+5A function f : Rn →R is convex if and only if g(x,y) : α ∈
+[0, 1] 7→g(x,y)(α) = f
+x+α(y−x)
+
+is convex for all x, y ∈Rn.
+0
+1000
+2000
+3000
+4000
+5000
+6000
+7000
+8000
+9000
+10000
+11000
+12000
+13000
+14000
+15000
+16000
+17000
+18000
+19000
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+5
+10
+15
+20
+25
+0
+1000
+2000
+3000
+4000
+5000
+6000
+7000
+8000
+9000
+10000
+11000
+12000
+13000
+14000
+15000
+16000
+17000
+18000
+19000
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+5
+10
+15
+20
+25
+(a) Loss surface : ft(α) = Loss(θt + α⃗δt) for each epoch t
+0
+1000
+2000
+3000
+4000
+5000
+6000
+7000
+8000
+9000
+10000
+11000
+12000
+13000
+14000
+15000
+16000
+17000
+18000
+19000
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+20
+40
+60
+80
+100
+0
+1000
+2000
+3000
+4000
+5000
+6000
+7000
+8000
+9000
+10000
+11000
+12000
+13000
+14000
+15000
+16000
+17000
+18000
+19000
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+20
+40
+60
+80
+(b) Accuracy surface : ft(α) = Acc(θt + α⃗δt) for each epoch t
+Figure 4: 1D projection of the grokking loss and accuracy
+surface. This corresponds to figure 3.a, but for several train-
+ing epochs (r = 0.3). The direction⃗δt used for each training
+epoch t is the unit vector of θ∗−θt (filter-wise normalization
+(Li et al., 2018)), the direction from the parameter at epoch
+t to the minimum. Here, the structure is more exotic. We
+can clearly see two minimizers of the training loss, but only
+one minimizes the validation loss: during memorization, the
+model is in this local minimum, and it achieves grokking
+when it successfully breaks free from this local solution.
+0
+200
+400
+600
+800
+1000
+1200
+1400
+1600
+1800
+2000
+2200
+2400
+2600
+2800
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+10
+20
+30
+40
+50
+60
+0
+200
+400
+600
+800
+1000
+1200
+1400
+1600
+1800
+2000
+2200
+2400
+2600
+2800
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+10
+20
+30
+40
+50
+60
+(a) Loss surface : ft(α) = Loss(θt + α⃗δt) for each epoch t
+0
+200
+400
+600
+800
+1000
+1200
+1400
+1600
+1800
+2000
+2200
+2400
+2600
+2800
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+20
+40
+60
+80
+100
+0
+200
+400
+600
+800
+1000
+1200
+1400
+1600
+1800
+2000
+2200
+2400
+2600
+2800
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+20
+40
+60
+80
+100
+(b) Accuracy surface : ft(α) = Acc(θt + α⃗δt) for each epoch t
+Figure 5: Similar to figure 4, but with r = 0.8. What
+changes between the two figures is the time it takes for the
+model to reach the global minimum. This time decreases as
+Θ (1/rγ) with r, γ > 0 (section A).
+
+[[p.6]]
+Predicting Grokking Long Before it Happens
+0
+1000
+2000
+3000
+4000
+5000
+6000
+7000
+8000
+9000
+10000
+11000
+12000
+13000
+14000
+15000
+16000
+17000
+18000
+19000
+epochs
+-10.0
+-8.8
+-7.6
+-6.4
+-5.2
+-4.0
+-2.8
+-1.6
+-0.4
+0.8
+2.0
+3.2
+4.4
+alpha
+train
+0
+2
+4
+6
+8
+0
+1000
+2000
+3000
+4000
+5000
+6000
+7000
+8000
+9000
+10000
+11000
+12000
+13000
+14000
+15000
+16000
+17000
+18000
+19000
+epochs
+-10.0
+-8.8
+-7.6
+-6.4
+-5.2
+-4.0
+-2.8
+-1.6
+-0.4
+0.8
+2.0
+3.2
+4.4
+alpha
+validation
+0
+2
+4
+6
+8
+(a) Loss surface : ft(α) = Loss(θt + α⃗δt) for each epoch t
+0
+1000
+2000
+3000
+4000
+5000
+6000
+7000
+8000
+9000
+10000
+11000
+12000
+13000
+14000
+15000
+16000
+17000
+18000
+19000
+epochs
+-10.0
+-8.8
+-7.6
+-6.4
+-5.2
+-4.0
+-2.8
+-1.6
+-0.4
+0.8
+2.0
+3.2
+4.4
+alpha
+train
+0
+20
+40
+60
+80
+100
+0
+1000
+2000
+3000
+4000
+5000
+6000
+7000
+8000
+9000
+10000
+11000
+12000
+13000
+14000
+15000
+16000
+17000
+18000
+19000
+epochs
+-10.0
+-8.8
+-7.6
+-6.4
+-5.2
+-4.0
+-2.8
+-1.6
+-0.4
+0.8
+2.0
+3.2
+4.4
+alpha
+validation
+0
+20
+40
+60
+80
+(b) Accuracy surface : ft(α) = Acc(θt + α⃗δt) for each epoch t
+Figure 6: 1D projection of the grokking loss/accuracy sur-
+face for epoch to epoch,⃗δt ∝θt+1 −θt ∝−∇L(θt). This
+allows a closer look at the behaviour of the landscape in the
+(local) direction of the gradient, at each training step t. For
+some t, the loss, although disturbed, remains locally flat (up
+to a resolution used for visualization). These are the instants
+during which the weight progresses along the directions of
+least curvature, resulting in a stagnation of the loss. These
+points are usually followed by a slingshot.
+time, as the measure of cosine distance between the model
+weights from one training step to the next remains almost
+constant, except at the slingshot location. These observa-
+tions seem to support the hypothesis that the model crosses
+a perturbed valley of bad solutions and experiences distur-
+bances along the direction of the valley. The valley here is
+just a surface with a large curvature in most directions and
+no (low) curvature in the rest of the directions. Hence the
+learning activity of SGD is governed by these directions of
+high curvature. When the iterates fall in the valley, we are at
+the minimum for the training objective (figure 4), so that the
+model can memorize the training data. This local minimum
+in the valley directions is flat, but in the high curvature direc-
+tions, is sharp. With the accelerated or adaptative gradient
+methods, the pathological curvature is no longer a problem,
+but the local minimum and saddle points are. This interpre-
+tation of grokking was the working hypothesis of Dziugaite
+& Roy (2017): SGD finds good solutions only if they are
+surrounded by a relatively large volume of solutions that are
+nearly as good, as we saw above with grokking optimum
+that is surrounded by many local minima along the principal
+directions of curvature. Their work focuses on showing that,
+under realistic hypotheses, SGD performs implicit regular-
+ization or tends to find solutions that possess some particular
+structural property that we already know to be connected to
+generalization, like widder minima, that are less difficult to
+reach by SGD than sharper one as they have a large basin of
+attraction. Moreover, the loss function here does not seem
+to satisfy the strict saddle property (λmin < 0), which guar-
+antees for gradient descent to not converge to saddle points
+on continuously differentiable functions when using a step
+size smaller than 1/λmax (Lee et al., 2016). The dynamic,
+therefore, has components in the unstable subspace of the
+Hessian (a sub-space spanned by the dimensions of non-
+negative eigenvalues), and if θ0 is chosen out of this space
+(which happens with zero probability for a random initializa-
+tion), there is hope that we will quickly converge to a global
+solution. The spectral signature reflects the dynamics in and
+out of this unstable sub-space. The strict saddle property is
+indeed verified only when there are strong oscillations.
+5. Related works
+Grokking
+Power et al. (2022) are the first to have stud-
+ied and named the grokking phenomenon. They train a
+decoder-only causal transformer (Vaswani et al., 2017) to
+predict the response c of a binary operation of the form
+a◦b = c, where a, b, c are discrete symbols without internal
+structure, and ◦a binary operation (addition, composition of
+permutations, bivariate polynomials, etc). Liu et al. (2022)
+studied grokking in simple toy models, and embedding layer
+followed by a multilayer perceptron, for classification and
+regression. The authors empirically show that generaliza-
+tion on algorithmic datasets coincides with the emergence
+of structure in embeddings, that the quality of representation
+predicts generalization, and they defined the notion of repre-
+sentation quality in the toy setting and shown that it predicts
+generalization by developing an effective theory to describe
+the learning dynamics of the representations in the same toy
+setting. They also illustrate phase diagrams including mem-
+orization, comprehension, confusion and grokking (similar
+to comprehension, but with a very large number of training
+steps between memorization and generalization) as a func-
+tion of hyperparameters. The taxonomy used throughout
+this paper is identical to theirs, with the difference that we
+refer in our work to the phases along the training trajectory.
+We examined in more detail the loss landscape during these
+different training phases, but we do not analyze the embed-
+ding structure. Thilak et al. (2022)’s slingshot mechanism
+is quite correlated with our hypotheses about oscillations.
+Their work focuses on characterizing periodic oscillations
+observed in the different phases of model training, and they
+were the first to empirically observe that grokking almost
+exclusively happens at the onset of slingshots, and is ab-
+sent without it. Our work reveal that these oscillations are
+caused at the level of the landscape by the escape of sharp
+mountains surrounding local optima. Moreover, the model
+weights change abruptly during slingshot, and slightly out-
+side the slingshot. Other works have also been interested in
+grokking recently, such as the mechanistic interpretability
+
+[[p.7]]
+Predicting Grokking Long Before it Happens
+of grokking (Nanda & Lieberum, 2022) and grokking as a
+phase transition (Žunkoviˇc & Ilievski, 2022).
+Neural networks loss landscape
+The visualization meth-
+ods use in this paper was first introduced by Goodfellow
+& Vinyals (2015), and is still one the most use method in
+date to study the effect of loss landscapes on generaliza-
+tion (Goodfellow & Vinyals, 2015; Im et al., 2016; Smith
+& Topin, 2017; Keskar et al., 2017; Li et al., 2018; Feng
+& Tu, 2021). Li et al. (2018) observe that, when networks
+become sufficiently deep, neural loss landscapes quickly
+transition from being nearly convex to being highly chaotic,
+and that this transition coincides with a dramatic drop in
+generalization error, and ultimately to a lack of trainability.
+Feng & Tu (2021) investigate the connection between the
+the loss function landscape and the stochastic gradient de-
+scent (SGD) learning dynamics. They show that around a
+solution found by SGD, the loss function landscape can be
+characterized by its flatness in each PCA direction. As Li
+et al. (2018), they show that optimization trajectories lie in
+an extremely low dimensional space.
+Flatness, Sharpness
+Hochreiter & Schmidhuber (1997)
+defined a flat minimizer as a (large) region in weight space
+with the property that each weight vector from that region
+leads to similar small error, and propose an algorithm to
+search such a minimizer, called flat minimum search. Sim-
+ilarly, we can say that a minimizer is sharp when the loss
+function has a (very) high condition number near it, at any
+point in its basin of attraction. Keskar et al. (2017) charac-
+terize flatness using eigenvalues of the Hessian, and empiri-
+cally show that large-batch methods make the minimizers of
+training and testing functions sharp while small batch meth-
+ods make them flat. Hochreiter & Schmidhuber (1997) and
+Keskar et al. (2017) methods to quantify sharpness are not
+invariant to symmetries in the network, so, are not sufficient
+to determine generalization ability, as show by Dinh et al.
+(2017); Neyshabur et al. (2017).
+Related phenomena
+Grokking can be seen as an extreme
+gradient starvation phenomenon (Pezeshki et al., 2021a) or a
+very slow double descent (Nakkiran et al., 2020), for which
+the model only manages to learn the features necessary for
+generalization in the terminal phases of training (Pezeshki
+et al., 2021b). In fact, we observe that the validation loss
+exhibits a double descent behaviour with an initial decrease,
+then a growth before rapidly decreasing to zero when the
+model groks. Grokking can also be seen as a phase transition
+(see (Nanda & Lieberum, 2022; Žunkoviˇc & Ilievski, 2022)).
+Regarding catastrophic forgetting, there is a link between it
+when learning many tasks and the sharpness of the optimum
+for each task; so that the slightest update to one task makes
+the optimum escape from its basin of attraction for the other
+tasks. Mirzadeh et al. (2020; 2021) formalize this.
+6. Summary and Discussion
+We made the following observations:
+1. The memorization phase is characterized by a perturbed
+landscape, and it is separated from comprehension by a
+perturbed valley of bad solutions. Small data results in the
+slow progression of SGD in this region, causing a delay in
+generalization. During the comprehension phase, the loss
+and accuracy of training and validation show a periodic per-
+turbation. Thilak et al. (2022) named a related phenomenon
+the slingshot mechanism. We found that these perturbation
+points are characterized at the level of loss (resp. accuracy)
+by a sudden increase-decrease (resp. decrease-increase),
+at the level of the model weights by a sudden variation of
+the relative cosine similarity, and at the level of the loss
+landscape by obstacles. This last point goes against what
+Goodfellow & Vinyals (2015) observed, namely that a vari-
+ety of state-of-the-art neural networks never encounter any
+significant obstacles from initialization to solution. The
+slingshot mechanism also contradicts the idea that SGD
+spends most of its time exploring the flat region at the bot-
+tom of the valley surrounding a flat minimizer (Goodfellow
+& Vinyals, 2015), since it goes with the model from confu-
+sion to the terminal phase of training, even after the model
+generalized, for many datasets.
+2. The Hessian of the grokking loss function is charac-
+terized by larger condition numbers, leading to a slower
+convergence of gradient descent. We observed that more
+than 98% of the total variance in the parameter space occurs
+in the first 2 PCA modes much smaller than the total number
+of weights, suggesting that the optimization dynamics are
+embedded in a low-dimensional space (Li et al., 2018; Feng
+& Tu, 2021). Moreover, the model remains in a lazy training
+regime (Chizat et al., 2019; Berner et al., 2021) most of the
+time, as the measure of cosine distance between the model
+weights from one training step to the next remains almost
+constant, except at the slingshot location.
+From the point of view of the landscape, grokking seems
+a bit clearer: landscape geometry has an effect on gener-
+alization, and can allow in the early stages of training to
+know if the model will generalize or not by just looking at
+a microscopic quantity characteristic of that landscape like
+the empirical risk.
+Limitations
+Some limitations that would require further
+scrutiny include:
+1. We view the loss surface with a dramatic reduction in
+dimensionality, and we need to be careful in interpreting
+these graphs.
+2. We are only optimizing an unbiased estimate of the total
+loss function (added up across all training examples), whose
+structure may be different from the global loss function, so
+
+[[p.8]]
+Predicting Grokking Long Before it Happens
+that the delay in generalization is an effect of each individ-
+ual term in the loss function, or of the noise induced by
+the sampling of these terms, or of the stochasticity in the
+initialization of weights, generation of dropout masks, etc
+(Goodfellow & Vinyals, 2015). More research needs to be
+done to find out if it is indeed the fact that the loss surface
+is perturbed that causes the generalization in the long run.
+Perspectives
+The future direction is to study what a fea-
+ture learning-based explanation of double descent (Pezeshki
+et al., 2021b) has in common with grokking and to see if it
+is possible to design a specific learning curve as Chen et al.
+(2021) derived for the generalization curve. Also, this work
+focused on the detection of grokking however ultimately
+pave the way to also induce grokking. Another path of devel-
+opment is to move from arithmetic tasks with deterministic
+answers to language models and computer vision with more
+probabilistic answers.
+Acknowledgments
+We acknowledge the support from Canada CIFAR AI Chair
+Program and from the Canada Excellence Research Chairs
+Program. This research used computing resources on Sum-
+mit supercomputer at the Oak Ridge Leadership Computing
+Facility, which is a DOE Office of Science User Facility
+supported under Contract DE-AC05-00OR22725. The al-
+location was granted to the INCITE project on “Scalable
+Foundation Models for Transferable Generalist AI”.
+References
+Allen-Zhu, Z., Li, Y., and Liang, Y. Learning and gener-
+alization in overparameterized neural networks, going
+beyond two layers. ArXiv, abs/1811.04918, 2019.
+Arora, S., Ge, R., Neyshabur, B., and Zhang, Y. Stronger
+generalization bounds for deep nets via a compression
+approach. CoRR, abs/1802.05296, 2018. URL http:
+//arxiv.org/abs/1802.05296.
+Belkin, M. and Niyogi, P. Laplacian eigenmaps and spectral
+techniques for embedding and clustering. In Dietterich,
+T., Becker, S., and Ghahramani, Z. (eds.), Advances in
+Neural Information Processing Systems, volume 14. MIT
+Press,
+2001.
+URL
+https://proceedings.
+neurips.cc/paper/2001/file/
+f106b7f99d2cb30c3db1c3cc0fde9ccb-Paper.
+pdf.
+Berner, J., Grohs, P., Kutyniok, G., and Petersen, P. The
+modern mathematics of deep learning. arXiv preprint
+arXiv: Arxiv-2105.04026, 2021.
+Bubeck, S. et al. Convex optimization: Algorithms and com-
+plexity. Foundations and Trends® in Machine Learning,
+8(3-4):231–357, 2015.
+Chen, L., Min, Y., Belkin, M., and Karbasi, A. Multiple de-
+scent: Design your own generalization curve. Advances in
+Neural Information Processing Systems, 34:8898–8912,
+2021.
+Chizat, L., Oyallon, E., and Bach, F. On lazy training in
+differentiable programming. Advances in Neural Infor-
+mation Processing Systems, 32, 2019.
+Cohen, J. M., Kaur, S., Li, Y., Kolter, J. Z., and Talwalkar,
+A. S. Gradient descent on neural networks typically oc-
+curs at the edge of stability. International Conference On
+Learning Representations, 2021.
+David J.C.,
+M. and Zoubin,
+G.
+Comments on
+‘maximum likelihood estimation of intrinsic dimen-
+sion’ by elizaveta levina and peter bickel (2004).
+2005.
+URL http://www.inference.org.uk/
+mackay/dimension/.
+Dinh, L., Pascanu, R., Bengio, S., and Bengio, Y. Sharp min-
+ima can generalize for deep nets. In Precup, D. and Teh,
+Y. W. (eds.), Proceedings of the 34th International Con-
+ference on Machine Learning, ICML 2017, Sydney, NSW,
+Australia, 6-11 August 2017, volume 70 of Proceedings
+of Machine Learning Research, pp. 1019–1028. PMLR,
+2017. URL http://proceedings.mlr.press/
+v70/dinh17b.html.
+Donoho, D. L. and Grimes, C. Hessian eigenmaps: Lo-
+cally linear embedding techniques for high-dimensional
+data.
+Proceedings of the National Academy of Sci-
+ences, 100(10):5591–5596, 2003. doi: 10.1073/pnas.
+1031596100. URL https://www.pnas.org/doi/
+abs/10.1073/pnas.1031596100.
+Dziugaite, G. K. and Roy, D. M.
+Computing nonvac-
+uous generalization bounds for deep (stochastic) neu-
+ral networks with many more parameters than train-
+ing data.
+In Elidan, G., Kersting, K., and Ihler,
+A. T. (eds.), Proceedings of the Thirty-Third Con-
+ference on Uncertainty in Artificial Intelligence, UAI
+2017, Sydney, Australia, August 11-15, 2017. AUAI
+Press, 2017. URL http://auai.org/uai2017/
+proceedings/papers/173.pdf.
+Facco, E., d’Errico, M., Rodriguez, A., and Laio, A. Estimat-
+ing the intrinsic dimension of datasets by a minimal neigh-
+borhood information. Scientific Reports, 7(1), sep 2017.
+doi: 10.1038/s41598-017-11873-y. URL https://
+doi.org/10.1038%2Fs41598-017-11873-y.
+Feng, Y. and Tu, Y. The inverse variance–flatness relation
+in stochastic gradient descent is critical for finding flat
+
+[[p.9]]
+Predicting Grokking Long Before it Happens
+minima. Proceedings of the National Academy of Sci-
+ences, 118(9):e2015617118, 2021. doi: 10.1073/pnas.
+2015617118. URL https://www.pnas.org/doi/
+abs/10.1073/pnas.2015617118.
+Goodfellow, I. J. and Vinyals, O. Qualitatively character-
+izing neural network optimization problems. In Bengio,
+Y. and LeCun, Y. (eds.), 3rd International Conference
+on Learning Representations, ICLR 2015, San Diego,
+CA, USA, May 7-9, 2015, Conference Track Proceed-
+ings, 2015. URL http://arxiv.org/abs/1412.
+6544.
+Graves, A., Mohamed, A., and Hinton, G. E.
+Speech
+recognition with deep recurrent neural networks. CoRR,
+abs/1303.5778, 2013.
+URL http://arxiv.org/
+abs/1303.5778.
+He, K., Zhang, X., Ren, S., and Sun, J. Deep residual learn-
+ing for image recognition. CoRR, abs/1512.03385, 2015.
+URL http://arxiv.org/abs/1512.03385.
+Herrmann, L., Granz, M., and Landgraf, T. Chaotic dynam-
+ics are intrinsic to neural network training with SGD.
+In Oh, A. H., Agarwal, A., Belgrave, D., and Cho,
+K. (eds.), Advances in Neural Information Processing
+Systems, 2022. URL https://openreview.net/
+forum?id=ffy-h0GKZbK.
+Hinton, G. Neural networks for machine learning. coursera,
+video lectures, 2012.
+Hjorth, B. Eeg analysis based on time domain properties.
+Electroencephalography
+and
+Clinical
+Neurophys-
+iology,
+29(3):306–310,
+1970.
+ISSN 0013-4694.
+doi:
+https://doi.org/10.1016/0013-4694(70)90143-4.
+URL
+https://www.sciencedirect.com/
+science/article/pii/0013469470901434.
+Hochreiter, S. and Schmidhuber, J. Flat Minima. Neural
+Computation, 9(1):1–42, 01 1997. ISSN 0899-7667. doi:
+10.1162/neco.1997.9.1.1. URL https://doi.org/
+10.1162/neco.1997.9.1.1.
+Im, D. J., Tao, M., and Branson, K. An empirical analysis
+of the optimization of deep network loss surfaces. arXiv
+preprint arXiv: Arxiv-1612.04010, 2016.
+Jastrz˛ebski, S., Kenton, Z., Arpit, D., Ballas, N., Fischer,
+A., Bengio, Y., and Storkey, A. Three factors influencing
+minima in sgd. ICLR, 2018.
+Jiang, Y., Neyshabur, B., Mobahi, H., Krishnan, D., and
+Bengio, S. Fantastic generalization measures and where
+to find them.
+International Conference On Learning
+Representations, 2019.
+Keskar, N. S., Mudigere, D., Nocedal, J., Smelyanskiy, M.,
+and Tang, P. T. P. On large-batch training for deep learn-
+ing: Generalization gap and sharp minima. In 5th Inter-
+national Conference on Learning Representations, ICLR
+2017, Toulon, France, April 24-26, 2017, Conference
+Track Proceedings. OpenReview.net, 2017. URL https:
+//openreview.net/forum?id=H1oyRlYgg.
+Kingma, D. P. and Ba, J. Adam: A method for stochastic
+optimization.
+International Conference On Learning
+Representations, 2014.
+Kok, S. and Sandrock, C. Locating and characterizing the
+stationary points of the extended rosenbrock function.
+Evol. Comput., 17(3):437–453, sep 2009. ISSN 1063-
+6560. doi: 10.1162/evco.2009.17.3.437. URL https:
+//doi.org/10.1162/evco.2009.17.3.437.
+Krizhevsky, A., Sutskever, I., and Hinton, G. E.
+Ima-
+genet classification with deep convolutional neural
+networks.
+In Pereira, F., Burges, C., Bottou, L.,
+and Weinberger,
+K. (eds.),
+Advances in Neural
+Information Processing Systems, volume 25. Curran As-
+sociates, Inc., 2012. URL https://proceedings.
+neurips.cc/paper/2012/file/
+c399862d3b9d6b76c8436e924a68c45b-Paper.
+pdf.
+Lee, J. D., Simchowitz, M., Jordan, M. I., and Recht, B.
+Gradient descent converges to minimizers. arXiv preprint
+arXiv: Arxiv-1602.04915, 2016.
+Levina, E. and Bickel, P.
+Maximum likelihood esti-
+mation of intrinsic dimension.
+In Saul, L., Weiss,
+Y., and Bottou, L. (eds.), Advances in Neural In-
+formation
+Processing
+Systems,
+volume
+17.
+MIT
+Press,
+2004.
+URL
+https://proceedings.
+neurips.cc/paper/2004/file/
+74934548253bcab8490ebd74afed7031-Paper.
+pdf.
+Lewkowycz, A., Bahri, Y., Dyer, E., Sohl-Dickstein, J.,
+and Gur-Ari, G. The large learning rate phase of deep
+learning: the catapult mechanism. arXiv preprint arXiv:
+Arxiv-2003.02218, 2020.
+Li, H., Xu, Z., Taylor, G., Studer, C., and Goldstein,
+T.
+Visualizing the loss landscape of neural nets.
+In
+Bengio, S., Wallach, H. M., Larochelle, H., Grauman,
+K., Cesa-Bianchi, N., and Garnett, R. (eds.), Advances in
+Neural Information Processing Systems 31: Annual Con-
+ference on Neural Information Processing Systems 2018,
+NeurIPS 2018, December 3-8, 2018, Montréal, Canada,
+pp. 6391–6401, 2018. URL https://proceedings.
+neurips.cc/paper/2018/hash/
+a41b3bb3e6b050b6c9067c67f663b915-Abstract.
+html.
+
+[[p.10]]
+Predicting Grokking Long Before it Happens
+Liu, Z., Kitouni, O., Nolte, N. S., Michaud, E. J., Tegmark,
+M., and Williams, M. Towards understanding grokking:
+An effective theory of representation learning. ArXiv,
+abs/2205.10343, 2022.
+Livni, R., Shalev-Shwartz, S., and Shamir, O. On the com-
+putational efficiency of training neural networks. CoRR,
+abs/1410.1141, 2014.
+URL http://arxiv.org/
+abs/1410.1141.
+Mirzadeh,
+S. I.,
+Farajtabar,
+M.,
+Pascanu,
+R.,
+and
+Ghasemzadeh, H. Understanding the role of training
+regimes in continual learning. Advances in Neural Infor-
+mation Processing Systems, 33:7308–7320, 2020.
+Mirzadeh, S. I., Chaudhry, A., Hu, H., Pascanu, R., Gorur,
+D., and Farajtabar, M. Wide neural networks forget less
+catastrophically. ICML, 2021.
+Nakkiran, P., Kaplun, G., Bansal, Y., Yang, T., Barak, B.,
+and Sutskever, I. Deep double descent: Where bigger
+models and more data hurt. In 8th International Con-
+ference on Learning Representations, ICLR 2020, Addis
+Ababa, Ethiopia, April 26-30, 2020. OpenReview.net,
+2020. URL https://openreview.net/forum?
+id=B1g5sA4twr.
+Nanda, N. and Lieberum, T. A mechanistic interpretability
+analysis of grokking. Alignment Forum, Aug 2022.
+Neyshabur, B., Bhojanapalli, S., McAllester, D., and
+Srebro, N.
+Exploring generalization in deep learn-
+ing.
+In Guyon, I., von Luxburg, U., Bengio, S.,
+Wallach, H. M., Fergus, R., Vishwanathan, S. V. N.,
+and Garnett, R. (eds.), Advances in Neural Infor-
+mation Processing Systems 30:
+Annual Conference
+on Neural Information Processing Systems 2017,
+December 4-9, 2017, Long Beach, CA, USA, pp. 5947–
+5956,
+2017.
+URL
+https://proceedings.
+neurips.cc/paper/2017/hash/
+10ce03a1ed01077e3e289f3e53c72813-Abstract.
+html.
+Pezeshki, M., Kaba, O., Bengio, Y., Courville, A. C.,
+Precup, D., and Lajoie, G.
+Gradient starvation: A
+learning proclivity in neural networks. In Ranzato, M.,
+Beygelzimer, A., Dauphin, Y., Liang, P., and Vaughan,
+J. W. (eds.), Advances in Neural Information Processing
+Systems, volume 34, pp. 1256–1272. Curran Associates,
+Inc.,
+2021a.
+URL
+https://proceedings.
+neurips.cc/paper/2021/file/
+0987b8b338d6c90bbedd8631bc499221-Paper.
+pdf.
+Pezeshki, M., Mitra, A., Bengio, Y., and Lajoie, G. Multi-
+scale feature learning dynamics: Insights for double de-
+scent. icml, 2021b.
+Polyak, B.
+Some methods of speeding up the con-
+vergence of iteration methods.
+USSR Computa-
+tional
+Mathematics
+and
+Mathematical
+Physics,
+4(5):1–17,
+1964.
+ISSN
+0041-5553.
+doi:
+https://doi.org/10.1016/0041-5553(64)90137-5.
+URL
+https://www.sciencedirect.com/
+science/article/pii/0041555364901375.
+Pope, P., Zhu, C., Abdelkader, A., Goldblum, M., and Gold-
+stein, T. The intrinsic dimension of images and its impact
+on learning. arXiv preprint arXiv:2104.08894, 2021.
+Power, A., Burda, Y., Edwards, H., Babuschkin, I., and
+Misra, V.
+Grokking: Generalization beyond overfit-
+ting on small algorithmic datasets.
+arXiv preprint
+arXiv:2201.02177, 2022.
+Riedmiller, M. and Braun, H. A direct adaptive method for
+faster backpropagation learning: the rprop algorithm. In
+IEEE International Conference on Neural Networks, pp.
+586–591 vol.1, 1993. doi: 10.1109/ICNN.1993.298623.
+Roweis, S. T. and Saul, L. K. Nonlinear dimensionality
+reduction by locally linear embedding.
+Science, 290
+(5500):2323–2326, 2000. doi: 10.1126/science.290.5500.
+2323.
+URL https://www.science.org/doi/
+abs/10.1126/science.290.5500.2323.
+Shwartz-Ziv, R. and Tishby, N. Opening the black box of
+deep neural networks via information. arXiv preprint
+arXiv: Arxiv-1703.00810, 2017.
+Silver, D., Huang, A., Maddison, C. J., Guez, A., Sifre, L.,
+van den Driessche, G., Schrittwieser, J., Antonoglou, I.,
+Panneershelvam, V., Lanctot, M., Dieleman, S., Grewe,
+D., Nham, J., Kalchbrenner, N., Sutskever, I., Lillicrap, T.,
+Leach, M., Kavukcuoglu, K., Graepel, T., and Hassabis,
+D. Mastering the game of go with deep neural networks
+and tree search.
+Nature, 529:484–503, 2016.
+URL
+http://www.nature.com/nature/journal/
+v529/n7587/full/nature16961.html.
+Smith, L. N. and Topin, N. Exploring loss function topology
+with cyclical learning rates. arXiv preprint arXiv: Arxiv-
+1702.04283, 2017.
+Tenenbaum,
+J.
+B.,
+de
+Silva,
+V.,
+and
+Langford,
+J. C.
+A global geometric framework for nonlin-
+ear dimensionality reduction.
+Science, 290(5500):
+2319–2323, 2000.
+doi:
+10.1126/science.290.5500.
+2319.
+URL https://www.science.org/doi/
+abs/10.1126/science.290.5500.2319.
+Thilak, V., Littwin, E., Zhai, S., Saremi, O., Paiss, R., and
+Susskind, J. M. The slingshot mechanism: An empiri-
+cal study of adaptive optimizers and the {Grokking Phe-
+nomenon}. 2022.
+
+[[p.11]]
+Predicting Grokking Long Before it Happens
+Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones,
+L., Gomez, A. N., Kaiser, L., and Polosukhin, I. Attention
+is all you need. CoRR, abs/1706.03762, 2017. URL
+http://arxiv.org/abs/1706.03762.
+Zhang, C., Bengio, S., Hardt, M., Recht, B., and Vinyals, O.
+Understanding deep learning requires rethinking general-
+ization. ArXiv, abs/1611.03530, 2017.
+Žunkoviˇc, B. and Ilievski, E. Grokking phase transitions in
+learning local rules with gradient descent. arXiv preprint
+arXiv: Arxiv-2210.15435, 2022.
+A. Grokking
+A.1. Training phases
+Previous work (Power et al., 2022; Liu et al., 2022) used the
+terms confusion, memorization and comprehension in the
+phase diagram based on different hyperparameters, but in
+this paper they also refer to the phases along the training tra-
+jectory. Conventional deep neural networks training is split
+into two phases (Shwartz-Ziv & Tishby, 2017; Nakkiran
+et al., 2020; Feng & Tu, 2021). A first phase during which
+the network learns a function with a small generalization
+gap and a second phase during which the network starts
+to overfit the data, leading to an increase in the test error.
+However, Nakkiran et al. (2020) show that in some regimes,
+the test error decreases again and can reach a lower value
+at the end of the training compared to the first minimum,
+suggesting potential training phases to exploit. Feng & Tu
+(2021) distinguish two phases, an initial fast learning phase
+where the loss function decreases quickly and sometimes
+abruptly, followed by an exploration phase when the train-
+ing error reaches its minimum value and the overall loss
+still decreases, but much more slowly and gradually. How-
+ever, considering just two phases does not allow to study
+grokking properly, as the whole ingredient of grokking is in
+the memorization phase and in how the model gets in this
+phase and out.
+A.2. Non-grokking
+Although it is easy to identify grokking, it is very difficult to
+give a formal definition of its opposite since nothing contra-
+dicts the fact that if the model is allowed to train indefinitely
+it will not eventually generalize. Knowing the hyperparam-
+eters (learning rate, weight decays strength, ...) that allow
+to have grokking ( let’s note by Hg the set of values of
+such hyperparameters), we use them to train our model for
+different data sizes. Then we fit a function that predicts t4,
+the generalization step, for each training data fraction r. We
+then used the expression of t4(r) estimated as a proxy of the
+number of training steps needed to get the generalization
+for each r. That is, if for other hyper-parameters that are
+0.2
+0.3
+0.4
+0.5
+0.6
+0.7
+0.8
+0.9
+0
+5000
+10000
+15000
+20000
+Figure 7: t4(r) is a transition step from memorization to
+generalization for each training data fraction r >= 0.2.
+The blue curve shows the empirically obtained values of
+t4(r) (y-axis) as a function of r (x-axis), and the orange
+curve represents an estimate of the form t4(r) = ar−γ + b
+fitted on the obtained data, with (γ, a, b) = (7.73, 1.09 ×
+1015, 1442.63) in this case.
+not in Hg, and for a given training data fraction r, we train
+a model for t4(r) + ϵ (we used ϵ = 1k) steps and have no
+generalization, we can stop the training. This does not nec-
+essarily imply that there will be no grokking if the model is
+left in training for longer. The limit of this approach is that
+t4(r) is just an empirical law estimated for r ≥rmin > 0,
+which collapses when r →0.
+A.3. The over-parameterization ratio and the effect of
+the optimizer parameters
+In general, more data leads to faster grokking (figure
+7-b ), i.e.
+t2(r) and t4(r) are a decreasing functions
+of r. Empirically, t4 follows a power law of the form
+t4(r) = ar−γ + b. This was first predicted by Žunkoviˇc
+& Ilievski (2022). For r ≥rmin, we found (γ, a, b) =
+(7.73, 1.09 × 1015, 1442.63) for modular addition (figure
+7.b), and (γ, a, b) = (1.18, 1.85 × 106, 0.0) for multipli-
+cation in S5, in Hg. Smaller learning rates require more
+training steps for convergence whereas larger learning rates
+result in rapid changes and require fewer training epochs.
+But a learning rate that is too large can cause the model
+to converge too quickly to a suboptimal solution, whereas
+a learning rate that is too small can cause the process to
+get stuck. This is well verified with grokking, because the
+more we increase the learning step, the faster we observe
+grokking, up to a threshold that depends on the value of the
+weight decay strength used.
+A.4. Spectral signature
+Figures and 8 and 9 show a similarity between the oscillation
+in the training loss in the early phases of training and the
+validation accuracy for many values of r.
+
+[[p.12]]
+Predicting Grokking Long Before it Happens
+0.0 0.2 0.4 0.7 0.9 1.1 1.3 1.6 1.8 2.0 2.5 3.0 3.5 4.0 4.5 5.0
+weight decay
+0.001
+0.002
+0.003
+0.004
+0.005
+learning rate
+0
+20
+40
+60
+80
+100
+0.0 0.2 0.4 0.7 0.9 1.1 1.3 1.6 1.8 2.0 2.5 3.0 3.5 4.0 4.5 5.0
+weight decay
+0.001
+0.002
+0.003
+0.004
+0.005
+learning rate
+0.00
+0.25
+0.50
+0.75
+1.00
+1.25
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+1.2
+0
+20
+40
+60
+80
+100
+40
+50
+60
+70
+80
+90
+Figure 8: Left) The first figure (top) represents the valida-
+tion accuracy (%) at the end of the training (10k steps), and
+the second figure (bottom) represents the spectral energy
+(activity) in the training loss for the first 400 training steps
+(r = 0.5). On the x-axis we have the weight decay strength,
+and on the y-axis we have the learning rate. Right) On the
+x-axis we have the (normalize) activity (400 steps), and on
+the y-axis we have the validation accuracy (%), for different
+value of r. On the x-axis we have the weight decay strength,
+and on the y-axis we have the learning rate. A similarity is
+observed between the oscillation patterns in the training loss
+during the initial stages of training and the validation accu-
+racy. This suggests that the spectral signature can be used
+as an indicator or proxy for the upcoming grokking phe-
+nomenon. The highest degree of generalization is typically
+observed when using small learning rates and small weight
+decay. While large learning rates may increase oscillations,
+this does not directly lead to grokking and is not necessarily
+evident in the early stages of training. Instead, such effects
+become more noticeable near the basin of attraction of the
+minimum.
+B. Loss landscape
+For r = 0.3, figure 3 shows the 1D projection of the
+grokking loss surface for a single epoch of training (just
+after the grokking step), while figures 4 (⃗δt ∝θ∗−θt), 6
+(⃗δt ∝θt+1 −θt), 11 (⃗δt ∝θ0 −θt) and 10 (random⃗δt)
+show it for different training epochs.
+B.1. Loss surface curvature
+The approach described in the previous section allows us
+to visualize the loss surface under a dramatic dimensional-
+ity reduction, and we need to be careful how we interpret
+the plots. One way to measure the level of convexity in a
+loss function is to compute the principal curvatures, which
+are simply eigenvalues of the Hessian. Since we are in a
+very high dimension, it would be impractical to compute
+all the eigenvalues of the Hessian, or simply to compute
+the Hessian itself. To avoid this dimensional problem, we
+estimated the curvature through the condition number of
+the Hessian of L(θ) at each step t, which is simply the
+ratio λmin(t)/λmax(t), where λmin(t) and λmax(t) are,
+respectively, the minimum and maximum eigenvalues of the
+Hessian of Lt. The condition number is a direct measure
+of pathological curvature. Larger condition numbers imply
+0.0
+0.2
+0.4
+0.7
+0.9
+1.1
+1.3
+1.6
+1.8
+2.0
+2.5
+3.0
+3.5
+4.0
+4.5
+5.0
+weight decay
+0.001
+0.002
+0.003
+0.004
+0.005
+learning rate
+20
+40
+60
+80
+100
+0.0
+0.2
+0.4
+0.7
+0.9
+1.1
+1.3
+1.6
+1.8
+2.0
+2.5
+3.0
+3.5
+4.0
+4.5
+5.0
+weight decay
+0.001
+0.002
+0.003
+0.004
+0.005
+learning rate
+25
+50
+75
+100
+(a) r = 0.4
+0.0 0.2 0.4 0.7 0.9 1.1 1.3 1.6 1.8 2.0 2.5 3.0 3.5 4.0 4.5 5.0
+weight decay
+0.001
+0.002
+0.003
+0.004
+0.005
+learning rate
+0
+20
+40
+60
+80
+100
+0.0 0.2 0.4 0.7 0.9 1.1 1.3 1.6 1.8 2.0 2.5 3.0 3.5 4.0 4.5 5.0
+weight decay
+0.001
+0.002
+0.003
+0.004
+0.005
+learning rate
+0.00
+0.25
+0.50
+0.75
+1.00
+1.25
+(b) r = 0.5
+0.0
+0.2
+0.4
+0.7
+0.9
+1.1
+1.3
+1.6
+1.8
+2.0
+2.5
+3.0
+3.5
+4.0
+4.5
+5.0
+weight decay
+0.001
+0.002
+0.003
+0.004
+0.005
+learning rate
+20
+40
+60
+80
+100
+0.0
+0.2
+0.4
+0.7
+0.9
+1.1
+1.3
+1.6
+1.8
+2.0
+2.5
+3.0
+3.5
+4.0
+4.5
+5.0
+weight decay
+0.001
+0.002
+0.003
+0.004
+0.005
+learning rate
+50
+100
+150
+(c) r = 0.7
+0.0
+0.2
+0.4
+0.7
+0.9
+1.1
+1.3
+1.6
+1.8
+2.0
+2.5
+3.0
+3.5
+4.0
+4.5
+5.0
+weight decay
+0.001
+0.002
+0.003
+0.004
+0.005
+learning rate
+20
+40
+60
+80
+100
+0.0
+0.2
+0.4
+0.7
+0.9
+1.1
+1.3
+1.6
+1.8
+2.0
+2.5
+3.0
+3.5
+4.0
+4.5
+5.0
+weight decay
+0.001
+0.002
+0.003
+0.004
+0.005
+learning rate
+50
+100
+150
+(d) r = 0.9
+Figure 9: For (a)-(d), the first figure (top) represents the
+validation accuracy (%) at the end of the training (10k steps),
+and the second figure (bottom) represents the spectral energy
+(activity) in the training loss for the first 400 training steps.
+On the x-axis we have the weight decay strength, and on the
+y-axis we have the learning rate. A similarity is observed
+between the oscillation patterns in the training loss during
+the initial stages of training and the validation accuracy.
+slower convergence of gradient descent. Li et al. (2018)
+compute the above ratio at each point of the loss surface and
+observe that the convex-looking regions in the surface plots
+correspond to regions with insignificant negative eigenval-
+ues, while chaotic regions contain large negative curvatures;
+and that for convex-looking surfaces, the negative eigenval-
+ues remain extremely small.
+To measure the level of curvature of the loss function, we
+compute the maximum (λmax) and minimum (λmin) eigen-
+value of its Hessian (figure 12). We observe that there is no
+significant negative curvature in the trajectory. The curva-
+ture remains generally positive and is greatly disturbed at the
+slingshot points (λmin remains in general close to 0 while
+λmax is large, but during slingshot λmin becomes negative).
+Our loss is λmax-smooth, i.e. its gradient is λmax-Lipschitz.
+It is known from optimization literature that a function with
+bounded Hessian eigenvalues has a gradient that tends to
+decay when the parameter gets closer to the minimum, in
+contrast to a non-smooth one that generally has abrupt bends
+at the minimum, which causes significant oscillations for
+gradient descent (Bubeck et al., 2015).
+In fact, Let {λt(i)}i be the eigenvalues of Ht and {vt(i)}i
+the associated eigenvectors. For a very small step size ϵt of
+SGD, Lt+1−Lt ≈−ϵt∥Gt∥2+ 1
+2ϵ2
+tGT
+t HtGt−o(ϵ2
+t∥Gt∥2).
+Futher, if λt(i) > 2/ϵt, we get −ϵt∥Gt∥2+ 1
+2ϵ2
+tGT
+t HtGt >
+
+[[p.13]]
+Predicting Grokking Long Before it Happens
+0
+1000
+2000
+3000
+4000
+5000
+6000
+7000
+8000
+9000
+10000
+11000
+12000
+13000
+14000
+15000
+16000
+17000
+18000
+19000
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+10
+20
+30
+40
+50
+60
+0
+1000
+2000
+3000
+4000
+5000
+6000
+7000
+8000
+9000
+10000
+11000
+12000
+13000
+14000
+15000
+16000
+17000
+18000
+19000
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+10
+20
+30
+40
+50
+60
+(a) Loss surface : ft(α) = Loss(θt + α⃗δt) for each epoch t
+0
+1000
+2000
+3000
+4000
+5000
+6000
+7000
+8000
+9000
+10000
+11000
+12000
+13000
+14000
+15000
+16000
+17000
+18000
+19000
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+20
+40
+60
+80
+100
+0
+1000
+2000
+3000
+4000
+5000
+6000
+7000
+8000
+9000
+10000
+11000
+12000
+13000
+14000
+15000
+16000
+17000
+18000
+19000
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+20
+40
+60
+80
+(b) Accuracy surface : ft(α) = Acc(θt + α⃗δt) for each epoch t
+Figure 10: 1D projection of the grokking loss/accuracy sur-
+face in a random direction⃗δ. In this direction, no obstacles
+are visible along the trajectory, and the surface is rather
+well-conditioned.
+0 6. When Ht has some large positive eigenvalues (i.e.,
+high-curvature directions) and some eigenvalues close to
+0 (i.e., low-curvature directions), gradient descent bounces
+back and forth in high-curvature directions and makes slow
+progress in low-curvature directions. In this case, the op-
+timization problem has an ill-conditioned curvature. Fur-
+thermore, if the loss function near θt has a high condition
+number, that is, very small steps cause an increase in the
+cost function (for example, if θt is a very sharp minimum
+surrounded by high loss regions), the optimization problem
+becomes also ill-conditioned. During training, if the gradi-
+ent norm does not shrink but GT
+t HtGt increases in order of
+magnitude, learning can become very slow despite a strong
+gradient. The above observation (λt(i) > 2ϵ−1
+t ) is simi-
+lar to what Herrmann et al. (2022) [Theorem 2.1] defines
+for the eigenvalues of a positive-definite Ht, as a locally
+chaotic training behaviour of the Local Lyapunov Exponents.
+They show evidence that neural network training is intrinsi-
+cally locally chaotic due to the negative eigenspectrum of
+the Hessian, and that network training with SGD exhibits
+globally edge-chaotic behaviour. This observation is also
+linked to the progressive sharpening phenomenon (Cohen
+et al., 2021) in which maxiλt(i) increases and reaches a
+value that is equal to or slightly larger than 2ϵ−1
+t , leading
+the model to enter an Edge of Stability regime where loss
+shows non-monotonic training behaviour over short time
+6This comes come from the fact that near θt, L(θ) ≈Lt+(θ−
+θt)T Gt+ 1
+2(θ−θt)T Ht(θ−θt)+o(∥θ−θt∥2). Taking θ = θt−
+ϵtGt gives the first approximation. The last inequality is obtained
+with GT
+t HtGt = P
+i λt(i)⟨Gt, vt(i)⟩2 and P
+i⟨Gt, vt(i)⟩2 =
+∥Gt∥2.
+0
+1000
+2000
+3000
+4000
+5000
+6000
+7000
+8000
+9000
+10000
+11000
+12000
+13000
+14000
+15000
+16000
+17000
+18000
+19000
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+2
+4
+6
+8
+10
+12
+14
+16
+0
+1000
+2000
+3000
+4000
+5000
+6000
+7000
+8000
+9000
+10000
+11000
+12000
+13000
+14000
+15000
+16000
+17000
+18000
+19000
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+2
+4
+6
+8
+10
+12
+14
+16
+(a) Loss surface : ft(α) = Loss(θt + α⃗δt) for each epoch t
+0
+1000
+2000
+3000
+4000
+5000
+6000
+7000
+8000
+9000
+10000
+11000
+12000
+13000
+14000
+15000
+16000
+17000
+18000
+19000
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+20
+40
+60
+80
+100
+0
+1000
+2000
+3000
+4000
+5000
+6000
+7000
+8000
+9000
+10000
+11000
+12000
+13000
+14000
+15000
+16000
+17000
+18000
+19000
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+20
+40
+60
+80
+(b) Accuracy surface : ft(α) = Acc(θt + α⃗δt) for each epoch t
+Figure 11: 1D projection of the grokking loss/accuracy
+surface from the initialization point to any step t,⃗δt ∝
+θ0 −θt. In this direction, each point considered behaves
+locally as a minimum, and as one approaches the optimum,
+local minima become preponderant.
+spans (Thilak et al., 2022).
+B.2. Other landscape measures
+To see how far optimization strays from the primary linear
+subspace, we plot the norm of the residual of the parameter
+value after projecting the parameters at each epoch into
+the 1-D subspace using the following two approaches. Let
+M = [θt −θT ]1≤t≤T −1 ∈R(T −1)×d where T is the total
+number of training steps. We applied PCA to the matrix
+M, select the 2 most explanatory directions, then project
+each parameter θt on this these two directions to have α(t)
+and β(t). On figure 13, we plot the projection along the
+2 first PCA axis from initialization to solution, α(t) and
+β(t). More than 98% of the total variance in the parameter
+space occurs in the first 2 PCA modes much smaller than the
+total number of weights, suggesting that the optimization
+dynamics are embedded in a low-dimensional space (Li
+et al., 2018; Feng & Tu, 2021).
+Also, the cosine similarity measure between the model
+weights from one epoch to the next remains almost constant,
+except at the slingshot location (figure 15). This allows us
+to see that our model passes through the anomalies observed
+above. It has been shown that with high probability over the
+initialization; the iterates of the gradient descent algorithm
+even stay in a small fixed neighbourhood of the initialization
+during training. Because the parameters only move very
+little, this type of training has also been coined lazy train-
+ing (Chizat et al., 2019; ?). These steps where the distances
+
+[[p.14]]
+Predicting Grokking Long Before it Happens
+0
+1000
+2000
+3000
+4000
+5000
+6000
+epochs
+1200
+1000
+800
+600
+400
+200
+0
+_min
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+1000
+2000
+3000
+4000
+5000
+6000
+epochs
+0
+500
+1000
+1500
+2000
+2500
+3000
+3500
+4000
+_max
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+1000
+2000
+3000
+4000
+5000
+6000
+epochs
+1.5
+1.0
+0.5
+0.0
+0.5
+1.0
+1.5
+2.0
+2.5
+1e7
+_max/ _min
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+500
+1000
+1500
+2000
+epochs
+600
+500
+400
+300
+200
+100
+0
+_min
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+500
+1000
+1500
+2000
+epochs
+0
+200
+400
+600
+800
+1000
+1200
+1400
+_max
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+500
+1000
+1500
+2000
+epochs
+2
+0
+2
+4
+6
+8
+1e6
+_max/ _min
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+Figure 12: Condition number of the Hessian over training
+epoch for modular addition (top, r = 0.3, bottom, r = 0.8).
+We can see that there is no significant negative curvature in
+the trajectory (figure 12). The curvature remains in general
+positive and is greatly disturbed at the slingshot points.
+change abruptly are caused by spikes in the training gradient
+(figure 14).
+B.3. The Slingshot mechanism
+Above, we derive ˙L(t) = −∥G(t)∥2 for a small enough step
+size. This relaxation property of gradient descent reflects the
+fact that the loss function cannot increase. However, we lose
+this property with certain accelerated or adaptative methods
+like Adam, or on ill-conditioned problems as we saw above
+with Lt+1 > Lt for ϵtλt(i) > 2. In the case of grokking, the
+loss, even when it becomes zero, presents a sudden growth,
+followed by decay, and this is in a periodic way. Thilak et al.
+(2022) have recently shown that this phenomenon is general
+to the optimization of deep neural networks. Between two
+slingshots, the gradient is almost zero, all eigenvalues of the
+Hessian are nonnegative, and there is one direction of very
+large curvature that dominates the others and the weights
+update, resulting in a small change in weight from one
+training step to another. The model thus seems to traverse a
+flat valley.
+To reduce this phenomenon (i.e. the amplitude of the spikes),
+we clipped the gradient norm during training (using a thresh-
+old η > 0). This had the effect of slowing down generaliza-
+tion, but not preventing it.
+˙θ =
+ −
+η
+∥G(t)∥G(t)
+if ∥G(t)∥≥η
+−G(t)
+otherwise.
+(η > 0)
+=⇒˙L =
+ −η∥G(t)∥
+if ∥G(t)∥≥η
+−∥G(t)∥2
+otherwise.
+(η > 0)
+175
+150
+125
+100
+75
+50
+25
+0
+1st PC: 89.82 %
+40
+35
+30
+25
+20
+15
+10
+5
+0
+2nd PC: 4.91 %
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(a) r = 30%
+175
+150
+125
+100
+75
+50
+25
+0
+1st PC: 93.06 %
+35
+30
+25
+20
+15
+10
+5
+0
+2nd PC: 3.93 %
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(b) r = 35%
+175
+150
+125
+100
+75
+50
+25
+0
+1st PC: 94.78 %
+30
+25
+20
+15
+10
+5
+0
+2nd PC: 3.27 %
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(c) r = 40%
+175
+150
+125
+100
+75
+50
+25
+0
+1st PC: 94.72 %
+30
+25
+20
+15
+10
+5
+0
+2nd PC: 3.38 %
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(d) r = 45%
+175
+150
+125
+100
+75
+50
+25
+0
+1st PC: 93.84 %
+30
+25
+20
+15
+10
+5
+0
+2nd PC: 3.99 %
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(e) r = 50%
+175
+150
+125
+100
+75
+50
+25
+0
+1st PC: 95.73 %
+25
+20
+15
+10
+5
+0
+2nd PC: 2.91 %
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(f) r = 55%
+175
+150
+125
+100
+75
+50
+25
+0
+1st PC: 95.72 %
+25
+20
+15
+10
+5
+0
+2nd PC: 2.92 %
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(g) r = 60%
+150
+125
+100
+75
+50
+25
+0
+1st PC: 96.24 %
+25
+20
+15
+10
+5
+0
+2nd PC: 2.60 %
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(h) r = 65%
+160
+140
+120
+100
+80
+60
+40
+20
+0
+1st PC: 96.20 %
+25
+20
+15
+10
+5
+0
+2nd PC: 2.64 %
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(i) r = 70%
+160
+140
+120
+100
+80
+60
+40
+20
+0
+1st PC: 96.60 %
+20
+15
+10
+5
+0
+2nd PC: 2.23 %
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(j) r = 75%
+160
+140
+120
+100
+80
+60
+40
+20
+0
+1st PC: 96.73 %
+20
+15
+10
+5
+0
+2nd PC: 2.26 %
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(k) r = 80%
+175
+150
+125
+100
+75
+50
+25
+0
+1st PC: 96.51 %
+20
+15
+10
+5
+0
+2nd PC: 2.04 %
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(l) r = 90%
+Figure 13: Projection along the axis from initialization to
+solution, α(t) and β(t). We can see that more than 98% of
+the total variance in the parameter space occurs in the first 2
+PCA modes much smaller than the total number of weights,
+suggesting that the optimization dynamics are embedded in
+a low-dimensional space.
+The spikes are reduced as η →0, but remain visible as
+θ →θ∗. By reducing the learning rate extremely, the spikes
+also become less visible, but we also pay the same cost
+because the model takes more steps to generalize.
+B.4. Three-dimensional visualizations
+We can accomplish this by viewing a heatmap of the cost
+function in 2D (figure 16).
+0
+1000
+2000
+3000
+4000
+5000
+6000
+epochs
+0
+10
+20
+30
+40
+50
+gradient norm 
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(a) r = 0.3
+0
+250
+500
+750
+1000 1250 1500 1750 2000
+epochs
+0
+10
+20
+30
+40
+gradient norm
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(b) r = 0.8
+Figure 14: Gradient Norm ∥Gt∥2. Most of the time there is
+no significant gradient, which results in a weak progression
+of gradient descent.
+
+[[p.15]]
+Predicting Grokking Long Before it Happens
+0
+1000
+2000
+3000
+4000
+5000
+6000
+epochs
+100
+9.9997 × 10
+1
+9.99975 × 10
+1
+9.9998 × 10
+1
+9.99985 × 10
+1
+9.9999 × 10
+1
+9.99995 × 10
+1
+log
+cos( _{i+1}, _{i})
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+1000
+2000
+3000
+4000
+5000
+6000
+epochs
+10
+1
+100
+log
+cos(theta_{i}, theta_0)
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+250
+500
+750
+1000
+1250
+1500
+1750
+2000
+epochs
+100
+9.9996 × 10
+1
+9.9997 × 10
+1
+9.9998 × 10
+1
+9.9999 × 10
+1
+log
+cos( _{i+1}, _{i})
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+250
+500
+750
+1000
+1250
+1500
+1750
+2000
+epochs
+100
+7 × 10
+1
+8 × 10
+1
+9 × 10
+1
+log
+cos(theta_{i}, theta_0)
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+Figure 15: Relative consine similarity (r = 0.3 and 0.8).
+Left) cos(θt, θt+1) Right) cos(θt, θ0). Most of the time
+the weights progress very little, jumping when the gradient
+explodes, with a slingshot effect.
+Figure 16: 3D (r = 0.5)
+
+[[p.16]]
+Predicting Grokking Long Before it Happens
+0
+380
+760
+1140
+1520
+1900
+2280
+2660
+3040
+3420
+3800
+4180
+4560
+4940
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+10
+20
+30
+40
+50
+0
+380
+760
+1140
+1520
+1900
+2280
+2660
+3040
+3420
+3800
+4180
+4560
+4940
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+20
+40
+60
+80
+100
+0
+380
+760
+1140
+1520
+1900
+2280
+2660
+3040
+3420
+3800
+4180
+4560
+4940
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+10
+20
+30
+40
+50
+0
+380
+760
+1140
+1520
+1900
+2280
+2660
+3040
+3420
+3800
+4180
+4560
+4940
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+20
+40
+60
+80
+100
+(a) r = 0.90
+0
+200
+400
+600
+800
+1000
+1200
+1400
+1600
+1800
+2000
+2200
+2400
+2600
+2800
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+10
+20
+30
+40
+50
+60
+0
+200
+400
+600
+800
+1000
+1200
+1400
+1600
+1800
+2000
+2200
+2400
+2600
+2800
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+20
+40
+60
+80
+100
+0
+200
+400
+600
+800
+1000
+1200
+1400
+1600
+1800
+2000
+2200
+2400
+2600
+2800
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+10
+20
+30
+40
+50
+60
+0
+200
+400
+600
+800
+1000
+1200
+1400
+1600
+1800
+2000
+2200
+2400
+2600
+2800
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+20
+40
+60
+80
+100
+(b) r = 0.85
+0
+152
+304
+456
+608
+760
+912
+1064
+1216
+1368
+1520
+1672
+1824
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+10
+20
+30
+40
+50
+60
+70
+0
+152
+304
+456
+608
+760
+912
+1064
+1216
+1368
+1520
+1672
+1824
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+20
+40
+60
+80
+100
+0
+152
+304
+456
+608
+760
+912
+1064
+1216
+1368
+1520
+1672
+1824
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+10
+20
+30
+40
+50
+60
+70
+0
+152
+304
+456
+608
+760
+912
+1064
+1216
+1368
+1520
+1672
+1824
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+20
+40
+60
+80
+100
+(c) r = 0.80
+0
+172
+344
+516
+688
+860
+1032
+1204
+1376
+1548
+1720
+1892
+2064
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+10
+20
+30
+40
+50
+0
+172
+344
+516
+688
+860
+1032
+1204
+1376
+1548
+1720
+1892
+2064
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+20
+40
+60
+80
+100
+0
+172
+344
+516
+688
+860
+1032
+1204
+1376
+1548
+1720
+1892
+2064
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+10
+20
+30
+40
+50
+0
+172
+344
+516
+688
+860
+1032
+1204
+1376
+1548
+1720
+1892
+2064
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+20
+40
+60
+80
+100
+(d) r = 0.75
+0
+180
+360
+540
+720
+900
+1080
+1260
+1440
+1620
+1800
+1980
+2160
+2340
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+10
+20
+30
+40
+50
+0
+180
+360
+540
+720
+900
+1080
+1260
+1440
+1620
+1800
+1980
+2160
+2340
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+20
+40
+60
+80
+100
+0
+180
+360
+540
+720
+900
+1080
+1260
+1440
+1620
+1800
+1980
+2160
+2340
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+10
+20
+30
+40
+50
+0
+180
+360
+540
+720
+900
+1080
+1260
+1440
+1620
+1800
+1980
+2160
+2340
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+20
+40
+60
+80
+100
+(e) r = 0.70
+0
+180
+360
+540
+720
+900
+1080
+1260
+1440
+1620
+1800
+1980
+2160
+2340
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+10
+20
+30
+40
+50
+60
+70
+0
+180
+360
+540
+720
+900
+1080
+1260
+1440
+1620
+1800
+1980
+2160
+2340
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+20
+40
+60
+80
+0
+180
+360
+540
+720
+900
+1080
+1260
+1440
+1620
+1800
+1980
+2160
+2340
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+10
+20
+30
+40
+50
+60
+70
+0
+180
+360
+540
+720
+900
+1080
+1260
+1440
+1620
+1800
+1980
+2160
+2340
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+20
+40
+60
+80
+100
+(f) r = 0.65
+0
+200
+400
+600
+800
+1000
+1200
+1400
+1600
+1800
+2000
+2200
+2400
+2600
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+10
+20
+30
+40
+50
+60
+70
+0
+200
+400
+600
+800
+1000
+1200
+1400
+1600
+1800
+2000
+2200
+2400
+2600
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+20
+40
+60
+80
+100
+0
+200
+400
+600
+800
+1000
+1200
+1400
+1600
+1800
+2000
+2200
+2400
+2600
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+10
+20
+30
+40
+50
+60
+70
+0
+200
+400
+600
+800
+1000
+1200
+1400
+1600
+1800
+2000
+2200
+2400
+2600
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+20
+40
+60
+80
+100
+(g) r = 0.60
+0
+200
+400
+600
+800
+1000
+1200
+1400
+1600
+1800
+2000
+2200
+2400
+2600
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+10
+20
+30
+40
+0
+200
+400
+600
+800
+1000
+1200
+1400
+1600
+1800
+2000
+2200
+2400
+2600
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+20
+40
+60
+80
+100
+0
+200
+400
+600
+800
+1000
+1200
+1400
+1600
+1800
+2000
+2200
+2400
+2600
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+10
+20
+30
+40
+0
+200
+400
+600
+800
+1000
+1200
+1400
+1600
+1800
+2000
+2200
+2400
+2600
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+20
+40
+60
+80
+100
+(h) r = 0.55
+0
+200
+400
+600
+800
+1000
+1200
+1400
+1600
+1800
+2000
+2200
+2400
+2600
+2800
+3000
+3200
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+5
+10
+15
+20
+25
+30
+35
+0
+200
+400
+600
+800
+1000
+1200
+1400
+1600
+1800
+2000
+2200
+2400
+2600
+2800
+3000
+3200
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+20
+40
+60
+80
+100
+0
+200
+400
+600
+800
+1000
+1200
+1400
+1600
+1800
+2000
+2200
+2400
+2600
+2800
+3000
+3200
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+5
+10
+15
+20
+25
+30
+35
+0
+200
+400
+600
+800
+1000
+1200
+1400
+1600
+1800
+2000
+2200
+2400
+2600
+2800
+3000
+3200
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+20
+40
+60
+80
+100
+(i) r = 0.50
+0
+200
+400
+600
+800
+1000
+1200
+1400
+1600
+1800
+2000
+2200
+2400
+2600
+2800
+3000
+3200
+3400
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+5
+10
+15
+20
+25
+30
+35
+40
+0
+200
+400
+600
+800
+1000
+1200
+1400
+1600
+1800
+2000
+2200
+2400
+2600
+2800
+3000
+3200
+3400
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+20
+40
+60
+80
+100
+0
+200
+400
+600
+800
+1000
+1200
+1400
+1600
+1800
+2000
+2200
+2400
+2600
+2800
+3000
+3200
+3400
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+5
+10
+15
+20
+25
+30
+35
+40
+0
+200
+400
+600
+800
+1000
+1200
+1400
+1600
+1800
+2000
+2200
+2400
+2600
+2800
+3000
+3200
+3400
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+20
+40
+60
+80
+100
+(j) r = 0.40
+0
+200
+400
+600
+800
+1000
+1200
+1400
+1600
+1800
+2000
+2200
+2400
+2600
+2800
+3000
+3200
+3400
+3600
+3800
+4000
+4200
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+10
+20
+30
+40
+50
+60
+0
+200
+400
+600
+800
+1000
+1200
+1400
+1600
+1800
+2000
+2200
+2400
+2600
+2800
+3000
+3200
+3400
+3600
+3800
+4000
+4200
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+20
+40
+60
+80
+100
+0
+200
+400
+600
+800
+1000
+1200
+1400
+1600
+1800
+2000
+2200
+2400
+2600
+2800
+3000
+3200
+3400
+3600
+3800
+4000
+4200
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+10
+20
+30
+40
+50
+60
+0
+200
+400
+600
+800
+1000
+1200
+1400
+1600
+1800
+2000
+2200
+2400
+2600
+2800
+3000
+3200
+3400
+3600
+3800
+4000
+4200
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+20
+40
+60
+80
+(k) r = 0.35
+0
+1000
+2000
+3000
+4000
+5000
+6000
+7000
+8000
+9000
+10000
+11000
+12000
+13000
+14000
+15000
+16000
+17000
+18000
+19000
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+5
+10
+15
+20
+25
+30
+0
+1000
+2000
+3000
+4000
+5000
+6000
+7000
+8000
+9000
+10000
+11000
+12000
+13000
+14000
+15000
+16000
+17000
+18000
+19000
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+20
+40
+60
+80
+100
+0
+1000
+2000
+3000
+4000
+5000
+6000
+7000
+8000
+9000
+10000
+11000
+12000
+13000
+14000
+15000
+16000
+17000
+18000
+19000
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+5
+10
+15
+20
+25
+30
+0
+1000
+2000
+3000
+4000
+5000
+6000
+7000
+8000
+9000
+10000
+11000
+12000
+13000
+14000
+15000
+16000
+17000
+18000
+19000
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+20
+40
+60
+80
+100
+(l) r = 0.25
+Figure 17: 1D projection of the grokking loss (top) and accuracy (bottom) surface for different value of the training data
+fraction r, for modular addition. The direction used for each training epoch t is⃗δt = θ∗−θt.
+
+[[p.17]]
+Predicting Grokking Long Before it Happens
+0
+600
+1200
+1800
+2400
+3000
+3600
+4200
+4800
+5400
+6000
+6600
+7200
+7800
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+10
+20
+30
+40
+50
+0
+600
+1200
+1800
+2400
+3000
+3600
+4200
+4800
+5400
+6000
+6600
+7200
+7800
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+20
+40
+60
+80
+100
+0
+600
+1200
+1800
+2400
+3000
+3600
+4200
+4800
+5400
+6000
+6600
+7200
+7800
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+10
+20
+30
+40
+50
+0
+600
+1200
+1800
+2400
+3000
+3600
+4200
+4800
+5400
+6000
+6600
+7200
+7800
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+20
+40
+60
+80
+(a) r = 0.90
+0
+600
+1200
+1800
+2400
+3000
+3600
+4200
+4800
+5400
+6000
+6600
+7200
+7800
+8400
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+10
+20
+30
+40
+50
+60
+0
+600
+1200
+1800
+2400
+3000
+3600
+4200
+4800
+5400
+6000
+6600
+7200
+7800
+8400
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+20
+40
+60
+80
+100
+0
+600
+1200
+1800
+2400
+3000
+3600
+4200
+4800
+5400
+6000
+6600
+7200
+7800
+8400
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+10
+20
+30
+40
+50
+60
+0
+600
+1200
+1800
+2400
+3000
+3600
+4200
+4800
+5400
+6000
+6600
+7200
+7800
+8400
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+20
+40
+60
+80
+(b) r = 0.85
+0
+380
+760
+1140
+1520
+1900
+2280
+2660
+3040
+3420
+3800
+4180
+4560
+4940
+5320
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+5
+10
+15
+20
+25
+30
+35
+40
+0
+380
+760
+1140
+1520
+1900
+2280
+2660
+3040
+3420
+3800
+4180
+4560
+4940
+5320
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+20
+40
+60
+80
+100
+0
+380
+760
+1140
+1520
+1900
+2280
+2660
+3040
+3420
+3800
+4180
+4560
+4940
+5320
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+5
+10
+15
+20
+25
+30
+35
+40
+0
+380
+760
+1140
+1520
+1900
+2280
+2660
+3040
+3420
+3800
+4180
+4560
+4940
+5320
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+20
+40
+60
+80
+(c) r = 0.80
+0
+600
+1200
+1800
+2400
+3000
+3600
+4200
+4800
+5400
+6000
+6600
+7200
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+10
+20
+30
+40
+50
+0
+600
+1200
+1800
+2400
+3000
+3600
+4200
+4800
+5400
+6000
+6600
+7200
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+20
+40
+60
+80
+100
+0
+600
+1200
+1800
+2400
+3000
+3600
+4200
+4800
+5400
+6000
+6600
+7200
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+10
+20
+30
+40
+50
+0
+600
+1200
+1800
+2400
+3000
+3600
+4200
+4800
+5400
+6000
+6600
+7200
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+20
+40
+60
+80
+100
+(d) r = 0.75
+0
+800
+1600
+2400
+3200
+4000
+4800
+5600
+6400
+7200
+8000
+8800
+9600
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+5
+10
+15
+20
+25
+30
+35
+40
+0
+800
+1600
+2400
+3200
+4000
+4800
+5600
+6400
+7200
+8000
+8800
+9600
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+20
+40
+60
+80
+100
+0
+800
+1600
+2400
+3200
+4000
+4800
+5600
+6400
+7200
+8000
+8800
+9600
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+5
+10
+15
+20
+25
+30
+35
+40
+0
+800
+1600
+2400
+3200
+4000
+4800
+5600
+6400
+7200
+8000
+8800
+9600
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+20
+40
+60
+80
+(e) r = 0.70
+0
+1000
+2000
+3000
+4000
+5000
+6000
+7000
+8000
+9000
+10000
+11000
+12000
+13000
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+10
+20
+30
+40
+50
+60
+0
+1000
+2000
+3000
+4000
+5000
+6000
+7000
+8000
+9000
+10000
+11000
+12000
+13000
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+20
+40
+60
+80
+100
+0
+1000
+2000
+3000
+4000
+5000
+6000
+7000
+8000
+9000
+10000
+11000
+12000
+13000
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+10
+20
+30
+40
+50
+60
+0
+1000
+2000
+3000
+4000
+5000
+6000
+7000
+8000
+9000
+10000
+11000
+12000
+13000
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+20
+40
+60
+80
+100
+(f) r = 0.65
+0
+1000
+2000
+3000
+4000
+5000
+6000
+7000
+8000
+9000
+10000
+11000
+12000
+13000
+14000
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+10
+20
+30
+40
+50
+0
+1000
+2000
+3000
+4000
+5000
+6000
+7000
+8000
+9000
+10000
+11000
+12000
+13000
+14000
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+20
+40
+60
+80
+100
+0
+1000
+2000
+3000
+4000
+5000
+6000
+7000
+8000
+9000
+10000
+11000
+12000
+13000
+14000
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+10
+20
+30
+40
+50
+0
+1000
+2000
+3000
+4000
+5000
+6000
+7000
+8000
+9000
+10000
+11000
+12000
+13000
+14000
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+20
+40
+60
+80
+(g) r = 0.60
+0
+1000
+2000
+3000
+4000
+5000
+6000
+7000
+8000
+9000
+10000
+11000
+12000
+13000
+14000
+15000
+16000
+17000
+18000
+19000
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+10
+20
+30
+40
+50
+0
+1000
+2000
+3000
+4000
+5000
+6000
+7000
+8000
+9000
+10000
+11000
+12000
+13000
+14000
+15000
+16000
+17000
+18000
+19000
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+20
+40
+60
+80
+100
+0
+1000
+2000
+3000
+4000
+5000
+6000
+7000
+8000
+9000
+10000
+11000
+12000
+13000
+14000
+15000
+16000
+17000
+18000
+19000
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+10
+20
+30
+40
+50
+0
+1000
+2000
+3000
+4000
+5000
+6000
+7000
+8000
+9000
+10000
+11000
+12000
+13000
+14000
+15000
+16000
+17000
+18000
+19000
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+20
+40
+60
+80
+(h) r = 0.55
+0
+1000
+2000
+3000
+4000
+5000
+6000
+7000
+8000
+9000
+10000
+11000
+12000
+13000
+14000
+15000
+16000
+17000
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+10
+20
+30
+40
+50
+60
+0
+1000
+2000
+3000
+4000
+5000
+6000
+7000
+8000
+9000
+10000
+11000
+12000
+13000
+14000
+15000
+16000
+17000
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+20
+40
+60
+80
+100
+0
+1000
+2000
+3000
+4000
+5000
+6000
+7000
+8000
+9000
+10000
+11000
+12000
+13000
+14000
+15000
+16000
+17000
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+10
+20
+30
+40
+50
+60
+0
+1000
+2000
+3000
+4000
+5000
+6000
+7000
+8000
+9000
+10000
+11000
+12000
+13000
+14000
+15000
+16000
+17000
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+20
+40
+60
+80
+(i) r = 0.50
+0
+1000
+2000
+3000
+4000
+5000
+6000
+7000
+8000
+9000
+10000
+11000
+12000
+13000
+14000
+15000
+16000
+17000
+18000
+19000
+20000
+21000
+22000
+23000
+24000
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+10
+20
+30
+40
+50
+60
+0
+1000
+2000
+3000
+4000
+5000
+6000
+7000
+8000
+9000
+10000
+11000
+12000
+13000
+14000
+15000
+16000
+17000
+18000
+19000
+20000
+21000
+22000
+23000
+24000
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+20
+40
+60
+80
+100
+0
+1000
+2000
+3000
+4000
+5000
+6000
+7000
+8000
+9000
+10000
+11000
+12000
+13000
+14000
+15000
+16000
+17000
+18000
+19000
+20000
+21000
+22000
+23000
+24000
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+10
+20
+30
+40
+50
+60
+0
+1000
+2000
+3000
+4000
+5000
+6000
+7000
+8000
+9000
+10000
+11000
+12000
+13000
+14000
+15000
+16000
+17000
+18000
+19000
+20000
+21000
+22000
+23000
+24000
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+20
+40
+60
+80
+100
+(j) r = 0.45
+0
+2000
+4000
+6000
+8000
+10000
+12000
+14000
+16000
+18000
+20000
+22000
+24000
+26000
+28000
+30000
+32000
+34000
+36000
+38000
+40000
+42000
+44000
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+10
+20
+30
+40
+50
+60
+0
+2000
+4000
+6000
+8000
+10000
+12000
+14000
+16000
+18000
+20000
+22000
+24000
+26000
+28000
+30000
+32000
+34000
+36000
+38000
+40000
+42000
+44000
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+20
+40
+60
+80
+100
+0
+2000
+4000
+6000
+8000
+10000
+12000
+14000
+16000
+18000
+20000
+22000
+24000
+26000
+28000
+30000
+32000
+34000
+36000
+38000
+40000
+42000
+44000
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+10
+20
+30
+40
+50
+60
+0
+2000
+4000
+6000
+8000
+10000
+12000
+14000
+16000
+18000
+20000
+22000
+24000
+26000
+28000
+30000
+32000
+34000
+36000
+38000
+40000
+42000
+44000
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+20
+40
+60
+80
+100
+(k) r = 0.40
+0
+200
+400
+600
+800
+1000
+1200
+1400
+1600
+1800
+2000
+2200
+2400
+2600
+2800
+3000
+3200
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+5
+10
+15
+20
+25
+30
+0
+200
+400
+600
+800
+1000
+1200
+1400
+1600
+1800
+2000
+2200
+2400
+2600
+2800
+3000
+3200
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+train
+0
+20
+40
+60
+80
+100
+0
+200
+400
+600
+800
+1000
+1200
+1400
+1600
+1800
+2000
+2200
+2400
+2600
+2800
+3000
+3200
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+5
+10
+15
+20
+25
+30
+0
+200
+400
+600
+800
+1000
+1200
+1400
+1600
+1800
+2000
+2200
+2400
+2600
+2800
+3000
+3200
+epochs
+-3.0
+-2.52
+-2.04
+-1.56
+-1.08
+-0.6
+-0.12
+0.0
+0.36
+0.84
+1.32
+1.8
+2.28
+2.76
+alpha
+validation
+0
+20
+40
+60
+80
+(l) r = 0.35
+Figure 18: 1D projection of the grokking loss (top) and accuracy (bottom) surface for different value of the training data
+fraction r, for multiplication in S5. The direction used for each training epoch t is⃗δt = θ∗−θt.
+
+[[p.18]]
+Predicting Grokking Long Before it Happens
+0
+5000
+10000
+15000
+20000
+epochs
+1200
+1000
+800
+600
+400
+200
+0
+_min
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+5000
+10000
+15000
+20000
+epochs
+0
+1000
+2000
+3000
+4000
+_max
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+5000
+10000
+15000
+20000
+epochs
+2.5
+2.0
+1.5
+1.0
+0.5
+0.0
+0.5
+1e7
+_max/ _min
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(a) r = 0.25
+0
+1000
+2000
+3000
+4000
+epochs
+700
+600
+500
+400
+300
+200
+100
+0
+_min
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+1000
+2000
+3000
+4000
+epochs
+0
+1000
+2000
+3000
+4000
+_max
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+1000
+2000
+3000
+4000
+epochs
+0.50
+0.25
+0.00
+0.25
+0.50
+0.75
+1.00
+1.25
+1.50
+1e7
+_max/ _min
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(b) r = 0.35
+0
+500
+1000 1500 2000 2500 3000 3500
+epochs
+700
+600
+500
+400
+300
+200
+100
+0
+_min
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+500
+1000 1500 2000 2500 3000 3500
+epochs
+0
+500
+1000
+1500
+2000
+2500
+3000
+_max
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+500
+1000 1500 2000 2500 3000 3500
+epochs
+0
+1
+2
+3
+4
+1e7
+_max/ _min
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(c) r = 0.40
+0
+500
+1000 1500 2000 2500 3000 3500
+epochs
+800
+600
+400
+200
+0
+_min
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+500
+1000 1500 2000 2500 3000 3500
+epochs
+0
+500
+1000
+1500
+2000
+2500
+3000
+3500
+_max
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+500
+1000 1500 2000 2500 3000 3500
+epochs
+1.50
+1.25
+1.00
+0.75
+0.50
+0.25
+0.00
+0.25
+1e7
+_max/ _min
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(d) r = 0.45
+0
+500
+1000
+1500
+2000
+2500
+3000
+epochs
+800
+600
+400
+200
+0
+_min
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+500
+1000
+1500
+2000
+2500
+3000
+epochs
+0
+500
+1000
+1500
+2000
+2500
+_max
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+500
+1000
+1500
+2000
+2500
+3000
+epochs
+2
+0
+2
+4
+6
+8
+1e6
+_max/ _min
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(e) r = 0.50
+0
+500
+1000
+1500
+2000
+2500
+epochs
+600
+500
+400
+300
+200
+100
+0
+_min
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+500
+1000
+1500
+2000
+2500
+epochs
+0
+250
+500
+750
+1000
+1250
+1500
+1750
+2000
+_max
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+500
+1000
+1500
+2000
+2500
+epochs
+1.0
+0.8
+0.6
+0.4
+0.2
+0.0
+1e7
+_max/ _min
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(f) r = 0.55
+0
+500
+1000
+1500
+2000
+2500
+epochs
+500
+400
+300
+200
+100
+0
+_min
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+500
+1000
+1500
+2000
+2500
+epochs
+0
+500
+1000
+1500
+2000
+2500
+_max
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+500
+1000
+1500
+2000
+2500
+epochs
+3.0
+2.5
+2.0
+1.5
+1.0
+0.5
+0.0
+0.5
+1e6
+_max/ _min
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(g) r = 0.60
+0
+500
+1000
+1500
+2000
+2500
+epochs
+300
+250
+200
+150
+100
+50
+0
+_min
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+500
+1000
+1500
+2000
+2500
+epochs
+0
+200
+400
+600
+800
+1000
+1200
+_max
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+500
+1000
+1500
+2000
+2500
+epochs
+4
+3
+2
+1
+0
+1
+1e6
+_max/ _min
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(h) r = 0.65
+0
+500
+1000
+1500
+2000
+epochs
+350
+300
+250
+200
+150
+100
+50
+0
+_min
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+500
+1000
+1500
+2000
+epochs
+0
+200
+400
+600
+800
+_max
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+500
+1000
+1500
+2000
+epochs
+3
+2
+1
+0
+1
+1e7
+_max/ _min
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(i) r = 0.70
+0
+500
+1000
+1500
+2000
+epochs
+400
+300
+200
+100
+0
+_min
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+500
+1000
+1500
+2000
+epochs
+0
+200
+400
+600
+800
+1000
+_max
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+500
+1000
+1500
+2000
+epochs
+0
+1
+2
+3
+4
+5
+1e6
+_max/ _min
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(j) r = 0.75
+0
+500
+1000
+1500
+2000
+2500
+3000
+epochs
+350
+300
+250
+200
+150
+100
+50
+0
+_min
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+500
+1000
+1500
+2000
+2500
+3000
+epochs
+0
+100
+200
+300
+400
+500
+600
+_max
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+500
+1000
+1500
+2000
+2500
+3000
+epochs
+4
+2
+0
+2
+4
+6
+1e6
+_max/ _min
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(k) r = 0.85
+0
+1000
+2000
+3000
+4000
+5000
+epochs
+700
+600
+500
+400
+300
+200
+100
+0
+_min
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+1000
+2000
+3000
+4000
+5000
+epochs
+0
+1000
+2000
+3000
+4000
+_max
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+1000
+2000
+3000
+4000
+5000
+epochs
+0.50
+0.25
+0.00
+0.25
+0.50
+0.75
+1.00
+1.25
+1.50 1e7
+_max/ _min
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(l) r = 0.90
+Figure 19: Condition number of the Hessian over training epoch for modular addition.
+
+[[p.19]]
+Predicting Grokking Long Before it Happens
+0
+2500 5000 7500 1000012500150001750020000
+epochs
+10
+2
+10
+1
+100
+101
+102
+gradient norm (log-scale)
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(a) r = 0.25
+0
+1000
+2000
+3000
+4000
+epochs
+10
+2
+10
+1
+100
+101
+gradient norm (log-scale)
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(b) r = 0.35
+0
+500
+1000
+1500
+2000
+2500
+3000
+3500
+epochs
+0
+10
+20
+30
+40
+50
+gradient norm 
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(c) r = 0.40
+0
+500
+1000
+1500
+2000
+2500
+3000
+3500
+epochs
+10
+2
+10
+1
+100
+101
+gradient norm (log-scale)
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(d) r = 0.45
+0
+500
+1000
+1500
+2000
+2500
+3000
+epochs
+0
+10
+20
+30
+40
+gradient norm 
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(e) r = 0.50
+0
+500
+1000
+1500
+2000
+2500
+epochs
+10
+2
+10
+1
+100
+101
+gradient norm (log-scale)
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(f) r = 0.55
+0
+500
+1000
+1500
+2000
+2500
+epochs
+0
+5
+10
+15
+20
+25
+30
+35
+gradient norm 
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(g) r = 0.60
+0
+500
+1000
+1500
+2000
+2500
+epochs
+10
+2
+10
+1
+100
+101
+gradient norm (log-scale)
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(h) r = 0.65
+0
+500
+1000
+1500
+2000
+epochs
+10
+2
+10
+1
+100
+101
+gradient norm (log-scale)
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(i) r = 0.70
+0
+500
+1000
+1500
+2000
+epochs
+10
+2
+10
+1
+100
+101
+gradient norm (log-scale)
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(j) r = 0.75
+0
+500
+1000
+1500
+2000
+2500
+3000
+epochs
+10
+2
+10
+1
+100
+101
+gradient norm (log-scale)
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(k) r = 0.85
+0
+1000
+2000
+3000
+4000
+5000
+epochs
+10
+2
+10
+1
+100
+101
+gradient norm (log-scale)
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(l) r = 0.90
+Figure 20: Gradient Norm for modular addition.
+0
+2500
+5000
+7500
+10000
+12500
+15000
+17500
+20000
+epochs
+100
+9.9997 × 10
+1
+9.99975 × 10
+1
+9.9998 × 10
+1
+9.99985 × 10
+1
+9.9999 × 10
+1
+9.99995 × 10
+1
+log
+cos( _{i+1}, _{i})
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+2500
+5000
+7500
+10000
+12500
+15000
+17500
+20000
+epochs
+10
+1
+100
+log
+cos(theta_{i}, theta_0)
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(a) r = 0.25
+0
+1000
+2000
+3000
+4000
+epochs
+100
+9.99975 × 10
+1
+9.9998 × 10
+1
+9.99985 × 10
+1
+9.9999 × 10
+1
+9.99995 × 10
+1
+log
+cos( _{i+1}, _{i})
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+1000
+2000
+3000
+4000
+epochs
+10
+1
+100
+log
+cos(theta_{i}, theta_0)
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(b) r = 0.35
+0
+500
+1000
+1500
+2000
+2500
+3000
+3500
+epochs
+100
+9.9996 × 10
+1
+9.9997 × 10
+1
+9.9998 × 10
+1
+9.9999 × 10
+1
+log
+cos( _{i+1}, _{i})
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+500
+1000
+1500
+2000
+2500
+3000
+3500
+epochs
+100
+2 × 10
+1
+3 × 10
+1
+4 × 10
+1
+6 × 10
+1
+log
+cos(theta_{i}, theta_0)
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(c) r = 0.40
+0
+500
+1000
+1500
+2000
+2500
+3000
+3500
+epochs
+100
+9.9996 × 10
+1
+9.99965 × 10
+1
+9.9997 × 10
+1
+9.99975 × 10
+1
+9.9998 × 10
+1
+9.99985 × 10
+1
+9.9999 × 10
+1
+9.99995 × 10
+1
+log
+cos( _{i+1}, _{i})
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+500
+1000
+1500
+2000
+2500
+3000
+3500
+epochs
+100
+2 × 10
+1
+3 × 10
+1
+4 × 10
+1
+6 × 10
+1
+log
+cos(theta_{i}, theta_0)
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(d) r = 0.45
+0
+500
+1000
+1500
+2000
+2500
+3000
+epochs
+100
+9.9996 × 10
+1
+9.9997 × 10
+1
+9.9998 × 10
+1
+9.9999 × 10
+1
+log
+cos( _{i+1}, _{i})
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+500
+1000
+1500
+2000
+2500
+3000
+epochs
+100
+2 × 10
+1
+3 × 10
+1
+4 × 10
+1
+6 × 10
+1
+log
+cos(theta_{i}, theta_0)
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(e) r = 0.50
+0
+500
+1000
+1500
+2000
+2500
+epochs
+100
+9.9995 × 10
+1
+9.9996 × 10
+1
+9.9997 × 10
+1
+9.9998 × 10
+1
+9.9999 × 10
+1
+log
+cos( _{i+1}, _{i})
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+500
+1000
+1500
+2000
+2500
+epochs
+100
+4 × 10
+1
+6 × 10
+1
+log
+cos(theta_{i}, theta_0)
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(f) r = 0.55
+0
+500
+1000
+1500
+2000
+2500
+epochs
+100
+9.9995 × 10
+1
+9.9996 × 10
+1
+9.9997 × 10
+1
+9.9998 × 10
+1
+9.9999 × 10
+1
+log
+cos( _{i+1}, _{i})
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+500
+1000
+1500
+2000
+2500
+epochs
+100
+4 × 10
+1
+6 × 10
+1
+log
+cos(theta_{i}, theta_0)
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(g) r = 0.60
+0
+500
+1000
+1500
+2000
+2500
+epochs
+100
+9.9996 × 10
+1
+9.9997 × 10
+1
+9.9998 × 10
+1
+9.9999 × 10
+1
+log
+cos( _{i+1}, _{i})
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+500
+1000
+1500
+2000
+2500
+epochs
+100
+5 × 10
+1
+6 × 10
+1
+7 × 10
+1
+8 × 10
+1
+9 × 10
+1
+log
+cos(theta_{i}, theta_0)
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(h) r = 0.65
+0
+500
+1000
+1500
+2000
+epochs
+100
+9.9996 × 10
+1
+9.9997 × 10
+1
+9.9998 × 10
+1
+9.9999 × 10
+1
+log
+cos( _{i+1}, _{i})
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+500
+1000
+1500
+2000
+epochs
+100
+5 × 10
+1
+6 × 10
+1
+7 × 10
+1
+8 × 10
+1
+9 × 10
+1
+log
+cos(theta_{i}, theta_0)
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(i) r = 0.70
+0
+500
+1000
+1500
+2000
+epochs
+100
+9.9996 × 10
+1
+9.99965 × 10
+1
+9.9997 × 10
+1
+9.99975 × 10
+1
+9.9998 × 10
+1
+9.99985 × 10
+1
+9.9999 × 10
+1
+9.99995 × 10
+1
+log
+cos( _{i+1}, _{i})
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+500
+1000
+1500
+2000
+epochs
+100
+6 × 10
+1
+7 × 10
+1
+8 × 10
+1
+9 × 10
+1
+log
+cos(theta_{i}, theta_0)
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(j) r = 0.75
+0
+500
+1000
+1500
+2000
+2500
+3000
+epochs
+100
+9.8 × 10
+1
+9.85 × 10
+1
+9.9 × 10
+1
+9.95 × 10
+1
+log
+cos( _{i+1}, _{i})
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+500
+1000
+1500
+2000
+2500
+3000
+epochs
+100
+8 × 10
+1
+9 × 10
+1
+log
+cos(theta_{i}, theta_0)
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(k) r = 0.85
+0
+1000
+2000
+3000
+4000
+5000
+epochs
+100
+9 × 10
+1
+9.2 × 10
+1
+9.4 × 10
+1
+9.6 × 10
+1
+9.8 × 10
+1
+log
+cos( _{i+1}, _{i})
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+0
+1000
+2000
+3000
+4000
+5000
+epochs
+100
+2 × 10
+1
+3 × 10
+1
+4 × 10
+1
+6 × 10
+1
+log
+cos(theta_{i}, theta_0)
+train_acc~5%
+val_acc~5%
+train_acc~99%
+val_acc~99%
+(l) r = 0.90
+Figure 21: Relative cosine distance for modular addition. Left) cos(θt, θt+1) Right) cos(θt, θ0)
+
+[[p.20]]
+Predicting Grokking Long Before it Happens
+C. Intrinsic Dimension Estimation
+We also empirically investigate the relationship between the evolution of the objective function of a neural network
+during training and the evolution of the intrinsic dimension (ID) of the activation manifolds of its layers. We found that
+the dimensionality of the network layers (mainly the last layer) correlates with oscillations in training and validation
+performances (loss and accuracy) both in toy models (Liu et al., 2022) and transformer (Power et al., 2022). The intrinsic
+dimensionality grows at the very beginning of the training, then decreases (oscillating very strongly) until it stabilizes at a
+certain level of the training.
+C.1. Methods
+Data are usually represented by high-dimensional feature vectors, but in many cases they could be in principle embedded
+in lower-dimensional spaces without any loss of information (Facco et al., 2017). In other words, any set of points of a
+high-dimensional ambient space RD usually actually lies on (or close to) another space of dimension d smaller than D :
+d is then called the intrinsic dimension of the ambient space RD. Several methods have long been developed to estimate
+this intrinsic dimension (Roweis & Saul, 2000; Tenenbaum et al., 2000; Belkin & Niyogi, 2001; Donoho & Grimes, 2003;
+Levina & Bickel, 2004; David J.C. & Zoubin, 2005), among which Two Nearest Neighbors (TWONN) (Facco et al., 2017)
+and Maximum Likelihood Estimation (MLE) approaches (Levina & Bickel, 2004; David J.C. & Zoubin, 2005) that examine
+a neighborhood around each point and compute the Euclidean distance to the nearest neighbor kth (Pope et al., 2021).
+Assuming that the density is constant within small neighborhoods, the MLE (Levina & Bickel, 2004) uses a Poisson process
+to model the number of points found by random sampling within a given radius around each sample point (Pope et al., 2021).
+By relating the rate of this process to the surface area of the sphere, the likelihood equations yield an estimate of the intrinsic
+dimension at a given point x as
+ˆmk(x) =
+
+1
+k −1
+k−1
+X
+j=1
+log Tk(x)
+Tj(x)
+−1
+where Tj(x) is the Euclidean distance from x to its jth nearest neighbor. Levina & Bickel (2004) propose to average the
+local estimates at each point to obtain a global estimate (n is the number of sample) :
+ˆmk = 1
+n
+n
+X
+i=1
+ˆmk(xi)
+David J.C. & Zoubin (2005) suggest a correction based on the averaging of the inverses :
+ˆmk =
+ 1
+n
+n
+X
+i=1
+ˆmk(xi)−1
+−1
+TWONN (Facco et al., 2017) uses just the two nearest neighbors of each point to make the estimate. The distribution of
+R = ∆v2
+∆v1
+has as probability density function g(R) =
+1
+(1+R)2 (Facco et al., 2017), where ∆vl = ωd(rd
+l −rd
+l−1) is the volume
+of the hypersferical shell enclosed between two successive neighbors l −1 and l of a given point i of the dataset (rl being
+the distance between i and its lth nearest neighbor), d the dimensionality of the space in which the points are embedded
+and ωd =
+πd/2
+Γ(d/2+1) the volume of the d-sphere with unitary radius (Γ is the Euler gamma function). Let µ = r2
+r1
+≥1, then
+R = µd −1 since r0 = 0, which allows to find an explicit formula for the distribution of µ, f(µ) = dµ−d−11[1,+∞](µ), and
+thus its cumulative distribution F(µ) = (1 −µ−d)1[1,+∞](µ) ⇒d = −log(1−F (µ))
+log(µ)
+, µ ≥1. This yields the algorithm 1.
+Note that the last step of this algorithm 1 is to solve the linear equation −log(1 −F(µi)) = d ∗log(µi) for any point i
+of the data set, which by the least squares reduces to d∗= argmind∈R
+Pn
+i=1
+log(1 −F(µi)) + d ∗log(µi)
+2
+, that is
+d∗= −
+Pn
+i=1 log(µi) log(1−F (µi))
+Pn
+i=1 log(µi)2
+= −
+Pn
+i=1 log(1−i/n)∗log(µσ(i))
+Pn
+i=1 log(µi)2
+. For k = 2, we have ˆmki = log(µi)−1 for any point i in
+the data set. This implies, if −log(1 −F(µi)) = d∗∗log(µi) ∀i, ˆm−1
+k d∗= 1
+n
+Pn
+i=1 ˆm−1
+ki d∗= −1
+n
+Pn
+i=1 log(1 −i/n),
+that is, ˆmk ∝d∗up to the least squares error Pn
+i=1
+log(1 −F(µi))
+2
+−(d∗)2 Pn
+i=1 log(µi)2. We empirically obtained
+a Pearson correlation coefficient of ∼99.60% between MLE (with k = 2) and TWONN (with a p-value in the order of
+∼10−7). Since we will only be interested in the evolution of the intrinsic dimension (and not its value itself), we could use
+any of the two methods in our work.
+
+[[p.21]]
+Predicting Grokking Long Before it Happens
+Algorithm 1 TWONN estimator for intrinsic dimension
+1. Compute the pairwise distances for each point in the dataset i = 1, . . . , n
+2. For each point i find the two shortest distances ri(i) and ri(2).
+3. For each point i compute µi = ri(2)
+ri(1)
+4. Compute the empirical cumulate F(µi) by sorting the values of {µi}n
+i=1 in an ascending order through a permutation
+σ, then define F(µσ(i)) = i
+n
+5. Fit the points of the plane given by coordinates {(log(µi), −log(1 −F(µi))) | i = 1, . . . , n} with a straight line
+passing through the origin.
+C.2. Results
+We use David J.C. & Zoubin (2005)’s Maximum Likelihood Estimation approach with k = 2 neighbours to estimate the
+intrinsic dimensionality of every layer of our model during training, on training data and validation data. For modular
+addition, we varied the percentage of training data from 0.35 to 0.9 in steps of 0.5, that is, in {0.35, 0.40, . . . , 0.85, 0.90}.
+We have repeated each experiment for each dataset size with 2/3/5 random seeds. We fixed the learning rate to 10−4. See
+figures 22 and 23 below.
+Figure 22: Modular addition, 2 different initial conditions (one per row). Steps is training steps ×100.
+
+[[p.22]]
+Predicting Grokking Long Before it Happens
+(a)
+(b)
+Figure 23: Training & validation accuracy & loss versus estimated intrinsic dimension in the case of modular addition, 2
+different initial conditions (one per column)
+(a) Accuracy
+(b) Loss
+Figure 24: (Grokking) Validation accuracy and loss for modular addition, with different datasize. For other operators, the
+validation accuracy stays at 0 before starting to grow. For addition, it goes up to the percentage of training data at the
+beginning of training, stays there, before grokking later.
+
+[[p.23]]
+Predicting Grokking Long Before it Happens
+D. Theoretical models of grokking
+We will use the following acronyms to designate our algorithms : sgd for vanilla SGD, momentum for SGD with momentum
+(Polyak, 1964), rmsprop for the RMSProp algorithm (Hinton, 2012), rprop for the resilient backpropagation algorithm
+(Riedmiller & Braun, 1993), adam for Adam (Kingma & Ba, 2014) and adamax for Adamax (Kingma & Ba, 2014).
+D.1. Rosenbrock function
+The vanilla rosenbrok function is given by gn(x) = Pn/2
+i=1
+
+100(x2i −x2
+2i−1)2 + (x2i−1 −1)2
+, with the gradient
+∇ign(x) = 200(xi −x2
+i−1) · 1i∈2N −
+
+400xi(xi+1 −x2
+i ) −2(xi −1)
+
+· 1i∈2N−1, and x∗∈{(1, . . . , 1), (−1, 1, . . . , 1)} ⊂
+{x, ∇gn(x) = 0} 7. A more involved variant is given by gn(x) = Pn−1
+i=1
+
+100(xi+1 −x2
+i )2 + (xi −1)2
+, with the gradient
+∇ign(x) = 200(xi −x2
+i−1) · 1i>1 −
+
+400xi(xi+1 −x2
+i ) −2(xi −1)
+
+· 1i<n, and x∗= {1, . . . , 1)} ⊂{x, ∇gn(x) = 0} 8.
+The number of stationary points of this function grows exponentially with dimensionality n, most of which are unstable
+saddle points (Kok & Sandrock, 2009).
+Figure 25: Left) Rosenbrock function in log scale for n = 2, Center) Contours Right) Gradient field: note how these vectors
+are pronounced in norm near the global minimum; that is important to understand how even near this global optimum many
+optimizers can fail to reach it.
+We optimized the Rosenbrock function in a logarithmic scale (to create a ravine, figure 25), for n = 2. The function is
+unimodal, and the global minimum is very sharp and surrounded in the direction of the ravine by many local minima. We
+fall very quickly into the ravine at the beginning of optimization because the surface is well-conditioned. Then, depending
+on the learning rate and the optimizer used (as well as the associated hyperparameters), we go down the ravine very slowly.
+Indeed, without momentum, we do not go directly down to the minimum since the gradient is almost zero along the ravine
+direction but very large in the perpendicular directions: we go from left to right (perpendicular to the ravine), while going
+down a little, but very slowly. Moreover, once we are near the minimum, we turn there almost indefinitely. With adaptive
+gradient, we go down to the minimum very quickly because this direction problem is corrected (due to momentum, left-right
+ravine perpendicular directions cancel out): if the learning rate is too small, we will also go down very slowly (small gradient
+in the flat ravine direction). Unlike SGD, here, we always reach the minimum (and stay there). Also, for some learning rates
+and initializations, there is a double descent (Nakkiran et al., 2020) in error (euclidean distance between the global minimum
+and the current position at a given time) when landing in the ravine. The methods that succeed in reaching the minimum are
+rmsprop, rprop, adam, adamax (figures 26 and 27). The method that comes close to it without reaching it is momentum.
+D.2. Rastrigin function
+The rastrigin function is given by gn(x) = na + Pn
+i=1
+
+x2
+i −a cos(2πxi)
+
+= na + xT x −a1T
+n cos(2πx) with a ∈R. Its
+gradient is ∇gn(x) = 2x + 2πa sin(2πx), and x∗= {0, . . . , 0)} ⊂{x, ∇gn(x) = 0}.
+We also optimized the Rastrigin function in a logarithmic scale (to create many local minimums and make the global
+7When the coordinates range from 0 to n −1, gn(x) = Pn/2−1
+i=0
+
+100(x2i+1 −x2
+2i)2 + (x2i −1)2
+and ∇ign(x) = 200(xi −
+x2
+i−1) · 1i∈2N+1 −
+
+400xi(xi+1 −x2
+i ) −2(xi −1)
+
+· 1i∈2N.
+8When the coordinates range from 0 to n −1, gn(x) = Pn−2
+i=0
+
+100(xi+1 −x2
+i )2 + (xi −1)2
+and ∇ign(x) = 200(xi −x2
+i−1) ·
+1i>0 −
+
+400xi(xi+1 −x2
+i ) −2(xi −1)
+
+· 1i<n−1.
+
+[[p.24]]
+Predicting Grokking Long Before it Happens
+Figure 26: Comparative visualization of the progression error of each algorithm on the rosenbrock function
+Figure 27: Comparative visualization of the progression of each algorithm on the rosenbrock function
+minimum sharp, figure 28). The function is unimodal, and the global minimum is sharp and surrounded symmetrically by
+many local minima. At the beginning of optimization, we fall very quickly into the one local minimum. Then, depending on
+the learning rate and the optimizer used (and the associated hyperparameters), we can move successively from one minimum
+to another until we reach the global minimum. No method has succeeded in reaching the global minimum (figures 29 and
+30).
+
+[[p.25]]
+Predicting Grokking Long Before it Happens
+Figure 28: Left) Rastrigin function in log scale (a = 10, n = 2), Center) Contours, Right) Gradient field
+Figure 29: Comparative visualization of the progression error of each algorithm on the Rastrigin function
+
+[[p.26]]
+Predicting Grokking Long Before it Happens
+Figure 30: Comparative visualization of the progression of each algorithm on the Rastrigin function

@@ -1,0 +1,85 @@
+# Grokking 研究导读与机制实验室 · website/
+
+中文互动网站：帮助学过线性代数、概率与神经网络基础的读者理解本地 55 篇 grokking（延迟泛化）论文——它们在研究什么、各自怎样解释延迟泛化、哪些实验能区分不同解释。
+
+任务书见上一级目录 `TASK-WEBSITE.md`；资料库背景见 `../README.md`、`../TASK-SURVEY.md`、`../CLOSE-READINGS.md`。
+
+## 运行（本地预览）
+
+静态网站，无外部依赖（KaTeX 已本地化于 `assets/vendor/`）。**在仓库根目录**（`grokking-papers/`）启动服务，使论文页的「本地 PDF」链接（`../<文件名>.pdf`）可解析：
+
+```bash
+cd /path/to/grokking-papers
+python3 -m http.server 8080
+# 浏览器打开 http://localhost:8080/website/
+```
+
+只浏览网站本身（不需要本地 PDF 链接）时，也可直接在 `website/` 内起服务：`python3 -m http.server 8081`，访问 `http://localhost:8081/`。
+
+## 构建（可重复）
+
+```bash
+python3 website/scripts/build_index.py   # 重建主索引 data/papers.json（合并 arXiv 核验结果+编辑归类）
+python3 website/scripts/build.py         # 由 data/ + content/ + templates/ 生成全部 HTML 与 data/search.json
+python3 website/scripts/verify.py        # 自动核对（见下）
+```
+
+依赖：Python 3 + `pymupdf`、`markdown`、`jinja2`（`pip install pymupdf markdown jinja2`）。构建不需要网络。
+
+## 更新文献
+
+1. 新 PDF 放入上级目录 → `python3 website/scripts/extract_pdfs.py`（全文提取到 `extracted/`，页码标记 `[[p.N]]`，N=文件页序）；
+2. arXiv 论文：`python3 website/scripts/verify_arxiv.py`（在线核验版本/标题/作者，写 `docs/arxiv-verify.json`），然后在 `scripts/build_index.py` 的编辑表（T 字典）中补一行归类；非 arXiv 文献在 `NON_ARXIV` 字典中登记；
+3. 在 `data/titles.json` 补中文标题/短题/动机；
+4. 写正文 `content/paper-<id>.md`（结构见下）与可选 `data/locate.json` 追加原文定位行；
+5. `python3 website/scripts/build.py && python3 website/scripts/verify.py`。
+
+### 论文详情页正文约定（content/paper-<id>.md）
+
+- 固定小节：`## §1 研究问题与贡献`、`## §2 原理与推导`、`## §3 证据与复现`、`## §4 结论与局限`（含「自测题」）、`## §5 论文关系`；
+- 证据类型用徽章标注：`<span class="badge b-teal">原文实验</span>`（teal）/`b-plum` 理论证明/`b-amber` 作者假说/`b-train` 本站推导或复现/`badge`（无色彩类）待核实；
+- 原文定位用 `[[p.4]]` 或 `[[p.4|§3.1 Fig.2]]`（build.py 自动转成链接 chip，指向 arXiv PDF 对应页）；
+- 数学用 `\( … \)` 与 `$$ … $$`（KaTeX 渲染）；本站补充推导包在 `<div class="site-math">` 中并注明；
+- 区分「明确引用」（论文原文引用关系）与「编辑归类」（本站归纳），不混用；
+- 无法核实的细节写「待核实」并保留缺口，禁止依据文件名/摘要补造。
+
+## 复现实验
+
+`scripts/repro_grokking.py`：模加法 + 一层 transformer + AdamW（纯 numpy，CPU），梯度经数值校验（`--check`，最差相对误差 ~6e-7）。固定种子；原始曲线在 `data/curves/repro-*.json`（含超参与环境记录），运行日志在 `docs/repro-*.log`。早期发散超参的运行归档在 `docs/archive/`。
+
+**结果如实记录**：在 P=31、40% 数据、lr=1e-4 的设定下，60k 步（wd=1.0 与 3.0）与 **200k 步（wd=1.0）**、100k 步（P=17）均**未观察到延迟泛化**——模型完成或部分完成记忆，但测试准确率停在随机水平；wd=0 的运行在中后期出现损失发散（logits 范数无界增长，与文献叙述一致）。早期 lr=1e-3 的发散运行归档于 `docs/archive/`。未观察到 grokking 的 run 同样保留并进入图解 1 的「本地复现实验」数据源（标注「未达阈值」）；grok 形态曲线仅以明确标注的教学模拟提供。详见 `docs/PROGRESS.md` 与 `docs/repro-*.log`。
+
+## 验证
+
+- `python3 scripts/verify.py`：PDF↔详情页一一对应、重复记录、缺失字段、本地断链、数学占位符残留、空白页、JS 语法（node --check）、搜索索引覆盖、复现 manifest 完整性。
+- 浏览器验证（Playwright）：桌面/移动视口、键盘操作、搜索、筛选、图解交互、控制台错误——记录见 `docs/PLAYWRIGHT.md`。
+
+## 目录
+
+```
+website/
+  index.html            首页（交互训练曲线 hero + 路线 + 专题 + 检索）
+  pages/                路线页×3、专题页×6、论文详情页×55、索引/时间线/术语表/图解/关于
+  assets/css/site.css   设计系统（相变实验记录本：坐标纸+仪器曲线配色）
+  assets/js/            site.js（搜索/TOC/筛选）、curves.js（图解1+hero）、
+                       modular.js（图解2）、measures.js（图解3）
+  assets/vendor/katex/  KaTeX 0.16.22 本地化（离线公式渲染）
+  data/                 papers.json（主索引）、titles.json、topics 路由、glossary.json、
+                       experiments.json（跨论文对照，仅已核实条目）、locate.json（原文定位）、
+                       related.json、extras.json、search.json、curves/（复现曲线+manifest）
+  content/              各页中文正文（markdown，构建输入）
+  templates/            Jinja2 模板
+  scripts/              extract_pdfs / verify_arxiv / build_index / build / verify / repro_grokking
+  extracted/            55 篇全文提取（[[p.N]] 页码标记；工作资料，保留）
+  docs/                 PROGRESS.md、arxiv-verify.json、local-stamps.json、repro 日志、archive/
+```
+
+## 第二轮深读（2026-12-24）
+
+55/55 详情页已升级为深读页（deep-list.json 驱动状态徽章）；locate.json 177 条原文定位（页码+章节/图表号）；跨论文对照表 55 行（仅已核实条目）；手算示例以「本站补充推导」标注。验证：`verify.py` 全过 + Playwright 桌面/移动验收（0 控制台错误、无溢出、定位表与 KaTeX 渲染正常）。
+
+## 数据与版权
+
+- 原 PDF 保存在上级目录，本站不随附分发；论文页提供 arXiv/出版社原文链接与本地文件定位。
+- 正文讲解、翻译标题、自绘图解为本站原创；论文图表不复制（示意图自行绘制并标注「示意图」）。
+- 核验日期：2026-12-24（arXiv API、ACL Anthology、PMLR、OpenReview、DOI、GitHub 可达性）。

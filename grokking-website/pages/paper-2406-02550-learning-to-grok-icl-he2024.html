@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>He et al.（ICL 涌现）｜论文详情｜Grokking 研究导读</title>
+<meta name="description" content="Learning to grok: Emergence of in-context learning and skill composition in modular arithmetic tasks（Tianyu He 等 4 人，2024）的中文导读：研究问题、原理推导、证据与复现、结论局限、论文关系与原文定位。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script defer src="../assets/js/site.js?v=20261224"></script>
+
+</head>
+<body>
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="../index.html" aria-label="返回首页">
+      <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+        <path d="M1 8 H18 L27 23" fill="none" stroke="#C64B12" stroke-width="2.6"/>
+        <path d="M1 14 H22" fill="none" stroke="#3A6EA5" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="logo-text">Grokking 研究导读</span>
+        <span class="logo-sub">PHASE TRANSITION LAB NOTES</span>
+      </span>
+    </a>
+    <button class="btn-mini nav-toggle" aria-expanded="false" aria-controls="mainnav" onclick="
+      const n=document.getElementById('mainnav');const o=n.classList.toggle('open');
+      this.setAttribute('aria-expanded',o);">菜单</button>
+    <nav class="main" id="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../pages/route-beginner.html">入门路线</a>
+      <a href="../pages/topics.html">研究专题</a>
+      <a href="../pages/papers.html">论文索引</a>
+      <a href="../pages/figures.html">机制与实验</a>
+      <a href="../pages/timeline.html">时间线</a>
+      <a href="../pages/glossary.html">术语表</a>
+      <a href="../pages/about.html">关于与资料</a>
+    </nav>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="搜索论文 / 术语…"
+             autocomplete="off" aria-label="站内搜索"
+             data-rel="../">
+      <div class="search-results" id="search-results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="../index.html">首页</a><span class="sep">›</span><a href="../pages/papers.html">论文索引</a><span class="sep">›</span>He et al.（ICL 涌现）
+  <span class="sep">›</span><a href="../pages/topic-boundaries.html">现象的边界</a>
+</nav>
+
+<h1>
+  学会 Grok：模算术任务中上下文学习与技能组合的涌现
+  <span class="en-title">Learning to grok: Emergence of in-context learning and skill composition in modular arithmetic tasks</span>
+</h1>
+
+<div class="badges">
+  
+  <span class="badge b-teal">本站已深读</span>
+  
+  <a class="badge b-train" href="../pages/topic-boundaries.html" style="text-decoration:none">现象的边界</a>
+  
+  <span class="badge">NeurIPS 2024 (Oral)</span>
+  <span class="badge b-amber">难度：深入</span>
+</div>
+
+<div class="specimen" aria-label="论文元数据（已联网核验）">
+  <div class="spec-row"><span class="spec-key">作者</span><span class="spec-val">Tianyu He, Darshil Doshi, Aritra Das, Andrey Gromov</span></div>
+  <div class="spec-row"><span class="spec-key">年份 / 状态</span><span class="spec-val">2024 · NeurIPS 2024 (Oral) · arXiv v2（本地）= 线上最新 v2</span></div>
+  
+  <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2406.02550">https://arxiv.org/abs/2406.02550</a> · <a href="https://arxiv.org/pdf/2406.02550v2">PDF 原文</a></span></div>
+  
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2406.02550_learning-to-grok-icl-He2024.pdf</code>（24 页）· <a href="../../2406.02550_learning-to-grok-icl-He2024.pdf">打开本地 PDF</a></span></div>
+  
+</div>
+
+<div class="paper-layout">
+  <div class="paper-main">
+    
+    <div class="quiz" style="border-style:solid;border-left:3px solid var(--test)">
+      <div class="quiz-q">这篇论文要回答的问题</div>
+      <p style="margin-bottom:0">先训练一半线性模函数任务，再在其余任务上测试——模型突然『学会举一反三』（技能组合）。这篇 NeurIPS 论文把 grokking 与上下文学习的涌现连在一起。</p>
+    </div>
+    
+    <h2 id="sec-1"><span class="sec-no">§1</span>研究问题与贡献</h2>
+<p><strong>空缺</strong>：LLM 能解决训练集未见的任务，归因于上下文学习（ICL）与技能组合——但这两种能力<strong>何时</strong>涌现、是否经历延迟？马里兰大学的 NeurIPS 2024（Oral）论文在模算术任务族上研究：线性模函数 $z = ax + by \bmod p$，以 $(a,b)\in\mathbb{Z}_p^2$ 标签；<strong>部分任务预训练、其余 OOD 测试</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2406.02550v2#page=1">p.1</a></span> 摘要）。GPT 式 transformer 表现出 grokking 式的<strong>技能组合涌现延迟</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2406.02550v2#page=1">p.1</a></span>）。</p>
+<p><strong>与组合推理的对偶</strong>：Wang 2405.15071 研究任务<strong>内</strong>组合（两跳事实链接）；He 研究任务<strong>间</strong>组合（用预训练技能组合解新任务）——两者都把「组合结构的形成」与延迟相变连接。</p>
+<h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
+<p><strong>基元-组合结构</strong>：预训练任务提供「技能基元」（单个线性模函数的电路）；OOD 任务需要<strong>组合</strong>基元（如同时调用 $ax$ 与 $by$ 电路再相加）——组合结构的形成慢于基元记忆 → 延迟涌现。</p>
+<div class="site-math"><span class="math-kind">本站补充推导 · 组合延迟的手算</span>
+<p>设基元电路形成时间 $t_1$（记忆相后短平台），组合电路需 $m$ 个基元的门控组合，其形成时间 $t_2 \approx t_1 + \gamma m$（$\gamma$=每组合单元的搜索/优化成本）。$p$ 增大 → 基元数 $m = p$ 线性增 → $t_2$ 线性右移；而 OOD 测试任务的组合深度固定 → 涌现时刻由 $t_2$ 决定。预测：涌现延迟应随预训练任务族规模 $p$ 超线性或线性增长（取决于组合是否共享门控）——原文以 $(a,b)$ 标签族扫描呈现，未拟合标度律（未报告部分）。</p>
+</div>
+
+<h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
+<ul>
+<li><strong>任务族预训练/OOD 对照</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2406.02550v2#page=1">p.1</a></span> 摘要及正文）；</li>
+<li><strong>涌现时刻测量</strong>（ICL 与技能组合两指标）；</li>
+<li><strong>grokking 式延迟形态</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2406.02550v2#page=1">p.1</a></span> 摘要）；</li>
+<li><strong>原文未报告</strong>：组合深度（几跳）与延迟的标度律；真实 ICL（自然语言任务）的对应验证。</li>
+</ul>
+<h2 id="sec-4"><span class="sec-no">§4</span>结论与局限</h2>
+<p><strong>结论</strong>：<span class="badge b-teal">原文实验</span>。ICL/技能组合的涌现经历 grokking 式延迟；任务族设计可控。</p>
+<p><strong>适用条件</strong>：$p$ 规模有限；合成任务族；真实 ICL 外推未验证。</p>
+<h3 id="sec-5">自测题</h3>
+<p><strong>问</strong>：该设定下「测试集」是什么？
+<strong>答</strong>：OOD 任务（未见过的 $(a,b)$ 组合）：泛化判据 = 组合正确率——与模加的穷举判据同族但维度更高（组合空间 $p^2$ 而非 $p$）。</p>
+<h2 id="sec-6"><span class="sec-no">§5</span>论文关系</h2>
+<p><strong>明确引用</strong>：引用 Wang（组合推理）、Nanda（机制范式）、ICL 文献（Brown et al. 传统）。</p>
+<p><strong>编辑归类</strong>：boundaries 专题的 ICL 条目；与 Wang 构成「组合能力何时涌现」的对偶（任务内/任务间）；与 He 前作/ICLR2026（预训练监控）构成「能力涌现延迟」三连。</p>
+    
+
+    
+    <h2 id="locate"><span class="sec-no">§L</span>原文定位</h2>
+    <p class="fig-cap">页码口径说明：「文件页序」= 本地 PDF 的物理页；「印刷页码」= 论文自身页脚编号。两者不一致时以括号注明。链接指向 arXiv 原文对应页（浏览器 PDF 片段定位）。</p>
+    <div class="table-scroll locate">
+    <table class="data">
+      <thead><tr><th>结论 / 细节</th><th>位置</th><th>证据类型</th><th>原文</th></tr></thead>
+      <tbody>
+      
+      <tr>
+        <td>三阶段定义：记忆（训练损失降、测试不动）→平台（双停滞）→泛化（测试骤升）；困惑主要在平台期</td>
+        <td><span class="ref">§1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2406.02550v2#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Fig. 1 示例曲线：训练损失 1000 epoch 内近零；1000–4000 epoch 停滞；4000–8000 epoch 测试准确率收敛</td>
+        <td><span class="ref">Fig. 1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2406.02550v2#page=2">PDF 第 2 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>§4 系统梳理 11 种解释：Stumbling in the Dark、LU 机制、Slingshot、Kernel/Rich、Low Complexity、Competing Sub-Networks、Maximal Margin、Different Convergence Rates、Detour States、Good Representation、Numerical Stability（+Summary）</td>
+        <td><span class="ref">§4.1–4.12</span></td>
+        <td><span class="badge b-train">编辑归类</span></td>
+        <td><a href="https://arxiv.org/pdf/2406.02550v2#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Barak et al. 对 Stumbling in the Dark 的五项反证：无幸运初始化、无更快轨迹、收敛时间不服从幂律、多副本不加速、存在持续改善的隐藏进度</td>
+        <td><span class="ref">§4.1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2406.02550v2#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>许可：CC BY-NC-ND 4.0（据首页声明）；ACM Comput. Surv. 58(13) Art. 327, June 2026, DOI 10.1145/3814603</td>
+        <td><span class="ref">首页脚注 + ACM Reference Format</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2406.02550v2#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      </tbody>
+    </table>
+    </div>
+    
+  </div>
+
+  <aside class="toc" aria-label="本页目录">
+    <div class="toc-title">本页目录</div>
+    <a class="" href="#sec-1">§1研究问题与贡献</a>
+<a class="" href="#sec-2">§2原理与推导</a>
+<a class="" href="#sec-3">§3证据与复现</a>
+<a class="" href="#sec-4">§4结论与局限</a>
+<a class="l3" href="#sec-5">自测题</a>
+<a class="" href="#sec-6">§5论文关系</a>
+    
+    <div class="toc-title" style="margin-top:1.2rem">相关交互实验</div>
+    
+  </aside>
+</div>
+
+<nav class="pager" aria-label="前后篇">
+  <a href="../pages/paper-2405-20233-grokfast-lee2024.html"><span class="pager-dir">← 上一篇（按 arXiv 号/年份）</span>Lee et al.（GrokFast）</a>
+  <a href="../pages/paper-2406-03495-modular-polynomials-doshi2024.html" style="text-align:right"><span class="pager-dir">下一篇 →</span>Doshi et al.（模多项式）</a>
+</nav>
+
+</main>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div>
+      <strong>Grokking 研究导读与机制实验室</strong><br>
+      基于本地 55 篇 PDF 资料库构建 · 资料核验日期 2026-12-24<br>
+      正文为本站原创中文讲解；论文原文版权归原作者。原 PDF 仅在本地目录保存，本站不随附分发。
+    </div>
+    <div>
+      构建与验证说明见 <a href="../README.md">website/README.md</a><br>
+      <a href="../pages/about.html">方法论与来源标注</a> ·
+      <a href="../docs/PROGRESS.md">进度日志</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

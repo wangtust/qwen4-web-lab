@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}全量论文索引（55 篇）｜Grokking 研究导读{% endblock %}
+
+{% block body %}
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="{{ rel }}index.html">首页</a><span class="sep">›</span>论文索引
+</nav>
+
+<h1>全量论文索引</h1>
+<p class="lede">55 篇本地 PDF 与本页一一对应（自动核对）。筛选条件会同步到 URL，可直接分享。</p>
+
+<div class="chips" id="filter-chips" role="group" aria-label="筛选">
+  <button class="chip chip-test" data-f="topic" data-v="" aria-pressed="true">全部专题</button>
+  {% for t in topics %}<button class="chip chip-test" data-f="topic" data-v="{{ t.slug }}" aria-pressed="false">{{ t.title }}</button>{% endfor %}
+</div>
+<div class="ctl-row">
+  <span class="ctl"><label for="ix-task">任务</label><select id="ix-task"><option value="">全部</option>{% for v in facets.task %}<option>{{ v }}</option>{% endfor %}</select></span>
+  <span class="ctl"><label for="ix-model">模型</label><select id="ix-model"><option value="">全部</option>{% for v in facets.model %}<option>{{ v }}</option>{% endfor %}</select></span>
+  <span class="ctl"><label for="ix-year">年代</label><select id="ix-year"><option value="">全部</option>{% for v in facets.year %}<option>{{ v }}</option>{% endfor %}</select></span>
+  <span class="ctl"><label for="ix-diff">难度</label><select id="ix-diff"><option value="">全部</option>{% for v in facets.diff %}<option>{{ v }}</option>{% endfor %}</select></span>
+  <span class="ctl"><label for="ix-status">阅读状态</label><select id="ix-status"><option value="">全部</option><option value="deep">已深读</option><option value="targeted">定点核对</option><option value="draft">初稿</option><option value="pending">待读</option></select></span>
+  <span class="ctl"><label for="ix-q">关键词</label><input type="search" id="ix-q" placeholder="标题 / 作者 / 备注…" style="font-family:var(--sans);font-size:0.84rem;padding:0.25rem 0.5rem;border:1px solid var(--rule-strong);background:var(--paper);width:12rem"></span>
+  <span class="ctl"><output id="ix-count" style="color:var(--ink-soft)"></output></span>
+</div>
+
+<div class="table-scroll">
+<table class="data" id="paper-index">
+  <thead>
+    <tr>
+      <th class="num">#</th><th>论文</th><th>年</th><th>专题</th><th>任务</th><th>模型</th><th>难度</th><th>状态</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for p in papers %}
+    <tr data-topics="{{ p.topics|join(',') }}" data-task="{{ p.task }}" data-model="{{ p.model }}"
+        data-year="{{ p.year }}" data-diff="{{ p.difficulty }}" data-status="{{ p.reading_status }}"
+        data-q="{{ (p.title ~ ' ' ~ p.authors_full ~ ' ' ~ p.editor_note ~ ' ' ~ p.title_zh)|lower }}">
+      <td class="num">{{ loop.index }}</td>
+      <td>
+        <a href="{{ rel }}pages/paper-{{ p.id }}.html"><strong>{{ p.short_title }}</strong></a>
+        {% if p.is_survey %}<span class="badge b-plum" style="margin-left:0.4rem">综述</span>{% endif %}
+        {% if 'readings' in p.topics %}<span class="badge b-solid-test" style="margin-left:0.4rem">精读</span>{% endif %}
+        <br><span class="ref">{% if p.arxiv_id %}arXiv:{{ p.arxiv_id }}{% else %}{{ p.venue }}{% endif %} · {{ p.authors_short }}</span>
+      </td>
+      <td class="num">{{ p.year }}</td>
+      <td>{% for t in p.topics %}{% if t != 'readings' %}<a href="{{ rel }}pages/topic-{{ t }}.html" style="text-decoration:none;font-size:0.78rem">{{ topic_titles.get(t, t) }}</a>{% if not loop.last %} ·{% endif %}{% endif %}{% endfor %}</td>
+      <td style="font-size:0.8rem">{{ p.task }}</td>
+      <td style="font-size:0.8rem">{{ p.model }}</td>
+      <td class="num">{{ p.difficulty_label }}</td>
+      <td style="font-size:0.78rem">{{ {'deep':'已深读','targeted':'定点核对','draft':'初稿','pending':'待读'}[p.reading_status] }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="fig-cap">难度为编辑标注：入门 = 只需直觉与基础概念；进阶 = 需要线性代数/概率与神经网络基础；深入 = 需要领域背景或数学成熟度。状态反映本站阅读进度，不代表论文质量。</p>
+{% endblock %}

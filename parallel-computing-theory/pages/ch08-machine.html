@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 8 章 通信与机器成本 · 并行计算理论与算法</title>
+<meta name="description" content="用分块矩阵乘法、模板计算和并行归约讲缓存局部性、伪共享、带宽、通信延迟、消息大小、同步和数据布局；对照多核共享内存、GPU 和分布式系统；将理论步数、模拟时间和真实测量分开。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%3E%3Cpath%20d=%27M4%204L12%2012%27%20stroke=%27%231d2733%27/%3E%3Ccircle%20cx=%274%27%20cy=%274%27%20r=%272.6%27%20fill=%27%23bf3f2b%27/%3E%3Ccircle%20cx=%2712%27%20cy=%2712%27%20r=%272.6%27%20fill=%27%23177066%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/css/main.css">
+<link rel="stylesheet" href="../assets/css/viz.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark">⫴</span> 并行计算理论与算法</a>
+    <nav class="ch-nav" data-nav aria-label="章节导航"></nav>
+    <label style="font-size:0.78rem;color:var(--ink-3);white-space:nowrap;display:inline-flex;align-items:center;gap:0.3em" title="减少动态效果">
+      <input type="checkbox" id="rm-toggle"> 减少动效
+    </label>
+  </div>
+</header>
+
+<main class="wrap">
+
+<div class="chapter-head">
+  <div class="kicker">第 08 章 · COMMUNICATION &amp; MACHINE COST</div>
+  <h1>通信与机器成本</h1>
+  <div class="subtitle">理论步数 · 模拟时间 · 真实测量——三个不同的数字</div>
+  <div class="ch-meta">先修：第 2、3、7 章 · 本章图解：<span class="term" data-term="分块">分块</span>矩阵乘与通信 · 引用见页底</div>
+</div>
+
+<div class="toc-box prose">
+  <div class="toc-title">本章目录</div>
+  <ol>
+    <li><a href="#sec-8-1">单位成本模型漏掉了什么</a></li>
+    <li><a href="#sec-8-2">分块矩阵乘法：块读取、复用与传输</a></li>
+    <li><a href="#sec-8-3">图解：分块矩阵乘</a></li>
+    <li><a href="#sec-8-4"><span class="term" data-term="模板计算">模板计算</span>与并行归约：两种通信形状</a></li>
+    <li><a href="#sec-8-5"><span class="term" data-term="缓存局部性">缓存局部性</span>、<span class="term" data-term="伪共享">伪共享</span>与数据布局</a></li>
+    <li><a href="#sec-8-6">多核 / GPU / 分布式：三种机器的账本</a></li>
+    <li><a href="#sec-8-7">练习</a></li>
+  </ol>
+</div>
+
+<h2 id="sec-8-1"><span class="sec-no">8.1</span>单位成本模型漏掉了什么</h2>
+<div class="prose">
+  <p>前七章的「一步」假设：所有内存访问同价、零通信、零同步。真实机器上这三条全不成立。成本模型至少要有三个参数：</p>
+  <div class="formula">T ≈ MACs / r + msgs · α + bytes · β<span class="fm-label">r = 计算速率，α = 每条消息固定延迟，β = 每字节传输时间（LogP/α-β 家族的简化形）</span></div>
+  <p>α 与 β 的相对大小决定优化方向：α 主导 → 减少<b>消息条数</b>（增大块、批量发送）；β 主导 → 减少<b>字节数</b>（提高复用、压缩布局）。还有第四项常被忘掉：<b>同步</b>——屏障不是免费的，网络同步复杂度有下界结果<sup class="src" data-src="S20"><a href="sources.html#S20">[S20]</a></sup>；以及<b>不一致的内存层级</b>：L1/L2/L3/DRAM/NUMA 各有一层 α 与 β。</p>
+</div>
+
+<h2 id="sec-8-2"><span class="sec-no">8.2</span>分块矩阵乘法：块读取、复用与传输</h2>
+<div class="prose">
+  <p>C += A·B 的朴素并行：每个 (i,j,k) 块三元组都重读 A[i,k] 与 B[k,j]——元素读取量 Θ(n³/b)。分块 + 缓存复用后：处理器为自己的块行缓存 A[i,k]（该行所有 j 复用，只读一次），B 块行流式读取——元素读取降到 Θ(n²·p) 量级，消息数按 (n/b)² 下降<sup class="src" data-src="S5"><a href="sources.html#S5">[S5]</a></sup>（Lecture 9 part 2 并行矩阵乘；Lecture 2 内存层次下的内核设计）。</p>
+  <p>三个杠杆：<b>块大小 b</b>（消息数 ∝ 1/b²，但 b 太大吃缓存与负载均衡）、<b>复用</b>（A 块行内复用、B 块跨块行复用取决于布局）、<b>布局</b>（分块存储让「一次消息 = 一块连续内存」，否则块内碎片化把大消息打回小消息）。</p>
+</div>
+
+<h2 id="sec-8-3"><span class="sec-no">8.3</span>图解：分块矩阵乘</h2>
+<div class="prose">
+  <p>面板逐 k-块轮追踪：C 的块网格按拥有者着色（颜色 + P# 标签双重编码），高亮本轮读取的 A 块列与 B 块行、每处理器的复用次数与乘加量；最后一步给出不同 b 的成本对照表（消息 / 元素 / 乘加 / 算术强度）。模型假设写在图下注——<b>连同假设一起引用结论</b>。</p>
+</div>
+<div id="viz-matmul"></div>
+
+<h2 id="sec-8-4"><span class="sec-no">8.4</span>模板计算与并行归约：两种通信形状</h2>
+<div class="prose">
+  <p><b>模板计算</b>（stencil，如热传导显式格式）：每个网格点按邻域加权更新。并行化后每个处理器负责一块网格，但<b>边界</b>需要邻居的值——halo（ghost）单元交换。通信形状：每轮同步一次、消息量 ∝ 边界长度（2D 为 O(√N)），计算量 ∝ 内部点数（O(N)）→ 块越大计算/通信比越高，但内存装不下；多轮迭代把同步成本乘上迭代次数（<sup class="src" data-src="S5"><a href="sources.html#S5">[S5]</a></sup> Lectures 15–17：Jacobi/多网格；Lecture 2 内存层次）。</p>
+  <p><b>并行归约</b>：树形归约在 PRAM 上 S = log n；真实机器上「轮」变成「同步 + 跨核传输」：扁平归约（每核原子加到全局）在核多时热点饱和；树形/分块归约（每核本地归约 → 二级归约）把通信压到 O(p)。归约是<b>通信受限</b>的原语：计算量 O(n) 不变，但时间由最后一级同步决定——这就是「并行归约比 map 难加速」的原因（对照<sup class="src" data-src="S24"><a href="sources.html#S24">[S24]</a></sup>的 O(n/p + log p) 分块+树形模式）。</p>
+</div>
+
+<h2 id="sec-8-5"><span class="sec-no">8.5</span>缓存局部性、伪共享与数据布局</h2>
+<div class="prose">
+  <ul class="tight">
+    <li><b>缓存局部性</b>：时间局部性（刚用的再访问命中）与空间局部性（邻近数据一起进缓存）。分块、循环交换、结构体数组 vs 数组结构体都是为了它。</li>
+    <li><b>伪共享</b>（false sharing）：两个核写<b>不同</b>变量，但变量落在<b>同一缓存行</b>（典型 64B）→ 缓存一致性协议来回踢行，性能塌方而代码「没有共享」。诊断：把每核计数器按缓存行对齐填充；预防：按行划分写区域、线程本地累积。</li>
+    <li><b>数据布局</b>：AoS（数组 of 结构体）利于单实体全部字段、害于跨实体同字段（SIMD/归约读一段内存全是无用字段）；SoA（结构体 of 数组）反之。并行归约读 SoA 的一段连续内存 = 一条大消息；读 AoS = n 条小消息。</li>
+    <li><b>消息大小</b>：α 主导时「大块慢而少」赢；但块超过缓存/网络注入<span class="term" data-term="带宽 / 延迟">带宽</span>甜点后收益消失——每类机器有自己的甜点，实测决定（<sup class="src" data-src="S6"><a href="sources.html#S6">[S6]</a></sup>：Locality, communication, and contention 讲次）。</li>
+  </ul>
+</div>
+
+<h2 id="sec-8-6"><span class="sec-no">8.6</span>多核 / GPU / 分布式：三种机器的账本</h2>
+<div class="prose">
+  <table class="data">
+    <caption>同一原语在三种机器上的成本形状（定性）</caption>
+    <thead><tr><th>维度</th><th>多核共享内存</th><th>GPU（SIMT）</th><th>分布式（消息传递）</th></tr></thead>
+    <tbody>
+      <tr><td>共享方式</td><td>地址空间共享；一致性协议维护</td><td>层级内存：全局/共享/寄存器；warp 内交换经共享内存</td><td>无共享内存；显式 send/recv</td></tr>
+      <tr><td>同步成本</td><td>屏障 ~ 微秒级；原子操作贵但可用</td><td>__syncthreads 免费级别（块内）；跨块靠 kernel 边界</td><td>屏障 = 集合通信（Allreduce），毫秒级起</td></tr>
+      <tr><td>扫描/归约实现</td><td>分块 + 树形 + 本地缓存</td><td>warp 级 shuffle 扫描 + 块级 + 网格级三层（<sup class="src" data-src="S23"><a href="sources.html#S23">[S23]</a></sup>）</td><td>本地归约 + Allreduce/Allgather</td></tr>
+      <tr><td>分支代价</td><td>一般（超标量预测）</td><td>大：warp 内分歧 = 两路串行执行</td><td>无（进程独立）</td></tr>
+      <tr><td>主要陷阱</td><td>伪共享、假共享、NUMA</td><td>非合并访问、bank conflict、占用率</td><td>消息大小不均、straggler、部分失败</td></tr>
+    </tbody>
+  </table>
+  <p><b>理论步数 / 模拟时间 / 真实测量</b>三栏对照（以 32 核实测表为例，<sup class="src" data-src="S3"><a href="sources.html#S3">[S3]</a></sup> Ex 2.3）：排序 10⁷ 字符串顺序 2.9s、单核并行算法 2.9s、32 核 0.095s——加速 ≈30×&lt;32×；MST 1.6s→0.14s（≈11×）；BFS 0.82s→0.046s（≈18×）。差距来源：内存子系统、同步、数据依赖、实现常数。<b>报告加速比时必须同时报告机器与数据</b>，否则数字不可比。</p>
+</div>
+
+<h2 id="sec-8-7"><span class="sec-no">8.7</span>练习</h2>
+
+<div class="exercise">
+  <div class="ex-head"><span class="ex-tag">练习 8-1</span>消息账</div>
+  <div class="ex-body">
+    <p class="ex-q">n = 8、p = 4：b = 1、2、4 时各多少条块消息（复用策略）？b = 8 呢？用面板验证 b = 2 与 b = 4。</p>
+    <details><summary>提示</summary><div class="ex-reveal">消息 = nb²(1+p)，其中 nb = n/b 为每边块数。</div></details>
+    <details><summary>解答</summary><div class="ex-reveal">nb = 8, 4, 2, 1 → 消息 = 8²·5 = 320、4²·5 = 80、2²·5 = 20、1²·5 = 5。b=8 时整块：每处理器每轮读 1 个 A 块 + 1 个 B 块（nb=1）→ 5 条。面板最后一步对照表可验证 80 与 20 ✓。</div></details>
+  </div>
+</div>
+
+<div class="exercise">
+  <div class="ex-head"><span class="ex-tag">练习 8-2</span>伪共享诊断</div>
+  <div class="ex-body">
+    <p class="ex-q">4 个线程各写自己的 counters[i]（int 数组），性能比单线程还差。给出诊断步骤与两种修复。</p>
+    <details><summary>提示</summary><div class="ex-reveal">int = 4B，64B 缓存行装 16 个计数器 → 4 线程的写落在同一行。</div></details>
+    <details><summary>解答</summary><div class="ex-reveal">诊断：① 打印 counters 地址看是否同 64B 行；② 把每线程计数改成独立缓存行对齐的结构（填充到 64B）再测；③ 或改线程本地累积、末尾归约。修复：① 行对齐填充（pad 到 64B/缓存行）；② 线程本地 + 归约（顺带减少原子操作）。这类问题的特征：「无共享」代码却随核数变慢。</div></details>
+  </div>
+</div>
+
+<div class="exercise">
+  <div class="ex-head"><span class="ex-tag">练习 8-3</span>模板通信比</div>
+  <div class="ex-body">
+    <p class="ex-q">1D 热传导显式格式，网格 N 点分 P 块：每轮同步的消息量与计算量各是多少？块大小 b = N/P 增大时比值怎么变？内存约束在哪里咬合？</p>
+    <details><summary>提示</summary><div class="ex-reveal">halo = 每块 2 个 ghost 点；计算 = 每块 b 点更新。</div></details>
+    <details><summary>解答</summary><div class="ex-reveal">每轮每块交换 2 个值（左右 halo），消息量 O(P)（或 O(2P) 条小消息——α 主导时灾难）；计算量 O(b) = O(N/P)。计算/通信比 = b/2 ∝ 块大小：块越大越划算。咬合点：每核缓存/内存要装下「工作网格 + halo + 双缓冲」，b 大到装不下时缓存命中率崩、比值优势消失——所以真实实现用「块内再分小批 + 重叠通信与计算」。</div></details>
+  </div>
+</div>
+
+<div class="exercise">
+  <div class="ex-head"><span class="ex-tag">练习 8-4</span>三栏对照</div>
+  <div class="ex-body">
+    <p class="ex-q">「并行归约 PRAM 跨度 log n」是三种陈述里的哪一种？把它变成「模拟时间」需要再加什么假设？变成「真实测量」又需要报告什么？</p>
+    <details><summary>提示</summary><div class="ex-reveal">理论步数 → Brent 模拟 → 实测三件套。</div></details>
+    <details><summary>解答</summary><div class="ex-reveal">log n 是理论步数（PRAM 跨度）。模拟时间：加 Brent/贪心模拟假设（p 处理器、单位步、调度可行）→ T ≤ W/p + S = n/p + log n。真实测量：报告机器（核数/缓存/内存带宽）、数据（n、分布）、实现（分块大小、是否原子、归约形状）、对照基线（同机顺序版本）——缺任一项数字不可比（<sup class="src" data-src="S3"><a href="sources.html#S3">[S3]</a></sup> Ex 2.3 的表格之所以有用，正因为它同时给了 P=1 与 P=32 两列与同一台机器）。</div></details>
+  </div>
+</div>
+
+<h2 id="sec-8-8"><span class="sec-no">8.8</span>小结</h2>
+<div class="prose">
+  <ul class="tight">
+    <li>成本模型 T ≈ MACs/r + msgs·α + bytes·β + 同步项；α/β 相对大小决定优化方向。</li>
+    <li>分块矩阵乘：块大小换消息数，复用换字节数，布局决定块能否成为「一条消息」。</li>
+    <li>模板计算 = halo 交换 × 迭代次数；并行归约 = 同步受限原语。</li>
+    <li>伪共享与数据布局是「没有共享却变慢」的两大来源；三种机器的账本形状不同。</li>
+    <li>理论步数 / 模拟时间 / 真实测量：三个数字，三种引用义务。</li>
+  </ul>
+  <p>第 9 章退一步看全局：哪些并行问题「本质可并行」（NC），哪些「看起来可并行其实不行」（P 完全），随机化把界变成概率陈述后，我们还剩下什么保证。</p>
+</div>
+
+<div class="callout">
+  <span class="callout-title">本章引用</span>
+  <span class="src" data-src="S5"><a href="sources.html#S5">[S5]</a></span> UC Berkeley CS267 Spring 1996：Lecture 2（内存层次下的线性代数内核）、Lecture 9 part 2（并行矩阵乘）、Lectures 15–17（Poisson：Jacobi/多网格与通信）、Lecture 5/6（消息传递 vs 共享内存）；
+  <span class="src" data-src="S6"><a href="sources.html#S6">[S6]</a></span> CMU 15-418：Work distribution and scheduling、Locality, communication, and contention、缓存一致性讲次；
+  <span class="src" data-src="S3"><a href="sources.html#S3">[S3]</a></span> 15-210《Parallelism》Ex 2.3（32 核实测表）与能耗论证；
+  <span class="src" data-src="S23"><a href="sources.html#S23">[S23]</a></span> GPU Gems 3 Ch.39（CUDA 扫描的三层实现）；
+  <span class="src" data-src="S20"><a href="sources.html#S20">[S20]</a></span> Awerbuch 1985（同步复杂度下界）；
+  <span class="src" data-src="S24"><a href="sources.html#S24">[S24]</a></span> MIT 18.337 L3（p 处理器前缀和 O(n/p + log p)）。
+</div>
+
+<nav class="ch-pager" aria-label="章节上下页">
+  <a href="ch07-scheduling.html"><span class="pager-label">上一页</span>← 第 7 章 调度与正确性</a>
+  <a href="ch09-advanced.html" style="text-align:right"><span class="pager-label">下一页</span>第 9 章 进阶专题 →</a>
+</nav>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap" style="padding:0">
+    <p style="margin:0">并行计算理论与算法 · 静态站点，离线可用 · <a href="sources.html" style="color:inherit">资料来源</a> · <a href="glossary.html" style="color:inherit">术语表</a></p>
+  </div>
+</footer>
+
+<script src="../data/sources.js"></script>
+<script src="../data/glossary.js"></script>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/stepper.js"></script>
+<script src="../assets/js/viz/shared.js"></script>
+<script src="../assets/js/algorithms/matmul.js"></script>
+<script src="../assets/js/viz/matmul-viz.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  PC.vizInit.matmul(document.getElementById("viz-matmul"));
+});
+</script>
+</body>
+</html>

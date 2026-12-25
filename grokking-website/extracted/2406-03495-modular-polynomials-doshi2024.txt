@@ -1,0 +1,1221 @@
+
+[[p.1]]
+ICLR 2024 Workshop BGPT
+GROKKING MODULAR POLYNOMIALS
+Darshil Doshi a, b, †
+Tianyu He a, b
+Aritra Das b
+Andrey Gromov a, b
+{ddoshi, tianyuh, aritrad, andrey}@umd.edu
+ABSTRACT
+Neural networks readily learn a subset of the modular arithmetic tasks, while fail-
+ing to generalize on the rest. This limitation remains unmoved by the choice of
+architecture and training strategies. On the other hand, an analytical solution for
+the weights of Multi-layer Perceptron (MLP) networks that generalize on the mod-
+ular addition task is known in the literature. In this work, we (i) extend the class
+of analytical solutions to include modular multiplication as well as modular addi-
+tion with many terms. Additionally, we show that real networks trained on these
+datasets learn similar solutions upon generalization (grokking). (ii) We combine
+these “expert” solutions to construct networks that generalize on arbitrary modu-
+lar polynomials. (iii) We hypothesize a classification of modular polynomials into
+learnable and non-learnable via neural networks training; and provide experimen-
+tal evidence supporting our claims.
+1
+INTRODUCTION
+Modular arithmetic finds applications in many important fields including cryptography (Regev,
+2009; Wenger et al., 2023), computer algebra (Fortin et al., 2020), number theory, error detection
+in serial numbers and music (A. AsKew & Klima, 2018). Recently, modular arithmetic has peaked
+the interest of the machine learning community due to the phenomenon of Grokking (Power et al.,
+2022) – delayed and sudden generalization that occurs long after memorization. Since it was first
+observed (Power et al., 2022), many works have attempted to understand grokking dynamics (Liu
+et al., 2022; 2023; Thilak et al., 2022; Notsawo et al., 2023; Kumar et al., 2023; Lyu et al., 2023;
+Davies et al., 2022; Minegishi et al., 2023). Another line of work attempts to unravel the grokking
+behaviors using solvable models and mechanistic interpretability (Nanda et al., 2023; Gromov, 2023;
+Zhong et al., 2023; Barak et al., 2022; Merrill et al., 2023; Doshi et al., 2023; Varma et al., 2023;
+Rubin et al., 2023). It was noted in Power et al. (2022) that neural networks readily grok a subset of
+modular arithmetic polynomials while failing to generalize on the rest. This limitation has remained
+unwavering to variations in architectures and training strategies.
+Notably, Gromov (2023) presented an “analytical solution” for the weights of a 2-layer MLP net-
+work that has a 100% accuracy on modular addition dataset (n1 + n2 mod p). They showed that
+real networks trained on modular addition data finds similar solutions upon grokking. In this work,
+we extend the class of analytical solutions to to include modular multiplication (e.g. n1n2 mod p)
+and modular addition with many terms (e.g. n1 + n2 + · · · nS mod p).1 Indeed, we show that train-
+ing real networks leads to similar network weights upon grokking for both of these tasks. Using
+these analytical solutions as “experts”, we construct networks that offers generalization on arbitrary
+modular polynomials, including the ones that are deemed un-learnable in literature. This formula-
+tion opens up the possibility of training Mixture-of-Experts (Jordan & Jacobs, 1993; Shazeer et al.,
+2017; Lepikhin et al., 2021; Fedus et al., 2022) models that can be trained to learn arbitrary modular
+arithmetic tasks. Based on our analysis, we hypothesize a classification of modular polynomials
+into learnable and non-learnable by 2-layer MLPs (and possibly more general architectures such as
+Transformers and deeper MLPs).
+aCondensed Matter Theory Center, University of Maryland, College Park
+bDepartment of Physics, University of Maryland, College Park
+†Corresponding author
+1The solution for modular multiplication can be also readily extended to many terms. We present the
+solution for two terms just for simplicity.
+1
+arXiv:2406.03495v1  [cs.LG]  5 Jun 2024
+
+[[p.2]]
+ICLR 2024 Workshop BGPT
+2
+MODULAR ADDITION WITH MANY TERMS
+Consider
+the
+modular
+addition
+task
+with
+many
+terms
+with
+arbitrary
+coefficients:
+(c1n1 + c2n2 + · · · + cSnS) mod p ; where cs ∈Zp\{0} are the nonzero coefficients of the
+modular variables ns ∈Zp.
+Note that this is a generalization of the modular addition tasks
+generally considered in literature: (n1 + n2) mod p (Power et al., 2022; Gromov, 2023).
+We
+consider a 2-layer MLP (of sufficient width) for this task.
+faddS(en1 ⊕· · · ⊕enS) = W ϕ (U(en1 ⊕· · · ⊕enS)) = W ϕ
+
+U (1) en1 + · · · + U (S) enS
+
+,
+(1)
+where en1, . . . , enS ∈Rp are one hot encoded numbers n1, . . . , nS. “⊕” denotes concatenation
+of vectors (en1 ⊕· · · ⊕enS ∈RSp). U ∈RN×Sp and W ∈Rp×N are the first and second layer
+weight matrices, respectively. ϕ(x) = xS is the element-wise activation function. U is decomposed
+into S blocks of N × P: U = U (1) ⊕· · · ⊕U (S). U (1), . . . , U (S) serve as embedding matrices for
+n1, . . . , nS. f(en1 ⊕· · ·⊕enS) ∈Rp is the network-output on one example datapoint (n1, . . . , nS).
+The targets are one hot encoded answers e(c1n1+···+cSnS) mod p.
+2.1
+ANALYTICAL SOLUTION
+For a sufficiently wide network, it is possible to write a solution for the weights of the network that
+generalizes with 100% accuracy.
+U (s)
+ki = A cos
+2π
+p σ(k)csi + ψ(s)
+k
+
+(∀s ∈[0, S])
+Wqk = A cos
+"
+−2π
+p σ(k)q −
+S
+X
+s=1
+ψ(s)
+k
+#
+,
+(2)
+where σ(k) denotes a random permutation of k in SN – reflecting the permutation symmetry of the
+hidden neurons. The phases ψ(s)
+k
+uniformly i.i.d. sampled between (−π, π]. A is the normalization
+factor to ensure correct magnitude of the output logits, given by A =
+2S/(N · S!)
+1/(S+1)
+. Note
+that this solution is a generalization of that presented in Gromov (2023).
+The
+rows
+(columns)
+of
+U (1), . . . , U (S), W
+are
+periodic
+with
+frequencies
+2π
+p σ(k)c1, · · · , 2π
+p σ(k)cS, −2π
+p σ(k).
+We can use Inverse Participation Ratio (IPR) (Gromov,
+2023; Doshi et al., 2023) to quantify the similarity between the analytical solution and real trained
+networks.
+We denote discrete Fourier transforms of the row- (column-) vectors U (s)
+k· , W·k by
+F
+U (s)k·
+
+, F(W·k).2
+IPR
+
+U (s)
+k·
+
+:=
+
+
+F
+
+U (s)
+k·
+
+4
+F
+
+U (s)
+k·
+
+2
+
+
+4
+;
+IPR (W·k) :=
+∥F (W·k)∥4
+∥F (W·k)∥2
+4
+;
+(3)
+where ∥·∥P denotes the LP -norm of the vector. Subscripts “k·” and “·k” denote kth row and column
+vectors respectively. We also define the per-neuron IPR as
+IPRk :=
+1
+S + 1
+
+IPR
+
+U (1)
+k·
+
++ · · · + IPR
+
+U (S)
+k·
+
++ IPR (W·k)
+
+,
+(4)
+and the average IPR of the network by averaging it over all neurons as IPR := Ek [IPRk].
+In Figure 1, we show that the analytical solution equation 2 indeed has 100% for sufficient network-
+width. We observe an exponential increase in the required width N due to an exponential increase
+in the number of cross-terms upon expansion; which needs to be suppressed by the factor 1/N. We
+refer the reader to Appendix A for a detailed discussion.
+2In general IPR for a vector u is defined as (∥u∥2r/∥u∥2)2r. We set r = 2, which is a common choice.
+2
+
+[[p.3]]
+ICLR 2024 Workshop BGPT
+23
+24
+25
+26
+27
+28
+29
+210
+211
+212
+213
+214
+215
+216
+217
+N
+2
+3
+4
+5
+6
+Number of terms
+25.5
+64.1
+84.5
+99.4
+100.0
+100.0
+100.0
+100.0
+100.0
+100.0
+100.0
+100.0
+100.0
+100.0
+100.0
+5.5
+9.2
+19.4
+35.4
+66.5
+93.8
+99.9
+100.0
+100.0
+100.0
+100.0
+100.0
+100.0
+100.0
+100.0
+4.5
+4.9
+6.2
+9.2
+15.3
+25.1
+44.2
+74.9
+94.6
+100.0
+100.0
+100.0
+100.0
+100.0
+100.0
+4.3
+3.9
+4.6
+4.6
+5.9
+7.8
+10.4
+18.7
+32.6
+51.0
+78.8
+96.2
+99.9
+100.0
+100.0
+4.7
+4.7
+4.9
+4.6
+4.4
+4.5
+5.8
+7.0
+9.2
+13.6
+21.3
+34.1
+55.2
+81.5
+97.1
+Accuracy (%)
+20
+40
+60
+80
+100
+Figure 1: Modular addition with many terms – analytical solution applied to real 2-layer MLP
+networks (p = 23). The solution equation 2 works for sufficiently wide networks. Note that the
+x-axis is scaled logarithmically; which suggests an exponential increase in the required width upon
+adding more terms (as expected). The accuracies shown are calculated over a randomly chosen
+subset of the entire dataset, consisting of 10k examples. The results shown are the best out of 10
+random seeds.
+2.2
+COMPARISON WITH TRAINED NETWORKS
+We compare the above solution to networks trained on modular addition data. We see that 2-layer
+MLP with sufficient width can indeed grok on modular arithmetic data. Moreover, the trained net-
+work learns qualitatively similar weights to the analytical solution equation 2. The network gen-
+eralizes by learning the periodic weights, as evidenced by the initial and final IPR distributions in
+Figure 2.
+(a)
+(b)
+(c)
+Figure 2: Training on modular addition with many terms ((n1 + n2 + n3 + n4) mod p). p =
+11; N = 5000; Adam optimizer; learning rate = 0.005; weight decay = 5.0; 50% of the dataset
+used for training. (a) MSE loss on train and test dataset. (b) Accuracy on train and test dataset
+as well as average IPR of the network IPR. The training curves show the well-known grokking
+phenomenon; while IPR monotonically increases. (c) Initial and final IPR distributions, evidently
+showing periodic neurons in the grokked network, confirming the similarity to equation 2. Note that
+the IPR for the analytical solution (equation 2) is 1.
+3
+MODULAR MULTIPLICATION
+Now consider the modular multiplication task in two variables3: (na
+1 nb
+2) mod p (where a, b ∈
+Zp\{0}; p is a prime number). It can be learned by a 2-layer MLP, in a similar fashion as mod-
+3The analysis can be readily extended to modular multiplication in more than two variables; in similar vein
+as the modular addition analysis present in the previous section.
+3
+
+[[p.4]]
+ICLR 2024 Workshop BGPT
+ular addition (Gromov, 2023; Doshi et al., 2023).
+fmul2(en1 ⊕en2) = Qϕ (P (en1 ⊕en2)) = Qϕ
+
+P (1) en1 + P (2) en2
+
+,
+(5)
+where we have used identical notation to equation 1.
+3.1
+EXPONENTIAL AND LOGARITHMIC MAPS OVER FINITE FIELDS
+Note that both modular addition and multiplication are defined over finite field of prime order p,
+denoted by GF(p). However, there is a subtle yet crucial difference in the two operations. Addition
+has a cycle of length p; i.e. (p + p + · · · (n times)) mod p = 0 ∀n ∈Zp). On the other hand,
+multiplication has a cycle of length p −1; i.e. (g · g · · · · (n −1 times)) mod p = 1, where g
+is a primitive root of GF(p).4 Note that multiplying any number by 0 gives 0; which warrants
+a separate treatment for 0. The remaining elements r ∈Zp\{0} can be used to define the map
+gr : Zp\{0} →Zp\{0}, where g is a primitive root. This exponential is bijective (invertible).
+Inverting this map defines the logarithmic map with base g. We emphasise that over the finite field
+GF(p), the exponential (gr) and logarithmic (logg r) are basically a reshuffling of the elements of
+Zp\{0}. Reshuffling the numbers according to the logarithmic map turns the multiplication task into
+the addition task. This is the equivalent of the result logg(n1n2) = logg n1 +logg n2 on finite fields.
+Thus, barring the application of this map, the solution for multiplication is similar to equation 6.
+Note that the element 0 needs to be treated separately while constructing the analytical solution for
+the network weights.
+3.2
+ANALYTICAL SOLUTION
+Using the above insights, we now construct the analytical solution for the modular multiplication
+task. Note that in the following equation, i̸ = 0; j̸ = 0; k̸ = 0, q̸ = 0.
+P (1)
+00 = 1 ,
+P (2)
+00 = 1 ,
+Q00 = 1 ,
+P (1)
+0i
+= P (1)
+k0 = 0 ,
+P (2)
+0j = P (2)
+k0 = 0 ,
+Qq0 = Qk0 = 0 ,
+P (1)
+ki =
+
+2
+N −1
+−1
+3
+cos
+ 2π
+p −1σ(k)(a logg i) + ψ(1)
+k
+
+,
+P (2)
+kj =
+
+2
+N −1
+−1
+3
+cos
+ 2π
+p −1σ(k)(b logg j) + ψ(2)
+k
+
+,
+Qqk =
+
+2
+N −1
+−1
+3
+cos
+
+−2π
+p −1σ(k)(logg q) −ψ(1)
+k
+−ψ(2)
+k
+
+,
+(6)
+where σ(k) denotes a random permutation of k in SN – reflecting the permutation symmetry of the
+hidden neurons. The phases ψ(1)
+k
+and ψ(2)
+k
+are uniformly i.i.d. sampled between (−π, π].
+The
+rows
+(columns)
+of
+P (1), P (2), Q
+are
+periodic
+with
+frequencies
+2π
+p−1aσ(k), 2π
+p−1bσ(k), −2π
+p−1σ(k), upon performing exponential map on their column (row)
+indices i, j, q (Note that this excludes the 0th entry in each row (column). Those entries deal with
+the element 0). This mapping is equivalent to reshuffling the columns (rows) of P (1), P (2), Q. Let
+us denote these new re-shuffled, 0-excluded weight matrices as P
+(1)
+, P
+(2)
+, Q.
+P
+(1)
+ki = P (1)
+k,gi ,
+P
+(2)
+kj = P (2)
+k,gj ,
+Qqk = Qgq,k
+(i̸ = 0, j̸ = 0, q̸ = 0, k̸ = 0) ,
+(7)
+where we denote the shuffled indices (i, j, q) by gi, gj, gq in the subscript. Again, we can use
+IPR quantify the periodicity. We denote discrete Fourier transforms of the row- (column-) vectors
+4This is a well-known result called Fermat’s little theorem.
+4
+
+[[p.5]]
+ICLR 2024 Workshop BGPT
+P
+(1)
+k· , P
+(2)
+k· , Q·k by F
+
+P
+(1)
+k·
+
+, F
+
+P
+(2)
+k·
+
+, F
+Q·k
+
+.
+IPR
+
+P
+(t)
+k·
+
+:=
+
+
+
+F
+
+P
+(t)
+k·
+
+4
+F
+
+P
+(t)
+k·
+
+4
+
+
+
+2
+;
+IPR
+Q·k
+ :=
+ F
+Q·k
+
+4
+F
+Q·k
+
+2
+!4
+,
+(8)
+where t ∈{1, 2}. Per-neuron IPR as well as average IPR of the network can be defined as before;
+with IPRk := 1/3
+
+IPR
+
+P
+(1)
+k·
+
++ IPR
+
+P
+(2)
+k·
+
++ IPR
+Qk·
+
+and IPR := Ek [IPRk].
+3.3
+COMPARISON WITH TRAINED NETWORKS
+Now, we show that the real networks trained on modular multiplication data learn similar features
+as Equation 6.
+(a)
+(b)
+(c)
+Figure 3: Training on modular multiplication (n1n2 mod p). p = 97; N = 500; Adam optimizer;
+learning rate = 0.005; weight decay = 5.0; 50% of the dataset used for training. (a) MSE loss on
+train and test datset. (b) Accuracy on train and test dataset as well as average IPR of the network
+IPR. The training curves show the well-known grokking phenomenon; while IPR monotonically
+increases. (c) Initial and final IPR distributions, evidently showing periodic neurons in the grokked
+network, confirming the similarity to equation 6. Note that the IPR for the analytical solution (equa-
+tion 6) is 1.
+4
+ARBITRARY MODULAR POLYNOMIALS
+Consider a general modular polynomial in two variables (n1, n2) containing S terms:
+
+c1na1
+1 nb1
+2 + c2na2
+1 nb2
+2 + · · · + cSnaS
+1 nbS
+2
+
+mod p .
+(9)
+We utilize the solutions presented in previous sections to construct a simple network that generalizes
+on this task. Each term (without the coefficients cs) can be solved by a 2-layer MLP expert (equa-
+tions 5, 6) that multiplies the appropriate powers of n1 and n2. The output of these S terms can be
+added, along with the coefficients, using another expert network (equations 1. The expert networks
+are designed to perform best when their inputs are close to one hot vectors; so we apply (low
+temperature) Softmax function to the outputs of the each term. As before, the input to the network
+are stacked, one hot represented numbers n1, n2: (en1 ⊕en2)
+t(s) = f (s)
+mul2(en1 ⊕en2) = Q(s)ϕ
+
+P (s,1) en1 + P (s,2) en2
+
+,
+(s ∈[1, S])
+(10)
+u(s) = softmaxβ
+
+t(s)
+
+,
+(11)
+z = faddS
+
+u(1) ⊕· · · ⊕u(S)
+
+= W ϕ
+
+U (1) u(1) + · · · + U (S) u(S)
+
+(12)
+The weights P (s,1), P (s,2), Q(s) are given by equation 6, with appropriate powers as, bs for each
+term. Similarly, the weights U (s), W are given by equation 2, with coefficients cs. We have used
+5
+
+[[p.6]]
+ICLR 2024 Workshop BGPT
+the temperature-scaled Softmax function
+softmaxβ
+
+t(s)
+i
+
+:=
+eβt(s)
+i
+Pp
+j eβt(s)
+j
+.
+(13)
+We select a high value for the inverse temperature β ∼100 so that the intermediate outputs u get
+close to one hot vectors. This results in a higher accuracy in the summation of monomials to be
+performed in the subsequent layers.
+In Appendix A, we show the performance of real networks, with the solutions equation 10, on
+general modular polynomials. We show that such a construction is able to learn polynomials that
+are un-learnable via training standard network architectures.
+Instead of using the analytical weights, one can train the “experts”: f (s)
+addS, faddS separately, on
+multiplication and addition datasets, and then combine them into a Mixture-of-Experts model.
+5
+DISCUSSION
+We have presented the analytical solutions for the weights of 2-layer MLP networks on modular mul-
+tiplication using the bijective exponential and logarithmic maps on GF(p). We have also presented
+solutions for modular multiplication with many terms and arbitrary coefficients. In both cases, We
+have shown that real networks trained on these tasks find similar solutions.
+Using these “expert” solutions, we have constructed a network that generalizes on arbitrary modu-
+lar polynomials, given sufficient width. This network is reminiscent of Mixture-of-Expert models.
+Therefore, our construction opens the possibility of building such network architectures, that can
+learn modular arithmetic tasks that SOTA models have been unable to learn. We delegate the explo-
+ration of this avenue for future work.
+On the other hand, our general formulation of analytical solutions for 2-layer MLP points to a
+potential classification of modular polynomials into learnable and non-learnable ones.
+Hypothesis 5.1 (Weak generalization). Consider training a 2-layer MLP network trained on a
+dataset consisting of modular polynomial on GF(p) in two variables (n1, n2), with commonly used
+optimizers (SGD, Adam etc.), loss functions (MSE, CrossEntropy etc.) and regularization meth-
+ods (weight decay, dropout, BatchNorm). The network achieves 100% test accuracy if the modular
+polynomial is of the following form:5
+h(g1(n1) + g2(n2)) mod p ,
+(14)
+where g1, g2 and h are functions on GF(p).
+• Note that equation 14 also includes modular multiplication: taking g1, g2 to be logg(·) and
+h to be expg(·), where g is a primitive root of GF(p).
+• If the function h is invertible, then it is also possible to construct an analytical solution for
+this task in a similar fashion as equations 2 and 6.6
+In Appendix C, we provide experimental evidence supporting this claim. We show the results of
+training experiments on various modular polynomials belonging to both categories. We see a clear
+difference in test performance on tasks that fall under the form equation 14 and those that do not.
+It is possible to generalize this claim to other network architectures. General architectures such as
+transformers and deeper MLPs have also been unable to solve general modular arithmetic tasks that
+do not fall under equation 14 (Power et al., 2022). Moreover, Doshi et al. (2023) hypothesized a gen-
+eral framework for generalization on modular arithmetic tasks in these architectures. Consequently,
+we conjecture that Hypothesis 5.1 can be extended to general architectures.
+Hypothesis 5.2 (Strong generalization). Consider training a standard neural network (MLP, Trans-
+former etc.; not pre-trained) on a dataset consisting of modular polynomial on GF(p) in two vari-
+5The networks are naturally trained on < 100% of the entire dataset; and tested on the rest.
+6This general construction of analytical solution was also hypothesized in Gromov (2023).
+6
+
+[[p.7]]
+ICLR 2024 Workshop BGPT
+ables (n1, n2), with commonly used optimizers (SGD, Adam etc.), loss functions (MSE, CrossEn-
+tropy etc.) and regularization methods (weight decay, dropout, BatchNorm). The network achieves
+100% test accuracy if the modular polynomial is of the from of equation 14.
+While experiments validate these hypotheses, a comprehensive proof of the claim remains an open
+challenge. Formulating such a proof would require a robust classification of modular polynomials;
+as well as the understanding biases of neural network training on these tasks. We defer such an
+analysis to future works.
+ACKNOWLEDGMENTS
+A.G.’s work at the University of Maryland was supported in part by NSF CAREER Award DMR-
+2045181, Sloan Foundation and the Laboratory for Physical Sciences through the Condensed Matter
+Theory Center.
+REFERENCES
+K. Kennedy A. AsKew and V. Klima. Modular arithmetic and microtonal music theory. PRIMUS,
+28(5):458–471, 2018. doi: 10.1080/10511970.2017.1388314.
+Boaz Barak, Benjamin L. Edelman, Surbhi Goel, Sham M. Kakade, eran malach, and Cyril Zhang.
+Hidden progress in deep learning: SGD learns parities near the computational limit.
+In Al-
+ice H. Oh, Alekh Agarwal, Danielle Belgrave, and Kyunghyun Cho (eds.), Advances in Neu-
+ral Information Processing Systems, 2022. URL https://openreview.net/forum?id=
+8XWP2ewX-im.
+Xander Davies, Lauro Langosco, and David Krueger.
+Unifying grokking and double descent.
+In NeurIPS ML Safety Workshop, 2022. URL https://openreview.net/forum?id=
+JqtHMZtqWm.
+Darshil Doshi, Aritra Das, Tianyu He, and Andrey Gromov. To grok or not to grok: Disentangling
+generalization and memorization on corrupted algorithmic datasets, 2023.
+William Fedus, Barret Zoph, and Noam Shazeer. Switch transformers: Scaling to trillion parameter
+models with simple and efficient sparsity, 2022.
+Pierre Fortin, Ambroise Fleury, Franc¸ois Lemaire, and Michael Monagan. High performance simd
+modular arithmetic for polynomial evaluation, 2020.
+Andrey Gromov.
+Grokking modular arithmetic, 2023.
+URL https://arxiv.org/abs/
+2301.02679.
+M.I. Jordan and R.A. Jacobs. Hierarchical mixtures of experts and the em algorithm. In Proceedings
+of 1993 International Conference on Neural Networks (IJCNN-93-Nagoya, Japan), volume 2, pp.
+1339–1344 vol.2, 1993. doi: 10.1109/IJCNN.1993.716791.
+Tanishq Kumar, Blake Bordelon, Samuel J. Gershman, and Cengiz Pehlevan.
+Grokking as the
+transition from lazy to rich training dynamics, 2023.
+Dmitry Lepikhin, HyoukJoong Lee, Yuanzhong Xu, Dehao Chen, Orhan Firat, Yanping Huang,
+Maxim Krikun, Noam Shazeer, and Zhifeng Chen. {GS}hard: Scaling giant models with condi-
+tional computation and automatic sharding. In International Conference on Learning Represen-
+tations, 2021. URL https://openreview.net/forum?id=qrwe7XHTmYb.
+Ziming Liu, Ouail Kitouni, Niklas S Nolte, Eric Michaud, Max Tegmark, and Mike Williams. To-
+wards understanding grokking: An effective theory of representation learning. In S. Koyejo,
+S. Mohamed, A. Agarwal, D. Belgrave, K. Cho, and A. Oh (eds.), Advances in Neu-
+ral Information Processing Systems, volume 35, pp. 34651–34663. Curran Associates, Inc.,
+2022.
+URL https://proceedings.neurips.cc/paper_files/paper/2022/
+file/dfc310e81992d2e4cedc09ac47eff13e-Paper-Conference.pdf.
+7
+
+[[p.8]]
+ICLR 2024 Workshop BGPT
+Ziming Liu, Eric J Michaud, and Max Tegmark. Omnigrok: Grokking beyond algorithmic data.
+In The Eleventh International Conference on Learning Representations, 2023. URL https:
+//openreview.net/forum?id=zDiHoIWa0q1.
+Kaifeng Lyu, Jikai Jin, Zhiyuan Li, Simon S. Du, Jason D. Lee, and Wei Hu. Dichotomy of early
+and late phase implicit biases can provably induce grokking, 2023.
+William Merrill, Nikolaos Tsilivis, and Aman Shukla. A tale of two circuits: Grokking as competi-
+tion of sparse and dense subnetworks, 2023.
+Gouki Minegishi, Yusuke Iwasawa, and Yutaka Matsuo. Grokking tickets: Lottery tickets accelerate
+grokking, 2023.
+Neel Nanda, Lawrence Chan, Tom Lieberum, Jess Smith, and Jacob Steinhardt. Progress measures
+for grokking via mechanistic interpretability, 2023.
+Pascal Jr. Tikeng Notsawo, Hattie Zhou, Mohammad Pezeshki, Irina Rish, and Guillaume Dumas.
+Predicting grokking long before it happens: A look into the loss landscape of models which grok,
+2023.
+Alethea Power, Yuri Burda, Harri Edwards, Igor Babuschkin, and Vedant Misra. Grokking: Gener-
+alization beyond overfitting on small algorithmic datasets, 2022.
+Oded Regev. On lattices, learning with errors, random linear codes, and cryptography. J. ACM, 56
+(6), sep 2009. ISSN 0004-5411. doi: 10.1145/1568318.1568324. URL https://doi.org/
+10.1145/1568318.1568324.
+Noa Rubin, Inbar Seroussi, and Zohar Ringel. Droplets of good representations: Grokking as a first
+order phase transition in two layer networks, 2023.
+Noam Shazeer, *Azalia Mirhoseini, *Krzysztof Maziarz, Andy Davis, Quoc Le, Geoffrey Hin-
+ton, and Jeff Dean.
+Outrageously large neural networks:
+The sparsely-gated mixture-of-
+experts layer. In International Conference on Learning Representations, 2017. URL https:
+//openreview.net/forum?id=B1ckMDqlg.
+Vimal Thilak, Etai Littwin, Shuangfei Zhai, Omid Saremi, Roni Paiss, and Joshua Susskind. The
+slingshot mechanism: An empirical study of adaptive optimizers and the grokking phenomenon,
+2022.
+Vikrant Varma, Rohin Shah, Zachary Kenton, J´anos Kram´ar, and Ramana Kumar.
+Explaining
+grokking through circuit efficiency, 2023.
+Emily Wenger, Mingjie Chen, Franc¸ois Charton, and Kristin Lauter. Salsa: Attacking lattice cryp-
+tography with transformers, 2023.
+Ziqian Zhong, Ziming Liu, Max Tegmark, and Jacob Andreas. The clock and the pizza: Two stories
+in mechanistic explanation of neural networks, 2023.
+8
+
+[[p.9]]
+ICLR 2024 Workshop BGPT
+A
+ANALYTICAL SOLUTIONS
+A.1
+MODULAR MULTIPLICATION
+Here we show that that the analytical solution presented in equation 6 solves the modular multipli-
+cation task. Let us first calculate the network output for n1̸ = 0, n2̸ = 0. We will treat the cases
+with n1 = 0 and/or n2 = 0 separately.
+fmul2(en1 ⊕en2)
+= Qϕ
+
+P (1) en1 + P (2) en2
+
+=
+N
+X
+k=1
+Qqk(P (1)
+kn1
++ P (2)
+kn2
+)2
+=
+2
+N −1
+N−1
+X
+k=1
+cos
+
+−2π
+p −1σ(k) logg q −(ψ(1)
+k
++ ψ(2)
+k )
+
+·
+·
+
+cos
+ 2π
+p −1σ(k)a logg n1 + ψ(1)
+k
+
++ cos
+ 2π
+p −1σ(k)b logg n2 + ψ(2)
+k
+2
+=
+2
+N −1
+N−1
+X
+k=1
+1
+4 cos
+2π
+p σ(k)(2a logg n1 −logg q) + ψ(1)
+k
+−ψ(2)
+k
+
++1
+4 cos
+ 2π
+p −1σ(k)(2a logg n1 + logg q) + 3ψ(1)
+k
++ ϕ(2)
+k
+
++1
+4 cos
+ 2π
+p −1σ(k)(2b logg n2 −logg q) −ψ(1)
+k
++ ψ(2)
+k
+
++1
+4 cos
+ 2π
+p −1σ(k)(2b logg n2 + logg q) + ψ(1)
+k
++ 3ψ(2)
+k
+
++ 1
+2 cos
+ 2π
+p −1σ(k)(a logg n1 + b logg n2 −logg q)
+
++1
+2 cos
+ 2π
+p −1σ(k)(a logg n1 + b logg n2 + logg q) + 2ψ(1)
+k
++ 2ψ(2)
+k
+
++1
+2 cos
+ 2π
+p −1σ(k)(a logg n1 −b logg n2 −logg q) −2ψ(1)
+k
+
++1
+2 cos
+ 2π
+p −1σ(k)(a logg n1 −b logg n2 + logg q) + 2ψ(1)
+k
+
++ cos
+
+−2π
+p −1σ(k) logg q −ψ(1)
+k
+−ψ(2)
+k
+
+.
+(15)
+We have highlighted the term that will give us the desired output with a box. Note that the desired
+term is the only one that does not have additive phases in the argument. Recall that the phases
+ψ(1) and ψ(2) are randomly chosen – uniformly iid sampled between (−π, π]. Consequently, as N
+becomes large, all other terms will vanish due to random phase approximation. The only surviving
+term will be the boxed term. We can write the boxed term in a more suggestive form to make the
+analytical solution apparent.
+9
+
+[[p.10]]
+ICLR 2024 Workshop BGPT
+fmul2(en1 ⊕en2) =
+1
+N −1
+N−1
+X
+k=1
+cos
+ 2π
+p −1σ(k)(a logg n1 + b logg n2 −logg q)
+
+=
+1
+N −1
+N−1
+X
+k=1
+cos
+ 2π
+p −1σ(k)(logg na
+1 + logg nb
+2 −logg q)
+
+∼δp na
+1nb
+2 −q
+
+,
+(16)
+were we have defined the modular Kronecker Delta function δ(·) as Kronecker Delta function up to
+integer multiplies of the modular base p.
+δp(x) =
+1
+x = rp
+(r ∈Z)
+0
+otherwise
+,
+(17)
+where Z denotes the set of all integers. Note that δp(na
+1nb
+2 −q) are the desired one hot encoded
+labels for the modular multiplication task, by definition. Thus our network output with periodic
+weights is indeed a solution.
+Note that if either n1 = 0 or n2 = 0 (or both), the 0th output logit will be the largest (= 1).
+Consequently, the network will correctly predict 0 output for such cases.
+Hence, the solution presented in equation 6 gives 100% accuracy .
+A.2
+MODULAR ADDITION WITH MANY TERMS
+Next, we show that that the analytical solution presented in equation 2 solves the task of modular
+addition with many terms.
+faddS(en1 ⊕· · · ⊕enS)
+= W ϕ
+
+U (1) en1 + · · · + U (S) enS
+
+=
+N
+X
+k=1
+Wqk(U (1)
+kn1
++ · · · P (S)
+knS
+)S
+=
+2S
+N · S!
+N
+X
+k=1
+cos
+ 
+−2π
+p σ(k)q −
+S
+X
+s=1
+ψ(s)
+k
+!
+·
+·
+
+cos
+2π
+p σ(k)c1n1 + ψ(1)
+k
+
++ · · · + cos
+2π
+p σ(k)c2n2 + ψ(S)
+k
+S
+=
+2S
+N · S!
+N
+X
+k=1
+(
+· · · + S!
+2S cos
+2π
+p σ(k)(c1n1 + · · · + cSnS −q)
+
++ · · ·
+)
+(18)
+Here, we have omitted all the additional terms that drop out due to random phase approximation;
+showing only the desired surviving term. Note that the number of these additional terms increases
+exponentially in S; and they are suppressed by a factor of 1/N. This provides an explanation for
+an exponential behaviour in the required network width N with increasing number of terms in the
+addition task Figure 1.
+faddS(en1 ⊕· · · ⊕enS) = 1
+N
+N
+X
+k=1
+cos
+2π
+p σ(k)(c1n1 + · · · + cSnS −q)
+
+∼δp (c1n1 + · · · + cSnS −q) .
+Note that δp (c1n1 + · · · + cSnS −q) is indeed the desired output for the modular addition task.
+10
+
+[[p.11]]
+ICLR 2024 Workshop BGPT
+B
+PERFORMANCE ON ARBITRARY MODULAR POLYNOMIALS
+In this appendix, we document the performance of the network constructed in equation 10 on general
+modular polynomials. Note that none of the polynomials listed in Appendix B are learnable by
+training 2-layer MLP or other network architectures (such as Transformers). The MSE loss and
+accuracy are computed on the entire dataset (p2 examples). The expert-widths are taken to be N1 =
+500 and N2 = 2000. Since S = 3 in all the examples, we use cubic (ϕ(x) = x3) activation function.
+We have truncated the MSE loss at 6 digits after the decimal point.
+Modular polynomial
+MSE loss
+Accuracy
+2n4
+1n2 + n2
+1n2
+2 + 3n1n3
+2
+
+mod 97
+0.007674
+100%
+n5
+1n3
+2 + 4n2
+1n2 + 5n2
+1n3
+2
+
+mod 97
+0.007660
+100%
+7n4
+1n4
+2 + 2n3
+1n2
+2 + 4n2
+1n5
+2
+
+mod 97
+0.007683
+100%
+2n4
+1n2 + n2
+1n2
+2 + 3n1n3
+2
+
+mod 23
+0.009758
+100%
+n5
+1n3
+2 + 4n2
+1n2 + 5n2
+1n3
+2
+
+mod 23
+0.009757
+100%
+7n4
+1n4
+2 + 2n3
+1n2
+2 + 4n2
+1n5
+2
+
+mod 23
+0.010201
+100%
+C
+TRAINING ON LEARNABLE AND NON-LEARNABLE MODULAR
+POLYNOMIALS
+Here we present the training results on various modular polynomials. 2-layer MLP networks with
+quadratic activations and width N = 5000 are trained Adam optimizer, MSE loss, learning rate
+= 0.005, weight decay = 5.0, on 50% of the total dataset.
+We observe that training the network on polynomials of the form h(g1(n1) + g2(n2)) mod p results
+in generalization. Whereas, making a slight change to these polynomials results in inability of the
+networks to generalize. This serves as evidence for Hypothesis 5.1.
+Note that the following results remain qualitatively unchanged upon changing/tuning hyperparame-
+ters.
+Modular polynomial
+Train loss
+Test loss
+Train acc
+Test acc
+4n1 + n2
+2
+3
+mod 97
+0.000344
+0.000569
+100%
+100%
+4n1 + n2
+2
+3
++ n1n2
+mod 97
+0.001963
+0.011216
+100%
+2.27%
+(2n1 + 3n2)4
+mod 97
+0.000139
+0.000172
+100%
+100%
+(2n1 + 3n2)4 −n2
+1
+mod 97
+0.001916
+0.011097
+100%
+3.93%
+5n3
+1 + 2n4
+2
+2
+mod 97
+0.000146
+0.000161
+100%
+100%
+5n3
+1 + 2n4
+2
+2
+−n2
+mod 97
+0.001523
+0.006108
+100%
+72.32%
+4n1 + n2
+2
+3
+mod 23
+0.000143
+0.006274
+100%
+100%
+4n1 + n2
+2
+3
++ n1n2
+mod 23
+0.000147
+0.051866
+100%
+1.89%
+(2n1 + 3n2)4
+mod 23
+0.000093
+0.001010
+100%
+100%
+(2n1 + 3n2)4 −n2
+1
+mod 23
+0.000132
+0.049618
+100%
+7.17%
+5n3
+1 + 2n4
+2
+2
+mod 23
+0.000056
+0.001004
+100%
+100%
+5n3
+1 + 2n4
+2
+2
+−n2
+mod 23
+0.000150
+0.052047
+100%
+2.64%
+11

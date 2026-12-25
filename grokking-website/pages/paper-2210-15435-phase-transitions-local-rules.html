@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Žunkovič &amp; Ilievski（局域规则）｜论文详情｜Grokking 研究导读</title>
+<meta name="description" content="Grokking phase transitions in learning local rules with gradient descent（Bojan Žunkovič 等 2 人，2022）的中文导读：研究问题、原理推导、证据与复现、结论局限、论文关系与原文定位。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script defer src="../assets/js/site.js?v=20261224"></script>
+
+</head>
+<body>
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="../index.html" aria-label="返回首页">
+      <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+        <path d="M1 8 H18 L27 23" fill="none" stroke="#C64B12" stroke-width="2.6"/>
+        <path d="M1 14 H22" fill="none" stroke="#3A6EA5" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="logo-text">Grokking 研究导读</span>
+        <span class="logo-sub">PHASE TRANSITION LAB NOTES</span>
+      </span>
+    </a>
+    <button class="btn-mini nav-toggle" aria-expanded="false" aria-controls="mainnav" onclick="
+      const n=document.getElementById('mainnav');const o=n.classList.toggle('open');
+      this.setAttribute('aria-expanded',o);">菜单</button>
+    <nav class="main" id="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../pages/route-beginner.html">入门路线</a>
+      <a href="../pages/topics.html">研究专题</a>
+      <a href="../pages/papers.html">论文索引</a>
+      <a href="../pages/figures.html">机制与实验</a>
+      <a href="../pages/timeline.html">时间线</a>
+      <a href="../pages/glossary.html">术语表</a>
+      <a href="../pages/about.html">关于与资料</a>
+    </nav>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="搜索论文 / 术语…"
+             autocomplete="off" aria-label="站内搜索"
+             data-rel="../">
+      <div class="search-results" id="search-results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="../index.html">首页</a><span class="sep">›</span><a href="../pages/papers.html">论文索引</a><span class="sep">›</span>Žunkovič &amp; Ilievski（局域规则）
+  <span class="sep">›</span><a href="../pages/topic-boundaries.html">现象的边界</a><span class="sep">/</span><a href="../pages/topic-phenomena.html">现象与条件</a>
+</nav>
+
+<h1>
+  梯度学习局域规则时的 Grokking 相变
+  <span class="en-title">Grokking phase transitions in learning local rules with gradient descent</span>
+</h1>
+
+<div class="badges">
+  
+  <span class="badge b-teal">本站已深读</span>
+  
+  <a class="badge b-train" href="../pages/topic-boundaries.html" style="text-decoration:none">现象的边界</a><a class="badge b-train" href="../pages/topic-phenomena.html" style="text-decoration:none">现象与条件</a>
+  
+  <span class="badge">arXiv 预印本</span>
+  <span class="badge b-amber">难度：深入</span>
+</div>
+
+<div class="specimen" aria-label="论文元数据（已联网核验）">
+  <div class="spec-row"><span class="spec-key">作者</span><span class="spec-val">Bojan Žunkovič, Enej Ilievski</span></div>
+  <div class="spec-row"><span class="spec-key">年份 / 状态</span><span class="spec-val">2022 · arXiv 预印本 · arXiv v1（本地）= 线上最新 v1</span></div>
+  
+  <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2210.15435">https://arxiv.org/abs/2210.15435</a> · <a href="https://arxiv.org/pdf/2210.15435v1">PDF 原文</a></span></div>
+  
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2210.15435_phase-transitions-local-rules.pdf</code>（41 页）· <a href="../../2210.15435_phase-transitions-local-rules.pdf">打开本地 PDF</a></span></div>
+  
+</div>
+
+<div class="paper-layout">
+  <div class="paper-main">
+    
+    <div class="quiz" style="border-style:solid;border-left:3px solid var(--test)">
+      <div class="quiz-q">这篇论文要回答的问题</div>
+      <p style="margin-bottom:0">把 grokking 搬到统计物理的主场：学习一维细胞自动机规则（如规则 30）时，泛化时间服从什么分布？论文对两个可解模型解析求出临界指数与 grokking 时间分布。</p>
+    </div>
+    
+    <h2 id="sec-1"><span class="sec-no">§1</span>研究问题与贡献</h2>
+<p><strong>空缺</strong>：统计物理路线需要<strong>可解模型</strong>来定义「grokking = 相变」的严格含义。卢布尔雅那大学的这篇论文在<strong>规则学习</strong>场景给出两个可解 grokking 模型：grokking 是<strong>相变</strong>，且有<strong>临界指数、grokking 概率、grokking 时间分布的精确解析表达式</strong>；张量网络映射把 setup 连到 perceptron 统计学习理论；grokking 是 teacher 模型<strong>局域性</strong>的后果。以细胞自动机（规则 30）为例数值验证临界指数与时间分布（<span class="ref"><a href="https://arxiv.org/pdf/2210.15435v1#page=1">p.1</a></span> 摘要）。</p>
+<p><strong>地位</strong>：本站「相变」隐喻在此有<strong>字面意义</strong>的唯一原始文献（临界指数可解析）；模加任务的相变读法是否同义，取决于其 teacher 结构是否局域——模加（群卷积结构）具备局域性，支持相变读法。</p>
+<h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
+<p><strong>局域性 → 相变</strong>：teacher 只依赖输入的局域窗口 → 学生模型的谱结构在临界点重组 → 相变。临界指数刻画 grokking 时刻分布的尾部/标度。</p>
+<div class="site-math"><span class="math-kind">本站补充推导 · 临界指数的读法</span>
+<p>设 grokking 时间分布 $P(t_G &gt; t) \sim t^{-\alpha}$（幂律尾）或 $P(\text{grok}) \sim (D - D_c)^{\beta}$（临界行为）。解析模型给出 $\alpha,\beta$ 的闭式；数值验证（规则 30）显示实测分布落在解析预测的标度区。模加/transformer 设定下若也存在幂律尾或临界指数，则「相变」读法可扩展；目前只有可解模型内有严格证据（未报告部分：真实任务上的指数测量）。</p>
+</div>
+
+<h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
+<ul>
+<li><strong>两可解模型解析</strong>（临界指数/概率/时间分布闭式，<span class="ref"><a href="https://arxiv.org/pdf/2210.15435v1#page=1">p.1</a></span> 摘要）；</li>
+<li><strong>细胞自动机数值验证</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2210.15435v1#page=1">p.1</a></span>）；</li>
+<li><strong>张量网络映射到 perceptron 统计学习理论</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2210.15435v1#page=1">p.1</a></span>）；</li>
+<li><strong>原文未报告</strong>：真实任务（transformer/模加）上的临界指数测量。</li>
+</ul>
+<h2 id="sec-4"><span class="sec-no">§4</span>结论与局限</h2>
+<p><strong>结论</strong>：<span class="badge b-plum">理论证明</span> + <span class="badge b-teal">原文实验</span>。grokking = 相变在局域规则学习中严格成立。</p>
+<p><strong>适用条件</strong>：可解模型理想化（无 transformer 注意力结构）；局域性假设是相变的前提条件。</p>
+<h3 id="sec-5">自测题</h3>
+<p><strong>问</strong>：时间分布的解析式对「grok 时刻可预测吗」意味着什么？
+<strong>答</strong>：在模型内可预测（分布已知 → 期望时刻/分位数可算）；模型外仍需经验估计——解析可解性与可预测性是两回事。</p>
+<h2 id="sec-6"><span class="sec-no">§5</span>论文关系</h2>
+<p><strong>明确引用</strong>：引用 perceptron/统计学习理论（张量网络映射对象）、细胞自动机文献（规则 30 传统）。</p>
+<p><strong>编辑归类</strong>：「为什么延迟」家族的统计物理分支（与 catapult 2003.02218、Baldassi 2110.00683 同线）；boundaries 专题的细胞自动机条目；为「相变」隐喻提供唯一严格定义。</p>
+    
+
+    
+    <h2 id="locate"><span class="sec-no">§L</span>原文定位</h2>
+    <p class="fig-cap">页码口径说明：「文件页序」= 本地 PDF 的物理页；「印刷页码」= 论文自身页脚编号。两者不一致时以括号注明。链接指向 arXiv 原文对应页（浏览器 PDF 片段定位）。</p>
+    <div class="table-scroll locate">
+    <table class="data">
+      <thead><tr><th>结论 / 细节</th><th>位置</th><th>证据类型</th><th>原文</th></tr></thead>
+      <tbody>
+      
+      <tr>
+        <td>三阶段定义：记忆（训练损失降、测试不动）→平台（双停滞）→泛化（测试骤升）；困惑主要在平台期</td>
+        <td><span class="ref">§1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2210.15435v1#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Fig. 1 示例曲线：训练损失 1000 epoch 内近零；1000–4000 epoch 停滞；4000–8000 epoch 测试准确率收敛</td>
+        <td><span class="ref">Fig. 1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2210.15435v1#page=2">PDF 第 2 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>§4 系统梳理 11 种解释：Stumbling in the Dark、LU 机制、Slingshot、Kernel/Rich、Low Complexity、Competing Sub-Networks、Maximal Margin、Different Convergence Rates、Detour States、Good Representation、Numerical Stability（+Summary）</td>
+        <td><span class="ref">§4.1–4.12</span></td>
+        <td><span class="badge b-train">编辑归类</span></td>
+        <td><a href="https://arxiv.org/pdf/2210.15435v1#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Barak et al. 对 Stumbling in the Dark 的五项反证：无幸运初始化、无更快轨迹、收敛时间不服从幂律、多副本不加速、存在持续改善的隐藏进度</td>
+        <td><span class="ref">§4.1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2210.15435v1#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>许可：CC BY-NC-ND 4.0（据首页声明）；ACM Comput. Surv. 58(13) Art. 327, June 2026, DOI 10.1145/3814603</td>
+        <td><span class="ref">首页脚注 + ACM Reference Format</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2210.15435v1#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      </tbody>
+    </table>
+    </div>
+    
+  </div>
+
+  <aside class="toc" aria-label="本页目录">
+    <div class="toc-title">本页目录</div>
+    <a class="" href="#sec-1">§1研究问题与贡献</a>
+<a class="" href="#sec-2">§2原理与推导</a>
+<a class="" href="#sec-3">§3证据与复现</a>
+<a class="" href="#sec-4">§4结论与局限</a>
+<a class="l3" href="#sec-5">自测题</a>
+<a class="" href="#sec-6">§5论文关系</a>
+    
+    <div class="toc-title" style="margin-top:1.2rem">相关交互实验</div>
+    
+  </aside>
+</div>
+
+<nav class="pager" aria-label="前后篇">
+  <a href="../pages/paper-2210-01117-omnigrok-liu2022.html"><span class="pager-dir">← 上一篇（按 arXiv 号/年份）</span>Liu et al.（Omnigrok）</a>
+  <a href="../pages/paper-2301-02679-grokking-modular-arithmetic-gromov.html" style="text-align:right"><span class="pager-dir">下一篇 →</span>Gromov（解析解）</a>
+</nav>
+
+</main>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div>
+      <strong>Grokking 研究导读与机制实验室</strong><br>
+      基于本地 55 篇 PDF 资料库构建 · 资料核验日期 2026-12-24<br>
+      正文为本站原创中文讲解；论文原文版权归原作者。原 PDF 仅在本地目录保存，本站不随附分发。
+    </div>
+    <div>
+      构建与验证说明见 <a href="../README.md">website/README.md</a><br>
+      <a href="../pages/about.html">方法论与来源标注</a> ·
+      <a href="../docs/PROGRESS.md">进度日志</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

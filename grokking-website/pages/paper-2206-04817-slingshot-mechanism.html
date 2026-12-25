@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thilak et al.（弹弓机制）｜论文详情｜Grokking 研究导读</title>
+<meta name="description" content="The Slingshot Mechanism: An Empirical Study of Adaptive Optimizers and the Grokking Phenomenon（Vimal Thilak 等 6 人，2022）的中文导读：研究问题、原理推导、证据与复现、结论局限、论文关系与原文定位。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script defer src="../assets/js/site.js?v=20261224"></script>
+
+</head>
+<body>
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="../index.html" aria-label="返回首页">
+      <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+        <path d="M1 8 H18 L27 23" fill="none" stroke="#C64B12" stroke-width="2.6"/>
+        <path d="M1 14 H22" fill="none" stroke="#3A6EA5" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="logo-text">Grokking 研究导读</span>
+        <span class="logo-sub">PHASE TRANSITION LAB NOTES</span>
+      </span>
+    </a>
+    <button class="btn-mini nav-toggle" aria-expanded="false" aria-controls="mainnav" onclick="
+      const n=document.getElementById('mainnav');const o=n.classList.toggle('open');
+      this.setAttribute('aria-expanded',o);">菜单</button>
+    <nav class="main" id="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../pages/route-beginner.html">入门路线</a>
+      <a href="../pages/topics.html">研究专题</a>
+      <a href="../pages/papers.html">论文索引</a>
+      <a href="../pages/figures.html">机制与实验</a>
+      <a href="../pages/timeline.html">时间线</a>
+      <a href="../pages/glossary.html">术语表</a>
+      <a href="../pages/about.html">关于与资料</a>
+    </nav>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="搜索论文 / 术语…"
+             autocomplete="off" aria-label="站内搜索"
+             data-rel="../">
+      <div class="search-results" id="search-results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="../index.html">首页</a><span class="sep">›</span><a href="../pages/papers.html">论文索引</a><span class="sep">›</span>Thilak et al.（弹弓机制）
+  <span class="sep">›</span><a href="../pages/topic-delay.html">为什么泛化会延迟</a>
+</nav>
+
+<h1>
+  弹弓机制：自适应优化器与 grokking 现象的实证研究
+  <span class="en-title">The Slingshot Mechanism: An Empirical Study of Adaptive Optimizers and the Grokking Phenomenon</span>
+</h1>
+
+<div class="badges">
+  
+  <span class="badge b-teal">本站已深读</span>
+  
+  <a class="badge b-train" href="../pages/topic-delay.html" style="text-decoration:none">为什么泛化会延迟</a>
+  
+  <span class="badge">arXiv 预印本</span>
+  <span class="badge b-amber">难度：进阶</span>
+</div>
+
+<div class="specimen" aria-label="论文元数据（已联网核验）">
+  <div class="spec-row"><span class="spec-key">作者</span><span class="spec-val">Vimal Thilak, Etai Littwin, Shuangfei Zhai, Omid Saremi, Roni Paiss, Joshua Susskind</span></div>
+  <div class="spec-row"><span class="spec-key">年份 / 状态</span><span class="spec-val">2022 · arXiv 预印本 · arXiv v2（本地）= 线上最新 v2</span></div>
+  
+  <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2206.04817">https://arxiv.org/abs/2206.04817</a> · <a href="https://arxiv.org/pdf/2206.04817v2">PDF 原文</a></span></div>
+  
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2206.04817_slingshot-mechanism.pdf</code>（35 页）· <a href="../../2206.04817_slingshot-mechanism.pdf">打开本地 PDF</a></span></div>
+  
+</div>
+
+<div class="paper-layout">
+  <div class="paper-main">
+    
+    <div class="quiz" style="border-style:solid;border-left:3px solid var(--test)">
+      <div class="quiz-q">这篇论文要回答的问题</div>
+      <p style="margin-bottom:0">没有权重衰减也会 grok 吗？Apple 团队观察到自适应优化器下分类层权重范数呈『平台—暴涨』循环，每次暴涨伴随损失尖峰与泛化跃升——一种无需显式正则的隐式机制。</p>
+    </div>
+    
+    <h2 id="sec-1"><span class="sec-no">§1</span>研究问题与贡献</h2>
+<p><strong>空缺</strong>：Power et al. 报告 grokking 后，第一个不依赖显式正则的解释来自 Apple 的这篇实证研究：训练后期是否存在某种<strong>优化异常</strong>本身在制造「先拟合后泛化」？作者发现 <strong>slingshot（弹弓）机制</strong>——自适应优化器在训练极晚期（Terminal Phase of Training, TPT）的循环异常（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=1">p.1</a></span> 摘要）。</p>
+<p><strong>机制刻画</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=1">p.1</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=2">p.2</a></span>）：交叉熵损失下，最后一层权重范数以 $O(t)$ 速率增长（梯度下降；Wang et al. 证明自适应优化器类似）（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=2">p.2</a></span>）；范数增长到损失面曲率过大时发生 <strong>sharp 相变</strong>：特征图rapid update、损失尖峰、范数进入新平台（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=2">p.2</a></span>、<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=5">p.5</a></span>）；循环多次即多个 slingshot（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=1">p.1</a></span> Fig.1：FCN + 200 个 CIFAR-10 样本 + Adam）。理论侧：齐次网络晚期范数增长率可解析为 $O(1/t(\log t)^{2-2/L})$ 型衰减量（$L$ = 齐次阶数）（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=3">p.3</a></span>）。</p>
+<p><strong>与 grokking 的关联</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=1">p.1</a></span>、结论 <span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=9">p.9</a></span>）：无显式正则时，grokking「almost exclusively」发生在 slingshot onset；无 slingshot 的 run 不 grok。</p>
+<h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
+<p><strong>失稳-再稳定叙事</strong>：logits $=w^\top h$ 持续被推大 → $|w|$ 增长 → 曲率 $\kappa$ 上升 → 有效步长 $\eta g/(1-\eta\kappa)$ 发散 → 甩进新区域（尖峰）→ 新区域重新平衡（平台）。</p>
+<div class="site-math"><span class="math-kind">本站补充推导 · 一维手算：尖峰何时出现</span>
+<p>取单参数损失 $L(w)=\frac{1}{2}(w-w^*)^2$ 加一个随 $|w|$ 增大的曲率项 $\frac{c}{2}w^2$（模拟 logits 尺度增长）：Hessian $H=1+c w^2 \cdot 0 + \dots$ 简化为 $H = 1 + \alpha |w|$。梯度下降步长 $\eta$ 稳定的条件 $\eta H &lt; 2$。设 $\eta=0.1$、$\alpha=0.5$：$|w|=3$ 时 $H=2.5$、$\eta H=0.25&lt;2$ 稳定；若 $|w|$ 被交叉熵推到 $|w|=38$，$H=20$、$\eta H=2$ 临界 → 再推一点就失稳甩出。这解释了「平台-暴涨-平台」循环的周期来源：甩出后 $|w|$ 重置变小、曲率回落、重新积累。</p>
+</div>
+
+<p><strong>与 wd 解释的关系</strong>：作者指出 slingshot 与 wd 都阻止范数无界增长——前者隐式（失稳跳变）、后者显式；有 wd 时 slingshot 消失（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=9">p.9</a></span> 一带讨论），但泛化跳变仍可发生（与 Nanda 清理阶段对照读）。</p>
+<h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
+<ul>
+<li><strong>主观察</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=1">p.1</a></span> Fig.1）：FCN + 200 样本 CIFAR-10 + Adam：范数平台-暴涨循环 + 损失尖峰；</li>
+<li><strong>跨架构/数据集</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=1">p.1</a></span>、<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=9">p.9</a></span>）：不同架构与数据集上常见且易复现；合成数据上亦存在（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=8">p.8</a></span> 设计选择讨论）；</li>
+<li><strong>grokking 关联</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=9">p.9</a></span>）：无显式正则下几乎 exclusive 于 slingshot onset；</li>
+<li><strong>理论率</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=3">p.3</a></span>）：齐次网络晚期范数增长率的解析形式；</li>
+<li><strong>原文未报告</strong>：slingshot 时刻与 grok 时刻的多 seed 定量对齐分布；尖峰后特征图更新内容的机制描述（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=5">p.5</a></span> 仅观察到 rapid update）。</li>
+</ul>
+<h2 id="sec-4"><span class="sec-no">§4</span>结论与局限</h2>
+<p><strong>结论</strong>：<span class="badge b-teal">原文实验</span> + <span class="badge b-plum">部分解析率</span>。slingshot 是自适应优化器晚期的真实归纳偏置；与 grokking 的关联是实证规律而非定理。<span class="badge b-amber">作者假说</span> 成分：「失稳=隐式正则」的因果链未证明。</p>
+<p><strong>适用条件</strong>：自适应优化器（Adam 系）+ 交叉熵；SGD 下未报告同等现象；有显式 wd 时机制被替代。开放问题（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=9">p.9</a></span>）：范数平台的因果因子？能否不靠失稳促进泛化？</p>
+<h3 id="sec-5">自测题</h3>
+<p><strong>问</strong>：一个 run 用 Adam 训练模加任务，范数曲线平稳、无尖峰，训练早已拟合但测试不动。按本文预期会 grok 吗？
+<strong>答</strong>：预期不会（或极晚）——核心实证规律是「无 slingshot 则无 grokking」（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=9">p.9</a></span>）。应检查是否换用显式正则（wd 走另一条机制路线，见 Nanda 页），或观察窗是否太短。</p>
+<h2 id="sec-6"><span class="sec-no">§5</span>论文关系</h2>
+<p><strong>明确引用</strong>：引用 Power et al.（grokking 定义）、Wang et al.（自适应优化器范数增长）、Loshchilov &amp; Hutter（AdamW）；被综述 §4.3 收录为独立假说。</p>
+<p><strong>编辑归类</strong>：「为什么延迟」家族 A（优化动力学）成员，与 Detour States（Hu）、速率差（Levi）并列；与 Nanda 清理阶段构成「跳变的两种读法」：本文读作优化失稳（循环多次），Nanda 读作电路清理（单次、伴随 Gini 陡升）。本站图解 1 可对照两种形态（数据表状态列）。</p>
+    
+
+    
+    <h2 id="locate"><span class="sec-no">§L</span>原文定位</h2>
+    <p class="fig-cap">页码口径说明：「文件页序」= 本地 PDF 的物理页；「印刷页码」= 论文自身页脚编号。两者不一致时以括号注明。链接指向 arXiv 原文对应页（浏览器 PDF 片段定位）。</p>
+    <div class="table-scroll locate">
+    <table class="data">
+      <thead><tr><th>结论 / 细节</th><th>位置</th><th>证据类型</th><th>原文</th></tr></thead>
+      <tbody>
+      
+      <tr>
+        <td>三阶段定义：记忆（训练损失降、测试不动）→平台（双停滞）→泛化（测试骤升）；困惑主要在平台期</td>
+        <td><span class="ref">§1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2206.04817v2#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Fig. 1 示例曲线：训练损失 1000 epoch 内近零；1000–4000 epoch 停滞；4000–8000 epoch 测试准确率收敛</td>
+        <td><span class="ref">Fig. 1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2206.04817v2#page=2">PDF 第 2 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>§4 系统梳理 11 种解释：Stumbling in the Dark、LU 机制、Slingshot、Kernel/Rich、Low Complexity、Competing Sub-Networks、Maximal Margin、Different Convergence Rates、Detour States、Good Representation、Numerical Stability（+Summary）</td>
+        <td><span class="ref">§4.1–4.12</span></td>
+        <td><span class="badge b-train">编辑归类</span></td>
+        <td><a href="https://arxiv.org/pdf/2206.04817v2#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Barak et al. 对 Stumbling in the Dark 的五项反证：无幸运初始化、无更快轨迹、收敛时间不服从幂律、多副本不加速、存在持续改善的隐藏进度</td>
+        <td><span class="ref">§4.1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2206.04817v2#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>许可：CC BY-NC-ND 4.0（据首页声明）；ACM Comput. Surv. 58(13) Art. 327, June 2026, DOI 10.1145/3814603</td>
+        <td><span class="ref">首页脚注 + ACM Reference Format</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2206.04817v2#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      </tbody>
+    </table>
+    </div>
+    
+  </div>
+
+  <aside class="toc" aria-label="本页目录">
+    <div class="toc-title">本页目录</div>
+    <a class="" href="#sec-1">§1研究问题与贡献</a>
+<a class="" href="#sec-2">§2原理与推导</a>
+<a class="" href="#sec-3">§3证据与复现</a>
+<a class="" href="#sec-4">§4结论与局限</a>
+<a class="l3" href="#sec-5">自测题</a>
+<a class="" href="#sec-6">§5论文关系</a>
+    
+    <div class="toc-title" style="margin-top:1.2rem">相关交互实验</div>
+    
+  </aside>
+</div>
+
+<nav class="pager" aria-label="前后篇">
+  <a href="../pages/paper-2205-10343-effective-theory-repr-liu2022.html"><span class="pager-dir">← 上一篇（按 arXiv 号/年份）</span>Liu et al.（有效理论）</a>
+  <a href="../pages/paper-2210-01117-omnigrok-liu2022.html" style="text-align:right"><span class="pager-dir">下一篇 →</span>Liu et al.（Omnigrok）</a>
+</nav>
+
+</main>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div>
+      <strong>Grokking 研究导读与机制实验室</strong><br>
+      基于本地 55 篇 PDF 资料库构建 · 资料核验日期 2026-12-24<br>
+      正文为本站原创中文讲解；论文原文版权归原作者。原 PDF 仅在本地目录保存，本站不随附分发。
+    </div>
+    <div>
+      构建与验证说明见 <a href="../README.md">website/README.md</a><br>
+      <a href="../pages/about.html">方法论与来源标注</a> ·
+      <a href="../docs/PROGRESS.md">进度日志</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

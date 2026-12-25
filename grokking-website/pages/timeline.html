@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>时间线｜Grokking 研究导读</title>
+<meta name="description" content="Grokking（延迟泛化）论文群的中文互动导读：55 篇论文索引、六条研究专题、可交互的机制图解与原文定位。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script defer src="../assets/js/site.js?v=20261224"></script>
+
+</head>
+<body>
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="../index.html" aria-label="返回首页">
+      <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+        <path d="M1 8 H18 L27 23" fill="none" stroke="#C64B12" stroke-width="2.6"/>
+        <path d="M1 14 H22" fill="none" stroke="#3A6EA5" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="logo-text">Grokking 研究导读</span>
+        <span class="logo-sub">PHASE TRANSITION LAB NOTES</span>
+      </span>
+    </a>
+    <button class="btn-mini nav-toggle" aria-expanded="false" aria-controls="mainnav" onclick="
+      const n=document.getElementById('mainnav');const o=n.classList.toggle('open');
+      this.setAttribute('aria-expanded',o);">菜单</button>
+    <nav class="main" id="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../pages/route-beginner.html">入门路线</a>
+      <a href="../pages/topics.html">研究专题</a>
+      <a href="../pages/papers.html">论文索引</a>
+      <a href="../pages/figures.html">机制与实验</a>
+      <a href="../pages/timeline.html" aria-current="page">时间线</a>
+      <a href="../pages/glossary.html">术语表</a>
+      <a href="../pages/about.html">关于与资料</a>
+    </nav>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="搜索论文 / 术语…"
+             autocomplete="off" aria-label="站内搜索"
+             data-rel="../">
+      <div class="search-results" id="search-results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="../index.html">首页</a><span class="sep">›</span>时间线
+</nav>
+
+<h1>可筛选时间线</h1>
+<p class="lede">按首次公开年份排序（arXiv v1 日期）。领域演化：2022 合成任务发现现象 → 2023 机制逆向 → 2024 真实数据与理论严格化 → 2025+ 数值稳定性、统计物理与统一理论。</p>
+
+<div class="chips" role="group" aria-label="按专题筛选">
+  <button class="chip chip-test" data-tf="" aria-pressed="true">全部</button>
+  <button class="chip chip-test" data-tf="phenomena" aria-pressed="false">现象与条件</button><button class="chip chip-test" data-tf="learns" aria-pressed="false">模型学到了什么</button><button class="chip chip-test" data-tf="delay" aria-pressed="false">为什么泛化会延迟</button><button class="chip chip-test" data-tf="observe" aria-pressed="false">怎样提前观察和加速</button><button class="chip chip-test" data-tf="boundaries" aria-pressed="false">现象的边界</button>
+</div>
+<div class="ctl-row">
+  <span class="ctl"><label for="tl-task">任务</label><select id="tl-task"><option value="">全部</option><option>arithmetic</option><option>cellular-automaton</option><option>copying</option><option>discrete-log</option><option>gcd+modular+eigenvalue</option><option>group-multiplication</option><option>group-operations</option><option>hierarchical-cfg</option><option>hierarchical-syntax</option><option>implicit-reasoning</option><option>k-parity</option><option>llm-benchmarks</option><option>llm-pretraining</option><option>lm-sentiment</option><option>modular</option><option>modular+algorithmic</option><option>modular+parity</option><option>modular+vision</option><option>modular-addition</option><option>modular-addition+group</option><option>modular-addition+noise</option><option>modular-arithmetic</option><option>modular-division</option><option>modular-linear-family</option><option>modular-mul</option><option>modular-polynomials</option><option>multi-task</option><option>op-tables</option><option>parity+modular</option><option>parity+synthetic</option><option>prime-field-ops</option><option>real-data+op-tables</option><option>real-vision</option><option>real-vision+op-tables</option><option>real-vision+text</option><option>sparse-boolean-parity</option><option>survey</option><option>synthetic-regression</option><option>teacher-student</option><option>theory+vision</option><option>toy+boosting</option><option>two-layers-net</option><option>unified-view</option></select></span>
+  <span class="ctl"><label for="tl-year">年代</label><select id="tl-year"><option value="">全部</option><option>2020</option><option>2021</option><option>2022</option><option>2023</option><option>2024</option><option>2025</option><option>2026</option></select></span>
+</div>
+
+<ul class="timeline" id="timeline">
+  
+  <li data-topics="phenomena,delay" data-task="real-vision" data-year="2020">
+    <span class="tl-year">2020</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2003-02218-catapult-mechanism-precursor.html">Catapult 机制（前身）</a>
+      <div class="tl-meta">arXiv:2003.02218 · Aitor Lewkowycz 等 5 人 · arXiv 预印本 · real-vision / theory+mlp</div>
+    </div>
+  </li>
+  
+  <li data-topics="phenomena,delay" data-task="teacher-student" data-year="2021">
+    <span class="tl-year">2021</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2110-00683-atypical-phase-transitions-precursor.html">非典型相变（前身）</a>
+      <div class="tl-meta">arXiv:2110.00683 · Carlo Baldassi 等 6 人 · arXiv 预印本 · teacher-student / spin-glass</div>
+    </div>
+  </li>
+  
+  <li data-topics="phenomena" data-task="op-tables" data-year="2022">
+    <span class="tl-year">2022</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2201-02177-grokking-origin-power2022.html">Power et al.（起源）</a>
+      <div class="tl-meta">arXiv:2201.02177 · Alethea Power 等 5 人 · arXiv 预印本 · op-tables / transformer</div>
+    </div>
+  </li>
+  
+  <li data-topics="delay,phenomena" data-task="modular-addition" data-year="2022">
+    <span class="tl-year">2022</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2205-10343-effective-theory-repr-liu2022.html">Liu et al.（有效理论）</a>
+      <div class="tl-meta">arXiv:2205.10343 · Ziming Liu 等 6 人 · NeurIPS 2022 · modular-addition / toy+transformer</div>
+    </div>
+  </li>
+  
+  <li data-topics="delay" data-task="real-vision+op-tables" data-year="2022">
+    <span class="tl-year">2022</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2206-04817-slingshot-mechanism.html">Thilak et al.（弹弓机制）</a>
+      <div class="tl-meta">arXiv:2206.04817 · Vimal Thilak 等 6 人 · arXiv 预印本 · real-vision+op-tables / transformer</div>
+    </div>
+  </li>
+  
+  <li data-topics="phenomena,delay,boundaries" data-task="real-data+op-tables" data-year="2022">
+    <span class="tl-year">2022</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2210-01117-omnigrok-liu2022.html">Liu et al.（Omnigrok）</a>
+      <div class="tl-meta">arXiv:2210.01117 · Ziming Liu 等 3 人 · ICLR 2023 · real-data+op-tables / mlp+transformer</div>
+    </div>
+  </li>
+  
+  <li data-topics="boundaries,phenomena" data-task="cellular-automaton" data-year="2022">
+    <span class="tl-year">2022</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2210-15435-phase-transitions-local-rules.html">Žunkovič &amp; Ilievski（局域规则）</a>
+      <div class="tl-meta">arXiv:2210.15435 · Bojan Žunkovič 等 2 人 · arXiv 预印本 · cellular-automaton / solvable+tensor-network</div>
+    </div>
+  </li>
+  
+  <li data-topics="learns" data-task="modular-arithmetic" data-year="2023">
+    <span class="tl-year">2023</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2301-02679-grokking-modular-arithmetic-gromov.html">Gromov（解析解）</a>
+      <div class="tl-meta">arXiv:2301.02679 · Andrey Gromov · arXiv 预印本 · modular-arithmetic / analytic-net</div>
+    </div>
+  </li>
+  
+  <li data-topics="learns,observe" data-task="modular-addition" data-year="2023">
+    <span class="tl-year">2023</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2301-05217-progress-measures-mechinterp-nanda2023.html">Nanda et al.（时钟算法）</a>
+      <div class="tl-meta">arXiv:2301.05217 · Neel Nanda 等 5 人 · ICLR 2023 · modular-addition / transformer</div>
+    </div>
+  </li>
+  
+  <li data-topics="learns" data-task="group-operations" data-year="2023">
+    <span class="tl-year">2023</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2302-03025-toy-model-universality-chughtai.html">Chughtai et al.（普适性）</a>
+      <div class="tl-meta">arXiv:2302.03025 · Bilal Chughtai 等 3 人 · arXiv 预印本 · group-operations / transformer+toy</div>
+    </div>
+  </li>
+  
+  <li data-topics="boundaries" data-task="hierarchical-cfg" data-year="2023">
+    <span class="tl-year">2023</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2305-13673-physics-of-lm-part1-hierarchical-cfg.html">Allen-Zhu &amp; Li（CFG 层级）</a>
+      <div class="tl-meta">arXiv:2305.13673 · Zeyuan Allen-Zhu 等 2 人 · arXiv 预印本 · hierarchical-cfg / gpt</div>
+    </div>
+  </li>
+  
+  <li data-topics="boundaries" data-task="hierarchical-syntax" data-year="2023">
+    <span class="tl-year">2023</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2305-18741-structural-grokking-murty2023.html">Murty et al.（structural grokking）</a>
+      <div class="tl-meta">arXiv:2305.18741 · Shikhar Murty 等 4 人 · ACL 2023 · hierarchical-syntax / transformer</div>
+    </div>
+  </li>
+  
+  <li data-topics="observe" data-task="op-tables" data-year="2023">
+    <span class="tl-year">2023</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2306-13253-predicting-grokking-loss-landscape.html">Notsawo et al.（景观预测）</a>
+      <div class="tl-meta">arXiv:2306.13253 · Pascal Jr. Tikeng Notsawo 等 5 人 · arXiv 预印本 · op-tables / transformer</div>
+    </div>
+  </li>
+  
+  <li data-topics="learns" data-task="modular-addition" data-year="2023">
+    <span class="tl-year">2023</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2306-17844-clock-and-pizza-zhong2023.html">Zhong et al.（时钟与披萨）</a>
+      <div class="tl-meta">arXiv:2306.17844 · Ziqian Zhong 等 4 人 · NeurIPS 2023 · modular-addition / transformer+mlp</div>
+    </div>
+  </li>
+  
+  <li data-topics="observe,delay" data-task="multi-task" data-year="2023">
+    <span class="tl-year">2023</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2308-09543-latent-state-models.html">Hu et al.（潜状态模型）</a>
+      <div class="tl-meta">arXiv:2308.09543 · Michael Y. Hu 等 4 人 · TMLR · multi-task / transformer+mlp</div>
+    </div>
+  </li>
+  
+  <li data-topics="delay,learns" data-task="modular-addition+group" data-year="2023">
+    <span class="tl-year">2023</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2309-02390-circuit-efficiency-varma.html">Varma et al.（电路效率）</a>
+      <div class="tl-meta">arXiv:2309.02390 · Vikrant Varma 等 5 人 · arXiv 预印本 · modular-addition+group / transformer</div>
+    </div>
+  </li>
+  
+  <li data-topics="observe,boundaries" data-task="llm-benchmarks" data-year="2023">
+    <span class="tl-year">2023</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2310-03262-passuntil-hu2023.html">Hu et al.（PassUntil）</a>
+      <div class="tl-meta">arXiv:2310.03262 · Shengding Hu 等 12 人 · ICLR 2024 · llm-benchmarks / llm</div>
+    </div>
+  </li>
+  
+  <li data-topics="delay" data-task="modular-addition" data-year="2023">
+    <span class="tl-year">2023</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2310-06110-lazy-to-rich-kumar2023.html">Kumar et al.（lazy→rich）</a>
+      <div class="tl-meta">arXiv:2310.06110 · Tanishq Kumar 等 4 人 · ICLR 2024 · modular-addition / theoretical</div>
+    </div>
+  </li>
+  
+  <li data-topics="phenomena,delay" data-task="modular-addition+noise" data-year="2023">
+    <span class="tl-year">2023</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2310-13061-to-grok-or-not-doshi2023.html">Doshi et al.（损坏数据）</a>
+      <div class="tl-meta">arXiv:2310.13061 · Darshil Doshi 等 4 人 · ICLR 2024 · modular-addition+noise / transformer</div>
+    </div>
+  </li>
+  
+  <li data-topics="boundaries,delay" data-task="synthetic-regression" data-year="2023">
+    <span class="tl-year">2023</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2310-16441-linear-estimators-levi2023.html">Levi et al.（线性估计器）</a>
+      <div class="tl-meta">arXiv:2310.16441 · Noam Levi 等 3 人 · Proceedings of the International Conference on Learning Representations (ICLR), 2024 · synthetic-regression / linear-estimator</div>
+    </div>
+  </li>
+  
+  <li data-topics="boundaries" data-task="parity+synthetic" data-year="2023">
+    <span class="tl-year">2023</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2310-17247-beyond-neural-networks-miller2023.html">Miller et al.（非神经网络）</a>
+      <div class="tl-meta">arXiv:2310.17247 · Jack Miller 等 3 人 · TMLR · parity+synthetic / gp+bnn+rf</div>
+    </div>
+  </li>
+  
+  <li data-topics="delay" data-task="theory+vision" data-year="2023">
+    <span class="tl-year">2023</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2311-04163-outliers-opposing-signals.html">Rosenfeld &amp; Risteski（离群点）</a>
+      <div class="tl-meta">arXiv:2311.04163 · Elan Rosenfeld 等 2 人 · arXiv 预印本 · theory+vision / theory</div>
+    </div>
+  </li>
+  
+  <li data-topics="delay" data-task="two-layers-net" data-year="2023">
+    <span class="tl-year">2023</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2311-18817-early-late-implicit-biases-lyu.html">Lyu et al.（隐式偏好二分）</a>
+      <div class="tl-meta">arXiv:2311.18817 · Kaifeng Lyu 等 6 人 · ICLR 2024 · two-layers-net / theory</div>
+    </div>
+  </li>
+  
+  <li data-topics="learns" data-task="group-multiplication" data-year="2023">
+    <span class="tl-year">2023</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2312-06581-group-multiplication-cosets-stander.html">Stander et al.（陪集）</a>
+      <div class="tl-meta">arXiv:2312.06581 · Dashiell Stander 等 4 人 · arXiv 预印本 · group-multiplication / transformer</div>
+    </div>
+  </li>
+  
+  <li data-topics="phenomena,boundaries" data-task="lm-sentiment" data-year="2024">
+    <span class="tl-year">2024</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2401-10463-critical-data-size-zhu2024.html">Zhu et al.（临界数据规模）</a>
+      <div class="tl-meta">arXiv:2401.10463 · Xuekai Zhu 等 4 人 · arXiv 预印本 · lm-sentiment / gpt2</div>
+    </div>
+  </li>
+  
+  <li data-topics="observe" data-task="parity+modular" data-year="2024">
+    <span class="tl-year">2024</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2402-08946-sharpness-miller2024.html">Miller et al.（sharpness）</a>
+      <div class="tl-meta">arXiv:2402.08946 · Jack Miller 等 5 人 · arXiv 预印本 · parity+modular / mlp</div>
+    </div>
+  </li>
+  
+  <li data-topics="delay" data-task="unified-view" data-year="2024">
+    <span class="tl-year">2024</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2402-15175-circuits-competition-huang2024.html">Huang et al.（电路竞争）</a>
+      <div class="tl-meta">arXiv:2402.15175 · Yufei Huang 等 5 人 · arXiv 预印本 · unified-view / theory+transformer</div>
+    </div>
+  </li>
+  
+  <li data-topics="readings,boundaries,delay,observe" data-task="real-vision+text" data-year="2024">
+    <span class="tl-year">2024</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2402-15555-deep-networks-always-grok-humayun2024.html">Humayun et al.（总是 grok）</a>
+      <div class="tl-meta">arXiv:2402.15555 · Ahmed Imtiaz Humayun 等 3 人 · ICML 2024 · real-vision+text / mlp+cnn+resnet+gpt</div>
+    </div>
+  </li>
+  
+  <li data-topics="learns" data-task="modular-polynomials" data-year="2024">
+    <span class="tl-year">2024</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2402-16726-modular-polynomials-circuits-furuta.html">Furuta et al.（模多项式电路）</a>
+      <div class="tl-meta">arXiv:2402.16726 · Hiroki Furuta 等 4 人 · TMLR · modular-polynomials / transformer</div>
+    </div>
+  </li>
+  
+  <li data-topics="boundaries" data-task="hierarchical-syntax" data-year="2024">
+    <span class="tl-year">2024</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2404-16367-learning-syntax-without-planting-trees.html">Ahuja et al.（无 planted trees）</a>
+      <div class="tl-meta">arXiv:2404.16367 · Kabir Ahuja 等 7 人 · ACL Code now available: https://github · hierarchical-syntax / transformer</div>
+    </div>
+  </li>
+  
+  <li data-topics="readings,boundaries,learns" data-task="implicit-reasoning" data-year="2024">
+    <span class="tl-year">2024</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2405-15071-implicit-reasoners-wang2024.html">Wang et al.（隐式推理者）</a>
+      <div class="tl-meta">arXiv:2405.15071 · Boshi Wang 等 4 人 · NeurIPS 2024 · implicit-reasoning / gpt2</div>
+    </div>
+  </li>
+  
+  <li data-topics="observe" data-task="arithmetic" data-year="2024">
+    <span class="tl-year">2024</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2405-16658-ka-representation-park2024.html">Park et al.（KA 加速）</a>
+      <div class="tl-meta">arXiv:2405.16658 · Yeachan Park 等 3 人 · arXiv 预印本 · arithmetic / kan-transformer</div>
+    </div>
+  </li>
+  
+  <li data-topics="phenomena" data-task="modular+vision" data-year="2024">
+    <span class="tl-year">2024</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2405-19454-deep-grokking-fan2024.html">Fan et al.（Deep grokking）</a>
+      <div class="tl-meta">arXiv:2405.19454 · Simin Fan 等 3 人 · arXiv 预印本 · modular+vision / mlp+resnet</div>
+    </div>
+  </li>
+  
+  <li data-topics="observe" data-task="modular-mul" data-year="2024">
+    <span class="tl-year">2024</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2405-20233-grokfast-lee2024.html">Lee et al.（GrokFast）</a>
+      <div class="tl-meta">arXiv:2405.20233 · Jaerin Lee 等 4 人 · arXiv 预印本 · modular-mul / transformer</div>
+    </div>
+  </li>
+  
+  <li data-topics="boundaries" data-task="modular-linear-family" data-year="2024">
+    <span class="tl-year">2024</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2406-02550-learning-to-grok-icl-he2024.html">He et al.（ICL 涌现）</a>
+      <div class="tl-meta">arXiv:2406.02550 · Tianyu He 等 4 人 · NeurIPS 2024 (Oral) · modular-linear-family / transformer</div>
+    </div>
+  </li>
+  
+  <li data-topics="learns" data-task="modular-polynomials" data-year="2024">
+    <span class="tl-year">2024</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2406-03495-modular-polynomials-doshi2024.html">Doshi et al.（模多项式）</a>
+      <div class="tl-meta">arXiv:2406.03495 · Darshil Doshi 等 4 人 · ICLR 2024 Workshop · modular-polynomials / transformer+theory</div>
+    </div>
+  </li>
+  
+  <li data-topics="delay" data-task="modular-addition" data-year="2024">
+    <span class="tl-year">2024</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2407-12332-why-do-you-grok-mohamadi2024.html">Mohamadi et al.（理论分析）</a>
+      <div class="tl-meta">arXiv:2407.12332 · Mohamad Amin Mohamadi 等 4 人 · ICML 2024 · modular-addition / theory</div>
+    </div>
+  </li>
+  
+  <li data-topics="boundaries" data-task="modular-arithmetic" data-year="2024">
+    <span class="tl-year">2024</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2407-20199-agop-non-neural-mallinar2024.html">Mallinar et al.（AGOP 非神经）</a>
+      <div class="tl-meta">arXiv:2407.20199 · Neil Mallinar 等 6 人 · ICML 2025 (Oral presentation &amp; Spotlight poster) · modular-arithmetic / agop-rfm</div>
+    </div>
+  </li>
+  
+  <li data-topics="observe,phenomena" data-task="modular+parity" data-year="2024">
+    <span class="tl-year">2024</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2408-08944-info-theoretic-progress-clauw2024.html">Clauw et al.（信息论度量）</a>
+      <div class="tl-meta">arXiv:2408.08944 · Kenzo Clauw 等 3 人 · ICML 2024 MI workshop · modular+parity / mlp</div>
+    </div>
+  </li>
+  
+  <li data-topics="phenomena,boundaries" data-task="gcd+modular+eigenvalue" data-year="2024">
+    <span class="tl-year">2024</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2410-07041-repeated-examples-charton2024.html">Charton &amp; Kempe（重复样本）</a>
+      <div class="tl-meta">arXiv:2410.07041 · François Charton 等 2 人 · arXiv 预印本 · gcd+modular+eigenvalue / transformer</div>
+    </div>
+  </li>
+  
+  <li data-topics="delay,boundaries" data-task="toy+boosting" data-year="2024">
+    <span class="tl-year">2024</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2411-00247-telescoping-lens-jeffares2024.html">Jeffares et al.（望远镜透镜）</a>
+      <div class="tl-meta">arXiv:2411.00247 · Alan Jeffares 等 3 人 · NeurIPS) 2024 · toy+boosting / telescoping-model</div>
+    </div>
+  </li>
+  
+  <li data-topics="boundaries" data-task="hierarchical-syntax" data-year="2024">
+    <span class="tl-year">2024</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2412-04619-sometimes-i-am-a-tree.html">Qin et al.（树与竞争）</a>
+      <div class="tl-meta">arXiv:2412.04619 · Tian Qin 等 3 人 · EMNLP 2025 Camera Ready · hierarchical-syntax / lm</div>
+    </div>
+  </li>
+  
+  <li data-topics="observe,delay" data-task="modular+vision" data-year="2024">
+    <span class="tl-year">2024</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2412-09810-complexity-dynamics-demoss2024.html">DeMoss et al.（复杂度动态）</a>
+      <div class="tl-meta">arXiv:2412.09810 · Branton DeMoss 等 5 人 · Physica D: Nonlinear Phenomena 482 (2025) 134859 · modular+vision / transformer+cnn</div>
+    </div>
+  </li>
+  
+  <li data-topics="delay,observe" data-task="modular+algorithmic" data-year="2025">
+    <span class="tl-year">2025</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2501-04697-numerical-stability-prieto2025.html">Prieto et al.（数值稳定性）</a>
+      <div class="tl-meta">arXiv:2501.04697 · Lucas Prieto 等 4 人 · ICLR 2025 · modular+algorithmic / transformer</div>
+    </div>
+  </li>
+  
+  <li data-topics="delay" data-task="modular" data-year="2025">
+    <span class="tl-year">2025</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2502-01774-statistical-phenomenon-2025.html">Carvalho et al.（统计解释）</a>
+      <div class="tl-meta">arXiv:2502.01774 · Breno W. Carvalho 等 4 人 · arXiv 预印本 · modular / theory+empirical</div>
+    </div>
+  </li>
+  
+  <li data-topics="learns,observe" data-task="prime-field-ops" data-year="2025">
+    <span class="tl-year">2025</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2504-03162-beyond-progress-measures-2025.html">Gu et al.（超越进度度量）</a>
+      <div class="tl-meta">arXiv:2504.03162 · Zihan Gu 等 5 人 · arXiv 预印本 · prime-field-ops / transformer+theory</div>
+    </div>
+  </li>
+  
+  <li data-topics="phenomena" data-task="modular-division" data-year="2026">
+    <span class="tl-year">2026</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2605-09724-model-capacity-determines-grokking.html">Song &amp; Ye（模型容量）</a>
+      <div class="tl-meta">arXiv:2605.09724 · Yiding Song 等 2 人 · NeurIPS 2026) · modular-division / transformer</div>
+    </div>
+  </li>
+  
+  <li data-topics="phenomena" data-task="parity+modular" data-year="2026">
+    <span class="tl-year">2026</span>
+    <div class="tl-item">
+      <a href="../pages/paper-2607-12735-representational-prior-grokking.html">Howe（表征先验）</a>
+      <div class="tl-meta">arXiv:2607.12735 · Gunner Levi Howe · arXiv 预印本 · parity+modular / theory+empirical</div>
+    </div>
+  </li>
+  
+  <li data-topics="boundaries" data-task="sparse-boolean-parity" data-year="2023">
+    <span class="tl-year">2023</span>
+    <div class="tl-item">
+      <a href="../pages/paper-acl2023-simplicity-bias-sparse-boolean-parity.html">Bhattamishra et al.（稀疏奇偶）</a>
+      <div class="tl-meta"> Satwik Bhattamishra 等 4 人 · ACL 2023 (Long) · sparse-boolean-parity / transformer+lstm</div>
+    </div>
+  </li>
+  
+  <li data-topics="boundaries" data-task="hierarchical-syntax" data-year="2024">
+    <span class="tl-year">2024</span>
+    <div class="tl-item">
+      <a href="../pages/paper-emnlp2024-semantic-training-signals-hierarchical.html">Yedetore &amp; Kim（语义信号）</a>
+      <div class="tl-meta"> Aditya Yedetore 等 2 人 · EMNLP 2024 · hierarchical-syntax / transformer</div>
+    </div>
+  </li>
+  
+  <li data-topics="boundaries" data-task="copying" data-year="2025">
+    <span class="tl-year">2025</span>
+    <div class="tl-item">
+      <a href="../pages/paper-naacl2025-lm-grok-to-copy.html">Lv et al.（grok 到复制）</a>
+      <div class="tl-meta"> Ang Lv 等 5 人 · NAACL 2025 (Short) · copying / gpt2</div>
+    </div>
+  </li>
+  
+  <li data-topics="boundaries,observe" data-task="llm-pretraining" data-year="2026">
+    <span class="tl-year">2026</span>
+    <div class="tl-item">
+      <a href="../pages/paper-iclr2026-grokking-in-pretraining.html">Li et al.（预训练 grokking）</a>
+      <div class="tl-meta"> Ziyue Li 等 3 人 · ICLR 2026 (Poster) · llm-pretraining / llm</div>
+    </div>
+  </li>
+  
+  <li data-topics="boundaries" data-task="k-parity" data-year="2026">
+    <span class="tl-year">2026</span>
+    <div class="tl-item">
+      <a href="../pages/paper-pmlr2026-masked-diffusion-kparity.html">Huang &amp; Mirzasoleiman（diffusion k-parity）</a>
+      <div class="tl-meta"> Jianhao Huang 等 2 人 · ICML 2026 (PMLR v306) · k-parity / diffusion-lm</div>
+    </div>
+  </li>
+  
+  <li data-topics="boundaries,learns" data-task="discrete-log" data-year="2026">
+    <span class="tl-year">2026</span>
+    <div class="tl-item">
+      <a href="../pages/paper-ressquare2026-grokking-discrete-log.html">Vesterlund（离散对数）</a>
+      <div class="tl-meta"> David Vesterlund · Research Square 预印本（未同行评审） · discrete-log / transformer</div>
+    </div>
+  </li>
+  
+  <li data-topics="phenomena,delay" data-task="survey" data-year="2026">
+    <span class="tl-year">2026</span>
+    <div class="tl-item">
+      <a href="../pages/paper-survey-grokking-acm-computing-surveys-2026.html">Bertolotti &amp; Cazzola（ACM 综述）</a>
+      <div class="tl-meta"> Francesco Bertolotti 等 2 人 · ACM Computing Surveys 58(13), Article 327 · survey / survey</div>
+    </div>
+  </li>
+  
+</ul>
+<p class="fig-cap">同年内按 arXiv 编号排序。年份为 arXiv v1 提交年；正式发表年份可能不同（见各详情页）。</p>
+
+</main>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div>
+      <strong>Grokking 研究导读与机制实验室</strong><br>
+      基于本地 55 篇 PDF 资料库构建 · 资料核验日期 2026-12-24<br>
+      正文为本站原创中文讲解；论文原文版权归原作者。原 PDF 仅在本地目录保存，本站不随附分发。
+    </div>
+    <div>
+      构建与验证说明见 <a href="../README.md">website/README.md</a><br>
+      <a href="../pages/about.html">方法论与来源标注</a> ·
+      <a href="../docs/PROGRESS.md">进度日志</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

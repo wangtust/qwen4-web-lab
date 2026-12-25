@@ -1,0 +1,985 @@
+
+[[p.1]]
+Critical Data Size of Language Models
+from a Grokking Perspective
+Xuekai Zhu 1
+Yao Fu 3
+Bowen Zhou 2
+Zhouhan Lin 1
+1 Shanghai Jiao Tong University
+2 Tsinghua University
+3 University of Edinburgh
+xuekaizhu0@gmail.com
+https://github.com/Xuekai-Zhu/Critical-Data-Size
+Abstract
+We explore the critical data size in language models, a threshold that marks a
+fundamental shift from quick memorization to slow generalization. We formalize
+the phase transition under the grokking configuration into the Data Efficiency
+Hypothesis and identify data insufficiency, sufficiency, and surplus regimes in
+language models training dynamics. We develop a grokking configuration to
+reproduce grokking on simplistic language models stably by rescaling initialization
+and weight decay. We show that generalization occurs only when language models
+reach a critical size. We analyze grokking across sample-wise and model-wise,
+verifying the proposed data efficiency hypothesis. Our experiments reveal smoother
+phase transitions occurring at the critical dataset size for language datasets. As the
+model size increases, this critical point also becomes larger, indicating that larger
+models require more data. Our results deepen the understanding of language model
+training, offering a novel perspective on the role of data in the learning mechanism
+of language models.
+1
+Introduction
+How does large data drive language models from memorization to generalization? Aiming to
+understand the generalization mechanism, researchers have made a series of striking discoveries across
+generalization abilities, including neural scaling laws [4], double descent [11], grokking [15] and
+emergent abilities [23]. Combining with recent powerful large language models (LLMs) [20, 14, 2],
+we get a solid wisdom: Generalization comes from large data. The complex interplay between data
+and generalization compels us back to the heart of machine learning, a fundamental puzzle about the
+role of data.
+This paper studies the question of how data scaling influences generalization by investigating the
+grokking phenomenon, and our answer is that there is a critical data size inside the learning process
+of language models, driving language models from memorizing to generalizing. Specifically, once we
+pass critical data size, the model transitions toward generalization. As illustrated in Figure 1, with
+insufficient data, the language model only memorizes training data. As the data scale approaches
+a critical size, slow generalization happens. After the data size progressively exceeds this critical
+size, the model not only memorizes but also generalizes more effectively, demonstrating a swift
+convergence in its learning process. We formulate these findings into the Data Efficiency Hypothesis.
+Furthermore, the sample-wise grokking conforms to this hypothesis on modular addition, IMDB, and
+Yelp datasets. Model-wise grokking provides evidence that the critical data size increases with model
+Preprint. Under review.
+arXiv:2401.10463v3  [cs.CL]  23 May 2024
+
+[[p.2]]
+A. 
+C. 
+Memorization steps gradually increase
+E. 
+Delayed 
+Generalization 
+Quick 
+Memorization 
+B. 
+Critical dataset size triggers 
+slow generalization
+InsufficiencySufficiency
+Surplus
+Generalizing
+Memorizing
+F. 
+D. 
+Value
+Density
+Uniform 
+Data 
+Pruning
+Figure 1: Comprehensive analysis of training dynamics and accuracy curves verifies the data efficiency
+hypothesis on vanilla grokking [15, 21]. A: Reproduced grokking phenomenon on modular addition
+using a 1-layer decoder-only Transformer trained on 2000 samples. Delayed generalization (≈100%
+test acc) occurs during continuous training after memorization completion (≈100% train acc,
+overfitting). B: Step-wise Analysis of Test Accuracy. We observe a clear peak indicating slow
+generalization at the critical data size, while more training samples markedly speed up generalization.
+Below the critical data size, no generalization happens. C: Step-wise Analysis of Training Accuracy.
+Within 400 steps, the model can memorize all training data. Across various dataset sizes, there is a
+very small difference in memorization steps. D: 1D PCA visualization of modular addition datasets.
+Data pruning uniformly samples from the initial distribution. E and F: Test / Training accuracy across
+the whole training process. The detailed training process is presented in Figure 10.
+sizes. The case study on instruction tuning validates our hypothesis on more complex tasks. Note
+that all results are observed under a simplistic grokking configuration expanding from [7]1.
+Recent discoveries have partially explained the role of the data through high-quality data pruning
+and grokking-related data efficiency analysis. Sorscher et al. [17] reproduced exponential scaling
+law via data pruning, indicating many highly redundant examples in training sets. Power et al. [15]
+firstly identified the grokking phenomenon, delayed generalization after overfitting, and coupled
+generalization with the data size [6, 7]. Varma et al. [21] uncovered a crossover point where
+generalization becomes more efficient than memorization, revealing semi-grokking and ungrokking.
+Building upon these insights, we investigate the critical data size that triggers generalization. Our
+approach involves an expansion of data-dependent grokking and a detailed analysis of the learning
+phase transition in language models.
+Our work deepens the understanding of language models’ data efficiency and grokking from three
+perspectives:
+I. We introduce the critical data size in language models under the grokking configuration, a distinct
+threshold marking the phase transition between memorization and generalization. We formalize the
+data efficiency hypothesis to define the critical data size in language models precisely. (§ 2);
+II. By rescaling parameters initialization and weight decay, we construct a method to stably build
+grokking phenomena on real language model tasks (Yelp and IMDB, § 3), a step forward from
+existing work which is usually on synthetic settings, e.g., modular addition;
+III. We thoroughly verify the data efficiency hypothesis across sample-wise grokking (§ 4) and
+model-wise grokking (§ 5). Additionally, we provide a detailed phase analysis in language models
+during the grokking process (§ 6) and an expanded case study on the instruction tuning task (§ 7).
+1Liu et al. [7] proposed that rescaling initialization parameters can induce grokking on MNIST and IMDB
+using MLPs and LSTM, respectively.
+2
+
+[[p.3]]
+2
+Data Efficiency Hypothesis
+Following the theory framework in [11], we formulate a hypothesis about critical data size under
+grokking, which demonstrates that generalization depends on effective data size.
+We introduce the concept of Critical Data Size (CDS) for grokking-related model training. Given a
+model M and a data distribution D, the Critical Data Size denotes the minimum number of samples
+n required to achieve approximately 100% training accuracy on Strain and a converged test accuracy
+ϵ on Stest.
+Definition 1 (Critical Data Size) For a given data distribution D, model M, and converged test
+performance ϵ, the CDS is:
+CDS(D, M) := min {n | ES∼Dn [AccS(M)] ≥ϵ} ,
+(1)
+where AccS(M) is the mean accuracy of model M on test samples Stest ∈S.
+Hypothesis 1 (Data Efficiency Hypothesis, informal) Given any natural data distribution D and a
+model M with a convergence threshold ϵ, when predicting labels based on n samples drawn from D,
+the following regimes are proposed:
+Data Insufficiency Regime When n is significantly less than CDS(D, M), the performance of
+model M might not reach optimality, irrespective of the complexity of the model. Suggesting:
+memorization only, no generalization.
+Data Sufficiency Regime When n ≈CDS(D, M), model M will approach the desired optimal
+performance level ϵ. We will observe delayed generalization, and further data addition may only
+accelerate the convergence without enhancing performance. Suggesting: memorization, then delayed
+generalization – grokking.
+Data Surplus Regime When n significantly surpasses CDS(D, M), extra data will accelerate the
+convergence, manifesting as simultaneous memorization and generalization. Suggesting: concurrent
+memorization and generalization – no grokking.
+Our hypothesis is informal, as it depends on prior knowledge of the model’s optimal performance ϵ
+and the current dataset distribution D. We have yet to formally define the concepts of ‘Insufficiency,’
+‘Sufficiency,’ and ‘Surplus,’ which are contingent upon the practical context of the initial dataset and
+the experimental model. However, under a specific and determined setting, we are able to observe
+these phase changes through experimental phenomena.
+3
+Grokking Configuration for Language Models
+3.1
+Configuration to Induce Grokking
+As aforementioned, the grokking is heavily coupled with data sizes. We try to investigate the role of
+data by inducing the grokking in language models. To this end, we introduce a grokking configuration
+derived from Omnigrok [7]. In the grokking configuration, each weight of models is rescaled by a
+factor α, derived as follows:
+w = α ∗w0, where α ≡∥w∥2
+∥w0∥2
+,
+(2)
+and w0 represents standard Pytorch initialization of model parameters. The parameter α serves the
+purpose of amplifying the grokking phenomenon, as is suggested by Liu et al. [7]. Then, we optimize
+rescaled models w by cross-entropy loss and weight decay. Given a set of inputs X, a set of labels Y
+and a training dataset D = {(x1, y1), (x2, y2), ..., (xn, yn)}, the optimization objective is formalized
+as follows:
+L(w) = LCE(w) + LWD(w),
+(3)
+LCE(w) = −1
+n
+X
+(x,y)∈D
+log
+ 
+exp(h(x, y))
+P
+y′∈Y exp(h(x, y′))
+!
+,
+(4)
+LWD(w) = λ
+2 ∥w∥2,
+(5)
+3
+
+[[p.4]]
+where LCE(w) represents the cross-entropy loss, and LWD(w) denotes the weight decay.
+Previous studies have demonstrated that generalization significantly depends on regularization [15, 1].
+In our approach, we set the dropout ratio to 0, indicating that the learning process of the model w
+is exclusively influenced by cross-entropy loss and weight decay. As illustrated in Figure 1A, the
+training loss first quickly drops to 0, achieving training set memorization. Since the gradient of the
+training loss is also near zero, without any regularization, the model weights would remain static (i.e.,
+overfitting). Consequently, when the training loss approaches zero, weight decay becomes the only
+source that drives further model optimization, leading to generalization. Formally, we formalize the
+weight decay as follows:
+w(t) ≈exp(−γt)w0,
+(6)
+where w = ∥w∥2, w0 = ∥w0∥2, and γ is the decay constant, which determines the decay rate. The
+generalization time t can be derived as:
+t ≈ln(w0/w∗)
+γ
+,
+(7)
+where t ∝γ−1, and w∗is the L2 norm of optimal weights in generalization.
+In summary, as discussed in [15, 7], huge initialization α and small weight decay γ leads to a delay
+generalization, i.e., grokking. We use these two factors to induce grokking on language datasets. The
+detailed implementation setting is presented in Appendix B.
+3.2
+Training Dynamics under Data Pruning
+We verify our data efficiency hypothesis by analyzing training dynamics and seeing insights through
+data pruning. Specifically, we employ uniform data pruning to investigate the data dependence in
+grokking, which is a simple but effective analysis method to disentangle data dependence. The
+uniform data pruning randomly selects n elements from a dataset of size N without replacement, each
+with an equal probability of 1
+N . This approach ensures a statistically uniform subset, maintaining
+the original dataset’s proportional characteristics. As illustrated in Figure 1D and 12, uniform
+data pruning obtains a sub-dataset by proportionally extracting from the source distribution (i.e.,
+distribution of the training set). More details are provided in Appendix F.
+3.3
+Datasets and Implementation
+Here, we provide an overview of our experimental setup. Statistics of the datasets and a detailed
+comparison of experimental settings are described in Table 1 and Table 2. More training details are
+presented in Appendix B.
+Datasets
+We include four datasets in our experiments: modular addition [15], IMDB [8], Yelp [26]
+and Natural-Instructions [22]. Following Varma et al. [21], we construct the modular addition using
+the formula a+b%p=n. Specifically, we set p to 113. This dataset serves as a basic model for vanilla
+grokking studies. In contrast, IMDB and Yelp are well-known text classification datasets, offering
+more realistic samples than the synthetic modular addition dataset. The instruction tuning task is used
+as validation for more complex setting, which closely resembles real-world human usage scenarios.
+Implementation
+For vanilla grokking experiments, we employ a 1-layer decoder-only Transformer,
+similar to the models used in [15] and [21]. We set α and weight decay to 0 and 1, respectively. For
+grokking on the IMDB and Yelp datasets, we opt for a 1-layer encoder-only Transformer, which is
+a more common setting for text classification tasks. We set α and weight decay γ to 10 and 1e-2,
+respectively. All experiments are conducted on NVIDIA GeForce RTX 3090 GPU by training from
+scratch. Each reported result can be reproduced within three hours using a single GPU.
+4
+Sample-wise Grokking
+In this section, we report the main results of the simplistic Transformer-style models on modular
+addition, IMDB, and Yelp under the grokking configuration. We analyze the training dynamics and
+test accuracy, focusing particularly on how varying data sizes influence the learning process across
+diverse tasks when training models to completion.
+4
+
+[[p.5]]
+4.1
+Vanilla Grokking
+To validate our proposed data efficiency hypothesis in vanilla grokking, we visualized training
+and test set accuracies with increasing training samples N in modular addition. As illustrated in
+Figure 1, we can see the grokking (i.e., slow generalization) is heavily data-size dependent. These
+results reveal: (1) Generalization occurs at the critical data set size. As shown in Figure 1B,
+there is a distinct peak, where the model slowly arrives at 100% test accuracy. Specifically, upon
+reaching approximately 3500 steps, the model achieves perfect generalization, reflected in 100% test
+accuracy. Interestingly, the model has already memorized all training data by this point, reaching
+100% training accuracy within the first 500 steps. When the dataset reaches this critical size, the
+grokking phenomenon becomes notably apparent, as illustrated in Figure 1A. (2) Memorization
+and generalization occur almost simultaneously when the dataset is sufficient. As data sizes
+pass the critical data size, generalization steps significantly decrease from 3500 to 500. This aligns
+closely with the number of steps necessary to fully learn all training samples. (3) Generalization
+cannot occur with insufficient data. Below the critical data size, the model can only memorize the
+training samples but cannot generalize to test samples. For instance, as shown in Figure 1E, 1000 and
+1500 training samples cannot even achieve 50% accuracy (blue rows). Conversely, in Figure 1F, the
+number of memorization steps is almost unaffected by the dataset size.
+4.2
+Grokking on IMDB
+A.
+B.
+C.
+Figure 2:
+A: We induce the grokking phenomenon on IMDB [8] using a 1-layer encoder-only
+Transformer. The model suddenly flipped from memorizing training data to generalizing unseen test
+data after training for much longer. B: Step-wise Analysis of Test Accuracy in IMDB. We can observe
+a growth of steps, moving from very weak generalization (the light dot) to full-fledged generalization
+(the dark dot). As data fraction increases, generalization steps rapidly reach and maintain stability. C:
+Step-wise Analysis of Training Accuracy in IMDB. The memorization steps gradually increase with
+the fraction of the dataset. And it can finally achieve 100% accuracy on the training data.
+As previously discussed, through the grokking configuration, we successfully build the grokking
+phenomenon on the IMDB dataset [8] using a single-layer, encoder-only Transformer. This is
+achieved by strategically rescaling parameter initialization and weight decay. As illustrated in
+Figure 2A, the training loss (yellow line) rapidly diminishes to zero, while the training accuracy
+nears 100%. On the contrary, the test accuracy remains at the chance level (≈50%). Upon continual
+training for about 350,000 steps, a sudden leap in generalization occurs, and the model’s accuracy
+jumps to about 87% accuracy. These observations are consistent with the initial grokking [15] on
+the modular addition task. However, given that the IMDB dataset is more complex than modular
+addition, the model cannot generalize perfectly.
+Under the grokking configuration, we visualize the phased learning process across various fractions of
+the whole dataset. These results reveal: (1) the data efficiency hypothesis also applies to language
+models learning from the IMDB dataset. As depicted in Figure 2B, there is a clear peak of
+generalization steps, indicating the critical data size. Before this threshold, the model achieves weak
+generalization (≈67%); as the data fraction grows, it gradually achieves high-quality generalization
+(≈80%). As the critical data size surpasses, the generalization steps stay around 400,000. As shown in
+Figure 2C, the memorization steps in training increase with the data size increases. This is obvious, as
+the larger the dataset, the more samples to be memorized. (2) The memorization and generalization
+phase change is smoother in realistic datasets. Compared with vanilla grokking, phase transition
+on the IMDB is less abrupt and more gradual in nature.
+5
+
+[[p.6]]
+Discussion: why is the phase transition in language datasets smoother?
+We speculate there
+are two main reasons: the initial data size and task complexity. Larger data sizes can lead to de-
+grokking [7, 21]. The model, training from a larger initial dataset, can learn a greater number of
+correlations. Consequently, the relationship between the phase transition and dataset size becomes
+increasingly smooth. The “Effective Theory of Representation Learning” [6] suggests that tasks
+such as modular addition require more refined (linear) representations. However, representations for
+language tasks tend to be significantly more complex or “messier” (i.e., nonlinear).
+C.
+A.
+B.
+Figure 3: A: We employ a 1-layer, encoder-only Transformer to trigger the grokking phenomenon
+on 10% Yelp data [26]. The delayed generalization occurs after overfitting. B: Step-wise Analysis
+of Test Accuracy in Yelp. The generalization steps first increase and subsequently decrease as the
+data fraction grows, which is consistent with results on modular addition and IMDB datasets. C:
+Step-wise Analysis of Training Accuracy in Yelp. Similar to experiments of modular addition and
+IMDB datasets, we obtain the same conclusion: memorization steps increase as the dataset size
+expands. The detailed training process is presented in Figure 11.
+4.3
+Grokking on Yelp
+As shown in Figure 3A, we successfully induced the grokking phenomenon on Yelp. This was
+achieved using a smaller, 10% subset of the Yelp dataset. As illustrated in Figure 11, we discovered
+that using larger datasets could lead to ‘de-grokking’, i.e., memorization and generalization co-
+occur. To promote grokking in the Yelp dataset, we strategically pruned the data under the grokking
+configuration. Under various fractions of Yelp training samples, the results align with the proposed
+data efficiency hypothesis. This is evident in Figures 3B and 3C, where we observe two fundamental
+phenomena: (1) The presence of critical data size. However, the transition from slow to faster
+generalization has become smoother. As illustrated in Figure 11, reducing the data size from 100%
+to 10% results in only about a 5% decrease in performance. (2) A trend where increasing the
+training sample size leads to a decrease in generalization steps. Compared with IMDB and
+modular addition datasets, the Yelp dataset contains more samples, which leads to faster model fitting.
+Additional data did not lead to an improvement, but it did accelerate convergence. On the contrary,
+faster fitting weakens the manifestations associated with the data efficiency hypothesis, thus the
+phenomena we observe on Yelp are somewhat less pronounced.
+Discussion: why grokking is not commonly observed in large language models with big datasets?
+(1) The model converges faster with larger datasets. If we have a ‘magnifying glass’ to observe the
+learning process carefully, perhaps we can witness the grokking phenomenon in LLMs. Specifically,
+our experiments suggest that grokking can be more readily induced through strategic data pruning
+and grokking configuration. This approach essentially represents a ‘slow’ learning version (i.e.,
+reduce dataset size, increase initialization, decrease weight decay) of modern learning systems.
+From this perspective, we conjecture that grokking is a fundamental phenomenon hidden under
+complex conditions, which can only be seen under the dual effects of dataset pruning and grokking
+configuration. (2) Large language models incorporate a variety of regularization methods, while
+our grokking simplistic model is limited to using only weight decay. As is well known, various
+regularization techniques in modern large models help accelerate convergence and prevent overfitting.
+In our simplified setting, the model’s convergence speed is slowed down, allowing us to observe clear
+phase changes.
+6
+
+[[p.7]]
+A. 
+B. 
+Hidden Size
+Avg Acc
+C. 
+2 Layers
+4 Layers
+6 Layers
+Figure 4:
+Model-wise grokking experiments on IMDB demonstrate that the critical data size
+increases as the model size increases. A: Test accuracy variations by hidden layer size and data
+fraction of the IMDB dataset. The data fraction required for higher accuracy increases as the model
+size increases. Training acc visualization is presented in Figure 14. B: Average accuracy across all
+data fractions from 10% to 100%. The white arrows indicate that the average accuracy decreases as
+the model size increases, suggesting that larger models require more data to maintain performance.
+The light blue area represents a 95% confidence interval. C: Training curves for models with different
+layer counts under various data fractions. As the number of layers increases, larger models require
+larger data sizes for effective generalization.
+5
+Model-wise Grokking
+Experiments Setup
+In this section, we present model-wise grokking experiments conducted on the
+IMDB dataset. We aim to investigate the correlation between critical data size and various model
+sizes. To achieve this, we systematically vary the models’ hidden sizes and number of layers for a
+comprehensive analysis. We adjust the model’s hidden size from 16 to 256 and train on proportionally
+increasing subsets. The interval between each model size is 16. Each subset of the original dataset
+ranges from 10% to 100%, in increments of 10%. Similarly, we vary the number of layers from 2 to
+6 across different data sizes. The 1D PCA visualization of data fractions of IMDB is presented in
+Figure 12. We visualize the accuracy landscapes across hidden sizes and data fractions, as well as the
+training curves for models with different numbers of layers. The main results reported in Figure 4
+and 14.
+Results: The critical data size increases with model size.
+As shown in Figure 4A, a clear trend
+is observed: as the hidden layer size increases from 16 to 256, the area of low accuracy (≤0.8)
+gradually increases. The delineated contour line represents the performance around the critical
+data size. This suggests a threshold beyond which increasing the model complexity does not yield
+proportional gains in performance. This pattern implies that larger models may require more data to
+achieve similar levels of accuracy, compared to smaller models. On the other hand, the delineated
+contour line also indicates the optimal combinations of hidden sizes and data fractions. It’s clear
+that the highest accuracies are concentrated in the lower-right quadrant, corresponding to larger
+data fractions and model sizes. Figure 4B illustrates the relationship between the average accuracy
+(Avg Acc) and the hidden layer size. The average accuracy is the mean performance across all data
+fractions. The results reveal a downward trend, indicating that the average accuracy decreases as
+the hidden size increases. In general, under fixed training data sizes, larger hidden sizes may not
+7
+
+[[p.8]]
+A. Random Initialization 
+B. Memorizing
+C. Memorizing 100%
+D. L2 norm decrease and parameter reallocation
+E. Grokking: Memorizing 100% ; Generalizing 85%
+F. End Training
+Figure 5: Visualization about how the model transits from memorization to generalization throughout
+the training process. We visualize the classification layer’s weights during the learning process using
+a 1-layer, encoder-only Transformer on the IMDB dataset. Notably, the parameter distribution evolves
+from a randomly initialized state to a fixed range of values, which we have categorized into stages
+from A to F. The transition from memorization to generalization is influenced by weight decay and
+loss, leading to a decrease in the L2 norm. More explanations of the L2 Norm evolution are in
+Figure 7.
+improve performance and can even damage the performance, while optimal accuracy is achieved
+at more minor scales. Figure 4C further supports these findings: as the number of layers increases,
+larger models need more data to generalize effectively.
+Discussion: Under the grokking configuration, larger models may not always beat smaller
+ones.
+According to neural scaling law [4, 3], reaching the same level loss, the smaller model needs
+more data. In other words, large models can achieve better performance under the same data sizes.
+But things are different in our simplistic setting. As shown in Figure 4A, some smaller models
+achieve better performance than slightly larger models when trained with smaller datasets. These
+observations are similar to inverse scaling [10], indicating worse performance with increased scale.
+From this perspective, we speculate that: (1) Learning real language tasks under the simplistic
+grokking configuration is challenging, similar to an inverse-scaling task. Since only using 1-layer
+parameters and weak regularization, the grokking configuration has limited capabilities on real-world
+language datasets. However, training LLMs often involves multi-task learning and huge parameters,
+which can significantly enhance the individually challenging task. While conventional wisdom
+suggests that increased model size generally improves performance, inverse scaling indicates a more
+complex interaction between model size and data sufficiency, i.e., the critical data size increases
+with model size. On the contrary, larger models do not always guarantee superior results when the
+available data does not meet the critical data size. This finding emphasizes balancing model size with
+data quantity in learning a single challenging task. (2) Effective generalization in learning single
+challenging tasks may require a minimum necessary training set size, termed as the critical data
+size. As shown in Figure 4A, the lighter area on the left of the 0.8 contour line conforms to the
+normal scaling law phenomenon. Thus, only when the minimum data size is met can the scaling law
+be observed (i.e., data sufficiency/surplus regime); larger models perform better. However, due to
+surplus data of multi-task learning and modern, optimized machine learning systems, the scaling
+law in LLMs can be assured in a realistic setting. Our inverse scaling phenomenon in grokking
+configuration can provide insight into learning a single challenging task.
+6
+Grokking Mechanism of Language Models
+To better understand the phase transition between memorization and generalization in language
+models, we visualized the parameters of the classification layer and the L2 norm of the entire model
+during the learning process under the grokking configuration. The main results are reported in
+8
+
+[[p.9]]
+Figure 5 and 7. From the learning objective in Eq. 3, the optimization of the model is only influenced
+by cross-entropy loss and weight decay.
+Figure 5 showcases the dynamic evolution of the classification layer’s weights. There is a sequential
+progression of the weights across six distinctive phases of the learning process, marked from A
+to F. We explain these phrases: A. Random Initialization: At the outset (Step 0), the weights
+display a high degree of variability, indicating a stochastic starting point for the learning process. B.
+Memorizing: By Step 15,000, the weights begin to show patterns of convergence (L2 norm decreases),
+suggesting the memorization where the model starts to fit the training data. C. Memorizing 100%:
+At Step 20,000, the weights begin to exhibit a regular increase, characterized by the emergence
+of multiple pronounced peaks. Similar results in [21], the most efficient strategy for memorizing
+training samples is to increase its parameters. The insight of this phenomenon is to allocate distinct
+parameters to individual samples, reflected by the L2 norm increase. The performance at Step 20,000
+in Figure 2A indicates it has likely overfitted to the training data. D. L2 Norm Decrease and Parameter
+Reallocation: There is a notable reduction in the amplitude of weight fluctuations, reflecting the effect
+of weight decay. Given that the loss approaches zero, the gradient has consequently no impact on the
+optimization. This phase suggests an optimization shift towards a more generalizable model [21].
+E. Grokking: Memorizing 100%; Generalizing 85%: As shown in Figure 2A, the model suddenly
+groks and achieves 85% accuracy after overfitting. Concurrently, the parameters converge towards a
+fixed interval. F. End Training: Under the effect of weight decay, the overall value of the parameters
+decreases compared to the previous stage, but they still converge at a fixed range of values. The shift
+from random to fixed ranges of weights sheds light on the intricate relationship between memorization
+and generalization. The evolution of the L2 norm in Figure 7 also validate our explanation of the
+grokking phase.
+7
+Case Study on Instruction Tuning
+To further confirm our hypothesis on a more complex task, we conduct a training dynamics anal-
+ysis of the instruction tuning task under the grokking configuration. Specifically, we train a 1-
+layer encoder-only Transformer from scratch using the pubmedqa_classification in Natural-
+Instruction dataset [22].
+A.
+B.
+Figure 6: A case study of the instruction tuning task using a
+1-layer, encoder-only Transformer. A: Step-wise analysis of
+test accuracy demonstrates clear phase transition on critical
+data size. B: Training Accuracy exhibits more fluctuations
+across steps, due to the complexity of the instruction tuning
+task.
+Figure 6A demonstrates that a critical
+data size also exists in the complex
+instruction tuning task. As the dataset
+size increases, the model gradually
+transitions from slow generalization
+to rapid generalization, supporting our
+previous findings. Figure 6B shows
+the training accuracy, which generally
+aligns with our hypothesis. However,
+due to the complexity of the instruc-
+tion tuning dataset, there is greater
+instability during training, leading to
+fluctuations in accuracy.
+8
+Conclusion
+The main question we focus on is: How does large data drive language models from memorization
+to generalization? We apply the grokking configuration to language models. Our analysis delves
+into the phase transition both from the perspectives of sample-wise and model-wise grokking during
+the learning process. We discover a critical data size that propels language models beyond mere
+memorization, initiating a gradual shift toward generalization. This leads us to establish the data
+efficiency hypothesis (informal), a conceptual framework formalizing the relationship between data
+size and phase changes in language models. Our data efficiency hypothesis significantly expands our
+understanding of how language models learn in relation to dataset size. Further analysis indicates
+that the critical dataset size increases with the model size. Language model weights undergo several
+regular, phased changes. A case study on instruction tuning also supports our findings.
+9
+
+[[p.10]]
+References
+[1] Darshil Doshi, Aritra Das, Tianyu He, and Andrey Gromov. 2023. To grok or not to grok:
+Disentangling generalization and memorization on corrupted algorithmic datasets.
+arXiv
+preprint arXiv:2310.13061.
+[2] Gemini Team Google. 2023. Gemini: A Family of Highly Capable Multimodal Models.
+[3] Jordan Hoffmann, Sebastian Borgeaud, Arthur Mensch, Elena Buchatskaya, Trevor Cai, Eliza
+Rutherford, Diego de Las Casas, Lisa Anne Hendricks, Johannes Welbl, Aidan Clark, et al.
+2022. Training compute-optimal large language models. arXiv preprint arXiv:2203.15556.
+[4] Jared Kaplan, Sam McCandlish, Tom Henighan, Tom B Brown, Benjamin Chess, Rewon Child,
+Scott Gray, Alec Radford, Jeffrey Wu, and Dario Amodei. 2020. Scaling laws for neural
+language models. arXiv preprint arXiv:2001.08361.
+[5] Yann LeCun, Corinna Cortes, and CJ Burges. 2010. MNIST handwritten digit database. ATT
+Labs [Online]. Available: http://yann.lecun.com/exdb/mnist, 2.
+[6] Ziming Liu, Ouail Kitouni, Niklas S Nolte, Eric Michaud, Max Tegmark, and Mike Williams.
+2022. Towards understanding grokking: An effective theory of representation learning. Ad-
+vances in Neural Information Processing Systems, 35:34651–34663.
+[7] Ziming Liu, Eric J Michaud, and Max Tegmark. 2022. Omnigrok: Grokking beyond algorithmic
+data. arXiv preprint arXiv:2210.01117.
+[8] Andrew L. Maas, Raymond E. Daly, Peter T. Pham, Dan Huang, Andrew Y. Ng, and Christopher
+Potts. 2011. Learning Word Vectors for Sentiment Analysis. In Proceedings of the 49th Annual
+Meeting of the Association for Computational Linguistics: Human Language Technologies,
+pages 142–150, Portland, Oregon, USA. Association for Computational Linguistics.
+[9] Max Marion, Ahmet Üstün, Luiza Pozzobon, Alex Wang, Marzieh Fadaee, and Sara Hooker.
+2023. When less is more: Investigating data pruning for pretraining llms at scale. arXiv preprint
+arXiv:2309.04564.
+[10] Ian R. McKenzie, Alexander Lyzhov, Michael Martin Pieler, Alicia Parrish, Aaron Mueller,
+Ameya Prabhu, Euan McLean, Xudong Shen, Joe Cavanagh, Andrew George Gritsevskiy, Derik
+Kauffman, Aaron T. Kirtland, Zhengping Zhou, Yuhui Zhang, Sicong Huang, Daniel Wurgaft,
+Max Weiss, Alexis Ross, Gabriel Recchia, Alisa Liu, Jiacheng Liu, Tom Tseng, Tomasz Korbak,
+Najoung Kim, Samuel R. Bowman, and Ethan Perez. 2023. Inverse Scaling: When Bigger Isn’t
+Better. Transactions on Machine Learning Research. Featured Certification.
+[11] Preetum Nakkiran, Gal Kaplun, Yamini Bansal, Tristan Yang, Boaz Barak, and Ilya Sutskever.
+2021. Deep double descent: Where bigger models and more data hurt. Journal of Statistical
+Mechanics: Theory and Experiment, 2021(12):124003.
+[12] Neel Nanda, Lawrence Chan, Tom Lieberum, Jess Smith, and Jacob Steinhardt. 2023. Progress
+measures for grokking via mechanistic interpretability. arXiv preprint arXiv:2301.05217.
+[13] Pascal Notsawo Jr, Hattie Zhou, Mohammad Pezeshki, Irina Rish, Guillaume Dumas, et al.
+2023. Predicting Grokking Long Before it Happens: A look into the loss landscape of models
+which grok. arXiv preprint arXiv:2306.13253.
+[14] OpenAI. 2023. GPT-4 Technical Report.
+[15] Alethea Power, Yuri Burda, Harri Edwards, Igor Babuschkin, and Vedant Misra. 2022.
+Grokking: Generalization beyond overfitting on small algorithmic datasets. arXiv preprint
+arXiv:2201.02177.
+[16] Raghunathan Ramakrishnan, Pavlo O Dral, Matthias Rupp, and O Anatole von Lilienfeld. 2014.
+Quantum chemistry structures and properties of 134 kilo molecules. Scientific Data, 1.
+[17] Ben Sorscher, Robert Geirhos, Shashank Shekhar, Surya Ganguli, and Ari Morcos. 2022.
+Beyond neural scaling laws: beating power law scaling via data pruning. Advances in Neural
+Information Processing Systems, 35:19523–19536.
+10
+
+[[p.11]]
+[18] Vimal Thilak, Etai Littwin, Shuangfei Zhai, Omid Saremi, Roni Paiss, and Joshua Susskind.
+2022. The slingshot mechanism: An empirical study of adaptive optimizers and the grokking
+phenomenon. arXiv preprint arXiv:2206.04817.
+[19] Michael E Tipping and Christopher M Bishop. 1999. Mixtures of probabilistic principal
+component analyzers. Neural computation, 11(2):443–482.
+[20] Hugo Touvron, Louis Martin, Kevin Stone, Peter Albert, Amjad Almahairi, Yasmine Babaei,
+Nikolay Bashlykov, Soumya Batra, Prajjwal Bhargava, Shruti Bhosale, et al. 2023. Llama 2:
+Open foundation and fine-tuned chat models. arXiv preprint arXiv:2307.09288.
+[21] Vikrant Varma, Rohin Shah, Zachary Kenton, János Kramár, and Ramana Kumar. 2023. Ex-
+plaining grokking through circuit efficiency. arXiv preprint arXiv:2309.02390.
+[22] Yizhong Wang, Swaroop Mishra, Pegah Alipoormolabashi, Yeganeh Kordi, Amirreza Mirzaei,
+Atharva Naik, Arjun Ashok, Arut Selvan Dhanasekaran, Anjana Arunkumar, David Stap, Eshaan
+Pathak, Giannis Karamanolakis, Haizhi Lai, Ishan Purohit, Ishani Mondal, Jacob Anderson,
+Kirby Kuznia, Krima Doshi, Kuntal Kumar Pal, Maitreya Patel, Mehrad Moradshahi, Mihir
+Parmar, Mirali Purohit, Neeraj Varshney, Phani Rohitha Kaza, Pulkit Verma, Ravsehaj Singh
+Puri, Rushang Karia, Savan Doshi, Shailaja Keyur Sampat, Siddhartha Mishra, Sujan Reddy A,
+Sumanta Patro, Tanay Dixit, and Xudong Shen. 2022. Super-NaturalInstructions: Generalization
+via Declarative Instructions on 1600+ NLP Tasks. In Proceedings of the 2022 Conference on
+Empirical Methods in Natural Language Processing, pages 5085–5109, Abu Dhabi, United
+Arab Emirates. Association for Computational Linguistics.
+[23] Jason Wei, Yi Tay, Rishi Bommasani, Colin Raffel, Barret Zoph, Sebastian Borgeaud, Dani
+Yogatama, Maarten Bosma, Denny Zhou, Donald Metzler, et al. 2022. Emergent abilities of
+large language models. arXiv preprint arXiv:2206.07682.
+[24] Thomas Wolf, Lysandre Debut, Victor Sanh, Julien Chaumond, Clement Delangue, Anthony
+Moi, Pierric Cistac, Tim Rault, Rémi Louf, Morgan Funtowicz, Joe Davison, Sam Shleifer,
+Patrick von Platen, Clara Ma, Yacine Jernite, Julien Plu, Canwen Xu, Teven Le Scao, Sylvain
+Gugger, Mariama Drame, Quentin Lhoest, and Alexander M. Rush. 2020. Transformers:
+State-of-the-Art Natural Language Processing. In Proceedings of the 2020 Conference on
+Empirical Methods in Natural Language Processing: System Demonstrations, pages 38–45,
+Online. Association for Computational Linguistics.
+[25] Sang Michael Xie, Shibani Santurkar, Tengyu Ma, and Percy Liang. 2023. Data selection for
+language models via importance resampling. arXiv preprint arXiv:2302.03169.
+[26] Xiang Zhang, Junbo Zhao, and Yann LeCun. 2015. Character-Level Convolutional Networks
+for Text Classification. arXiv:1509.01626 [cs].
+[27] Chunting Zhou, Pengfei Liu, Puxin Xu, Srini Iyer, Jiao Sun, Yuning Mao, Xuezhe Ma, Avia
+Efrat, Ping Yu, Lili Yu, et al. 2023. Lima: Less is more for alignment. arXiv preprint
+arXiv:2305.11206.
+[28] Xuekai Zhu, Biqing Qi, Kaiyan Zhang, Xingwei Long, and Bowen Zhou. 2023. PaD: Program-
+aided Distillation Specializes Large Models in Reasoning. arXiv preprint arXiv:2305.13888.
+11
+
+[[p.12]]
+A
+Related Work
+A.1
+Grokking
+Grokking [15] presents a fascinating puzzle in the generalization problem of machine learning: neural
+networks start to generalize long after achieving 100% accuracy on their training sets. Subsequently,
+a series of studies have been devoted to explaining this delayed generalization phenomenon. Thilak
+et al. [18] connected the grokking with the slingshot mechanism, marked by cyclic transitions
+between stable and unstable training. Liu et al. [6] developed an effective theory of representation
+learning, suggesting generalization originated from structured representations. Notsawo Jr et al. [13]
+proposed to predict grokking using the spectral signature from the Fourier transform to detect specific
+oscillations in the early training phase. Liu et al. [7] discovered that adjusting the initial scale of
+parameters can lead to grokking or de-grokking on the modular addition task. By manipulating the
+initialization scale, Liu et al. [7] firstly induced the grokking on MNIST [5], IMDB [8], and QM9 [16]
+datasets with MLPs, LSTM and GCNN (graph convolutional neural network), respectively. Nanda
+et al. [12] demonstrated that grokking emerges not as a sudden shift, but as a gradual intensification
+of structured mechanisms embedded in the weights. This process is followed by the systematic
+elimination of memorization components. Varma et al. [21] employed circuit efficiency analysis
+to reveal that generalization is slower to learn but more efficient. Doshi et al. [1] indicated that
+regularization methods could correct errors in the training samples.
+Varma et al. [21] is the closest related work, which also introduced a concept of ‘critical data size.’
+However, the phenomenon they explain and the settings are completely different from ours. They
+define ‘critical data size’ as the number of data points at which memorizing and generalizing circuits
+produce identical logits. Training with these data points will result in suboptimal test loss (i.e.,
+semi-grokking). And fine-tuning grokked models with smaller data sizes will lead to poor test
+performance (i.e., ungrokking). However, we focus on the threshold that causes phase changes in
+language models, interpreted as the conditions under which generalization occurs. Power et al. [15]
+and Liu et al. [7] also provided partial data efficiency analysis.
+The above work explains grokking through the trade-off balance of memorization and generalization.
+Inspired by these findings, we leverage the grokking to explore critical aspects of the phase transition
+in language models.
+A.2
+Data Pruning
+Recent studies on data pruning have shown that training models with key samples can maintain
+primary performance, comparable to those training on the full dataset. Sorscher et al. [17] proposed
+that effective data-pruning metrics may offer a promising path for significantly improving neural
+scaling laws with lower resources. Xie et al. [25] proposed important sampling to match the training
+data to target distributions. Zhou et al. [27] use only 1000 samples to fine-tune a 65B parameter
+LLaMa [20] without reinforcement learning. They proved that using less high-quality instruction data
+can also achieve remarkably strong performance. Marion et al. [9] presented a study on improving
+the quality of pretraining datasets for large language models. They discovered that using perplexity
+to prune training data retains main performance while reducing the dataset size by up to 70%. Zhu
+et al. [28] demonstrated that smaller models, when trained on a reduced program reasoning dataset,
+can achieve comparable performance to LLMs.
+B
+Training Details
+Datasets
+We study the grokking phenomenon on modular addition [15] and sentiment classification,
+with a specific case study on instruction tuning. We choose Modular Addition, IMDB and Yelp
+for basic hypothesis testing, because of their incrementally increasing scale. Natural-Instruction
+dataset [22] is used as an more complex task for extended case study. The statistics of the datasets
+are detailed in Table 1 and Figure 13. We also provide a detailed comparison of the experimental
+setups between previous grokking-related papers and ours in Table 2.
+For modular addition, we follow [21] to develop a dataset in the format of a + b % p = n, where
+each character represents a token. We use the split function in Python as the tokenizer. And we
+set p=113, so the full data size is p2 = 12769 and dvocab = 117. The dataset is divided into train
+12
+
+[[p.13]]
+and test sets at a 75%:25% ratio. For sentiment classification, we include IMDB [8] and Yelp [26]
+datasets. The statistics of datasets are shown in Table 1. We import IMDB and Yelp datasets from
+the HuggingFace. For the instruction tuning task, we use task846_pubmedqa_classification in
+Natural-Instruction [22]. Considering the model’s length constraints, we’ve set the maximum sample
+length at 256 tokens, filtering out samples exceeding this limit. Subsequently, sample statistics and
+length distribution are detailed in Table 1 and Figure 13, respectively. The source datasets are from
+the following links:
+• IMDB: https://huggingface.co/datasets/imdb
+• Yelp: https://huggingface.co/datasets/yelp_polarity
+• Natural-Instruction:
+https://github.com/allenai/natural-instructions/
+tree/master
+Table 1: Statistics of the datasets used in our experiments.
+Tasks
+Datasets
+Train
+Test
+Modular Arithmetic
+Addition
+9,576
+3,193
+Sentiment Classification
+IMDB
+21,072
+7,025
+Yelp
+352,232
+117,411
+Instruction Tuning
+Natural-Instructions
+6,500
+650
+Models
+For
+vanilla
+grokking, we use a 1-layer
+decoder-only
+transformer
+network
+to
+train
+from
+scratch. We adjust the pa-
+rameters in HuggingFace
+Openai-GPT config : the
+number of layers (nlayer) to
+1, embedding size (nembd)
+to 128, context window size (nctx) to 128, and the number of attention heads (nhead) to 4, vocabulary
+size (vocab_size) to 117, with both attention (attn_pdrop) and embedding dropout (embd_pdrop)
+rates set to 0. We optimize the model with full batch training (i.e., using the whole training data as
+the training batch in each step.), using AdamW optimizer with β1 = 0.9, β2 = 0.98. The learning
+rate is set at 1e-3, with a weight decay of 1.
+For grokking on IMDB, we use 1-layer encoder-only transformer networks to train from
+scratch. Specifically, we adjust the source config of HuggingFace Bert: the number of layers
+(num_hidden_layer) to 1, embedding size (hidden_size) to 128, the number of attention heads
+(num_attention_heads) to 4, with both attention dropout (attention_probs_dropout_prob) and
+hidden dropout (hidden_dropout_prob) to 0. We train the model with mini-batch 128, using
+AdamW optimizer with β1 = 0.9, β2 = 0.999. The learning rate is set at 1e-3, with a weight decay
+of 1e-2 (default). The parameters are rescaled by the factor α = 10.
+For grokking on Yelp and Natural-Instructions, we use the same setting as IMDB.
+The source configs are from HuggingFace [24]:
+• openai-gpt: https://huggingface.co/openai-gpt/blob/main/config.json
+• bert-base-uncased:
+https://huggingface.co/bert-base-uncased/blob/main/
+config.json
+Table 2: Comparison of datasets and models used in previous grokking-related research and ours.
+Training
+Test
+Data type
+Task
+Dataset
+Model
+[15]
+7K
+2k
+synthetic data
+Modular Arithmetic
+Addition
+1-layer Transformer
+[18]
+7K
+2k
+synthetic data
+Modular Arithmetic
+Addition
+1-layer Transformer
+[6]
+7K
+2k
+synthetic data
+Modular Arithmetic
+Addition
+1-layer Transformer
+[13]
+7K
+2k
+synthetic data
+Modular Arithmetic
+Addition
+1-layer Transformer
+[7]
+1K
+0.25k
+human data
+Sentiment Classification
+IMDB
+2-layer LSTM
+[21]
+9k
+3k
+synthetic data
+Modular Arithmetic
+Addition
+1-layer Transformer
+Ours
+9k
+3k
+synthetic data
+Modular Arithmetic
+Addition
+1-layer Transformer
+21k
+7K
+human data
+Sentiment Classification
+IMDB
+1/2/4/6-layer Transformer
+352k
+117k
+human data
+Sentiment Classification
+Yelp
+1-layer Transformer
+6.2k
+0.6k
+human data
+Instruction Tuning
+Natural-Instructions
+1-layer Transformer
+13
+
+[[p.14]]
+①
+①
+①
+②
+②
+②
+③
+③
+③
+④
+①Memorizing begins: L2 norm increases (↑), Training loss decreases (↓),    
+Training acc increases (↑)
+② Memorizing 100%: Train loss ≈0, Training acc ≈100%
+③L2 norm decreases (↓)
+⑤End training
+④Grokking -- Memorizing 100% , Generalizing 85%
+④
+④
+⑤
+⑤
+⑤
+A.
+B.
+C.
+Figure 7: The evolution of the L2 norm of model parameters during the training process. Initially,
+the L2 norm declines driven by the loss. At ➀, both the L2 norm and training accuracy increase,
+indicating the onset of memorization. By ➁, the training loss decreases to 0 and training accuracy
+reaches ≈100%, signifying complete memorization. From ➂to ➃, the L2 norm and test loss
+continue to decline due to weight decay. When the L2 norm declines to ➃, test accuracy rapidly shifts
+to ≈80%, indicating grokking. From ➃to ➄, continued training leads to the L2 norm exhibiting
+constant oscillations.
+A. Impact of Weight Decay：larger weight decay, faster converged. 
+B. Impact of Rescaling
+Figure 8: Impact analysis of weight decay and rescale factor: experimental results indicate that a
+larger weight decay accelerates convergence, while a larger rescale factor slows it down.
+C
+Impact Analysis of Weight Decay and Rescaling
+Identifying the specific values for weight decay λ and rescale factor α required extensive experi-
+mentation. Inappropriate hyperparameter combinations may not induce the grokking phenomenon,
+as grokking requires a slower fitting speed. We supplement the ablation studies of weight decay
+and rescale factor in Figure 8. Ablation results illustrate larger weight decay will accelerate the
+convergence and a larger rescale factor will slow down the convergence.
+14
+
+[[p.15]]
+Figure 9: More training cases on instruction tuning tasks from Natural Instruction datasets [22].
+A. Train Loss
+B. Train Acc
+C. Test Loss
+D. Test Acc
+Figure 10: The detailed training process on different data sizes of modular addition under grokking
+setting.
+D
+Comparison of Experimental Settings
+As illustrated in Table 2, compared to previous grokking studies, we significantly expand dataset size
+and scope (7-9K →350K) within simplified language models. However, due to the fragile nature of
+the grokking, simultaneously enlarging both dataset and model sizes is very difficult, which requires
+precise control like regularization.
+Our setup is currently the closest to a real-world scenario. Specifically, most previous grokking
+studies only focused on the Modular Arithmetic task (7-9K data) with a 1-layer Transformer (vo-
+cab_size=115). Omnigrok [7] expanded this scope to language data by employing a 2-layer LSTM
+15
+
+[[p.16]]
+A. Train Acc 
+B. Test Acc
+Figure 11: The training procedure on the Yelp dataset employed a 1-layer, encoder-only Transformer
+under the grokking framework.
+Figure 12: The 1D PCA [19] visualization of uniform data pruning on IMDB. The data pruning
+method uniformly removes a proportion from each principal component.
+on 1K samples of IMDB. We further extend to full IMDB (21K samples) and Yelp (350K samples)
+datasets using a 1-layer Transformer (vocab_size=30K, the same as BERT). However, when faced
+with LLMs, our current grokking configuration may struggle to slow down the learning process.
+The challenge lies in that (1) adjusting weight decay may not sufficiently affect the generalization
+ability of LLMs to slow down convergence; (2) dataset pruning might also have minimal impact
+on LLMs. Thus, it will be difficult to observe such clear phase transitions. So we followed the
+experimental settings in [15] to vary the hidden size. As illustrated in Figure 4A and 4B, minor
+trend shifts are due to small changes in model sizes (i.e., from 16 to 256 hidden size). As illustrated
+in Figure 4C, we also conducted ablation experiments on the number of layers, which similarly
+confirmed that larger models require larger dataset sizes to achieve generalization.
+E
+Differences from Previous Work
+Our grokking configuration is inspired by two lines of work: (1) Grokking on the modular addition
+task: Grokking is associated with regularization including weight decay, dropout, and so on [15, 6, 12].
+(2) Grokking beyond the modular addition task: Grokking can be triggered on various datasets by
+re-scaling initialization [7].
+Compared with Omnigrok [7], we have a different optimizing objective. Specifically, we dynamically
+adjust the initialization scale α and weight decay γ to induce the grokking on classification tasks.
+However, Omnigrok [7] used a regression task to imitate the behavior of a classification task and only
+rescaled initialization. Furthermore, the approach of rescaling initialization (Eq. 2) is derived from
+Omnigrok [7].
+We aim to utilize grokking as a lens through which to understand the training dynamics of language
+models, rather than explaining grokking like previous studies (only on the modular addition task).
+16
+
+[[p.17]]
+IMDB Train
+IMDB Test
+Yelp Train
+Yelp Test
+Figure 13: The statistics of the data length in the IMDB and Yelp datasets.
+Therefore, we conducted experiments under more realistic language datasets (Yelp, IMDB and
+Natural-Instructions).
+F
+Training Dynamics Implementation under Data Pruning
+Firstly, we utilize uniform data pruning to obtain the data fractions. Secondly, training models on
+data fractions, we will observe the training dynamics corresponding to data fractions. These training
+dynamics record the first step of arriving at the specific performance (i.e., step-wise accuracy), which
+contains critical features in the grokking phenomenon. For example, as depicted in Figure 1B, we
+can see a clear peak in Test Acc, indicating the beginning of generalization and the critical data size.
+This detailed comparison helps us to more deeply investigate the relationship between the training
+process and the dataset.
+G
+More Discussion
+Why can grokking be observed in larger language datasets ( >300k training samples, >100k
+test samples) beyond the toy modular addition dataset (7-9k)?
+We posit that grokking is an
+underlying mechanism within the model learning process. From scaling laws, we know that more
+samples accelerate convergence, i.e., prompt rapid generalization. Faster convergence leads to the
+grokking phenomenon becoming invisible in large-scale data. Regarding the IMDB and Yelp datasets
+in our paper, we created a “magnifying glass” to closely observe the training process by weakening
+regularization, increasing the scale initialization parameters, and reducing the dataset size. This
+approach slows down the model training process, allowing us to closely observe the phase transition
+within the model. Ultimately, this methodology enabled us to witness the grokking phenomenon even
+in the context of large datasets. However, note that these controlled conditions still only apply to
+simplified models; we’ve merely expanded the dataset size and tasks.
+What does grokking indicate? Does it necessitate a critical data size for its occurrence?
+Grokking can be seen as the external manifestation of a model’s ability to achieve generalization on a
+dataset. Intuitively, there’s a lot of redundancy in current datasets. Leveraging the above "magnifying
+17
+
+[[p.18]]
+glass," the grokking phenomenon suggests that the model’s phase transitions may only require a
+critical dataset size.
+H
+Limitations
+We utilize grokking as a lens to uncover the critical data size in language models. However, repro-
+ducing grokking on more complex tasks and larger models (e.g., 7B) is a potential challenge of our
+work. Because grokking is not commonly observed in large language models with big datasets. As
+previously discussed, due to complex regularization methods and training systems, it is challenging
+to control LLMs to induce grokking using our current configuration. The challenges include: (1)
+adjusting weight decay may not sufficiently affect the generalization ability of LLMs to slow down
+convergence; and (2) dataset pruning might have minimal impact on these models. As a result,
+observing clear phase transitions is difficult. Additionally, the use of toy settings is also a typical
+issue in grokking-related papers. However, this paper is still a good start in applying the insights of
+grokking to language models. We will further address these issues in future work.
+I
+Future Work
+Train Acc
+Figure 14: Training accuracy as a function of hidden size and data
+fraction.
+In our existing results, we
+have explored vast sizes of
+datasets. However, the chal-
+lenge with LLMs is their
+stronger generalization ca-
+pability and rapid fitting
+speed.
+Due to the un-
+stable grokking across dif-
+ferent settings, inappropri-
+ate hyperparameter combi-
+nations may not induce the
+grokking phenomenon, as
+grokking requires a slower
+fitting speed. Grokking phe-
+nomenon requires regular-
+ized representational learn-
+ing and weakened regular-
+ization conditions, a pro-
+cess that necessitates care-
+ful control. We provide detailed comparisons of experimental settings in grokking-related papers in
+Table 2.
+We will include this in our future directions. Below, we’ll discuss in detail how we plan to tackle this
+challenge. Specifically, we will explore the following two directions of critical data size in LLMs:
+• How to control the convergence speed under LLMs conditions, then carefully observe the
+phase changes during the training process ? Our methods include weakening regularization
+and dataset pruning.
+• We will explore the representation dynamics on more complex tasks (e.g., unsupervised pre-
+training, instruction tuning ). We aim to seek the phase change effects between memorization
+and generalization in LLMs.
+J
+Broader Impacts
+Language models carry potential risks, such as generating offensive language, reinforcing social
+biases, and leaking private information. However, our research can deepen the understanding of
+language models and help prevent potential threats. Therefore, we believe that the benefits of
+open-sourcing our models and research significantly outweigh the potential downsides.
+18

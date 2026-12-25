@@ -1,0 +1,930 @@
+{
+ "arxiv": {
+  "2003.02218": {
+   "arxiv_id": "2003.02218",
+   "latest_version": "1",
+   "title": "The large learning rate phase of deep learning: the catapult mechanism",
+   "authors": [
+    "Aitor Lewkowycz",
+    "Yasaman Bahri",
+    "Ethan Dyer",
+    "Jascha Sohl-Dickstein",
+    "Guy Gur-Ari"
+   ],
+   "published": "2020-03-04T17:52:48Z",
+   "updated": "2020-03-04T17:52:48Z",
+   "summary": "The choice of initial learning rate can have a profound effect on the performance of deep networks. We present a class of neural networks with solvable training dynamics, and confirm their predictions empirically in practical deep learning settings. The networks exhibit sharply distinct behaviors at small and large learning rates. The two regimes are separated by a phase transition. In the small learning rate phase, training can be understood using the existing theory of infinitely wide neural networks. At large learning rates the model captures qualitatively distinct phenomena, including the convergence of gradient descent dynamics to flatter minima. One key prediction of our model is a narrow range of large, stable learning rates. We find good agreement between our model's predictions and training dynamics in realistic deep learning settings. Furthermore, we find that the optimal performance in such settings is often found in the large learning rate phase. We believe our results shed light on characteristics of models trained at different learning rates. In particular, they fill a gap between existing wide neural network theory, and the nonlinear, large learning rate, training dynamics relevant to practice.",
+   "journal_ref": "",
+   "comment": "25 pages, 19 figures",
+   "primary_category": "stat.ML",
+   "abs_url": "https://arxiv.org/abs/2003.02218",
+   "local_file": "2003.02218_catapult-mechanism-precursor.pdf"
+  },
+  "2110.00683": {
+   "arxiv_id": "2110.00683",
+   "latest_version": "2",
+   "title": "Learning through atypical \"phase transitions\" in overparameterized neural networks",
+   "authors": [
+    "Carlo Baldassi",
+    "Clarissa Lauditi",
+    "Enrico M. Malatesta",
+    "Rosalba Pacelli",
+    "Gabriele Perugini",
+    "Riccardo Zecchina"
+   ],
+   "published": "2021-10-01T23:28:07Z",
+   "updated": "2022-06-11T10:20:04Z",
+   "summary": "Current deep neural networks are highly overparameterized (up to billions of connection weights) and nonlinear. Yet they can fit data almost perfectly through variants of gradient descent algorithms and achieve unexpected levels of prediction accuracy without overfitting. These are formidable results that defy predictions of statistical learning and pose conceptual challenges for non-convex optimization. In this paper, we use methods from statistical physics of disordered systems to analytically study the computational fallout of overparameterization in non-convex binary neural network models, trained on data generated from a structurally simpler but \"hidden\" network. As the number of connection weights increases, we follow the changes of the geometrical structure of different minima of the error loss function and relate them to learning and generalization performance. A first transition happens at the so-called interpolation point, when solutions begin to exist (perfect fitting becomes possible). This transition reflects the properties of typical solutions, which however are in sharp minima and hard to sample. After a gap, a second transition occurs, with the discontinuous appearance of a different kind of \"atypical\" structures: wide regions of the weight space that are particularly solution-dense and have good generalization properties. The two kinds of solutions coexist, with the typical ones being exponentially more numerous, but empirically we find that efficient algorithms sample the atypical, rare ones. This suggests that the atypical phase transition is the relevant one for learning. The results of numerical tests with realistic networks on observables suggested by the theory are consistent with this scenario.",
+   "journal_ref": "",
+   "comment": "28 pages, 14 figures",
+   "primary_category": "cs.LG",
+   "abs_url": "https://arxiv.org/abs/2110.00683",
+   "local_file": "2110.00683_atypical-phase-transitions-precursor.pdf"
+  },
+  "2201.02177": {
+   "arxiv_id": "2201.02177",
+   "latest_version": "1",
+   "title": "Grokking: Generalization Beyond Overfitting on Small Algorithmic Datasets",
+   "authors": [
+    "Alethea Power",
+    "Yuri Burda",
+    "Harri Edwards",
+    "Igor Babuschkin",
+    "Vedant Misra"
+   ],
+   "published": "2022-01-06T18:43:37Z",
+   "updated": "2022-01-06T18:43:37Z",
+   "summary": "In this paper we propose to study generalization of neural networks on small algorithmically generated datasets. In this setting, questions about data efficiency, memorization, generalization, and speed of learning can be studied in great detail. In some situations we show that neural networks learn through a process of \"grokking\" a pattern in the data, improving generalization performance from random chance level to perfect generalization, and that this improvement in generalization can happen well past the point of overfitting. We also study generalization as a function of dataset size and find that smaller datasets require increasing amounts of optimization for generalization. We argue that these datasets provide a fertile ground for studying a poorly understood aspect of deep learning: generalization of overparametrized neural networks beyond memorization of the finite training dataset.",
+   "journal_ref": "",
+   "comment": "Correspondence to alethea@openai.com. Code available at: https://github.com/openai/grok",
+   "primary_category": "cs.LG",
+   "abs_url": "https://arxiv.org/abs/2201.02177",
+   "local_file": "2201.02177_grokking-origin-POWER2022.pdf"
+  },
+  "2205.10343": {
+   "arxiv_id": "2205.10343",
+   "latest_version": "2",
+   "title": "Towards Understanding Grokking: An Effective Theory of Representation Learning",
+   "authors": [
+    "Ziming Liu",
+    "Ouail Kitouni",
+    "Niklas Nolte",
+    "Eric J. Michaud",
+    "Max Tegmark",
+    "Mike Williams"
+   ],
+   "published": "2022-05-20T17:56:17Z",
+   "updated": "2022-10-14T17:39:04Z",
+   "summary": "We aim to understand grokking, a phenomenon where models generalize long after overfitting their training set. We present both a microscopic analysis anchored by an effective theory and a macroscopic analysis of phase diagrams describing learning performance across hyperparameters. We find that generalization originates from structured representations whose training dynamics and dependence on training set size can be predicted by our effective theory in a toy setting. We observe empirically the presence of four learning phases: comprehension, grokking, memorization, and confusion. We find representation learning to occur only in a \"Goldilocks zone\" (including comprehension and grokking) between memorization and confusion. We find on transformers the grokking phase stays closer to the memorization phase (compared to the comprehension phase), leading to delayed generalization. The Goldilocks phase is reminiscent of \"intelligence from starvation\" in Darwinian evolution, where resource limitations drive discovery of more efficient solutions. This study not only provides intuitive explanations of the origin of grokking, but also highlights the usefulness of physics-inspired tools, e.g., effective theories and phase diagrams, for understanding deep learning.",
+   "journal_ref": "",
+   "comment": "Accepted by NeurIPS 2022",
+   "primary_category": "cs.LG",
+   "abs_url": "https://arxiv.org/abs/2205.10343",
+   "local_file": "2205.10343_effective-theory-repr-Liu2022.pdf"
+  },
+  "2206.04817": {
+   "arxiv_id": "2206.04817",
+   "latest_version": "2",
+   "title": "The Slingshot Mechanism: An Empirical Study of Adaptive Optimizers and the Grokking Phenomenon",
+   "authors": [
+    "Vimal Thilak",
+    "Etai Littwin",
+    "Shuangfei Zhai",
+    "Omid Saremi",
+    "Roni Paiss",
+    "Joshua Susskind"
+   ],
+   "published": "2022-06-10T00:04:21Z",
+   "updated": "2022-06-13T04:18:16Z",
+   "summary": "The grokking phenomenon as reported by Power et al. ( arXiv:2201.02177 ) refers to a regime where a long period of overfitting is followed by a seemingly sudden transition to perfect generalization. In this paper, we attempt to reveal the underpinnings of Grokking via a series of empirical studies. Specifically, we uncover an optimization anomaly plaguing adaptive optimizers at extremely late stages of training, referred to as the Slingshot Mechanism. A prominent artifact of the Slingshot Mechanism can be measured by the cyclic phase transitions between stable and unstable training regimes, and can be easily monitored by the cyclic behavior of the norm of the last layers weights. We empirically observe that without explicit regularization, Grokking as reported in ( arXiv:2201.02177 ) almost exclusively happens at the onset of Slingshots, and is absent without it. While common and easily reproduced in more general settings, the Slingshot Mechanism does not follow from any known optimization theories that we are aware of, and can be easily overlooked without an in depth examination. Our work points to a surprising and useful inductive bias of adaptive gradient optimizers at late stages of training, calling for a revised theoretical analysis of their origin.",
+   "journal_ref": "",
+   "comment": "Removed Tex formatting commands in title Title and Abstract",
+   "primary_category": "cs.LG",
+   "abs_url": "https://arxiv.org/abs/2206.04817",
+   "local_file": "2206.04817_slingshot-mechanism.pdf"
+  },
+  "2210.01117": {
+   "arxiv_id": "2210.01117",
+   "latest_version": "2",
+   "title": "Omnigrok: Grokking Beyond Algorithmic Data",
+   "authors": [
+    "Ziming Liu",
+    "Eric J. Michaud",
+    "Max Tegmark"
+   ],
+   "published": "2022-10-03T17:58:04Z",
+   "updated": "2023-03-23T13:42:27Z",
+   "summary": "Grokking, the unusual phenomenon for algorithmic datasets where generalization happens long after overfitting the training data, has remained elusive. We aim to understand grokking by analyzing the loss landscapes of neural networks, identifying the mismatch between training and test losses as the cause for grokking. We refer to this as the \"LU mechanism\" because training and test losses (against model weight norm) typically resemble \"L\" and \"U\", respectively. This simple mechanism can nicely explain many aspects of grokking: data size dependence, weight decay dependence, the emergence of representations, etc. Guided by the intuitive picture, we are able to induce grokking on tasks involving images, language and molecules. In the reverse direction, we are able to eliminate grokking for algorithmic datasets. We attribute the dramatic nature of grokking for algorithmic datasets to representation learning.",
+   "journal_ref": "",
+   "comment": "",
+   "primary_category": "cs.LG",
+   "abs_url": "https://arxiv.org/abs/2210.01117",
+   "local_file": "2210.01117_omnigrok-Liu2022.pdf"
+  },
+  "2210.15435": {
+   "arxiv_id": "2210.15435",
+   "latest_version": "1",
+   "title": "Grokking phase transitions in learning local rules with gradient descent",
+   "authors": [
+    "Bojan Žunkovič",
+    "Enej Ilievski"
+   ],
+   "published": "2022-10-26T11:07:04Z",
+   "updated": "2022-10-26T11:07:04Z",
+   "summary": "We discuss two solvable grokking (generalisation beyond overfitting) models in a rule learning scenario. We show that grokking is a phase transition and find exact analytic expressions for the critical exponents, grokking probability, and grokking time distribution. Further, we introduce a tensor-network map that connects the proposed grokking setup with the standard (perceptron) statistical learning theory and show that grokking is a consequence of the locality of the teacher model. As an example, we analyse the cellular automata learning task, numerically determine the critical exponent and the grokking time distributions and compare them with the prediction of the proposed grokking model. Finally, we numerically analyse the connection between structure formation and grokking.",
+   "journal_ref": "",
+   "comment": "31+10 pages, 22 figures",
+   "primary_category": "cond-mat.stat-mech",
+   "abs_url": "https://arxiv.org/abs/2210.15435",
+   "local_file": "2210.15435_phase-transitions-local-rules.pdf"
+  },
+  "2301.02679": {
+   "arxiv_id": "2301.02679",
+   "latest_version": "1",
+   "title": "Grokking modular arithmetic",
+   "authors": [
+    "Andrey Gromov"
+   ],
+   "published": "2023-01-06T19:00:01Z",
+   "updated": "2023-01-06T19:00:01Z",
+   "summary": "We present a simple neural network that can learn modular arithmetic tasks and exhibits a sudden jump in generalization known as ``grokking''. Concretely, we present (i) fully-connected two-layer networks that exhibit grokking on various modular arithmetic tasks under vanilla gradient descent with the MSE loss function in the absence of any regularization; (ii) evidence that grokking modular arithmetic corresponds to learning specific feature maps whose structure is determined by the task; (iii) analytic expressions for the weights -- and thus for the feature maps -- that solve a large class of modular arithmetic tasks; and (iv) evidence that these feature maps are also found by vanilla gradient descent as well as AdamW, thereby establishing complete interpretability of the representations learnt by the network.",
+   "journal_ref": "",
+   "comment": "11+5 pages, 10 figures",
+   "primary_category": "cs.LG",
+   "abs_url": "https://arxiv.org/abs/2301.02679",
+   "local_file": "2301.02679_grokking-modular-arithmetic-Gromov.pdf"
+  },
+  "2301.05217": {
+   "arxiv_id": "2301.05217",
+   "latest_version": "3",
+   "title": "Progress measures for grokking via mechanistic interpretability",
+   "authors": [
+    "Neel Nanda",
+    "Lawrence Chan",
+    "Tom Lieberum",
+    "Jess Smith",
+    "Jacob Steinhardt"
+   ],
+   "published": "2023-01-12T18:56:49Z",
+   "updated": "2023-10-19T21:25:32Z",
+   "summary": "Neural networks often exhibit emergent behavior, where qualitatively new capabilities arise from scaling up the amount of parameters, training data, or training steps. One approach to understanding emergence is to find continuous \\textit{progress measures} that underlie the seemingly discontinuous qualitative changes. We argue that progress measures can be found via mechanistic interpretability: reverse-engineering learned behaviors into their individual components. As a case study, we investigate the recently-discovered phenomenon of ``grokking'' exhibited by small transformers trained on modular addition tasks. We fully reverse engineer the algorithm learned by these networks, which uses discrete Fourier transforms and trigonometric identities to convert addition to rotation about a circle. We confirm the algorithm by analyzing the activations and weights and by performing ablations in Fourier space. Based on this understanding, we define progress measures that allow us to study the dynamics of training and split training into three continuous phases: memorization, circuit formation, and cleanup. Our results show that grokking, rather than being a sudden shift, arises from the gradual amplification of structured mechanisms encoded in the weights, followed by the later removal of memorizing components.",
+   "journal_ref": "",
+   "comment": "10 page main body, 2 page references, 24 page appendix",
+   "primary_category": "cs.LG",
+   "abs_url": "https://arxiv.org/abs/2301.05217",
+   "local_file": "2301.05217_progress-measures-mechinterp-Nanda2023.pdf"
+  },
+  "2302.03025": {
+   "arxiv_id": "2302.03025",
+   "latest_version": "2",
+   "title": "A Toy Model of Universality: Reverse Engineering How Networks Learn Group Operations",
+   "authors": [
+    "Bilal Chughtai",
+    "Lawrence Chan",
+    "Neel Nanda"
+   ],
+   "published": "2023-02-06T18:59:20Z",
+   "updated": "2023-05-24T22:13:13Z",
+   "summary": "Universality is a key hypothesis in mechanistic interpretability -- that different models learn similar features and circuits when trained on similar tasks. In this work, we study the universality hypothesis by examining how small neural networks learn to implement group composition. We present a novel algorithm by which neural networks may implement composition for any finite group via mathematical representation theory. We then show that networks consistently learn this algorithm by reverse engineering model logits and weights, and confirm our understanding using ablations. By studying networks of differing architectures trained on various groups, we find mixed evidence for universality: using our algorithm, we can completely characterize the family of circuits and features that networks learn on this task, but for a given network the precise circuits learned -- as well as the order they develop -- are arbitrary.",
+   "journal_ref": "",
+   "comment": "9 page main body, 1 page references, 12 page appendix",
+   "primary_category": "cs.LG",
+   "abs_url": "https://arxiv.org/abs/2302.03025",
+   "local_file": "2302.03025_toy-model-universality-Chughtai.pdf"
+  },
+  "2305.13673": {
+   "arxiv_id": "2305.13673",
+   "latest_version": "4",
+   "title": "Physics of Language Models: Part 1, Learning Hierarchical Language Structures",
+   "authors": [
+    "Zeyuan Allen-Zhu",
+    "Yuanzhi Li"
+   ],
+   "published": "2023-05-23T04:28:16Z",
+   "updated": "2025-05-19T11:12:27Z",
+   "summary": "Transformer-based language models are effective but complex, and understanding their inner workings and reasoning mechanisms is a significant challenge. Previous research has primarily explored how these models handle simple tasks like name copying or selection, and we extend this by investigating how these models perform recursive language structure reasoning defined by context-free grammars (CFGs). We introduce a family of synthetic CFGs that produce hierarchical rules, capable of generating lengthy sentences (e.g., hundreds of tokens) that are locally ambiguous and require dynamic programming to parse. Despite this complexity, we demonstrate that generative models like GPT can accurately learn and reason over CFG-defined hierarchies and generate sentences based on it. We explore the model's internals, revealing that its hidden states precisely capture the structure of CFGs, and its attention patterns resemble the information passing in a dynamic programming algorithm. This paper also presents several corollaries, including showing why absolute positional embeddings is inferior to relative and rotary embeddings; uniform attention alone is surprisingly effective (motivating our follow-up work on Canon layers); encoder-only models (e.g., BERT, DeBERTa) struggle with deep structure reasoning on CFGs compared to autoregressive models (e.g., GPT); and injecting structural or syntactic noise into pretraining data markedly improves robustness to corrupted language prompts.",
+   "journal_ref": "",
+   "comment": "V2 polishes writing and adds Appendix G; V3 polishes writing and changes the title; V4 improves writing and adds Appendix H (more uniform attention results)",
+   "primary_category": "cs.CL",
+   "abs_url": "https://arxiv.org/abs/2305.13673",
+   "local_file": "2305.13673_physics-of-lm-part1-hierarchical-CFG.pdf"
+  },
+  "2305.18741": {
+   "arxiv_id": "2305.18741",
+   "latest_version": "1",
+   "title": "Grokking of Hierarchical Structure in Vanilla Transformers",
+   "authors": [
+    "Shikhar Murty",
+    "Pratyusha Sharma",
+    "Jacob Andreas",
+    "Christopher D. Manning"
+   ],
+   "published": "2023-05-30T04:34:13Z",
+   "updated": "2023-05-30T04:34:13Z",
+   "summary": "For humans, language production and comprehension is sensitive to the hierarchical structure of sentences. In natural language processing, past work has questioned how effectively neural sequence models like transformers capture this hierarchical structure when generalizing to structurally novel inputs. We show that transformer language models can learn to generalize hierarchically after training for extremely long periods -- far beyond the point when in-domain accuracy has saturated. We call this phenomenon \\emph{structural grokking}. On multiple datasets, structural grokking exhibits inverted U-shaped scaling in model depth: intermediate-depth models generalize better than both very deep and very shallow transformers. When analyzing the relationship between model-internal properties and grokking, we find that optimal depth for grokking can be identified using the tree-structuredness metric of \\citet{murty2023projections}. Overall, our work provides strong evidence that, with extended training, vanilla transformers discover and use hierarchical structure.",
+   "journal_ref": "",
+   "comment": "ACL 2023",
+   "primary_category": "cs.CL",
+   "abs_url": "https://arxiv.org/abs/2305.18741",
+   "local_file": "2305.18741_structural-grokking-Murty2023.pdf"
+  },
+  "2306.13253": {
+   "arxiv_id": "2306.13253",
+   "latest_version": "3",
+   "title": "Predicting Grokking Long Before it Happens: A look into the loss landscape of models which grok",
+   "authors": [
+    "Pascal Jr. Tikeng Notsawo",
+    "Hattie Zhou",
+    "Mohammad Pezeshki",
+    "Irina Rish",
+    "Guillaume Dumas"
+   ],
+   "published": "2023-06-23T00:44:26Z",
+   "updated": "2023-09-28T21:12:38Z",
+   "summary": "This paper focuses on predicting the occurrence of grokking in neural networks, a phenomenon in which perfect generalization emerges long after signs of overfitting or memorization are observed. It has been reported that grokking can only be observed with certain hyper-parameters. This makes it critical to identify the parameters that lead to grokking. However, since grokking occurs after a large number of epochs, searching for the hyper-parameters that lead to it is time-consuming. In this paper, we propose a low-cost method to predict grokking without training for a large number of epochs. In essence, by studying the learning curve of the first few epochs, we show that one can predict whether grokking will occur later on. Specifically, if certain oscillations occur in the early epochs, one can expect grokking to occur if the model is trained for a much longer period of time. We propose using the spectral signature of a learning curve derived by applying the Fourier transform to quantify the amplitude of low-frequency components to detect the presence of such oscillations. We also present additional experiments aimed at explaining the cause of these oscillations and characterizing the loss landscape.",
+   "journal_ref": "",
+   "comment": "26 pages, 30 figures",
+   "primary_category": "cs.LG",
+   "abs_url": "https://arxiv.org/abs/2306.13253",
+   "local_file": "2306.13253_predicting-grokking-loss-landscape.pdf"
+  },
+  "2306.17844": {
+   "arxiv_id": "2306.17844",
+   "latest_version": "2",
+   "title": "The Clock and the Pizza: Two Stories in Mechanistic Explanation of Neural Networks",
+   "authors": [
+    "Ziqian Zhong",
+    "Ziming Liu",
+    "Max Tegmark",
+    "Jacob Andreas"
+   ],
+   "published": "2023-06-30T17:59:13Z",
+   "updated": "2023-11-21T17:08:34Z",
+   "summary": "Do neural networks, trained on well-understood algorithmic tasks, reliably rediscover known algorithms for solving those tasks? Several recent studies, on tasks ranging from group arithmetic to in-context linear regression, have suggested that the answer is yes. Using modular addition as a prototypical problem, we show that algorithm discovery in neural networks is sometimes more complex. Small changes to model hyperparameters and initializations can induce the discovery of qualitatively different algorithms from a fixed training set, and even parallel implementations of multiple such algorithms. Some networks trained to perform modular addition implement a familiar Clock algorithm; others implement a previously undescribed, less intuitive, but comprehensible procedure which we term the Pizza algorithm, or a variety of even more complex procedures. Our results show that even simple learning problems can admit a surprising diversity of solutions, motivating the development of new tools for characterizing the behavior of neural networks across their algorithmic phase space.",
+   "journal_ref": "",
+   "comment": "Accepted by NeurIPS 2023",
+   "primary_category": "cs.LG",
+   "abs_url": "https://arxiv.org/abs/2306.17844",
+   "local_file": "2306.17844_clock-and-pizza-Zhong2023.pdf"
+  },
+  "2308.09543": {
+   "arxiv_id": "2308.09543",
+   "latest_version": "3",
+   "title": "Latent State Models of Training Dynamics",
+   "authors": [
+    "Michael Y. Hu",
+    "Angelica Chen",
+    "Naomi Saphra",
+    "Kyunghyun Cho"
+   ],
+   "published": "2023-08-18T13:20:08Z",
+   "updated": "2024-01-19T19:45:37Z",
+   "summary": "The impact of randomness on model training is poorly understood. How do differences in data order and initialization actually manifest in the model, such that some training runs outperform others or converge faster? Furthermore, how can we interpret the resulting training dynamics and the phase transitions that characterize different trajectories? To understand the effect of randomness on the dynamics and outcomes of neural network training, we train models multiple times with different random seeds and compute a variety of metrics throughout training, such as the $L_2$ norm, mean, and variance of the neural network's weights. We then fit a hidden Markov model (HMM) over the resulting sequences of metrics. The HMM represents training as a stochastic process of transitions between latent states, providing an intuitive overview of significant changes during training. Using our method, we produce a low-dimensional, discrete representation of training dynamics on grokking tasks, image classification, and masked language modeling. We use the HMM representation to study phase transitions and identify latent \"detour\" states that slow down convergence.",
+   "journal_ref": "",
+   "comment": "Accepted at TMLR 2023. Updated Jan 19, 2024 with erratum",
+   "primary_category": "cs.LG",
+   "abs_url": "https://arxiv.org/abs/2308.09543",
+   "local_file": "2308.09543_latent-state-models.pdf"
+  },
+  "2309.02390": {
+   "arxiv_id": "2309.02390",
+   "latest_version": "1",
+   "title": "Explaining grokking through circuit efficiency",
+   "authors": [
+    "Vikrant Varma",
+    "Rohin Shah",
+    "Zachary Kenton",
+    "János Kramár",
+    "Ramana Kumar"
+   ],
+   "published": "2023-09-05T17:00:24Z",
+   "updated": "2023-09-05T17:00:24Z",
+   "summary": "One of the most surprising puzzles in neural network generalisation is grokking: a network with perfect training accuracy but poor generalisation will, upon further training, transition to perfect generalisation. We propose that grokking occurs when the task admits a generalising solution and a memorising solution, where the generalising solution is slower to learn but more efficient, producing larger logits with the same parameter norm. We hypothesise that memorising circuits become more inefficient with larger training datasets while generalising circuits do not, suggesting there is a critical dataset size at which memorisation and generalisation are equally efficient. We make and confirm four novel predictions about grokking, providing significant evidence in favour of our explanation. Most strikingly, we demonstrate two novel and surprising behaviours: ungrokking, in which a network regresses from perfect to low test accuracy, and semi-grokking, in which a network shows delayed generalisation to partial rather than perfect test accuracy.",
+   "journal_ref": "",
+   "comment": "",
+   "primary_category": "cs.LG",
+   "abs_url": "https://arxiv.org/abs/2309.02390",
+   "local_file": "2309.02390_circuit-efficiency-Varma.pdf"
+  },
+  "2310.03262": {
+   "arxiv_id": "2310.03262",
+   "latest_version": "3",
+   "title": "Predicting Emergent Abilities with Infinite Resolution Evaluation",
+   "authors": [
+    "Shengding Hu",
+    "Xin Liu",
+    "Xu Han",
+    "Xinrong Zhang",
+    "Chaoqun He",
+    "Weilin Zhao",
+    "Yankai Lin",
+    "Ning Ding",
+    "Zebin Ou",
+    "Guoyang Zeng",
+    "Zhiyuan Liu",
+    "Maosong Sun"
+   ],
+   "published": "2023-10-05T02:35:00Z",
+   "updated": "2024-04-17T13:43:59Z",
+   "summary": "The scientific scale-up of large language models (LLMs) necessitates a comprehensive understanding of their scaling properties. However, the existing literature on the scaling properties only yields an incomplete answer: optimization loss decreases predictably as the model size increases, in line with established scaling law; yet no scaling law for task has been established and the task performances are far from predictable during scaling. Task performances typically show minor gains on small models until they improve dramatically once models exceed a size threshold, exemplifying the ``emergent abilities''. In this study, we discover that small models, although they exhibit minor performance, demonstrate critical and consistent task performance improvements that are not captured by conventional evaluation strategies due to insufficient measurement resolution. To measure such improvements, we introduce PassUntil, an evaluation strategy with theoretically infinite resolution, through massive sampling in the decoding phase. With PassUntil, we conduct a quantitative investigation into the scaling law of task performance. The investigation contains two parts. Firstly, a strict task scaling law that is not conventionally known to exist, is identified, enhancing the predictability of task performances. Remarkably, we are able to predict the performance of the 2.4B model on code generation with merely 0.05\\% deviation before training starts, which is the first systematic attempt to verify predictable scaling proposed by GPT-4's report. Secondly, we are able to study emergent abilities quantitatively. We identify a kind of accelerated emergence whose scaling curve cannot be fitted by standard scaling law function and has a increasing speed. We then examine two hypothesis and imply that the ``multiple circuits hypothesis'' might be responsible for the accelerated emergence.",
+   "journal_ref": "",
+   "comment": "After revision",
+   "primary_category": "cs.CL",
+   "abs_url": "https://arxiv.org/abs/2310.03262",
+   "local_file": "2310.03262_passuntil-Hu2023.pdf"
+  },
+  "2310.06110": {
+   "arxiv_id": "2310.06110",
+   "latest_version": "3",
+   "title": "Grokking as the Transition from Lazy to Rich Training Dynamics",
+   "authors": [
+    "Tanishq Kumar",
+    "Blake Bordelon",
+    "Samuel J. Gershman",
+    "Cengiz Pehlevan"
+   ],
+   "published": "2023-10-09T19:33:21Z",
+   "updated": "2024-04-11T16:15:34Z",
+   "summary": "We propose that the grokking phenomenon, where the train loss of a neural network decreases much earlier than its test loss, can arise due to a neural network transitioning from lazy training dynamics to a rich, feature learning regime. To illustrate this mechanism, we study the simple setting of vanilla gradient descent on a polynomial regression problem with a two layer neural network which exhibits grokking without regularization in a way that cannot be explained by existing theories. We identify sufficient statistics for the test loss of such a network, and tracking these over training reveals that grokking arises in this setting when the network first attempts to fit a kernel regression solution with its initial features, followed by late-time feature learning where a generalizing solution is identified after train loss is already low. We find that the key determinants of grokking are the rate of feature learning -- which can be controlled precisely by parameters that scale the network output -- and the alignment of the initial features with the target function $y(x)$. We argue this delayed generalization arises when (1) the top eigenvectors of the initial neural tangent kernel and the task labels $y(x)$ are misaligned, but (2) the dataset size is large enough so that it is possible for the network to generalize eventually, but not so large that train loss perfectly tracks test loss at all epochs, and (3) the network begins training in the lazy regime so does not learn features immediately. We conclude with evidence that this transition from lazy (linear model) to rich training (feature learning) can control grokking in more general settings, like on MNIST, one-layer Transformers, and student-teacher networks.",
+   "journal_ref": "",
+   "comment": "Adding new experiments on higher degree Hermite polynomials, multi-index targets, removed DMFT analysis from this version",
+   "primary_category": "stat.ML",
+   "abs_url": "https://arxiv.org/abs/2310.06110",
+   "local_file": "2310.06110_lazy-to-rich-Kumar2023.pdf"
+  },
+  "2310.13061": {
+   "arxiv_id": "2310.13061",
+   "latest_version": "2",
+   "title": "To grok or not to grok: Disentangling generalization and memorization on corrupted algorithmic datasets",
+   "authors": [
+    "Darshil Doshi",
+    "Aritra Das",
+    "Tianyu He",
+    "Andrey Gromov"
+   ],
+   "published": "2023-10-19T18:01:10Z",
+   "updated": "2024-03-04T21:59:58Z",
+   "summary": "Robust generalization is a major challenge in deep learning, particularly when the number of trainable parameters is very large. In general, it is very difficult to know if the network has memorized a particular set of examples or understood the underlying rule (or both). Motivated by this challenge, we study an interpretable model where generalizing representations are understood analytically, and are easily distinguishable from the memorizing ones. Namely, we consider multi-layer perceptron (MLP) and Transformer architectures trained on modular arithmetic tasks, where ($ξ\\cdot 100\\%$) of labels are corrupted (\\emph{i.e.} some results of the modular operations in the training set are incorrect). We show that (i) it is possible for the network to memorize the corrupted labels \\emph{and} achieve $100\\%$ generalization at the same time; (ii) the memorizing neurons can be identified and pruned, lowering the accuracy on corrupted data and improving the accuracy on uncorrupted data; (iii) regularization methods such as weight decay, dropout and BatchNorm force the network to ignore the corrupted data during optimization, and achieve $100\\%$ accuracy on the uncorrupted dataset; and (iv) the effect of these regularization methods is (``mechanistically'') interpretable: weight decay and dropout force all the neurons to learn generalizing representations, while BatchNorm de-amplifies the output of memorizing neurons and amplifies the output of the generalizing ones. Finally, we show that in the presence of regularization, the training dynamics involves two consecutive stages: first, the network undergoes \\emph{grokking} dynamics reaching high train \\emph{and} test accuracy; second, it unlearns the memorizing representations, where the train accuracy suddenly jumps from $100\\%$ to $100 (1-ξ)\\%$.",
+   "journal_ref": "",
+   "comment": "9+20 pages, 7+25 figures, 2 tables",
+   "primary_category": "cs.LG",
+   "abs_url": "https://arxiv.org/abs/2310.13061",
+   "local_file": "2310.13061_to-grok-or-not-Doshi2023.pdf"
+  },
+  "2310.16441": {
+   "arxiv_id": "2310.16441",
+   "latest_version": "1",
+   "title": "Grokking in Linear Estimators -- A Solvable Model that Groks without Understanding",
+   "authors": [
+    "Noam Levi",
+    "Alon Beck",
+    "Yohai Bar-Sinai"
+   ],
+   "published": "2023-10-25T08:08:44Z",
+   "updated": "2023-10-25T08:08:44Z",
+   "summary": "Grokking is the intriguing phenomenon where a model learns to generalize long after it has fit the training data. We show both analytically and numerically that grokking can surprisingly occur in linear networks performing linear tasks in a simple teacher-student setup with Gaussian inputs. In this setting, the full training dynamics is derived in terms of the training and generalization data covariance matrix. We present exact predictions on how the grokking time depends on input and output dimensionality, train sample size, regularization, and network initialization. We demonstrate that the sharp increase in generalization accuracy may not imply a transition from \"memorization\" to \"understanding\", but can simply be an artifact of the accuracy measure. We provide empirical verification for our calculations, along with preliminary results indicating that some predictions also hold for deeper networks, with non-linear activations.",
+   "journal_ref": "Proceedings of the International Conference on Learning Representations (ICLR), 2024",
+   "comment": "17 pages, 6 figures",
+   "primary_category": "stat.ML",
+   "abs_url": "https://arxiv.org/abs/2310.16441",
+   "local_file": "2310.16441_linear-estimators-Levi2023.pdf"
+  },
+  "2310.17247": {
+   "arxiv_id": "2310.17247",
+   "latest_version": "2",
+   "title": "Grokking Beyond Neural Networks: An Empirical Exploration with Model Complexity",
+   "authors": [
+    "Jack Miller",
+    "Charles O'Neill",
+    "Thang Bui"
+   ],
+   "published": "2023-10-26T08:47:42Z",
+   "updated": "2024-04-01T02:54:46Z",
+   "summary": "In some settings neural networks exhibit a phenomenon known as \\textit{grokking}, where they achieve perfect or near-perfect accuracy on the validation set long after the same performance has been achieved on the training set. In this paper, we discover that grokking is not limited to neural networks but occurs in other settings such as Gaussian process (GP) classification, GP regression, linear regression and Bayesian neural networks. We also uncover a mechanism by which to induce grokking on algorithmic datasets via the addition of dimensions containing spurious information. The presence of the phenomenon in non-neural architectures shows that grokking is not restricted to settings considered in current theoretical and empirical studies. Instead, grokking may be possible in any model where solution search is guided by complexity and error.",
+   "journal_ref": "",
+   "comment": "",
+   "primary_category": "cs.LG",
+   "abs_url": "https://arxiv.org/abs/2310.17247",
+   "local_file": "2310.17247_beyond-neural-networks-Miller2023.pdf"
+  },
+  "2311.04163": {
+   "arxiv_id": "2311.04163",
+   "latest_version": "1",
+   "title": "Outliers with Opposing Signals Have an Outsized Effect on Neural Network Optimization",
+   "authors": [
+    "Elan Rosenfeld",
+    "Andrej Risteski"
+   ],
+   "published": "2023-11-07T17:43:50Z",
+   "updated": "2023-11-07T17:43:50Z",
+   "summary": "We identify a new phenomenon in neural network optimization which arises from the interaction of depth and a particular heavy-tailed structure in natural data. Our result offers intuitive explanations for several previously reported observations about network training dynamics. In particular, it implies a conceptually new cause for progressive sharpening and the edge of stability; we also highlight connections to other concepts in optimization and generalization including grokking, simplicity bias, and Sharpness-Aware Minimization. Experimentally, we demonstrate the significant influence of paired groups of outliers in the training data with strong opposing signals: consistent, large magnitude features which dominate the network output throughout training and provide gradients which point in opposite directions. Due to these outliers, early optimization enters a narrow valley which carefully balances the opposing groups; subsequent sharpening causes their loss to rise rapidly, oscillating between high on one group and then the other, until the overall loss spikes. We describe how to identify these groups, explore what sets them apart, and carefully study their effect on the network's optimization and behavior. We complement these experiments with a mechanistic explanation on a toy example of opposing signals and a theoretical analysis of a two-layer linear network on a simple model. Our finding enables new qualitative predictions of training behavior which we confirm experimentally. It also provides a new lens through which to study and improve modern training practices for stochastic optimization, which we highlight via a case study of Adam versus SGD.",
+   "journal_ref": "",
+   "comment": "",
+   "primary_category": "cs.LG",
+   "abs_url": "https://arxiv.org/abs/2311.04163",
+   "local_file": "2311.04163_outliers-opposing-signals.pdf"
+  },
+  "2311.18817": {
+   "arxiv_id": "2311.18817",
+   "latest_version": "2",
+   "title": "Dichotomy of Early and Late Phase Implicit Biases Can Provably Induce Grokking",
+   "authors": [
+    "Kaifeng Lyu",
+    "Jikai Jin",
+    "Zhiyuan Li",
+    "Simon S. Du",
+    "Jason D. Lee",
+    "Wei Hu"
+   ],
+   "published": "2023-11-30T18:55:38Z",
+   "updated": "2024-04-02T05:43:18Z",
+   "summary": "Recent work by Power et al. (2022) highlighted a surprising \"grokking\" phenomenon in learning arithmetic tasks: a neural net first \"memorizes\" the training set, resulting in perfect training accuracy but near-random test accuracy, and after training for sufficiently longer, it suddenly transitions to perfect test accuracy. This paper studies the grokking phenomenon in theoretical setups and shows that it can be induced by a dichotomy of early and late phase implicit biases. Specifically, when training homogeneous neural nets with large initialization and small weight decay on both classification and regression tasks, we prove that the training process gets trapped at a solution corresponding to a kernel predictor for a long time, and then a very sharp transition to min-norm/max-margin predictors occurs, leading to a dramatic change in test accuracy.",
+   "journal_ref": "",
+   "comment": "Published as a conference paper at ICLR 2024; 40 pages, 4 figures",
+   "primary_category": "cs.LG",
+   "abs_url": "https://arxiv.org/abs/2311.18817",
+   "local_file": "2311.18817_early-late-implicit-biases-Lyu.pdf"
+  },
+  "2312.06581": {
+   "arxiv_id": "2312.06581",
+   "latest_version": "2",
+   "title": "Grokking Group Multiplication with Cosets",
+   "authors": [
+    "Dashiell Stander",
+    "Qinan Yu",
+    "Honglu Fan",
+    "Stella Biderman"
+   ],
+   "published": "2023-12-11T18:12:18Z",
+   "updated": "2024-06-17T17:44:44Z",
+   "summary": "The complex and unpredictable nature of deep neural networks prevents their safe use in many high-stakes applications. There have been many techniques developed to interpret deep neural networks, but all have substantial limitations. Algorithmic tasks have proven to be a fruitful test ground for interpreting a neural network end-to-end. Building on previous work, we completely reverse engineer fully connected one-hidden layer networks that have ``grokked'' the arithmetic of the permutation groups $S_5$ and $S_6$. The models discover the true subgroup structure of the full group and converge on neural circuits that decompose the group arithmetic using the permutation group's subgroups. We relate how we reverse engineered the model's mechanisms and confirmed our theory was a faithful description of the circuit's functionality. We also draw attention to current challenges in conducting interpretability research by comparing our work to Chughtai et al. [4] which alleges to find a different algorithm for this same problem.",
+   "journal_ref": "",
+   "comment": "",
+   "primary_category": "cs.LG",
+   "abs_url": "https://arxiv.org/abs/2312.06581",
+   "local_file": "2312.06581_group-multiplication-cosets-Stander.pdf"
+  },
+  "2401.10463": {
+   "arxiv_id": "2401.10463",
+   "latest_version": "3",
+   "title": "Critical Data Size of Language Models from a Grokking Perspective",
+   "authors": [
+    "Xuekai Zhu",
+    "Yao Fu",
+    "Bowen Zhou",
+    "Zhouhan Lin"
+   ],
+   "published": "2024-01-19T03:24:36Z",
+   "updated": "2024-05-23T03:06:02Z",
+   "summary": "We explore the critical data size in language models, a threshold that marks a fundamental shift from quick memorization to slow generalization. We formalize the phase transition under the grokking configuration into the Data Efficiency Hypothesis and identify data insufficiency, sufficiency, and surplus regimes in language models training dynamics. We develop a grokking configuration to reproduce grokking on simplistic language models stably by rescaling initialization and weight decay. We show that generalization occurs only when language models reach a critical size. We analyze grokking across sample-wise and model-wise, verifying the proposed data efficiency hypothesis. Our experiments reveal smoother phase transitions occurring at the critical dataset size for language datasets. As the model size increases, this critical point also becomes larger, indicating that larger models require more data. Our results deepen the understanding of language model training, offering a novel perspective on the role of data in the learning mechanism of language models.",
+   "journal_ref": "",
+   "comment": "",
+   "primary_category": "cs.CL",
+   "abs_url": "https://arxiv.org/abs/2401.10463",
+   "local_file": "2401.10463_critical-data-size-Zhu2024.pdf"
+  },
+  "2402.08946": {
+   "arxiv_id": "2402.08946",
+   "latest_version": "1",
+   "title": "Measuring Sharpness in Grokking",
+   "authors": [
+    "Jack Miller",
+    "Patrick Gleeson",
+    "Charles O'Neill",
+    "Thang Bui",
+    "Noam Levi"
+   ],
+   "published": "2024-02-14T05:22:53Z",
+   "updated": "2024-02-14T05:22:53Z",
+   "summary": "Neural networks sometimes exhibit grokking, a phenomenon where perfect or near-perfect performance is achieved on a validation set well after the same performance has been obtained on the corresponding training set. In this workshop paper, we introduce a robust technique for measuring grokking, based on fitting an appropriate functional form. We then use this to investigate the sharpness of transitions in training and validation accuracy under two settings. The first setting is the theoretical framework developed by Levi et al. (2023) where closed form expressions are readily accessible. The second setting is a two-layer MLP trained to predict the parity of bits, with grokking induced by the concealment strategy of Miller et al. (2023). We find that trends between relative grokking gap and grokking sharpness are similar in both settings when using absolute and relative measures of sharpness. Reflecting on this, we make progress toward explaining some trends and identify the need for further study to untangle the various mechanisms which influence the sharpness of grokking.",
+   "journal_ref": "",
+   "comment": "",
+   "primary_category": "cs.LG",
+   "abs_url": "https://arxiv.org/abs/2402.08946",
+   "local_file": "2402.08946_sharpness-Miller2024.pdf"
+  },
+  "2402.15175": {
+   "arxiv_id": "2402.15175",
+   "latest_version": "2",
+   "title": "Unified View of Grokking, Double Descent and Emergent Abilities: A Perspective from Circuits Competition",
+   "authors": [
+    "Yufei Huang",
+    "Shengding Hu",
+    "Xu Han",
+    "Zhiyuan Liu",
+    "Maosong Sun"
+   ],
+   "published": "2024-02-23T08:14:36Z",
+   "updated": "2024-02-26T02:49:16Z",
+   "summary": "Recent studies have uncovered intriguing phenomena in deep learning, such as grokking, double descent, and emergent abilities in large language models, which challenge human intuition and are crucial for a deeper understanding of neural models. In this paper, we present a comprehensive framework that provides a unified view of these three phenomena, focusing on the competition between memorization and generalization circuits. This approach, initially employed to explain grokking, is extended in our work to encompass a wider range of model sizes and training data volumes. Our framework delineates four distinct training dynamics, each depending on varying combinations of model size and training data quantity. Utilizing this framework, we provide a detailed analysis of the double descent phenomenon and propose two verifiable predictions regarding its occurrence, both substantiated by our experimental results. Moreover, we expand our framework to the multi-task learning paradigm, demonstrating how algorithm tasks can be turned into emergent abilities. This offers a novel perspective to understand emergent abilities in Large Language Models.",
+   "journal_ref": "",
+   "comment": "13 pages, 10 figures",
+   "primary_category": "cs.LG",
+   "abs_url": "https://arxiv.org/abs/2402.15175",
+   "local_file": "2402.15175_circuits-competition-Huang2024.pdf"
+  },
+  "2402.15555": {
+   "arxiv_id": "2402.15555",
+   "latest_version": "2",
+   "title": "Deep Networks Always Grok and Here is Why",
+   "authors": [
+    "Ahmed Imtiaz Humayun",
+    "Randall Balestriero",
+    "Richard Baraniuk"
+   ],
+   "published": "2024-02-23T18:59:31Z",
+   "updated": "2024-06-06T18:33:15Z",
+   "summary": "Grokking, or delayed generalization, is a phenomenon where generalization in a deep neural network (DNN) occurs long after achieving near zero training error. Previous studies have reported the occurrence of grokking in specific controlled settings, such as DNNs initialized with large-norm parameters or transformers trained on algorithmic datasets. We demonstrate that grokking is actually much more widespread and materializes in a wide range of practical settings, such as training of a convolutional neural network (CNN) on CIFAR10 or a Resnet on Imagenette. We introduce the new concept of delayed robustness, whereby a DNN groks adversarial examples and becomes robust, long after interpolation and/or generalization. We develop an analytical explanation for the emergence of both delayed generalization and delayed robustness based on the local complexity of a DNN's input-output mapping. Our local complexity measures the density of so-called linear regions (aka, spline partition regions) that tile the DNN input space and serves as a utile progress measure for training. We provide the first evidence that, for classification problems, the linear regions undergo a phase transition during training whereafter they migrate away from the training samples (making the DNN mapping smoother there) and towards the decision boundary (making the DNN mapping less smooth there). Grokking occurs post phase transition as a robust partition of the input space thanks to the linearization of the DNN mapping around the training points. Website: https://bit.ly/grok-adversarial",
+   "journal_ref": "",
+   "comment": "ICML 2024. Website: https://bit.ly/grok-adversarial. Pages 24, Figures 36",
+   "primary_category": "cs.LG",
+   "abs_url": "https://arxiv.org/abs/2402.15555",
+   "local_file": "2402.15555_deep-networks-always-grok-Humayun2024.pdf"
+  },
+  "2402.16726": {
+   "arxiv_id": "2402.16726",
+   "latest_version": "4",
+   "title": "Towards Empirical Interpretation of Internal Circuits and Properties in Grokked Transformers on Modular Polynomials",
+   "authors": [
+    "Hiroki Furuta",
+    "Gouki Minegishi",
+    "Yusuke Iwasawa",
+    "Yutaka Matsuo"
+   ],
+   "published": "2024-02-26T16:48:12Z",
+   "updated": "2024-12-30T11:00:27Z",
+   "summary": "Grokking has been actively explored to reveal the mystery of delayed generalization and identifying interpretable representations and algorithms inside the grokked models is a suggestive hint to understanding its mechanism. Grokking on modular addition has been known to implement Fourier representation and its calculation circuits with trigonometric identities in Transformers. Considering the periodicity in modular arithmetic, the natural question is to what extent these explanations and interpretations hold for the grokking on other modular operations beyond addition. For a closer look, we first hypothesize that any modular operations can be characterized with distinctive Fourier representation or internal circuits, grokked models obtain common features transferable among similar operations, and mixing datasets with similar operations promotes grokking. Then, we extensively examine them by learning Transformers on complex modular arithmetic tasks, including polynomials. Our Fourier analysis and novel progress measure for modular arithmetic, Fourier Frequency Density and Fourier Coefficient Ratio, characterize distinctive internal representations of grokked models per modular operation; for instance, polynomials often result in the superposition of the Fourier components seen in elementary arithmetic, but clear patterns do not emerge in challenging non-factorizable polynomials. In contrast, our ablation study on the pre-grokked models reveals that the transferability among the models grokked with each operation can be only limited to specific combinations, such as from elementary arithmetic to linear expressions. Moreover, some multi-task mixtures may lead to co-grokking -- where grokking simultaneously happens for all the tasks -- and accelerate generalization, while others may not find optimal solutions. We provide empirical steps towards the interpretability of internal circuits.",
+   "journal_ref": "",
+   "comment": "Published at Transactions on Machine Learning Research (TMLR), Code: https://github.com/frt03/grok_mod_poly",
+   "primary_category": "cs.LG",
+   "abs_url": "https://arxiv.org/abs/2402.16726",
+   "local_file": "2402.16726_modular-polynomials-circuits-Furuta.pdf"
+  },
+  "2404.16367": {
+   "arxiv_id": "2404.16367",
+   "latest_version": "3",
+   "title": "Learning Syntax Without Planting Trees: Understanding Hierarchical Generalization in Transformers",
+   "authors": [
+    "Kabir Ahuja",
+    "Vidhisha Balachandran",
+    "Madhur Panwar",
+    "Tianxing He",
+    "Noah A. Smith",
+    "Navin Goyal",
+    "Yulia Tsvetkov"
+   ],
+   "published": "2024-04-25T07:10:29Z",
+   "updated": "2025-03-16T05:23:12Z",
+   "summary": "Transformers trained on natural language data have been shown to learn its hierarchical structure and generalize to sentences with unseen syntactic structures without explicitly encoding any structural bias. In this work, we investigate sources of inductive bias in transformer models and their training that could cause such generalization behavior to emerge. We extensively experiment with transformer models trained on multiple synthetic datasets and with different training objectives and show that while other objectives e.g. sequence-to-sequence modeling, prefix language modeling, often failed to lead to hierarchical generalization, models trained with the language modeling objective consistently learned to generalize hierarchically. We then conduct pruning experiments to study how transformers trained with the language modeling objective encode hierarchical structure. When pruned, we find joint existence of subnetworks within the model with different generalization behaviors (subnetworks corresponding to hierarchical structure and linear order). Finally, we take a Bayesian perspective to further uncover transformers' preference for hierarchical generalization: We establish a correlation between whether transformers generalize hierarchically on a dataset and whether the simplest explanation of that dataset is provided by a hierarchical grammar compared to regular grammars exhibiting linear generalization.",
+   "journal_ref": "",
+   "comment": "Accepted in TACL Code now available: https://github.com/kabirahuja2431/transformers-hg",
+   "primary_category": "cs.CL",
+   "abs_url": "https://arxiv.org/abs/2404.16367",
+   "local_file": "2404.16367_learning-syntax-without-planting-trees.pdf"
+  },
+  "2405.15071": {
+   "arxiv_id": "2405.15071",
+   "latest_version": "3",
+   "title": "Grokked Transformers are Implicit Reasoners: A Mechanistic Journey to the Edge of Generalization",
+   "authors": [
+    "Boshi Wang",
+    "Xiang Yue",
+    "Yu Su",
+    "Huan Sun"
+   ],
+   "published": "2024-05-23T21:42:19Z",
+   "updated": "2024-10-30T18:47:53Z",
+   "summary": "We study whether transformers can learn to implicitly reason over parametric knowledge, a skill that even the most capable language models struggle with. Focusing on two representative reasoning types, composition and comparison, we consistently find that transformers can learn implicit reasoning, but only through grokking, i.e., extended training far beyond overfitting. The levels of generalization also vary across reasoning types: when faced with out-of-distribution examples, transformers fail to systematically generalize for composition but succeed for comparison. We delve into the model's internals throughout training, conducting analytical experiments that reveal: 1) the mechanism behind grokking, such as the formation of the generalizing circuit and its relation to the relative efficiency of generalizing and memorizing circuits, and 2) the connection between systematicity and the configuration of the generalizing circuit. Our findings guide data and training setup to better induce implicit reasoning and suggest potential improvements to the transformer architecture, such as encouraging cross-layer knowledge sharing. Furthermore, we demonstrate that for a challenging reasoning task with a large search space, GPT-4-Turbo and Gemini-1.5-Pro based on non-parametric memory fail badly regardless of prompting styles or retrieval augmentation, while a fully grokked transformer can achieve near-perfect accuracy, showcasing the power of parametric memory for complex reasoning.",
+   "journal_ref": "",
+   "comment": "NeurIPS 2024. Code and data: https://github.com/OSU-NLP-Group/GrokkedTransformer",
+   "primary_category": "cs.CL",
+   "abs_url": "https://arxiv.org/abs/2405.15071",
+   "local_file": "2405.15071_implicit-reasoners-Wang2024.pdf"
+  },
+  "2405.16658": {
+   "arxiv_id": "2405.16658",
+   "latest_version": "1",
+   "title": "Acceleration of Grokking in Learning Arithmetic Operations via Kolmogorov-Arnold Representation",
+   "authors": [
+    "Yeachan Park",
+    "Minseok Kim",
+    "Yeoneung Kim"
+   ],
+   "published": "2024-05-26T18:29:24Z",
+   "updated": "2024-05-26T18:29:24Z",
+   "summary": "We propose novel methodologies aimed at accelerating the grokking phenomenon, which refers to the rapid increment of test accuracy after a long period of overfitting as reported in~\\cite{power2022grokking}. Focusing on the grokking phenomenon that arises in learning arithmetic binary operations via the transformer model, we begin with a discussion on data augmentation in the case of commutative binary operations. To further accelerate, we elucidate arithmetic operations through the lens of the Kolmogorov-Arnold (KA) representation theorem, revealing its correspondence to the transformer architecture: embedding, decoder block, and classifier. Observing the shared structure between KA representations associated with binary operations, we suggest various transfer learning mechanisms that expedite grokking. This interpretation is substantiated through a series of rigorous experiments. In addition, our approach is successful in learning two nonstandard arithmetic tasks: composition of operations and a system of equations. Furthermore, we reveal that the model is capable of learning arithmetic operations using a limited number of tokens under embedding transfer, which is supported by a set of experiments as well.",
+   "journal_ref": "",
+   "comment": "",
+   "primary_category": "cs.LG",
+   "abs_url": "https://arxiv.org/abs/2405.16658",
+   "local_file": "2405.16658_KA-representation-Park2024.pdf"
+  },
+  "2405.19454": {
+   "arxiv_id": "2405.19454",
+   "latest_version": "1",
+   "title": "Deep Grokking: Would Deep Neural Networks Generalize Better?",
+   "authors": [
+    "Simin Fan",
+    "Razvan Pascanu",
+    "Martin Jaggi"
+   ],
+   "published": "2024-05-29T19:05:11Z",
+   "updated": "2024-05-29T19:05:11Z",
+   "summary": "Recent research on the grokking phenomenon has illuminated the intricacies of neural networks' training dynamics and their generalization behaviors. Grokking refers to a sharp rise of the network's generalization accuracy on the test set, which occurs long after an extended overfitting phase, during which the network perfectly fits the training set. While the existing research primarily focus on shallow networks such as 2-layer MLP and 1-layer Transformer, we explore grokking on deep networks (e.g. 12-layer MLP). We empirically replicate the phenomenon and find that deep neural networks can be more susceptible to grokking than its shallower counterparts. Meanwhile, we observe an intriguing multi-stage generalization phenomenon when increase the depth of the MLP model where the test accuracy exhibits a secondary surge, which is scarcely seen on shallow models. We further uncover compelling correspondences between the decreasing of feature ranks and the phase transition from overfitting to the generalization stage during grokking. Additionally, we find that the multi-stage generalization phenomenon often aligns with a double-descent pattern in feature ranks. These observations suggest that internal feature rank could serve as a more promising indicator of the model's generalization behavior compared to the weight-norm. We believe our work is the first one to dive into grokking in deep neural networks, and investigate the relationship of feature rank and generalization performance.",
+   "journal_ref": "",
+   "comment": "",
+   "primary_category": "cs.LG",
+   "abs_url": "https://arxiv.org/abs/2405.19454",
+   "local_file": "2405.19454_deep-grokking-Fan2024.pdf"
+  },
+  "2405.20233": {
+   "arxiv_id": "2405.20233",
+   "latest_version": "2",
+   "title": "Grokfast: Accelerated Grokking by Amplifying Slow Gradients",
+   "authors": [
+    "Jaerin Lee",
+    "Bong Gyun Kang",
+    "Kihoon Kim",
+    "Kyoung Mu Lee"
+   ],
+   "published": "2024-05-30T16:35:30Z",
+   "updated": "2024-06-05T15:12:00Z",
+   "summary": "One puzzling artifact in machine learning dubbed grokking is where delayed generalization is achieved tenfolds of iterations after near perfect overfitting to the training data. Focusing on the long delay itself on behalf of machine learning practitioners, our goal is to accelerate generalization of a model under grokking phenomenon. By regarding a series of gradients of a parameter over training iterations as a random signal over time, we can spectrally decompose the parameter trajectories under gradient descent into two components: the fast-varying, overfitting-yielding component and the slow-varying, generalization-inducing component. This analysis allows us to accelerate the grokking phenomenon more than $\\times 50$ with only a few lines of code that amplifies the slow-varying components of gradients. The experiments show that our algorithm applies to diverse tasks involving images, languages, and graphs, enabling practical availability of this peculiar artifact of sudden generalization. Our code is available at https://github.com/ironjr/grokfast.",
+   "journal_ref": "",
+   "comment": "17 pages, 13 figures. Typo fixed. Project page: https://jaerinlee.com/research/grokfast",
+   "primary_category": "cs.LG",
+   "abs_url": "https://arxiv.org/abs/2405.20233",
+   "local_file": "2405.20233_grokfast-Lee2024.pdf"
+  },
+  "2406.02550": {
+   "arxiv_id": "2406.02550",
+   "latest_version": "2",
+   "title": "Learning to grok: Emergence of in-context learning and skill composition in modular arithmetic tasks",
+   "authors": [
+    "Tianyu He",
+    "Darshil Doshi",
+    "Aritra Das",
+    "Andrey Gromov"
+   ],
+   "published": "2024-06-04T17:59:36Z",
+   "updated": "2024-11-04T16:04:27Z",
+   "summary": "Large language models can solve tasks that were not present in the training set. This capability is believed to be due to in-context learning and skill composition. In this work, we study the emergence of in-context learning and skill composition in a collection of modular arithmetic tasks. Specifically, we consider a finite collection of linear modular functions $z = a \\, x + b \\, y \\;\\mathrm{mod}\\; p$ labeled by the vector $(a, b) \\in \\mathbb{Z}_p^2$. We use some of these tasks for pre-training and the rest for out-of-distribution testing. We empirically show that a GPT-style transformer exhibits a transition from in-distribution to out-of-distribution generalization as the number of pre-training tasks increases. We find that the smallest model capable of out-of-distribution generalization requires two transformer blocks, while for deeper models, the out-of-distribution generalization phase is \\emph{transient}, necessitating early stopping. Finally, we perform an interpretability study of the pre-trained models, revealing highly structured representations in both attention heads and MLPs; and discuss the learned algorithms. Notably, we find an algorithmic shift in deeper models, as we go from few to many in-context examples.",
+   "journal_ref": "",
+   "comment": "Camera-ready version, NeurIPS 2024 (Oral)",
+   "primary_category": "cs.LG",
+   "abs_url": "https://arxiv.org/abs/2406.02550",
+   "local_file": "2406.02550_learning-to-grok-icl-He2024.pdf"
+  },
+  "2406.03495": {
+   "arxiv_id": "2406.03495",
+   "latest_version": "1",
+   "title": "Grokking Modular Polynomials",
+   "authors": [
+    "Darshil Doshi",
+    "Tianyu He",
+    "Aritra Das",
+    "Andrey Gromov"
+   ],
+   "published": "2024-06-05T17:59:35Z",
+   "updated": "2024-06-05T17:59:35Z",
+   "summary": "Neural networks readily learn a subset of the modular arithmetic tasks, while failing to generalize on the rest. This limitation remains unmoved by the choice of architecture and training strategies. On the other hand, an analytical solution for the weights of Multi-layer Perceptron (MLP) networks that generalize on the modular addition task is known in the literature. In this work, we (i) extend the class of analytical solutions to include modular multiplication as well as modular addition with many terms. Additionally, we show that real networks trained on these datasets learn similar solutions upon generalization (grokking). (ii) We combine these \"expert\" solutions to construct networks that generalize on arbitrary modular polynomials. (iii) We hypothesize a classification of modular polynomials into learnable and non-learnable via neural networks training; and provide experimental evidence supporting our claims.",
+   "journal_ref": "",
+   "comment": "7+4 pages, 3 figures, 2 tables",
+   "primary_category": "cs.LG",
+   "abs_url": "https://arxiv.org/abs/2406.03495",
+   "local_file": "2406.03495_modular-polynomials-Doshi2024.pdf"
+  },
+  "2407.12332": {
+   "arxiv_id": "2407.12332",
+   "latest_version": "1",
+   "title": "Why Do You Grok? A Theoretical Analysis of Grokking Modular Addition",
+   "authors": [
+    "Mohamad Amin Mohamadi",
+    "Zhiyuan Li",
+    "Lei Wu",
+    "Danica J. Sutherland"
+   ],
+   "published": "2024-07-17T06:15:30Z",
+   "updated": "2024-07-17T06:15:30Z",
+   "summary": "We present a theoretical explanation of the ``grokking'' phenomenon, where a model generalizes long after overfitting,for the originally-studied problem of modular addition. First, we show that early in gradient descent, when the ``kernel regime'' approximately holds, no permutation-equivariant model can achieve small population error on modular addition unless it sees at least a constant fraction of all possible data points. Eventually, however, models escape the kernel regime. We show that two-layer quadratic networks that achieve zero training loss with bounded $\\ell_{\\infty}$ norm generalize well with substantially fewer training points, and further show such networks exist and can be found by gradient descent with small $\\ell_{\\infty}$ regularization. We further provide empirical evidence that these networks as well as simple Transformers, leave the kernel regime only after initially overfitting. Taken together, our results strongly support the case for grokking as a consequence of the transition from kernel-like behavior to limiting behavior of gradient descent on deep networks.",
+   "journal_ref": "",
+   "comment": "Accepted by ICML 2024",
+   "primary_category": "cs.LG",
+   "abs_url": "https://arxiv.org/abs/2407.12332",
+   "local_file": "2407.12332_why-do-you-grok-Mohamadi2024.pdf"
+  },
+  "2407.20199": {
+   "arxiv_id": "2407.20199",
+   "latest_version": "3",
+   "title": "Emergence in non-neural models: grokking modular arithmetic via average gradient outer product",
+   "authors": [
+    "Neil Mallinar",
+    "Daniel Beaglehole",
+    "Libin Zhu",
+    "Adityanarayanan Radhakrishnan",
+    "Parthe Pandit",
+    "Mikhail Belkin"
+   ],
+   "published": "2024-07-29T17:28:58Z",
+   "updated": "2025-07-09T04:06:02Z",
+   "summary": "Neural networks trained to solve modular arithmetic tasks exhibit grokking, a phenomenon where the test accuracy starts improving long after the model achieves 100% training accuracy in the training process. It is often taken as an example of \"emergence\", where model ability manifests sharply through a phase transition. In this work, we show that the phenomenon of grokking is not specific to neural networks nor to gradient descent-based optimization. Specifically, we show that this phenomenon occurs when learning modular arithmetic with Recursive Feature Machines (RFM), an iterative algorithm that uses the Average Gradient Outer Product (AGOP) to enable task-specific feature learning with general machine learning models. When used in conjunction with kernel machines, iterating RFM results in a fast transition from random, near zero, test accuracy to perfect test accuracy. This transition cannot be predicted from the training loss, which is identically zero, nor from the test loss, which remains constant in initial iterations. Instead, as we show, the transition is completely determined by feature learning: RFM gradually learns block-circulant features to solve modular arithmetic. Paralleling the results for RFM, we show that neural networks that solve modular arithmetic also learn block-circulant features. Furthermore, we present theoretical evidence that RFM uses such block-circulant features to implement the Fourier Multiplication Algorithm, which prior work posited as the generalizing solution neural networks learn on these tasks. Our results demonstrate that emergence can result purely from learning task-relevant features and is not specific to neural architectures nor gradient descent-based optimization methods. Furthermore, our work provides more evidence for AGOP as a key mechanism for feature learning in neural networks.",
+   "journal_ref": "",
+   "comment": "Accepted to ICML 2025 (Oral presentation & Spotlight poster)",
+   "primary_category": "stat.ML",
+   "abs_url": "https://arxiv.org/abs/2407.20199",
+   "local_file": "2407.20199_agop-non-neural-Mallinar2024.pdf"
+  },
+  "2408.08944": {
+   "arxiv_id": "2408.08944",
+   "latest_version": "1",
+   "title": "Information-Theoretic Progress Measures reveal Grokking is an Emergent Phase Transition",
+   "authors": [
+    "Kenzo Clauw",
+    "Sebastiano Stramaglia",
+    "Daniele Marinazzo"
+   ],
+   "published": "2024-08-16T16:33:46Z",
+   "updated": "2024-08-16T16:33:46Z",
+   "summary": "This paper studies emergent phenomena in neural networks by focusing on grokking where models suddenly generalize after delayed memorization. To understand this phase transition, we utilize higher-order mutual information to analyze the collective behavior (synergy) and shared properties (redundancy) between neurons during training. We identify distinct phases before grokking allowing us to anticipate when it occurs. We attribute grokking to an emergent phase transition caused by the synergistic interactions between neurons as a whole. We show that weight decay and weight initialization can enhance the emergent phase.",
+   "journal_ref": "",
+   "comment": "ICML 2024 MI workshop",
+   "primary_category": "cs.LG",
+   "abs_url": "https://arxiv.org/abs/2408.08944",
+   "local_file": "2408.08944_info-theoretic-progress-Clauw2024.pdf"
+  },
+  "2410.07041": {
+   "arxiv_id": "2410.07041",
+   "latest_version": "1",
+   "title": "Emergent properties with repeated examples",
+   "authors": [
+    "François Charton",
+    "Julia Kempe"
+   ],
+   "published": "2024-10-09T16:28:23Z",
+   "updated": "2024-10-09T16:28:23Z",
+   "summary": "We study the performance of transformers as a function of the number of repetitions of training examples with algorithmically generated datasets. On three problems of mathematics: the greatest common divisor, modular multiplication, and matrix eigenvalues, we show that for a fixed number of training steps, models trained on smaller sets of repeated examples outperform models trained on larger sets of single-use examples. We also demonstrate that two-set training - repeated use of a small random subset of examples, along normal sampling on the rest of the training set - provides for faster learning and better performance. This highlights that the benefits of repetition can outweigh those of data diversity. These datasets and problems provide a controlled setting to shed light on the still poorly understood interplay between generalization and memorization in deep learning.",
+   "journal_ref": "",
+   "comment": "",
+   "primary_category": "cs.LG",
+   "abs_url": "https://arxiv.org/abs/2410.07041",
+   "local_file": "2410.07041_repeated-examples-Charton2024.pdf"
+  },
+  "2411.00247": {
+   "arxiv_id": "2411.00247",
+   "latest_version": "1",
+   "title": "Deep Learning Through A Telescoping Lens: A Simple Model Provides Empirical Insights On Grokking, Gradient Boosting & Beyond",
+   "authors": [
+    "Alan Jeffares",
+    "Alicia Curth",
+    "Mihaela van der Schaar"
+   ],
+   "published": "2024-10-31T22:54:34Z",
+   "updated": "2024-10-31T22:54:34Z",
+   "summary": "Deep learning sometimes appears to work in unexpected ways. In pursuit of a deeper understanding of its surprising behaviors, we investigate the utility of a simple yet accurate model of a trained neural network consisting of a sequence of first-order approximations telescoping out into a single empirically operational tool for practical analysis. Across three case studies, we illustrate how it can be applied to derive new empirical insights on a diverse range of prominent phenomena in the literature -- including double descent, grokking, linear mode connectivity, and the challenges of applying deep learning on tabular data -- highlighting that this model allows us to construct and extract metrics that help predict and understand the a priori unexpected performance of neural networks. We also demonstrate that this model presents a pedagogical formalism allowing us to isolate components of the training process even in complex contemporary settings, providing a lens to reason about the effects of design choices such as architecture & optimization strategy, and reveals surprising parallels between neural network learning and gradient boosting.",
+   "journal_ref": "",
+   "comment": "Accepted at Conference on Neural Information Processing Systems (NeurIPS) 2024",
+   "primary_category": "cs.LG",
+   "abs_url": "https://arxiv.org/abs/2411.00247",
+   "local_file": "2411.00247_telescoping-lens-Jeffares2024.pdf"
+  },
+  "2412.04619": {
+   "arxiv_id": "2412.04619",
+   "latest_version": "4",
+   "title": "Sometimes I am a Tree: Data Drives Unstable Hierarchical Generalization",
+   "authors": [
+    "Tian Qin",
+    "Naomi Saphra",
+    "David Alvarez-Melis"
+   ],
+   "published": "2024-12-05T21:12:37Z",
+   "updated": "2025-09-29T17:59:50Z",
+   "summary": "Early in training, LMs can behave like n-gram models, but eventually they often learn tree-based syntactic rules and generalize hierarchically out of distribution (OOD). We study this shift using controlled grammar-learning tasks: question formation and tense inflection. We find that a model learns to generalize hierarchically if its training data is _complex_-in particular, if it includes center-embedded clauses, a special syntactic structure. Under this definition, complex data drives hierarchical rules, while less complex data encourages shortcut learning in the form of n-gram-like linear rules. Furthermore, we find that a model uses rules to generalize, whether hierarchical or linear, if its training data is _diverse_-in particular, if it includes many distinct syntax trees in the training set. Under this definition, diverse data promotes stable rule learning, whereas less diverse data promotes memorization of individual syntactic sequences. Finally, intermediate diversity and intermediate complexity form an *unstable regime*, which is characterized by oscillatory learning dynamics and inconsistent behaviors across random seeds. These results highlight the central role of training data in shaping generalization and explain why competing strategies can lead to unstable outcomes.",
+   "journal_ref": "",
+   "comment": "EMNLP 2025 Camera Ready",
+   "primary_category": "cs.LG",
+   "abs_url": "https://arxiv.org/abs/2412.04619",
+   "local_file": "2412.04619_sometimes-i-am-a-tree.pdf"
+  },
+  "2412.09810": {
+   "arxiv_id": "2412.09810",
+   "latest_version": "2",
+   "title": "The Complexity Dynamics of Grokking",
+   "authors": [
+    "Branton DeMoss",
+    "Silvia Sapora",
+    "Jakob Foerster",
+    "Nick Hawes",
+    "Ingmar Posner"
+   ],
+   "published": "2024-12-13T02:57:59Z",
+   "updated": "2025-08-21T12:59:05Z",
+   "summary": "We demonstrate the existence of a complexity phase transition in neural networks by studying the grokking phenomenon, where networks suddenly transition from memorization to generalization long after overfitting their training data. To characterize this phase transition, we introduce a theoretical framework for measuring complexity based on rate-distortion theory and Kolmogorov complexity, which can be understood as principled lossy compression for networks. We find that properly regularized networks exhibit a sharp phase transition: complexity rises during memorization, then falls as the network discovers a simpler underlying pattern that generalizes. In contrast, unregularized networks remain trapped in a high-complexity memorization phase. We establish an explicit connection between our complexity measure and generalization bounds, providing a theoretical foundation for the link between lossy compression and generalization. Our framework achieves compression ratios 30-40x better than naïve approaches, enabling precise tracking of complexity dynamics. Finally, we introduce a regularization method based on spectral entropy that encourages networks toward low-complexity representations by penalizing their intrinsic dimension.",
+   "journal_ref": "Physica D: Nonlinear Phenomena 482 (2025) 134859",
+   "comment": "",
+   "primary_category": "cs.LG",
+   "abs_url": "https://arxiv.org/abs/2412.09810",
+   "local_file": "2412.09810_complexity-dynamics-DeMoss2024.pdf"
+  },
+  "2501.04697": {
+   "arxiv_id": "2501.04697",
+   "latest_version": "2",
+   "title": "Grokking at the Edge of Numerical Stability",
+   "authors": [
+    "Lucas Prieto",
+    "Melih Barsbey",
+    "Pedro A. M. Mediano",
+    "Tolga Birdal"
+   ],
+   "published": "2025-01-08T18:58:48Z",
+   "updated": "2025-05-19T11:02:53Z",
+   "summary": "Grokking, the sudden generalization that occurs after prolonged overfitting, is a surprising phenomenon challenging our understanding of deep learning. Although significant progress has been made in understanding grokking, the reasons behind the delayed generalization and its dependence on regularization remain unclear. In this work, we argue that without regularization, grokking tasks push models to the edge of numerical stability, introducing floating point errors in the Softmax function, which we refer to as Softmax Collapse (SC). We demonstrate that SC prevents grokking and that mitigating SC enables grokking without regularization. Investigating the root cause of SC, we find that beyond the point of overfitting, the gradients strongly align with what we call the naïve loss minimization (NLM) direction. This component of the gradient does not alter the model's predictions but decreases the loss by scaling the logits, typically by scaling the weights along their current direction. We show that this scaling of the logits explains the delay in generalization characteristic of grokking and eventually leads to SC, halting further learning. To validate our hypotheses, we introduce two key contributions that address the challenges in grokking tasks: StableMax, a new activation function that prevents SC and enables grokking without regularization, and $\\perp$Grad, a training algorithm that promotes quick generalization in grokking tasks by preventing NLM altogether. These contributions provide new insights into grokking, elucidating its delayed generalization, reliance on regularization, and the effectiveness of existing grokking-inducing methods. Code for this paper is available at https://github.com/LucasPrietoAl/grokking-at-the-edge-of-numerical-stability.",
+   "journal_ref": "",
+   "comment": "",
+   "primary_category": "cs.LG",
+   "abs_url": "https://arxiv.org/abs/2501.04697",
+   "local_file": "2501.04697_numerical-stability-Prieto2025.pdf"
+  },
+  "2502.01774": {
+   "arxiv_id": "2502.01774",
+   "latest_version": "1",
+   "title": "Grokking Explained: A Statistical Phenomenon",
+   "authors": [
+    "Breno W. Carvalho",
+    "Artur S. d'Avila Garcez",
+    "Luís C. Lamb",
+    "Emílio Vital Brazil"
+   ],
+   "published": "2025-02-03T19:28:11Z",
+   "updated": "2025-02-03T19:28:11Z",
+   "summary": "Grokking, or delayed generalization, is an intriguing learning phenomenon where test set loss decreases sharply only after a model's training set loss has converged. This challenges conventional understanding of the training dynamics in deep learning networks. In this paper, we formalize and investigate grokking, highlighting that a key factor in its emergence is a distribution shift between training and test data. We introduce two synthetic datasets specifically designed to analyze grokking. One dataset examines the impact of limited sampling, and the other investigates transfer learning's role in grokking. By inducing distribution shifts through controlled imbalanced sampling of sub-categories, we systematically reproduce the phenomenon, demonstrating that while small-sampling is strongly associated with grokking, it is not its cause. Instead, small-sampling serves as a convenient mechanism for achieving the necessary distribution shift. We also show that when classes form an equivariant map, grokking can be explained by the model's ability to learn from similar classes or sub-categories. Unlike earlier work suggesting that grokking primarily arises from high regularization and sparse data, we demonstrate that it can also occur with dense data and minimal hyper-parameter tuning. Our findings deepen the understanding of grokking and pave the way for developing better stopping criteria in future training processes.",
+   "journal_ref": "",
+   "comment": "",
+   "primary_category": "cs.LG",
+   "abs_url": "https://arxiv.org/abs/2502.01774",
+   "local_file": "2502.01774_statistical-phenomenon-2025.pdf"
+  },
+  "2504.03162": {
+   "arxiv_id": "2504.03162",
+   "latest_version": "2",
+   "title": "Beyond Progress Measures: Theoretical Insights into the Mechanism of Grokking",
+   "authors": [
+    "Zihan Gu",
+    "Ruoyu Chen",
+    "Hua Zhang",
+    "Yue Hu",
+    "Xiaochun Cao"
+   ],
+   "published": "2025-04-04T04:42:38Z",
+   "updated": "2025-04-14T08:32:27Z",
+   "summary": "Grokking, referring to the abrupt improvement in test accuracy after extended overfitting, offers valuable insights into the mechanisms of model generalization. Existing researches based on progress measures imply that grokking relies on understanding the optimization dynamics when the loss function is dominated solely by the weight decay term. However, we find that this optimization merely leads to token uniformity, which is not a sufficient condition for grokking. In this work, we investigate the grokking mechanism underlying the Transformer in the task of prime number operations. Based on theoretical analysis and experimental validation, we present the following insights: (i) The weight decay term encourages uniformity across all tokens in the embedding space when it is minimized. (ii) The occurrence of grokking is jointly determined by the uniformity of the embedding space and the distribution of the training dataset. Building on these insights, we provide a unified perspective for understanding various previously proposed progress measures and introduce a novel, concise, and effective progress measure that could trace the changes in test loss more accurately. Finally, to demonstrate the versatility of our theoretical framework, we design a dedicated dataset to validate our theory on ResNet-18, successfully showcasing the occurrence of grokking. The code is released at https://github.com/Qihuai27/Grokking-Insight.",
+   "journal_ref": "",
+   "comment": "",
+   "primary_category": "cs.LG",
+   "abs_url": "https://arxiv.org/abs/2504.03162",
+   "local_file": "2504.03162_beyond-progress-measures-2025.pdf"
+  },
+  "2605.09724": {
+   "arxiv_id": "2605.09724",
+   "latest_version": "3",
+   "title": "How Large Must a Model Be to Grok? A competition between memorisation and generalisation timescales",
+   "authors": [
+    "Yiding Song",
+    "Hanming Ye"
+   ],
+   "published": "2026-05-10T19:47:39Z",
+   "updated": "2026-11-14T23:53:35Z",
+   "summary": "Despite a known dependence between grokking and model parameter count, how model capacity shapes grokking remains an open question. Focusing on small Transformers and modular arithmetic, we give a quantitative account of the relationship between model capacity and grokking as a competition between two timescales: generalisation ($T_{\\text{gen}}$) and memorisation ($T_{\\text{mem}}$). Building on prior formalisms for the empirical information capacity of Transformers, we define and measure $T_{\\text{gen}}$ on modular arithmetic datasets and $T_{\\text{mem}}$ on random-label datasets of equivalent complexity, and show that their intersection correlates with model sizes where consistent grokking begins. We also observe empirical laws for $T_{\\text{gen}}$ and $T_{\\text{mem}}$ as models and datasets scale, motivating their forms theoretically and finding that our model of $T_{\\text{mem}}$ is consistent with prior observations that larger models tend to memorise faster. Moreover, extrapolating our empirical timescale laws predicted the existence of datasets for which no model of any size would consistently grok, a pattern supported on the modular arithmetic datasets of larger primes, demonstrating that our framework can make qualitative predictions out-of-distribution.",
+   "journal_ref": "",
+   "comment": "Published at the 40th Conference on Neural Information Processing Systems (NeurIPS 2026)",
+   "primary_category": "cs.LG",
+   "abs_url": "https://arxiv.org/abs/2605.09724",
+   "local_file": "2605.09724_model-capacity-determines-grokking.pdf"
+  },
+  "2607.12735": {
+   "arxiv_id": "2607.12735",
+   "latest_version": "1",
+   "title": "What Makes a Representational Prior Work? Feature Families, Label-Free Invariances, and Critical Windows in Grokking",
+   "authors": [
+    "Gunner Levi Howe"
+   ],
+   "published": "2026-07-14T13:06:44Z",
+   "updated": "2026-07-14T13:06:44Z",
+   "summary": "Companion work showed the grokking delay is causally the time to form task-structured representations, injectable via a contrastive prior. Here we characterize what makes such a prior work, across four axes, in 188 new runs. Content: a coherent, learnable prior built from the wrong feature family (magnitude bands) blocks generalization like a random partition (1/15 vs 0/20 grok; $p=0.43$ between them), confirming the companion's prediction that priors act at the level of the circuit's features. Supervision: a fully label-free invariance prior -- positives are commuted pairs $(a,b)\\sim(b,a)$ only -- generalizes in 15/15 runs at a median $2.7\\times$ speedup, more reliably than the label-supervised prior itself ($p=0.038$), and combined with a weight-norm clamp yields the strongest method we test (median $17\\times$, 5/5) -- strongest meaning reliably fast: plain cross-entropy with a clamp matches this speed only at the exact critical norm, while the prior keeps it fast across the entire clamp range. Timing: the prior is only needed early -- applied solely during the first 2000 epochs (4% of budget) it generalizes 10/10 at $2.7\\times$, beating continuous application (8/10, $1.25\\times$) and a duration-matched later window ($2.1\\times$). Setting: the dissociation replicates on modular multiplication and across depths and normalization variants, and a clamp sweep quantifies the companion's central claim: structure injection flattens the weight-norm delay-law exponent about 17-fold (plain cross-entropy slows $31\\times$ per +10 norm units, a lower bound as higher cells are censored, versus $1.22\\times$ with the prior). Honest boundary: tasks that generalize before memorizing have no delay to control. Feature-family alignment decides whether a prior permits generalization; invariance content suffices for acceleration without labels; a brief early window captures nearly all of the benefit.",
+   "journal_ref": "",
+   "comment": "",
+   "primary_category": "cs.LG",
+   "abs_url": "https://arxiv.org/abs/2607.12735",
+   "local_file": "2607.12735_representational-prior-grokking.pdf"
+  }
+ },
+ "non_arxiv_files": [
+  "ACL2023_simplicity-bias-sparse-boolean-parity.pdf",
+  "EMNLP2024_semantic-training-signals-hierarchical.pdf",
+  "ICLR2026_grokking-in-pretraining.pdf",
+  "NAACL2025_lm-grok-to-copy.pdf",
+  "PMLR2026_masked-diffusion-kparity.pdf",
+  "ResSquare2026_grokking-discrete-log.pdf",
+  "survey-grokking-ACM Computing Surveys 2026.pdf"
+ ],
+ "errors": []
+}

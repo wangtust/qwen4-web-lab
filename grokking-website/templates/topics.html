@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}研究专题总览｜Grokking 研究导读{% endblock %}
+
+{% block body %}
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="{{ rel }}index.html">首页</a><span class="sep">›</span>研究专题
+</nav>
+
+<h1>研究专题</h1>
+<p class="lede">
+  按研究问题组织的六个专题。专题是<strong>编辑归类</strong>：依据论文实际研究内容划分，一篇论文可属于多个专题；
+  论文间的「明确引用」关系在各详情页单独标注，不与编辑归类混同。
+</p>
+
+<div class="routes" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+  {% for t in topics %}
+  <a class="route-card" data-accent="{{ loop.cycle('train','test','teal') }}" href="{{ rel }}pages/topic-{{ t.slug }}.html">
+    <span class="route-no">{{ t.slug }} · {{ t.count }} 篇</span>
+    <h3>{{ t.title }}</h3>
+    <span class="route-sub">{{ t.blurb }}</span>
+    <span class="route-go">打开专题 →</span>
+  </a>
+  {% endfor %}
+</div>
+
+<div class="plateau-break" aria-hidden="true"></div>
+
+<h2>两篇深读</h2>
+<p class="lede">以 CLOSE-READINGS.md 为线索、已回原文逐项核对的两篇：</p>
+<ul>
+  {% for p in papers if 'readings' in p.topics %}
+  <li><a href="{{ rel }}pages/paper-{{ p.id }}.html"><strong>{{ p.short_title }}</strong></a>（{{ p.year }}，{{ p.venue }}）—— {{ p.editor_note }}</li>
+  {% endfor %}
+</ul>
+{% endblock %}

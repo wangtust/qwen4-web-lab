@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 2 章 性能边界 · 并行计算理论与算法</title>
+<meta name="description" content="推导 T_p ≥ max(W/p, S)；贪心调度上界与 Brent 定理；工作效率、加速比、Amdahl 定律、Gustafson 定律、强弱扩展。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%3E%3Cpath%20d=%27M4%204L12%2012%27%20stroke=%27%231d2733%27/%3E%3Ccircle%20cx=%274%27%20cy=%274%27%20r=%272.6%27%20fill=%27%23bf3f2b%27/%3E%3Ccircle%20cx=%2712%27%20cy=%2712%27%20r=%272.6%27%20fill=%27%23177066%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/css/main.css">
+<link rel="stylesheet" href="../assets/css/viz.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark">⫴</span> 并行计算理论与算法</a>
+    <nav class="ch-nav" data-nav aria-label="章节导航"></nav>
+    <label style="font-size:0.78rem;color:var(--ink-3);white-space:nowrap;display:inline-flex;align-items:center;gap:0.3em" title="减少动态效果">
+      <input type="checkbox" id="rm-toggle"> 减少动效
+    </label>
+  </div>
+</header>
+
+<main class="wrap">
+
+<div class="chapter-head">
+  <div class="kicker">第 02 章 · PERFORMANCE LIMITS</div>
+  <h1>性能边界：加处理器到底能快多少</h1>
+  <div class="subtitle">下界、上界与两条定律——先学会「不可能」，再谈「可能」</div>
+  <div class="ch-meta">先修：第 1 章（W、S、DAG） · 本章图解：DAG 与处理器调度、<span class="term" data-term="加速比">加速比</span>计算器 · 引用见页底与 <a href="sources.html">资料来源页</a></div>
+</div>
+
+<div class="toc-box prose">
+  <div class="toc-title">本章目录</div>
+  <ol>
+    <li><a href="#sec-2-1">引子：为什么 64 台不如想象中快</a></li>
+    <li><a href="#sec-2-2">单位成本模型与两个下界</a></li>
+    <li><a href="#sec-2-3">上界：<span class="term" data-term="贪心调度">贪心调度</span>与 Brent 定理</a></li>
+    <li><a href="#sec-2-4">图解：DAG 与处理器调度</a></li>
+    <li><a href="#sec-2-5">三个效率：加速比、<span class="term" data-term="并行效率">并行效率</span>、<span class="term" data-term="工作效率">工作效率</span></a></li>
+    <li><a href="#sec-2-6">Amdahl 定律（固定规模）</a></li>
+    <li><a href="#sec-2-7">Gustafson 定律（扩大规模）</a></li>
+    <li><a href="#sec-2-8"><span class="term" data-term="强扩展 / 弱扩展">强扩展与弱扩展</span>：同一问题两种问法</a></li>
+    <li><a href="#sec-2-9">练习</a></li>
+  </ol>
+</div>
+
+<h2 id="sec-2-1"><span class="sec-no">2.1</span>引子：为什么 64 台不如想象中快</h2>
+<div class="prose">
+  <p>第 1 章的树形归约里，8 个数求和只要 3 轮。直觉上：把 1024 个数交给 1024 个处理器，是不是 1 轮就完事？不是。每个处理器至少要先读到自己那部分数据，而「读哪个数」本身往往依赖前一步的结果；更常见的是，算法里总有一段天生串行的活（初始化、收尾、依赖链）。这一章我们给「快多少」建立<b>上下界</b>：下界告诉你任何调度方案都逃不掉多少时间，上界告诉你好调度至少能做多快。两者夹逼，就是并行算法设计的活动空间。</p>
+  <p>本章的模型是<b>单位成本模型</b>（unit-cost model）：每个基本操作耗时 1 个时间单位，处理器无限快、无通信开销、无内存层级。这是理论抽象——第 8 章会把这些假设一条条拆开，看真实机器付出什么代价。先学会在抽象里推理，才能在具体机器上推理。</p>
+</div>
+
+<h2 id="sec-2-2"><span class="sec-no">2.2</span>单位成本模型与两个下界</h2>
+<div class="prose">
+  <p>设算法的工作量为 <span class="m">W</span>（全部基本操作总数），跨度为 <span class="m">S</span>（最长依赖链长度，即关键路径），处理器数为 <span class="m">p</span>。那么任何调度方案（无论多聪明）的执行时间 <span class="m">T<sub>p</sub></span> 满足：</p>
+  <div class="formula accent">T<sub>p</sub> ≥ max( W/p,&nbsp; S )<span class="fm-label">并行时间下界（观察 8.1 <sup class="src" data-src="S2"><a href="sources.html#S2">[S2]</a></sup>）：工作量论证 + 关键路径论证</span></div>
+  <p><b>工作量论证</b>：总共 <span class="m">W</span> 个操作，每个处理器每步至多执行 1 个，<span class="m">p</span> 个处理器每步至多 <span class="m">p</span> 个，故至少需要 <span class="m">W/p</span> 步。<b>关键路径论证</b>：跨度为 <span class="m">S</span> 的依赖链上，任何两个相邻操作必须串行执行，故至少 <span class="m">S</span> 步。两个论证互相独立，取最大。</p>
+  <div class="callout key">
+    <span class="callout-title">这两个下界分别对应两种「加处理器无效」</span>
+    W/p 项主导时：活太多、处理器太少——加处理器有效，直到 W/p 降到 S 以下。S 项主导时：依赖链太长——再加处理器也无法缩短关键路径，加速比饱和于 W/S（平均并行度）。第 1 章说 W/S 是「最多能有效利用的处理器数」，严格说法就是：<b>p 超过 W/S 后，下界不再下降</b>。
+  </div>
+  <p>注意下界是对<b>该算法</b>说的：换一种算法（更少的操作、更短的链），下界可以更低。所以「W 与最佳顺序算法成本的区别」很重要——W 是这个并行算法自己的总操作数，不一定等于最佳顺序算法的时间（见 2.5 节工作效率）。</p>
+</div>
+
+<h2 id="sec-2-3"><span class="sec-no">2.3</span>上界：贪心调度与 Brent 定理</h2>
+<div class="prose">
+  <p>下界回答了「至少多快」，上界回答「好调度至少多快」。<b>贪心调度</b>（greedy / list scheduling）：任何时刻，只要处理器空闲且存在就绪任务（所有前驱已完成），就执行它——处理器绝不空等。</p>
+  <div class="formula">T<sub>greedy</sub> ≤ W/p + S<span class="fm-label">定理 8.1 <sup class="src" data-src="S2"><a href="sources.html#S2">[S2]</a></sup>：任何 p-贪心调度不超过此界，且总在下界 max(W/p, S) 的 2 倍以内（2-近似）</span></div>
+  <p><b>证明思路</b>（<sup class="src" data-src="S2"><a href="sources.html#S2">[S2]</a></sup> §8.4）：把每一步分成两类——「忙碌步」（p 个处理器全满）与「不完整步」（至少一个处理器空闲）。忙碌步至多 ⌊W/p⌋ 步（每步至多消耗 p 个工作量）。不完整步至多 S 步：设某不完整步开始前第一个仍有未完成顶点的层级为 j，则第 j−1 层已全部完成，第 j 层顶点全部就绪，贪心调度会在这一轮取完该层所有剩余顶点——而这样的层级只有 S 个。两类相加即得。</p>
+  <p>更紧的版本来自 <b>Brent 定理</b>（引理 2 的原始形式，1974）<sup class="src" data-src="S9"><a href="sources.html#S9">[S9]</a></sup>：</p>
+  <div class="formula">T<sub>p</sub> ≤ S + (W − S)/p = W/p + S·(1 − 1/p)<span class="fm-label">Brent 引理：若计算在无限处理器下需 t 步、共 q 次操作，则 p 处理器可在 t + (q−t)/p 步内完成</span></div>
+  <p>与定理 8.1 相比，Brent 界把 S 的系数从 1 降到 (1 − 1/p)，更紧但相差至多一个常数因子。<b>适用条件</b>（两条都要记住）：① 单位成本步（每个操作耗时相同）；② 调度是贪心的或按 Brent 模拟方式进行的——对「最优调度」没有这种保证：<b>求最少步数的调度本身是 NP-hard</b><sup class="src" data-src="S15"><a href="sources.html#S15">[S15]</a></sup>。所以实用系统（Cilk、TBB 等）追求的是「有保证的近似」：贪心/窃取类调度器，界在最优的 2 倍以内（工作窃取的 probabilistic 版本见第 7 章定理 8.3<sup class="src" data-src="S2"><a href="sources.html#S2">[S2]</a></sup>）。</p>
+  <div class="callout">
+    <span class="callout-title">15-210 教材的煮蛋例子 <sup class="src" data-src="S3"><a href="sources.html#S3">[S3]</a></sup></span>
+    30 个蛋、每个 5 分钟：工作量 W = 150 分钟，跨度 S = 5 分钟（所有蛋可以同时煮）。3 个厨师时：下界 W/p = 50，贪心上界 150/3 + 5 = 55 分钟。实际每人煮 10 个、50 分钟完成——贴着下界。这个例子里「煮蛋」互不依赖，所以并行度几乎拉满；换成一锅只能煮 5 个的锅（依赖/容量约束），上界就不再紧。
+  </div>
+</div>
+
+<h2 id="sec-2-4"><span class="sec-no">2.4</span>图解：DAG 与处理器调度</h2>
+<div class="prose">
+  <p>下面的面板是本章第一个必做图解：左边是任务依赖 DAG（红色节点/边 = 关键路径，青色 = 已完成），右边是每个处理器的时间线（斜纹 = 空闲，悬停看空闲原因）。<b>改变 p</b>，观察：就绪集如何变化、空闲是「无任务可跑」还是「任务不够分」、实际调度长度与下界 max(W/p, S)、上界 W/p + S 的关系。把 DAG 换成「链」：S = W，加处理器完全无效；换成「求和树」：W/S ≈ n/log n，扩展性好得多。</p>
+</div>
+<div id="viz-dag"></div>
+
+<h2 id="sec-2-5"><span class="sec-no">2.5</span>三个效率：加速比、并行效率、工作效率</h2>
+<div class="prose">
+  <p>评价一个并行算法有三个互相独立的角度，混用会得出错误结论：</p>
+  <div class="formula">加速比 speedup = T<sub>1</sub> / T<sub>p</sub><span class="fm-label">快了多少倍。T₁ 取「同一并行算法在 1 个处理器上」的时间时，它等于 W（单位成本模型）</span></div>
+  <div class="formula">并行效率 parallel efficiency = 加速比 / p = T<sub>1</sub> / (p·T<sub>p</sub>)<span class="fm-label">处理器是否被用满。= 1 当且仅当完美加速</span></div>
+  <div class="formula">工作（处理器）效率 work efficiency = W<sub>best</sub> / (p·T<sub>p</sub>)<span class="fm-label">分子取「同一问题最佳顺序算法」的成本时，衡量总代价是否浪费</span></div>
+  <p><b>关键区分</b>：加速比的分子是<b>这个并行算法自己</b>的顺序版本 W；工作效率的分子是<b>最佳顺序算法</b>的成本。一个并行算法可能加速比不错（比自己的顺序版快），但比最佳顺序算法做的总功多得多——比如 Hillis–Steele 扫描做了 ~n log n 次加法，而顺序扫描只要 n−1 次（第 4 章）。这类算法称为<b>非工作高效</b>（work-inefficient）。定义（<sup class="src" data-src="S3"><a href="sources.html#S3">[S3]</a></sup> Def 2.2）：</p>
+  <div class="callout key">
+    <span class="callout-title">工作高效算法（work-efficient）</span>
+    并行算法的工作量与「解同一问题的最佳顺序算法」同阶。设计原则（<sup class="src" data-src="S3"><a href="sources.html#S3">[S3]</a></sup> §3.2）：<b>先减工作，再降跨度</b>——工作量反映处理器-时间总乘积（能耗、成本），跨度反映可扩展性上限。有时值得牺牲一点工作换大幅跨度（如 Hillis–Steele 用 log n 倍工作换最简结构），但要清楚自己交换的是什么。
+  </div>
+</div>
+
+<h2 id="sec-2-6"><span class="sec-no">2.6</span>Amdahl 定律（固定规模）</h2>
+<div class="prose">
+  <p>设算法中比例为 <span class="m">f</span> 的部分必须串行（或无法并行化），其余 (1−<span class="m">f</span>) 可完美并行。<b>固定问题规模</b>，用 <span class="m">p</span> 个处理器：</p>
+  <div class="formula accent">Speedup(p) = 1 / ( f + (1−f)/p )<span class="fm-label">Amdahl 定律 <sup class="src" data-src="S11"><a href="sources.html#S11">[S11]</a></sup>，表述见 <sup class="src" data-src="S10"><a href="sources.html#S10">[S10]</a></sup></span></div>
+  <div class="formula">lim<sub>p→∞</sub> Speedup(p) = 1/f<span class="fm-label">串行 fraction 决定天花板：f = 5% → 上限 20；f = 1% → 上限 100</span></div>
+  <p>推导：总时间 = 串行部分 f·T₁ + 并行部分 (1−f)·T₁/p；除以 T₁/p 即得。直觉：串行部分是「一根无法切分的香肠」，p 个人分剩下 (1−f) 的部分，但那根香肠还是得一个人吃。</p>
+  <table class="data">
+    <caption>Amdahl 加速比（固定规模）：f 的影响远大于 p</caption>
+    <thead><tr><th class="num">f</th><th class="num">p=4</th><th class="num">p=16</th><th class="num">p=64</th><th class="num">p=256</th><th class="num">p→∞ 上限</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1%</td><td class="num">3.94</td><td class="num">13.9</td><td class="num">39.4</td><td class="num">96.2</td><td class="num">100</td></tr>
+      <tr><td class="num">5%</td><td class="num">3.48</td><td class="num">9.14</td><td class="num">16.5</td><td class="num">19.5</td><td class="num">20</td></tr>
+      <tr><td class="num">10%</td><td class="num">3.08</td><td class="num">6.56</td><td class="num">9.01</td><td class="num">9.56</td><td class="num">10</td></tr>
+      <tr><td class="num">25%</td><td class="num">2.29</td><td class="num">3.48</td><td class="num">3.94</td><td class="num">4.0</td><td class="num">4</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="sec-2-7"><span class="sec-no">2.7</span>Gustafson 定律（扩大规模）</h2>
+<div class="prose">
+  <p>Amdahl 的假设是「问题规模固定」。但实际中人们<b>用更多的处理器去做更大的问题</b>，而不是把同样的问题切得更碎。Gustafson（1988）<sup class="src" data-src="S10"><a href="sources.html#S10">[S10]</a></sup> 的观察：<b>运行时间恒定、问题规模随 p 放大</b>。设放大后总时间里串行部分占比 σ，则</p>
+  <div class="formula accent">Speedup<sub>scaled</sub>(p) = p − σ·(p − 1)<span class="fm-label">Gustafson 定律：加速比随 p 近似线性增长，只被 σ 打折扣</span></div>
+  <p>推导：固定时间 T。1 个处理器做 W₁ = T 的工作；p 个处理器在同样时间做 W_p = p·T − σ·(p−1)·T（串行部分仍只够 1 份）。加速比 = W_p/W₁ = p − σ(p−1)。σ = 5%、p = 100 时加速比 95.05——而不是 Amdahl 的 16.8。</p>
+  <div class="callout warn">
+    <span class="callout-title">两条定律不是对错之争，是假设之争</span>
+    Amdahl 回答「同样的活，加人快多少」；Gustafson 回答「同样的时间，加人能干多大的活」。Gustafson 本人强调：这不是推翻 Amdahl，而是指出「问题规模恒定」的假设与大规模并行的实际用法不符<sup class="src" data-src="S10"><a href="sources.html#S10">[S10]</a></sup>。判断你的场景更像哪个：交互延迟敏感（响应时间必须短）→ 接近 Amdahl；吞吐型（算完就行、问题可以更大）→ 接近 Gustafson。
+  </div>
+</div>
+
+<h2 id="sec-2-8"><span class="sec-no">2.8</span>强扩展与弱扩展：同一问题两种问法</h2>
+<div class="prose">
+  <p>扩展性（scaling）实验就是上述两种问法的制度化：</p>
+  <ul>
+    <li><b>强扩展</b>（strong scaling）：固定问题规模 n，增加 p，看时间是否下降为 T₁/p。理想曲线水平；受 Amdahl 与 S 下界约束。适合「响应时间」型应用。</li>
+    <li><b>弱扩展</b>（weak scaling）：固定每处理器工作量（n ∝ p），增加 p，看时间是否保持恒定。理想曲线水平；受 Gustafson 逻辑约束。适合「吞吐量」型应用。</li>
+  </ul>
+  <p><b>用同一问题演示</b>：10<sup>6</sup> 个数的树形归约，W ≈ 10<sup>6</sup>，S = 20（⌈log₂ 10⁶⌉）。</p>
+  <ul class="tight">
+    <li>强扩展视角：p 从 1 加到 10<sup>4</sup>，T<sub>p</sub> 下界从 10<sup>6</sup> 降到 100——但 p 超过 W/S = 5×10<sup>4</sup> 后下界停在 S = 20，不再下降。</li>
+    <li>弱扩展视角：p = 10<sup>4</sup> 时把 n 放大到 10<sup>10</sup>（每处理器仍 10<sup>6</sup> 个数），W = 10<sup>10</sup>，S = 34，T<sub>p</sub> 下界 = max(10<sup>6</sup>, 34) = 10<sup>6</sup>——与 p = 1 时做 10<sup>6</sup> 个数相同。时间恒定，问题变大 10<sup>4</sup> 倍：这就是弱扩展的理想形态，也是 Gustafson 定律的实验版。</li>
+  </ul>
+  <p>下面的计算器把两条曲线画在一起：拖动 f / σ / p，读出现行加速比与并行效率。</p>
+</div>
+<div id="viz-scaling"></div>
+
+<h2 id="sec-2-9"><span class="sec-no">2.9</span>练习</h2>
+<div class="prose">
+  <p>每题先<b>预测</b>（填入答案再点检查），再展开提示与解答。预测不是形式——先猜再验证才能暴露直觉里的漏洞。</p>
+</div>
+
+<div class="exercise">
+  <div class="ex-head"><span class="ex-tag">练习 2-1</span>预测下界</div>
+  <div class="ex-body">
+    <p class="ex-q">n = 1024 个数的树形归约（第 1 章算法）。求 W、S 与「能有效利用的最大处理器数」。</p>
+    <div class="predict"><label>我预测 S =</label><input type="text" id="ex21" data-answer="10|10 轮|10 rounds"><button class="btn" data-pc-check="ex21" data-answer="10|10 轮|10 rounds" data-pc-verdict="v21">检查</button><span class="verdict" id="v21"></span></div>
+    <details><summary>提示</summary><div class="ex-reveal">每轮元素数减半：1024 → 512 → … → 1。轮数是 2 的幂的哪个指数？有效处理器数 = W/S。</div></details>
+    <details><summary>解答</summary><div class="ex-reveal">W = n − 1 = 1023 次加法；S = ⌈log₂ 1024⌉ = 10 轮；W/S ≈ 102——最多约 100 个处理器能同时有事做。p = 200 时下界 max(1023/200, 10) = 10：加到 200 台不再更快。</div></details>
+  </div>
+</div>
+
+<div class="exercise">
+  <div class="ex-head"><span class="ex-tag">练习 2-2</span>Amdahl 计算</div>
+  <div class="ex-body">
+    <p class="ex-q">某程序 5% 的时间花在串行段。用 p = 100 个处理器（固定规模），理想并行部分完美加速，总加速比是多少？（保留两位小数）</p>
+    <div class="predict"><label>我预测加速比 =</label><input type="text" id="ex22" data-answer="16.81|16.8"><button class="btn" data-pc-check="ex22" data-answer="16.81|16.8" data-pc-verdict="v22">检查</button><span class="verdict" id="v22"></span></div>
+    <details><summary>提示</summary><div class="ex-reveal">代入 1/(f + (1−f)/p)，f = 0.05，p = 100。先算分母。</div></details>
+    <details><summary>解答</summary><div class="ex-reveal">1/(0.05 + 0.95/100) = 1/0.0595 ≈ 16.81。离上限 1/f = 20 已经不远——这就是 Amdahl 的残酷：p 从 100 加到 10000 也只到 19.8。想突破只能消灭串行段本身（改算法），不是加机器。</div></details>
+  </div>
+</div>
+
+<div class="exercise">
+  <div class="ex-head"><span class="ex-tag">练习 2-3</span>Gustafson 对照</div>
+  <div class="ex-body">
+    <p class="ex-q">同样的程序，但改成「时间固定、规模随 p 放大」的用法，放大后串行段占 σ = 5%。p = 100 时的加速比？（保留两位小数）</p>
+    <div class="predict"><label>我预测加速比 =</label><input type="text" id="ex23" data-answer="95.05|95.0|95"><button class="btn" data-pc-check="ex23" data-answer="95.05|95.0|95" data-pc-verdict="v23">检查</button><span class="verdict" id="v23"></span></div>
+    <details><summary>提示</summary><div class="ex-reveal">Speedup = p − σ(p−1)。注意 σ 是「放大后总时间」里的串行占比，不是原程序的 5%。</div></details>
+    <details><summary>解答</summary><div class="ex-reveal">100 − 0.05 × 99 = 95.05。同一份代码、同一个 σ：换一种用法（扩大规模），加速比从 16.8 变 95。这不是数字游戏——它说明「加速比」必须说清是固定规模还是扩大规模。</div></details>
+  </div>
+</div>
+
+<div class="exercise">
+  <div class="ex-head"><span class="ex-tag">练习 2-4</span>综合推导</div>
+  <div class="ex-body">
+    <p class="ex-q">某并行算法 W = 200，S = 10，在 p = 8 上实测 T₈ = 30。求：(a) 时间下界；(b) 贪心上界；(c) 以该算法自身顺序版（T₁ = W = 200）计的并行效率；(d) 若最佳顺序算法只需 100 步，工作效率是多少？(e) 实测值与下界的差距说明了什么？</p>
+    <div class="predict"><label>我预测 (c) 并行效率 =</label><input type="text" id="ex24" data-answer="0.833|0.83|83.3%|0.8333"><button class="btn" data-pc-check="ex24" data-answer="0.833|0.83|83.3%|0.8333" data-pc-verdict="v24">检查</button><span class="verdict" id="v24"></span></div>
+    <details><summary>提示</summary><div class="ex-reveal">(a) max(W/p, S)；(b) W/p + S；(c) 加速比 = T₁/Tₚ，再除以 p；(d) 分子换成最佳顺序成本；(e) 对比下界的构成。</div></details>
+    <details><summary>解答</summary><div class="ex-reveal">(a) max(25, 10) = 25；(b) 25 + 10 = 35；实测 30 落在 [25, 35] 内，与理论一致。(c) 加速比 = 200/30 ≈ 6.67，并行效率 = 6.67/8 ≈ 0.833；(d) 工作效率 = 100/(8×30) ≈ 0.417——并行版做的总功是最佳顺序版的 2 倍，效率损失明显；(e) 30 − 25 = 5 轮的差距来自依赖造成的强制空闲：W/p 项要求每轮 8 个任务全满，但就绪任务经常不足 8 个（关键路径附近的结构性空闲）。可以用本章的 DAG 图解构造一个具体 DAG 验证这 5 轮从哪里来。</div></details>
+  </div>
+</div>
+
+<div class="exercise">
+  <div class="ex-head"><span class="ex-tag">练习 2-5</span>讨论：什么时候加处理器无效？</div>
+  <div class="ex-body">
+    <p class="ex-q">总结本章，说出三种「增加处理器收效甚微」的机制，各举一个本站学过的算法例子。</p>
+    <details><summary>提示</summary><div class="ex-reveal">分别对应：下界的 S 项、Amdahl 的 f、以及 W 本身太大（工作不高效/通信开销）。</div></details>
+    <details><summary>解答</summary><div class="ex-reveal">① 跨度主导：S ≥ W/p，关键路径锁死时间——例：链式 DAG（第 2 章图解的「链」预设）、顺序依赖的递归；② 串行 fraction：f &gt; 0 的固定规模用法，上限 1/f——例：含全局锁或全局归约收尾的程序；③ 总工作量太大或增长快于并行度：W/S（平均并行度）有限——例：Hillis–Steele 扫描 W ≈ n log n，处理器超过 n/log n 后边际收益递减；真实机器上还有通信项（第 8 章）让有效 W 更大。</div></details>
+  </div>
+</div>
+
+<h2 id="sec-2-10"><span class="sec-no">2.10</span>小结</h2>
+<div class="prose">
+  <ul class="tight">
+    <li>下界 T<sub>p</sub> ≥ max(W/p, S)：工作量论证 + 关键路径论证，对任何调度成立。</li>
+    <li>上界：贪心调度 ≤ W/p + S（2-近似）；Brent 引理给出更紧的 S + (W−S)/p。最优调度 NP-hard，实用系统用有保证的近似。</li>
+    <li>三个效率各有分子：加速比用自身顺序版，并行效率 = 加速比/p，工作效率用最佳顺序成本。</li>
+    <li>Amdahl（固定规模）上限 1/f；Gustafson（扩大规模）≈ p − σ(p−1)。强扩展/弱扩展是它们的实验形态。</li>
+  </ul>
+  <p>下一章换一副眼镜：这些 W、S 是在什么<b>计算模型</b>里数的？模型一变，同一操作的成本可能变——PRAM 的并发写、fork–join 的派生开销、电路的深度，各有各的账。</p>
+</div>
+
+<div class="callout">
+  <span class="callout-title">本章引用</span>
+  <span class="src" data-src="S2"><a href="sources.html#S2">[S2]</a></span> Blelloch, Dhulipala, Sun《Introduction to Parallel Algorithms》§8.3–8.5（观察 8.1、定理 8.1、定理 8.3）；
+  <span class="src" data-src="S3"><a href="sources.html#S3">[S3]</a></span> 15-210《Parallelism》Ex 2.7–2.8、Def 2.2、§3.2；
+  <span class="src" data-src="S9"><a href="sources.html#S9">[S9]</a></span> Brent 1974（引理 2）；
+  <span class="src" data-src="S10"><a href="sources.html#S10">[S10]</a></span> Gustafson 1988；
+  <span class="src" data-src="S11"><a href="sources.html#S11">[S11]</a></span> Amdahl 1967（经 S10 转引核对）；
+  <span class="src" data-src="S15"><a href="sources.html#S15">[S15]</a></span> Ullman 1975（调度 NP-hard）。
+</div>
+
+<nav class="ch-pager" aria-label="章节上下页">
+  <a href="ch01-parallelism.html"><span class="pager-label">上一页</span>← 第 1 章 并行性从哪里来</a>
+  <a href="ch03-models.html" style="text-align:right"><span class="pager-label">下一页</span>第 3 章 计算模型 →</a>
+</nav>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap" style="padding:0">
+    <p style="margin:0">并行计算理论与算法 · 静态站点，离线可用 · <a href="sources.html" style="color:inherit">资料来源</a> · <a href="glossary.html" style="color:inherit">术语表</a></p>
+  </div>
+</footer>
+
+<script src="../data/sources.js"></script>
+<script src="../data/glossary.js"></script>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/stepper.js"></script>
+<script src="../assets/js/viz/shared.js"></script>
+<script src="../assets/js/algorithms/scheduler.js"></script>
+<script src="../assets/js/viz/dag-viz.js"></script>
+<script src="../assets/js/viz/scaling-viz.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  PC.vizInit.dag(document.getElementById("viz-dag"));
+  PC.vizInit.scaling(document.getElementById("viz-scaling"));
+});
+</script>
+</body>
+</html>

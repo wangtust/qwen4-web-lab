@@ -1,0 +1,626 @@
+
+[[p.1]]
+MEASURING SHARPNESS IN GROKKING
+Jack Miller∗, Patrick Gleeson∗, Charles O’Neill, Thang Bui
+College of Engineering, Computing and Cybernetics
+The Australian National University
+Canberra
+Noam Levi
+School of Physics and Astronomy
+Tel-Aviv University
+Tel-Aviv, Israel
+ABSTRACT
+Neural networks sometimes exhibit grokking, a phenomenon where perfect or
+near-perfect performance is achieved on a validation set well after the same per-
+formance has been obtained on the corresponding training set. In this workshop
+paper, we introduce a robust technique for measuring grokking, based on fitting
+an appropriate functional form. We then use this to investigate the sharpness of
+transitions in training and validation accuracy under two settings. The first setting
+is the theoretical framework developed by Levi et al. (2023) where closed form
+expressions are readily accessible. The second setting is a two-layer MLP trained
+to predict the parity of bits, with grokking induced by the concealment strategy of
+Miller et al. (2023). We find that trends between relative grokking gap and grokking
+sharpness are similar in both settings when using absolute and relative measures of
+sharpness. Reflecting on this, we make progress toward explaining some trends
+and identify the need for further study to untangle the various mechanisms which
+influence the sharpness of grokking.
+1
+Introduction
+After the recent discovery of grokking in transformers completing algorithmic tasks (Power et al.,
+2022), many have worked to better understand the phenomenon (Barak et al., 2022; Žunkoviˇc &
+Ilievski, 2022; Davies et al., 2023; Levi et al., 2023; Liu et al., 2023; Lyu et al., 2023; Miller et al.,
+2023; Nanda et al., 2023; Varma et al., 2023). Grokking has now been demonstrated in multilayer
+perceptrons (MLPs) (Merrill et al., 2023), Gaussian processes (GPs) (Miller et al., 2023) and linear
+regression (Miller et al., 2023; Levi et al., 2023), as well as on non-algorithmic tasks (Liu et al.,
+2023). Recent theoretical work has also shown that grokking can be provably induced in linear
+student-teacher models (Levi et al., 2023) and homogeneous neural networks (Lyu et al., 2023).
+While considerable attention has been devoted to the delay between training and test performance in
+grokking, little has been done to examine the ‘sharpness’ (suddenness) of transitions.1 We believe this
+is an essential feature of grokking and worthy of further study. To examine sharpness, we leverage the
+fact that jumps in training and validation accuracy can often be approximated by the same functional
+form. By fitting this function, we obtain mutually consistent measures of time-to-performance and
+sharpness. This gives a principled way to study these variables across a range of settings.
+∗Jack Miller and Patrick Gleeson contributed equally to this work. Contact email jack.miller@anu.edu.au.
+1The only recent mention we could find was in Appendix B of Lyu et al. (2023).
+arXiv:2402.08946v1  [cs.LG]  14 Feb 2024
+
+[[p.2]]
+2
+Measuring Grokking
+To compare properties of the validation accuracy in grokking across tasks and architectures, we are
+interested in observing variables which are defined relative to the training accuracy, as this avoids
+sensitivity to the overall timescale or difficulty of learning. As we will see, such comparisons are
+particularly principled when the training accuracy has a similar S-shaped form to the test accuracy,
+which (we observe) is typically the case whenever the initial training jump is not immediate.
+Assumption 1 (Shared Functional Form) We assume that both Atr
+and Agen
+are well-
+approximated by the same (S-shaped) functional form f(x) up to scaling and translation
+Atr/gen(t) = atr/genf
+
+str/gen[t −t∗
+tr/gen] + θ
+
++ btr/gen,
+(1)
+where Atr/gen is the training or validation accuracy, and t is epoch. Here all parameters are scalars
+depending on the choice of f; for typical f we have a, s, t∗∈R+ and θ, b ∈R.
+Generally, parameters a and b are derived from the total accuracy jump and the baseline (i.e. random-
+chance) accuracy respectively, though their exact interpretation depends on the vertical range of f.
+Even after constraining these, we observe empirically that, for our purposes, Assumption 1 holds
+in Levi’s linear estimator model and in our MLP task.2 Further, variables s and t∗serve as natural
+measures of sharpness and jump-time respectively.
+We can see in Eq. (4) that t∗represents the occurrence-time of the jump, as measured by the particular
+accuracy
+A(t∗) = af(θ) + b =: A0.
+Notably, A0 is independent of s, t∗and whether we consider Atr or Agen.3 Thus defining jump
+time by t∗naturally reflects the traditional use of an accuracy threshold to define grokking, where
+this threshold can be modified by choosing an appropriate θ. The use of s to quantify sharpness is
+similarly principled since this variable controls the horizontal compression of the jump curve about
+t∗, and has a fixed proportionality to the accuracy gradient A′(t∗) there
+A′(t∗) = asf ′(θ).
+Under Assumption 1, we also obtain simple expressions for the relative grokking gap (m) and relative
+sharpness (Rrel) solely in terms of t∗and s respectively
+m = t∗
+gen −t∗
+tr
+t∗
+tr
+= t∗
+gen
+t∗
+tr
+−1,
+(2)
+Rrel = A′
+gen(t∗
+gen)
+A′
+tr(t∗
+tr)
+= sgen
+str
+.
+(3)
+Computing the quantities introduced above via curve-fitting has two advantages: (1) robustness to
+noise and (2) providing a natural check of the underlying assumptions (via the fitting quality). In our
+settings we choose f(x) = Erf(x) as a generic S-shaped curve. For general S-shapes, the fit is best
+in the linear region of the jump; we therefore take θ = 0, corresponding with an accuracy threshold
+at the midpoint. This also represents the maximum accuracy gradient, which we believe is the most
+intuitive measure of jump sharpness (given an S-shaped curve).
+Assumption 2 (Error Function Fitting) We assume that both Atr and Agen are well approximated
+by the functional form
+Atr/gen(t) = aErf
+
+str/gen(t −t∗
+tr/gen)
+
++ b,
+(4)
+where a and b are determined to achieve the range [c, d] of model accuracy values. Namely, a = d−c
+and b = d−c
+2 .
+2It also looks to be the case in the MNIST experiments of Liu et al. (2023) and non-MLP examples of Miller
+et al. (2023).
+3if a and b are shared which they are in the traditional cases of grokking.
+2
+
+[[p.3]]
+In this workshop paper, we study two measures of sharpness. Measure 1 is the relative sharpness Rrel
+as defined previously. Coincidentally, because the maximum gradient of Erf occurs at its midpoint,
+in this case Rrel can also be expressed as
+Rrel = maxt A′
+gen(t)
+maxt A′
+tr(t) .
+(5)
+Our second measure (Measure 2) is the absolute gradient
+Rabs = A′
+gen(t∗) = 2asgen
+√π
+.
+(6)
+which is equivalent to the maximum accuracy gradient.
+3
+Experiments
+We report trends between m and our sharpness measures in two settings. The first setting is the linear
+student teacher setup of Levi et al. (2023) which we investigate in Sec. 3.1. The second setting is the
+concealed parity prediction problem introduced by Miller et al. (2023) which is dealt with in Sec. 3.2.
+3.1
+Linear Student Teacher Setup
+Levi et al. (2023) considers linear student and teacher models in which the student is trained via
+gradient descent with a mean squared error (MSE) loss to reproduce the output of the teacher model
+under N samples of i.i.d. data drawn from N (0, Idin×din).4 In the framework, we take din, N →∞
+with λ := din/N fixed. An example is considered correctly classified if its square-loss falls below a
+threshold ϵ; the overall model accuracy is then given by
+Btr/gen = Erf
+r
+ϵ
+2Ltr/gen
+
+.
+(7)
+In this workshop paper we take ϵ = 10−10; this ensures that training performance is delayed and
+hence exhibits a similar S-shape to the generalisation accuracy. It also ensures that both jumps occur
+in the long-time limit (below).
+In the gradient flow limit (learning rate η = η0dt with dt →0, η0 ∈R+), the exact dynamics of the
+training and validation loss functions are given by
+Ltr(t) = DT
+0 e−4η0ΣtrtΣtrD0,
+Lgen = DT
+0 e−4η0ΣtrtD0,
+(8)
+where S, T ∈Rdin are the student and teacher weights respectively, D := S −T with D0 := D(t =
+0), and Σtr ∈Rdin×din denotes the training-set data covariance.
+Test-loss dynamics are given exactly in terms of the training loss by
+dLgen
+dt
+= −4η0Ltr.
+(9)
+Further, the expected training loss permits a good approximation when η0t ≫
+√
+λ which is reported
+in Eq. (10). This approximation not only allows computation of Btr(t) but also of Bgen(t) via
+integration of Eq. (9).
+Ltr(t) ≈
+e−4η0(1−
+√
+λ)2t
+16√πλ3/4(η0t)3/2 .
+(10)
+Using the expressions derived for the training and generalisation accuracies, we examined trends
+in our sharpness measures by varying λ toward 1 thus increasing m. Then for each set of training
+curves, we fit the form of Eq. (4) using a = 1
+2 and b = 1
+2. The result of this can be see in Fig. 1. One
+can also see the empirical fits of Eq. (4) in App. A and the trends in log-log space in App. B.
+4Since the framework has been described previously in the literature, we only provide a brief summary and
+refer the reader to the original paper for greater detail.
+3
+
+[[p.4]]
+1
+2
+3
+4
+5
+6
+7
+8
+Relative Grokking Gap
+5
+6
+7
+8
+9
+Measure Value
+1e
+1
+Relative Sharpness
+1
+2
+3
+4
+5
+6
+7
+8
+Relative Grokking Gap
+0.0
+0.5
+1.0
+1.5
+2.0
+1e
+5
+Absolute Sharpness
+Figure 1: Relationship between relative grokking gap and both measures under the linear framework.
+For both measures we took λ ∈[1.003, 1.1], ϵ = 10−10 and η0 = 0.01. Note that lines simply
+connect the data points and do not represent a trend. See App. B for linear trends in log-log space.
+3.2
+MLP with Concealed Parity Prediction
+Recently, Miller et al. (2023) showed that one can control the level of grokking (and thus the relative
+grokking gap) on algorithmic datasets with a 2-layer MLP. In particular, they found that adding
+spurious dimensions drawn i.i.d. from a Ber(1/2) distribution over X ∈{0, 1} (i.e. random bits)
+to input examples reliably increases the relative grokking gap. We use this technique to empirically
+explore the value of Rrel and Rabs by varying the number of spurious dimensions on the parity
+prediction problem. As with the linear case we fit Eq. (4). Unlike the linear case however, the baseline
+(random-chance) accuracy for parity prediction is 50% and we accordingly set a = 1
+4 and b = 3
+4. The
+result is presented in Fig. 2. As in the previous section, empirical fits and log-log plots can be seen in
+App. A and App. B.
+0
+2
+4
+6
+8
+10
+12
+Relative Grokking Gap
+0.25
+0.50
+0.75
+1.00
+1.25
+1.50
+1.75
+2.00
+2.25
+Measure Value
+Relative Sharpness
+0
+2
+4
+6
+8
+10
+12
+Relative Grokking Gap
+0.4
+0.6
+0.8
+1.0
+1.2
+1.4
+1.6
+1.8
+1e
+3
+Absolute Sharpness
+Figure 2: Relationship between relative grokking gap and Rrel and Rabs. Each dot represents a
+training run.
+4
+Discussion
+In this short paper, we first introduced a means of quantifying relative measures of grokking via
+fitting the same S-shaped functional form to both train- and test-accuracy curves. This gives rise
+to natural and empirically-robust measures of sharpness and jump-occurrence time, which reflect a
+given choice of accuracy threshold as in previous works. In our case, we choose the Erf function and
+accordingly measure at the halfway-accuracy point, as this represents both the sharpest point and the
+point of best fit. We then proposed two reasonable measures Rrel and Rabs to investigate sharpness.
+4
+
+[[p.5]]
+In experimental settings we found that both appeared to decrease with relative grokking gap. We now
+briefly discuss potential explanations, before concluding with directions for further work.
+One might be able to explain the sharpness decrease in the case of the MLP by applying the grokking
+mechanism hypothesised by Miller et al. (2023). One would begin by noting that solution search
+is guided by data fit and complexity. Further, one would assume that the effect of the complexity
+penalty is slower than that of data fit. In the case of low numbers of spurious dimensions, initial
+solutions may exist in regions without significant additional complexity relative to the task at hand.
+As such, when one reaches the appropriate complexity for the task, data fit is still shaping the solution
+leading to a sharper transition in validation accuracy. Alternatively, for larger spurious dimension
+counts (and thus larger m), general solutions will form later during optimisation. In these cases, it
+may be the slower complexity penalty which dominates changes in accuracy, thus resulting in a softer
+transition. Interestingly, if this logic were true, it could not be applied to the linear case which does
+not include regularisation.
+In the linear setting, relationships m(λ), Rrel/abs(λ) and hence Rrel/abs(m) can be approximated
+analytically. This may prove insightful; but for now we give a rough sketch as to why we see the
+trend we do in absolute measure by appealing to the chain rule. Indeed, we know that
+∂tA(L(t)) = ∂tL(t) · ∂LA(L).
+(11)
+We also know L(t) is of approximately exponential type (e−t/t3/2) for the long time limit and that
+∂LA(L) is approximately the same for training and generalisation at the point of grokking. Thus, as
+one increases the relative grokking gap via λ (consequently progressing along L(t)), we should get
+an approximately exponential decrease in the gradient of validation accuracy since the derivative of
+L(t) decays approximately exponentially.
+Despite providing these initial explanations for trends, there is more work to be done to validate them
+empirically in the case of the MLP or theoretically in the case of the linear estimators. In addition to
+this, there are yet further limitations to address and threads to investigate, which might further narrow
+the gap between theory and practice in this subfield of deep learning.
+1. We claimed that delayed accuracy jumps are generally S-shaped, both for training and test
+curves. Does this hold across existing works? Universality of a reasonably-sharp S-shape
+might suggest a thresholding mechanism akin to Levi et al. (2023). Our framework also
+needs extension to cases where the training jump is immediate.5
+2. We believe the parameters used to induce grokking in the linear-estimator case (λ) and MLP
+investigation (concealment) can be unified under the same framework.
+3. Can other interesting properties be extracted by fitting grokking curves, potentially using
+more exotic functional forms?
+4. Can this approach be used to identify (in)consistencies across existing works under a widely-
+applicable measure of grokking? We note that the framework generalises naturally to cases
+where final validation accuracy is not perfect.
+As a group we are continuing to work on these questions and limitations. We hope that this short
+workshop paper has demonstrated the utility of fitting error functions to grokking data and that the
+trends we have uncovered might inspire further theoretical advances to explain them.
+Supplementary Material
+Relevant code for this workshop paper can be found in the branch feat/sharpness-and-gap
+of the repository tiny-gen.
+The script for generating the results in the linear estimators
+case is scripts/sharpness-in-linear-estimators.ipynb.
+Alternatively, the rel-
+evant script for the MLP case is contained within tiny-gen.py under the function name
+experiment_sharpness_and_grokking_gap.
+5At present, our choice of 50% accuracy threshold makes the fitting work in this case (e.g. our MLP)
+5
+
+[[p.6]]
+References
+Boaz Barak, Benjamin Edelman, Surbhi Goel, Sham Kakade, Eran Malach, and Cyril Zhang. Hidden
+progress in deep learning: SGD learns parities near the computational limit. Advances in Neural
+Information Processing Systems, 35:21750–21764, 2022.
+Xander Davies, Lauro Langosco, and David Krueger. Unifying grokking and double descent, 2023.
+Noam Levi, Alon Beck, and Yohai Bar-Sinai. Grokking in linear estimators – a solvable model that
+groks without understanding, 2023.
+Ziming Liu, Eric J. Michaud, and Max Tegmark. Omnigrok: Grokking beyond algorithmic data.
+International Conference on Learning Representations, 2023.
+Kaifeng Lyu, Jikai Jin, Zhiyuan Li, Simon S. Du, Jason D. Lee, and Wei Hu. Dichotomy of early and
+late phase implicit biases can provably induce grokking, 2023.
+William Merrill, Nikolaos Tsilivis, and Aman Shukla. A tale of two circuits: Grokking as competition
+of sparse and dense subnetworks, 2023.
+Jack Miller, Charles O’Neill, and Thang Bui. Grokking beyond neural networks: An empirical
+exploration with model complexity, 2023.
+Neel Nanda, Lawrence Chan, Tom Lieberum, Jess Smith, and Jacob Steinhardt. Progress measures
+for grokking via mechanistic interpretability, 2023.
+Alethea Power, Yuri Burda, Harri Edwards, Igor Babuschkin, and Vedant Misra. Grokking: General-
+ization beyond overfitting on small algorithmic datasets, 2022.
+Vikrant Varma, Rohin Shah, Zachary Kenton, János Kramár, and Ramana Kumar. Explaining
+grokking through circuit efficiency, 2023.
+Bojan Žunkoviˇc and Enej Ilievski. Grokking phase transitions in learning local rules with gradient
+descent, 2022.
+6
+
+[[p.7]]
+A
+Empirical Evidence for Error Function Fits
+In this section, we provide two figures which demonstrate the fit of error functions to the grokking
+data we use. Note how well Eq. (4) seems to work near the midpoint which we use to measure
+sharpness and the grokking gap.
+0
+1
+2
+3
+4
+5
+1e8
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Lambda Var: 1.0
+Training Fit
+Validation Fit
+Training Accuracy
+Validation Accuracy
+0.00
+0.25
+0.50
+0.75
+1.00
+1.25
+1e7
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Lambda Var: 1.02
+0
+1
+2
+3
+4
+1e6
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Lambda Var: 1.04
+0.0
+0.5
+1.0
+1.5
+1e6
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Lambda Var: 1.05
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+1e6
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Lambda Var: 1.07
+0
+200000
+400000
+600000
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Lambda Var: 1.08
+Figure 3: Visual evidence of Eq. (4) fit in the linear estimators setting. Note for numerical reasons,
+the domain for each λ is distinct.
+0
+500
+1000
+1500
+2000
+0.5
+0.6
+0.7
+0.8
+0.9
+1.0
+Input Size: 27
+Training Fit
+Validation Fit
+Training Accuracy
+Validation Accuracy
+0
+500
+1000
+1500
+2000
+2500
+3000
+0.4
+0.5
+0.6
+0.7
+0.8
+0.9
+1.0
+Input Size: 30
+0
+500
+1000
+1500
+2000
+2500
+3000
+0.5
+0.6
+0.7
+0.8
+0.9
+1.0
+Input Size: 33
+0
+500
+1000
+1500
+2000
+2500
+3000
+0.5
+0.6
+0.7
+0.8
+0.9
+1.0
+Input Size: 36
+0
+500
+1000
+1500
+2000
+2500
+3000
+0.5
+0.6
+0.7
+0.8
+0.9
+1.0
+Input Size: 39
+0
+500
+1000
+1500
+2000
+0.4
+0.5
+0.6
+0.7
+0.8
+0.9
+1.0
+Input Size: 42
+Figure 4: Visual evidence of Eq. (4) fit in the MLP setting. Note that input size refers to the changing
+size of examples resulting from the addition of further spurious dimensions.
+7
+
+[[p.8]]
+B
+Log-Log Plots for Experiments
+Below we present the plots for the experiments on log-log scales. Additionally, we have included a
+linear fit in log-log space, the coefficients of which we report in the figures.
+100
+101
+Relative Grokking Gap
+100
+3 × 10
+1
+4 × 10
+1
+6 × 10
+1
+2 × 100
+Measure Value
+Relative Sharpness
+Regression: exp(0.57) * x^-0.55
+100
+101
+Relative Grokking Gap
+10
+3
+3 × 10
+4
+4 × 10
+4
+6 × 10
+4
+2 × 10
+3
+Absolute Sharpness
+Regression: exp(-6.58) * x^-0.49
+Figure 5: Same setting as in Fig. 2 but with a log-log scale and linear trend.
+100
+Relative Grokking Gap
+100
+5 × 10
+1
+6 × 10
+1
+7 × 10
+1
+8 × 10
+1
+9 × 10
+1
+Measure Value
+Relative Sharpness
+Regression: exp(-0.13) * x^-0.21
+100
+Relative Grokking Gap
+10
+8
+10
+7
+10
+6
+10
+5
+Absolute Sharpness
+Regression: exp(-12.27) * x^-2.97
+Figure 6: Same setting as in Fig. 1 but with a log-log scale and linear trend.
+8

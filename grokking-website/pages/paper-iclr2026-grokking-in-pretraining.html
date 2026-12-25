@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Li et al.（预训练 grokking）｜论文详情｜Grokking 研究导读</title>
+<meta name="description" content="Grokking in Pretraining? Monitor LLM&#39;s Memorization-to-Generalization Without Test（Ziyue Li 等 3 人，2026）的中文导读：研究问题、原理推导、证据与复现、结论局限、论文关系与原文定位。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script defer src="../assets/js/site.js?v=20261224"></script>
+
+</head>
+<body>
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="../index.html" aria-label="返回首页">
+      <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+        <path d="M1 8 H18 L27 23" fill="none" stroke="#C64B12" stroke-width="2.6"/>
+        <path d="M1 14 H22" fill="none" stroke="#3A6EA5" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="logo-text">Grokking 研究导读</span>
+        <span class="logo-sub">PHASE TRANSITION LAB NOTES</span>
+      </span>
+    </a>
+    <button class="btn-mini nav-toggle" aria-expanded="false" aria-controls="mainnav" onclick="
+      const n=document.getElementById('mainnav');const o=n.classList.toggle('open');
+      this.setAttribute('aria-expanded',o);">菜单</button>
+    <nav class="main" id="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../pages/route-beginner.html">入门路线</a>
+      <a href="../pages/topics.html">研究专题</a>
+      <a href="../pages/papers.html">论文索引</a>
+      <a href="../pages/figures.html">机制与实验</a>
+      <a href="../pages/timeline.html">时间线</a>
+      <a href="../pages/glossary.html">术语表</a>
+      <a href="../pages/about.html">关于与资料</a>
+    </nav>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="搜索论文 / 术语…"
+             autocomplete="off" aria-label="站内搜索"
+             data-rel="../">
+      <div class="search-results" id="search-results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="../index.html">首页</a><span class="sep">›</span><a href="../pages/papers.html">论文索引</a><span class="sep">›</span>Li et al.（预训练 grokking）
+  <span class="sep">›</span><a href="../pages/topic-boundaries.html">现象的边界</a><span class="sep">/</span><a href="../pages/topic-observe.html">怎样提前观察和加速</a>
+</nav>
+
+<h1>
+  预训练中的 Grokking？不用测试集监控 LLM 的记忆化→泛化
+  <span class="en-title">Grokking in Pretraining? Monitor LLM&#39;s Memorization-to-Generalization Without Test</span>
+</h1>
+
+<div class="badges">
+  
+  <span class="badge b-teal">本站已深读</span>
+  
+  <a class="badge b-train" href="../pages/topic-boundaries.html" style="text-decoration:none">现象的边界</a><a class="badge b-train" href="../pages/topic-observe.html" style="text-decoration:none">怎样提前观察和加速</a>
+  
+  <span class="badge">ICLR 2026 (Poster)</span>
+  <span class="badge b-amber">难度：进阶</span>
+</div>
+
+<div class="specimen" aria-label="论文元数据（已联网核验）">
+  <div class="spec-row"><span class="spec-key">作者</span><span class="spec-val">Ziyue Li, Chenrui Fan, Tianyi Zhou</span></div>
+  <div class="spec-row"><span class="spec-key">年份 / 状态</span><span class="spec-val">2026 · ICLR 2026 (Poster)</span></div>
+  
+  <div class="spec-row"><span class="spec-key">出处</span><span class="spec-val"><a href="https://openreview.net/forum?id=blfwRondjY">https://openreview.net/forum?id=blfwRondjY</a></span></div>
+  
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>ICLR2026_grokking-in-pretraining.pdf</code>（23 页）· <a href="../../ICLR2026_grokking-in-pretraining.pdf">打开本地 PDF</a></span></div>
+  <div class="spec-row"><span class="spec-key">版本备注</span><span class="spec-val">OpenReview 线上标题作 “Grokking in LLM Pretraining? Monitor Memorization-to-Generalization without Test”，与本地 PDF 首页措辞略异</span></div>
+</div>
+
+<div class="paper-layout">
+  <div class="paper-main">
+    
+    <div class="quiz" style="border-style:solid;border-left:3px solid var(--test)">
+      <div class="quiz-q">这篇论文要回答的问题</div>
+      <p style="margin-bottom:0">真实 LLM 预训练里，记忆化完成与下游能力起飞之间有没有滞后？ICLR 2026 这篇论文声称是首个系统研究，并给出无测试集（label-free）的监控指标。</p>
+    </div>
+    
+    <h2 id="sec-1"><span class="sec-no">§1</span>研究问题与贡献</h2>
+<p><strong>空缺</strong>：grokking 研究几乎全在算法数据集的小模型多 epoch 训练；<strong>真实 LLM 预训练</strong>（近单遍、跨域大规模语料）中记忆化与下游泛化的关系未被系统研究。UMD/MBZUAI 的 ICLR 2026 论文自称<strong>首个</strong>该设定研究：LLM 何时记忆化训练数据、下游泛化何时开始改善、两者滞后（lag）意味着什么；下游覆盖数学/常识推理/代码生成等多基准（<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=1">p.1</a></span> 摘要）。并提出<strong>无测试集</strong>（label-free）的监控指标（标题承诺「without Test」）。</p>
+<p><strong>设定差异</strong>（<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=1">p.1</a></span>）：与「小模型在算法数据上数千 epoch」的既有研究不同——近单遍预训练、跨域语料、多基准下游评估；判据更间接（正落入 PassUntil/Gu 警告的度量敏感区，阅读结论须核对判据定义）。</p>
+<h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
+<p><strong>滞后 = 工业级延迟泛化</strong>：语言建模损失早已很低（记忆化完成）而下游指标长期不动 → 与算法任务的「平台期」同构；无测试监控 = 用训练侧信号（记忆度指标，如训练样本拟合速度/损失曲线形态）预测下游起飞时刻。</p>
+<div class="site-math"><span class="math-kind">本站补充推导 · 记忆度代理的可手算形式</span>
+<p>设训练集第 $i$ 样本的损失序列 $\ell_i(t)$。记忆度代理 $M(t) = \frac{1}{N}\sum_i \mathbb{1}[\ell_i(t) &lt; \epsilon]$（拟合比例）。预训练中 $M(t)$ 先饱和（记忆化完成），下游基准准确率 $A(t)$ 滞后；定义 lag $= t_{A}^{\uparrow} - t_{M}^{sat}$。无测试监控的目标：用 $M(t)$ 与损失曲线二阶形态（如 $\ell_i$ 分布的偏度）回归预测 $t_A^{\uparrow}$——与 Notsawo 2306.13253 的早期曲线预测同族，但设定换成真实预训练。</p>
+</div>
+
+<h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
+<ul>
+<li><strong>近单遍预训练动态 + 滞后测量</strong>（<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=1">p.1</a></span> 摘要）；</li>
+<li><strong>无测试监控指标</strong>（<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=1">p.1</a></span> 标题/摘要）；</li>
+<li><strong>多基准下游</strong>（<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=1">p.1</a></span>）；</li>
+<li><strong>评审状态</strong>：ICLR 2026 Poster（OpenReview blfwRondjY，2026-12-24 核验）；线上标题措辞与本地 PDF 首页略异（「Grokking in LLM Pretraining?」vs「Grokking in Pretraining?」），本站索引已注明。</li>
+</ul>
+<h2 id="sec-4"><span class="sec-no">§4</span>结论与局限</h2>
+<p><strong>结论</strong>：<span class="badge b-teal">原文实验</span>。真实预训练存在记忆化→泛化滞后；可无测试监控。</p>
+<p><strong>适用条件</strong>：单遍设定与多 epoch 算法任务的 grokking 非同一现象（数据重复结构不同）；「首个」主张依赖其设定定义；判据间接性（度量敏感）。</p>
+<h3 id="sec-5">自测题</h3>
+<p><strong>问</strong>：它能否直接套用模加 grokking 的理论？
+<strong>答</strong>：不能直接：数据分布/重复/规模均不同；理论只能作为机制候选（如两解竞争、核区逃逸在预训练中的对应形态是开放问题）。</p>
+<h2 id="sec-6"><span class="sec-no">§5</span>论文关系</h2>
+<p><strong>明确引用</strong>：引用 Power、Zhu（LM 侧临界规模）、Nanda（进度度量传统）。</p>
+<p><strong>编辑归类</strong>：boundaries 专题预训练条目的主文献；与 NAACL2025（技能分解）、Zhu（数据规模轴）构成 LM 三部曲；无测试监控与本站 observe 专题的「是否用测试标签」核查表直接对应。</p>
+    
+
+    
+    <h2 id="locate"><span class="sec-no">§L</span>原文定位</h2>
+    <p class="fig-cap">页码口径说明：「文件页序」= 本地 PDF 的物理页；「印刷页码」= 论文自身页脚编号。两者不一致时以括号注明。链接指向 arXiv 原文对应页（浏览器 PDF 片段定位）。</p>
+    <div class="table-scroll locate">
+    <table class="data">
+      <thead><tr><th>结论 / 细节</th><th>位置</th><th>证据类型</th><th>原文</th></tr></thead>
+      <tbody>
+      
+      <tr>
+        <td>三阶段定义：记忆（训练损失降、测试不动）→平台（双停滞）→泛化（测试骤升）；困惑主要在平台期</td>
+        <td><span class="ref">§1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://openreview.net/pdf?id=blfwRondjY#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Fig. 1 示例曲线：训练损失 1000 epoch 内近零；1000–4000 epoch 停滞；4000–8000 epoch 测试准确率收敛</td>
+        <td><span class="ref">Fig. 1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://openreview.net/pdf?id=blfwRondjY#page=2">PDF 第 2 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>§4 系统梳理 11 种解释：Stumbling in the Dark、LU 机制、Slingshot、Kernel/Rich、Low Complexity、Competing Sub-Networks、Maximal Margin、Different Convergence Rates、Detour States、Good Representation、Numerical Stability（+Summary）</td>
+        <td><span class="ref">§4.1–4.12</span></td>
+        <td><span class="badge b-train">编辑归类</span></td>
+        <td><a href="https://openreview.net/pdf?id=blfwRondjY#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Barak et al. 对 Stumbling in the Dark 的五项反证：无幸运初始化、无更快轨迹、收敛时间不服从幂律、多副本不加速、存在持续改善的隐藏进度</td>
+        <td><span class="ref">§4.1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://openreview.net/pdf?id=blfwRondjY#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>许可：CC BY-NC-ND 4.0（据首页声明）；ACM Comput. Surv. 58(13) Art. 327, June 2026, DOI 10.1145/3814603</td>
+        <td><span class="ref">首页脚注 + ACM Reference Format</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://openreview.net/pdf?id=blfwRondjY#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      </tbody>
+    </table>
+    </div>
+    
+  </div>
+
+  <aside class="toc" aria-label="本页目录">
+    <div class="toc-title">本页目录</div>
+    <a class="" href="#sec-1">§1研究问题与贡献</a>
+<a class="" href="#sec-2">§2原理与推导</a>
+<a class="" href="#sec-3">§3证据与复现</a>
+<a class="" href="#sec-4">§4结论与局限</a>
+<a class="l3" href="#sec-5">自测题</a>
+<a class="" href="#sec-6">§5论文关系</a>
+    
+    <div class="toc-title" style="margin-top:1.2rem">相关交互实验</div>
+    
+  </aside>
+</div>
+
+<nav class="pager" aria-label="前后篇">
+  <a href="../pages/paper-naacl2025-lm-grok-to-copy.html"><span class="pager-dir">← 上一篇（按 arXiv 号/年份）</span>Lv et al.（grok 到复制）</a>
+  <a href="../pages/paper-pmlr2026-masked-diffusion-kparity.html" style="text-align:right"><span class="pager-dir">下一篇 →</span>Huang &amp; Mirzasoleiman（diffusion k-parity）</a>
+</nav>
+
+</main>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div>
+      <strong>Grokking 研究导读与机制实验室</strong><br>
+      基于本地 55 篇 PDF 资料库构建 · 资料核验日期 2026-12-24<br>
+      正文为本站原创中文讲解；论文原文版权归原作者。原 PDF 仅在本地目录保存，本站不随附分发。
+    </div>
+    <div>
+      构建与验证说明见 <a href="../README.md">website/README.md</a><br>
+      <a href="../pages/about.html">方法论与来源标注</a> ·
+      <a href="../docs/PROGRESS.md">进度日志</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

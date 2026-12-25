@@ -1,0 +1,282 @@
+{
+ "_note": "中文标题与短题为本站编辑翻译/命名（非论文官方中文名）。motivation 为详情页开场的『一个问题+直观例子』。",
+ "entries": {
+  "2003-02218-catapult-mechanism-precursor": {
+   "title_zh": "深度学习的大学习率阶段：弹弓（catapult）机制",
+   "short_title": "Catapult 机制（前身）",
+   "motivation": "学习率大到什么程度，训练动态会发生质变？这篇 2020 年的论文在可解网络里找到一种『相变』：大学习率把参数甩向更高边缘的解，泛化反而改善——grokking 的思想前身。"
+  },
+  "2110-00683-atypical-phase-transitions-precursor": {
+   "title_zh": "通过过参数化网络中的非典型『相变』学习",
+   "short_title": "非典型相变（前身）",
+   "motivation": "统计物理学家问：为什么过参数化网络能学会教师网络里最难学的特征？答案是一种『非典型相变』——可学习性在参数空间的相变边界上突然出现。"
+  },
+  "2201-02177-grokking-origin-power2022": {
+   "title_zh": "Grokking：小算法数据集上超越过拟合的泛化",
+   "short_title": "Power et al.（起源）",
+   "motivation": "给网络看一张只填了一半的运算表（比如模 97 除法），它先把训练集背得滚瓜烂熟，测试一塌糊涂；继续训练很久很久之后，它突然『会做整张表』了。这篇 OpenAI 论文第一次系统地报告并命名了这种现象。"
+  },
+  "2205-10343-effective-theory-repr-liu2022": {
+   "title_zh": "理解 Grokking：表征学习的有效理论",
+   "short_title": "Liu et al.（有效理论）",
+   "motivation": "grokking 的四个阶段（记忆→平台→泛化）背后，嵌入空间经历了怎样的相变？这篇 NeurIPS 论文给出有效理论：只有当表征『组织好』（Goldilocks zone）时泛化才会出现，而权重衰减与初始化尺度决定你离它多近。"
+  },
+  "2206-04817-slingshot-mechanism": {
+   "title_zh": "弹弓机制：自适应优化器与 grokking 现象的实证研究",
+   "short_title": "Thilak et al.（弹弓机制）",
+   "motivation": "没有权重衰减也会 grok 吗？Apple 团队观察到自适应优化器下分类层权重范数呈『平台—暴涨』循环，每次暴涨伴随损失尖峰与泛化跃升——一种无需显式正则的隐式机制。"
+  },
+  "2210-01117-omnigrok-liu2022": {
+   "title_zh": "Omnigrok：超越算法数据的 Grokking",
+   "short_title": "Liu et al.（Omnigrok）",
+   "motivation": "grokking 只在模运算这类『干净』任务上存在吗？把任务换成 QM9 分子性质等真实数据后现象仍在，但弱得多——论文用训练/测试损失景观的失配来解释这种差异。"
+  },
+  "2210-15435-phase-transitions-local-rules": {
+   "title_zh": "梯度学习局域规则时的 Grokking 相变",
+   "short_title": "Žunkovič & Ilievski（局域规则）",
+   "motivation": "把 grokking 搬到统计物理的主场：学习一维细胞自动机规则（如规则 30）时，泛化时间服从什么分布？论文对两个可解模型解析求出临界指数与 grokking 时间分布。"
+  },
+  "2301-02679-grokking-modular-arithmetic-gromov": {
+   "title_zh": "Grokking 模算术",
+   "short_title": "Gromov（解析解）",
+   "motivation": "能不能直接写出一个『会 grok 的网络』？Gromov 给出模算术任务的解析权重解：权重就是离散傅里叶基，训练动力学被压缩成少数几个分量的竞争——完全可解释的 grokking。"
+  },
+  "2301-05217-progress-measures-mechinterp-nanda2023": {
+   "title_zh": "用机制可解释性为 Grokking 找到进度度量",
+   "short_title": "Nanda et al.（时钟算法）",
+   "motivation": "测试准确率的跳变是突然的，但网络内部的改变一定是突然的吗？Nanda 等人把模加 transformer 完全逆向出来：它用离散傅里叶基把加法变成圆上的旋转（时钟算法）。据此定义的进度度量显示——泛化电路早在跳变前几千个 epoch 就已形成。"
+  },
+  "2302-03025-toy-model-universality-chughtai": {
+   "title_zh": "普适性的玩具模型：逆向工程网络如何学习群运算",
+   "short_title": "Chughtai et al.（普适性）",
+   "motivation": "不同随机种子、不同架构训练出的网络，学到的是同一个算法吗？这篇 ICML 论文用群运算任务检验『普适性假设』：网络收敛到按不可约表示分解的共享电路，但细节因种子而异。"
+  },
+  "2305-13673-physics-of-lm-part1-hierarchical-cfg": {
+   "title_zh": "语言模型的物理学·第一部分：学习层级语言结构",
+   "short_title": "Allen-Zhu & Li（CFG 层级）",
+   "motivation": "GPT 真的能学会上下文无关文法的层级结构吗？Meta 这篇报告显示：可以，数百 token 的 CFG 也能学，隐状态捕获层级、注意力近似动态规划——结构学习也有自己的『延迟』。"
+  },
+  "2305-18741-structural-grokking-murty2023": {
+   "title_zh": "普通 Transformer 中层级结构的 Grokking",
+   "short_title": "Murty et al.（structural grokking）",
+   "motivation": "句子长度不定、结构嵌套——语言模型学会语法规则也要『延迟泛化』吗？ACL 2023 这篇开山之作显示：域内句子早已学会，层级泛化却要再训很久，且网络深度呈倒 U 型影响。"
+  },
+  "2306-13253-predicting-grokking-loss-landscape": {
+   "title_zh": "在 Grokking 发生前很久就预测它：看向会 grok 模型的损失景观",
+   "short_title": "Notsawo et al.（景观预测）",
+   "motivation": "能不能提前知道一个 run 会不会 grok、什么时候 grok？这篇论文在训练早期就用损失景观的几何统计量（如采样点的损失分布形状）做出预测——『提前观察』路线的代表。"
+  },
+  "2306-17844-clock-and-pizza-zhong2023": {
+   "title_zh": "时钟与披萨：神经网络机制解释的两种故事",
+   "short_title": "Zhong et al.（时钟与披萨）",
+   "motivation": "Nanda 逆向出的时钟算法是模加法的『标准答案』吗？不是。MIT 这篇 NeurIPS 论文发现另一类网络学的是『披萨算法』——在圆内而非圆周上操作，只需绝对值非线性；两种算法随宽度与注意力强度发生尖锐的相变。"
+  },
+  "2308-09543-latent-state-models": {
+   "title_zh": "训练动态的潜状态模型：延迟、绕行与分叉",
+   "short_title": "Hu et al.（潜状态模型）",
+   "motivation": "训练曲线里的『延迟、绕行、分叉』能不能像天气系统一样被建模？这篇 TMLR 论文用隐马尔可夫模型分解权重统计量的动态，识别出系统拖慢收敛的『绕行状态』。"
+  },
+  "2309-02390-circuit-efficiency-varma": {
+   "title_zh": "用电路效率解释 Grokking",
+   "short_title": "Varma et al.（电路效率）",
+   "motivation": "为什么权重衰减能『选择』出泛化解？DeepMind 这篇论文给出优雅的经济学解释：记忆电路与泛化电路都能拟合训练集，但泛化电路的参数范数小得多（更『便宜』），权重衰减于是慢慢把模型推向它。"
+  },
+  "2310-03262-passuntil-hu2023": {
+   "title_zh": "用无穷分辨率评估预测涌现能力",
+   "short_title": "Hu et al.（PassUntil）",
+   "motivation": "『涌现能力』的突然跳变有多少是评估分辨率造成的错觉？PassUntil 用逐步放宽的通过标准把离散指标变成连续曲线，发现许多跳变在高分辨率下是平滑的——对 grokking 判据本身敲响警钟。"
+  },
+  "2310-06110-lazy-to-rich-kumar2023": {
+   "title_zh": "Grokking 是从 Lazy 到 Rich 训练动态的转变",
+   "short_title": "Kumar et al.（lazy→rich）",
+   "motivation": "核回归（lazy）区里网络只会『插值记忆』，特征学习（rich）区里它开始学结构。Harvard 这篇 ICLR 论文证明：在可解模型中，grokking 正是从 lazy 到 rich 的相变，停留时间随初始化尺度对数增长。"
+  },
+  "2310-13061-to-grok-or-not-doshi2023": {
+   "title_zh": "Grok 还是不 Grok：在损坏算法数据集上 disentangle 泛化与记忆",
+   "short_title": "Doshi et al.（损坏数据）",
+   "motivation": "训练数据里混入错误标签，网络还 grok 吗？这篇 ICLR 论文系统扫描噪声比例，发现泛化与记忆可以共存也可以分离——『to grok or not』取决于噪声结构与正则强度。"
+  },
+  "2310-16441-linear-estimators-levi2023": {
+   "title_zh": "线性估计器中的 Grokking——一个『不懂却会 grok』的可解模型",
+   "short_title": "Levi et al.（线性估计器）",
+   "motivation": "没有非线性、没有深度、甚至没有神经网络——grokking 还会发生吗？会。这篇论文在线性估计器里解析求出：训练损失与泛化损失以不同速率收敛，延迟泛化只是速率差的表现。"
+  },
+  "2310-17247-beyond-neural-networks-miller2023": {
+   "title_zh": "超越神经网络：用模型复杂度实证探索 Grokking",
+   "short_title": "Miller et al.（非神经网络）",
+   "motivation": "高斯过程、贝叶斯神经网络、随机森林也能 grok 吗？这篇 TMLR 论文在非梯度模型上复现延迟泛化，并把『模型复杂度』作为统一变量：复杂度匹配度决定 grok 的有无与快慢。"
+  },
+  "2311-04163-outliers-opposing-signals": {
+   "title_zh": "带相反信号的离群点对神经网络优化有超额影响",
+   "short_title": "Rosenfeld & Risteski（离群点）",
+   "motivation": "数据里少数『信号相反』的离群点（如标签与特征矛盾）会怎样改变优化轨迹？这篇论文发现它们产生超额影响——为理解 grokking 中数据结构的作用提供一个优化视角（与本站主题的关联详见正文核对）。"
+  },
+  "2311-18817-early-late-implicit-biases-lyu": {
+   "title_zh": "早/晚相位隐式偏好的二分可证明地诱导 Grokking",
+   "short_title": "Lyu et al.（隐式偏好二分）",
+   "motivation": "梯度下降在训练早期和晚期偏好不同的解——这个『二分』本身能不能证明地制造出 grokking？这篇 ICLR 论文在两层网络上给出正面定理：早期偏好拟合、晚期偏好大边缘，时间差就是延迟泛化。"
+  },
+  "2312-06581-group-multiplication-cosets-stander": {
+   "title_zh": "用陪集 Grok 群乘法",
+   "short_title": "Stander et al.（陪集）",
+   "motivation": "模加是循环群上的加法；换成 S₄、S₆、二面体群、Frobenius 群呢？EleutherAI 这篇论文逆向出网络按『陪集分解』组织知识：先学子群陪集结构，再组合出整个乘法表。"
+  },
+  "2401-10463-critical-data-size-zhu2024": {
+   "title_zh": "从 Grokking 视角看语言模型的临界数据规模",
+   "short_title": "Zhu et al.（临界数据规模）",
+   "motivation": "真实语言模型（IMDb/Yelp 情感分析）里也有 grokking 吗？有——而且存在『临界数据规模』：低于某个数据量，模型从快速学习切换到缓慢记忆+延迟泛化；这条相变线连接了算法实验与 LLM 预训练。"
+  },
+  "2402-08946-sharpness-miller2024": {
+   "title_zh": "测量 Grokking 中的 Sharpness",
+   "short_title": "Miller et al.（sharpness）",
+   "motivation": "grok 前后的解在损失景观里是尖的还是平的？这篇论文测量奇偶与模运算任务上的 sharpness 动态，检验『泛化解更平坦』这一从 Power 附录就有的猜想。"
+  },
+  "2402-15175-circuits-competition-huang2024": {
+   "title_zh": "Grokking、双下降与涌现能力的统一视角：电路竞争",
+   "short_title": "Huang et al.（电路竞争）",
+   "motivation": "grokking、双下降、涌现能力是三个现象还是一个现象的三副面孔？清华这篇论文用『记忆电路 vs 泛化电路的竞争+权重衰减选择』给出统一框架，并在模运算与语言任务上验证。"
+  },
+  "2402-15555-deep-networks-always-grok-humayun2024": {
+   "title_zh": "深度网络总是 Grok，原因在此",
+   "short_title": "Humayun et al.（总是 grok）",
+   "motivation": "如果测试集上看不到 grokking，是不是只是我们看错了地方？Rice/Brown 这篇 ICML 论文在 CIFAR、Imagenette、Shakespeare 上展示：DNN 早已泛化，却很久之后才『grok 掉』对抗样本（延迟鲁棒性）；统一解释是输入空间划分的区域迁移相变。",
+   "close_reading": true
+  },
+  "2402-16726-modular-polynomials-circuits-furuta": {
+   "title_zh": "模多项式上 Grokked Transformer 内部电路与性质的实证解释",
+   "short_title": "Furuta et al.（模多项式电路）",
+   "motivation": "把任务从模加换成模多项式、模减，电路还长一样吗？这篇 TMLR 论文实证解剖 grokked transformer：减法电路呈现不对称性，不同运算复用不同的频率组件。"
+  },
+  "2404-16367-learning-syntax-without-planting-trees": {
+   "title_zh": "不种树也能学语法：理解 Transformer 的层级泛化",
+   "short_title": "Ahuja et al.（无 planted trees）",
+   "motivation": "层级泛化需要人为植入树结构监督吗？TACL 这篇论文说不要：语言建模目标本身就是层级泛化的归纳偏置，多规则子网络共存，贝叶斯视角下层级语法是『更简单』的解。"
+  },
+  "2405-15071-implicit-reasoners-wang2024": {
+   "title_zh": "已 grok 的 Transformer 是隐式推理者：走向泛化边缘的机制之旅",
+   "short_title": "Wang et al.（隐式推理者）",
+   "motivation": "GPT-4 都做不好的隐式推理（组合两跳事实、比较实体属性），一个从零训练的小 transformer 能做到近乎完美——但只能靠 grokking 学会。OSU 这篇 NeurIPS 论文解剖出两种电路：组合电路因『跨层记忆不共享』在 OOD 上失败，比较电路因并行检索而系统性泛化。",
+   "close_reading": true
+  },
+  "2405-16658-ka-representation-park2024": {
+   "title_zh": "用 Kolmogorov-Arnold 表征加速算术 Grokking",
+   "short_title": "Park et al.（KA 加速）",
+   "motivation": "能不能给 grokking 踩油门？这篇论文把 Kolmogorov-Arnold 网络表示引入算术任务：把激活函数放到边上学习，泛化出现得明显更快。"
+  },
+  "2405-19454-deep-grokking-fan2024": {
+   "title_zh": "Deep Grokking：深度神经网络会泛化得更好吗？",
+   "short_title": "Fan et al.（Deep grokking）",
+   "motivation": "更深=更容易 grok 吗？这篇论文系统扫描深度与宽度：在某些设定下深度确实改变泛化时刻，但方向依赖任务与正则——『深度红利』不是无条件的。"
+  },
+  "2405-20233-grokfast-lee2024": {
+   "title_zh": "GrokFast：放大慢梯度以加速 Grokking",
+   "short_title": "Lee et al.（GrokFast）",
+   "motivation": "grokking 慢，是因为泛化方向的梯度被记忆方向淹没了。GrokFast 把梯度正交投影到『记忆子空间』之外、放大剩余分量：模乘任务上加速 43.84 倍。"
+  },
+  "2406-02550-learning-to-grok-icl-he2024": {
+   "title_zh": "学会 Grok：模算术任务中上下文学习与技能组合的涌现",
+   "short_title": "He et al.（ICL 涌现）",
+   "motivation": "先训练一半线性模函数任务，再在其余任务上测试——模型突然『学会举一反三』（技能组合）。这篇 NeurIPS 论文把 grokking 与上下文学习的涌现连在一起。"
+  },
+  "2406-03495-modular-polynomials-doshi2024": {
+   "title_zh": "Grokking 模多项式",
+   "short_title": "Doshi et al.（模多项式）",
+   "motivation": "哪些模多项式任务能被网络学会、哪些永远只会被死记？这篇论文给出解析解与可学习性分类：任务函数在傅里叶基下的稀疏度决定 grok 的成败。"
+  },
+  "2407-12332-why-do-you-grok-mohamadi2024": {
+   "title_zh": "你为何 Grok？模加法 Grokking 的理论分析",
+   "short_title": "Mohamadi et al.（理论分析）",
+   "motivation": "给模加 grokking 一个严格的数学故事：早期训练困在『核区』（lazy），特征缓慢生长，直到逃逸进入 rich 区——ICML 2024 这篇论文证明延迟泛化的时间与逃逸时间对得上。"
+  },
+  "2407-20199-agop-non-neural-mallinar2024": {
+   "title_zh": "非神经网络中的涌现：用平均梯度外积 grok 模算术",
+   "short_title": "Mallinar et al.（AGOP 非神经）",
+   "motivation": "不用梯度下降、不用神经网络——用随机森林类的 AGOP 特征学习也能 grok 模算术，并学出 block-circulant（循环矩阵）特征。现象未必专属于神经网络。"
+  },
+  "2408-08944-info-theoretic-progress-clauw2024": {
+   "title_zh": "信息论进度度量揭示 Grokking 是涌现相变",
+   "short_title": "Clauw et al.（信息论度量）",
+   "motivation": "进度度量一定要靠机制逆向吗？这篇论文用高阶互信息（特征与标签的依赖结构）定义任务无关的进度量，显示 grokking 前后信息流的重排——相变的另一种读数。"
+  },
+  "2410-07041-repeated-examples-charton2024": {
+   "title_zh": "重复样本带来的涌现性质",
+   "short_title": "Charton & Kempe（重复样本）",
+   "motivation": "把训练样本重复若干遍（two-set 训练），模型行为会怎样变化？Meta 这篇论文在 GCD、模乘、矩阵特征值上发现：重复次数与 grok 时机强相关，还引出新的涌现性质。"
+  },
+  "2411-00247-telescoping-lens-jeffares2024": {
+   "title_zh": "透过望远镜透镜看深度学习：一个简单模型对 Grokking、梯度提升等的实证洞察",
+   "short_title": "Jeffares et al.（望远镜透镜）",
+   "motivation": "树集成（梯度提升）里也有 grokking 吗？这篇 NeurIPS 论文用一个可完全可视化的『望远镜』模型（树集成）展示：延迟泛化来自组件按难度依次被学会——简单模型也能承载复杂现象的直觉。"
+  },
+  "2412-04619-sometimes-i-am-a-tree": {
+   "title_zh": "有时我是一棵树：数据驱动的不稳定层级泛化",
+   "short_title": "Qin et al.（树与竞争）",
+   "motivation": "structural grokking 的延迟到底来自哪里？这篇 EMNLP 2025 论文给出竞争解释：线性子网络与层级子网络在数据驱动下竞争；没有竞争时模型立即学会、毫无延迟。"
+  },
+  "2412-09810-complexity-dynamics-demoss2024": {
+   "title_zh": "Grokking 的复杂度动态",
+   "short_title": "DeMoss et al.（复杂度动态）",
+   "motivation": "能不能直接度量『模型有多复杂』并看它在 grok 前后怎么变？Oxford 这篇论文用参数压缩率作为 Kolmogorov 复杂度的代理：测试损失骤降恰好伴随复杂度骤降，显式惩罚复杂度可以加速 grokking。"
+  },
+  "2501-04697-numerical-stability-prieto2025": {
+   "title_zh": "在数值稳定性边缘 Grokking",
+   "short_title": "Prieto et al.（数值稳定性）",
+   "motivation": "grokking 会不会只是数值假象？Imperial 这篇 ICLR 2025 论文把训练推到数值稳定性边缘：浮点精度、logit 缩放与优化器细节都会移动甚至制造 grokking——现象的边界比想象中更『物理』。"
+  },
+  "2502-01774-statistical-phenomenon-2025": {
+   "title_zh": "Grokking explained：一个统计现象",
+   "short_title": "Carvalho et al.（统计解释）",
+   "motivation": "把 grokking 拆成统计问题：记忆分量与泛化分量对损失的贡献此消彼长，跳变只是两条曲线交叉的视觉放大。论文用分解框架统一解释多种设定下的延迟泛化。"
+  },
+  "2504-03162-beyond-progress-measures-2025": {
+   "title_zh": "超越进度度量：Grokking 机制的理论洞察",
+   "short_title": "Gu et al.（超越进度度量）",
+   "motivation": "进度度量说『电路先形成』，但形成的电路就是最终电路吗？这篇论文在素数域运算上给出理论+实验：某些运算的 grokking 机制超出既有进度度量的解释范围。"
+  },
+  "2605-09724-model-capacity-determines-grokking": {
+   "title_zh": "模型要多大才会 Grok？记忆化与泛化时间尺度的竞争",
+   "short_title": "Song & Ye（模型容量）",
+   "motivation": "grokking 与参数量的关系一直是轶事级观察。NeurIPS 2026 这篇论文在模除任务上系统扫描容量：grok 发生在『记忆化速度 T_mem』与『泛化速度 T_gen』相交的容量点——容量决定相变位置。"
+  },
+  "2607-12735-representational-prior-grokking": {
+   "title_zh": "什么样的表征先验才有效？特征族、无标签不变性与关键窗口",
+   "short_title": "Howe（表征先验）",
+   "motivation": "对比先验、课程学习等『表征先验』为什么有时能让模型跳过延迟？这篇 2026 预印本提出：先验与任务真实等价结构的特征族对齐才有效，且存在关键时间窗口。"
+  },
+  "acl2023-simplicity-bias-sparse-boolean-parity": {
+   "title_zh": "Transformer 的简单性偏置及其学习稀疏布尔函数的能力",
+   "short_title": "Bhattamishra et al.（稀疏奇偶）",
+   "motivation": "sparse parity（只有少数比特决定输出）上，transformer 与 LSTM 谁先学会？ACL 2023 这篇论文发现 robust 的 grokking，且语言简单变体上 transformer 泛化优于 LSTM——简单性偏置的真实证据。"
+  },
+  "emnlp2024-semantic-training-signals-hierarchical": {
+   "title_zh": "语义训练信号促进 Transformer 的层级句法泛化",
+   "short_title": "Yedetore & Kim（语义信号）",
+   "motivation": "只学形式（句法树标注）还是会语义（意义标注），层级泛化更早出现？EMNLP 2024 这篇论文显示：语义信号让层级泛化提前，纯形式训练则要经历完整 grokking。"
+  },
+  "iclr2026-grokking-in-pretraining": {
+   "title_zh": "预训练中的 Grokking？不用测试集监控 LLM 的记忆化→泛化",
+   "short_title": "Li et al.（预训练 grokking）",
+   "motivation": "真实 LLM 预训练里，记忆化完成与下游能力起飞之间有没有滞后？ICLR 2026 这篇论文声称是首个系统研究，并给出无测试集（label-free）的监控指标。"
+  },
+  "naacl2025-lm-grok-to-copy": {
+   "title_zh": "语言模型『Grok』到复制",
+   "short_title": "Lv et al.（grok 到复制）",
+   "motivation": "复制能力（copying）的获得呈 grokking 形态：induction head 自浅入深形成，获得速度与 token 总量无关——NAACL 2025 这篇短文把 grokking 拉进真实 LM 训练观察。"
+  },
+  "pmlr2026-masked-diffusion-kparity": {
+   "title_zh": "调节 Masked Diffusion 语言模型的隐式正则器：从 k-Parity 泛化洞察",
+   "short_title": "Huang & Mirzasoleiman（diffusion k-parity）",
+   "motivation": "换掉训练目标，grokking 还在吗？ICML 2026 这篇论文发现：masked diffusion 目标下 k-parity 任务不再 grok——目标函数本身就是隐式正则器，重塑了整个学习景观。"
+  },
+  "ressquare2026-grokking-discrete-log": {
+   "title_zh": "Grok 离散对数：跨模型容量的扩展与机制分析",
+   "short_title": "Vesterlund（离散对数）",
+   "motivation": "离散对数（密码学基石问题）能 grok 吗？这篇 2026 预印本（未同行评审）报告：2 层 42.7 万参数网络在 staged 数据调度下出现系统 grokking，机制分析显示乘性特征结构。"
+  },
+  "survey-grokking-acm-computing-surveys-2026": {
+   "title_zh": "Grokking 综述",
+   "short_title": "Bertolotti & Cazzola（ACM 综述）",
+   "motivation": "五十多篇论文各说各话，grokking 到底有没有统一定义与解释分类？ACM Computing Surveys 2026 这篇综述给出三阶段定义，并把解释系统梳理为 11 种假说（§4）——本站专题组织的直接参照。"
+  }
+ }
+}

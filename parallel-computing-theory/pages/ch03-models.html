@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 3 章 计算模型 · 并行计算理论与算法</title>
+<meta name="description" content="从 PRAM 的同步读写讲 EREW、CREW、CRCW 及不同写冲突规则；对照 fork–join、并行循环和电路的大小与深度；说明同一算法在不同模型下哪些操作的成本会改变。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%3E%3Cpath%20d=%27M4%204L12%2012%27%20stroke=%27%231d2733%27/%3E%3Ccircle%20cx=%274%27%20cy=%274%27%20r=%272.6%27%20fill=%27%23bf3f2b%27/%3E%3Ccircle%20cx=%2712%27%20cy=%2712%27%20r=%272.6%27%20fill=%27%23177066%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/css/main.css">
+<link rel="stylesheet" href="../assets/css/viz.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark">⫴</span> 并行计算理论与算法</a>
+    <nav class="ch-nav" data-nav aria-label="章节导航"></nav>
+    <label style="font-size:0.78rem;color:var(--ink-3);white-space:nowrap;display:inline-flex;align-items:center;gap:0.3em" title="减少动态效果">
+      <input type="checkbox" id="rm-toggle"> 减少动效
+    </label>
+  </div>
+</header>
+
+<main class="wrap">
+
+<div class="chapter-head">
+  <div class="kicker">第 03 章 · MODELS OF COMPUTATION</div>
+  <h1>计算模型：同一算法，不同的账</h1>
+  <div class="subtitle"><span class="term" data-term="PRAM">PRAM</span> 家族 · <span class="term" data-term="fork–join 模型">fork–join</span> · 并行循环 · 电路</div>
+  <div class="ch-meta">先修：第 1–2 章 · 本章以对照表为主 · 引用见页底</div>
+</div>
+
+<div class="toc-box prose">
+  <div class="toc-title">本章目录</div>
+  <ol>
+    <li><a href="#sec-3-1">为什么要换模型</a></li>
+    <li><a href="#sec-3-2">PRAM：同步共享内存</a></li>
+    <li><a href="#sec-3-3"><span class="term" data-term="写冲突规则">写冲突规则</span>：COMMON / ARBITRARY / PRIORITY</a></li>
+    <li><a href="#sec-3-4">fork–join、并行循环与电路</a></li>
+    <li><a href="#sec-3-5">对照表：成本在哪个模型下改变</a></li>
+    <li><a href="#sec-3-6">练习</a></li>
+  </ol>
+</div>
+
+<h2 id="sec-3-1"><span class="sec-no">3.1</span>为什么要换模型</h2>
+<div class="prose">
+  <p>第 1–2 章的 W 与 S 是在「某个模型」里数的。模型规定了三件事：什么算一步、什么操作免费、什么操作被禁止。换模型，同一算法的 W/S 可以差一个 log 因子甚至一个数量级。本章建立四个常用模型，并在 3.5 节用对照表展示「哪些操作的成本随模型改变」——这是读论文时最容易踩的坑：一篇 PRAM 论文的最优界，搬到真实机器上未必成立。</p>
+</div>
+
+<h2 id="sec-3-2"><span class="sec-no">3.2</span>PRAM：同步共享内存</h2>
+<div class="prose">
+  <p><b>PRAM</b>（Parallel Random-Access Machine）：p 个处理器共享无界内存，各自有程序计数器与寄存器，<b>完全同步</b>地执行——每个「步」所有活跃处理器各执行一条指令<sup class="src" data-src="S7"><a href="sources.html#S7">[S7]</a></sup>。同步是关键抽象：它让「轮」成为良定义的概念，跨度 = 轮数。代价是它忽略了真实机器的内存层级与通信延迟（第 8 章再算这笔账）。</p>
+  <p>按对同一内存单元的<b>并发访问</b>是否允许，PRAM 分成三个强度递增的变体<sup class="src" data-src="S7"><a href="sources.html#S7">[S7]</a></sup>：</p>
+  <ul class="tight">
+    <li><b>EREW</b>（exclusive-read exclusive-write）：禁止任何并发读写同一单元——最弱也最接近「诚实」的模型；</li>
+    <li><b>CREW</b>（concurrent-read exclusive-write）：允许并发读，禁止并发写；</li>
+    <li><b>CRCW</b>（concurrent-read concurrent-write）：读写都可并发——但必须规定「多人写同一单元」怎么裁决。</li>
+  </ul>
+  <p>强弱关系是严格的：CREW 严格强于 EREW、严格弱于 CRCW<sup class="src" data-src="S7"><a href="sources.html#S7">[S7]</a></sup>。注意 15-852 讲义<sup class="src" data-src="S2"><a href="sources.html#S2">[S2]</a></sup> §8.1 使用另一套名字：EW（exclusive-write）、ACW（arbitrary concurrent write）、PCW（priority concurrent write）——对应这里的 EREW/CREW 与 CRCW-arbitrary/CRCW-priority，读不同文献时先对名字。</p>
+  <p>一个容易忽略的细节：PRAM 中「同一步内读与写同一单元」时，<b>读发生在写之前</b><sup class="src" data-src="S2"><a href="sources.html#S2">[S2]</a></sup>——这正是 Hillis–Steele 扫描能一轮内「读旧值、写新值」的模型依据；在 EREW 上它需要显式双缓冲（先整轮读入临时数组、再整轮写回），成本不变但结构不同。</p>
+</div>
+
+<h2 id="sec-3-3"><span class="sec-no">3.3</span>写冲突规则：COMMON / ARBITRARY / PRIORITY</h2>
+<div class="prose">
+  <p>CRCW 的写冲突裁决规则<sup class="src" data-src="S7"><a href="sources.html#S7">[S7]</a></sup>：</p>
+  <table class="data">
+    <thead><tr><th>规则</th><th>语义</th><th>能直接做什么</th><th>不能做什么</th></tr></thead>
+    <tbody>
+      <tr><td><b>COMMON</b></td><td>所有写者必须写同一个值</td><td>广播、一致投票</td><td>计数、求和（值不同）</td></tr>
+      <tr><td><b>ARBITRARY</b></td><td>任一写者获胜，算法不得假设是谁</td><td>test-and-set 式去重（配合读返回旧值）</td><td>需要「最大者胜」的归约</td></tr>
+      <tr><td><b>PRIORITY</b></td><td>优先级最高（编号最小/最大）的写者获胜</td><td>max/min 归约、确定性裁决</td><td>——</td></tr>
+      <tr><td>（常见补充）MIN/MAX</td><td>写入值的最小/最大者获胜</td><td>直方图以外的聚合</td><td>计数仍需 privatization</td></tr>
+    </tbody>
+  </table>
+  <p>规则选择直接改变算法可行性：BFS 的「认领邻居」需要 test-and-set（ARBITRARY 或 PRIORITY + 原子读改写）；EREW 上必须改用扫描去重（第 6 章）。直方图在 CRCW-common 下也写不了（计数值不同）——要么 privatization，要么排序后扫描（第 4 章）。</p>
+</div>
+
+<h2 id="sec-3-4"><span class="sec-no">3.4</span>fork–join、并行循环与电路</h2>
+<div class="prose">
+  <p><b>fork–join</b>（MP-RAM / Cilk 模型<sup class="src" data-src="S2"><a href="sources.html#S2">[S2]</a></sup> §2）：进程可以 fork 出 k 个子进程，父进程 suspend 直到所有子进程 end，然后 join。它刻画「动态创建任务」的并行：第 1 章的树形归约递归、第 5 章的分治都是 fork–join 形状。成本规则与 DAG 一致：fork 的 W 相加、S 取 max；join 处汇合。与 PRAM 的区别：fork–join 允许<b>动态</b>生成任务（PRAM 处理器数固定），且内存语义带竞争与线性化问题（第 7 章）。</p>
+  <p><b>并行循环</b>（parfor / OpenMP for）：迭代相互独立的循环整体并行。它是 fork–join 的特例（fork n 个子进程各跑一次迭代再 join），工程上是最常用的并行入口。前提：迭代间无依赖——有依赖就要么分块+私有化，要么换扫描类算法。</p>
+  <p><b>电路</b>（circuit）：组合逻辑网络。<b>规模</b> = 门数（对应 W），<b>深度</b> = 级数（对应 S）。电路模型的价值：它把「并行算法」变成「静态硬件」——没有调度、没有处理器数概念，深度就是物理延迟下界。树形归约 n 个输入：规模 2n−2 个加法门、深度 ⌈log₂ n⌉——与 DAG 分析完全一致。Brent 定理的原始语境就是电路模拟<sup class="src" data-src="S9"><a href="sources.html#S9">[S9]</a></sup>。</p>
+</div>
+
+<h2 id="sec-3-5"><span class="sec-no">3.5</span>对照表：成本在哪个模型下改变</h2>
+<div class="prose">
+  <table class="data">
+    <caption>同一操作在不同模型下的成本（单位：轮/步；n 为输入规模）</caption>
+    <thead><tr><th>操作</th><th class="num">EREW PRAM</th><th class="num">CREW PRAM</th><th class="num">CRCW PRAM</th><th class="num">fork–join（p 处理器）</th><th class="num">电路</th></tr></thead>
+    <tbody>
+      <tr><td>归约（求和）</td><td class="num">log n（树）</td><td class="num">log n</td><td class="num">log n（原子加不能替代树：ARBITRARY 会丢更新）</td><td class="num">W/p + log n</td><td class="num">深度 log n、规模 2n</td></tr>
+      <tr><td>扫描（前缀和）</td><td class="num">2 log n（Blelloch）</td><td class="num">2 log n</td><td class="num">log n 亦可（Hillis–Steele 直接写）</td><td class="num">W/p + log n</td><td class="num">深度 2 log n</td></tr>
+      <tr><td>BFS 去重（认领）</td><td class="num">需扫描去重，深度 +log n/轮</td><td class="num">test-and-set 可用（若模型支持原子 RMW）</td><td class="num">test-and-set 一步完成</td><td class="num">原子操作 + 调度开销</td><td class="num">——（动态任务，非电路）</td></tr>
+      <tr><td>直方图（m 个桶）</td><td class="num">排序/扫描路线：O(n + m) 工作、log 深度</td><td class="num">同左</td><td class="num">privatization 或分组扫描</td><td class="num">线程本地直方图 + 归约</td><td class="num">——</td></tr>
+      <tr><td>指针跳跃一轮</td><td class="num">1 轮（并发读旧值合法）</td><td class="num">1 轮</td><td class="num">1 轮</td><td class="num">1 轮 fork（但任务创建有开销）</td><td class="num">1 级（静态线路）</td></tr>
+    </tbody>
+  </table>
+  <div class="callout warn">
+    <span class="callout-title">读论文检查清单</span>
+    看到「O(log n) 时间」先问三件事：① 哪个模型（PRAM 变体？fork–join？电路？）；② 处理器数是否受多项式限制；③ 写冲突规则是什么。三者任一变化，结论可能不再成立。例：多项式处理器下 n 位二进制乘法在任何 PRAM 上都需要 Ω(log n / log log n) 时间<sup class="src" data-src="S7"><a href="sources.html#S7">[S7]</a></sup>——模型给了下界，不只是上界。强弱关系还有精化版本：以深度指数 k 计时 <b>CRCW(k) ⊂ EREW(k+1)</b>（ETH 章节引理 6.2）<sup class="src" data-src="S33"><a href="sources.html#S33">[S33]</a></sup>——「强多少」也有定量答案。
+  </div>
+</div>
+
+<h2 id="sec-3-6"><span class="sec-no">3.6</span>练习</h2>
+
+<div class="exercise">
+  <div class="ex-head"><span class="ex-tag">练习 3-1</span>模型选择</div>
+  <div class="ex-body">
+    <p class="ex-q">BFS 的「test-and-set 认领邻居」在 EREW PRAM 上为什么不能直接用？给出 EREW 上的替代方案与代价。</p>
+    <details><summary>提示</summary><div class="ex-reveal">EREW 禁止并发写同一单元；两个前沿节点可能同时认领同一邻居。</div></details>
+    <details><summary>解答</summary><div class="ex-reveal">不能：认领是对同一 visited[v] 单元的并发写（且要读旧值判断），EREW 禁止。替代：每轮先把候选邻居收集起来，用扫描/排序去重（每个 v 只留最小提案者），再统一写——代价是每轮增加 O(log n) 深度的去重子程序（第 6 章图解的 BFS 用 test-and-set 是因为它假设 CREW 语义）。</div></details>
+  </div>
+</div>
+
+<div class="exercise">
+  <div class="ex-head"><span class="ex-tag">练习 3-2</span>电路账</div>
+  <div class="ex-body">
+    <p class="ex-q">n = 8 的树形归约电路：规模（门数）与深度各是多少？与 DAG 的 W、S 对得上吗？</p>
+    <div class="predict"><label>我预测门数 =</label><input type="text" id="ex32" data-answer="7"><button class="btn" data-pc-check="ex32" data-answer="7" data-pc-verdict="v32">检查</button><span class="verdict" id="v32"></span></div>
+    <details><summary>提示</summary><div class="ex-reveal">8 叶二叉树有 7 个内部节点，每个内部节点一个加法门。</div></details>
+    <details><summary>解答</summary><div class="ex-reveal">规模 7、深度 3。与 DAG 一致：W = 7（顶点=加法操作）、S = 3（关键路径=树高）。电路与 DAG 是同一枚硬币的两面：静态线路 vs 动态任务。</div></details>
+  </div>
+</div>
+
+<div class="exercise">
+  <div class="ex-head"><span class="ex-tag">练习 3-3</span>写冲突规则</div>
+  <div class="ex-body">
+    <p class="ex-q">「p 个处理器同时对 count[k] 做 count[k] += 1」在 CRCW-ARBITRARY 下结果对吗？在 CRCW-MAX 下呢？各需要多少步才得到正确计数（设 k 出现 c 次、p ≥ c）？</p>
+    <details><summary>提示</summary><div class="ex-reveal">+= 是读改写，不是单条写指令；ARBITRARY 只裁决「单条写」。</div></details>
+    <details><summary>解答</summary><div class="ex-reveal">都不对：+= 编译为读-改-写三步，并发执行会丢失更新（第 7 章的丢失更新在模型层的版本）。ARBITRARY 裁决的是单写冲突，救不了读改写竞争。CRCW-MAX 同样不行（写的是旧值+1，不是 max）。正确计数需要：私有计数 + 归约（fork–join 思路），或排序分组后扫描，或模型提供原子 RMW（许多实际 PRAM 变体支持 test-and-set/fetch-and-add）。</div></details>
+  </div>
+</div>
+
+<h2 id="sec-3-7"><span class="sec-no">3.7</span>小结</h2>
+<div class="prose">
+  <ul class="tight">
+    <li>PRAM 三变体按并发读/写划分，强弱严格；写冲突规则决定哪些算法「写得出来」。</li>
+    <li>fork–join 管动态任务，并行循环管静态切分，电路管静态深度。</li>
+    <li>W/S 的数值依附于模型；引用结论前先核对模型与处理器数约束。</li>
+  </ul>
+  <p>第 4 章开始「造工具」：扫描及其家族。每个工具都会问：它在哪个模型上最便宜？</p>
+</div>
+
+<div class="callout">
+  <span class="callout-title">本章引用</span>
+  <span class="src" data-src="S7"><a href="sources.html#S7">[S7]</a></span> Karp &amp; Ramachandran 1990，HTCS Vol. A Ch.17（<span class="term" data-term="EREW / CREW / CRCW">EREW/CREW/CRCW</span> 与 COMMON/ARBITRARY/PRIORITY 定义、模型强弱关系、乘法下界）；
+  <span class="src" data-src="S2"><a href="sources.html#S2">[S2]</a></span> Blelloch 等《Introduction to Parallel Algorithms》§2（MP-RAM/fork–join/parfor 语义、竞争与线性化）、§8.1（PRAM 与 EW/ACW/PCW 命名、读写时序）；
+  <span class="src" data-src="S4"><a href="sources.html#S4">[S4]</a></span> MIT 6.172 L13（Cilk 运行时与 fork–join 的工程实现）；
+  <span class="src" data-src="S6"><a href="sources.html#S6">[S6]</a></span> CMU 15-418（并行编程模型讲次：共享内存/消息传递/GPU 的模型差异）；
+  <span class="src" data-src="S33"><a href="sources.html#S33">[S33]</a></span> ETH Zurich《Parallel Algorithms》章节 6（RNC(k) 定义；引理 6.2：CRCW(k) ⊂ EREW(k+1)）。
+</div>
+
+<nav class="ch-pager" aria-label="章节上下页">
+  <a href="ch02-limits.html"><span class="pager-label">上一页</span>← 第 2 章 性能边界</a>
+  <a href="ch04-primitives.html" style="text-align:right"><span class="pager-label">下一页</span>第 4 章 并行基本操作 →</a>
+</nav>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap" style="padding:0">
+    <p style="margin:0">并行计算理论与算法 · 静态站点，离线可用 · <a href="sources.html" style="color:inherit">资料来源</a> · <a href="glossary.html" style="color:inherit">术语表</a></p>
+  </div>
+</footer>
+
+<script src="../data/sources.js"></script>
+<script src="../data/glossary.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

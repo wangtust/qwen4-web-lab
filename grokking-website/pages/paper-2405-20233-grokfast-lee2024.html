@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lee et al.（GrokFast）｜论文详情｜Grokking 研究导读</title>
+<meta name="description" content="Grokfast: Accelerated Grokking by Amplifying Slow Gradients（Jaerin Lee 等 4 人，2024）的中文导读：研究问题、原理推导、证据与复现、结论局限、论文关系与原文定位。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script defer src="../assets/js/site.js?v=20261224"></script>
+
+</head>
+<body>
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="../index.html" aria-label="返回首页">
+      <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+        <path d="M1 8 H18 L27 23" fill="none" stroke="#C64B12" stroke-width="2.6"/>
+        <path d="M1 14 H22" fill="none" stroke="#3A6EA5" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="logo-text">Grokking 研究导读</span>
+        <span class="logo-sub">PHASE TRANSITION LAB NOTES</span>
+      </span>
+    </a>
+    <button class="btn-mini nav-toggle" aria-expanded="false" aria-controls="mainnav" onclick="
+      const n=document.getElementById('mainnav');const o=n.classList.toggle('open');
+      this.setAttribute('aria-expanded',o);">菜单</button>
+    <nav class="main" id="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../pages/route-beginner.html">入门路线</a>
+      <a href="../pages/topics.html">研究专题</a>
+      <a href="../pages/papers.html">论文索引</a>
+      <a href="../pages/figures.html">机制与实验</a>
+      <a href="../pages/timeline.html">时间线</a>
+      <a href="../pages/glossary.html">术语表</a>
+      <a href="../pages/about.html">关于与资料</a>
+    </nav>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="搜索论文 / 术语…"
+             autocomplete="off" aria-label="站内搜索"
+             data-rel="../">
+      <div class="search-results" id="search-results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="../index.html">首页</a><span class="sep">›</span><a href="../pages/papers.html">论文索引</a><span class="sep">›</span>Lee et al.（GrokFast）
+  <span class="sep">›</span><a href="../pages/topic-observe.html">怎样提前观察和加速</a>
+</nav>
+
+<h1>
+  GrokFast：放大慢梯度以加速 Grokking
+  <span class="en-title">Grokfast: Accelerated Grokking by Amplifying Slow Gradients</span>
+</h1>
+
+<div class="badges">
+  
+  <span class="badge b-teal">本站已深读</span>
+  
+  <a class="badge b-train" href="../pages/topic-observe.html" style="text-decoration:none">怎样提前观察和加速</a>
+  
+  <span class="badge">arXiv 预印本</span>
+  <span class="badge b-amber">难度：进阶</span>
+</div>
+
+<div class="specimen" aria-label="论文元数据（已联网核验）">
+  <div class="spec-row"><span class="spec-key">作者</span><span class="spec-val">Jaerin Lee, Bong Gyun Kang, Kihoon Kim, Kyoung Mu Lee</span></div>
+  <div class="spec-row"><span class="spec-key">年份 / 状态</span><span class="spec-val">2024 · arXiv 预印本 · arXiv v2（本地）= 线上最新 v2</span></div>
+  
+  <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2405.20233">https://arxiv.org/abs/2405.20233</a> · <a href="https://arxiv.org/pdf/2405.20233v2">PDF 原文</a></span></div>
+  
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2405.20233_grokfast-Lee2024.pdf</code>（18 页）· <a href="../../2405.20233_grokfast-Lee2024.pdf">打开本地 PDF</a></span></div>
+  
+</div>
+
+<div class="paper-layout">
+  <div class="paper-main">
+    
+    <div class="quiz" style="border-style:solid;border-left:3px solid var(--test)">
+      <div class="quiz-q">这篇论文要回答的问题</div>
+      <p style="margin-bottom:0">grokking 慢，是因为泛化方向的梯度被记忆方向淹没了。GrokFast 把梯度正交投影到『记忆子空间』之外、放大剩余分量：模乘任务上加速 43.84 倍。</p>
+    </div>
+    
+    <h2 id="sec-1"><span class="sec-no">§1</span>研究问题与贡献</h2>
+<p><strong>空缺</strong>：grokking 研究多解释现象；首尔国立大学这篇论文把<strong>延迟本身</strong>当工程问题：能否加速？方法极简——把参数在训练迭代上的轨迹视作<strong>时间随机信号</strong>做谱分解：快变分量 ↔ 过拟合、慢变分量 ↔ 泛化；只放大慢变分量（几行代码）加速 grokking <strong>超过 ×50</strong>（headline ×50.49；无 wd 变体 ×43.84），覆盖图像/语言/图任务（<span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=1">p.1</a></span> 摘要、Fig.1/2）。代码 github.com/ironjr/grokfast。</p>
+<p><strong>形式化</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=2">p.2</a></span>）：更新序列 $u(t)$ 的离散时间傅里叶变换 $U(\omega)$ 给出谱表示；一阶优化器 $u(g(t),t)$ 的几乎一致选择（Adam 系）落入该记号；学习率/动量等超参亦可纳入（<span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=2">p.2</a></span>）。实现含<strong>窗宽 $w$ 的滑动平均</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=3">p.3</a></span>）与指数滑动平均对照（<span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=8">p.8</a></span>）。</p>
+<p><strong>首个演示</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=4">p.4</a></span>）：Power 首次报告 grokking 的算法数据集——$x\cdot y \bmod 97$、50% 数据（<span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=2">p.2</a></span> 图题）；×50.49 加速见 Fig.2（<span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=2">p.2</a></span>）；另一设定下「快速饱和后还需 ×97.3 倍迭代」的基线对比见 <span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=4">p.4</a></span>。</p>
+<h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
+<p><strong>信号视角</strong>：记忆更新逐样本、不重复 → 参数轨迹在样本间跳动 → 高频；泛化更新跨样本平均 → 缓慢一致漂移 → 低频。GrokFast = 对梯度序列做低通增强（放大低频分量）。</p>
+<div class="site-math"><span class="math-kind">本站补充推导 · 16 点手算：谱分离</span>
+<p>取 $t=0..15$ 的合成更新信号 $u(t) = 0.5\cos(2\pi\cdot 8 t/16) + 1.0\cdot(t/15)$：第一项是逐样本噪声（高频，$\omega=\pi$），第二项是结构漂移（低频，$\omega\approx 0$）。16 点 DFT：$|U(8)|\approx 4$（高频峰）、$|U(0)|\approx 8$（低频/直流峰）、其余 $\approx 0$。只保留 $|U(\omega)|$ 中 $\omega &lt; 2$ 的分量并乘 50 重建：重建信号 ≈ $50\times$ 漂移线——噪声被压到 $&lt;0.1$。把「重建信号」当更新方向，即 GrokFast 的极简版；×50 的加速倍数对应「结构方向的有效学习率被放大、噪声方向被抑制」的比值。</p>
+</div>
+
+<p><strong>与 wd/GrokFast 之外的油门区别</strong>：wd 改变解的选择压力（去哪）；GrokFast 改变路径信噪比（多快走）；无 wd 变体仍加速（×43.84）支持独立性。</p>
+<h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
+<ul>
+<li><strong>加速倍数</strong>：×50.49 headline（Fig.2，<span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=2">p.2</a></span>）；×43.84 无 wd 变体（[[p.657 行一带]] 对应正文/附录）；</li>
+<li><strong>跨任务</strong>：算法数据/图像/语言/图（<span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=1">p.1</a></span>、<span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=2">p.2</a></span>）；</li>
+<li><strong>EMA 对照</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=8">p.8</a></span>）：更高验证误差、更低验证损失的对照讨论——谱放大不是简单平滑；</li>
+<li><strong>实现成本</strong>：few lines of code 叠加在 Adam 上（<span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=1">p.1</a></span>）；</li>
+<li><strong>原文未报告</strong>：放大倍数敏感性的完整扫描汇总；窗宽 $w$ 的消融细节在附录。</li>
+</ul>
+<h2 id="sec-4"><span class="sec-no">§4</span>结论与局限</h2>
+<p><strong>结论</strong>：<span class="badge b-teal">原文实验</span>：慢梯度放大是普适油门；延迟部分源于快慢分量信噪比，可工程化改善。</p>
+<p><strong>适用条件</strong>：加速不改变「两解竞争」结构（与 Varma/Nanda 相容）；对已脱离平台期的模型无意义；窗宽/放大超参需调；谱估计需要训练中段窗口（早期估计噪声大）。</p>
+<h3 id="sec-5">自测题</h3>
+<p><strong>问</strong>：GrokFast 与「直接加大 weight decay」都能加快 grokking，机制上有何不同？
+<strong>答</strong>：wd 改变解的选择压力（偏好低范数=高效电路，Varma 框架）；GrokFast 改变优化路径信噪比（放大结构方向漂移、抑制逐样本噪声），不改变解的偏好排序。二者可叠加。无 wd 变体仍加速支持后者独立性。</p>
+<h2 id="sec-6"><span class="sec-no">§5</span>论文关系</h2>
+<p><strong>明确引用</strong>：引用 Power et al.（首个演示任务即其 $x\cdot y \bmod 97$）、Adam/AdamW 系、Huang et al. 2402.15175（参考文献互引，<span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=11">p.11</a></span>）；被后续加速工作并列讨论。</p>
+<p><strong>编辑归类</strong>：「怎样提前观察和加速」专题的<strong>干预型</strong>代表（与 Park KA 表示、DeMoss 谱熵正则、wd 调度并列）；谱分解视角为「提前观察」提供新度量候选（低频能量占比作实时进度指标——原文未做此声明，属本站编辑归类提出的延伸）。</p>
+    
+
+    
+    <h2 id="locate"><span class="sec-no">§L</span>原文定位</h2>
+    <p class="fig-cap">页码口径说明：「文件页序」= 本地 PDF 的物理页；「印刷页码」= 论文自身页脚编号。两者不一致时以括号注明。链接指向 arXiv 原文对应页（浏览器 PDF 片段定位）。</p>
+    <div class="table-scroll locate">
+    <table class="data">
+      <thead><tr><th>结论 / 细节</th><th>位置</th><th>证据类型</th><th>原文</th></tr></thead>
+      <tbody>
+      
+      <tr>
+        <td>三阶段定义：记忆（训练损失降、测试不动）→平台（双停滞）→泛化（测试骤升）；困惑主要在平台期</td>
+        <td><span class="ref">§1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2405.20233v2#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Fig. 1 示例曲线：训练损失 1000 epoch 内近零；1000–4000 epoch 停滞；4000–8000 epoch 测试准确率收敛</td>
+        <td><span class="ref">Fig. 1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2405.20233v2#page=2">PDF 第 2 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>§4 系统梳理 11 种解释：Stumbling in the Dark、LU 机制、Slingshot、Kernel/Rich、Low Complexity、Competing Sub-Networks、Maximal Margin、Different Convergence Rates、Detour States、Good Representation、Numerical Stability（+Summary）</td>
+        <td><span class="ref">§4.1–4.12</span></td>
+        <td><span class="badge b-train">编辑归类</span></td>
+        <td><a href="https://arxiv.org/pdf/2405.20233v2#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Barak et al. 对 Stumbling in the Dark 的五项反证：无幸运初始化、无更快轨迹、收敛时间不服从幂律、多副本不加速、存在持续改善的隐藏进度</td>
+        <td><span class="ref">§4.1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2405.20233v2#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>许可：CC BY-NC-ND 4.0（据首页声明）；ACM Comput. Surv. 58(13) Art. 327, June 2026, DOI 10.1145/3814603</td>
+        <td><span class="ref">首页脚注 + ACM Reference Format</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2405.20233v2#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      </tbody>
+    </table>
+    </div>
+    
+  </div>
+
+  <aside class="toc" aria-label="本页目录">
+    <div class="toc-title">本页目录</div>
+    <a class="" href="#sec-1">§1研究问题与贡献</a>
+<a class="" href="#sec-2">§2原理与推导</a>
+<a class="" href="#sec-3">§3证据与复现</a>
+<a class="" href="#sec-4">§4结论与局限</a>
+<a class="l3" href="#sec-5">自测题</a>
+<a class="" href="#sec-6">§5论文关系</a>
+    
+    <div class="toc-title" style="margin-top:1.2rem">相关交互实验</div>
+    
+  </aside>
+</div>
+
+<nav class="pager" aria-label="前后篇">
+  <a href="../pages/paper-2405-19454-deep-grokking-fan2024.html"><span class="pager-dir">← 上一篇（按 arXiv 号/年份）</span>Fan et al.（Deep grokking）</a>
+  <a href="../pages/paper-2406-02550-learning-to-grok-icl-he2024.html" style="text-align:right"><span class="pager-dir">下一篇 →</span>He et al.（ICL 涌现）</a>
+</nav>
+
+</main>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div>
+      <strong>Grokking 研究导读与机制实验室</strong><br>
+      基于本地 55 篇 PDF 资料库构建 · 资料核验日期 2026-12-24<br>
+      正文为本站原创中文讲解；论文原文版权归原作者。原 PDF 仅在本地目录保存，本站不随附分发。
+    </div>
+    <div>
+      构建与验证说明见 <a href="../README.md">website/README.md</a><br>
+      <a href="../pages/about.html">方法论与来源标注</a> ·
+      <a href="../docs/PROGRESS.md">进度日志</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

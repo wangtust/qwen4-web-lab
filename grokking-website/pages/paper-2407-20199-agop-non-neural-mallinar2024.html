@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mallinar et al.（AGOP 非神经）｜论文详情｜Grokking 研究导读</title>
+<meta name="description" content="Emergence in non-neural models: grokking modular arithmetic via average gradient outer product（Neil Mallinar 等 6 人，2024）的中文导读：研究问题、原理推导、证据与复现、结论局限、论文关系与原文定位。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script defer src="../assets/js/site.js?v=20261224"></script>
+
+</head>
+<body>
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="../index.html" aria-label="返回首页">
+      <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+        <path d="M1 8 H18 L27 23" fill="none" stroke="#C64B12" stroke-width="2.6"/>
+        <path d="M1 14 H22" fill="none" stroke="#3A6EA5" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="logo-text">Grokking 研究导读</span>
+        <span class="logo-sub">PHASE TRANSITION LAB NOTES</span>
+      </span>
+    </a>
+    <button class="btn-mini nav-toggle" aria-expanded="false" aria-controls="mainnav" onclick="
+      const n=document.getElementById('mainnav');const o=n.classList.toggle('open');
+      this.setAttribute('aria-expanded',o);">菜单</button>
+    <nav class="main" id="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../pages/route-beginner.html">入门路线</a>
+      <a href="../pages/topics.html">研究专题</a>
+      <a href="../pages/papers.html">论文索引</a>
+      <a href="../pages/figures.html">机制与实验</a>
+      <a href="../pages/timeline.html">时间线</a>
+      <a href="../pages/glossary.html">术语表</a>
+      <a href="../pages/about.html">关于与资料</a>
+    </nav>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="搜索论文 / 术语…"
+             autocomplete="off" aria-label="站内搜索"
+             data-rel="../">
+      <div class="search-results" id="search-results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="../index.html">首页</a><span class="sep">›</span><a href="../pages/papers.html">论文索引</a><span class="sep">›</span>Mallinar et al.（AGOP 非神经）
+  <span class="sep">›</span><a href="../pages/topic-boundaries.html">现象的边界</a>
+</nav>
+
+<h1>
+  非神经网络中的涌现：用平均梯度外积 grok 模算术
+  <span class="en-title">Emergence in non-neural models: grokking modular arithmetic via average gradient outer product</span>
+</h1>
+
+<div class="badges">
+  
+  <span class="badge b-teal">本站已深读</span>
+  
+  <a class="badge b-train" href="../pages/topic-boundaries.html" style="text-decoration:none">现象的边界</a>
+  
+  <span class="badge">ICML 2025 (Oral presentation &amp; Spotlight poster)</span>
+  <span class="badge b-amber">难度：深入</span>
+</div>
+
+<div class="specimen" aria-label="论文元数据（已联网核验）">
+  <div class="spec-row"><span class="spec-key">作者</span><span class="spec-val">Neil Mallinar, Daniel Beaglehole, Libin Zhu, Adityanarayanan Radhakrishnan, Parthe Pandit, Mikhail Belkin</span></div>
+  <div class="spec-row"><span class="spec-key">年份 / 状态</span><span class="spec-val">2024 · ICML 2025 (Oral presentation &amp; Spotlight poster) · arXiv v3（本地）= 线上最新 v3</span></div>
+  
+  <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2407.20199">https://arxiv.org/abs/2407.20199</a> · <a href="https://arxiv.org/pdf/2407.20199v3">PDF 原文</a></span></div>
+  
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2407.20199_agop-non-neural-Mallinar2024.pdf</code>（27 页）· <a href="../../2407.20199_agop-non-neural-Mallinar2024.pdf">打开本地 PDF</a></span></div>
+  
+</div>
+
+<div class="paper-layout">
+  <div class="paper-main">
+    
+    <div class="quiz" style="border-style:solid;border-left:3px solid var(--test)">
+      <div class="quiz-q">这篇论文要回答的问题</div>
+      <p style="margin-bottom:0">不用梯度下降、不用神经网络——用随机森林类的 AGOP 特征学习也能 grok 模算术，并学出 block-circulant（循环矩阵）特征。现象未必专属于神经网络。</p>
+    </div>
+    
+    <h2 id="sec-1"><span class="sec-no">§1</span>研究问题与贡献</h2>
+<p><strong>空缺</strong>：grokking 常被视为「涌现」的例子、 neural nets + 梯度下降的特权。UCSD/Broad/IITB 的 ICML 2025（Oral）论文证明：<strong>现象不特定于神经网络或梯度下降</strong>——用 Recursive Feature Machines（RFM，基于 Average Gradient Outer Product, AGOP 的迭代特征学习）学模算术即出现 grokking，且学到 <strong>block-circulant</strong>（循环矩阵）结构特征（<span class="ref"><a href="https://arxiv.org/pdf/2407.20199v3#page=1">p.1</a></span> 摘要）。</p>
+<p><strong>意义</strong>：与 Miller-17247 互补——Miller 覆盖 GP/BNN/线性（贝叶斯/核方法侧），Mallinar 覆盖<strong>迭代特征学习算法</strong>（非梯度、非神经）；两者合起来把「grokking = 两解竞争的优化路径属性」的立场推到梯度下降之外。</p>
+<h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
+<p><strong>AGOP 迭代</strong>：RFM 用平均梯度外积 $A = \mathbb{E}[\nabla_w \ell \nabla_w \ell^\top]$ 的迭代特征向量重加权输入特征——放大与任务标签协方差大的方向。模加的循环结构（平移等变）使 block-circulant 基成为高效基；迭代过程先拟合后结构化 = 延迟。</p>
+<div class="site-math"><span class="math-kind">本站补充推导 · block-circulant 的手算</span>
+<p>$p=4$ 的模加表是 $4\times4$ 循环矩阵族：行向量 = 上一行右移一位。AGOP 在随机特征上的期望外积对循环群卷积算子是**循环对角化**的（DFT 对角化循环矩阵）→ 迭代特征向量收敛到 DFT 基（特征标）——与 Gromov/Nanda 的傅里叶电路同基，但通过**非梯度迭代**到达。这证明稀疏傅里叶结构是任务的信息属性，任何高效特征学习算法都会发现它。</p>
+</div>
+
+<h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
+<ul>
+<li><strong>RFM/AGOP 上的 grokking</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2407.20199v3#page=1">p.1</a></span> 摘要）；</li>
+<li><strong>block-circulant 特征结构分析</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2407.20199v3#page=1">p.1</a></span>）；</li>
+<li><strong>原文未报告</strong>：与 transformer 电路的对应测量；迭代次数-延迟的标度律。</li>
+</ul>
+<h2 id="sec-4"><span class="sec-no">§4</span>结论与局限</h2>
+<p><strong>结论</strong>：<span class="badge b-teal">原文实验</span>。grokking 是特征学习问题的普遍现象；稀疏傅里叶基是任务属性而非架构属性。</p>
+<p><strong>适用条件</strong>：任务族 = 模算术（循环结构）；RFM 超参依赖；非循环任务（如随机运算表）上的行为未报告。</p>
+<h3 id="sec-5">自测题</h3>
+<p><strong>问</strong>：对「涌现=相变」主张的意义？
+<strong>答</strong>：支持现象层普适、机制层模型特定：解释 grokking 需要模型无关的抽象（两解竞争/信息结构）+ 模型特定的实现描述（电路/核选择/迭代特征）。</p>
+<h2 id="sec-6"><span class="sec-no">§5</span>论文关系</h2>
+<p><strong>明确引用</strong>：引用 Power、Nanda；AGOP/RFM 文献线（Beaglehole 等前作）。</p>
+<p><strong>编辑归类</strong>：boundaries 专题非神经条目的「迭代算法」一角；与 Miller（贝叶斯/核）、Levi（线性解析）、Jeffares（树集成）构成非神经 grokking 四联；block-circulant 发现与本站图解 2 的 DFT 展示直接对应。</p>
+    
+
+    
+    <h2 id="locate"><span class="sec-no">§L</span>原文定位</h2>
+    <p class="fig-cap">页码口径说明：「文件页序」= 本地 PDF 的物理页；「印刷页码」= 论文自身页脚编号。两者不一致时以括号注明。链接指向 arXiv 原文对应页（浏览器 PDF 片段定位）。</p>
+    <div class="table-scroll locate">
+    <table class="data">
+      <thead><tr><th>结论 / 细节</th><th>位置</th><th>证据类型</th><th>原文</th></tr></thead>
+      <tbody>
+      
+      <tr>
+        <td>三阶段定义：记忆（训练损失降、测试不动）→平台（双停滞）→泛化（测试骤升）；困惑主要在平台期</td>
+        <td><span class="ref">§1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2407.20199v3#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Fig. 1 示例曲线：训练损失 1000 epoch 内近零；1000–4000 epoch 停滞；4000–8000 epoch 测试准确率收敛</td>
+        <td><span class="ref">Fig. 1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2407.20199v3#page=2">PDF 第 2 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>§4 系统梳理 11 种解释：Stumbling in the Dark、LU 机制、Slingshot、Kernel/Rich、Low Complexity、Competing Sub-Networks、Maximal Margin、Different Convergence Rates、Detour States、Good Representation、Numerical Stability（+Summary）</td>
+        <td><span class="ref">§4.1–4.12</span></td>
+        <td><span class="badge b-train">编辑归类</span></td>
+        <td><a href="https://arxiv.org/pdf/2407.20199v3#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Barak et al. 对 Stumbling in the Dark 的五项反证：无幸运初始化、无更快轨迹、收敛时间不服从幂律、多副本不加速、存在持续改善的隐藏进度</td>
+        <td><span class="ref">§4.1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2407.20199v3#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>许可：CC BY-NC-ND 4.0（据首页声明）；ACM Comput. Surv. 58(13) Art. 327, June 2026, DOI 10.1145/3814603</td>
+        <td><span class="ref">首页脚注 + ACM Reference Format</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2407.20199v3#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      </tbody>
+    </table>
+    </div>
+    
+  </div>
+
+  <aside class="toc" aria-label="本页目录">
+    <div class="toc-title">本页目录</div>
+    <a class="" href="#sec-1">§1研究问题与贡献</a>
+<a class="" href="#sec-2">§2原理与推导</a>
+<a class="" href="#sec-3">§3证据与复现</a>
+<a class="" href="#sec-4">§4结论与局限</a>
+<a class="l3" href="#sec-5">自测题</a>
+<a class="" href="#sec-6">§5论文关系</a>
+    
+    <div class="toc-title" style="margin-top:1.2rem">相关交互实验</div>
+    
+  </aside>
+</div>
+
+<nav class="pager" aria-label="前后篇">
+  <a href="../pages/paper-2407-12332-why-do-you-grok-mohamadi2024.html"><span class="pager-dir">← 上一篇（按 arXiv 号/年份）</span>Mohamadi et al.（理论分析）</a>
+  <a href="../pages/paper-2408-08944-info-theoretic-progress-clauw2024.html" style="text-align:right"><span class="pager-dir">下一篇 →</span>Clauw et al.（信息论度量）</a>
+</nav>
+
+</main>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div>
+      <strong>Grokking 研究导读与机制实验室</strong><br>
+      基于本地 55 篇 PDF 资料库构建 · 资料核验日期 2026-12-24<br>
+      正文为本站原创中文讲解；论文原文版权归原作者。原 PDF 仅在本地目录保存，本站不随附分发。
+    </div>
+    <div>
+      构建与验证说明见 <a href="../README.md">website/README.md</a><br>
+      <a href="../pages/about.html">方法论与来源标注</a> ·
+      <a href="../docs/PROGRESS.md">进度日志</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

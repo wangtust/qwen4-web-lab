@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+"""Automated verification for the grokking website.
+
+Checks (task §6):
+  1. every PDF in the papers dir has exactly one detail page and vice versa
+  2. papers.json integrity: no duplicate ids/files, required fields present
+  3. local links/assets referenced by generated HTML exist on disk
+  4. no leftover math placeholders; pages with math include KaTeX
+  5. no blank/near-empty pages
+  6. JS files parse (node --check, if node available)
+  7. search index covers all papers
+  8. curves manifest files exist
+
+Usage: python3 website/scripts/verify.py
+Exit code 0 = all pass.
+"""
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+from urllib.parse import unquote
+
+ROOT = Path(__file__).resolve().parents[2]
+W = ROOT / "website"
+PAGES = W / "pages"
+errors, warnings = [], []
+
+
+def err(msg): errors.append(msg)
+def warn(msg): warnings.append(msg)
+
+
+def main():
+    papers_data = json.loads((W / "data" / "papers.json").read_text(encoding="utf-8"))
+    papers = papers_data["papers"]
+
+    # 1. PDF <-> page correspondence
+    pdfs = sorted(p.name for p in ROOT.glob("*.pdf"))
+    pages = sorted(p.name for p in PAGES.glob("paper-*.html"))
+    pdf_ids = set()
+    for p in papers:
+        pdf_ids.add(p["file"])
+    missing_pages = [f for f in pdfs if f"paper-{Path(f).stem.lower()}" not in
+                     " ".join(pages)]
+    # map file->page properly
+    def slug_of(name):
+        s = Path(name).stem.lower()
+        return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+    expect = {f"paper-{slug_of(f)}.html" for f in pdfs}
+    got = set(pages)
+    for e in sorted(expect - got):
+        err(f"missing page: {e}")
+    for g in sorted(got - expect):
+        err(f"orphan page (no PDF): {g}")
+    if len(pdfs) != 55:
+        warn(f"PDF count is {len(pdfs)}, expected 55")
+    if len(papers) != 55:
+        err(f"papers.json count {len(papers)} != 55")
+
+    # 2. papers.json integrity
+    ids = [p["id"] for p in papers]
+    dup = {i for i in ids if ids.count(i) > 1}
+    if dup: err(f"duplicate ids: {dup}")
+    files = [p["file"] for p in papers]
+    dupf = {f for f in files if files.count(f) > 1}
+    if dupf: err(f"duplicate files: {dupf}")
+    for p in papers:
+        for field in ("title", "url", "authors", "topics", "year"):
+            if not p.get(field):
+                err(f"{p['id']}: missing field {field}")
+        if not p.get("topics"):
+            err(f"{p['id']}: no topics")
+        if p["file"] not in pdfs:
+            err(f"{p['id']}: file {p['file']} not in directory listing")
+
+    # 3. local link check across generated html
+    htmls = [W / "index.html"] + sorted(PAGES.glob("*.html"))
+    link_re = re.compile(r'(?:href|src)="([^"]+)"')
+    n_checked = 0
+    for h in htmls:
+        txt = h.read_text(encoding="utf-8")
+        base = h.parent
+        for m in link_re.finditer(txt):
+            u = m.group(1)
+            if u.startswith(("http://", "https://", "mailto:", "data:", "#", "javascript:")):
+                continue
+            u2 = unquote(u.split("#")[0].split("?")[0])
+            if not u2:
+                continue
+            target = (base / u2).resolve()
+            n_checked += 1
+            if not target.exists():
+                # 本地 PDF 链接指向仓库根（website 的上一级），由根目录 HTTP 服务提供
+                if u2.startswith("../../") and (ROOT / u2[6:].lstrip("/")).exists():
+                    continue
+                err(f"{h.relative_to(W)}: broken local link {u}")
+
+    # 4. math placeholders + katex
+    for h in htmls:
+        txt = h.read_text(encoding="utf-8")
+        if "QQMATH" in txt:
+            err(f"{h.name}: leftover math placeholder QQMATH")
+        if re.search(r"\\\(|\\\$\$|\\\[", txt):
+            if "katex.min.js" not in txt:
+                err(f"{h.name}: has math but no KaTeX include")
+
+    # 5. blank pages
+    for h in htmls:
+        size = h.stat().st_size
+        txt = h.read_text(encoding="utf-8")
+        body = txt.split("<main>", 1)[-1].split("</main>", 1)[0]
+        if size < 2500 or len(body.strip()) < 400:
+            err(f"{h.name}: suspiciously blank ({size} bytes, body {len(body.strip())})")
+
+    # 6. JS syntax
+    node = shutil.which("node")
+    if node:
+        for js in sorted((W / "assets" / "js").glob("*.js")):
+            r = subprocess.run([node, "--check", str(js)], capture_output=True, text=True)
+            if r.returncode != 0:
+                err(f"{js.name}: node --check failed: {r.stderr.strip()[:200]}")
+    else:
+        warn("node not available; skipped JS syntax check")
+
+    # 7. search index
+    si = json.loads((W / "data" / "search.json").read_text(encoding="utf-8"))
+    paper_entries = [e for e in si if e["kind"] == "论文"]
+    if len(paper_entries) != 55:
+        err(f"search index has {len(paper_entries)} paper entries, expected 55")
+
+    # 8. curves manifest
+    man_p = W / "data" / "curves" / "manifest.json"
+    if man_p.exists():
+        man = json.loads(man_p.read_text(encoding="utf-8"))
+        for m in man:
+            if not (W / "data" / "curves" / m["file"]).exists():
+                err(f"manifest references missing file {m['file']}")
+
+    # report
+    print(f"checked {len(pdfs)} PDFs vs {len(pages)} pages; {n_checked} local links; {len(htmls)} html files")
+    if warnings:
+        print(f"\nWARNINGS ({len(warnings)}):")
+        for wmsg in warnings: print("  !", wmsg)
+    if errors:
+        print(f"\nERRORS ({len(errors)}):")
+        for e in errors: print("  x", e)
+        sys.exit(1)
+    print("\nALL CHECKS PASSED")
+
+
+if __name__ == "__main__":
+    main()

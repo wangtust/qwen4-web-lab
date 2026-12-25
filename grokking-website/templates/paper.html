@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}{{ paper.short_title }}｜论文详情｜Grokking 研究导读{% endblock %}
+{% block description %}{{ paper.title }}（{{ paper.authors_short }}，{{ paper.year }}）的中文导读：研究问题、原理推导、证据与复现、结论局限、论文关系与原文定位。{% endblock %}
+
+{% block body %}
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="{{ rel }}index.html">首页</a><span class="sep">›</span><a href="{{ rel }}pages/papers.html">论文索引</a><span class="sep">›</span>{{ paper.short_title }}
+  {% if paper.topic_names %}<span class="sep">›</span>{% for tn in paper.topic_names %}<a href="{{ rel }}pages/topic-{{ paper.topics_main[loop.index0] }}.html">{{ tn }}</a>{% if not loop.last %}<span class="sep">/</span>{% endif %}{% endfor %}{% endif %}
+</nav>
+
+<h1>
+  {{ paper.title_zh or paper.short_title }}
+  <span class="en-title">{{ paper.title }}</span>
+</h1>
+
+<div class="badges">
+  {% if paper.is_survey %}<span class="badge b-plum">综述</span>{% endif %}
+  {% if paper.reading_status == 'deep' %}<span class="badge b-teal">本站已深读</span>
+  {% elif paper.reading_status == 'targeted' %}<span class="badge b-teal">关键主张已定点核对</span>
+  {% else %}<span class="badge">正文撰写中</span>{% endif %}
+  {% for t in paper.topics %}{% if t != 'readings' %}<a class="badge b-train" href="{{ rel }}pages/topic-{{ t }}.html" style="text-decoration:none">{{ topic_titles[t] }}</a>{% endif %}{% endfor %}
+  {% if 'readings' in paper.topics %}<span class="badge b-solid-test">两篇深读之一</span>{% endif %}
+  <span class="badge">{{ paper.venue or 'arXiv' }}</span>
+  {% if paper.difficulty_label %}<span class="badge b-amber">难度：{{ paper.difficulty_label }}</span>{% endif %}
+</div>
+
+<div class="specimen" aria-label="论文元数据（已联网核验）">
+  <div class="spec-row"><span class="spec-key">作者</span><span class="spec-val">{{ paper.authors_full }}</span></div>
+  <div class="spec-row"><span class="spec-key">年份 / 状态</span><span class="spec-val">{{ paper.year }} · {{ paper.venue or 'arXiv 预印本' }}{% if paper.version_latest %} · arXiv v{{ paper.version_local }}（本地）= 线上最新 v{{ paper.version_latest }}{% endif %}</span></div>
+  {% if paper.arxiv_id %}
+  <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="{{ paper.url }}">{{ paper.url }}</a> · <a href="{{ paper.url_pdf }}">PDF 原文</a>{% if paper.code %} · 官方代码 <a href="{{ paper.code }}">{{ paper.code }}</a>{% endif %}</span></div>
+  {% else %}
+  <div class="spec-row"><span class="spec-key">出处</span><span class="spec-val"><a href="{{ paper.url }}">{{ paper.url }}</a>{% if paper.doi %} · DOI <a href="https://doi.org/{{ paper.doi }}">{{ paper.doi }}</a>{% endif %}{% if paper.code %} · 代码 <a href="{{ paper.code }}">{{ paper.code }}</a>{% endif %}</span></div>
+  {% endif %}
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>{{ paper.file }}</code>（{{ paper.pages }} 页）· <a href="{{ paper.local_pdf }}">打开本地 PDF</a></span></div>
+  {% if paper.source_note %}<div class="spec-row"><span class="spec-key">版本备注</span><span class="spec-val">{{ paper.source_note }}</span></div>{% endif %}
+</div>
+
+<div class="paper-layout">
+  <div class="paper-main">
+    {% if paper.motivation %}
+    <div class="quiz" style="border-style:solid;border-left:3px solid var(--test)">
+      <div class="quiz-q">这篇论文要回答的问题</div>
+      <p style="margin-bottom:0">{{ paper.motivation }}</p>
+    </div>
+    {% endif %}
+    {{ content_html }}
+    {% if not content_html %}
+    <div class="panel">
+      <div class="panel-head"><span class="panel-title">正文撰写状态</span>
+      <span class="src-tag src-diagram"><span class="dot"></span>占位</span></div>
+      <div class="panel-body">
+        <p>本页的元数据、出处与原文入口已核验完毕；中文导读正文在后续批次补齐（见 <code>docs/PROGRESS.md</code>）。
+        补齐前建议先读 <a href="{{ paper.url }}">arXiv 摘要</a> 与本页「原文定位」。</p>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if locate_rows %}
+    <h2 id="locate"><span class="sec-no">§L</span>原文定位</h2>
+    <p class="fig-cap">页码口径说明：「文件页序」= 本地 PDF 的物理页；「印刷页码」= 论文自身页脚编号。两者不一致时以括号注明。链接指向 arXiv 原文对应页（浏览器 PDF 片段定位）。</p>
+    <div class="table-scroll locate">
+    <table class="data">
+      <thead><tr><th>结论 / 细节</th><th>位置</th><th>证据类型</th><th>原文</th></tr></thead>
+      <tbody>
+      {% for r in locate_rows %}
+      <tr>
+        <td>{{ r.claim }}</td>
+        <td><span class="ref">{{ r.where }}</span></td>
+        <td><span class="badge {{ r.badge_class }}">{{ r.evidence }}</span></td>
+        <td>{% if r.page %}<a href="{{ paper.url_pdf }}#page={{ r.page }}">PDF 第 {{ r.page }} 页（文件页序）</a>{% else %}—{% endif %}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% endif %}
+  </div>
+
+  <aside class="toc" aria-label="本页目录">
+    <div class="toc-title">本页目录</div>
+    {{ toc_html }}
+    {% if paper.related %}
+    <div class="toc-title" style="margin-top:1.2rem">论文关系（编辑归纳）</div>
+    {% for r in paper.related %}
+    <a href="{{ rel }}pages/paper-{{ r.id }}.html">{{ r.label }}</a>
+    {% endfor %}
+    {% endif %}
+    <div class="toc-title" style="margin-top:1.2rem">相关交互实验</div>
+    {% for f in paper.figures %}
+    <a href="{{ rel }}pages/figures.html#{{ f }}">{{ f }}</a>
+    {% endfor %}
+  </aside>
+</div>
+
+<nav class="pager" aria-label="前后篇">
+  {% if prev %}<a href="{{ rel }}pages/paper-{{ prev.id }}.html"><span class="pager-dir">← 上一篇（按 arXiv 号/年份）</span>{{ prev.short_title }}</a>{% else %}<span></span>{% endif %}
+  {% if next %}<a href="{{ rel }}pages/paper-{{ next.id }}.html" style="text-align:right"><span class="pager-dir">下一篇 →</span>{{ next.short_title }}</a>{% endif %}
+</nav>
+{% endblock %}

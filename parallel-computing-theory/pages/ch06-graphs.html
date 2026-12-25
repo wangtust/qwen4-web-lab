@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 6 章 指针、树和图 · 并行计算理论与算法</title>
+<meta name="description" content="指针跳跃、链表排名、Euler tour、树上计算、分层 BFS、连通分量、随机化极大独立集；区分极大和最大；解释图结构、竞争写入及随机选择对算法的影响。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%3E%3Cpath%20d=%27M4%204L12%2012%27%20stroke=%27%231d2733%27/%3E%3Ccircle%20cx=%274%27%20cy=%274%27%20r=%272.6%27%20fill=%27%23bf3f2b%27/%3E%3Ccircle%20cx=%2712%27%20cy=%2712%27%20r=%272.6%27%20fill=%27%23177066%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/css/main.css">
+<link rel="stylesheet" href="../assets/css/viz.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark">⫴</span> 并行计算理论与算法</a>
+    <nav class="ch-nav" data-nav aria-label="章节导航"></nav>
+    <label style="font-size:0.78rem;color:var(--ink-3);white-space:nowrap;display:inline-flex;align-items:center;gap:0.3em" title="减少动态效果">
+      <input type="checkbox" id="rm-toggle"> 减少动效
+    </label>
+  </div>
+</header>
+
+<main class="wrap">
+
+<div class="chapter-head">
+  <div class="kicker">第 06 章 · POINTERS, TREES &amp; GRAPHS</div>
+  <h1>指针、树和图</h1>
+  <div class="subtitle"><span class="term" data-term="指针跳跃">指针跳跃</span> · <span class="term" data-term="链表排名">链表排名</span> · <span class="term" data-term="Euler 回路">Euler tour</span> · 分层 BFS · <span class="term" data-term="连通分量">连通分量</span> · 随机化 MIS</div>
+  <div class="ch-meta">先修：第 1–5 章 · 本章图解 ×3 · 引用见页底</div>
+</div>
+
+<div class="toc-box prose">
+  <div class="toc-title">本章目录</div>
+  <ol>
+    <li><a href="#sec-6-1">指针跳跃与链表排名</a></li>
+    <li><a href="#sec-6-2">图解：同步快照为何重要</a></li>
+    <li><a href="#sec-6-3">树上计算与 Euler tour</a></li>
+    <li><a href="#sec-6-4">分层 BFS 与连通分量</a></li>
+    <li><a href="#sec-6-5">随机化<span class="term" data-term="独立集 / 极大独立集 / 最大独立集">极大独立集</span></a></li>
+    <li><a href="#sec-6-6">极大 ≠ 最大；结构、竞争与随机的影响</a></li>
+    <li><a href="#sec-6-7">练习</a></li>
+  </ol>
+</div>
+
+<h2 id="sec-6-1"><span class="sec-no">6.1</span>指针跳跃与链表排名</h2>
+<div class="prose">
+  <p>链表排名：给每个节点到表头的距离。顺序做法走一遍 O(n)。并行的钥匙是<b>指针跳跃</b>（pointer jumping）：每轮把指针指向「指针的指针」，距离同步累加——k 轮后指针跳过 2^k 个位置，⌈log n⌉ 轮到达表尾；最后 rank[i] = (n−1) − dist[i]（dist 记「到表尾的距离」）。工作量 O(n log n)、跨度 O(log n)<sup class="src" data-src="S16"><a href="sources.html#S16">[S16]</a></sup>。</p>
+  <pre class="code"><code><span class="cm">// 链表排名（同步轮语义）</span>
+ptr[i] ← next[i];  dist[i] ← (ptr[i] = −1 ? 0 : 1)
+<span class="kw">repeat until</span> 所有 ptr = −1:
+  <span class="kw">for</span> i <span class="kw">in parallel</span>:            <span class="cm">// 全部读本轮旧值快照</span>
+    q ← ptr[ptr[i]]
+    dist[i] ← dist[i] + dist[ptr[i]]
+    ptr[i] ← q
+rank[i] ← (n−1) − dist[i]</code></pre>
+  <p>这个算法是「doubling」思想在指针结构上的化身：与扫描的 doubling 步长、归并的二分定位同源——<b>把线性过程改写成指数过程</b>。</p>
+</div>
+
+<h2 id="sec-6-2"><span class="sec-no">6.2</span>图解：同步快照为何重要</h2>
+<div class="prose">
+  <p>上图每轮并排显示每个节点的旧指针、新指针与累计距离。但算法的正确性依赖一个隐蔽前提：<b>轮内所有读都发生在旧值快照上</b>。切到「异步反例」模式：同一条链，只因为 T0 在 T1 更新之后才读 ptr[1]（读到了新指针），却用更新前的 dist[1] 累加距离，「指针」与「距离」不再描述同一段路径——排名出错。真实系统里这对应缺少屏障/快照语义的数据竞争（第 7 章）。</p>
+</div>
+<div id="viz-lists"></div>
+
+<h2 id="sec-6-3"><span class="sec-no">6.3</span>树上计算与 Euler tour</h2>
+<div class="prose">
+  <p>树是「有根 DAG」的特例，很多树上计算可以压成数组问题：<b>Euler tour</b> 把树的边（或「进入/离开」事件）排成一个序列，使「子树」恰好对应序列上的一段区间——于是子树和、子树大小、祖先查询都变成区间查询或扫描<sup class="src" data-src="S17"><a href="sources.html#S17">[S17]</a></sup>。另一条路线是<b>树收缩</b>（tree contraction）：反复用「指针跳跃 + 短路」把树折叠变小，O(log n) 轮完成求和/排名类计算——与链表排名是同一族技术。</p>
+  <p>注意边界：<b>一般图上</b>用 polylog 深度构造 BFS 树仍是未解问题<sup class="src" data-src="S2"><a href="sources.html#S2">[S2]</a></sup> §6.3——树的结构给了收缩技术杠杆，图的环结构拿走了它。这是本章三个「未解/开放」标记之一（另见第 9 章）。</p>
+</div>
+
+<h2 id="sec-6-4"><span class="sec-no">6.4</span>分层 BFS 与连通分量</h2>
+<div class="prose">
+  <p><b>分层 BFS</b>：每轮把整个前沿向外推一步；轮数 = 起点的离心率（路径图从端点出发 n−1 轮，星形图从中心 1 轮——换预设看）。去重靠 test-and-set：同轮多个前沿节点提议同一邻居时，先认领者胜、其余放弃——图解里高亮「重复发现」事件。复杂度：O(m) 工作、O(diam·log n) 深度（TS-MP-RAM）<sup class="src" data-src="S2"><a href="sources.html#S2">[S2]</a></sup> §6.2。注意区分两个命题：BFS 的<b>距离与层结构</b>可以经反复平方（布尔/min-plus 半环）在 NC 内计算（多项式工作、polylog 深度）；开放的是<b>构造 BFS 树</b>（同时给出 polylog 深度的父指针）<sup class="src" data-src="S2"><a href="sources.html#S2">[S2]</a></sup> §6.3——见第 9 章 9.4。</p>
+  <p><b>连通分量</b>（hook-and-compress，Shiloach–Vishkin 思想的教学化简<sup class="src" data-src="S18"><a href="sources.html#S18">[S18]</a></sup>）：每轮① hook——每条边并行提议把较大的根挂到较小的根下（快照根、冲突取最小，保证无环）；② compress——指针跳跃把森林压扁到每节点直连根。重复到一轮无合并。本站教学版的收敛在实测中很快：路径/环/星/完全/网格/双星/毛虫与随机图（n ≤ 100）均 2–4 个外轮收敛（每轮内含 compress 指针跳跃，见 <code>scripts/verify.mjs</code> 的轮数断言）；其<b>最坏情况理论界本站未证明</b>——hook+compress 族的理论跨度界请查原始文献<sup class="src" data-src="S18"><a href="sources.html#S18">[S18]</a></sup>；「线性工作 + 低深度」的现代实用算法见 Shun–Dhulipala–Blelloch 2014<sup class="src" data-src="S21"><a href="sources.html#S21">[S21]</a></sup>。另注意：无向连通性作为<b>决策问题</b>早已在 NC²（邻接矩阵反复平方，确定性）<sup class="src" data-src="S26"><a href="sources.html#S26">[S26]</a></sup>；hook+compress 的价值在工作高效与构造分量树，开放的是 polylog 深度下的近线性规模（传递闭包瓶颈）<sup class="src" data-src="S26"><a href="sources.html#S26">[S26]</a></sup>。</p>
+</div>
+<div id="viz-graph"></div>
+
+<h2 id="sec-6-5"><span class="sec-no">6.5</span>随机化极大独立集</h2>
+<div class="prose">
+  <p><b>MIS</b>（极大独立集）：顶点子集 I，内部无边（独立），且任何外部顶点加入都会破坏独立（极大）。顺序贪心「扫一遍、选了就删邻居」看似串行；Luby 的随机化算法<sup class="src" data-src="S12"><a href="sources.html#S12">[S12]</a></sup>把它并行化（整理版见<sup class="src" data-src="S2"><a href="sources.html#S2">[S2]</a></sup> §6.6）：</p>
+  <ul class="tight">
+    <li>每轮：活跃顶点独立抽随机优先级 ρ；</li>
+    <li>局部最小者入选 I（所有活跃邻居 ρ 都更大）——相邻两点不可能同时局部最小，故 I 必独立（<b>冲突消解</b>由此免费获得）；</li>
+    <li>移除 I ∪ N(I)，递归。</li>
+  </ul>
+  <p><b>概率条件</b>（定理 6.2 及随后分析<sup class="src" data-src="S2"><a href="sources.html#S2">[S2]</a></sup>）：每轮<b>期望</b>移除至少一半的边（证明里对每条边数「u 是 u、v 及共同邻居中优先级最大者」的事件，Pr ≥ 1/(d(u)+d(v))）；由于每轮重抽随机数，条件期望可连乘：E[剩余边] ≤ m·(1/2)^i；再用 Markov 不等式 P[M_i ≥ 1] ≤ m·2^{−i}，取 i = k·log m 得「轮数 = O(log m) <b>高概率</b>」。注意讲义的提醒：<b>保留的顶点比例可能高于 1/2</b>——边降得快、顶点降得慢，所以结论按边数陈述。每轮 O(n+m) 工作、O(log n) 跨度。</p>
+  <p>还要补一句（第二轮审校修正）：<b>随机化不是唯一路线</b>。MIS 早已在 NC：Karp–Wigderson 1985 的首个确定性 NC 算法、Luby 本人用成对独立性做的去随机化（O(log² n)，MIS ∈ NC²），以及近期的工作高效确定性算法（第 9 章 9.1）<sup class="src" data-src="S12"><a href="sources.html#S12">[S12]</a></sup><sup class="src" data-src="S28"><a href="sources.html#S28">[S28]</a></sup><sup class="src" data-src="S29"><a href="sources.html#S29">[S29]</a></sup>。随机化换来的是「最简单且工作高效」，不是「唯一可能」。</p>
+</div>
+<div id="viz-mis"></div>
+
+<h2 id="sec-6-6"><span class="sec-no">6.6</span>极大 ≠ 最大；结构、竞争与随机的影响</h2>
+<div class="prose">
+  <ul class="tight">
+    <li><b>极大（maximal）</b>：不能再加入任何顶点——Luby 算法保证的；<b>最大（maximum）</b>：基数最大——NP-hard，本算法不保证。星形图：中心入选时 {中心} 极大但 {所有叶子} 最大。日常口语里「最大独立集问题」指 maximum；算法课说 MIS 默认 maximal。</li>
+    <li><b>图结构</b>：决定轮数——BFS 轮数 = 离心率（路径 vs 星形差 n 倍）；连通分量的 hook 轮数受「最小根传播速度」影响；MIS 的收缩速度受度数分布影响（高度数顶点早被邻居移除）。</li>
+    <li><b>竞争写入</b>：BFS 认领、CC 的 hook 提议、MIS 的选择都涉及「并发写同一结构」。模型决定写法：EREW 要扫描去重，CREW/CRCW 用 test-and-set；真实机器上用原子操作或锁（第 7 章）。竞争处理错误不是「慢」而是「错」（异步反例、丢失更新）。</li>
+    <li><b>随机选择</b>：MIS 用随机优先级换「无冲突消解逻辑」；快排用随机 pivot 换最坏情况的概率性绕过。随机化的代价是<b>界变成概率陈述</b>——期望界或高概率界，且种子/独立性假设必须写清（第 9 章系统化）。</li>
+  </ul>
+</div>
+
+<h2 id="sec-6-7"><span class="sec-no">6.7</span>练习</h2>
+
+<div class="exercise">
+  <div class="ex-head"><span class="ex-tag">练习 6-1</span>跳跃轮数</div>
+  <div class="ex-body">
+    <p class="ex-q">n = 16 的链：指针跳跃几轮结束？n = 17 呢？（用「同步轮模拟」模式验证第一个）</p>
+    <div class="predict"><label>我预测 n=16 的轮数 =</label><input type="text" id="ex61" data-answer="4"><button class="btn" data-pc-check="ex61" data-answer="4" data-pc-verdict="v61">检查</button><span class="verdict" id="v61"></span></div>
+    <details><summary>提示</summary><div class="ex-reveal">k 轮后指针跳过 2^k；结束条件是所有指针越过表尾：2^k ≥ n。</div></details>
+    <details><summary>解答</summary><div class="ex-reveal">n=16：⌈log₂16⌉ = 4 轮；n=17：⌈log₂17⌉ = 5 轮。图解统计条「轮数（跨度）」在 n=16 时显示 4 ✓。</div></details>
+  </div>
+</div>
+
+<div class="exercise">
+  <div class="ex-head"><span class="ex-tag">练习 6-2</span>BFS 轮数对比</div>
+  <div class="ex-body">
+    <p class="ex-q">8 顶点路径图，起点分别取端点与中点：轮数各是多少？星形图从中心、从叶子呢？（用图 6-2 验证）</p>
+    <details><summary>提示</summary><div class="ex-reveal">轮数 = 离心率 = 起点到最远顶点的距离。</div></details>
+    <details><summary>解答</summary><div class="ex-reveal">路径：端点 7 轮、中点 4 轮；星形：中心 1 轮、叶子 2 轮。同步 BFS 的轮数由图的距离结构决定，与边数无关——这就是「轮数对比」教学点的来源。</div></details>
+  </div>
+</div>
+
+<div class="exercise">
+  <div class="ex-head"><span class="ex-tag">练习 6-3</span>极大性手算</div>
+  <div class="ex-body">
+    <p class="ex-q">环 C6（顶点 0–5 顺次相连）。手工跑一轮 Luby：设优先级 ρ = [3, 1, 4, 1, 5, 2]（顶点 1 与 3 同优先级，按编号小者胜）。谁入选？移除哪些？剩余图上一轮谁入选？</p>
+    <details><summary>提示</summary><div class="ex-reveal">局部最小 = 所有邻居优先级都更大（同优先级比编号）。</div></details>
+    <details><summary>解答</summary><div class="ex-reveal">顶点 1（ρ=1）：邻居 0(3)、2(4) 都更大 → 入选。顶点 3（ρ=1）：邻居 2(4)、4(5) 都更大 → 入选？检查 1 与 3 不相邻（环上 1-2-3）✓ 同时入选合法。移除 I ∪ N(I) = {1,3} ∪ {0,2,4} = 全部 6 个顶点 → 一轮结束，MIS = {1, 3}。验证：独立（1、3 不相邻）✓ 极大（0、2、4、5 都有入选邻居）✓。用图解设种子使优先级接近这组值，或自定义边重复实验。</div></details>
+  </div>
+</div>
+
+<div class="exercise">
+  <div class="ex-head"><span class="ex-tag">练习 6-4</span>开放问题的边界（第二轮审校修订）</div>
+  <div class="ex-body">
+    <p class="ex-q">「一般图上 polylog 深度构造 BFS 树」仍开放<sup class="src" data-src="S2"><a href="sources.html#S2">[S2]</a></sup>；而「确定性并行 MIS」<b>已不开放</b>（MIS ∈ NC，工作高效确定性版本 2025/2026 解决，见第 9 章）。重答：两者的本质困难分别是什么？哪个已被推进、哪个仍悬着？</p>
+    <details><summary>提示</summary><div class="ex-reveal">BFS 树的困难在环结构与全局层结构；MIS 工作高效确定性的困难在对称性打破与工作高效的兼容。</div></details>
+    <details><summary>解答</summary><div class="ex-reveal">BFS 树：树/链上指针跳跃之所以快，是因为「指针的指针」单调靠近根、无环可走；一般图的环与对称结构让纯局部规则难以在 polylog 内给出一致的父指针（距离/层结构可以经反复平方在 NC 内算，但树不行）——仍开放<sup class="src" data-src="S2"><a href="sources.html#S2">[S2]</a></sup>。MIS：对称性打破可以用随机化免费获得（Luby），确定性路线早期以工作高效为代价（Karp–Wigderson 的 O(log⁴)、Luby 去随机化的 O(log²) 都非工作高效）；「对称性打破 + 工作高效」的兼容在 2025（(m+n)·polyloglog 工作）与 2026（O(n+m) 工作）被解决<sup class="src" data-src="S28"><a href="sources.html#S28">[S28]</a></sup><sup class="src" data-src="S29"><a href="sources.html#S29">[S29]</a></sup>。教训：给问题贴开放标签前，先查模型、年代与工作高效维度。</div></details>
+  </div>
+</div>
+
+<h2 id="sec-6-8"><span class="sec-no">6.8</span>小结</h2>
+<div class="prose">
+  <ul class="tight">
+    <li>指针跳跃 = doubling 在指针结构上的化身：O(log n) 轮，但轮内必须快照同步。</li>
+    <li>树上计算靠 Euler tour 区间化或树收缩；一般图失去环外杠杆，BFS 树 polylog 深度未解。</li>
+    <li>分层 BFS 轮数 = 离心率（距离/层结构可在 NC 内算，开放的是 BFS 树）；连通分量 hook+compress（教学版实测 2–4 外轮收敛，n≤100）；MIS 用随机优先级换并行冲突消解（确定性 NC 算法同样存在，见第 9 章）。</li>
+    <li>极大 ≠ 最大；概率条件（期望/高概率）与独立性假设必须随陈述给出。</li>
+  </ul>
+  <p>第 7 章回到「执行」：就绪队列、粒度、工作窃取、原子操作与确定性——理论调度保证与运行时真实行为的分界线。</p>
+</div>
+
+<div class="callout">
+  <span class="callout-title">本章引用</span>
+  <span class="src" data-src="S2"><a href="sources.html#S2">[S2]</a></span> Blelloch 等《Introduction to Parallel Algorithms》§6.1（edgeMap）、§6.2（并行 BFS 与 polylog BFS 树未解）、§6.3（低直径分解）、§6.6（Luby MIS、定理 6.2、Markov 分析）；
+  <span class="src" data-src="S12"><a href="sources.html#S12">[S12]</a></span> Luby 1986（MIS 原始文献）；
+  <span class="src" data-src="S16"><a href="sources.html#S16">[S16]</a></span> Cole &amp; Vishkin 1989（前缀和与链表排名最优界）；
+  <span class="src" data-src="S17"><a href="sources.html#S17">[S17]</a></span> Miller &amp; Reif 1989（树收缩）；
+  <span class="src" data-src="S18"><a href="sources.html#S18">[S18]</a></span> Shiloach &amp; Vishkin 1981（hook-and-compress 源头）；
+  <span class="src" data-src="S21"><a href="sources.html#S21">[S21]</a></span> Shun–Dhulipala–Blelloch 2014（线性工作连通分量）；
+  <span class="src" data-src="S26"><a href="sources.html#S26">[S26]</a></span> Wigderson 连通性讲稿（无向连通性 ∈ NC²；传递闭包瓶颈）；
+  <span class="src" data-src="S28"><a href="sources.html#S28">[S28]</a></span> FOCS 2025 与
+  <span class="src" data-src="S29"><a href="sources.html#S29">[S29]</a></span> Hutton–Melrod 2026（工作高效确定性 MIS；用于 6.5 与练习 6-4 的「已不开放」修正）。
+</div>
+
+<nav class="ch-pager" aria-label="章节上下页">
+  <a href="ch05-sorting.html"><span class="pager-label">上一页</span>← 第 5 章 分治与排序</a>
+  <a href="ch07-scheduling.html" style="text-align:right"><span class="pager-label">下一页</span>第 7 章 调度与正确性 →</a>
+</nav>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap" style="padding:0">
+    <p style="margin:0">并行计算理论与算法 · 静态站点，离线可用 · <a href="sources.html" style="color:inherit">资料来源</a> · <a href="glossary.html" style="color:inherit">术语表</a></p>
+  </div>
+</footer>
+
+<script src="../data/sources.js"></script>
+<script src="../data/glossary.js"></script>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/stepper.js"></script>
+<script src="../assets/js/viz/shared.js"></script>
+<script src="../assets/js/algorithms/scheduler.js"></script>
+<script src="../assets/js/algorithms/lists.js"></script>
+<script src="../assets/js/algorithms/graphs.js"></script>
+<script src="../assets/js/viz/lists-viz.js"></script>
+<script src="../assets/js/viz/graph-viz.js"></script>
+<script src="../assets/js/viz/mis-viz.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  PC.vizInit.lists(document.getElementById("viz-lists"));
+  PC.vizInit.graph(document.getElementById("viz-graph"));
+  PC.vizInit.mis(document.getElementById("viz-mis"));
+});
+</script>
+</body>
+</html>

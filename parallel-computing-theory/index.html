@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>并行计算理论与算法 · 中文交互课程</title>
+<meta name="description" content="面向已学过数据结构、递归、渐近分析与计算机组成的读者：从工作量与跨度出发，推导并行算法复杂度，理解增加处理器为什么有时无效。全部图解可交互、可复现、离线可用。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%3E%3Cpath%20d=%27M4%204L12%2012%27%20stroke=%27%231d2733%27/%3E%3Ccircle%20cx=%274%27%20cy=%274%27%20r=%272.6%27%20fill=%27%23bf3f2b%27/%3E%3Ccircle%20cx=%2712%27%20cy=%2712%27%20r=%272.6%27%20fill=%27%23177066%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/main.css">
+<link rel="stylesheet" href="assets/css/viz.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html"><span class="brand-mark">⫴</span> 并行计算理论与算法</a>
+    <nav class="ch-nav" data-nav aria-label="章节导航"></nav>
+    <label style="font-size:0.78rem;color:var(--ink-3);white-space:nowrap;display:inline-flex;align-items:center;gap:0.3em" title="减少动态效果：禁用所有过渡动画">
+      <input type="checkbox" id="rm-toggle"> 减少动效
+    </label>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ Hero ============ -->
+  <section class="hero">
+    <div class="hero-kicker">中文交互课程 · 九章 · 十二个可操作图解</div>
+    <h1>并行计算理论与算法</h1>
+    <p class="hero-lede">
+      你已经学过数据结构、递归、渐近分析和计算机组成。这门课回答三个问题——
+      每个问题都对应一类可动手验证的图解，而不是只能播放的动画。
+      所有数值由同一份算法状态实时生成：改输入、改处理器数、改随机种子，图与表立即重算。
+    </p>
+
+    <div class="hero-questions">
+      <div class="hero-q">
+        <span class="hq-no">主线一 · 第 1、3、4 章</span>
+        <strong>哪些操作可以同时做？</strong>
+        从任务依赖 DAG 出发：能并行的本质是「没有依赖」。工作量 W 与跨度 S 把这个问题量化。
+      </div>
+      <div class="hero-q">
+        <span class="hq-no">主线二 · 第 2、5 章</span>
+        <strong>最少要经过多少轮？</strong>
+        下界 max(W/p, S) 与贪心上界 W/p + S 夹逼实际时间；递推式是推导跨度的笔。
+      </div>
+      <div class="hero-q">
+        <span class="hq-no">主线三 · 第 7、8 章</span>
+        <strong>实际机器还要付出什么代价？</strong>
+        缓存、带宽、同步、数据竞争——理论步数、模拟时间与真实测量是三个数字。
+      </div>
+    </div>
+
+    <h3 style="margin-top:2rem">先修知识</h3>
+    <div class="prereq-chips">
+      <span class="chip">数据结构（数组 / 链表 / 树 / 图）</span>
+      <span class="chip">递归与递推式求解</span>
+      <span class="chip">渐近分析 O / Θ / Ω</span>
+      <span class="chip">计算机组成（缓存层级、流水线）</span>
+      <span class="chip">概率基础（期望、独立事件，第 6/9 章用到）</span>
+    </div>
+  </section>
+
+  <!-- ============ 学习路径 ============ -->
+  <section>
+    <h2><span class="sec-no">§</span>一条可从零走通的学习路径</h2>
+    <p class="prose">按顺序走完全程约需 12–18 小时。每章的结构相同：具体问题引入 → 顺序基线 → 并行思路 → 可操作图解 → 伪代码与正确性 → 复杂度推导 → 适用条件 → 练习（先预测、再提示、后解答）。</p>
+    <ol class="path-steps">
+      <li><strong>建立两个量：</strong>读<a href="pages/ch01-parallelism.html">第 1 章</a>，用「串行 vs 树形归约」图解亲手数出工作量 W 与跨度 S，理解平均并行度 W/S。这是全书的度量衡。</li>
+      <li><strong>学会下结论：</strong>读<a href="pages/ch02-limits.html">第 2 章</a>，推导 T<sub>p</sub> ≥ max(W/p, S)，用 DAG 调度图解改变处理器数 p，观察实际调度长度与下界的差距从哪里来（Amdahl / Gustafson / 强弱扩展计算器同章）。</li>
+      <li><strong>换一副眼镜：</strong>读<a href="pages/ch03-models.html">第 3 章</a>，搞清 EREW/CREW/CRCW、fork–join、并行循环、电路四种模型下「同一操作」的成本如何变化——很多复杂度结论只在特定模型成立。</li>
+      <li><strong>掌握核心原语：</strong>读<a href="pages/ch04-primitives.html">第 4 章</a>，把扫描（scan）练到条件反射：Hillis–Steele 与 Blelloch 逐轮对照，然后用扫描打通稳定压缩、划分与基数排序。这是全书最大的杠杆点。</li>
+      <li><strong>练推导：</strong>读<a href="pages/ch05-sorting.html">第 5 章</a>，写两套递推式（工作量 / 跨度），比较串行合并与并行合并下的归并排序，再看双调网络为什么「同层比较能同时执行」。</li>
+      <li><strong>进入指针与图：</strong>读<a href="pages/ch06-graphs.html">第 6 章</a>，指针跳跃、Euler tour、分层 BFS、连通分量、随机化极大独立集——重点体会「同步快照」与「随机化」各自换来了什么。</li>
+      <li><strong>回到正确性：</strong>读<a href="pages/ch07-scheduling.html">第 7 章</a>，用丢失更新小程序理解数据竞争，用工作窃取图解理解运行时调度与理论保证的差距。</li>
+      <li><strong>落地到机器：</strong>读<a href="pages/ch08-machine.html">第 8 章</a>，分块矩阵乘的通信账、伪共享、带宽与延迟——把前七章的理论步数换算成真实成本。</li>
+      <li><strong>看清边界：</strong>读<a href="pages/ch09-advanced.html">第 9 章</a>，NC 类、P 完全性、期望界与高概率界：哪些是定理，哪些是开放问题。</li>
+    </ol>
+    <p class="prose" style="font-size:0.9rem;color:var(--ink-2)">时间有限？最小路径：<a href="pages/ch01-parallelism.html">第 1 章</a> → <a href="pages/ch02-limits.html">第 2 章</a> → <a href="pages/ch04-primitives.html">第 4 章</a> → <a href="pages/ch08-machine.html">第 8 章</a>，覆盖「度量、边界、原语、机器」四个支点。</p>
+  </section>
+
+  <!-- ============ 章节地图 ============ -->
+  <section>
+    <h2><span class="sec-no">§</span>章节地图</h2>
+    <div class="chapter-grid">
+      <a class="chapter-card" href="pages/ch01-parallelism.html">
+        <span class="cc-no">第 01 章</span>
+        <span class="cc-title">并行性从哪里来</span>
+        <span class="cc-desc">数组求和：串行累加 vs 树形归约。依赖 DAG、工作量 W、跨度 S、关键路径、平均并行度；并行 vs 并发、数据并行 vs 任务并行。</span>
+        <span class="cc-viz">图解：串行 vs 树形归约</span>
+      </a>
+      <a class="chapter-card" href="pages/ch02-limits.html">
+        <span class="cc-no">第 02 章</span>
+        <span class="cc-title">性能边界</span>
+        <span class="cc-desc">T<sub>p</sub> ≥ max(W/p, S) 的推导；贪心调度上界与 Brent 定理；工作效率、加速比、Amdahl / Gustafson、强弱扩展。</span>
+        <span class="cc-viz">图解：DAG 与处理器调度 · 加速比计算器</span>
+      </a>
+      <a class="chapter-card" href="pages/ch03-models.html">
+        <span class="cc-no">第 03 章</span>
+        <span class="cc-title">计算模型</span>
+        <span class="cc-desc">PRAM 与 EREW/CREW/CRCW 写冲突规则；fork–join、并行循环、电路的大小与深度；同一算法在不同模型下的成本变化。</span>
+        <span class="cc-viz">对照表：模型 × 操作成本</span>
+      </a>
+      <a class="chapter-card" href="pages/ch04-primitives.html">
+        <span class="cc-no">第 04 章</span>
+        <span class="cc-title">并行基本操作</span>
+        <span class="cc-desc">map、reduce、scan、filter、pack、分段扫描、直方图与冲突处理；以扫描串联稳定压缩、并行划分、基数排序；结合律、单位元与浮点舍入。</span>
+        <span class="cc-viz">图解：Hillis–Steele vs Blelloch 扫描 · 稳定压缩与划分</span>
+      </a>
+      <a class="chapter-card" href="pages/ch05-sorting.html">
+        <span class="cc-no">第 05 章</span>
+        <span class="cc-title">分治与排序</span>
+        <span class="cc-desc">工作量与跨度两套递推式；串行合并 vs 并行合并的归并排序；并行快速排序；双调排序网络；稳定性、最坏情况与期望界。</span>
+        <span class="cc-viz">图解：并行归并 · 双调排序网络</span>
+      </a>
+      <a class="chapter-card" href="pages/ch06-graphs.html">
+        <span class="cc-no">第 06 章</span>
+        <span class="cc-title">指针、树和图</span>
+        <span class="cc-desc">指针跳跃、链表排名、Euler tour、树上计算、分层 BFS、连通分量、随机化极大独立集；极大 vs 最大；图结构与竞争写入的影响。</span>
+        <span class="cc-viz">图解：指针跳跃 · BFS 与连通分量 · 随机化 MIS</span>
+      </a>
+      <a class="chapter-card" href="pages/ch07-scheduling.html">
+        <span class="cc-no">第 07 章</span>
+        <span class="cc-title">调度与正确性</span>
+        <span class="cc-desc">就绪队列、任务粒度、工作窃取、负载均衡、同步、原子操作、数据竞争、死锁与确定性；丢失更新的演示与修复。</span>
+        <span class="cc-viz">图解：工作窃取 · 丢失更新</span>
+      </a>
+      <a class="chapter-card" href="pages/ch08-machine.html">
+        <span class="cc-no">第 08 章</span>
+        <span class="cc-title">通信与机器成本</span>
+        <span class="cc-desc">分块矩阵乘、模板计算、并行归约；缓存局部性、伪共享、带宽、延迟、消息大小、同步与数据布局；多核 / GPU / 分布式对照。</span>
+        <span class="cc-viz">图解：分块矩阵乘与通信</span>
+      </a>
+      <a class="chapter-card" href="pages/ch09-advanced.html">
+        <span class="cc-no">第 09 章</span>
+        <span class="cc-title">进阶专题</span>
+        <span class="cc-desc">NC 类、P 完全性与归约；多项式规模与多对数深度；随机化算法的期望界与高概率界；已知结论与开放问题的边界。</span>
+        <span class="cc-viz">对照表：已知 vs 开放</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ============ 算法索引 ============ -->
+  <section>
+    <h2><span class="sec-no">§</span>算法索引</h2>
+    <p class="prose" style="font-size:0.9rem">工作量与跨度为本站推导或所引来源的结论；引用编号 <span class="src" data-src="S2"><a href="pages/sources.html#S2">[S2]</a></span> 等详见<a href="pages/sources.html">资料来源页</a>。「图解」直达承载该算法的交互面板。</p>
+    <div id="algo-index"></div>
+  </section>
+
+  <!-- ============ 符号速查 ============ -->
+  <section>
+    <h2><span class="sec-no">§</span>符号速查（全站统一）</h2>
+    <div class="prose">
+      <p>全书统一记号：<span class="m">n</span> 为问题规模，<span class="m">p</span> 为处理器数，<span class="m">W</span> 为工作量，<span class="m">S</span> 为跨度（部分文献记作 <span class="m">D</span>，本站一律用 <span class="m">S</span>），<span class="m">T</span><sub>1</sub> / <span class="m">T</span><sub>p</sub> 为顺序 / 并行时间，<span class="m">W/S</span> 为平均并行度。加速比不用 <span class="m">S</span> 表示（避免与跨度冲突），直接写 <span class="m">T</span><sub>1</sub>/<span class="m">T</span><sub>p</sub>。<span class="m">⊕</span> 为任意结合运算，<span class="m">⊥</span> 为其单位元。完整对照表（含 40 余条中英术语）见<a href="pages/glossary.html">术语表</a>；正文中的术语以点线标出，悬停或聚焦即显中英对照与释义。</p>
+    </div>
+  </section>
+
+  <!-- ============ 来源与验证 ============ -->
+  <section>
+    <h2><span class="sec-no">§</span>资料来源与验证说明</h2>
+    <div class="prose">
+      <p>本课程正文为中文自行推导与改写；全部图解与代码为本站自制。关键结论就近标注来源（如 <span class="src" data-src="S2"><a href="pages/sources.html#S2">[S2]</a></span>），<a href="pages/sources.html">资料来源页</a>逐条记录学校、课程编号、学期、讲次、页码/章节、原文链接与查阅日期，并标明链接核实状态。原始论文与课程资料受版权保护，本站不随站分发其内容。</p>
+      <p>算法正确性由 <code>scripts/verify.mjs</code> 自动校验（31 项检查：扫描/归并/排序对照顺序实现、图遍历对照朴素 BFS 与并查集、调度依赖重放、工作量与跨度计数、随机算法的独立性与极大性检查等）；运行 <code>node scripts/verify.mjs</code> 可复现。</p>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="wrap" style="padding:0">
+      <p style="margin:0">并行计算理论与算法 · 静态站点，离线可用 · 图解计算逻辑与渲染分离（assets/js/algorithms/ 与 assets/js/viz/）· 本任务书见根目录 TASK.md</p>
+    </div>
+  </footer>
+</main>
+
+<script src="data/algorithms.js"></script>
+<script src="data/glossary.js"></script>
+<script src="data/sources.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  PC.renderAlgoIndex("algo-index");
+});
+</script>
+</body>
+</html>

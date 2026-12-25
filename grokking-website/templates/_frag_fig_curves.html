@@ -1,0 +1,38 @@
+<!-- ============ 图解 1：训练轨迹 ============ -->
+<section class="panel" id="fig-curves" aria-labelledby="fig-curves-h">
+  <div class="panel-head">
+    <span class="panel-title" id="fig-curves-h">图解 1 · 训练轨迹 explorer</span>
+    <span class="src-tag src-repro"><span class="dot"></span>本地复现实验</span>
+    <span class="src-tag src-teach"><span class="dot"></span>教学模拟</span>
+  </div>
+  <div class="panel-body">
+    <div class="ctl-row">
+      <span class="ctl"><label for="c1-src">数据源</label><select id="c1-src"></select></span>
+      <span class="ctl"><label for="c1-th">泛化阈值</label><input type="range" id="c1-th" min="0.50" max="0.99" step="0.01" value="0.95"><output id="c1-th-out">0.95</output></span>
+      <span class="ctl"><label for="c1-fit">拟合阈值</label><input type="range" id="c1-fit" min="0.90" max="1.00" step="0.01" value="0.99"><output id="c1-fit-out">0.99</output></span>
+      <span class="ctl"><button class="btn-mini" id="c1-axis" aria-pressed="false">对数横轴</button></span>
+      <span class="ctl"><button class="btn-mini" id="c1-reset">重置</button></span>
+    </div>
+    <div class="ctl-row" role="group" aria-label="曲线开关">
+      <span class="ctl"><button class="btn-mini" data-c1="train_loss" aria-pressed="true">训练损失</button></span>
+      <span class="ctl"><button class="btn-mini" data-c1="test_loss" aria-pressed="true">测试损失</button></span>
+      <span class="ctl"><button class="btn-mini" data-c1="train_acc" aria-pressed="true">训练准确率</button></span>
+      <span class="ctl"><button class="btn-mini" data-c1="test_acc" aria-pressed="true">测试准确率</button></span>
+    </div>
+    <svg id="c1-plot" viewBox="0 0 720 340" role="img" tabindex="0"
+         aria-label="训练与测试曲线。左右方向键逐点读取数据，Home/End 跳到首尾。"></svg>
+    <p class="fig-cap" id="c1-readout" aria-live="polite">焦点在图上时，用 ←/→ 逐点读数。</p>
+    <div class="ctl-row"><button class="btn-mini" id="c1-table-toggle" aria-expanded="false">显示数据表 ▾</button></div>
+    <div class="table-scroll" id="c1-table-wrap" hidden>
+      <table class="data" id="c1-table">
+        <thead><tr><th class="num">step</th><th class="num">train loss</th><th class="num">test loss</th><th class="num">train acc</th><th class="num">test acc</th><th>状态</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="panel-foot" id="c1-prov">
+    数据来源与生成方式见下方说明（随数据源切换）。判定规则：训练准确率首次 ≥ 拟合阈值记为「拟合时刻」；
+    训练与测试准确率同时首次 ≥ 泛化阈值记为「泛化时刻」。阈值为观察者选择，不是论文口径——
+    Power 等人用「验证准确率首次达到 99%」，Nanda 等人直接目测曲线拐点；不同阈值会改变结论（见入门路线 §2）。
+  </div>
+</section>

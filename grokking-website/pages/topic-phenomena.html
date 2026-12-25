@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>现象与条件｜研究专题｜Grokking 研究导读</title>
+<meta name="description" content="Grokking（延迟泛化）论文群的中文互动导读：55 篇论文索引、六条研究专题、可交互的机制图解与原文定位。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script defer src="../assets/js/site.js?v=20261224"></script>
+
+</head>
+<body>
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="../index.html" aria-label="返回首页">
+      <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+        <path d="M1 8 H18 L27 23" fill="none" stroke="#C64B12" stroke-width="2.6"/>
+        <path d="M1 14 H22" fill="none" stroke="#3A6EA5" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="logo-text">Grokking 研究导读</span>
+        <span class="logo-sub">PHASE TRANSITION LAB NOTES</span>
+      </span>
+    </a>
+    <button class="btn-mini nav-toggle" aria-expanded="false" aria-controls="mainnav" onclick="
+      const n=document.getElementById('mainnav');const o=n.classList.toggle('open');
+      this.setAttribute('aria-expanded',o);">菜单</button>
+    <nav class="main" id="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../pages/route-beginner.html">入门路线</a>
+      <a href="../pages/topics.html">研究专题</a>
+      <a href="../pages/papers.html">论文索引</a>
+      <a href="../pages/figures.html">机制与实验</a>
+      <a href="../pages/timeline.html">时间线</a>
+      <a href="../pages/glossary.html">术语表</a>
+      <a href="../pages/about.html">关于与资料</a>
+    </nav>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="搜索论文 / 术语…"
+             autocomplete="off" aria-label="站内搜索"
+             data-rel="../">
+      <div class="search-results" id="search-results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="../index.html">首页</a><span class="sep">›</span><a href="../pages/topics.html">研究专题</a><span class="sep">›</span>现象与条件
+</nav>
+
+<h1>现象与条件</h1>
+<p class="lede">grokking 在什么条件下出现、消失或变形：数据比例、初始化、优化器、权重衰减、训练时长、模型容量与表征先验。</p>
+<div class="badges">
+  <span class="badge b-teal">编辑归类</span>
+  <span class="badge">论文 14 篇</span>
+  
+</div>
+
+<div class="paper-layout">
+  <div class="paper-main">
+    <h2 id="sec-1"><span class="sec-no">§1</span>概念预备：把「条件」拆成变量</h2>
+<p>grokking 不是任意设定下都会出现的现象。把 Power et al. 到 Song &amp; Ye 的实验排开，影响因素可归为五族：</p>
+<ol>
+<li><strong>数据</strong>：训练比例（Power：越低越延迟；≥50% 后曲线同步）、数据分布（Wang：φ=推断/原子比例决定速度，数量几乎无关）、重复样本（Charton：two-set 训练改变 grok 时机）、噪声（Doshi：标签噪声下「to grok or not」）；</li>
+<li><strong>正则</strong>：权重衰减强度与方向（Power：wd=1 最优、向零优于向初始化；Nanda：λ=0 不 grok）、其他正则（dropout、梯度噪声、wd 向初始化）；</li>
+<li><strong>优化</strong>：学习率窗口（Power：约 1 个数量级内才 grok）、优化器类型（Thilak：自适应优化器的 slingshot；全批量 GD 也见泛化）、训练预算（Power：预算决定「看得到」grok）；</li>
+<li><strong>模型</strong>：容量（Song &amp; Ye：T_mem 与 T_gen 相交的容量点；Fan：深度/宽度效应依赖设定）、架构（Zhong：注意力率×宽度决定 Clock/Pizza）、初始化尺度（Liu：Goldilocks zone）；</li>
+<li><strong>表征先验</strong>（Howe）：对比先验等外部结构注入能否跳过延迟，取决于特征族对齐与关键窗口。</li>
+</ol>
+<p><strong>必要条件 vs 充分条件 vs 相关性</strong>——读条件类论文的三个层次：
+- Power 的 wd 消融是<strong>相关性</strong>（wd 大的 run 泛化好）+ 部分<strong>干预</strong>（去 wd 后 Nanda 证明现象消失→必要性强证据）；
+- Nanda 附录 D.1「λ=0 不 grok」说明 wd（或某种正则）在<strong>该设定下必要</strong>；
+- 没有任何单篇论文给出「充分条件集」——Liu 的 Goldilocks、Song &amp; Ye 的容量交点都是<strong>机制性解释</strong>而非充分必要定理。</p>
+<h2 id="sec-2"><span class="sec-no">§2</span>机制图景：两个时间尺度的竞争</h2>
+<p>多数「条件」类解释共享一个骨架（本站归纳，综合 Varma/Nanda/Liu/Song &amp; Ye）：</p>
+<pre><code>训练时间 →
+记忆化速度 T_mem：把训练集背下来所需时间（随容量增大而缩短）
+泛化速度 T_gen：学出可组合电路所需时间（对数据比例、wd、容量敏感）
+
+T_mem ≪ T_gen  →  先拟合、长期平台、后骤升 = grokking
+T_mem ≈ T_gen  →  训练/测试曲线同步 = 无 grokking
+T_mem ≫ T_gen  →  （文献中少见）先泛化后拟合？
+</code></pre>
+<p>Song &amp; Ye（NeurIPS 2026）把这条骨架做成容量定律：grok 发生在 T_mem 与 T_gen 随容量变化曲线的<strong>交点</strong>；交点存在与否、位置在哪，由模除任务的结构决定。Liu 的有效理论是另一条骨架：训练损失（L 形）与测试损失（U 形）关于权重范数的几何——高范数区多记忆解、Goldilocks 区才有泛化解，初始化与 wd 决定轨迹何时进入。</p>
+<h2 id="sec-3"><span class="sec-no">§3</span>代表实验与对照</h2>
+<table>
+<thead>
+<tr>
+<th>实验</th>
+<th>论文</th>
+<th>变量</th>
+<th>结果（已核实）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>数据效率曲线</td>
+<td>Power §3.1.1</td>
+<td>数据比例 25–30%</td>
+<td>每少 1% 数据，中位泛化时间 +40–50%</td>
+</tr>
+<tr>
+<td>wd 消融</td>
+<td>Power §3.3</td>
+<td>9 种正则/优化变体</td>
+<td>wd 使所需样本减半以上；lr 窗口 ~1 个数量级</td>
+</tr>
+<tr>
+<td>λ=0 对照</td>
+<td>Nanda 附录 D.1</td>
+<td>wd ∈ {0, 0.3, 1, 3}</td>
+<td>λ=0 不 grok；λ 大→epoch 数多（原文文字与数字矛盾，已标注）</td>
+</tr>
+<tr>
+<td>数据比例扫描</td>
+<td>Nanda 附录 C.2/D.1</td>
+<td>30–80%</td>
+<td>数据多→损失不早分离</td>
+</tr>
+<tr>
+<td>容量扫描</td>
+<td>Song &amp; Ye</td>
+<td>参数量</td>
+<td>T_mem/T_gen 交点定律（模除）</td>
+</tr>
+<tr>
+<td>φ 定律</td>
+<td>Wang §4</td>
+<td>推断/原子比例</td>
+<td>泛化速度 ∝ φ，与数据量无关；wd↑ grok 快</td>
+</tr>
+<tr>
+<td>噪声扫描</td>
+<td>Doshi</td>
+<td>标签噪声</td>
+<td>泛化/记忆可分离；「to grok or not」有相变结构</td>
+</tr>
+<tr>
+<td>真实数据对照</td>
+<td>Omnigrok</td>
+<td>QM9 等</td>
+<td>grokking 存在但显著更弱——算法数据是特权环境</td>
+</tr>
+</tbody>
+</table>
+<p><strong>判据提醒</strong>：上表多数结果以「验证/测试准确率首次 ≥99%」或目测骤降为判据；阈值与观察窗不同会改变「有无 grokking」的结论（PassUntil 对离散判据的批评在「怎样提前观察」专题展开）。</p>
+<h2 id="sec-4"><span class="sec-no">§4</span>反例、边界与开放问题</h2>
+<ul>
+<li><strong>不 grok 的合法结局</strong>：Power 的 $x^3+xy^2+y \bmod 97$（95% 数据内不泛化）；Nanda 的 λ=0；PMLR2026 的 masked diffusion k-parity（目标函数改变→现象消失，见「边界」专题）。</li>
+<li><strong>Omnigrok 的警告</strong>：真实数据上效应弱得多——「grokking 可能是干净任务的特权现象」。Humayun 的应对是换判据（延迟鲁棒性/局部复杂度），这本身是对「条件」研究的修正：有时候不是现象不在，是<strong>观察窗口</strong>不对。</li>
+<li><strong>开放问题</strong>：(1) 容量-数据-正则的相边界是否存在普适标度律（Song &amp; Ye 开了头）？(2) 表征先验（Howe）能否在真实任务上稳定消除延迟？(3) 「临界数据规模」（Zhu）与「临界数据分布」（Wang）哪个是更基本的变量？Wang 的 φ 定律修正了前者，但在非推理任务上尚未系统检验。</li>
+</ul>
+<h2 id="sec-5"><span class="sec-no">§5</span>深入阅读顺序</h2>
+<ol>
+<li>Power §3.1+§3.3（现象与干预的原始数据）→ 2. Nanda §5.3+附录 D.1（wd 必要性）→ 3. Liu 有效理论（几何骨架）→ 4. Song &amp; Ye（容量定律）→ 5. Wang §4（φ 修正）→ 6. Omnigrok（真实数据对照）→ 7. Howe（先验路线）。交互验证：图解 1（阈值与对照 run）、图解 7（跨论文对照表）。</li>
+</ol>
+
+    <h2 id="papers"><span class="sec-no">§P</span>本专题论文</h2>
+    <p>按发表年份排序。归类依据见各详情页「论文关系」一节；「明确引用」指论文原文互相引用，「编辑归类」指本站依据内容归入。</p>
+    <div class="table-scroll">
+    <table class="data" id="topic-papers">
+      <thead><tr><th>年</th><th>论文</th><th>任务 / 模型</th><th>与本专题的关系（编辑归纳）</th></tr></thead>
+      <tbody>
+      
+      <tr>
+        <td class="num">2020</td>
+        <td><a href="../pages/paper-2003-02218-catapult-mechanism-precursor.html"><strong>Catapult 机制（前身）</strong></a><br>
+            <span class="ref">Aitor Lewkowycz 等 5 人 · arXiv:2003.02218</span></td>
+        <td>real-vision<br><span class="ref">theory+mlp</span></td>
+        <td>大学习率相变（catapult）：grokking 思想的统计物理前身；可解网络+MNIST/CIFAR 实证</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2021</td>
+        <td><a href="../pages/paper-2110-00683-atypical-phase-transitions-precursor.html"><strong>非典型相变（前身）</strong></a><br>
+            <span class="ref">Carlo Baldassi 等 6 人 · arXiv:2110.00683</span></td>
+        <td>teacher-student<br><span class="ref">spin-glass</span></td>
+        <td>过参数化网络非典型相变：统计物理路线，grokking 前身的理论工作</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2022</td>
+        <td><a href="../pages/paper-2201-02177-grokking-origin-power2022.html"><strong>Power et al.（起源）</strong></a><br>
+            <span class="ref">Alethea Power 等 5 人 · arXiv:2201.02177</span></td>
+        <td>op-tables<br><span class="ref">transformer</span></td>
+        <td>起源论文：模除 mod 97 等二元运算表上首次系统报告延迟泛化；数据效率曲线；权重衰减消融</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2022</td>
+        <td><a href="../pages/paper-2205-10343-effective-theory-repr-liu2022.html"><strong>Liu et al.（有效理论）</strong></a><br>
+            <span class="ref">Ziming Liu 等 6 人 · arXiv:2205.10343</span></td>
+        <td>modular-addition<br><span class="ref">toy+transformer</span></td>
+        <td>表征学习有效理论：四阶段、Goldilocks zone、权重范数与初始化尺度</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2022</td>
+        <td><a href="../pages/paper-2210-01117-omnigrok-liu2022.html"><strong>Liu et al.（Omnigrok）</strong></a><br>
+            <span class="ref">Ziming Liu 等 3 人 · arXiv:2210.01117</span></td>
+        <td>real-data+op-tables<br><span class="ref">mlp+transformer</span></td>
+        <td>Omnigrok：推广到 QM9 等非算法数据（效应更弱）；训练/测试损失景观失配解释</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2022</td>
+        <td><a href="../pages/paper-2210-15435-phase-transitions-local-rules.html"><strong>Žunkovič &amp; Ilievski（局域规则）</strong></a><br>
+            <span class="ref">Bojan Žunkovič 等 2 人 · arXiv:2210.15435</span></td>
+        <td>cellular-automaton<br><span class="ref">solvable+tensor-network</span></td>
+        <td>局部规则（1D 规则 30）学习的 grokking 相变：临界指数与 grokking 时间分布的解析结果</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2023</td>
+        <td><a href="../pages/paper-2310-13061-to-grok-or-not-doshi2023.html"><strong>Doshi et al.（损坏数据）</strong></a><br>
+            <span class="ref">Darshil Doshi 等 4 人 · arXiv:2310.13061</span></td>
+        <td>modular-addition+noise<br><span class="ref">transformer</span></td>
+        <td>损坏数据上的 grokking：标签噪声下 disentangle 记忆与泛化</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2024</td>
+        <td><a href="../pages/paper-2401-10463-critical-data-size-zhu2024.html"><strong>Zhu et al.（临界数据规模）</strong></a><br>
+            <span class="ref">Xuekai Zhu 等 4 人 · arXiv:2401.10463</span></td>
+        <td>lm-sentiment<br><span class="ref">gpt2</span></td>
+        <td>语言模型临界数据规模：IMDb/Yelp 上构造 grokking，提出临界数据量假设</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2024</td>
+        <td><a href="../pages/paper-2405-19454-deep-grokking-fan2024.html"><strong>Fan et al.（Deep grokking）</strong></a><br>
+            <span class="ref">Simin Fan 等 3 人 · arXiv:2405.19454</span></td>
+        <td>modular+vision<br><span class="ref">mlp+resnet</span></td>
+        <td>Deep grokking：深度/宽度对泛化时刻的影响</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2024</td>
+        <td><a href="../pages/paper-2408-08944-info-theoretic-progress-clauw2024.html"><strong>Clauw et al.（信息论度量）</strong></a><br>
+            <span class="ref">Kenzo Clauw 等 3 人 · arXiv:2408.08944</span></td>
+        <td>modular+parity<br><span class="ref">mlp</span></td>
+        <td>高阶互信息进度度量：grokking 是涌现相变</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2024</td>
+        <td><a href="../pages/paper-2410-07041-repeated-examples-charton2024.html"><strong>Charton &amp; Kempe（重复样本）</strong></a><br>
+            <span class="ref">François Charton 等 2 人 · arXiv:2410.07041</span></td>
+        <td>gcd+modular+eigenvalue<br><span class="ref">transformer</span></td>
+        <td>重复样本（two-set 训练）带来的涌现性质：GCD、模乘、矩阵特征值</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2026</td>
+        <td><a href="../pages/paper-2605-09724-model-capacity-determines-grokking.html"><strong>Song &amp; Ye（模型容量）</strong></a><br>
+            <span class="ref">Yiding Song 等 2 人 · arXiv:2605.09724</span></td>
+        <td>modular-division<br><span class="ref">transformer</span></td>
+        <td>模型容量决定 grok：记忆化速度 T_mem 与泛化速度 T_gen 相交的容量点（NeurIPS 2026）</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2026</td>
+        <td><a href="../pages/paper-2607-12735-representational-prior-grokking.html"><strong>Howe（表征先验）</strong></a><br>
+            <span class="ref">Gunner Levi Howe · arXiv:2607.12735</span></td>
+        <td>parity+modular<br><span class="ref">theory+empirical</span></td>
+        <td>表征先验为何有效：特征族对齐、无标签不变性、关键窗口</td>
+      </tr>
+      
+      <tr>
+        <td class="num">2026</td>
+        <td><a href="../pages/paper-survey-grokking-acm-computing-surveys-2026.html"><strong>Bertolotti &amp; Cazzola（ACM 综述）</strong></a><br>
+            <span class="ref">Francesco Bertolotti 等 2 人</span></td>
+        <td>survey<br><span class="ref">survey</span></td>
+        <td>ACM 综述：三阶段定义；11 种解释假说系统梳理（§4）</td>
+      </tr>
+      
+      </tbody>
+    </table>
+    </div>
+  </div>
+  <aside class="toc" aria-label="本页目录">
+    <div class="toc-title">本页目录</div>
+    <a class="" href="#sec-1">§1概念预备：把「条件」拆成变量</a>
+<a class="" href="#sec-2">§2机制图景：两个时间尺度的竞争</a>
+<a class="" href="#sec-3">§3代表实验与对照</a>
+<a class="" href="#sec-4">§4反例、边界与开放问题</a>
+<a class="" href="#sec-5">§5深入阅读顺序</a>
+  </aside>
+</div>
+
+</main>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div>
+      <strong>Grokking 研究导读与机制实验室</strong><br>
+      基于本地 55 篇 PDF 资料库构建 · 资料核验日期 2026-12-24<br>
+      正文为本站原创中文讲解；论文原文版权归原作者。原 PDF 仅在本地目录保存，本站不随附分发。
+    </div>
+    <div>
+      构建与验证说明见 <a href="../README.md">website/README.md</a><br>
+      <a href="../pages/about.html">方法论与来源标注</a> ·
+      <a href="../docs/PROGRESS.md">进度日志</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

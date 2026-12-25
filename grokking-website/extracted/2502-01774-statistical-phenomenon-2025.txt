@@ -1,0 +1,820 @@
+
+[[p.1]]
+Grokking Explained:
+A Statistical Phenomenon
+Breno W. Carvalho 1 2 Artur S. d’Avila Garcez 3 Lu´ıs C. Lamb 2 Em´ılio Vital Brazil 1
+Abstract
+Grokking, or delayed generalization, is an intrigu-
+ing learning phenomenon where test set loss de-
+creases sharply only after a model’s training set
+loss has converged. This challenges conventional
+understanding of the training dynamics in deep
+learning networks. In this paper, we formalize and
+investigate grokking, highlighting that a key fac-
+tor in its emergence is a distribution shift between
+training and test data. We introduce two synthetic
+datasets specifically designed to analyze grokking.
+One dataset examines the impact of limited sam-
+pling, and the other investigates transfer learn-
+ing’s role in grokking. By inducing distribution
+shifts through controlled imbalanced sampling
+of sub-categories, we systematically reproduce
+the phenomenon, demonstrating that while small-
+sampling is strongly associated with grokking, it
+is not its cause. Instead, small-sampling serves as
+a convenient mechanism for achieving the neces-
+sary distribution shift. We also show that when
+classes form an equivariant map, grokking can be
+explained by the model’s ability to learn from sim-
+ilar classes or sub-categories. Unlike earlier work
+suggesting that grokking primarily arises from
+high regularization and sparse data, we demon-
+strate that it can also occur with dense data and
+minimal hyper-parameter tuning. Our findings
+deepen the understanding of grokking and pave
+the way for developing better stopping criteria in
+future training processes.
+1. Introduction
+The grokking phenomenon — a sudden improvement in
+model performance on unseen data after a period of seem-
+ingly stagnant learning, also known as late or delayed gen-
+1IBM Research, Rio de Janeiro, Brazil
+2UFRGS, Porto
+Alegre, Brazil 3Department of Computer Science, City, Uni-
+versity of London.
+Correspondence to: Breno W. Carvalho
+<brenow@ibm.com>.
+eralization — was first detected in 2021, in the work of
+(Power et al., 2022). The subsequent literature attributed
+the phenomenon mostly to three main factors: data sparsity,
+large initialization values, and high regularization rates. Al-
+though the combination of these factors may indeed cause
+grokking in some situations, they cannot be said to be the
+cause or to provide a complete explanation of grokking.
+We posit that data sparsity induces grokking by causing a
+distribution shift during training. To systematically inves-
+tigate this hypothesis, we construct two synthetic datasets
+where distribution shifts between training and testing data
+can be precisely controlled to reproduce grokking, even
+in the presence of dense data. In the first dataset, classes
+are subdivided into equidistant subclasses. We show that
+sub-sampling a subclass can induce grokking with mini-
+mal hyperparameter tuning, whereas removing a subclass
+entirely prevents grokking. This suggests that a weak train-
+ing signal in data organized into classes and subclasses
+can compensate for sparsity, enabling late generalization
+by leveraging relationships among subclasses. These find-
+ings highlight the importance of organizing data based on
+relational structures (Seng et al., 2024), such as hierarchical
+class-subclass relationships, and may provide an explana-
+tion for the success of geometric and graph-based methods
+(Bronstein et al., 2021) and the broader adoption of neuro-
+symbolic approaches (d’Avila Garcez et al., 2009).
+In the second dataset, classes form an equivariant map,
+where transitions between subclasses and classes exhibit
+a consistent relational structure. Here, we demonstrate that
+the intensity of grokking depends directly on the distances
+between classes as defined by subclass relationships. In
+other words, the relational structure within the data plays
+a critical role in facilitating late generalization beyond the
+training data.
+In addition to the synthetic datasets, we conduct experi-
+ments on the MNIST dataset to explore grokking under a
+real-world scenario of induced distribution shifts. To cre-
+ate these shifts, we apply a clustering algorithm to each
+digit based on its representation in a learned feature space.
+Specifically, we train a ResNet classifier on MNIST and use
+its latent representations as input for clustering. This ap-
+proach leverages the ResNet’s ability to capture high-level
+1
+arXiv:2502.01774v1  [cs.LG]  3 Feb 2025
+
+[[p.2]]
+Grokking Explained: — A Statistical Phenomenon
+semantic features of the digits, ensuring that the induced
+clusters are meaningful and aligned with the model’s learned
+representations. The resulting training dataset contains the
+same digits as the test set but with a different distribution in
+their representations. These experiments validate the role
+of distribution shifts in grokking and extend our findings
+beyond synthetic data.
+Understanding intriguing learning phenomena such as
+grokking can provide valuable insights into the inner work-
+ings of deep neural networks. Late generalization challenges
+traditional stopping criteria, which rely on monitoring train-
+ing and test set losses. While it remains difficult to pre-
+dict when late generalization might occur, this paper takes
+an important step forward by elucidating how distribution
+shifts contribute to grokking. Specifically, we explore how
+modeling class relationships can increase the probability of
+generalization and guide the design of alternative stopping
+criteria. These findings are expected to help identify condi-
+tions under which models are more likely to generalize after
+training convergence.
+Our study reveals that a specific type of distribution shift,
+caused by the sampling of data organized into classes and
+subclasses, can reliably produce late generalization. Unlike
+prior research, where grokking was observed sporadically,
+we demonstrate that grokking occurs systematically when
+certain subcategories or subpatterns in the data are under-
+represented. Our experiments suggest that a model’s ability
+to generalize to unseen data depends on subtle data inter-
+actions, which may emerge under weak training signals,
+leading to significant improvements in test performance —
+even when performance on specific subcategories remains
+poor. The contributions of this paper are as follows:
+• We introduce two synthetic datasets based on class hier-
+archies, designed to serve as benchmarks for analyzing
+late generalization and grokking intensity;
+• We replicate previous experiments and conduct
+new analyses,
+showing that grokking is more
+strongly associated with distribution shifts than with
+sparsity and regularization, as previously believed
+(https://anonymous.4open.science/
+r/grokking_explained-2822
+scripts
+are
+provided for replication);
+• We perform experiments on the MNIST dataset, where
+we induce distribution shifts through clustering of digit
+representations in the latent space of a trained ResNet
+classifier, validating the generalizability of our findings
+beyond synthetic data;
+• We report results using both multilayer perceptrons
+and transformers, concluding that late generalization
+is largely architecture-independent.
+In summary, this paper advances the understanding of
+grokking as predominantly a distribution shift phenomenon.
+Based on our findings, we argue that new stopping criteria
+should be explored, incorporating measures of the likeli-
+hood of late generalization and leveraging relational domain
+knowledge about class hierarchies. These results pave the
+way for future approaches that embrace grokking as a viable
+alternative to early stopping.
+The remainder of the paper is organized as follows. Sec-
+tion 2 revisits the related literature and key concepts. Sec-
+tion 3 defines grokking and explores its relationship with
+distribution shifts. Section 4 introduces the proposed syn-
+thetic datasets and their characteristics for grokking analysis.
+Section 5 presents experimental results, demonstrating how
+grokking can be systematically induced in class-hierarchical
+data and examining the relationship between grokking in-
+tensity and sampling from equivariant subclasses. Finally,
+Section 6 concludes the paper and outlines directions for
+future research.
+2. Background and Related Work
+Grokking was detected in a few different datasets and differ-
+ent kinds of model architecture. To the best of our knowl-
+edge, no definition for grokking exists in the literature, only
+descriptions and examples of the phenomenon. Thus, we
+compiled those descriptions into Definition 3.1 below, as
+also illustrated in Figure 2. In the paper that first reported
+the phenomenon (Power et al., 2022), the grokking signature
+has a large ∆S (see Figure 2) as evaluated predominantly on
+algorithmic datasets, that is, where the labels are produced
+by a known algorithm, such as a mathematical operation.
+How large ∆S gets depends on how much the task relies on
+learning representations, as illustrated by the authors when
+comparing the latent space of the model before and after
+grokking takes place.
+In (Liu et al., 2022), a rich study is presented on how dif-
+ferent parameter choices may influence the occurrence of
+grokking. This is done by training a multilayer perceptron
+(MLP) on MNIST and reducing the size of the training set
+to 1,000 examples; (Liu et al., 2022) do not study what char-
+acteristics of the training data might contribute to or avoid
+grokking. By contrast, our main focus in this paper is to
+study the training process conditions that create grokking us-
+ing arbitrary datasets. Nonetheless, (Liu et al., 2022) discuss
+interesting notions of knowledge representation which align
+with our idea that relational knowledge and class hierarchy
+is important for grokking.
+In Nanda et al. (2023), the focus is on understanding the
+grokking phenomenon by reverse-engineering neural net-
+works, specifically one-layer transformers trained on modu-
+lar arithmetic tasks. The authors provide interesting insight
+2
+
+[[p.3]]
+Grokking Explained: — A Statistical Phenomenon
+(a) The equidistant subclass dataset, where each class consists
+of subclasses that are all equidistant from one another. In this
+illustration, blue and orange are subclasses of one class, while
+green and purple are subclasses of another. Since four equidistant
+circles cannot be perfectly represented on a 2D plane, this is a
+simplified schematic.
+(b) The equivariant subclass dataset, where subclasses are grouped
+based on similarity. This illustration depicts four classes, each
+with six subclasses. While the equidistance between subclasses
+cannot be perfectly visualized in 2D, the schematic emphasizes
+their relational structure.
+Figure 1: Schematic representation of the two synthetic datasets used in this study. The equidistant subclass dataset (a) and
+the equivariant subclass dataset (b).
+into how these networks use discrete Fourier transforms
+and trigonometric identities to achieve emergent behavior,
+particularly during the grokking phase. They suggest that
+by defining progress measures for each network component,
+one should be able to track and understand the training dy-
+namics better. Differently from Nanda et al. (2023), our
+work investigates grokking from the perspective of data dis-
+tribution shifts and statistical properties in general, either
+for MLPs or Transformers, rather than in the context of a
+specific network architecture.
+ˇZunkoviˇc & Ilievski (2022) investigate the grokking phe-
+nomenon as a phase transition in the context of rule learn-
+ing. They claim that grokking is a result of the locality
+of a teacher model and seek to estimate the probability of
+grokking as being the fraction of sampled attention tensors
+in a tensor-network map that lead to a linearly separable
+feature space for a choice of rule. In our work, grokking
+is formulated purely from a statistical perspective without
+the need for rule learning. Levi et al. (2023) study the oc-
+currence of grokking within linear models through gradient
+descent. The paper offers an insight that motivated our
+work: grokking can happen due to data distribution rather
+than model complexity. The tools used in (Levi et al., 2023),
+such as the analysis of training and generalization loss dy-
+namics, could be adapted to our work. The paper supports
+our hypothesis that grokking is caused by distribution shifts
+in the specific case of liner models. It is generalized in
+this paper to more complex models. Kumar et al. (2024)
+proposes that grokking is a transition from lazy to rich train-
+ing, that is, when a network proceeds from attempting to
+learn a linear model from the features that are provided to
+learn more abstract, derived features. The paper focuses
+on a kernel regression task, although it reports results on
+how to try and control grokking on MNIST using an MLP
+and on modular arithmetic using a one-layer transformer.
+The authors also claim that weight decay cannot explain
+grokking. While Kumar et al. (2024) places an emphasis on
+specific model learning, we show that grokking is generally
+model-independent through our experiments using an MLP
+and a two-layer transformer (see Appendix A).
+Distribution shift:
+A distribution shift, as discussed in
+Qui˜nonero-Candela et al. (2022), refers to a significant
+change in the statistical properties of a dataset which can
+lead to poor performance of machine learning models. In
+this context, a distribution shift typically occurs when the
+properties of the data used for training differ significantly
+from the properties of the data encountered during deploy-
+ment. This discrepancy can result from various factors, such
+as changes in the data source, user behavior or environment
+conditions.
+Rabanser et al. (2019) highlights the effectiveness of two-
+sample testing methods, particularly those leveraging pre-
+trained classifiers for dimensionality reduction, in identify-
+ing shifts. Additionally, domain-discriminating methods are
+noted for their ability to qualitatively characterize shifts and
+assess their potential impact. Since grokking can be viewed
+as deriving from distribution shifts between training and test
+sets, the methods and insights from (Rabanser et al., 2019)
+could be applied to detect and analyze these shifts in the
+context of grokking.
+3. A Definition for Late Generalization
+(Grokking)
+As illustrated in Figure 2, grokking can be characterized by
+the transitioning from a low-performing region to a high-
+performing region as measured on the test set (curve TE
+in Fig.2) after the training set performance has converged
+(TR in Fig.2). The interval between the inflection points α0
+(end of memorization phase) and α1 (start of generalization
+phase) signifies the transition phase, during which the test
+3
+
+[[p.4]]
+Grokking Explained: — A Statistical Phenomenon
+!!
+!"
+"
+Δ#
+Δ$
+$%
+$&
+%#
+%%
+Figure 2: Grokking example: assume that the training set
+performance has converged (TR, orange curve). There is an
+inflection point α0 where the model’s test set performance
+(TE, blue curve) escapes a low performing region. The inter-
+val between α0 and α1 is the transition phase during which
+the test set performance transitions to a region much closer
+to that of the training set performance. By ∆S, we denote
+the difference between the upper limit of the low performing
+region σS and the lower limit of the high performing region
+σE. ∆S is used to indicate how much grokking happened
+in this training process. By ∆T , we denote the difference
+between the limit value of TR and σE. ∆T can be used to
+indicate how much room for improvement there is in the
+learning process. The interval S is the support interval. The
+longer this interval is without the value of TE dropping be-
+low σE, the more stable the grokking phenomenon.
+set performance gradually improves and aligns with the
+performance on the training set.
+Definition 3.1 (Grokking). Let ∆T denote an interval with
+lower bound σE containing the limit value of a converging
+training set performance curve at time α0. Let σS ≪σE
+denote an upper bound on the test set performance measured
+up to time point α0. We say that grokking took place if at
+time point α1 ¿ α0, the test set performance is within ∆T
+and remains within ∆T for an interval S ≫(α1 −α0).
+When training a model, we typically observe training loss
+and evaluation (test set) loss. Understanding the relation-
+ship between these two metrics is essential for interpreting
+model behavior. If the training loss approaches zero, it
+suggests that the model has memorized the training data
+rather than learned to generalize from it. In such cases, one
+might expect performance on unseen data, represented by
+the evaluation loss, to degrade due to over-fitting. However,
+if the evaluation loss decreases sharply at a later time, even
+after the training loss has approached zero, this indicates a
+capability to generalize, rather than memorization, given a
+very weak training signal that needs to be understood.
+Our hypothesis is that grokking is a statistical phenomenon
+derived from a distribution shift between test data and train-
+ing data, which can be reproduced systematically and which
+is amplified, not defined, by high regularization and use of
+specific parametrization and initialization values.
+Distribution shifts inducing grokking:
+The phenomenon
+of grokking, induced by distribution shifts, can be attributed
+to several key factors. Firstly, even a faint, i.e. close to
+zero, training signal may interact with related data within
+a class or across nearby classes to provide an incentive for
+models to maintain decision boundaries. Additionally, regu-
+larization serves as a tool to guide models toward simpler
+solutions with a sparse weight matrix influencing but not de-
+termining the occurrence of grokking. Research by (Power
+et al., 2022) demonstrated grokking in models that do not
+rely on an internal latent space to represent data, suggesting
+that while the specific model architecture may be relevant,
+it is the underlying data distribution and the compounding
+of learning that will determine late generalization.
+In order to confirm or reject our hypothesis, we created two
+synthetic datasets that allow for controlling the assumed
+underlying conditions for grokking, as described next.
+4. New Synthetic Datasets for Grokking
+The two synthetic datasets introduced in this paper enable
+the induction of grokking with minimal tuning of model
+parameters, avoiding an extensive search of the parameter
+space. These datasets enable the creation of a shift between
+training and test set distributions, allowing for user con-
+trol over how much information each subclass carries, as
+detailed below. The datasets are available in the supplemen-
+tary material accompanying the paper.
+The primary goal of the datasets is to be linearly separa-
+ble when considering all sample dimensions d, while also
+being non-trivial to solve even with the addition of noise
+or extreme down-sampling. Data can be created with an
+arbitrary number of dimensions d. The datasets are defined
+by projecting classes onto this d-dimensional space using
+multivariate normal distributions, ensuring control over both
+class definitions and their distances in the d-dimensional
+space.
+We define classes C1, . . . , Cn, where each class Ci, 1 ≤
+i ≤n, is the union of the samples in the disjoint subclasses
+Ci,1, . . . , Ci,m. We say that Ci = Sm
+j=1 Ci,j, and Ci,p ∩
+Ci,k = ∅for all k̸ = p.
+The above structure of classes and subclasses mimics the
+organization of some real-world datasets, such as COCO
+(Lin et al., 2014), which is used in image segmentation
+where objects can be part of a larger scene or other ob-
+jects. More importantly, it provides a straightforward and
+4
+
+[[p.5]]
+Grokking Explained: — A Statistical Phenomenon
+effective method to induce distribution shifts on demand
+by down-sampling specific subclasses while preserving the
+original proportions of the other classes. We also define the
+dimensionality, d, of the dataset.
+In the creation of the datasets, we ensure that each subclass
+Ci,j samples a normal multivariate distribution projected
+onto a d-dimensional space for a given d. By doing this,
+we ensure that the dataset is linearly separable in the d-
+dimensional space. Thus, the datasets require a simple
+classification task solvable with a few optimization steps,
+but are not so trivial that noise or missing samples would
+not change model performance.
+We cause arbitrary distribution shifts in the datasets by se-
+lecting a specific set of subclasses to contain fewer samples
+than the other subclasses. Without loss of generality, we
+create all subclasses with the same number of samples in
+every dataset that we study, i.e. |Ci,j| = s, for all i, j.
+For example, to create a dataset D with 4,000 samples
+and four classes, C1, C2, C3, C4, each with two subclasses,
+Ci,1, Ci,2, 1 ≤i ≤4, each subclass will have 500 samples.
+To downsample any given subclass, we define f ∈[0, 1]
+such that if f = 0 then every sample of that subclass is
+removed; if f = 1 no change is made to the number of
+samples in the subclass. Given a choice of value for f, let
+γs denote the number of subclasses to subsample and γr
+the number of remaining subclasses. Then, we sample ss
+examples from each subclass to subsample, and we sample
+sr examples from the remaining subclasses, as defined in
+Equation 1, where γD < |D| is the total number of samples
+we want to keep.
+ss =
+
+fγD
+fγs + γr
+
+and
+sr =
+
+γD
+fγs + γr
+
+(1)
+Returning to our example of four classes with two subclasses
+each, if γD = 2000, f = 0.2 and we want to subsample
+one subclass per class then ss =
+
+0.2·2000
+0.2·4+4
+
+= 84 examples
+and sr =
+
+2000
+0.2·4+4
+
+= 416 examples. In what follows,
+we will subsample the subclasses using different values for
+f up to the point of removing them from the training set
+altogether. We will study equidistant subclasses (dataset 1)
+and equivariant subclasses (dataset 2), as described next.
+Dataset 1 (equidistant subclasses): to investigate the im-
+pact of shifting the training distribution away from the
+test set distribution in a systematic way, we created a
+dataset with 4 classes, C1, . . . , C4, such that each class
+Ci is composed of two disjoint subclasses Ci,1 and Ci,2,
+Ci = Ci,1 ∪Ci,2, Ci,1 ∩Ci,2 = ∅. All the subclasses
+(no matter which class they belong to) have equidistant
+centroids. This means that each subclass is a multivariate
+normal distribution whose central value is equidistant to the
+central values of every other distribution. Also, if we con-
+sider the centroids of each class they will be equidistant to
+each other. This concept is illustrated in figure 1a. Although
+we can generate an unbound number of samples, we use a
+test set consisting of 10,000 samples. More detail about the
+properties of the dataset can be found in Appendix A.1.
+Dataset 2 (equivariant subclasses): We created a dataset
+with 4 classes, each class is composed of 10 subclasses.
+All the subclasses of a given class have equidistant centroids,
+calculated as the mean point in the d-dimensional space of
+the samples. The centroids of subclasses from different
+classes are more distant from each other than they are from
+the centroids of subclasses of the same class. This means
+that if C (Ci,j) is the centroid of subclass j of class i, then:
+|C (Ci,j) −C (Ci,l)| > |C (Ci,j) −C (Ck,l)|, i̸ = k.
+As mentioned previously, with respect to the equidistant
+dataset, we utilize a test set consisting of 10,000 samples,
+even though we could generate an unlimited number of
+samples. This same dataset is employed to examine whether
+the absence of samples from specific subclasses can be
+compensated for by the similarity of these subclasses to
+other classes within the dataset, thereby providing sufficient
+information for us to test whether grokking takes place as a
+result of this characteristic.
+Further information about the datasets can be found in Ap-
+pendix A.
+5. Experimental Results
+All our experiments were designed to run on a single GPU,
+although we ran multiple experiments in parallel to expedite
+the data analysis process. Each compute node used in the
+experiments was equipped with an NVIDIA V100 GPU and
+16 GB of memory. We conducted experiments in batches,
+varying the sample size, fraction f, and model parameters
+such as the learning rate and weight decay. Each batch took
+less than 24 hours to run under these settings. For robustness
+sake, the results presented in this paper are aggregated from
+10 independent runs.
+5.1. Network Architectures Evaluated
+We conducted our experiments using two different archi-
+tectures: a Multi-layer Perceptron (MLP) and a 2-layer
+Transformer. Throughout this paper, we primarily present
+results for the MLP architecture since the results ob-
+tained with both architectures exhibited very similar pat-
+terns. For completeness, the results obtained with the 2-
+layer Transformer can be found in Appendix A. We also
+provide the code for replicating the experiments in the
+5
+
+[[p.6]]
+Grokking Explained: — A Statistical Phenomenon
+repository https://anonymous.4open.science/
+r/grokking_explained-2822.
+In the experiments reported in this paper we set the learning
+rate of the models to 10−3, the weight decay to 10−4, and
+have an initialization scale factor of 8 (i.e., we multiply all
+the weights of the model to this number as described in Liu
+et al. (2022), for both architectures tested.
+5.2. Distribution-shift impact on equidistant subclasses
+Distribution-shift caused by data sparsity:
+When per-
+forming a balanced down-sampling of our training set, i.e.
+without forcing any subclass to be sampled more than any
+other, we find that grokking diminishes as the number of
+samples increases, only existing in considerably small sam-
+ple sizes, as depicted in Figure 3a. This is consistent with
+the literature, as discussed in section 3.
+Distribution-shift caused by unbalanced equidistant sub-
+class sampling:
+In order to evaluate the impact of distri-
+bution shifts in the occurrence of grokking, we evaluated
+different data unbalancing created by the use of different
+values for f as described in Section 4. It is clear from
+Figure 3b that removing completely a subclass has a detri-
+mental effect on generalization, with the models being stuck
+on a sub-optimal plateau. Nevertheless, adding even a very
+small number of examples in that subclass (as defined by
+the fraction e.g. f = 0.01 of the missing subclasses) not
+only allowed the model to generalize well, but allowed the
+model to generalize late (i.e. grokking occurred). Since
+this very small fraction of the examples was not visibly rele-
+vant for training (was not misclassified) their impact on the
+test set performance was seen only after training converged
+and weight decay led the network to a more sparse internal
+representation.
+When we increase the training data size, as mentioned, we
+see a diminishing effect on grokking. In order to keep
+analysing this, we then evaluated more aggressive imbalance
+factors, such as f = 0.01 and f = 0.05. In a nutshell,
+Figure 3c shows that the data distribution shift alone is able
+to induce late generalization.
+5.3. Distribution-shift impact on equivariant subclasses
+We investigate the effects of sampling strategies on the
+grokking phenomenon by examining unbalanced sampling
+of classes. Firstly, we analyze balanced sampling of classes,
+as illustrated in Figure 4. Next, we explore the impact of
+unbalanced sampling, depicted in Figure 4b. Our findings
+reveal some form of information leakage among subclasses
+due to their proximity, which is evidenced by the compari-
+son between the similar graphs with and without samples
+(Figures 4a and 4b).
+Distribution-shift caused by unbalanced equivariant sub-
+class sampling:
+The other setting evaluated in our experi-
+ments consisted of inducing different imbalances, using dif-
+ferent values of f as described in Section 4a. The first note-
+worthy result here is that we were able to detect grokking
+even in the cases where samples were removed completely
+from specific subclasses, as depicted in Figure 4b. This
+surprising behavior contrasts with the results obtained for
+the equidistant dataset. It is attributed to the fact that in the
+equivariant case, subclasses of a given class are closer to
+each other than to subclasses of other classes, thus carrying
+information that may result in grokking.
+6. Final remarks
+This paper has contributed a different perspective to the
+understanding of the grokking (or late generalization) phe-
+nomenon in machine learning. By providing a definition
+for grokking along with two synthetic datasets that were
+created to serve as a benchmark for the study of grokking,
+we have been able to investigate the phenomenon from a
+new angle, that of data distribution shifts taking place in the
+context of relations among classes and subclasses of data.
+We claim that this new perspective on late generalization
+should offer a better understanding of the phenomenon in
+connection with relational learning and neuro-symbolic Ar-
+tificial Intelligence using data and knowledge. Moreover,
+our observations of emergent behavior when training with
+very limited examples of a pattern that is nevertheless struc-
+tured into classes and subclasses underscore the complexity
+and adaptability of neural networks at learning, the possi-
+bility of more efficient learning in future from fewer data
+and relational knowledge, and the need for further study of
+learning dynamics in neural networks with implications to
+training and generalization strategies such as early stopping.
+Broader impact:
+Firstly, by providing a deeper under-
+standing of grokking and late generalization, our findings
+can help researchers and practitioners develop models that
+generalize better to unseen data. Improved training strate-
+gies, informed by insights from how distribution shifts and
+sampling may affect the probability of grokking, may be cre-
+ated in future. The detailed analysis of grokking available as
+a Python notebook along with the benchmark datasets may
+serve as an useful resource for the research community and
+students new to the field to help them understand complex
+training dynamics and generalization phenomena. Finally,
+the insights gained should be applicable across various do-
+mains of AI application.
+Limitations:
+Despite the better characterization of the
+grokking phenomenon provided in this paper showing that
+it may not be simply an obscure and rare phenomenon con-
+fined to the case of very limited training samples, we have
+6
+
+[[p.7]]
+Grokking Explained: — A Statistical Phenomenon
+(a) The plots show the effect of varying only the size of the dataset. Grokking is not dependent on the size of the data. It occurs in every
+case. Grokking intensity, the size of ∆s, increases as the size of the dataset decreases.
+(b) Removing a subclass entirely, i.e. f = 0, (top plots) prevents
+grokking, while adding back 20% of subclass examples (bottom
+plots) enables grokking within the same maximum number of
+epochs and same number of samples. Grokking is induced every-
+thing else being equal.
+(c) Extreme distribution shifts in larger datasets (4000 and 5000
+samples) still exhibit grokking, contradicting previous assump-
+tions that grokking only occurs in small datasets. It is an example
+that grokking can occur within larger datasets.
+Figure 3: Average test set curves after the training loss has converged to a very high training set accuracy in the equidistant
+dataset 1. We examine the effect of small sample sizes (3a), the effect of an extreme data shift against keeping a few samples
+from the original distribution (3b), and finally the occurrence of grokking with larger sample sizes, which was assumed not
+to take place until now (3c).
+not been able to identify how long a training process may
+need to continue until late generalization may occur. In
+practice, while our findings show that grokking is strongly
+related to training and test set distribution shifts, training
+strategies are subject to the constraints imposed by real-
+world dataset characteristics and model parameters.
+Future Steps:
+As future work, we plan to inspect the
+changes taking place in the weight distribution as the net-
+work transitions from α0 memorization to late generaliza-
+tion (α1 in Figure 2). In this way, we expect to contribute
+to the understanding of the underlying mechanism from fit-
+ting training data to generalization. Additionally, we aim to
+connect this work with existing literature (Schaeffer et al.,
+2023; Power et al., 2022; Liu et al., 2022; Nanda et al.,
+2023) on how model weights change during phase transi-
+tions and to devise entropy metrics for the internal structure
+of the latent space. Developing these entropy metrics will
+allow us to quantify the complexity and organization of the
+latent representations. By focusing on scale and subjec-
+tive evaluation, some recent developments in deep learning
+have left behind the main goal of studying generalization
+via statistically-sound estimation and experimentation. The
+proper validation of neural networks’ generalization capabil-
+ity is of great importance to the research community. This
+paper is a call for sound generalization estimation to remain
+7
+
+[[p.8]]
+Grokking Explained: — A Statistical Phenomenon
+(a) No subclass samples, f = 0. Surprisingly, we detect grokking
+even in the absence of any subclass examples.
+(b) Unbalanced, f = 0.2. We still see the grokking pattern, al-
+though it already starts at a very high accuracy.
+Figure 4: Investigation of grokking in the equivariant dataset
+2. Even without any samples from specific subclasses (Fig-
+ure 4a), this time the model was able to generalize (differ-
+ently from the results shown in Fig. 3b for the equidistant
+dataset 1). This must be due to the similarity, i.e. the proxim-
+ity in representation space, between the subclasses of a class
+in dataset 2. In Figure 4b, we see the expected grokking be-
+havior take place both due to the very small sample size that
+shifts the distribution and the corresponding subclass im-
+balance. As before, a small sample size increases grokking
+intensity, but grokking is still present with a larger sample
+size.
+a fundamental process of machine learning research.
+Impact Statement
+This paper presents work whose goal is to advance the field
+of Machine Learning. There are many potential societal
+consequences of our work, none which we feel must be
+specifically highlighted here.
+References
+Bronstein, M. M., Bruna, J., Cohen, T., and Velickovic,
+P.
+Geometric deep learning: Grids, groups, graphs,
+geodesics, and gauges. CoRR, abs/2104.13478, 2021.
+URL https://arxiv.org/abs/2104.13478.
+d’Avila Garcez, A. S., Lamb, L. C., and Gabbay, D. M.
+Neural-Symbolic Cognitive Reasoning. Cognitive Tech-
+nologies. Springer, 2009. ISBN 978-3-540-73245-7. URL
+http://dblp.uni-trier.de/db/series/
+cogtech/index.html#GarcezLG2009.
+Kumar, T., Bordelon, B., Gershman, S. J., and Pehlevan,
+C. Grokking as the transition from lazy to rich train-
+ing dynamics.
+In The Twelfth International Confer-
+ence on Learning Representations, 2024. URL https:
+//openreview.net/forum?id=vt5mnLVIVo.
+Levi, N., Beck, A., and Bar-Sinai, Y. Grokking in lin-
+ear estimators - A solvable model that groks without
+understanding.
+CoRR, abs/2310.16441, 2023.
+doi:
+10.48550/ARXIV.2310.16441. URL https://doi.
+org/10.48550/arXiv.2310.16441.
+Lin, T.-Y., Maire, M., Belongie, S., Hays, J., Perona, P., Ra-
+manan, D., Doll´ar, P., and Zitnick, C. L. Microsoft coco:
+Common objects in context. In Computer Vision–ECCV
+2014: 13th European Conference, Zurich, Switzerland,
+September 6-12, 2014, Proceedings, Part V 13, pp. 740–
+755. Springer, 2014.
+Liu, Z., Kitouni, O., Nolte, N. S., Michaud, E., Tegmark,
+M., and Williams, M. Towards understanding grokking:
+An effective theory of representation learning. Advances
+in Neural Information Processing Systems, 35:34651–
+34663, 2022.
+Nanda, N., Chan, L., Lieberum, T., Smith, J., and Steinhardt,
+J. Progress measures for grokking via mechanistic inter-
+pretability. In The Eleventh International Conference on
+Learning Representations, ICLR 2023, Kigali, Rwanda,
+May 1-5, 2023. OpenReview.net, 2023. URL https:
+//openreview.net/pdf?id=9XFSbDPmdW.
+Power, A., Burda, Y., Edwards, H., Babuschkin, I., and
+Misra, V. Grokking: Generalization beyond overfitting on
+small algorithmic datasets. CoRR, abs/2201.02177, 2022.
+URL https://arxiv.org/abs/2201.02177.
+Qui˜nonero-Candela, J., Sugiyama, M., Schwaighofer, A.,
+and Lawrence, N. D. Dataset shift in machine learning.
+MIT Press, 2022.
+Rabanser, S., G¨unnemann, S., and Lipton, Z.
+Failing
+loudly:
+An empirical study of methods for detect-
+ing dataset shift.
+In Wallach, H., Larochelle, H.,
+Beygelzimer, A., d'Alch´e-Buc, F., Fox, E., and Garnett,
+R. (eds.), Advances in Neural Information Process-
+ing Systems, volume 32. Curran Associates, Inc.,
+2019.
+URL https://proceedings.neurips.
+cc/paper_files/paper/2019/file/
+846c260d715e5b854ffad5f70a516c88-Paper.
+pdf.
+Schaeffer, R., Miranda, B., and Koyejo, S. Are emergent
+abilities of large language models a mirage? In Oh, A.,
+Naumann, T., Globerson, A., Saenko, K., Hardt, M., and
+Levine, S. (eds.), Advances in Neural Information Pro-
+cessing Systems, volume 36, pp. 55565–55581. Curran
+Associates, Inc., 2023.
+8
+
+[[p.9]]
+Grokking Explained: — A Statistical Phenomenon
+Seng, J., Zeˇcevi´c, M., Dhami, D. S., and Kersting, K.
+Learning large DAGs is harder than you think: Many
+losses are minimal for the wrong DAG. In The Twelfth
+International Conference on Learning Representations,
+2024. URL https://openreview.net/forum?
+id=gwbQ2YwLhD.
+ˇZunkoviˇc, B. and Ilievski, E. Grokking phase transitions in
+learning local rules with gradient descent. arXiv preprint
+arXiv:2210.15435, 2022.
+9
+
+[[p.10]]
+Grokking Explained: — A Statistical Phenomenon
+A. Dataset creation procedure
+We propose a method for constructing datasets where the distance between different classes can be controlled, enabling
+systematic analysis of grokking dynamics. Each class Ciis characterized by a multivariate distribution Di. I.e., a data
+point x ∈Rn is assigned to class Ci if it is drawn from the distribution Di, allowing precise control over the structure and
+relationships within the data. To construct the set of distributions {D0, . . . , Dk}, where k = 2p −1, we follow a well-defined
+procedure.
+To build the set of distributions {D0, · · · , Dk}, where k = 2p −1, we create a set of p pairs of sub-distributions (di
+0, di
+1).
+Each sub-distribution di
+0 and di
+1 has the same dimension r, so x ∈Rp×r.
+To define Dj, we transform the index j into its binary representation with p fixed positions, denoted as Bp(j). For example,
+B4(5) = 0101. We then associate the digit in the ith position with the sub-distribution indexed by the digit. For instance,
+when p = 4, we can create 15 distributions, with D5 = {d1
+0, d0
+1, d1
+2, d0
+3}.
+To ensure that the distance between distributions is preserved in the Euclidean space, we generate dρ
+i = N(µρ
+i , Σi), where
+µρ
+i ∈Rr is the location and Σi ∈Rr×r is the covariance matrix. The difference between d0
+i and d1
+i lies in their locations,
+since we use the same covariance matrix. For this work, we set ||µ0
+i −µ1
+i || = 1 for all i.
+Now, we can define the distance between two classes using their indices in binary representation. For instance, when p = 4,
+the distance between C1 and C4 is calculated as follows: B4(1) = 0001 and B4(5) = 0101, so D(C1, C5) = 1. Similarly,
+D(C1, C2) = 2.
+In this work, we constructed a base set of classes with p = 9, resulting in 512 distinct classes, and r = 13, which implies that
+each data point x ∈R117. To simulate real-world scenarios, noise and imbalance are systematically introduced. Imbalance is
+achieved by varying the number of samples drawn from each class, mimicking uneven class distributions often encountered
+in practice.
+A.1. The Equidistant Dataset
+To construct the equidistant dataset, we first create a distance graph G, where each node represents a class and each edge is
+weighted by the distance between the corresponding classes. We then extract the sub-graph consisting of all edges with a
+weight of 2. Within this sub-graph, we identify the largest clique, which corresponds to the largest subset of classes with a
+pairwise distance of 2.
+A.2. The Equivariant Dataset
+To construct the equivariant dataset, we reuse the same graph G, but this time extract a clique from the sub-graph of edges
+with a weight of 6. This yields a subset of classes {63, 240, 323, 396}. For each of these classes, we identify all classes that
+are at a distance of 1 from them. This results in 4 super-classes, each comprising 10 classes. Where we have that:
+Ci ∈SCk and Cj ∈SCl ⇒
+D(Ci, Cj) ≥4 if k̸ = l,
+D(Ci, Cj) ≤2 if k = l.
+The datasets are designed to support controlled experiments focusing on distribution shifts, noise tolerance, and sampling
+strategies. They simulate challenges often observed in real-world tasks, including imbalanced datasets and noisy mea-
+surements, and serve as benchmarks for evaluating model robustness and generalization across various conditions. By
+making these datasets publicly available, we aim to facilitate further research into grokking and provide a versatile tool for
+understanding generalization phenomena in deep learning.
+10

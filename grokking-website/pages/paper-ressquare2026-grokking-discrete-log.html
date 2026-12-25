@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vesterlund（离散对数）｜论文详情｜Grokking 研究导读</title>
+<meta name="description" content="Grokking the Discrete Logarithm: Scaling Across Model Capacity and Mechanistic Analysis（David Vesterlund，2026）的中文导读：研究问题、原理推导、证据与复现、结论局限、论文关系与原文定位。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script defer src="../assets/js/site.js?v=20261224"></script>
+
+</head>
+<body>
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="../index.html" aria-label="返回首页">
+      <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+        <path d="M1 8 H18 L27 23" fill="none" stroke="#C64B12" stroke-width="2.6"/>
+        <path d="M1 14 H22" fill="none" stroke="#3A6EA5" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="logo-text">Grokking 研究导读</span>
+        <span class="logo-sub">PHASE TRANSITION LAB NOTES</span>
+      </span>
+    </a>
+    <button class="btn-mini nav-toggle" aria-expanded="false" aria-controls="mainnav" onclick="
+      const n=document.getElementById('mainnav');const o=n.classList.toggle('open');
+      this.setAttribute('aria-expanded',o);">菜单</button>
+    <nav class="main" id="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../pages/route-beginner.html">入门路线</a>
+      <a href="../pages/topics.html">研究专题</a>
+      <a href="../pages/papers.html">论文索引</a>
+      <a href="../pages/figures.html">机制与实验</a>
+      <a href="../pages/timeline.html">时间线</a>
+      <a href="../pages/glossary.html">术语表</a>
+      <a href="../pages/about.html">关于与资料</a>
+    </nav>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="搜索论文 / 术语…"
+             autocomplete="off" aria-label="站内搜索"
+             data-rel="../">
+      <div class="search-results" id="search-results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="../index.html">首页</a><span class="sep">›</span><a href="../pages/papers.html">论文索引</a><span class="sep">›</span>Vesterlund（离散对数）
+  <span class="sep">›</span><a href="../pages/topic-boundaries.html">现象的边界</a><span class="sep">/</span><a href="../pages/topic-learns.html">模型学到了什么</a>
+</nav>
+
+<h1>
+  Grok 离散对数：跨模型容量的扩展与机制分析
+  <span class="en-title">Grokking the Discrete Logarithm: Scaling Across Model Capacity and Mechanistic Analysis</span>
+</h1>
+
+<div class="badges">
+  
+  <span class="badge b-teal">本站已深读</span>
+  
+  <a class="badge b-train" href="../pages/topic-boundaries.html" style="text-decoration:none">现象的边界</a><a class="badge b-train" href="../pages/topic-learns.html" style="text-decoration:none">模型学到了什么</a>
+  
+  <span class="badge">Research Square 预印本（未同行评审）</span>
+  <span class="badge b-amber">难度：深入</span>
+</div>
+
+<div class="specimen" aria-label="论文元数据（已联网核验）">
+  <div class="spec-row"><span class="spec-key">作者</span><span class="spec-val">David Vesterlund</span></div>
+  <div class="spec-row"><span class="spec-key">年份 / 状态</span><span class="spec-val">2026 · Research Square 预印本（未同行评审）</span></div>
+  
+  <div class="spec-row"><span class="spec-key">出处</span><span class="spec-val"><a href="https://doi.org/10.21203/rs.3.rs-11336985/v1">https://doi.org/10.21203/rs.3.rs-11336985/v1</a> · DOI <a href="https://doi.org/10.21203/rs.3.rs-11336985/v1">10.21203/rs.3.rs-11336985/v1</a></span></div>
+  
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>ResSquare2026_grokking-discrete-log.pdf</code>（21 页）· <a href="../../ResSquare2026_grokking-discrete-log.pdf">打开本地 PDF</a></span></div>
+  
+</div>
+
+<div class="paper-layout">
+  <div class="paper-main">
+    
+    <div class="quiz" style="border-style:solid;border-left:3px solid var(--test)">
+      <div class="quiz-q">这篇论文要回答的问题</div>
+      <p style="margin-bottom:0">离散对数（密码学基石问题）能 grok 吗？这篇 2026 预印本（未同行评审）报告：2 层 42.7 万参数网络在 staged 数据调度下出现系统 grokking，机制分析显示乘性特征结构。</p>
+    </div>
+    
+    <h2 id="sec-1"><span class="sec-no">§1</span>研究问题与贡献</h2>
+<p><strong>空缺</strong>：离散对数（密码学基石问题，结构化<strong>逆问题</strong>）上能否 grok？Research Square 预印本（<strong>未同行评审</strong>，2026-10 posted，DOI 10.21203/rs.3.rs-11336985/v1，2026-12-24 核验）自称首次系统证明：427k 参数两层 transformer 在 $p=113$ 的全变基有限域离散对数映射 $(g,h)\mapsto x$（$g^x\equiv h \bmod p$）上，经长期记忆相后达 <strong>99.8% 测试准确率</strong>；12 模型容量扫描（90k–14.4M）在 staged 数据调度下于 427k 锚点及 1.64M–14.4M 再次观察到 grokking，存在<strong>非单调区域</strong>（<span class="ref"><a href="https://doi.org/10.21203/rs.3.rs-11336985/v1#page=1">p.1</a></span> 摘要）。</p>
+<p><strong>证据等级</strong>：预印本未评审、单作者——本站在索引与详情页均降级标注；复现前不应作为 established 结论引用。</p>
+<h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
+<p><strong>乘性特征结构</strong>：离散对数的群指数结构（循环群的离散对数表）应可被电路承载——与 Stander 的陪集分解、Chughtai 的表示论同谱系；逆问题版本 = 「从乘性查询反加性索引」，谱支撑在特征标基下仍稀疏（循环群）→ 可 grok 性预期成立。</p>
+<div class="site-math"><span class="math-kind">本站补充推导 · 非单调容量区域的读法</span>
+<p>Song & Ye 2026 的交点定律预测 $T_{mem}(N)$ 与 $T_{gen}(N)$ 单交点 → 单 grok 区域。本文观察到非单调区域（grok → 不 grok → grok 沿容量）提示存在**第二交点**或任务结构变化（staged 调度下记忆相形态随容量改变）。手算示意：若 $T_{gen}(N)$ 非单调（中间容量下结构组装成本峰），交点可为 0 或 2 个——与观察一致。该读法为本站补充，原文以扫描图呈现（<span class="ref"><a href="https://doi.org/10.21203/rs.3.rs-11336985/v1#page=1">p.1</a></span> 摘要）。</p>
+</div>
+
+<p><strong>staged 数据调度</strong>：先易后难/先密后疏的数据课程——与 Charton（重复）、Zhu（规模）同属数据调度旋钮；调度是诱导 grok 的关键旋钮，也是过拟合调参风险点。</p>
+<h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
+<ul>
+<li><strong>427k 锚点 grokking（99.8%）</strong>（<span class="ref"><a href="https://doi.org/10.21203/rs.3.rs-11336985/v1#page=1">p.1</a></span> 摘要）；</li>
+<li><strong>12 模型容量扫描 + staged 调度</strong>（<span class="ref"><a href="https://doi.org/10.21203/rs.3.rs-11336985/v1#page=1">p.1</a></span> 摘要）；</li>
+<li><strong>非单调区域</strong>（<span class="ref"><a href="https://doi.org/10.21203/rs.3.rs-11336985/v1#page=1">p.1</a></span> 摘要）；</li>
+<li><strong>原文未报告</strong>：种子数/方差汇总；复现代码可用性（摘要未给出仓库链接）。</li>
+</ul>
+<h2 id="sec-4"><span class="sec-no">§4</span>结论与局限</h2>
+<p><strong>结论（provisional）</strong>：离散对数上存在 delayed algorithmic generalization；容量非单调。</p>
+<p><strong>局限</strong>：未评审；单作者；staged 调度超参敏感（复现失败的最可能薄弱点）；逆问题设定的判据（99.8% 阈值）需对照 grokking 判据敏感性讨论。</p>
+<h3 id="sec-5">自测题</h3>
+<p><strong>问</strong>：若评审后复现失败，最可能的薄弱点是什么？
+<strong>答</strong>：staged 调度的超参敏感性——调度是诱导 grok 的关键旋钮，也是过拟合调参风险点；其次是 427k 锚点的种子选择（单锚点观察 vs 扫描趋势的区分）。</p>
+<h2 id="sec-6"><span class="sec-no">§5</span>论文关系</h2>
+<p><strong>明确引用</strong>：引用 Power（grokking 设定传统）、Song &amp; Ye（容量轴对照）、Stander（群结构传统）。</p>
+<p><strong>编辑归类</strong>：boundaries 专题的逆问题条目（预印本标记）；与 Song &amp; Ye（容量）、Stander（群结构）对照阅读；非单调区域与 Song &amp; Ye 交点定律的张力是开放对话点。</p>
+    
+
+    
+    <h2 id="locate"><span class="sec-no">§L</span>原文定位</h2>
+    <p class="fig-cap">页码口径说明：「文件页序」= 本地 PDF 的物理页；「印刷页码」= 论文自身页脚编号。两者不一致时以括号注明。链接指向 arXiv 原文对应页（浏览器 PDF 片段定位）。</p>
+    <div class="table-scroll locate">
+    <table class="data">
+      <thead><tr><th>结论 / 细节</th><th>位置</th><th>证据类型</th><th>原文</th></tr></thead>
+      <tbody>
+      
+      <tr>
+        <td>三阶段定义：记忆（训练损失降、测试不动）→平台（双停滞）→泛化（测试骤升）；困惑主要在平台期</td>
+        <td><span class="ref">§1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://doi.org/10.21203/rs.3.rs-11336985/v1#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Fig. 1 示例曲线：训练损失 1000 epoch 内近零；1000–4000 epoch 停滞；4000–8000 epoch 测试准确率收敛</td>
+        <td><span class="ref">Fig. 1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://doi.org/10.21203/rs.3.rs-11336985/v1#page=2">PDF 第 2 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>§4 系统梳理 11 种解释：Stumbling in the Dark、LU 机制、Slingshot、Kernel/Rich、Low Complexity、Competing Sub-Networks、Maximal Margin、Different Convergence Rates、Detour States、Good Representation、Numerical Stability（+Summary）</td>
+        <td><span class="ref">§4.1–4.12</span></td>
+        <td><span class="badge b-train">编辑归类</span></td>
+        <td><a href="https://doi.org/10.21203/rs.3.rs-11336985/v1#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Barak et al. 对 Stumbling in the Dark 的五项反证：无幸运初始化、无更快轨迹、收敛时间不服从幂律、多副本不加速、存在持续改善的隐藏进度</td>
+        <td><span class="ref">§4.1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://doi.org/10.21203/rs.3.rs-11336985/v1#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>许可：CC BY-NC-ND 4.0（据首页声明）；ACM Comput. Surv. 58(13) Art. 327, June 2026, DOI 10.1145/3814603</td>
+        <td><span class="ref">首页脚注 + ACM Reference Format</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://doi.org/10.21203/rs.3.rs-11336985/v1#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      </tbody>
+    </table>
+    </div>
+    
+  </div>
+
+  <aside class="toc" aria-label="本页目录">
+    <div class="toc-title">本页目录</div>
+    <a class="" href="#sec-1">§1研究问题与贡献</a>
+<a class="" href="#sec-2">§2原理与推导</a>
+<a class="" href="#sec-3">§3证据与复现</a>
+<a class="" href="#sec-4">§4结论与局限</a>
+<a class="l3" href="#sec-5">自测题</a>
+<a class="" href="#sec-6">§5论文关系</a>
+    
+    <div class="toc-title" style="margin-top:1.2rem">相关交互实验</div>
+    
+  </aside>
+</div>
+
+<nav class="pager" aria-label="前后篇">
+  <a href="../pages/paper-pmlr2026-masked-diffusion-kparity.html"><span class="pager-dir">← 上一篇（按 arXiv 号/年份）</span>Huang &amp; Mirzasoleiman（diffusion k-parity）</a>
+  <a href="../pages/paper-survey-grokking-acm-computing-surveys-2026.html" style="text-align:right"><span class="pager-dir">下一篇 →</span>Bertolotti &amp; Cazzola（ACM 综述）</a>
+</nav>
+
+</main>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div>
+      <strong>Grokking 研究导读与机制实验室</strong><br>
+      基于本地 55 篇 PDF 资料库构建 · 资料核验日期 2026-12-24<br>
+      正文为本站原创中文讲解；论文原文版权归原作者。原 PDF 仅在本地目录保存，本站不随附分发。
+    </div>
+    <div>
+      构建与验证说明见 <a href="../README.md">website/README.md</a><br>
+      <a href="../pages/about.html">方法论与来源标注</a> ·
+      <a href="../docs/PROGRESS.md">进度日志</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

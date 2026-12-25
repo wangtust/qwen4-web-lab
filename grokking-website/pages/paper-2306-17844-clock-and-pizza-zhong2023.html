@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zhong et al.（时钟与披萨）｜论文详情｜Grokking 研究导读</title>
+<meta name="description" content="The Clock and the Pizza: Two Stories in Mechanistic Explanation of Neural Networks（Ziqian Zhong 等 4 人，2023）的中文导读：研究问题、原理推导、证据与复现、结论局限、论文关系与原文定位。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script defer src="../assets/js/site.js?v=20261224"></script>
+
+</head>
+<body>
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="../index.html" aria-label="返回首页">
+      <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+        <path d="M1 8 H18 L27 23" fill="none" stroke="#C64B12" stroke-width="2.6"/>
+        <path d="M1 14 H22" fill="none" stroke="#3A6EA5" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="logo-text">Grokking 研究导读</span>
+        <span class="logo-sub">PHASE TRANSITION LAB NOTES</span>
+      </span>
+    </a>
+    <button class="btn-mini nav-toggle" aria-expanded="false" aria-controls="mainnav" onclick="
+      const n=document.getElementById('mainnav');const o=n.classList.toggle('open');
+      this.setAttribute('aria-expanded',o);">菜单</button>
+    <nav class="main" id="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../pages/route-beginner.html">入门路线</a>
+      <a href="../pages/topics.html">研究专题</a>
+      <a href="../pages/papers.html">论文索引</a>
+      <a href="../pages/figures.html">机制与实验</a>
+      <a href="../pages/timeline.html">时间线</a>
+      <a href="../pages/glossary.html">术语表</a>
+      <a href="../pages/about.html">关于与资料</a>
+    </nav>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="搜索论文 / 术语…"
+             autocomplete="off" aria-label="站内搜索"
+             data-rel="../">
+      <div class="search-results" id="search-results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="../index.html">首页</a><span class="sep">›</span><a href="../pages/papers.html">论文索引</a><span class="sep">›</span>Zhong et al.（时钟与披萨）
+  <span class="sep">›</span><a href="../pages/topic-learns.html">模型学到了什么</a>
+</nav>
+
+<h1>
+  时钟与披萨：神经网络机制解释的两种故事
+  <span class="en-title">The Clock and the Pizza: Two Stories in Mechanistic Explanation of Neural Networks</span>
+</h1>
+
+<div class="badges">
+  
+  <span class="badge b-teal">本站已深读</span>
+  
+  <a class="badge b-train" href="../pages/topic-learns.html" style="text-decoration:none">模型学到了什么</a>
+  
+  <span class="badge">NeurIPS 2023</span>
+  <span class="badge b-amber">难度：进阶</span>
+</div>
+
+<div class="specimen" aria-label="论文元数据（已联网核验）">
+  <div class="spec-row"><span class="spec-key">作者</span><span class="spec-val">Ziqian Zhong, Ziming Liu, Max Tegmark, Jacob Andreas</span></div>
+  <div class="spec-row"><span class="spec-key">年份 / 状态</span><span class="spec-val">2023 · NeurIPS 2023 · arXiv v2（本地）= 线上最新 v2</span></div>
+  
+  <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2306.17844">https://arxiv.org/abs/2306.17844</a> · <a href="https://arxiv.org/pdf/2306.17844v2">PDF 原文</a> · 官方代码 <a href="https://github.com/fjzzq2002/pizza">https://github.com/fjzzq2002/pizza</a></span></div>
+  
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2306.17844_clock-and-pizza-Zhong2023.pdf</code>（28 页）· <a href="../../2306.17844_clock-and-pizza-Zhong2023.pdf">打开本地 PDF</a></span></div>
+  
+</div>
+
+<div class="paper-layout">
+  <div class="paper-main">
+    
+    <div class="quiz" style="border-style:solid;border-left:3px solid var(--test)">
+      <div class="quiz-q">这篇论文要回答的问题</div>
+      <p style="margin-bottom:0">Nanda 逆向出的时钟算法是模加法的『标准答案』吗？不是。MIT 这篇 NeurIPS 论文发现另一类网络学的是『披萨算法』——在圆内而非圆周上操作，只需绝对值非线性；两种算法随宽度与注意力强度发生尖锐的相变。</p>
+    </div>
+    
+    <h2 id="sec-1"><span class="sec-no">§1</span>研究问题与贡献</h2>
+<p><strong>针对的空缺</strong>：Nanda et al. 2023 逆向出的「时钟算法」优雅且可验证，于是自然的问题变成：<em>网络在算法任务上可靠地重新发现已知算法吗？</em> 如果是，机制可解释性就可以「按任务查表」。Zhong、Liu、Tegmark、Andreas（MIT，NeurIPS 2023）用模加法回答：<strong>没有这么简单</strong>。同一任务、结构相近的网络，会学到<strong>质上不同</strong>的算法，甚至并行实现多个不完备副本；超参数和初始化的微小变化就能切换算法。</p>
+<p><strong>核心贡献</strong>：
+1. 发现并完整描述第二种模加算法——<strong>披萨算法</strong>（Pizza）：在圆的<strong>内部</strong>（中点）操作，只需绝对值非线性，而时钟算法需要乘法；
+2. 给出两个可自动计算的判别指标——<strong>梯度对称性</strong> sg 与<strong>距离无关性</strong> q，并证明它们能区分两族算法；
+3. 用「注意力率 α × 宽度」扫出<strong>算法相图</strong>：两算法之间存在尖锐相变，相界随宽度近线性移动；
+4. 提出方法论主张：机制解释的目标应是刻画<strong>算法相空间</strong>，而不是单个算法解。</p>
+<p><strong>一句话直觉</strong>：时钟算法像把两个角度相加后在圆周上「读表」；披萨算法像把两个点连线的<strong>中点</strong>放进由 2p 个镜像扇区组成的披萨里，看中点落在哪一角。两者都完美解任务，但内部计算完全不同。</p>
+<h2 id="sec-2"><span class="sec-no">§2</span>原理与推导：两族算法的数学</h2>
+<p><strong>设定</strong>（§2，文件页 p.2）：模加 $a+b=c \pmod p$，全文用 $p=59$。每个整数 $t$ 有嵌入 $E_t\in\mathbb{R}^d$；网络输入 $[E_a,E_b]$，输出 $c$ 的类别分布；嵌入与参数都学习。<strong>模型 A</strong>：1 层 ReLU transformer + <strong>常数注意力</strong>（注意力不参与计算，等价于 ReLU MLP，附录 G）；<strong>模型 B</strong>：标准 1 层 ReLU transformer。训练后两者的嵌入通常都落在前两主成分平面的<strong>圆</strong>上：$E_a\approx(\cos(w_k a),\sin(w_k a))$，$w_k=2\pi k/p$。</p>
+<p><strong>时钟算法</strong>（§2.1，复习 Nanda）：$E_a,E_b$ 的极角相加，用三角恒等式实现，logit 为
+$$Q^{abc}_{\text{Clock}} = (E_{a,x}E_{b,x}-E_{a,y}E_{b,y})E_{c,x} + (E_{a,x}E_{b,y}+E_{a,y}E_{b,x})E_{c,y} = \cos(w_k(a+b-c)).\quad (1)$$
+关键：第二步含<strong>乘法</strong>（坐标的二次型）——这需要模型学会乘法型非线性。</p>
+<p><strong>披萨算法</strong>（§3.1，文件页 p.4）：
+- 第一步相同（圆上嵌入）；
+- 第二步取<strong>中点</strong> $E_{ab}=(E_a+E_b)/2$。几何事实：固定 $c$，所有满足 $a+b\equiv c$ 的 $(a,b)$ 的 $E_{ab}$ 落在过原点的一条直线上；比「离其他 $c'$ 的直线更远」的点构成 <strong>2p 个镜像披萨角</strong>（图 1 右：$p=12$ 时同一标签的预测分布在两个角里）；
+- 实现上不用「中点与 $(\cos(w_kc/2),\sin(w_kc/2))$ 点积取绝对值」（网络里不常见、logit 模式不同），而是计算
+$$H_{ab} = \big|\cos(w_k(a-b)/2)\big|\cdot\big(\cos(w_k(a+b)),\ \sin(w_k(a+b))\big),$$
+再与 $U_c=(\cos(w_kc),\sin(w_kc))$ 点积：
+$$Q^{abc}_{\text{Pizza}} = \big|\cos(w_k(a-b)/2)\big|\cdot\cos(w_k(a+b-c)).$$
+- <strong>与 Clock 的唯一结构差异</strong>：多一个因子 $|\cos(w_k(a-b)/2)|$。所需非线性从「乘法」降为「<strong>绝对值</strong>」——ReLU 天然就能做。</p>
+<div class="site-math"><span class="math-kind">本站补充推导 · 为什么 Pizza 的 logit 依赖 a−b，Clock 不依赖</span>
+<p>令 $s=a+b$、$d=a-b$。Clock 的正确 logit（$c=s$）恒为 $\cos(0)=1$，与 $d$ 无关；Pizza 的正确 logit 为 $|\cos(w_k d/2)|$，随 $d$ 振荡：$d$ 使 $w_kd/2$ 接近 $\pi/2$ 的奇数倍时 logit 趋近 0（难分类），接近 $0$ 或 $\pi$ 的倍数时趋近 1。几何原因：$d$ 越大（两点在圆上越「对径」），中点 $E_{ab}$ 的模长越小、越接近原点，「落在哪个披萨角」越不确定——这正是 §3.4 对径对失败模式的代数来源。预测：正确 logit 的方差中由 $d$ 解释的比例（=距离无关性 q 的补）在 Pizza 模型上显著更高。原文实测 q(A)=0.17、q(B)=0.85，与推导一致。</p>
+</div>
+
+<p><strong>判别指标</strong>（§4.1，Def. 4.1/4.2，文件页 p.7）：
+- <strong>梯度对称性</strong> $\mathrm{sg} = \frac{1}{|S|}\sum_{(a,b,c)\in S}\mathrm{sim}\big(\partial Q^{abc}/\partial E_a,\ \partial Q^{abc}/\partial E_b\big)\in[-1,1]$（$S$ 取 $\mathbb{Z}_p^3$ 的 100 个随机三元组）。Clock 的 logit 含乘法→梯度一般<strong>不对称</strong>；Pizza 关于 $a,b$ 交换对称→梯度<strong>对称</strong>。实测：模型 A 99.37%、模型 B 33.36%。
+- <strong>距离无关性</strong> $\mathrm{q} = \dfrac{\frac{1}{p}\sum_{d}\mathrm{std}(L_{i,i+d})_i}{\mathrm{std}(L_{i,j})_{i,j}}\in[0,1]$，其中 $L_{i,j}=Q^{i+j}_{i,j}$ 是正确 logit 矩阵。q 低=正确 logit 强烈依赖 $a-b$（Pizza 特征）；q 高=不依赖（Clock 特征）。实测：A=0.17、B=0.85。典型范围：Pizza q∈[0,0.4]，Clock q∈[0.4,1]。
+- 两指标冲突时，<strong>以 q 为 Pizza 的决定性证据</strong>、sg 用于排除 Clock（§4.1.3：低 q 时 sg 几乎总是接近 1）。</p>
+<h2 id="sec-3"><span class="sec-no">§3</span>证据与复现：从违例到相图</h2>
+<p><strong>Clock 违例的两条证据</strong>（§2.2–2.3，文件页 p.3–4）：模型 A（常数注意力）的梯度对 $(a,b)$ <strong>对称</strong>（Fig. 2：投影到前 6 主成分的梯度云关于 y=x 对称）；其正确 logit 矩阵按行（$a-b$ 索引）呈明显带状结构——<strong>依赖 $a-b$</strong>（Fig. 3 左），模型 B 无此结构（Fig. 3 右）。两条证据都指向「A 不是 Clock」。</p>
+<p><strong>披萨指认的三条证据</strong>（§3.2–3.4，文件页 p.4–6）：
+1. logit 模式：A 的 $a-b$ 依赖与 $|\cos(w_k(a-b)/2)|$ 因子定性一致；
+2. <strong>圆隔离</strong>（circle isolation）：把嵌入矩阵逐对主成分截断成秩 2（每个 2D 子空间里嵌入仍近似圆），A 用前 2 主成分（1 个圆）整体准确率 <strong>32.8%</strong>、前 6 主成分（3 个圆）<strong>91.4%</strong>；B 前 6 主成分即 <strong>100%</strong>。A 的准确率在特定 $a-b$ 值处掉到零（Pizza 预测的失败模式），B 对 $a-b$ 不变。隔离圆上公式拟合：Pizza 公式 FVE <strong>99.18–99.28%</strong> vs Clock <strong>75.38–75.62%</strong>（Table 2，三个圆 $w_k=2\pi/59\cdot\{17,3,44\}$）；
+3. <strong>伴随披萨</strong>：Pizza 的阿喀琉斯之踵是<strong>对径对</strong>（$(1,7),(2,8),\dots$ 的中点塌到原点，标签却不同）。网络找到补偿：伴随披萨满足 $\delta_1 = 2\delta_2 \pmod p$（相邻编号间隔关系），把被陪伴披萨的近对径对变成远离对径。实测被陪伴的 #1/#2/#3 准确率 99.7%，伴随的 #4/#5/#6 仅 <strong>16.7%</strong>——后者在权重衰减下被剪枝但仍在嵌入空间可见。作者给出「彩票-ticket 形成→补偿→剪枝」的训练动态<strong>猜想</strong>（§3.4，标注为 conjecture）。</p>
+<p><strong>算法相图</strong>（§4.2 + Fig. 7/11，文件页 p.8–9）：引入<strong>注意力率</strong> $\alpha$：把每个头的注意力矩阵改为 $M' = \alpha M + (1-\alpha)J$（$J$ 全 1）。$\alpha=1$ 保留注意力，$\alpha=0$ 退化为常数注意力。实验：(1) 宽 128、$\alpha\sim U[0,1]$；(2) 宽 $\log U[32,512]$、$\alpha\sim U[0,1]$；(3) 2–4 层、宽 128。结果：
+- 圆形嵌入的模型二分天下：低 q（Pizza）或低 sg（Clock），几乎不共存；
+- 相变<strong>尖锐</strong>，相界对 $(\alpha,\text{width})$ 近似<strong>线性</strong>：模型越宽，Clock 需要越高的注意力率（解释：宽模型里线性层更强、注意力标量相对变弱→更偏 Pizza）；
+- 连续相变暗示存在<strong>混合算法</strong>（部分主成分 Clock、部分 Pizza）；
+- <strong>非圆算法</strong>存在（附录 B）：嵌入在任何平面投影都不成圆；更深的网络、更低 $\alpha$ 更常见。</p>
+<p><strong>训练细节</strong>（附录 F.1，文件页 p.18–20）：双向 transformer（注意力不加掩码），输入序列 [a, b]，末位 token 的 logit 作输出；宽 d=128（默认）、4 头（⌊d/4⌋ 维）、MLP 隐层 4d、ReLU、<strong>无 LayerNorm</strong>；数据为 $p^2=3481$ 对中随机 <strong>80% 训练 / 20% 验证</strong>（作者明说：小模数+高数据比例是为了加速训练）；AdamW，lr $\gamma=0.001$，<strong>wd $\beta=2$</strong>，全批量，每 run 训 20,000 epoch；<strong>剔除了训完未达 100% 验证准确率的 run</strong>（多数 run 达到）——注意这条筛选：相图统计的是「成功收敛到圆形嵌入且验证 100%」的 run。总计算量 226 GPU-days（V100）。</p>
+<p><strong>原文未报告/局限</strong>：相图数据点未报告种子数与指标方差；相界只给了 logistic 回归拟合（sg&gt;98% 且 q&lt;0.6 分类），未给不确定度；「run 筛选」意味着相图对失败模式（不收敛、非圆嵌入占比）的覆盖以附录 B/C 的定性描述为主。</p>
+<h2 id="sec-4"><span class="sec-no">§4</span>结论与局限</h2>
+<p><strong>结论</strong>（逐条带依据）：
+1. 模加法存在至少两族机制解（Clock/Pizza），且还有非圆解（依据：§2–§3 证据 + 附录 B，原文实验）；
+2. 架构/超参决定落入哪一族，相变尖锐（依据：§4.2 相图，原文实验）；
+3. 网络会并行实现多个不完备副本并「补偿」失败模式（依据：§3.4 伴随披萨，原文实验+猜想成分）；
+4. 机制解释应面向算法相空间（依据：方法论主张，作者立场）。</p>
+<p><strong>条件依赖</strong>：$p=59$ 与 1–4 层的小模型；更大模型/真实任务上相图形状未验证；「伴随披萨」的剪枝解释是猜想（虽然 16.7% vs 99.7% 的准确率差是实测）。</p>
+<p><strong>原文瑕疵（本站核对发现）</strong>：§4 首段写道「we have demonstrated a typical Clock (Model A) and a typical Pizza (Model B)」——与 §2–§3 及 Fig. 4/5 图注<strong>相反</strong>（A=Pizza、B=Clock）。本站按图注与正文证据呈现，并在原文定位表中标注此矛盾。<span class="badge">待核实</span></p>
+<h3 id="sec-5">自测题</h3>
+<p><strong>问</strong>：你训练了一个模加模型，测得 sg=0.95、q=0.55。它是 Clock 还是 Pizza？还需要什么信息来加强判断？</p>
+<p><strong>答</strong>：按典型范围（Pizza q∈[0,0.4]、Clock q∈[0.4,1]；sg 高=对称=Pizza 方向），q=0.55 落在 Clock 区间但接近边界，sg=0.95 又像 Pizza——两指标<strong>冲突</strong>。论文的裁决规则：q 是 Pizza 的决定性证据、sg 用于排除 Clock；q=0.55&gt;0.4 偏向 Clock，但接近边界不足以定论。加强判断：(1) 看正确 logit 是否依赖 $a-b$（直接可视化 L 矩阵）；(2) 做圆隔离，看准确率是否在特定 $a-b$ 处掉零（Pizza 特征）；(3) 用两族公式分别拟合 logits 比较 FVE（Table 2 方法）；(4) 检查嵌入是否圆、是否多圆并行。这正是「指标+干预」双轨验证的样板。</p>
+<h2 id="sec-6"><span class="sec-no">§5</span>论文关系</h2>
+<p><strong>明确引用</strong>：本文与 Nanda et al. 2023 直接对话（标题中的「Clock」即其发现；§2.1 整段复习）；引用 Chughtai et al.（群运算逆向）、Olsson et al.、Elhage et al.（机制解释方法）；被 Stander（陪集）、Furuta（模多项式电路）、Wang（隐式推理）等引用为「算法多样性」的先例。</p>
+<p><strong>编辑归类</strong>（本站归纳）：
+- 与 Gromov 2301.02679 合读：Gromov 给出解析权重解（数学上能实现），本文给出训练后实际学到的<strong>两族</strong>解（训练后实际学到）——「数学可实现 ≠ 训练必得」的典型案例；
+- 与 Chughtai 2302.03025 构成张力：普适性假设（不同模型学相似电路）vs 算法相空间（同一任务质不同的解）。两文的调和点：大结构（圆形嵌入、傅里叶基）普适，具体算法分支因种子/超参而异；
+- 判别指标（sg、q）是「怎样提前观察」专题中<strong>任务特定</strong>进度度量的代表：它们不度量进度，而是<strong>分类已学到的机制</strong>——与 Nanda 的 restricted/excluded loss（度量进度）互补；
+- 官方代码 <a href="https://github.com/fjzzq2002/pizza">https://github.com/fjzzq2002/pizza</a>（论文脚注 1，可达性未单独核验，链接照录）。</p>
+<p><strong>合读建议</strong>：先读 Nanda 页建立 Clock 直觉，再读本页看「第二解」如何被发现；然后用本站图解 2 切换频率组，亲手构造两族打分的差异（Pizza 的 $|\cos(w_k(a-b)/2)|$ 因子在图解中可直接开关对比）。</p>
+    
+
+    
+    <h2 id="locate"><span class="sec-no">§L</span>原文定位</h2>
+    <p class="fig-cap">页码口径说明：「文件页序」= 本地 PDF 的物理页；「印刷页码」= 论文自身页脚编号。两者不一致时以括号注明。链接指向 arXiv 原文对应页（浏览器 PDF 片段定位）。</p>
+    <div class="table-scroll locate">
+    <table class="data">
+      <thead><tr><th>结论 / 细节</th><th>位置</th><th>证据类型</th><th>原文</th></tr></thead>
+      <tbody>
+      
+      <tr>
+        <td>三阶段定义：记忆（训练损失降、测试不动）→平台（双停滞）→泛化（测试骤升）；困惑主要在平台期</td>
+        <td><span class="ref">§1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2306.17844v2#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Fig. 1 示例曲线：训练损失 1000 epoch 内近零；1000–4000 epoch 停滞；4000–8000 epoch 测试准确率收敛</td>
+        <td><span class="ref">Fig. 1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2306.17844v2#page=2">PDF 第 2 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>§4 系统梳理 11 种解释：Stumbling in the Dark、LU 机制、Slingshot、Kernel/Rich、Low Complexity、Competing Sub-Networks、Maximal Margin、Different Convergence Rates、Detour States、Good Representation、Numerical Stability（+Summary）</td>
+        <td><span class="ref">§4.1–4.12</span></td>
+        <td><span class="badge b-train">编辑归类</span></td>
+        <td><a href="https://arxiv.org/pdf/2306.17844v2#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Barak et al. 对 Stumbling in the Dark 的五项反证：无幸运初始化、无更快轨迹、收敛时间不服从幂律、多副本不加速、存在持续改善的隐藏进度</td>
+        <td><span class="ref">§4.1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2306.17844v2#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>许可：CC BY-NC-ND 4.0（据首页声明）；ACM Comput. Surv. 58(13) Art. 327, June 2026, DOI 10.1145/3814603</td>
+        <td><span class="ref">首页脚注 + ACM Reference Format</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2306.17844v2#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      </tbody>
+    </table>
+    </div>
+    
+  </div>
+
+  <aside class="toc" aria-label="本页目录">
+    <div class="toc-title">本页目录</div>
+    <a class="" href="#sec-1">§1研究问题与贡献</a>
+<a class="" href="#sec-2">§2原理与推导：两族算法的数学</a>
+<a class="" href="#sec-3">§3证据与复现：从违例到相图</a>
+<a class="" href="#sec-4">§4结论与局限</a>
+<a class="l3" href="#sec-5">自测题</a>
+<a class="" href="#sec-6">§5论文关系</a>
+    
+    <div class="toc-title" style="margin-top:1.2rem">论文关系（编辑归纳）</div>
+    
+    <a href="../pages/paper-2301-05217-progress-measures-mechinterp-nanda2023.html">对话对象：时钟算法的原始报告</a>
+    
+    <a href="../pages/paper-2302-03025-toy-model-universality-chughtai.html">相关：算法多样性 vs 普适性</a>
+    
+    <a href="../pages/paper-2301-02679-grokking-modular-arithmetic-gromov.html">相关：模算术的解析解视角</a>
+    
+    
+    <div class="toc-title" style="margin-top:1.2rem">相关交互实验</div>
+    
+    <a href="../pages/figures.html#fig-modular">fig-modular</a>
+    
+  </aside>
+</div>
+
+<nav class="pager" aria-label="前后篇">
+  <a href="../pages/paper-2306-13253-predicting-grokking-loss-landscape.html"><span class="pager-dir">← 上一篇（按 arXiv 号/年份）</span>Notsawo et al.（景观预测）</a>
+  <a href="../pages/paper-2308-09543-latent-state-models.html" style="text-align:right"><span class="pager-dir">下一篇 →</span>Hu et al.（潜状态模型）</a>
+</nav>
+
+</main>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div>
+      <strong>Grokking 研究导读与机制实验室</strong><br>
+      基于本地 55 篇 PDF 资料库构建 · 资料核验日期 2026-12-24<br>
+      正文为本站原创中文讲解；论文原文版权归原作者。原 PDF 仅在本地目录保存，本站不随附分发。
+    </div>
+    <div>
+      构建与验证说明见 <a href="../README.md">website/README.md</a><br>
+      <a href="../pages/about.html">方法论与来源标注</a> ·
+      <a href="../docs/PROGRESS.md">进度日志</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

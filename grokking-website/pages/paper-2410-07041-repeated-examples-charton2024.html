@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Charton &amp; Kempe（重复样本）｜论文详情｜Grokking 研究导读</title>
+<meta name="description" content="Emergent properties with repeated examples（François Charton 等 2 人，2024）的中文导读：研究问题、原理推导、证据与复现、结论局限、论文关系与原文定位。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script defer src="../assets/js/site.js?v=20261224"></script>
+
+</head>
+<body>
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="../index.html" aria-label="返回首页">
+      <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+        <path d="M1 8 H18 L27 23" fill="none" stroke="#C64B12" stroke-width="2.6"/>
+        <path d="M1 14 H22" fill="none" stroke="#3A6EA5" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="logo-text">Grokking 研究导读</span>
+        <span class="logo-sub">PHASE TRANSITION LAB NOTES</span>
+      </span>
+    </a>
+    <button class="btn-mini nav-toggle" aria-expanded="false" aria-controls="mainnav" onclick="
+      const n=document.getElementById('mainnav');const o=n.classList.toggle('open');
+      this.setAttribute('aria-expanded',o);">菜单</button>
+    <nav class="main" id="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../pages/route-beginner.html">入门路线</a>
+      <a href="../pages/topics.html">研究专题</a>
+      <a href="../pages/papers.html">论文索引</a>
+      <a href="../pages/figures.html">机制与实验</a>
+      <a href="../pages/timeline.html">时间线</a>
+      <a href="../pages/glossary.html">术语表</a>
+      <a href="../pages/about.html">关于与资料</a>
+    </nav>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="搜索论文 / 术语…"
+             autocomplete="off" aria-label="站内搜索"
+             data-rel="../">
+      <div class="search-results" id="search-results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="../index.html">首页</a><span class="sep">›</span><a href="../pages/papers.html">论文索引</a><span class="sep">›</span>Charton &amp; Kempe（重复样本）
+  <span class="sep">›</span><a href="../pages/topic-phenomena.html">现象与条件</a><span class="sep">/</span><a href="../pages/topic-boundaries.html">现象的边界</a>
+</nav>
+
+<h1>
+  重复样本带来的涌现性质
+  <span class="en-title">Emergent properties with repeated examples</span>
+</h1>
+
+<div class="badges">
+  
+  <span class="badge b-teal">本站已深读</span>
+  
+  <a class="badge b-train" href="../pages/topic-phenomena.html" style="text-decoration:none">现象与条件</a><a class="badge b-train" href="../pages/topic-boundaries.html" style="text-decoration:none">现象的边界</a>
+  
+  <span class="badge">arXiv 预印本</span>
+  <span class="badge b-amber">难度：进阶</span>
+</div>
+
+<div class="specimen" aria-label="论文元数据（已联网核验）">
+  <div class="spec-row"><span class="spec-key">作者</span><span class="spec-val">François Charton, Julia Kempe</span></div>
+  <div class="spec-row"><span class="spec-key">年份 / 状态</span><span class="spec-val">2024 · arXiv 预印本 · arXiv v1（本地）= 线上最新 v1</span></div>
+  
+  <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2410.07041">https://arxiv.org/abs/2410.07041</a> · <a href="https://arxiv.org/pdf/2410.07041v1">PDF 原文</a></span></div>
+  
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2410.07041_repeated-examples-Charton2024.pdf</code>（20 页）· <a href="../../2410.07041_repeated-examples-Charton2024.pdf">打开本地 PDF</a></span></div>
+  
+</div>
+
+<div class="paper-layout">
+  <div class="paper-main">
+    
+    <div class="quiz" style="border-style:solid;border-left:3px solid var(--test)">
+      <div class="quiz-q">这篇论文要回答的问题</div>
+      <p style="margin-bottom:0">把训练样本重复若干遍（two-set 训练），模型行为会怎样变化？Meta 这篇论文在 GCD、模乘、矩阵特征值上发现：重复次数与 grok 时机强相关，还引出新的涌现性质。</p>
+    </div>
+    
+    <h2 id="sec-1"><span class="sec-no">§1</span>研究问题与贡献</h2>
+<p><strong>空缺</strong>：数据调度（重复结构）对泛化-记忆 interplay 的影响缺少受控研究。Meta 的这篇论文在三个数学问题（<strong>GCD、模乘、矩阵特征值</strong>）上研究训练样本重复次数的影响：固定训练步数下，「小集合重复使用」胜过「大集合单遍使用」；<strong>two-set 训练</strong>（小随机子集重复 + 其余正常采样）带来更快学习与更好性能——重复的收益可超过数据多样性的收益（<span class="ref"><a href="https://arxiv.org/pdf/2410.07041v1#page=1">p.1</a></span> 摘要）。</p>
+<p><strong>关键数字</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2410.07041v1#page=2">p.2</a></span>）：GCD 任务上，2.5M 样本重复 60 次 → 准确率 <strong>92%</strong>；450M 单遍样本 → <strong>68%</strong>；重复分布平滑化 → 70%（<span class="ref"><a href="https://arxiv.org/pdf/2410.07041v1#page=2">p.2</a></span>）。模乘上 TB=6 亿 token、5 次训练观察到<strong>涌现</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2410.07041v1#page=5">p.5</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2410.07041v1#page=6">p.6</a></span>）。消融显示 two-set 训练不能靠 ~ 简单改进提升（<span class="ref"><a href="https://arxiv.org/pdf/2410.07041v1#page=2">p.2</a></span>）。现实对照：GPT 类模型训练 100 epochs、数据集迭代 2–3 次（<span class="ref"><a href="https://arxiv.org/pdf/2410.07041v1#page=1">p.1</a></span>）——重复在工业实践中已是常态，本文把它变成受控变量。</p>
+<h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
+<p><strong>重复的两种效应</strong>：(1) 提高单样本梯度贡献次数 ≈ 对这些样本放大学习率/权重；(2) 小集合重复加深记忆相。作者观察到重复同时<strong>加速泛化</strong>——与「记忆加深应延迟泛化」的朴素直觉相反，提示重复改变了两电路的效率排序或优化路径（如重复样本的电路成分范数更大、在 wd 下更难被剪枝，从而「锚定」结构？）。</p>
+<div class="site-math"><span class="math-kind">本站补充推导 · 重复 k 次的权重空间读法</span>
+<p>样本 $(x,y)$ 重复 $k$ 次等价于其损失权重乘 $k$。在 wd $\lambda$ 下，该样本对应的电路成分要存活需满足「损失收益 > $\lambda\cdot$范数成本」；权重 $k$ 放大了收益侧 → 高重复样本的成分更难被剪枝。two-set 训练 = 保留一小块高权重「锚点」（少数重复样本）+ 低权重覆盖其余 → 锚点成分在清理期存活并承载结构、其余容量释放给泛化成分。这给出可检验预测：two-set 的锚点比例存在最优值（过大=记忆主导、过小=无锚点）——与 <span class="ref"><a href="https://arxiv.org/pdf/2410.07041v1#page=2">p.2</a></span> 的消融方向一致。</p>
+</div>
+
+<p><strong>与 grokking 的关系</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2410.07041v1#page=3">p.3</a></span>）：作者明确区分——grokking 中「delayed learning occurs」，而 two-set 训练观察到的是加速学习；但两者共享「记忆/泛化 interplay」的结构（<span class="ref"><a href="https://arxiv.org/pdf/2410.07041v1#page=3">p.3</a></span>：「somewhat akin to what we observe in two-set training」）。</p>
+<h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
+<ul>
+<li><strong>重复数扫描</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2410.07041v1#page=2">p.2</a></span> Fig.2：GCD 蓝线等）；<strong>two-set 对照</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2410.07041v1#page=2">p.2</a></span>、<span class="ref"><a href="https://arxiv.org/pdf/2410.07041v1#page=6">p.6</a></span>）；</li>
+<li><strong>三任务</strong>：GCD/模乘/矩阵特征值（<span class="ref"><a href="https://arxiv.org/pdf/2410.07041v1#page=1">p.1</a></span>、<span class="ref"><a href="https://arxiv.org/pdf/2410.07041v1#page=5">p.5</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2410.07041v1#page=6">p.6</a></span>）；</li>
+<li><strong>消融</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2410.07041v1#page=2">p.2</a></span>）；</li>
+<li><strong>原文未报告</strong>：重复与 grok 时刻的因果分离（重复同时改变记忆相深度与总有效数据量）；重复率-延迟的解析标度律。</li>
+</ul>
+<h2 id="sec-4"><span class="sec-no">§4</span>结论与局限</h2>
+<p><strong>结论</strong>：<span class="badge b-teal">原文实验</span>：数据调度是泛化-记忆 interplay 的强旋钮；有效数据量 ≠ 样本数。</p>
+<p><strong>适用条件</strong>：算法任务 + 数学问题族；工业规模外推部分给出（TB 级模乘）；锚点比例需调。</p>
+<h3 id="sec-5">自测题</h3>
+<p><strong>问</strong>：two-set 训练对「临界数据规模」假说（Zhu）意味着什么？
+<strong>答</strong>：有效数据量应以「去重样本数 × 重复结构」描述：2.5M×60 的「有效覆盖」小于 450M 单遍，但「有效深度」（每样本的梯度信噪比）更高。Zhu 的 $D_{crit}$ 应改以有效覆盖+重复结构联合定义——本文数字（92% vs 68%）正是「量不够、结构够」的实例。</p>
+<h2 id="sec-6"><span class="sec-no">§5</span>论文关系</h2>
+<p><strong>明确引用</strong>：引用 Power（grokking 设定与区分 <span class="ref"><a href="https://arxiv.org/pdf/2410.07041v1#page=3">p.3</a></span>）、GPT 技术报告（重复实践 <span class="ref"><a href="https://arxiv.org/pdf/2410.07041v1#page=1">p.1</a></span>）。</p>
+<p><strong>编辑归类</strong>：「现象与条件」家族的数据调度条目；与 Zhu（临界规模）、Wang（φ 分布）、Charton 前作共同修正「数据决定 grokking」的朴素直觉；本站图解 1 的「拟合阈值」讨论引用其重复效应作为判据敏感性的一例。</p>
+    
+
+    
+    <h2 id="locate"><span class="sec-no">§L</span>原文定位</h2>
+    <p class="fig-cap">页码口径说明：「文件页序」= 本地 PDF 的物理页；「印刷页码」= 论文自身页脚编号。两者不一致时以括号注明。链接指向 arXiv 原文对应页（浏览器 PDF 片段定位）。</p>
+    <div class="table-scroll locate">
+    <table class="data">
+      <thead><tr><th>结论 / 细节</th><th>位置</th><th>证据类型</th><th>原文</th></tr></thead>
+      <tbody>
+      
+      <tr>
+        <td>三阶段定义：记忆（训练损失降、测试不动）→平台（双停滞）→泛化（测试骤升）；困惑主要在平台期</td>
+        <td><span class="ref">§1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2410.07041v1#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Fig. 1 示例曲线：训练损失 1000 epoch 内近零；1000–4000 epoch 停滞；4000–8000 epoch 测试准确率收敛</td>
+        <td><span class="ref">Fig. 1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2410.07041v1#page=2">PDF 第 2 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>§4 系统梳理 11 种解释：Stumbling in the Dark、LU 机制、Slingshot、Kernel/Rich、Low Complexity、Competing Sub-Networks、Maximal Margin、Different Convergence Rates、Detour States、Good Representation、Numerical Stability（+Summary）</td>
+        <td><span class="ref">§4.1–4.12</span></td>
+        <td><span class="badge b-train">编辑归类</span></td>
+        <td><a href="https://arxiv.org/pdf/2410.07041v1#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Barak et al. 对 Stumbling in the Dark 的五项反证：无幸运初始化、无更快轨迹、收敛时间不服从幂律、多副本不加速、存在持续改善的隐藏进度</td>
+        <td><span class="ref">§4.1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2410.07041v1#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>许可：CC BY-NC-ND 4.0（据首页声明）；ACM Comput. Surv. 58(13) Art. 327, June 2026, DOI 10.1145/3814603</td>
+        <td><span class="ref">首页脚注 + ACM Reference Format</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2410.07041v1#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      </tbody>
+    </table>
+    </div>
+    
+  </div>
+
+  <aside class="toc" aria-label="本页目录">
+    <div class="toc-title">本页目录</div>
+    <a class="" href="#sec-1">§1研究问题与贡献</a>
+<a class="" href="#sec-2">§2原理与推导</a>
+<a class="" href="#sec-3">§3证据与复现</a>
+<a class="" href="#sec-4">§4结论与局限</a>
+<a class="l3" href="#sec-5">自测题</a>
+<a class="" href="#sec-6">§5论文关系</a>
+    
+    <div class="toc-title" style="margin-top:1.2rem">相关交互实验</div>
+    
+  </aside>
+</div>
+
+<nav class="pager" aria-label="前后篇">
+  <a href="../pages/paper-2408-08944-info-theoretic-progress-clauw2024.html"><span class="pager-dir">← 上一篇（按 arXiv 号/年份）</span>Clauw et al.（信息论度量）</a>
+  <a href="../pages/paper-2411-00247-telescoping-lens-jeffares2024.html" style="text-align:right"><span class="pager-dir">下一篇 →</span>Jeffares et al.（望远镜透镜）</a>
+</nav>
+
+</main>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div>
+      <strong>Grokking 研究导读与机制实验室</strong><br>
+      基于本地 55 篇 PDF 资料库构建 · 资料核验日期 2026-12-24<br>
+      正文为本站原创中文讲解；论文原文版权归原作者。原 PDF 仅在本地目录保存，本站不随附分发。
+    </div>
+    <div>
+      构建与验证说明见 <a href="../README.md">website/README.md</a><br>
+      <a href="../pages/about.html">方法论与来源标注</a> ·
+      <a href="../docs/PROGRESS.md">进度日志</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

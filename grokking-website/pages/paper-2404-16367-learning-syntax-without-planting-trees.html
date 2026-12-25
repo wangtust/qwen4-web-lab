@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ahuja et al.（无 planted trees）｜论文详情｜Grokking 研究导读</title>
+<meta name="description" content="Learning Syntax Without Planting Trees: Understanding Hierarchical Generalization in Transformers（Kabir Ahuja 等 7 人，2024）的中文导读：研究问题、原理推导、证据与复现、结论局限、论文关系与原文定位。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script defer src="../assets/js/site.js?v=20261224"></script>
+
+</head>
+<body>
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="../index.html" aria-label="返回首页">
+      <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+        <path d="M1 8 H18 L27 23" fill="none" stroke="#C64B12" stroke-width="2.6"/>
+        <path d="M1 14 H22" fill="none" stroke="#3A6EA5" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="logo-text">Grokking 研究导读</span>
+        <span class="logo-sub">PHASE TRANSITION LAB NOTES</span>
+      </span>
+    </a>
+    <button class="btn-mini nav-toggle" aria-expanded="false" aria-controls="mainnav" onclick="
+      const n=document.getElementById('mainnav');const o=n.classList.toggle('open');
+      this.setAttribute('aria-expanded',o);">菜单</button>
+    <nav class="main" id="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../pages/route-beginner.html">入门路线</a>
+      <a href="../pages/topics.html">研究专题</a>
+      <a href="../pages/papers.html">论文索引</a>
+      <a href="../pages/figures.html">机制与实验</a>
+      <a href="../pages/timeline.html">时间线</a>
+      <a href="../pages/glossary.html">术语表</a>
+      <a href="../pages/about.html">关于与资料</a>
+    </nav>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="搜索论文 / 术语…"
+             autocomplete="off" aria-label="站内搜索"
+             data-rel="../">
+      <div class="search-results" id="search-results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="../index.html">首页</a><span class="sep">›</span><a href="../pages/papers.html">论文索引</a><span class="sep">›</span>Ahuja et al.（无 planted trees）
+  <span class="sep">›</span><a href="../pages/topic-boundaries.html">现象的边界</a>
+</nav>
+
+<h1>
+  不种树也能学语法：理解 Transformer 的层级泛化
+  <span class="en-title">Learning Syntax Without Planting Trees: Understanding Hierarchical Generalization in Transformers</span>
+</h1>
+
+<div class="badges">
+  
+  <span class="badge b-teal">本站已深读</span>
+  
+  <a class="badge b-train" href="../pages/topic-boundaries.html" style="text-decoration:none">现象的边界</a>
+  
+  <span class="badge">ACL Code now available: https://github</span>
+  <span class="badge b-amber">难度：进阶</span>
+</div>
+
+<div class="specimen" aria-label="论文元数据（已联网核验）">
+  <div class="spec-row"><span class="spec-key">作者</span><span class="spec-val">Kabir Ahuja, Vidhisha Balachandran, Madhur Panwar, Tianxing He, Noah A. Smith, Navin Goyal, Yulia Tsvetkov</span></div>
+  <div class="spec-row"><span class="spec-key">年份 / 状态</span><span class="spec-val">2024 · ACL Code now available: https://github · arXiv v3（本地）= 线上最新 v3</span></div>
+  
+  <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2404.16367">https://arxiv.org/abs/2404.16367</a> · <a href="https://arxiv.org/pdf/2404.16367v3">PDF 原文</a></span></div>
+  
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2404.16367_learning-syntax-without-planting-trees.pdf</code>（30 页）· <a href="../../2404.16367_learning-syntax-without-planting-trees.pdf">打开本地 PDF</a></span></div>
+  
+</div>
+
+<div class="paper-layout">
+  <div class="paper-main">
+    
+    <div class="quiz" style="border-style:solid;border-left:3px solid var(--test)">
+      <div class="quiz-q">这篇论文要回答的问题</div>
+      <p style="margin-bottom:0">层级泛化需要人为植入树结构监督吗？TACL 这篇论文说不要：语言建模目标本身就是层级泛化的归纳偏置，多规则子网络共存，贝叶斯视角下层级语法是『更简单』的解。</p>
+    </div>
+    
+    <h2 id="sec-1"><span class="sec-no">§1</span>研究问题与贡献</h2>
+<p><strong>空缺</strong>：transformer 在自然语言上表现出层级泛化，但<strong>归纳偏置来源</strong>不明。UW/CMU/MSR 的 TACL 2025 论文在<strong>五个合成控制数据集 × 多种训练目标</strong>上 extensively 实验：seq2seq/分类等目标常<strong>不</strong>导致层级泛化，而<strong>语言建模（LM）目标持续导致</strong>层级泛化（<span class="ref"><a href="https://arxiv.org/pdf/2404.16367v3#page=1">p.1</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2404.16367v3#page=2">p.2</a></span> 摘要与 §2）。</p>
+<p><strong>贝叶斯解释</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2404.16367v3#page=1">p.1</a></span>、<span class="ref"><a href="https://arxiv.org/pdf/2404.16367v3#page=2">p.2</a></span>）：建立相关性——transformer 是否层级泛化，取决于<strong>层级语法是否是该数据集的最简解释</strong>（相比正则语法/regular grammar），框架取自 Perfors et al. 2011 的贝叶斯学习器比较；LM 目标下层级语法是「更简单」的解（描述长度/后验优势）。</p>
+<p><strong>子网络共存</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2404.16367v3#page=2">p.2</a></span>）：不同类型的泛化（层级规则 vs 线性规则）对应<strong>不同子网络</strong>，共存源于训练数据的歧义（ambiguity）——剪枝实验揭示多规则子网络结构。</p>
+<p><strong>设定纯度</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2404.16367v3#page=2">p.2</a></span>）：follow Murty et al. 2023a 从零训练、无预训练、合成数据集——排除预训练知识干扰。</p>
+<h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
+<p><strong>目标函数即偏置</strong>：LM 目标的预测压力迫使模型在任何上下文中最优预测下一 token——层级组合规则是压缩最优解；非 LM 目标（序列级分类/seq2seq）允许捷径特征达到训练最优，绕过层级结构（<span class="ref"><a href="https://arxiv.org/pdf/2404.16367v3#page=6">p.6</a></span>：序列分类等目标平均泛化约 75%，LM 目标 76% 且<strong>一致</strong>地层级）。</p>
+<div class="site-math"><span class="math-kind">本站补充推导 · 「最简解释」的可手算代理</span>
+<p>用描述长度代理贝叶斯后验：层级语法的 MDL 代价 = 规则数 × log(规则复杂度) + 递归深度项；正则语法（线性规则）代价 = 状态数 × log(转移复杂度)。对疑问句形成类任务：线性规则需 memorize 干预距离（状态数随嵌套深度指数增长），层级规则只需 2 条递归规则 + 栈 → 深度 ≥3 时层级语法 MDL 更小 → LM 目标下层级解后验占优。这解释了「数据复杂（深嵌套）时层级泛化出现、简单数据时不出现」——与 Qin 的竞争解释在 MDL 轴上汇合。</p>
+</div>
+
+<p><strong>延迟证据</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2404.16367v3#page=6">p.6</a></span>）：LM 模型在泛化延迟上典型地先达 100% 域内准确率、很久后才层级泛化；种子间差异大：有任务所有 5 种子都达 100% 泛化、有任务没有一个种子达到——grokking 形态的随机性。</p>
+<h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
+<ul>
+<li><strong>五数据集 × 多目标对照</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2404.16367v3#page=2">p.2</a></span>、<span class="ref"><a href="https://arxiv.org/pdf/2404.16367v3#page=6">p.6</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2404.16367v3#page=7">p.7</a></span>：LM 76% 平均 vs 其它目标）；</li>
+<li><strong>剪枝实验</strong>（多规则子网络共存，<span class="ref"><a href="https://arxiv.org/pdf/2404.16367v3#page=2">p.2</a></span>）；</li>
+<li><strong>贝叶斯相关性</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2404.16367v3#page=2">p.2</a></span>）；</li>
+<li><strong>种子级统计</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2404.16367v3#page=6">p.6</a></span>：5 seeds 平均、部分任务全种子失败）；</li>
+<li><strong>原文未报告</strong>：MDL 代理与贝叶斯后验的定量校准；更大规模 LM 验证（从零训练设定限制规模）。</li>
+</ul>
+<h2 id="sec-4"><span class="sec-no">§4</span>结论与局限</h2>
+<p><strong>结论</strong>：<span class="badge b-teal">原文实验</span> + 贝叶斯视角。层级泛化是 <strong>LM 目标</strong>的归纳偏置产物，非 transformer 固有。</p>
+<p><strong>适用条件</strong>：合成数据集；从零训练（排除预训练）；「最简解释」论证为理论视角非定理。</p>
+<h3 id="sec-5">自测题</h3>
+<p><strong>问</strong>：对 grokking 研究的含义？
+<strong>答</strong>：换目标函数可能消除/提前层级 grokking——与 PMLR2026（diffusion 目标下 k-parity 不 grok）、Ahuja 前作同向：目标函数是强旋钮；grokking 的「普适性」讨论必须指定训练目标。</p>
+<h2 id="sec-6"><span class="sec-no">§5</span>论文关系</h2>
+<p><strong>明确引用</strong>：引用 Murty 2023a（设定纯度传统）、Perfors et al. 2011（贝叶斯框架）、Mueller et al. 2022（合成数据对照）。</p>
+<p><strong>编辑归类</strong>：boundaries 专题层级条目的归纳偏置线；与 Qin（竞争）、Yedetore &amp; Kim（语义信号）、Allen-Zhu（机制）构成层级泛化四联；MDL 解释与本站图解 6 的「覆盖/φ」旋钮同族（都改变解的后验/效率排序）。</p>
+    
+
+    
+    <h2 id="locate"><span class="sec-no">§L</span>原文定位</h2>
+    <p class="fig-cap">页码口径说明：「文件页序」= 本地 PDF 的物理页；「印刷页码」= 论文自身页脚编号。两者不一致时以括号注明。链接指向 arXiv 原文对应页（浏览器 PDF 片段定位）。</p>
+    <div class="table-scroll locate">
+    <table class="data">
+      <thead><tr><th>结论 / 细节</th><th>位置</th><th>证据类型</th><th>原文</th></tr></thead>
+      <tbody>
+      
+      <tr>
+        <td>三阶段定义：记忆（训练损失降、测试不动）→平台（双停滞）→泛化（测试骤升）；困惑主要在平台期</td>
+        <td><span class="ref">§1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2404.16367v3#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Fig. 1 示例曲线：训练损失 1000 epoch 内近零；1000–4000 epoch 停滞；4000–8000 epoch 测试准确率收敛</td>
+        <td><span class="ref">Fig. 1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2404.16367v3#page=2">PDF 第 2 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>§4 系统梳理 11 种解释：Stumbling in the Dark、LU 机制、Slingshot、Kernel/Rich、Low Complexity、Competing Sub-Networks、Maximal Margin、Different Convergence Rates、Detour States、Good Representation、Numerical Stability（+Summary）</td>
+        <td><span class="ref">§4.1–4.12</span></td>
+        <td><span class="badge b-train">编辑归类</span></td>
+        <td><a href="https://arxiv.org/pdf/2404.16367v3#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Barak et al. 对 Stumbling in the Dark 的五项反证：无幸运初始化、无更快轨迹、收敛时间不服从幂律、多副本不加速、存在持续改善的隐藏进度</td>
+        <td><span class="ref">§4.1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2404.16367v3#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>许可：CC BY-NC-ND 4.0（据首页声明）；ACM Comput. Surv. 58(13) Art. 327, June 2026, DOI 10.1145/3814603</td>
+        <td><span class="ref">首页脚注 + ACM Reference Format</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2404.16367v3#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      </tbody>
+    </table>
+    </div>
+    
+  </div>
+
+  <aside class="toc" aria-label="本页目录">
+    <div class="toc-title">本页目录</div>
+    <a class="" href="#sec-1">§1研究问题与贡献</a>
+<a class="" href="#sec-2">§2原理与推导</a>
+<a class="" href="#sec-3">§3证据与复现</a>
+<a class="" href="#sec-4">§4结论与局限</a>
+<a class="l3" href="#sec-5">自测题</a>
+<a class="" href="#sec-6">§5论文关系</a>
+    
+    <div class="toc-title" style="margin-top:1.2rem">相关交互实验</div>
+    
+  </aside>
+</div>
+
+<nav class="pager" aria-label="前后篇">
+  <a href="../pages/paper-2402-16726-modular-polynomials-circuits-furuta.html"><span class="pager-dir">← 上一篇（按 arXiv 号/年份）</span>Furuta et al.（模多项式电路）</a>
+  <a href="../pages/paper-2405-15071-implicit-reasoners-wang2024.html" style="text-align:right"><span class="pager-dir">下一篇 →</span>Wang et al.（隐式推理者）</a>
+</nav>
+
+</main>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div>
+      <strong>Grokking 研究导读与机制实验室</strong><br>
+      基于本地 55 篇 PDF 资料库构建 · 资料核验日期 2026-12-24<br>
+      正文为本站原创中文讲解；论文原文版权归原作者。原 PDF 仅在本地目录保存，本站不随附分发。
+    </div>
+    <div>
+      构建与验证说明见 <a href="../README.md">website/README.md</a><br>
+      <a href="../pages/about.html">方法论与来源标注</a> ·
+      <a href="../docs/PROGRESS.md">进度日志</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

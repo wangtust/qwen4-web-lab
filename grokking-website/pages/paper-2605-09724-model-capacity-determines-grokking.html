@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Song &amp; Ye（模型容量）｜论文详情｜Grokking 研究导读</title>
+<meta name="description" content="How Large Must a Model Be to Grok? A competition between memorisation and generalisation timescales（Yiding Song 等 2 人，2026）的中文导读：研究问题、原理推导、证据与复现、结论局限、论文关系与原文定位。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script defer src="../assets/js/site.js?v=20261224"></script>
+
+</head>
+<body>
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="../index.html" aria-label="返回首页">
+      <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+        <path d="M1 8 H18 L27 23" fill="none" stroke="#C64B12" stroke-width="2.6"/>
+        <path d="M1 14 H22" fill="none" stroke="#3A6EA5" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="logo-text">Grokking 研究导读</span>
+        <span class="logo-sub">PHASE TRANSITION LAB NOTES</span>
+      </span>
+    </a>
+    <button class="btn-mini nav-toggle" aria-expanded="false" aria-controls="mainnav" onclick="
+      const n=document.getElementById('mainnav');const o=n.classList.toggle('open');
+      this.setAttribute('aria-expanded',o);">菜单</button>
+    <nav class="main" id="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../pages/route-beginner.html">入门路线</a>
+      <a href="../pages/topics.html">研究专题</a>
+      <a href="../pages/papers.html">论文索引</a>
+      <a href="../pages/figures.html">机制与实验</a>
+      <a href="../pages/timeline.html">时间线</a>
+      <a href="../pages/glossary.html">术语表</a>
+      <a href="../pages/about.html">关于与资料</a>
+    </nav>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="搜索论文 / 术语…"
+             autocomplete="off" aria-label="站内搜索"
+             data-rel="../">
+      <div class="search-results" id="search-results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="../index.html">首页</a><span class="sep">›</span><a href="../pages/papers.html">论文索引</a><span class="sep">›</span>Song &amp; Ye（模型容量）
+  <span class="sep">›</span><a href="../pages/topic-phenomena.html">现象与条件</a>
+</nav>
+
+<h1>
+  模型要多大才会 Grok？记忆化与泛化时间尺度的竞争
+  <span class="en-title">How Large Must a Model Be to Grok? A competition between memorisation and generalisation timescales</span>
+</h1>
+
+<div class="badges">
+  
+  <span class="badge b-teal">本站已深读</span>
+  
+  <a class="badge b-train" href="../pages/topic-phenomena.html" style="text-decoration:none">现象与条件</a>
+  
+  <span class="badge">NeurIPS 2026)</span>
+  <span class="badge b-amber">难度：深入</span>
+</div>
+
+<div class="specimen" aria-label="论文元数据（已联网核验）">
+  <div class="spec-row"><span class="spec-key">作者</span><span class="spec-val">Yiding Song, Hanming Ye</span></div>
+  <div class="spec-row"><span class="spec-key">年份 / 状态</span><span class="spec-val">2026 · NeurIPS 2026) · arXiv v3（本地）= 线上最新 v3</span></div>
+  
+  <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2605.09724">https://arxiv.org/abs/2605.09724</a> · <a href="https://arxiv.org/pdf/2605.09724v3">PDF 原文</a></span></div>
+  
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2605.09724_model-capacity-determines-grokking.pdf</code>（53 页）· <a href="../../2605.09724_model-capacity-determines-grokking.pdf">打开本地 PDF</a></span></div>
+  
+</div>
+
+<div class="paper-layout">
+  <div class="paper-main">
+    
+    <div class="quiz" style="border-style:solid;border-left:3px solid var(--test)">
+      <div class="quiz-q">这篇论文要回答的问题</div>
+      <p style="margin-bottom:0">grokking 与参数量的关系一直是轶事级观察。NeurIPS 2026 这篇论文在模除任务上系统扫描容量：grok 发生在『记忆化速度 T_mem』与『泛化速度 T_gen』相交的容量点——容量决定相变位置。</p>
+    </div>
+    
+    <h2 id="sec-1"><span class="sec-no">§1</span>研究问题与贡献</h2>
+<p><strong>空缺</strong>：grokking 与参数量的依赖一直是轶事级观察；「模型要多大才会 grok」缺少定量答案。Harvard 的 NeurIPS 2026 论文在小 transformer + 模算术上给出<strong>容量- grokking 的定量关系</strong>：把 grokking 刻画为两个时间尺度的竞争——泛化时间 $T_{gen}$（在模算术数据集上定义测量）与记忆化时间 $T_{mem}$（在<strong>随机标签数据集</strong>上定义测量）；基于 transformer 经验信息容量的既有形式化定义并测量两者（<span class="ref"><a href="https://arxiv.org/pdf/2605.09724v3#page=1">p.1</a></span> 摘要）。</p>
+<p><strong>方法亮点</strong>：随机标签数据集测记忆化 = 干净操纵——同架构同优化器、仅标签结构不同 → $T_{mem}$ 是容量的纯函数候选；本站复现实验（wd 扫描下的拟合时刻）可视为 $T_{mem}$ 的单点测量。</p>
+<h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
+<p><strong>交点定律</strong>：容量扫描下 $T_{mem}(N)$ 与 $T_{gen}(N)$ 相交处 = grok 时刻/有无的相变点；两时间的定义数据集不同使测量可分离。与 Zhu 2401.10463 构成<strong>对偶</strong>：Zhu 固定容量扫数据轴（$D_{crit}$ 右移随模型增大），本文固定数据扫容量轴——两轴交点共同定义相变面。</p>
+<div class="site-math"><span class="math-kind">本站补充推导 · 交点定律的手算</span>
+<p>设 $T_{mem}(N) = t_0 N^{-\mu}$（记忆随容量变快）、$T_{gen}(N) = t_1 N^{\nu}$（泛化随容量变慢，结构组装成本上升）。交点 $N^*$：$t_0 N^{-\mu} = t_1 N^{\nu}$ → $N^* = (t_0/t_1)^{1/(\mu+\nu)}$。$N &lt; N^*$：记忆先完成、泛化在观察窗外 → 「不 grok」；$N &gt; N^*$：grok 可见。本站复现中 P=31（约 40k 参数级）60k–200k 步未 grok 而训练拟合——对应 $N &lt; N^*$ 区域的行为（示意，非原文测量）。</p>
+</div>
+
+<h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
+<ul>
+<li><strong>容量扫描 + 两时间尺度测量</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2605.09724v3#page=1">p.1</a></span> 摘要）；</li>
+<li><strong>交点预测 grok 有无/时刻</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2605.09724v3#page=1">p.1</a></span>）；</li>
+<li><strong>经验信息容量形式化</strong>（既有形式化的继承，<span class="ref"><a href="https://arxiv.org/pdf/2605.09724v3#page=1">p.1</a></span> 摘要）；</li>
+<li><strong>原文未报告</strong>：交点标度律的闭式；更大规模（十亿级）外推。</li>
+</ul>
+<h2 id="sec-4"><span class="sec-no">§4</span>结论与局限</h2>
+<p><strong>结论</strong>：<span class="badge b-teal">原文实验</span> + 形式化。容量通过两时间尺度竞争决定 grokking；「模型要多大才会 grok」有定量答案。</p>
+<p><strong>适用条件</strong>：小 transformer + 模算术；更大规模外推未验证；$T_{gen}$ 的定义依赖「模算术数据集」这一任务选择。</p>
+<h3 id="sec-5">自测题</h3>
+<p><strong>问</strong>：与 Zhu（临界数据规模）的关系？
+<strong>答</strong>：对偶轴：Zhu 固定容量扫数据（$D_{crit}$ 随模型右移），本文固定数据扫容量（$N^*$ 交点）。两轴交点共同定义相变面；联合扫描是开放工作。</p>
+<h2 id="sec-6"><span class="sec-no">§5</span>论文关系</h2>
+<p><strong>明确引用</strong>：引用 Power、Liu（信息容量形式化）、Zhu（数据轴对偶）。</p>
+<p><strong>编辑归类</strong>：「现象与条件」专题的容量条目主文献（NeurIPS 2026）；文件名 2605.09724 对应正文标题「How Large Must a Model Be to Grok?」；与 Fan（深度轴）、Zhu（数据轴）构成「模型规模三轴」拼图的容量轴。</p>
+    
+
+    
+    <h2 id="locate"><span class="sec-no">§L</span>原文定位</h2>
+    <p class="fig-cap">页码口径说明：「文件页序」= 本地 PDF 的物理页；「印刷页码」= 论文自身页脚编号。两者不一致时以括号注明。链接指向 arXiv 原文对应页（浏览器 PDF 片段定位）。</p>
+    <div class="table-scroll locate">
+    <table class="data">
+      <thead><tr><th>结论 / 细节</th><th>位置</th><th>证据类型</th><th>原文</th></tr></thead>
+      <tbody>
+      
+      <tr>
+        <td>三阶段定义：记忆（训练损失降、测试不动）→平台（双停滞）→泛化（测试骤升）；困惑主要在平台期</td>
+        <td><span class="ref">§1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2605.09724v3#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Fig. 1 示例曲线：训练损失 1000 epoch 内近零；1000–4000 epoch 停滞；4000–8000 epoch 测试准确率收敛</td>
+        <td><span class="ref">Fig. 1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2605.09724v3#page=2">PDF 第 2 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>§4 系统梳理 11 种解释：Stumbling in the Dark、LU 机制、Slingshot、Kernel/Rich、Low Complexity、Competing Sub-Networks、Maximal Margin、Different Convergence Rates、Detour States、Good Representation、Numerical Stability（+Summary）</td>
+        <td><span class="ref">§4.1–4.12</span></td>
+        <td><span class="badge b-train">编辑归类</span></td>
+        <td><a href="https://arxiv.org/pdf/2605.09724v3#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Barak et al. 对 Stumbling in the Dark 的五项反证：无幸运初始化、无更快轨迹、收敛时间不服从幂律、多副本不加速、存在持续改善的隐藏进度</td>
+        <td><span class="ref">§4.1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2605.09724v3#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>许可：CC BY-NC-ND 4.0（据首页声明）；ACM Comput. Surv. 58(13) Art. 327, June 2026, DOI 10.1145/3814603</td>
+        <td><span class="ref">首页脚注 + ACM Reference Format</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2605.09724v3#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      </tbody>
+    </table>
+    </div>
+    
+  </div>
+
+  <aside class="toc" aria-label="本页目录">
+    <div class="toc-title">本页目录</div>
+    <a class="" href="#sec-1">§1研究问题与贡献</a>
+<a class="" href="#sec-2">§2原理与推导</a>
+<a class="" href="#sec-3">§3证据与复现</a>
+<a class="" href="#sec-4">§4结论与局限</a>
+<a class="l3" href="#sec-5">自测题</a>
+<a class="" href="#sec-6">§5论文关系</a>
+    
+    <div class="toc-title" style="margin-top:1.2rem">相关交互实验</div>
+    
+  </aside>
+</div>
+
+<nav class="pager" aria-label="前后篇">
+  <a href="../pages/paper-2504-03162-beyond-progress-measures-2025.html"><span class="pager-dir">← 上一篇（按 arXiv 号/年份）</span>Gu et al.（超越进度度量）</a>
+  <a href="../pages/paper-2607-12735-representational-prior-grokking.html" style="text-align:right"><span class="pager-dir">下一篇 →</span>Howe（表征先验）</a>
+</nav>
+
+</main>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div>
+      <strong>Grokking 研究导读与机制实验室</strong><br>
+      基于本地 55 篇 PDF 资料库构建 · 资料核验日期 2026-12-24<br>
+      正文为本站原创中文讲解；论文原文版权归原作者。原 PDF 仅在本地目录保存，本站不随附分发。
+    </div>
+    <div>
+      构建与验证说明见 <a href="../README.md">website/README.md</a><br>
+      <a href="../pages/about.html">方法论与来源标注</a> ·
+      <a href="../docs/PROGRESS.md">进度日志</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

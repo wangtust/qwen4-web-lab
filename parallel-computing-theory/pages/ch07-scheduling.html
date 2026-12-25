@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 7 章 调度与正确性 · 并行计算理论与算法</title>
+<meta name="description" content="就绪队列、任务粒度、工作窃取、负载均衡、同步、原子操作、数据竞争、死锁和确定性；用小程序演示丢失更新及修复；区分理论调度保证与具体运行时行为。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%3E%3Cpath%20d=%27M4%204L12%2012%27%20stroke=%27%231d2733%27/%3E%3Ccircle%20cx=%274%27%20cy=%274%27%20r=%272.6%27%20fill=%27%23bf3f2b%27/%3E%3Ccircle%20cx=%2712%27%20cy=%2712%27%20r=%272.6%27%20fill=%27%23177066%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/css/main.css">
+<link rel="stylesheet" href="../assets/css/viz.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark">⫴</span> 并行计算理论与算法</a>
+    <nav class="ch-nav" data-nav aria-label="章节导航"></nav>
+    <label style="font-size:0.78rem;color:var(--ink-3);white-space:nowrap;display:inline-flex;align-items:center;gap:0.3em" title="减少动态效果">
+      <input type="checkbox" id="rm-toggle"> 减少动效
+    </label>
+  </div>
+</header>
+
+<main class="wrap">
+
+<div class="chapter-head">
+  <div class="kicker">第 07 章 · SCHEDULING &amp; CORRECTNESS</div>
+  <h1>调度与正确性</h1>
+  <div class="subtitle"><span class="term" data-term="工作窃取">工作窃取</span> · <span class="term" data-term="粒度">粒度</span> · <span class="term" data-term="原子操作">原子操作</span> · <span class="term" data-term="数据竞争">数据竞争</span> · <span class="term" data-term="死锁">死锁</span> · <span class="term" data-term="确定性">确定性</span></div>
+  <div class="ch-meta">先修：第 2、3、6 章 · 本章图解 ×2 · 引用见页底</div>
+</div>
+
+<div class="toc-box prose">
+  <div class="toc-title">本章目录</div>
+  <ol>
+    <li><a href="#sec-7-1">从 DAG 到运行时：就绪队列与粒度</a></li>
+    <li><a href="#sec-7-2">工作窃取</a></li>
+    <li><a href="#sec-7-3">图解：窃取调度器与粒度权衡</a></li>
+    <li><a href="#sec-7-4"><span class="term" data-term="丢失更新">丢失更新</span>：演示与三种修复</a></li>
+    <li><a href="#sec-7-5">同步、死锁与确定性</a></li>
+    <li><a href="#sec-7-6">理论保证 vs 运行时行为</a></li>
+    <li><a href="#sec-7-7">练习</a></li>
+  </ol>
+</div>
+
+<h2 id="sec-7-1"><span class="sec-no">7.1</span>从 DAG 到运行时：就绪队列与粒度</h2>
+<div class="prose">
+  <p>第 2 章的贪心调度假设「调度器免费」：任何时刻免费知道全部就绪任务、免费把任务放到空闲处理器上。真实运行时没有这种魔法：任务<b>动态产生</b>（fork），调度器靠<b>就绪队列</b>（每线程一条）维护「可做的工作」；任务粒度（一个任务装多少工作）决定拆分/调度开销与负载均衡的拉锯——粒度太细，队列操作与窃取本身的成本超过并行收益；粒度太粗，尾部任务让处理器空等。</p>
+  <p>负载均衡的目标不是「平均分配任务数」而是「平均分配<b>剩余工作</b>」：求和树里叶子工作量相同没问题，真实任务（图遍历、递归分治）工作量方差大，需要窃取机制动态纠偏。</p>
+</div>
+
+<h2 id="sec-7-2"><span class="sec-no">7.2</span>工作窃取</h2>
+<div class="prose">
+  <p><b>工作窃取</b>（Cilk 语义，逐条核对 Cilk-5 论文、Blumofe–Leiserson 1998 与 OCW L13 幻灯片<sup class="src" data-src="S4"><a href="sources.html#S4">[S4]</a></sup><sup class="src" data-src="S35"><a href="sources.html#S35">[S35]</a></sup><sup class="src" data-src="S36"><a href="sources.html#S36">[S36]</a></sup>）：每个 worker 维护一条就绪 continuation 的双端队列。<b>主人端（bottom）</b>：spawn 时把「自己的延续帧」推入底端、并立即把被 spawn 的子过程当普通调用运行（work-first / fast clone）；子过程返回后从底端弹回延续帧——像栈一样、无锁；若没人偷，执行顺序与串行省略完全一致、缓存热。<b>贼端（top）</b>：队列见底的 worker 均匀随机选一个受害者，<b>从顶端偷走单个 continuation 帧</b>——顶端是<b>最旧</b>的 continuation，离 DAG 根最近、通常是剩下最大的一块未做工作，因此贼能忙很久，期望窃取次数 O(P·T∞)；被偷的过程由 fast clone 转为 <b>slow clone</b>（Cilk-5）。底端还有乐观优化：先无锁尝试 pop，失败才加锁<sup class="src" data-src="S4"><a href="sources.html#S4">[S4]</a></sup>。</p>
+  <p>理论保证（定理 8.3<sup class="src" data-src="S2"><a href="sources.html#S2">[S2]</a></sup>）：二分叉 DAG、规模 w、深度 d 的任务树，p 处理器上工作窃取调度以概率 1−ε 在 <b>w/p + O(d + log(1/ε))</b> 步内完成——比贪心的 w/p + d 多一个对数项，换来「每步常数时间、无需全局调度器」。Leiserson 讲义另给期望版 T<sub>P</sub> ≤ T₁/P + O(T∞) 的直观证明：每次窃取以 1/P 概率把跨度减 1，故期望总窃取代价 O(P·T∞)；「松弛充足时窃取次数少」的期望上界是 Blumofe–Leiserson 一脉的核心结果<sup class="src" data-src="S35"><a href="sources.html#S35">[S35]</a></sup>。证明骨架：扩展关键路径（ECP）上每步被偷到的概率与空队列数成正比，用 Chernoff 界控制偷不到 ECP 节点的次数。</p>
+  <p>多道程序（多个程序共享机器）下的窃取界见 Arora–Blumofe–Plaxton<sup class="src" data-src="S19"><a href="sources.html#S19">[S19]</a></sup>——本章不展开，但记住结论的形状：窃取调度在「别人也在抢机器」时仍有欺骗界（deception）保证。</p>
+</div>
+
+<h2 id="sec-7-3"><span class="sec-no">7.3</span>图解：窃取调度器与粒度权衡</h2>
+<div class="prose">
+  <p>面板模拟二分叉任务树上的窃取调度：左列是各线程队列（顶端 = 被偷端、底端 = 自用端），右列是进度与事件日志（执行 / 拆分 / 窃取 / 窃取失败 / 完成）。调「粒度」看权衡：g=1 时窃取活跃、拆分频繁；g=8 时开销小但尾部空等明显。统计条给出 W/p 下界对照。</p>
+</div>
+<div id="viz-steal"></div>
+
+<h2 id="sec-7-4"><span class="sec-no">7.4</span>丢失更新：演示与三种修复</h2>
+<div class="prose">
+  <p><code>counter = counter + 1</code> 编译为「读、加、写」三条指令。两个线程交错执行「读-读-写-写」时，后写覆盖先写——一次自增<b>丢失</b>。这就是<b>数据竞争</b>（data race）最经典的后果：结果依赖执行时序，测试可能偶然通过。</p>
+  <p>下面的小程序用固定脚本重放对抗性交错，并给出三种修复：① <b>CAS</b>（compare-and-swap）循环——原子地「比较+写入」，失败重读重试；② <b>线程本地部分和 + 末尾归约</b>——把共享写从 4 次降到 2 次，本地部分完全无竞争；③（对照）互斥锁——本章不画图但记住代价：阻塞、死锁风险、临界区串行化。通用原则：<b>先减少共享，再选同步原语</b>。</p>
+</div>
+<div id="viz-lost"></div>
+
+<h2 id="sec-7-5"><span class="sec-no">7.5</span>同步、死锁与确定性</h2>
+<div class="prose">
+  <ul class="tight">
+    <li><b>同步原语</b>：锁（互斥）、屏障（全员到齐再走）、原子 RMW（test-and-set、fetch-and-add、CAS）。屏障的代价不只是等待：网络/多核上同步复杂度有下界结果（Awerbuch<sup class="src" data-src="S20"><a href="sources.html#S20">[S20]</a></sup>），「免费同步」是幻觉（第 8 章展开）。</li>
+    <li><b>数据竞争</b>：并发冲突访问且无确定顺序。两种态度：「竞争即 bug」（确定性并行，要求无竞争或显式线性化）与「竞争即特性」（利用任意性换取性能，如 ARBITRARY 去重）——但后者要求算法对裁决结果不敏感。</li>
+    <li><b>死锁</b>：四个必要条件同时成立——互斥、持有并等待、不可剥夺、循环等待。破坏任一即可：固定加锁顺序（破循环等待）、超时回退（破持有并等待）、无锁设计（破互斥）。</li>
+    <li><b>确定性</b>：相同输入总得相同输出。并行程序的三个不确定性来源：① 竞争裁决（原子操作的获胜者）；② 浮点归约顺序（第 4 章）；③ 调度时序影响分支（如 work-stealing 不改变结果但改变中间状态的可观测性）。需要确定性时：固定归约顺序（排序后归约 / 固定树形）、消除竞争、或记录并重放调度（replay debugging）。</li>
+  </ul>
+</div>
+
+<h2 id="sec-7-6"><span class="sec-no">7.6</span>理论保证 vs 运行时行为</h2>
+<div class="prose">
+  <table class="data">
+    <caption>同一件事的三种陈述</caption>
+    <thead><tr><th>陈述</th><th>例子</th><th>保证强度</th></tr></thead>
+    <tbody>
+      <tr><td>理论调度界</td><td>贪心 ≤ W/p + S；窃取 ≤ W/p + O(d + log(1/ε)) w.p. 1−ε</td><td>对「模型内的调度器」成立</td></tr>
+      <tr><td>运行时承诺</td><td>Cilk：work-first、底端 push/pop、顶端偷单个 continuation、fast/slow clone<sup class="src" data-src="S36"><a href="sources.html#S36">[S36]</a></sup>；TBB：每核 deque 的任务窃取调度器</td><td>工程近似：界里的常数被实现细节放大</td></tr>
+      <tr><td>真实测量</td><td>32 核服务器实测表（<sup class="src" data-src="S3"><a href="sources.html#S3">[S3]</a></sup> Ex 2.3）：排序 10⁷ 字符串 2.9s → 0.095s（≈30×，非 32×）</td><td>依赖机器、数据、实现；必须实测</td></tr>
+    </tbody>
+  </table>
+  <p>读性能报告时先问数字属于哪一行。把窃取的理论界当成「你的程序会快 w/p 倍」是范畴错误；把实测 30× 当成「窃取界是 30」也是范畴错误。第 8 章把「真实测量」这一行的成本项逐条拆开。</p>
+</div>
+
+<h2 id="sec-7-7"><span class="sec-no">7.7</span>练习</h2>
+
+<div class="exercise">
+  <div class="ex-head"><span class="ex-tag">练习 7-1</span>预测丢失更新</div>
+  <div class="ex-body">
+    <p class="ex-q">counter = 10。交错：T1 读(10)；T2 读(10)；T1 写(11)；T2 写(11)；然后 T1 再读、T2 再读、T1 写(12)、T2 写(12)。最终 counter = ？损失几次自增？</p>
+    <div class="predict"><label>我预测最终值 =</label><input type="text" id="ex71" data-answer="12"><button class="btn" data-pc-check="ex71" data-answer="12" data-pc-verdict="v71">检查</button><span class="verdict" id="v71"></span></div>
+    <details><summary>提示</summary><div class="ex-reveal">每对「读-读-写-写」只生效一次自增。</div></details>
+    <details><summary>解答</summary><div class="ex-reveal">12（期望 14，损失 2 次）。用图 7-2 模式①逐步验证：把数组改成单值 10 的等价脚本在面板里是固定 4 动作版本——理解交错后手算同构。</div></details>
+  </div>
+</div>
+
+<div class="exercise">
+  <div class="ex-head"><span class="ex-tag">练习 7-2</span>粒度权衡</div>
+  <div class="ex-body">
+    <p class="ex-q">图 7-1 里把粒度从 1 调到 8：窃取事件数、完成轮数、尾部空等各怎么变？用面板验证并记录数字。</p>
+    <details><summary>提示</summary><div class="ex-reveal">分开看两个量：绝对量（轮数、窃取次数）与单位工作比率（窃取/单位工作、轮数/下界）。树不变 → fork 次数不变。</div></details>
+    <details><summary>解答</summary><div class="ex-reveal">实测（深度 3、p=3、种子 5）：粒度 1→8 时轮数 7→10→16→28（总工作 8→64），绝对窃取次数 6→7→9→15 <b>上升</b>——但单位工作窃取率 0.75→0.23 <b>下降</b>，轮数/(W/p) 从 2.6 降到 1.3：粗粒度把 fork/窃取开销摊薄到更多工作里，相对更接近下界。尾部：粗粒度时最后一个叶任务独占一个线程 g 轮、其余线程空闲（事件日志里连续单条 [执行] 事件），但该尾部浪费占总轮数的比例随粒度变小；细粒度尾部绝对值小、单位开销大。fork 次数不变（树不变）。结论：粒度是「开销 vs 尾部」的旋钮，方向取决于看绝对量还是单位比率——所以真实取值必须实测（第 8 章）。</div></details>
+  </div>
+</div>
+
+<div class="exercise">
+  <div class="ex-head"><span class="ex-tag">练习 7-3</span>死锁</div>
+  <div class="ex-body">
+    <p class="ex-q">线程 A 持锁 L1 等 L2，线程 B 持锁 L2 等 L1。给出两种破坏四个必要条件之一的修复，并说明各自代价。</p>
+    <details><summary>提示</summary><div class="ex-reveal">循环等待最容易破：全序加锁；超时也可破「持有并等待」。</div></details>
+    <details><summary>解答</summary><div class="ex-reveal">① 固定加锁顺序（所有线程先 L1 后 L2）：破循环等待；代价是约定本身可能被新代码违反（靠 review/工具）。② tryLock + 超时回退释放已持锁：破持有并等待；代价是重试浪费与 livelock 风险（需退避）。③ 无锁/单锁设计：破互斥或多用细粒度锁——把「一把大锁」换成「无共享」，代价是数据结构复杂度（并发跳表、无锁队列）。</div></details>
+  </div>
+</div>
+
+<div class="exercise">
+  <div class="ex-head"><span class="ex-tag">练习 7-4</span>确定性</div>
+  <div class="ex-body">
+    <p class="ex-q">并行归约浮点数组：为什么两次运行结果可以不同？给出两种恢复确定性的方案及各自代价。</p>
+    <details><summary>提示</summary><div class="ex-reveal">归约树形状由调度决定 → 舍入路径不同。</div></details>
+    <details><summary>解答</summary><div class="ex-reveal">① 固定归约顺序：先排序（按值或按索引）再按固定树形归约，或固定分块大小与块内顺序——代价是排序本身的 O(n log n) 或内存布局约束；② 补偿求和 / 双精度累加器 + 固定分块——把误差压到 ulp 级但非 bitwise 相同，除非同时固定顺序；③ 整数/定点运算：结合律精确成立，顺序无关——代价是溢出与范围管理。真正 bitwise 确定 = 固定顺序 + 无竞争 + 无调度依赖分支。</div></details>
+  </div>
+</div>
+
+<h2 id="sec-7-8"><span class="sec-no">7.8</span>小结</h2>
+<div class="prose">
+  <ul class="tight">
+    <li>就绪队列 + 双端队列 + 窃取 = 动态任务调度的标准答案；界是 w/p + O(d + log(1/ε))（w.p. 1−ε）。</li>
+    <li>粒度是开销与均衡的旋钮；负载均衡按「剩余工作」而非「任务数」。</li>
+    <li>丢失更新是数据竞争的最小演示；修复顺序：减少共享 &gt; 原子原语 &gt; 锁。</li>
+    <li>理论界、运行时承诺、真实测量是三种陈述，不可互换。</li>
+  </ul>
+  <p>第 8 章拆「真实测量」：缓存、带宽、延迟、伪共享、数据布局——理论步数如何变成墙上的秒。</p>
+</div>
+
+<div class="callout">
+  <span class="callout-title">本章引用</span>
+  <span class="src" data-src="S4"><a href="sources.html#S4">[S4]</a></span> MIT 6.172 Fall 2018 L13《The Cilk Runtime System》（work-first 原则、窃取与运行时设计）；
+  <span class="src" data-src="S2"><a href="sources.html#S2">[S2]</a></span> Blelloch 等《Introduction to Parallel Algorithms》§2（竞争与线性化）、§8.3–8.5（调度问题、贪心界、窃取界定理 8.2/8.3 与证明）；
+  <span class="src" data-src="S19"><a href="sources.html#S19">[S19]</a></span> Arora–Blumofe–Plaxton（多道程序下的窃取调度）；
+  <span class="src" data-src="S15"><a href="sources.html#S15">[S15]</a></span> Ullman 1975（最优调度 NP-hard）；
+  <span class="src" data-src="S20"><a href="sources.html#S20">[S20]</a></span> Awerbuch 1985（网络同步复杂度）；
+  <span class="src" data-src="S3"><a href="sources.html#S3">[S3]</a></span> 15-210《Parallelism》Ex 2.3（32 核实测表）；
+  <span class="src" data-src="S35"><a href="sources.html#S35">[S35]</a></span> Blumofe &amp; Leiserson《Scheduling Multithreaded Computations by Work Stealing》JACM 1998（deque 两端语义、窃取次数期望上界）；
+  <span class="src" data-src="S36"><a href="sources.html#S36">[S36]</a></span> 《The Implementation of the Cilk-5 Multithreaded Language》PLDI 1998（fast/slow clone、从队头窃取单个过程）。
+</div>
+
+<nav class="ch-pager" aria-label="章节上下页">
+  <a href="ch06-graphs.html"><span class="pager-label">上一页</span>← 第 6 章 指针、树和图</a>
+  <a href="ch08-machine.html" style="text-align:right"><span class="pager-label">下一页</span>第 8 章 通信与机器成本 →</a>
+</nav>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap" style="padding:0">
+    <p style="margin:0">并行计算理论与算法 · 静态站点，离线可用 · <a href="sources.html" style="color:inherit">资料来源</a> · <a href="glossary.html" style="color:inherit">术语表</a></p>
+  </div>
+</footer>
+
+<script src="../data/sources.js"></script>
+<script src="../data/glossary.js"></script>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/stepper.js"></script>
+<script src="../assets/js/viz/shared.js"></script>
+<script src="../assets/js/algorithms/scheduler.js"></script>
+<script src="../assets/js/viz/steal-viz.js"></script>
+<script src="../assets/js/viz/lost-viz.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  PC.vizInit.steal(document.getElementById("viz-steal"));
+  PC.vizInit.lost(document.getElementById("viz-lost"));
+});
+</script>
+</body>
+</html>

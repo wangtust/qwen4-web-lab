@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rosenfeld &amp; Risteski（离群点）｜论文详情｜Grokking 研究导读</title>
+<meta name="description" content="Outliers with Opposing Signals Have an Outsized Effect on Neural Network Optimization（Elan Rosenfeld 等 2 人，2023）的中文导读：研究问题、原理推导、证据与复现、结论局限、论文关系与原文定位。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script defer src="../assets/js/site.js?v=20261224"></script>
+
+</head>
+<body>
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="../index.html" aria-label="返回首页">
+      <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+        <path d="M1 8 H18 L27 23" fill="none" stroke="#C64B12" stroke-width="2.6"/>
+        <path d="M1 14 H22" fill="none" stroke="#3A6EA5" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="logo-text">Grokking 研究导读</span>
+        <span class="logo-sub">PHASE TRANSITION LAB NOTES</span>
+      </span>
+    </a>
+    <button class="btn-mini nav-toggle" aria-expanded="false" aria-controls="mainnav" onclick="
+      const n=document.getElementById('mainnav');const o=n.classList.toggle('open');
+      this.setAttribute('aria-expanded',o);">菜单</button>
+    <nav class="main" id="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../pages/route-beginner.html">入门路线</a>
+      <a href="../pages/topics.html">研究专题</a>
+      <a href="../pages/papers.html">论文索引</a>
+      <a href="../pages/figures.html">机制与实验</a>
+      <a href="../pages/timeline.html">时间线</a>
+      <a href="../pages/glossary.html">术语表</a>
+      <a href="../pages/about.html">关于与资料</a>
+    </nav>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="搜索论文 / 术语…"
+             autocomplete="off" aria-label="站内搜索"
+             data-rel="../">
+      <div class="search-results" id="search-results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="../index.html">首页</a><span class="sep">›</span><a href="../pages/papers.html">论文索引</a><span class="sep">›</span>Rosenfeld &amp; Risteski（离群点）
+  <span class="sep">›</span><a href="../pages/topic-delay.html">为什么泛化会延迟</a>
+</nav>
+
+<h1>
+  带相反信号的离群点对神经网络优化有超额影响
+  <span class="en-title">Outliers with Opposing Signals Have an Outsized Effect on Neural Network Optimization</span>
+</h1>
+
+<div class="badges">
+  
+  <span class="badge b-teal">本站已深读</span>
+  
+  <a class="badge b-train" href="../pages/topic-delay.html" style="text-decoration:none">为什么泛化会延迟</a>
+  
+  <span class="badge">arXiv 预印本</span>
+  <span class="badge b-amber">难度：深入</span>
+</div>
+
+<div class="specimen" aria-label="论文元数据（已联网核验）">
+  <div class="spec-row"><span class="spec-key">作者</span><span class="spec-val">Elan Rosenfeld, Andrej Risteski</span></div>
+  <div class="spec-row"><span class="spec-key">年份 / 状态</span><span class="spec-val">2023 · arXiv 预印本 · arXiv v1（本地）= 线上最新 v1</span></div>
+  
+  <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2311.04163">https://arxiv.org/abs/2311.04163</a> · <a href="https://arxiv.org/pdf/2311.04163v1">PDF 原文</a></span></div>
+  
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2311.04163_outliers-opposing-signals.pdf</code>（54 页）· <a href="../../2311.04163_outliers-opposing-signals.pdf">打开本地 PDF</a></span></div>
+  
+</div>
+
+<div class="paper-layout">
+  <div class="paper-main">
+    
+    <div class="quiz" style="border-style:solid;border-left:3px solid var(--test)">
+      <div class="quiz-q">这篇论文要回答的问题</div>
+      <p style="margin-bottom:0">数据里少数『信号相反』的离群点（如标签与特征矛盾）会怎样改变优化轨迹？这篇论文发现它们产生超额影响——为理解 grokking 中数据结构的作用提供一个优化视角（与本站主题的关联详见正文核对）。</p>
+    </div>
+    
+    <h2 id="sec-1"><span class="sec-no">§1</span>研究问题与贡献</h2>
+<p><strong>空缺</strong>：自然数据含重尾结构；「相反信号的离群点」如何影响优化？CMU 的这篇论文识别新现象：<strong>成组离群点带相反信号</strong>（一致、大幅值特征在整个训练中主导网络输出，且梯度方向相反），源于深度与数据重尾结构的交互（<span class="ref"><a href="https://arxiv.org/pdf/2311.04163v1#page=1">p.1</a></span> 摘要）。它提供 progressive sharpening 与 edge of stability 的<strong>概念新成因</strong>，并与 grokking、simplicity bias、SAM 建立联系（<span class="ref"><a href="https://arxiv.org/pdf/2311.04163v1#page=1">p.1</a></span>）。</p>
+<p><strong>证据面</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2311.04163v1#page=2">p.2</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2311.04163v1#page=3">p.3</a></span>）：ResNet-18 全批量 GD 的训练损失曲线（Fig.1，<span class="ref"><a href="https://arxiv.org/pdf/2311.04163v1#page=2">p.2</a></span>）；两层线性网络玩具模型的理论分析（<span class="ref"><a href="https://arxiv.org/pdf/2311.04163v1#page=1">p.1</a></span>、<span class="ref"><a href="https://arxiv.org/pdf/2311.04163v1#page=3">p.3</a></span>）；ViT 多步/多种子观察（<span class="ref"><a href="https://arxiv.org/pdf/2311.04163v1#page=3">p.3</a></span>）；Adam vs SGD 案例研究（<span class="ref"><a href="https://arxiv.org/pdf/2311.04163v1#page=1">p.1</a></span>、<span class="ref"><a href="https://arxiv.org/pdf/2311.04163v1#page=3">p.3</a></span>、<span class="ref"><a href="https://arxiv.org/pdf/2311.04163v1#page=11">p.11</a></span>：Adam 有效步长 ×3e-4 标注）。</p>
+<p><strong>模式一致性</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2311.04163v1#page=3">p.3</a></span>）：「precise groups and their order of appearance change, the pattern occurs consistently」——交替行为跨组/跨种子一致。</p>
+<h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
+<p><strong>交替悬置机制</strong>：相反信号对的梯度互相抵消 → 网络在这些方向「悬置」；其余方向的简单结构（simplicity bias）先行习得；悬置解除/翻转时发生 sharp 转变——与 grokking 的「记忆平台后跳变」形态同族。形式定义讨论（<span class="ref"><a href="https://arxiv.org/pdf/2311.04163v1#page=4">p.4</a></span>）：定义作用于<strong>表征空间</strong>而非输入空间（标签与特征联合），故阈值难定（<span class="ref"><a href="https://arxiv.org/pdf/2311.04163v1#page=4">p.4</a></span>：「difficult to define a clear threshold」）。</p>
+<div class="site-math"><span class="math-kind">本站补充推导 · 相反信号对的悬置手算</span>
+<p>设两样本梯度 $g_1 = +f\, u$、$g_2 = -f\, u$（同一方向 $u$、幅值 $f$ 大、符号相反）。平均梯度在该方向分量为 0 → 网络不学 $u$ 方向（悬置）；但**二阶效应**（Hessian 在 $u$ 方向因两样本而曲率翻倍）使 $u$ 方向成为高曲率谷：优化器沿谷壁滑动（<span class="ref"><a href="https://arxiv.org/pdf/2311.04163v1#page=7">p.7</a></span> 右：valley sharpens、iterates diverge）。grokking 语境读法：悬置方向 = 「记忆特征」被相反信号冻结，结构特征（低曲率方向）先学 → 平台期；冻结解除 = 跳变。与 Barak 隐藏进度、slingshot 失稳并列第三种「平台成因」。</p>
+</div>
+
+<h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
+<ul>
+<li><strong>ResNet-18/ViT 实证</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2311.04163v1#page=2">p.2</a></span> Fig.1、<span class="ref"><a href="https://arxiv.org/pdf/2311.04163v1#page=3">p.3</a></span>）；</li>
+<li><strong>两层线性网理论</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2311.04163v1#page=1">p.1</a></span>、<span class="ref"><a href="https://arxiv.org/pdf/2311.04163v1#page=3">p.3</a></span>）；</li>
+<li><strong>Adam vs SGD 对照</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2311.04163v1#page=1">p.1</a></span>、<span class="ref"><a href="https://arxiv.org/pdf/2311.04163v1#page=3">p.3</a></span>、<span class="ref"><a href="https://arxiv.org/pdf/2311.04163v1#page=11">p.11</a></span>）；</li>
+<li><strong>形式定义讨论</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2311.04163v1#page=4">p.4</a></span>）；</li>
+<li><strong>原文未报告</strong>：对 grokking 时刻的定量预测（联系为概念性）；相反信号对在真实语料中的频率统计。</li>
+</ul>
+<h2 id="sec-4"><span class="sec-no">§4</span>结论与局限</h2>
+<p><strong>结论</strong>：<span class="badge b-teal">原文实验</span> + <span class="badge b-plum">玩具理论</span>。重尾离群点结构是优化动态的重要变量；与多现象关联。</p>
+<p><strong>适用条件</strong>：与 grokking 的直接因果验证缺失（作者自列联系为主）；形式定义未闭合（<span class="ref"><a href="https://arxiv.org/pdf/2311.04163v1#page=4">p.4</a></span>）。</p>
+<h3 id="sec-5">自测题</h3>
+<p><strong>问</strong>：若数据无重尾离群点，grokking 延迟消失吗？
+<strong>答</strong>：按本文逻辑应减弱但不必消失（还有其它平台机制：wd 选择、特征学习速率、核区下界等）——这是可检验预测：比较重尾/轻尾数据子集上的平台时长。</p>
+<h2 id="sec-6"><span class="sec-no">§5</span>论文关系</h2>
+<p><strong>明确引用</strong>：引用 Power、Zhang（simplicity bias）、SAM 文献、Kingma &amp; Ba（Adam 案例 <span class="ref"><a href="https://arxiv.org/pdf/2311.04163v1#page=1">p.1</a></span>）；被综述与 grokking 谱系引为数据结构视角。</p>
+<p><strong>编辑归类</strong>：「为什么延迟」家族的补充视角（数据结构）；与 Doshi（噪声标签）、Charton（重复样本）、Power 附录 A.4（离群点）构成「数据构成旋钮」家族的理论侧；本站保留「与 grokking 关联强度待深读核实」标记。</p>
+    
+
+    
+    <h2 id="locate"><span class="sec-no">§L</span>原文定位</h2>
+    <p class="fig-cap">页码口径说明：「文件页序」= 本地 PDF 的物理页；「印刷页码」= 论文自身页脚编号。两者不一致时以括号注明。链接指向 arXiv 原文对应页（浏览器 PDF 片段定位）。</p>
+    <div class="table-scroll locate">
+    <table class="data">
+      <thead><tr><th>结论 / 细节</th><th>位置</th><th>证据类型</th><th>原文</th></tr></thead>
+      <tbody>
+      
+      <tr>
+        <td>三阶段定义：记忆（训练损失降、测试不动）→平台（双停滞）→泛化（测试骤升）；困惑主要在平台期</td>
+        <td><span class="ref">§1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2311.04163v1#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Fig. 1 示例曲线：训练损失 1000 epoch 内近零；1000–4000 epoch 停滞；4000–8000 epoch 测试准确率收敛</td>
+        <td><span class="ref">Fig. 1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2311.04163v1#page=2">PDF 第 2 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>§4 系统梳理 11 种解释：Stumbling in the Dark、LU 机制、Slingshot、Kernel/Rich、Low Complexity、Competing Sub-Networks、Maximal Margin、Different Convergence Rates、Detour States、Good Representation、Numerical Stability（+Summary）</td>
+        <td><span class="ref">§4.1–4.12</span></td>
+        <td><span class="badge b-train">编辑归类</span></td>
+        <td><a href="https://arxiv.org/pdf/2311.04163v1#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Barak et al. 对 Stumbling in the Dark 的五项反证：无幸运初始化、无更快轨迹、收敛时间不服从幂律、多副本不加速、存在持续改善的隐藏进度</td>
+        <td><span class="ref">§4.1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2311.04163v1#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>许可：CC BY-NC-ND 4.0（据首页声明）；ACM Comput. Surv. 58(13) Art. 327, June 2026, DOI 10.1145/3814603</td>
+        <td><span class="ref">首页脚注 + ACM Reference Format</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2311.04163v1#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      </tbody>
+    </table>
+    </div>
+    
+  </div>
+
+  <aside class="toc" aria-label="本页目录">
+    <div class="toc-title">本页目录</div>
+    <a class="" href="#sec-1">§1研究问题与贡献</a>
+<a class="" href="#sec-2">§2原理与推导</a>
+<a class="" href="#sec-3">§3证据与复现</a>
+<a class="" href="#sec-4">§4结论与局限</a>
+<a class="l3" href="#sec-5">自测题</a>
+<a class="" href="#sec-6">§5论文关系</a>
+    
+    <div class="toc-title" style="margin-top:1.2rem">相关交互实验</div>
+    
+  </aside>
+</div>
+
+<nav class="pager" aria-label="前后篇">
+  <a href="../pages/paper-2310-17247-beyond-neural-networks-miller2023.html"><span class="pager-dir">← 上一篇（按 arXiv 号/年份）</span>Miller et al.（非神经网络）</a>
+  <a href="../pages/paper-2311-18817-early-late-implicit-biases-lyu.html" style="text-align:right"><span class="pager-dir">下一篇 →</span>Lyu et al.（隐式偏好二分）</a>
+</nav>
+
+</main>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div>
+      <strong>Grokking 研究导读与机制实验室</strong><br>
+      基于本地 55 篇 PDF 资料库构建 · 资料核验日期 2026-12-24<br>
+      正文为本站原创中文讲解；论文原文版权归原作者。原 PDF 仅在本地目录保存，本站不随附分发。
+    </div>
+    <div>
+      构建与验证说明见 <a href="../README.md">website/README.md</a><br>
+      <a href="../pages/about.html">方法论与来源标注</a> ·
+      <a href="../docs/PROGRESS.md">进度日志</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

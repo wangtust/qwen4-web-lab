@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qin et al.（树与竞争）｜论文详情｜Grokking 研究导读</title>
+<meta name="description" content="Sometimes I am a Tree: Data Drives Unstable Hierarchical Generalization（Tian Qin 等 3 人，2024）的中文导读：研究问题、原理推导、证据与复现、结论局限、论文关系与原文定位。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script defer src="../assets/js/site.js?v=20261224"></script>
+
+</head>
+<body>
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="../index.html" aria-label="返回首页">
+      <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+        <path d="M1 8 H18 L27 23" fill="none" stroke="#C64B12" stroke-width="2.6"/>
+        <path d="M1 14 H22" fill="none" stroke="#3A6EA5" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="logo-text">Grokking 研究导读</span>
+        <span class="logo-sub">PHASE TRANSITION LAB NOTES</span>
+      </span>
+    </a>
+    <button class="btn-mini nav-toggle" aria-expanded="false" aria-controls="mainnav" onclick="
+      const n=document.getElementById('mainnav');const o=n.classList.toggle('open');
+      this.setAttribute('aria-expanded',o);">菜单</button>
+    <nav class="main" id="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../pages/route-beginner.html">入门路线</a>
+      <a href="../pages/topics.html">研究专题</a>
+      <a href="../pages/papers.html">论文索引</a>
+      <a href="../pages/figures.html">机制与实验</a>
+      <a href="../pages/timeline.html">时间线</a>
+      <a href="../pages/glossary.html">术语表</a>
+      <a href="../pages/about.html">关于与资料</a>
+    </nav>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="搜索论文 / 术语…"
+             autocomplete="off" aria-label="站内搜索"
+             data-rel="../">
+      <div class="search-results" id="search-results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="../index.html">首页</a><span class="sep">›</span><a href="../pages/papers.html">论文索引</a><span class="sep">›</span>Qin et al.（树与竞争）
+  <span class="sep">›</span><a href="../pages/topic-boundaries.html">现象的边界</a>
+</nav>
+
+<h1>
+  有时我是一棵树：数据驱动的不稳定层级泛化
+  <span class="en-title">Sometimes I am a Tree: Data Drives Unstable Hierarchical Generalization</span>
+</h1>
+
+<div class="badges">
+  
+  <span class="badge b-teal">本站已深读</span>
+  
+  <a class="badge b-train" href="../pages/topic-boundaries.html" style="text-decoration:none">现象的边界</a>
+  
+  <span class="badge">EMNLP 2025 Camera Ready</span>
+  <span class="badge b-amber">难度：进阶</span>
+</div>
+
+<div class="specimen" aria-label="论文元数据（已联网核验）">
+  <div class="spec-row"><span class="spec-key">作者</span><span class="spec-val">Tian Qin, Naomi Saphra, David Alvarez-Melis</span></div>
+  <div class="spec-row"><span class="spec-key">年份 / 状态</span><span class="spec-val">2024 · EMNLP 2025 Camera Ready · arXiv v4（本地）= 线上最新 v4</span></div>
+  
+  <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2412.04619">https://arxiv.org/abs/2412.04619</a> · <a href="https://arxiv.org/pdf/2412.04619v4">PDF 原文</a></span></div>
+  
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2412.04619_sometimes-i-am-a-tree.pdf</code>（19 页）· <a href="../../2412.04619_sometimes-i-am-a-tree.pdf">打开本地 PDF</a></span></div>
+  
+</div>
+
+<div class="paper-layout">
+  <div class="paper-main">
+    
+    <div class="quiz" style="border-style:solid;border-left:3px solid var(--test)">
+      <div class="quiz-q">这篇论文要回答的问题</div>
+      <p style="margin-bottom:0">structural grokking 的延迟到底来自哪里？这篇 EMNLP 2025 论文给出竞争解释：线性子网络与层级子网络在数据驱动下竞争；没有竞争时模型立即学会、毫无延迟。</p>
+    </div>
+    
+    <h2 id="sec-1"><span class="sec-no">§1</span>研究问题与贡献</h2>
+<p><strong>空缺</strong>：structural grokking 的延迟到底来自哪里？Harvard 的 EMNLP 2025 论文用受控语法任务（<strong>疑问句形成、时态屈折</strong>）研究层级泛化的条件：模型层级泛化当且仅当训练数据<strong>复杂</strong>——数据复杂时先像 n-gram（线性）、后学树状规则并 OOD 泛化（即延迟）；数据简单时立即学会、无延迟（<span class="ref"><a href="https://arxiv.org/pdf/2412.04619v4#page=1">p.1</a></span> 摘要）。</p>
+<p><strong>竞争解释</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2412.04619v4#page=2">p.2</a></span>）：<strong>线性 vs 层级两个子规则竞争</strong>；「the two rules compete, and only runs that…」——只有部分 run/种子让层级规则胜出；跨种子 OOD 准确率常不一致（<span class="ref"><a href="https://arxiv.org/pdf/2412.04619v4#page=1">p.1</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2412.04619v4#page=2">p.2</a></span>）。<strong>数据多样性促进</strong>层级规则胜出（<span class="ref"><a href="https://arxiv.org/pdf/2412.04619v4#page=2">p.2</a></span> Fig.1：「diversity promotes…」）；干扰名词（distractor noun 出现在介词短语中，<span class="ref"><a href="https://arxiv.org/pdf/2412.04619v4#page=1">p.1</a></span>）是线性规则的「陷阱特征」。</p>
+<h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
+<p><strong>竞争机制</strong>：训练数据同时含「可线性解释」与「需层级规则」的子集时，线性捷径先收敛（快、低描述长度局部最优），层级规则后习得（慢）→ 表现为延迟；无竞争（数据只含一种结构可解释）时立即学会。</p>
+<div class="site-math"><span class="math-kind">本站补充推导 · 竞争时手算</span>
+<p>设线性规则拟合训练损失速率 $r_L$、层级规则 $r_H$，且 $r_L &gt; r_H$（捷径更快）。最终谁主导取决于**残余损失的渐近阶**：若数据中「仅层级可解释」子集占比 $\pi$，线性规则的不可约损失 $\ge \pi \cdot \delta$（$\delta$=层级独有模式损失），层级规则渐近损失 0。训练足够长 → 层级胜出，时刻 $\approx \frac{1}{r_L - r_H}\ln(\cdot)$ 量级（两指数衰减之差）→ 数据越「复杂」（$\pi$ 大、$\delta$ 大）平台越长但越必然层级；$\pi \to 0$（简单数据）→ 线性即终态、无延迟。这给出可检验标度：平台时长应随数据复杂度单调增——与 <span class="ref"><a href="https://arxiv.org/pdf/2412.04619v4#page=1">p.1</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2412.04619v4#page=2">p.2</a></span> 的观察一致。</p>
+</div>
+
+<h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
+<ul>
+<li><strong>两任务 × 数据复杂度扫描</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2412.04619v4#page=1">p.1</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2412.04619v4#page=3">p.3</a></span>）；</li>
+<li><strong>跨种子不一致 + 竞争预测</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2412.04619v4#page=1">p.1</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2412.04619v4#page=2">p.2</a></span>）；</li>
+<li><strong>多样性促进</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2412.04619v4#page=2">p.2</a></span> Fig.1）；</li>
+<li><strong>干扰名词设计</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2412.04619v4#page=1">p.1</a></span>）；</li>
+<li><strong>原文未报告</strong>：竞争子网络的剪枝/消融级测量（与 Ahuja 的共存发现对照）。</li>
+</ul>
+<h2 id="sec-4"><span class="sec-no">§4</span>结论与局限</h2>
+<p><strong>结论</strong>：<span class="badge b-teal">原文实验</span>。structural grokking 的延迟是<strong>数据驱动的竞争</strong>现象，非普适。</p>
+<p><strong>适用条件</strong>：受控语法任务；竞争解释为行为级推断（子网络层面证据弱于 Ahuja 的剪枝实验）。</p>
+<h3 id="sec-5">自测题</h3>
+<p><strong>问</strong>：与 Murty 的倒 U 深度如何兼容？
+<strong>答</strong>：互补：深度影响容量（能否表达层级规则），数据复杂性影响竞争（是否被迫学层级规则）——两者是相变面的两个轴。</p>
+<h2 id="sec-6"><span class="sec-no">§5</span>论文关系</h2>
+<p><strong>明确引用</strong>：引用 Murty 2305.18741（structural grokking 定义传统）、Ahuja 2404.16367（子网络共存，对照）。</p>
+<p><strong>编辑归类</strong>：boundaries 专题层级条目的竞争解释线；与 Ahuja（MDL/目标）、Yedetore &amp; Kim（语义信号）、Allen-Zhu（机制）构成层级泛化四联；竞争解释与本站图解 4 的「两解竞争」教学模型同构（语言版）。</p>
+    
+
+    
+    <h2 id="locate"><span class="sec-no">§L</span>原文定位</h2>
+    <p class="fig-cap">页码口径说明：「文件页序」= 本地 PDF 的物理页；「印刷页码」= 论文自身页脚编号。两者不一致时以括号注明。链接指向 arXiv 原文对应页（浏览器 PDF 片段定位）。</p>
+    <div class="table-scroll locate">
+    <table class="data">
+      <thead><tr><th>结论 / 细节</th><th>位置</th><th>证据类型</th><th>原文</th></tr></thead>
+      <tbody>
+      
+      <tr>
+        <td>三阶段定义：记忆（训练损失降、测试不动）→平台（双停滞）→泛化（测试骤升）；困惑主要在平台期</td>
+        <td><span class="ref">§1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2412.04619v4#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Fig. 1 示例曲线：训练损失 1000 epoch 内近零；1000–4000 epoch 停滞；4000–8000 epoch 测试准确率收敛</td>
+        <td><span class="ref">Fig. 1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2412.04619v4#page=2">PDF 第 2 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>§4 系统梳理 11 种解释：Stumbling in the Dark、LU 机制、Slingshot、Kernel/Rich、Low Complexity、Competing Sub-Networks、Maximal Margin、Different Convergence Rates、Detour States、Good Representation、Numerical Stability（+Summary）</td>
+        <td><span class="ref">§4.1–4.12</span></td>
+        <td><span class="badge b-train">编辑归类</span></td>
+        <td><a href="https://arxiv.org/pdf/2412.04619v4#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Barak et al. 对 Stumbling in the Dark 的五项反证：无幸运初始化、无更快轨迹、收敛时间不服从幂律、多副本不加速、存在持续改善的隐藏进度</td>
+        <td><span class="ref">§4.1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2412.04619v4#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>许可：CC BY-NC-ND 4.0（据首页声明）；ACM Comput. Surv. 58(13) Art. 327, June 2026, DOI 10.1145/3814603</td>
+        <td><span class="ref">首页脚注 + ACM Reference Format</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2412.04619v4#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      </tbody>
+    </table>
+    </div>
+    
+  </div>
+
+  <aside class="toc" aria-label="本页目录">
+    <div class="toc-title">本页目录</div>
+    <a class="" href="#sec-1">§1研究问题与贡献</a>
+<a class="" href="#sec-2">§2原理与推导</a>
+<a class="" href="#sec-3">§3证据与复现</a>
+<a class="" href="#sec-4">§4结论与局限</a>
+<a class="l3" href="#sec-5">自测题</a>
+<a class="" href="#sec-6">§5论文关系</a>
+    
+    <div class="toc-title" style="margin-top:1.2rem">相关交互实验</div>
+    
+  </aside>
+</div>
+
+<nav class="pager" aria-label="前后篇">
+  <a href="../pages/paper-2411-00247-telescoping-lens-jeffares2024.html"><span class="pager-dir">← 上一篇（按 arXiv 号/年份）</span>Jeffares et al.（望远镜透镜）</a>
+  <a href="../pages/paper-2412-09810-complexity-dynamics-demoss2024.html" style="text-align:right"><span class="pager-dir">下一篇 →</span>DeMoss et al.（复杂度动态）</a>
+</nav>
+
+</main>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div>
+      <strong>Grokking 研究导读与机制实验室</strong><br>
+      基于本地 55 篇 PDF 资料库构建 · 资料核验日期 2026-12-24<br>
+      正文为本站原创中文讲解；论文原文版权归原作者。原 PDF 仅在本地目录保存，本站不随附分发。
+    </div>
+    <div>
+      构建与验证说明见 <a href="../README.md">website/README.md</a><br>
+      <a href="../pages/about.html">方法论与来源标注</a> ·
+      <a href="../docs/PROGRESS.md">进度日志</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

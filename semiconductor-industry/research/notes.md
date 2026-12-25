@@ -1,0 +1,112 @@
+# 研究记录(事实核查日志)
+
+查阅日期统一为 **2026-12-24**。方法:联网搜索 + 直接抓取权威页面(`extract.py` 按模式摘录句子),官方优先、交叉核对。以下记录已核实事实、口径差异与未采信项。
+
+## 一、已核实的关键事实(节选)
+
+| 事实 | 采信 | 主要来源 |
+|---|---|---|
+| 点接触晶体管演示 1947-12-23;公开宣布 1948-06-30;1956 诺奖 | CHM/Wikipedia/ETHW | chm-transistor, wiki-history-transistor, ethw-transistor |
+| Kilby 首块 IC 演示 1958-09-12(振荡器 ~1.3MHz),专利 1959-02-06 申请 | Kilby 论文(RESONANCE/IEEE TED)、DPMA | kilby-paper, dpma-kilby |
+| Noyce 平面 IC:构想 1959-01-23(SHMJ),专利 1959-07-30 申请、1961-04-25 授权;仙童首块平面单片 IC 1960-05 | CHM/SHMJ/ETHW | chm-ic, shmj-planar, ethw-planar |
+| 平面工艺专利(Hoerni)1959-05-01 申请 US3025589;首只扩散型晶体管 1959-08 发布 | CHM/Kilby 论文 | chm-planar, kilby-paper |
+| MOSFET:Atalla & Kahng,Bell Labs,1959 发明/1960 初演示;概念源头 Lilienfeld 1925 | Wikipedia MOSFET | wiki-mosfet |
+| CMOS:Sah & Wanlass,Fairchild,1963-02 论文公布 | Wikipedia 晶体管史 | wiki-history-transistor |
+| Dennard 单管 DRAM 单元:1966 构想、IBM 1967 申请、1968-06-04 授权 | Nature Electronics ×2、SHMJ | nature-dram, nature-memorylane, shmj-dram |
+| Intel 1103:1970-10 推出,首款商业成功 DRAM;1971 底全球最畅销 | Intel 时间线、Nature、CHM、SHMJ | intel-timeline-1103 等 |
+| Intel 4004:1971-11-15 Electronic News 广告发布;2,300 晶体管、10µm、740kHz | EDN、Intel 资料包、CHM、Smithsonian | edn-4004, intel-4004-facts, chm-4004, smithsonian-4004 |
+| 摩尔定律:Moore, 1965-04-19, Electronics《Cramming more components…》 | Wikipedia(引 Intel 存档) | wiki-moore |
+| Dennard 缩放:1974 IEEE JSSC 论文 | Wikipedia | wiki-dennard |
+| Intel 创立 1968-07-18(Noyce/Moore/Arthur Rock) | Wikipedia | wiki-intel |
+| AMD 创立 1969-05-01(Jerry Sanders 团队);Lisa Su 现任董事长兼 CEO;Xilinx 2020-10 宣布、2022 完成 | Wikipedia | wiki-amd |
+| 仙童:1957-10-01 作为 Fairchild Camera and Instrument 部门成立;八叛徒出自肖克利实验室(1955,Beckman 资助) | Wikipedia | wiki-fairchild |
+| TI:前身 GSI 1930;1951 更名;1954 首只商用硅晶体管;1967 手持计算器 | Wikipedia | wiki-ti |
+| IBM System/360:1964-04-07;1960–70s 占美国计算机 ~80% | Wikipedia | wiki-ibm |
+| 台积电:1987-02-21 成立;全球最大纯代工;「首家专用代工」为官方自述 | 台积电 2011 年报 PDF、官网 | tsmc-ar2011, tsmc-foundry-about |
+| 联电:1980 创立(曹兴诚),代工早期实践 | Wikipedia | wiki-umc |
+| TSMC N7+:2019 Q2 量产,首个 EUV 量产工艺 | 台积电官网/2019 年报 | tsmc-tech-7nm, tsmc-ar2019 |
+| TSMC N2:2025 Q4 量产(首代 nanosheet) | 台积电官网 | tsmc-tech-2nm |
+| CoWoS:2012 首次推出;2012 年集成 4×28nm 芯片服务 FPGA | 台积电官网 | tsmc-cowos |
+| InFO:2016 量产;Apple A10(iPhone 7)首用 | 台积电 2016 年报、AppleInsider、3D Incites | tsmc-ar2016 等 |
+| 三星:1938-03-01 创立(大邱);三星电子 1969-01-13;1974 进入半导体;1983 64K DRAM;1992 全球首款 64Mb + DRAM 第一;2013 V-NAND 商用;2016 HBM2 | 三星半导体官方历史、Wikipedia | samsung-semi-history, wiki-samsung |
+| 三星 3nm GAA:2022-06-30 宣布初期生产(功耗-45%/性能+23%/面积-16%,公司口径) | Samsung Newsroom | samsung-gaa |
+| SK hynix:1983-02-24 现代电子;1999 并购 LG Semicon;2001 更名;2012 并入 SK;2019-06 128 层 NAND;2020-10 首款 DDR5 + 宣布收购 Intel NAND;2024-09 12 层 HBM3E;2024-11 321 层 NAND;2025-03 HBM4 样品;2025-09 HBM4 量产体制 + High-NA EUV 导入 | SK hynix 官方历史(韩文)/新闻室 | skhynix-history, skhynix-news-101 |
+| 美光:1978-10-05 创立(四人,博伊西);1979 最小 64K;1984 首厂破土/256K;1987 1Mb | 美光官网时间线、Idaho 议会材料、Wikipedia | micron-timeline, micron-idaho, wiki-micron |
+| ASML:1984 创立(Philips+ASMI)、同年 PAS 2000;1986 PAS 2500;2001 TWINSCAN;2003 首台浸没式 AT:1150i;2006 XT:1700i(量产型浸没式)+ EUV ADT(imec/SUNY);2010 NXE:3100 原型;2013 收购 Cymer;2016 NXE:3400 批量订单;2023 首台 High-NA EXE;2025 XT:260 | ASML 官网历史/故事/产品页 | asml-history 等 |
+| NVIDIA:1993-04-05 创立;CUDA 2007-02-16 发布(G80 2006-11-08);A100 2020-05-14;H100 2022-03-22(GTC);2023 底 A800/H800 受限;2024-06 市值破 3 万亿 | Wikipedia×4、Quartz、ChronLines | wiki-cuda 等 |
+| Arm:1990-11-12 创立(Widelogic→Advanced RISC Machines,12-03);Acorn/Apple/VLSI 合资;SoftBank 2016-07-18 达成 £234 亿/320 亿美元、09-05 完成;NVIDIA 2020-09-13 拟 400 亿、2022-02 告吹;2023 Nasdaq IPO(545 亿美元) | Arm 官方历史、Wikipedia | arm-newsroom, wiki-arm |
+| 东京电子:1963-11-11 Tokyo Electron Laboratories(1963–1978);前身 Sakura Yoko 1951;产品含涂胶显影/刻蚀/热处理/清洗/探针台;2013 AMAT 拟 90 亿美元收购未实现 | Wikipedia、NYT DealBook | wiki-tel, amt-tel-2013 |
+| KLA:KLA Instruments 1975(Levy/Anderson);Tencor 1976(Urbanek/Schwabacher);1997 合并 | Wikipedia | wiki-kla |
+| Lam Research:1980 David Lam 创立;首台全自动等离子刻蚀 | Lam 官网、CHM 口述史 | lam-history, chm-lam |
+| 应用材料:1967-11-10 McNeilly 创立;1972 上市 | Wikipedia、tf-COM/CHM(经搜索) | wiki-amat |
+| 格芯:2009-03-02 AMD 制造分拆;Mubadala 82%;2021-10 IPO | Wikipedia | wiki-gf |
+| 中芯国际:2000-04-03 成立(张汝京);2019-11-14 14nm FinFET 量产;实体清单 2020-12-18;N+2 2021 起出货 7nm 级(DUV+SAQP,TechInsights 评估);Kirin 9000S/Mate 60 2023-09-06 | Wikipedia、美国商务部 | wiki-smic, smic-entity |
+| Synopsys:1986-12-18 Optimal Solutions 创立(RTP);逻辑综合商用化 | Synopsys 官方博客 | synopsys-40 |
+| Cadence:ECAD(Dracula 1983)1987 上市、1988 与 SDA 合并 | EEjournal | eejournal-eda |
+| 闪存:舛冈富士雄 1980 秘密项目;NOR 1984 发表;NAND 1987 IEDM 论文《New ultra high density EPROM and flash EEPROM with NAND structure cell》;东芝 1980 年代末商业化 | IEEE Spectrum、Wikipedia、东芝 flash25、geschichte-der-informatik | ieee-spectrum-toshiba 等 |
+| HBM:JESD235 2013-10 发布(工作始于 2010);首款产品 AMD R9 Fury X 2015-06-24 | Wikipedia HBM、Cadence 博客、AMD IR | wiki-hbm, amd-furyx |
+| TPU:2015 年起部署于 Google 数据中心;ISCA 2017 论文 | arXiv/ACM ISCA | tpu-isca |
+| 日美份额:1978–87 日本 28%→50%(美 55%→44%);DRAM 美 70%→20%(至 1986),日 <30%→75%;1986 协定 | Wikipedia(1986 协定条目) | wiki-usjapan |
+| CHIPS 法案:2022-08-09 签署;527 亿美元(FY2022–27) | CRS、Stanford HAI | chips-act-crs, chips-act-hai |
+| 大基金三期:2024-05 注册,3440 亿元人民币(≈475 亿美元,注册资本口径) | 路透(经 Yahoo) | bigfund3 |
+| SIA:2025 年 7917 亿美元(+25.6%);2024 年 6305 亿;2025Q4 2366 亿(+37.1%);2026 预测≈1 万亿 | SIA 新闻稿 2026-02-06 | sia-2025, sia-2024 |
+| UCIe 1.0:2022-03-02 发布 | Wikipedia UCIe | ucie-wiki |
+| FinFET:胡正明(UC Berkeley)1999 提出/命名;Intel Tri-Gate 2011 率先高量产 | Wikipedia FinFET、IEEE Spectrum、SHMJ | wiki-finfet 等 |
+| Intel 22nm Tri-Gate:2011 公布并展示;Ivy Bridge 为首个高量产 3D 晶体管芯片 | Intel 22nm 资料包、eCommercetimes | intel-22nm, ecommercetimes-trigate |
+| 8086:1978,29,000 晶体管,3µm,5MHz;386:1985,275,000;Pentium:1993-03-22,3.1M,0.8µm | Intel 年表/处理器史、Wikipedia 80386 | intel-chips-timeline, wiki-386 |
+| AMD Ryzen:2017-03 初上市;EPYC 2017-06;Zen 2 将 chiplet 带入桌面 | Wikipedia Zen | wiki-zen |
+| 80386 上市月份:Wikipedia 信息框记 1985-10;正文记「1985 年引入」 | — | wiki-386 |
+
+## 二、口径差异与处理
+
+1. **4004 芯片面积**:CHM/Smithsonian 记 ~12mm²,EE Times 记 ~14mm² → 正文不取单一面积,事件备注并列。
+2. **1103 单价**:CHM「1 美分/位」 vs Nature「21 美元/片≈2 美分/位」 → 备注「1–2 美分/位,量级一致」。
+3. **SIA/WSTS 年度总额**:2024 初值 6276 亿、修订 6305 亿;2025 年 SIA 7917 亿 vs 个别追踪方 7956/8428 亿(数据源差异) → 采用 SIA 修订值并注明。
+4. **「首家代工」**:TSMC 官方自述「全球首家专用 IC 代工」;联电 1980 更早 → 两处均注明口径。
+5. **三星 3nm「全球首个」**:公告口径为「初期生产(initial production)」;TSMC N3(FinFET)随后量产 → 并列呈现,不裁定。
+6. **晶体管日期**:12-16(制作)vs 12-23(演示) → 采 12-23,备注。
+7. **NOR/NAND 发表年份**:Wikipedia 记 NOR 1984、NAND 1987;另有资料称两者均 1987 IEDM → 采 Wikipedia/东芝口径,备注。
+8. **NVIDIA 市值破 3 万亿日期**:ChronLines 记 2024-06-05,qz 语境记 6 月中旬 → 采「2024 年 6 月」并备注。
+9. **Intel 80386**:「1985 年引入」(正文)与「1985-10 上市」(信息框) → 用 1985 年,不取月份。
+10. **SMIC 28nm**:官方未公开披露量产日期;行业回顾多记 2015 前后;Wikipedia 节点收入表显示 2018 Q3 已有 28nm 收入 → 企业档案采用「2010 年代中期(业界回顾多记 2015 年前后),官方未披露」的谨慎表述。
+11. **SMIC N+2/7nm**:无官方发布会;Wikipedia 引多方报道 + TechInsights 评估 → 标注「媒体/Wikipedia 口径」。
+12. **NVIDIA「GPU」术语、Apple M1 Ultra UltraFusion、High-K 金属栅、铜互连、格芯 2018 转向、三星逆周期投资等**:属业界通说/背景知识,正文以「通说口径/行业报道」标注,未列为独立核实条目。
+13. **NVIDIA 市值 5 万亿**(阿拉伯商业网报道,日期不明)→ 未采信,网站不使用。
+14. **Toshiba 存储业务分拆(铠侠)**:未核实具体年份 → 企业档案仅写「被分拆重组(现铠侠体系)」,不写年份。
+
+## 三、素材
+
+- 未使用第三方图片/商标素材(Check commons 检索结果许可与质量不达标,且历史照片多含版权方限制);全部图形为原创 SVG(硅片、晶粒网格、产业链图)。
+- 来源页含 JEDEC 标准原文需注册的说明与交叉核对路径。
+
+## 四、验证记录(Playwright + Lighthouse)
+
+环境:`python3 -m http.server 8017`(127.0.0.1);Playwright MCP(Chromium)。截图存于 `research/shots/`。
+
+### 第三轮(先进封装扩充,2026-12-24 当日)
+
+- 规模:130 事件 / 37 企业 / 14 专题 / 185 来源 / 58 术语;七页控制台 error 均为 0;事件/专题/企业/产业链的来源引用死链检查为空。
+- 新增事实核查(第三批,约 20 次检索/抓取,封装谱系):flip-chip/C4(IBM 1960–61  conceived、1964 随 System/360 SLT 商用、1962 Totta 实践、RTI 记 1965——四说并列);CSP 1993(Fujitsu 笠井顺一/Hitachi Cable 村上玄;三菱演示);WLCSP ~2000 HVM(IEEE HIR);eWLB(Infineon 2009 量产、2007–08 授权 ASE/STATS/Nanium/JCET/ST、STATS 2010 首创 300mm);EMIB(2014-08 宣布/2017 HVM/Vega M HBM2 2018/Stratix 10);Foveros(2018-12-12 宣布、2.5D 2019 HVM、Lakefield 首款产品、Co-EMIB、50µm);Sony 堆叠 CIS(2012 Exmor RS)与 Cu-Cu 混合键合(2015 全球首个量产化;TechInsights 记 2016;Ziptronix DBI 2009 授权 Raytheon);3D V-Cache(2022-04-20,5800X3D,+64MB,TSMC 7nm);M1 Ultra(UltraFusion、1140 亿晶体管);HBM 堆叠工艺 MR-MUF(SK hynix,HBM2E 起)vs TC-NCF(Samsung/Micron;Samsung 12 层 HBM3E 2024-02 层间距 7µm);玻璃基板(Intel 2023-09 公布、2025-27 试点竞赛、Absolics 2026 小批量、Intel 2026-01 样品 45µm、Samsung Electro-Mechanics-住友合资目标 2027H2);市场规模(Yole 多 vintage:2024 425/460 亿、2025 530–550 亿、2030/31 794–1090+ 亿;2023 前五 ASE/Amkor/TSMC/Intel/JCET)。
+- 新增口径备注:C4 年份四说;Sony 堆叠 CIS/Cu-Cu 的 2012/2013 与 2015/2016 口径差;MR-MUF 散热优势为公司口径、第三方对翘曲取舍另有表述;先进封装市场规模多 vintage/多定义并列;玻璃基板量产时点为预测口径;JCET 平台表述改为不含未核实产品名。
+- 验证:timeline 轨道筛选 pkg=17 条;technology#tech-pkg 渲染谱系(9)+里程碑(13)+瓶颈(5)+前沿(4)+34 来源链接+10 企业链接;移动端 390px 无溢出;截图 tech-pkg-*.png。
+
+### 第二轮(扩充后,2026-12-24 当日)
+
+- 规模:115 事件 / 36 企业 / 14 专题 / 150 来源 / 48 术语 / 7 页面;七页控制台 error 均为 0。
+- 新增交互验证:术语页分组+搜索("HBM"→4 条);导航含术语链接(七页一致);移动端 390px 无横向溢出(含术语页)。
+- 扩充事实核查(第二批,约 40 次检索/抓取):Motorola(6800/68000/EEC-III/Freescale-NXP 谱系)、Qualcomm/Broadcom(含原 Broadcom 1991 与 Avago 谱系)、Kioxia(Bain 2018/东京 IPO 2024)、ASE/JCET、信越、尼康、Rapidus、YMTC/CXMT/北方华创、Xilinx/FPGA(1984/1985)、铜互连(IBM 1997/1998)、High-K(2007)、x86-64(Opteron 2003-04-22)、GPU 词源(GeForce 256 1999-08-31,含 3Dlabs 先例口径)、华为实体清单(2019-05-16)、10·7 管制(2022-10-07,含阈值)、缺芯(Fed/S&P/SIA/商务部 RFI 四源)、大基金一二三期(987.2 亿/2041.5 亿/3440 亿)、RISC-V(2010/2015)、AI 里程碑(AlexNet 2012-09-30/AlphaGo 2016-03/Transformer 2017/ChatGPT 2022-11-30/GPT-4 2023-03)、晶圆(300mm 主流/CZ)、TSMC 海外厂(亚利桑那 2020 批准/JASM)。
+- 新增口径备注:GPU 一词先例(3Dlabs)与 NVIDIA 普及;缺芯减产数字为 Fed/S&P 估算;大基金一/二期为注册资本/募集规模口径;Qualcomm-Broadcom 竞购金额不取单一值。
+
+### 第一轮
+
+环境:`python3 -m http.server 8017`(127.0.0.1);Playwright MCP(Chromium)。截图存于 `research/shots/`。
+
+- **控制台**:六个页面(首页/时间轴/企业/技术/产业链/来源)error 级消息均为 0。
+- **时间轴**:77 条事件;时代筛选(1980 年代→11 条)、轨道(光刻)、类型、搜索("EUV")、重置均正确;计数文案同步。
+- **企业**:21 张卡片;地区(美国→13)、模式(美国+Foundry→格芯)、搜索("EUV"→台积电/SK 海力士/ASML)正确。
+- **技术**:11 专题、11 目录项、65 条里程碑;目录点击设 hash 与高亮。
+- **产业链**:6 节点;点击/键盘 Enter 切换面板(制造、封装测试验证);3 模式卡、6 演进阶段、6 数据条。
+- **来源**:96 条、6 组;事件/专题/企业中的来源链接锚点可达(抽验 `#sia-2025`、`#tech-litho`、`#co-tsmc`、`#ev-1971-cpu`)。
+- **移动端 390×844**:汉堡导航开合与 `aria-expanded` 正常;修复两处横向溢出(时代条 nowrap、企业"创立"长串 nowrap)后六页 `scrollWidth == 390`。
+- **Lighthouse**(headless Chrome,节流模拟):index 性能 91/无障碍 89/最佳实践 100/SEO 100;industry 91/92/100/100;timeline 性能 68/无障碍 91/100/100。timeline 的 CLS 0.53 与 LCP 3.0s 主要源于节流模拟下网络字体(fonts.googleapis.com)加载后的重排;非节流本地实测 PerformanceObserver 记录到的 layout-shift ≈ 0。
+- **修复记录**:移动端溢出 ×2;产业链数据条 auto-fit 错行(改 3×2);中文后半月宽冒号统一为全角;各页渲染改为容器存在即同步渲染(消除脚本注入位移);industry-page.js 补丁错位语法错误(手动修复)。

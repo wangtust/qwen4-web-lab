@@ -1,0 +1,674 @@
+
+[[p.1]]
+The Complexity Dynamics of Grokking
+Branton DeMossa,∗, Silvia Saporaa, Jakob Foerstera, Nick Hawesa, Ingmar Posnera
+aDepartment of Engineering Science, University of Oxford, Oxford, United Kingdom
+Abstract
+We demonstrate the existence of a complexity phase transition in neural networks by studying the grokking
+phenomenon, where networks suddenly transition from memorization to generalization long after overfitting
+their training data. To characterize this phase transition, we introduce a theoretical framework for measuring
+complexity based on rate-distortion theory and Kolmogorov complexity, which can be understood as principled
+lossy compression for networks. We find that properly regularized networks exhibit a sharp phase transition:
+complexity rises during memorization, then falls as the network discovers a simpler underlying pattern that
+generalizes. In contrast, unregularized networks remain trapped in a high-complexity memorization phase.
+We establish an explicit connection between our complexity measure and generalization bounds, providing a
+theoretical foundation for the link between lossy compression and generalization. Our framework achieves
+compression ratios 30-40× better than naïve approaches, enabling precise tracking of complexity dynamics.
+Finally, we introduce a regularization method based on spectral entropy that encourages networks toward
+low-complexity representations by penalizing their intrinsic dimension.
+Keywords:
+grokking, algorithmic complexity, phase transition
+1. Introduction
+When can we expect learned models to generalize well? The study of phase transitions in learning
+systems provides a window into fundamental questions about the nature of generalization and emergence of
+structure. In this work, we investigate the recently observed “grokking” phenomenon (Power et al., 2022),
+where neural networks exhibit a sharp transition from memorization to generalization long after overfitting
+their training data. The extended delay between these two phases of learning provides an ideal setting to
+study the relationship between complexity and generalization in learning systems.
+Simplicity has long been recognized as a common feature of good models: Occam’s Razor says that
+amongst models which explain some data equally well, the simplest one is expected to generalize best.
+Drawing inspiration from statistical physics and algorithmic information theory, we introduce a framework for
+measuring the intrinsic complexity of neural networks based on lossy compression and Kolmogorov complexity.
+Our approach parallels work by Aaronson et al. (2014) which studies the complexity dynamics of physical
+systems. Their key insight is to measure complexity after appropriate coarse-graining of the system’s state.
+We formalize their insight using algorithmic rate–distortion theory, resulting in a principled lossy compression
+scheme for neural networks which bounds their complexity.
+This framework allows us to track the complexity dynamics of neural networks throughout training.
+We find that properly regularized networks that successfully generalize exhibit a distinct phase transition:
+complexity first rises as the network memorizes training data, then falls sharply as the network discovers a
+simpler underlying pattern that generalizes. In contrast, unregularized networks that fail to generalize remain
+trapped in a high-complexity memorization phase indefinitely. We establish an explicit link between our
+∗Corresponding author
+Email address: bdemoss@robots.ox.ac.uk (Branton DeMoss)
+Preprint submitted to Elsevier
+September 14, 2025
+arXiv:2412.09810v2  [cs.LG]  21 Aug 2025
+
+[[p.2]]
+Figure 1: Complexity dynamics for unregularized (blue) and regularized (red) neural networks in grokking experiments on
+modular multiplication. Markers denote when memorization (□) and generalization (⃝) occur. In the regularized network,
+generalization occurs as complexity falls after its peak at memorization, while the unregularized network never generalizes, and
+its complexity remains large. Mean over 3 seeds, shading std. error.
+complexity measure and statistical generalization bounds, and show how these correspond to the Minimum
+Description Length Principle.
+The Minimum Description Length (MDL) Principle (Rissanen, 1978) formalizes Occam’s Razor in the
+language of information theory. It says that the best model is the one which minimizes the total message
+length of the data. Shannon’s theorem (Shannon, 1948) says that the expected optimal coding rate for
+samples drawn from a distribution is equal to the entropy of the distribution. Hence, the entropy H of
+some data D under a model M, H(D|M) tells us the expected message length after encoding the data with
+the model. However, we must also consider the information cost of the model itself, which is the model
+complexity C(M). MDL says we should take the model which minimizes the sum of these terms:
+M ←arg min
+M
+H(D | M) + C(M)
+(1)
+Intuitively, it is worth making our model one bit more complex if it lets us reduce the apparent entropy
+of the data by more than one bit, since that reduces the overall message length. Note that if the model M
+fully explains some subset D′ ⊆D then the prediction of that data becomes deterministic and H(D′|M) = 0.
+Consider a trivial model which simply memorizes the data in a lookup table. Whilst this reduces the entropy
+of the data to zero, the model complexity is exactly equal to the original entropy of the data. Therefore the
+total description length has not changed, and no compression has been achieved by the model.
+The insight that simpler models are expected to generalize better is made precise through statistical
+generalization bounds of the form:
+test error ≤train error + model complexity
+(2)
+which are ubiquitous across a number of fields of statistical machine learning (Vapnik, 1991; Bartlett and
+Mendelson, 2003). When the error terms are identified with entropy, as is typically the case, these bounds
+reveal that models which minimize MDL are precisely those expected to generalize best. This provides the
+link between compression and generalization: the model which best compresses the data is the one expected
+to generalize best.
+To apply the MDL principle, we require a measure of model complexity C(M). Traditional complexity
+measures in machine learning such as Rademacher complexity (Bartlett and Mendelson, 2003) or VC
+dimension (Vapnik and Chervonenkis, 1971) are defined relative to specific hypothesis classes, but we seek a
+universal measure that applies to any computational model. The Kolmogorov complexity K of a string s is
+2
+
+[[p.3]]
+Figure 2: Complexity and accuracy vs steps for models regularized using our method. As models memorize, complexity increases.
+Complexity falls as generalization occurs. We use Algorithm 1 to coarse-grain models with ϵ = 1. Std. error shaded with six
+seeds.
+equal to the length of the shortest program p which prints s when executed:
+K(s) = min
+p
+{len(p) : exec(p) = s}
+(3)
+To build intuition, consider two strings of length N: The string ‘111...1’ can be generated by a short program
+print ‘1’ N times, so K(s) ≈log N. In contrast, a random string ‘10110...’ has no pattern to exploit;
+its shortest description is itself: print ‘10110...’, giving K(s) ≈N. Algorithmically random strings are
+precisely those whose Kolmogorov complexity equals their length—they are incompressible because they
+contain no exploitable patterns. For neural networks, this means a network implementing a simple pattern
+should have low complexity despite having many parameters, while a network memorizing random labels
+must have high complexity. Unlike capacity measures that provide worst-case upper bounds, Kolmogorov
+complexity captures the actual information content of the learned function.
+To implement these ideas, we develop a principled approach to measuring neural network complexity
+based on lossy compression. While the Kolmogorov complexity is uncomputable, compression provides
+an upper bound: notice that compressed data plus its decompressor form a program that generates the
+original data. The compressed file-size of the network provides an upper bound on its complexity, with
+better compression resulting in tighter upper bounds. To compute tight compression bounds, we develop a
+coarse-graining procedure inspired by rate-distortion theory that removes noise while preserving functional
+behavior, enabling compression ratios 30-40× better than naïve approaches. This sensitivity is crucial for
+revealing the underlying complexity dynamics during training, shown in Fig 1. Our main contributions are:
+3
+
+[[p.4]]
+Figure 3: Complexity and accuracy vs steps for unregularized models. As models memorize, complexity increases. Without
+regularization, the models fail to find low complexity solutions, and never generalize. We use Algorithm 1 to coarse-grain models
+with ϵ = 1.
+• A theoretical framework connecting neural network complexity to Kolmogorov complexity through
+lossy compression, with explicit links to generalization bounds.
+• Empirical demonstration of a complexity phase transition during grokking, characterized by a rise and
+fall pattern that distinguishes generalizing from memorizing solutions.
+• A regularization method based on spectral entropy that encourages networks toward low-complexity
+representations by penalizing a differentiable measure of their effective dimension.
+2. Related Work
+Grokking
+The grokking phenomenon (Power et al., 2022) occurs when networks suddenly transition
+from memorizing to generalizing solutions long after over-fitting the training data.
+Liu et al. (2022a)
+characterize conditions under which grokking occurs, and categorize learning into four distinct regimes,
+comprehension, grokking, memorization, and confusion by examining phase diagrams of learning performance
+across different hyperparameters. Liu et al. (2022b) demonstrate grokking on non-algorithmic datasets, and
+propose a link between a network’s parameter norm and grokking. This link is also explored by Varma et al.
+(2023), who explain grokking in terms of the “efficiency” of a network, as measured by the ratio of the logit to
+parameter norms. Nanda et al. (2023) propose task-specific loss-based “progress measures” to detect grokking,
+but note that we “lack a general notion of criticality that would allow us to predict when the phase transition”
+4
+
+[[p.5]]
+occurs. In this work, we suggest that complexity is the key dynamical metric to understand grokking (and
+generalization more broadly), and discuss why proxy measures such as the L2 norm are insufficient.
+Generalization
+The connection between model capacity and complexity is sometimes misunderstood
+amongst machine learning practitioners: the contemporary view in deep learning is that “larger models are
+better” (Nakkiran et al., 2019), with empirically observed scaling laws across a range of modalities and
+architectures (Kaplan et al., 2020; Henighan et al., 2020) which show monotonic improvement of performance
+with increasing model scale. This view contrasts with the classical bias-variance tradeoff, which says that
+“once we pass a certain threshold, larger models are worse” (Nakkiran et al., 2019). The latter view is
+only true assuming model capacity is equal to model complexity, and would follow from bounds of the
+form of Equation 2. However, this appears not to be the case. Lotfi et al. (2024) recently established
+the first non-vacuous generalization bounds for large language models by producing highly compressible
+models trained in a non-linear low-rank subspace, and bounding their generalization performance under a
+smoothed entropy loss by the Kolmogorov complexity. While they focus on explicit generalization bounds, we
+focus on the complexity dynamics of the transition from memorization to generalization to explain grokking.
+Goldblum et al. (2023) argue for generalization to be understood using Kolmogorov complexity, and apply
+the Solomonoff prior, P(h) = 2−K(h) for hypotheses h to a finite hypothesis bound (Langford and Seeger,
+2001) to produce a generic generalization bound based on the Kolmogorov complexity.
+Coarse-graining
+Aaronson et al. (2014) study the complexity dynamics of a cellular automaton
+which simulates the mixing of two liquids. They observe the rise and fall of complexity as entropy increases,
+and conjecture that this phenomenon is generic. To approximate the complexity of their automaton, they
+propose an “apparent complexity” measure which is the compressed file size of a coarse-grained description of
+the state. They informally assert that coarse-graining removes random information from the state, leaving
+only “interesting” information behind. We formalize their intuition using rate–distortion theory, and use the
+resultant complexity measure to explain grokking.
+3. Complexity and Generalization
+Understanding generalization is of central importance in machine learning. To what extent can we expect
+our models to generalize, and can we predict their performance ahead of time? Most generalization bounds
+are a function of model complexity, so understanding complexity is key to understanding generalization.
+Lotfi et al. (2024) provide one such bound, which quantifies the expected risk R(h) for a given hypothesis h,
+with probability 1 −δ:
+R(h) ≤ˆR(h) +
+r
+K(h) + 2 log K(h) + log(1/δ)
+2n
+(4)
+Where K(·) is the Kolmogorov complexity, ˆR(h) is the empirical risk, and n the number of samples. As
+mentioned in the introduction, the Kolmogorov complexity is not computable, but can be upper-bounded by
+compression. Therefore, we can bound our generalization error by compressing models, with better bounds
+following from tighter compression. It is important to keep in mind that some approaches we might take to
+compress models, such as reducing the precision of their parameters, can also result in loss of performance.
+Hence, while we might decrease the complexity term by compressing models, this may result in the empirical
+risk ˆR(h) increasing. To produce strong generalization guarantees, we must jointly minimize the model
+complexity and the empirical risk.
+In fact, this can also be understood as a restatement of the MDL principle. If the empirical risk is
+understood as the entropy of the training data under the model, as is typically the case, then the joint
+minimization of the empirical risk and model complexity is exactly the MDL principle. I.e. the model which
+generalizes best is the one which compresses the data best, and is itself most compressible.
+Unfortunately, naïvely compressing a model’s parameters produces poor complexity bounds, since the
+network contains random information left over from initialization, and from the stochastic training procedure.
+If we could remove the random information from a network, compressing the resulting parameters would give
+much tighter bounds on the network complexity. However, it is undecidable whether information is random
+(Li and Vitányi, 1993), so there is no generic method to remove it.
+5
+
+[[p.6]]
+Figure 4: Algorithmic rate–distortion curves rθ(ˆθ) for all datasets at varying distortion bounds ϵ. The rate is the complexity of
+the coarse-grained weights ˆθ at the end of training. Mean over six seeds.
+Aaronson et al. (2014) remove random information by coarse-graining their automaton’s state. They
+coarse-grain by smoothing and quantizing the state. The coarse-grained state is then compressed with
+off-the-shelf programs such as bzip2, with the compressed file size providing improved complexity estimates.
+They dub this metric the “apparent complexity”, since it is not actually a bound on the original state’s
+complexity, and is arbitrary in the choice and degree of coarse-graining. We adapt their method and apply it
+to neural networks based on a central insight: the loss function induces a coarse-graining, which can
+be understood as principled lossy compression of the model.
+3.1. Lossy Compression
+Shannon’s theorem provides a lower-bound on coding rates which can losslessly compress signals, but
+more efficient coding rates are possible if some distortion is allowed. For example, JPEG compression removes
+high-frequency details from images which are perceptually irrelevant to the human eye, incurring some
+distortion. Similarly, we want to find the least detailed model which produces acceptable performance on the
+training data. Since neural networks are initialized randomly and trained via stochastic optimization, much
+of their parameter’s information capacity stores noise. In algorithmic information theory, noise is precisely
+that which is incompressible, so if we naïvely compress model weights, the resultant complexity estimate
+from the compressed file size is dominated by the noise stored in the weights. To overcome this, we develop a
+lossy compression scheme which lets us formalize the trade-off between information capacity in the model and
+the performance on the training data as measured by the loss function. Rate–distortion theory formalizes the
+trade-off between coding rate, induced distortion, and perceptual quality (Blau and Michaeli, 2019), though
+it is typically defined over random variables. Vereshchagin and Vitányi (2004) generalize the theory of rate
+distortion to the algorithmic information setting. They define the algorithmic rate–distortion function rx(y),
+6
+
+[[p.7]]
+Figure 5: Complexity dynamics under varying distortion bounds ϵ. As the allowed distortion increases, the estimated model
+complexity becomes smaller, as expected. The rise-and-fall pattern is robust under varying distortion bounds.
+which is the minimum number of bits needed to specify y with distortion relative to x no more than ϵ:
+rx(y) = min{K(y) : d(x, y) < ϵ}
+(5)
+Where d is some distortion function. We will take the “input string” x to be the model parameter vector
+θ, and the “output” y to be the coarse-grained parameter vector ˆθ. The choice of distortion function d is
+critical. In particular, we are not interested in the distortion in parameter space, |θ −ˆθ|2. Instead, we are
+interested in the distortion under the loss function. Hence, we set:
+d(θ, ˆθ) =
+L(θ, D) −L(ˆθ, D)
+
+(6)
+Substituting this distortion function into Eqn 5, we can see that the optimum can be interpreted as the least
+complex set of model weights ˆθ which induce distortion under the loss function no more than ϵ. We control
+the rate–distortion trade-off through the parameter ϵ, which leads to the following distortion criterion to
+accept a coarse-grained approximation:
+L(θ, D) −L(ˆθ, D)
+ < ϵ
+(7)
+Note that we could have chosen an alternative distortion function, such as difference in accuracy or any
+other performance metric of interest. However, the cross-entropy loss preserves the interpretation of the
+model as a compressor of the training data. In fact, the MDL principle implies an optimal distortion bound
+ϵ, which determines the best coarse-grained model ˆθ:
+ϵ ←arg min
+ϵ
+H(D | ˆθ) + rθ(ˆθ)
+(8)
+7
+
+[[p.8]]
+Intuitively, as we coarse-grain a model it becomes less complex. However, it may also perform worse. The MDL
+principle implies that the optimally coarse-grained model is one which balances the complexity–performance
+trade-off, as measured by the model’s ability to compress its training data, which is given by the loss function.
+In particular, a lossy model might be a better lossless compressor of the data, as measured by the total
+description length. We approximate the algorithmic rate–distortion function via compression upper bounds,
+and plot curves of best fit in Fig 4.
+To obtain models which are optimal compressors, we must regularize them to limit their complexity. In
+the next section, we discuss the relationship between complexity, capacity, and regularization, and propose a
+regularization method which results in highly compressible models.
+4. Capacity and Regularization
+To control model complexity, practitioners introduce regularizers to the network training process. Most
+regularizers work by limiting a model’s effective capacity, which may limit its complexity. To see this, we
+consider a simplified representation of a model parameter. The information capacity I of a single positive
+parameter with fixed precision δ, and max size λ is given by:
+I = log λ
+δ
+(9)
+Under this simplified model, it is clear that we can limit the information capacity of the parameters either by
+controlling their range through λ, or by reducing their precision through δ, which can be thought of as an
+effective quantization level. Regularizers such as weight decay control the information capacity by limiting λ,
+or proxies of it such as an Lp norm. In particular, weight decay adds an independent L2 penalty for each
+parameter to the loss function. Methods which control information capacity through δ include training in
+reduced precision (Micikevicius et al., 2017), and quantization-aware training (Ma et al., 2024).
+However, training with regularization does not guarantee that the resultant model will be of low complexity.
+For example, while weight decay ensures parameter norms are smaller than they otherwise would have been,
+the network can still store detail in high-frequency information. Our experiments demonstrate that this
+indeed occurs in practice. A key requirement for complexity reduction therefore is a regularization scheme
+which explicitly alleviates this issue.
+A further complication is information which is spread across multiple parameters. Networks are typically
+parameterized by matrices which represent linear transformations, such that relevant information exists in
+their spectrum. Ultimately such information is accounted for by the total sum of parameter capacities, but it
+is helpful to think of information in the spectral representation. We now introduce a regularization scheme
+which addresses both of these challenges.
+4.1. Quantization and Noise
+In contrast to methods like weight decay, which regularize the capacity of networks by controlling their
+range through effective penalties on λ, we introduce a simple modification to the training procedure which
+has previously been studied by Hinton and van Camp (1993), amongst many others: One way to set an
+effective lower bound on the quantization level δ from Eqn. 9 is to train networks with noisy weights. The
+noise prevents the parameters from forming structure below the noise threshold, limiting the information
+capacity “from the bottom”. To do this, we construct a set of noisy weights ˜θ by adding independent Gaussian
+noise scaled by δ to every parameter at each forward pass:
+˜θ = θ + δN(0, 1)
+(10)
+We compute the forward pass and gradients with the noisy weights, then apply those gradients to the original
+parameters. Note that δ in Eqn 10 need not be the same as δ from Eqn. 9, but applying this training
+procedure sets an effective lower bound on δ from Eqn. 9 (the effective precision of our parameters) so we use
+the same symbol. This implies that we ought to be able to remove all information below the scale set by δ,
+i.e. that we can quantize the parameters with bin spacing at least δ. To do this, we introduce a quantization
+8
+
+[[p.9]]
+operator ˆQ which takes a parameter vector θ and bin size ∆, and rounds all parameters to the nearest bin
+value
+ˆQ(θ, ∆) = ⌊θ
+∆⌉× ∆
+(11)
+We could achieve greater compression by using a separate ∆for each parameter group, but for simplicity
+we use a global value of ∆. A simple algorithm which estimates the complexity of a network based on
+quantization coarse-graining alone is given in Algorithm 2 in the appendix.
+4.2. Spectral Entropy
+While coarse-graining by quantization is simple and effective, it can only address high-frequency noise. In
+this section we introduce another coarse-graining procedure which takes advantage of low-rank approximation
+to remove random information. We use this low-rank approximation both as a regularization method to
+limit model complexity, and as a coarse-graining method during the compression stage, to produce tighter
+complexity estimates throughout training.
+Low rank approximation is the problem of finding an approximating matrix ˜
+M for a matrix M subject
+to the constraint that rank( ˜
+M) ≤r for some r, typically r ≪rank(M). Low-rank approximation of neural
+network weight matrices has recently been used to achieve compute– and parameter–efficient finetuning of
+LLMs (Hu et al., 2021; Dettmers et al., 2023), building on the insight that both the weights and update
+gradients live on a low-dimension subspace of the total weight space (Li et al., 2018; Aghajanyan et al., 2020).
+The mismatch between the apparent and effective ranks of the largest models is another manifestation of
+the difference between the capacity and complexity of networks. While large capacity may be needed for
+training dynamics to find optimal solutions, those learned solutions which generalize best tend to be of low
+effective rank, and therefore low complexity.
+It is well-known that the optimal rank k approximation of M under the Frobenius norm is obtained by
+computing the singular value decomposition of M, and removing all but the k largest singular values. Recall
+that for an m × n matrix M ∈Rm×n, the singular value decomposition is M = USV = Pr
+i=1 σiuiv⊺
+i , where
+the columns of U and the rows of V are the left- and right-singular vectors respectively, and S is a diagonal
+matrix S = diag(σi) with singular values σ1 > σ2 > ... > σr=min(m,n) in decreasing order. Then the optimal
+rank k approximation is ˜
+M = Pk
+i=1 σiuiv⊺
+i .
+To coarse-grain, we search for the smallest rank decomposition of each layer that satisfies the ϵ–bound of
+Eqn. 7. Note that different layers may admit different degrees of rank decomposition, so using a global value
+of k across all layers of the network would be suboptimal. Instead, we search for optimal per-layer low-rank
+approximations by normalizing the singular values
+¯σi =
+σi
+P
+j σj
+(12)
+so that P
+i ¯σi = 1. Next we define a parameter τ ∈(0, 1) which sets an approximation threshold, so that
+the sum of the normalized singular values is no less than τ. Intuitively, τ is a parameter which allows for
+convenient control of the approximation quality of the low-rank decomposition. For example, a matrix with
+only one large singular value, and many other negligibly small singular values has an effective rank of 1, so
+we will probably be able to satisfy the ϵ–bound with a rank 1 approximation of that matrix, whereas for a
+matrix with many singular values of similar magnitude, our approximation must be close to full rank. To
+represent each layer with as few parameters as possible, we define a per-layer truncation threshold k(τ):
+k(τ) = min{k :
+k
+X
+i=1
+¯σi ≥τ}
+(13)
+where the same threshold τ is used across all weight matrices. This lets us define a low-rank approximation
+operator ˜R(θ, τ) which returns the truncated singular value decomposition with effective rank controlled
+by τ. Note that if the effective rank of the matrix is large, there is no compression benefit to the spectral
+9
+
+[[p.10]]
+Figure 6: We plot the generalization bound on the expected risk according to Eqn. 4. While no models achieve low enough
+complexity to give non-vacuous bounds, our regularization method achieves the best bounds in all cases. It is not surprising
+that we can only achieve a vacuous bound, since the models are vastly over-parameterized, and the dataset small.
+representation. An m × n matrix M normally requires mn parameters for representation, and the SVD of
+rank k uses k(m + n) parameters, so the low-rank approximation is only useful if k(τ) <
+mn
+m+n.
+˜R(θj, τ) =
+(
+σj
+i:k(τ), uj
+i:k(τ), vj
+i:k(τ)
+
+if k(τ) <
+mn
+m+n
+θj
+otherwise
+(14)
+Where θj is the network parameter group of layer j, and (σj
+i:k(τ), uj
+i:k(τ), vj
+i:k(τ)) are the corresponding low-rank
+matrices of rank k(τ). Note that we can interpret the normalized singular values as a probability distribution.
+Then, define the spectral entropy of a matrix Hsvd,
+Hsvd = −
+X
+i
+¯σi log ¯σi
+(15)
+Intuitively, Hsvd tells us about the effective rank of the matrix by measuring the spread of the singular
+values. To see that, note that if all singular values are equal, Hsvd is maximized, and if all but one of
+the singular values are zero, Hsvd is minimized. Roy and Vetterli (2007) formalize this by proving that
+Hsvd computes the effective rank of a matrix, rankeff(M) = exp(Hsvd(M)), which measures the intrinsic
+dimension of the transformation parameterized by M. The spectral entropy not only provides a means of
+measuring the effective dimension of networks as training progresses—we can also explicitly penalize this
+quantity to encourage the network to learn simple, low-rank representations. In experiments, we show that
+our regularization method causes grokking, and produces the lowest-rank and most compressible networks of
+the methods we study.
+Our full coarse-graining procedure is to perform a Bayesian optimization for the values of τ and ∆which
+produce the most compressed description, while satisfying the ϵ–bound. When the low-rank description is
+10
+
+[[p.11]]
+more compressible, we quantize the decomposed matrices. The full procedure is given in Algorithm 1. We
+emphasize that the low-rank decomposition is used for two separate purposes: 1) the spectral entropy penalty
+is used as a regularizer, and 2) the low-rank decomposition is used to obtain compressed descriptions of the
+model at the coarse-graining stage.
+The regularizer we study in experiments adds the spectral entropy penalty scaled by β to the loss,
+Lreg(θ) = βHsvd(θ)
+(16)
+along with the noisy gradients described in section 4.1, plus weight decay via the AdamW optimizer.
+Algorithm 1: Bayesian Optimization for Compression by Coarse-Graining
+Input: Neural network parameters θ, number of optimization steps N, error tolerance ϵ
+Output: Optimal compressed size
+Initialize Bayesian Optimizer BO;
+best_compressed_size ←∞;
+for i = 1 to N do
+τi, ∆i ←BO.SuggestParameters();
+θR ←R(θ, τi) ;
+// Low-rank approximation
+θRQ ←Q(θR, ∆i) ;
+// Quantization
+if |Loss(θRQ) −Loss(θ)| < ϵ then
+compressed_size ←compress(θRQ);
+if compressed_size < best_compressed_size then
+best_compressed_size ←compressed_size;
+end
+BO.UpdateModel(τi, ∆i, compressed_size);
+else
+BO.UpdateModel(τi, ∆i, ∞) ;
+// Penalize invalid solutions
+end
+end
+return best_compressed_size
+5. Experiments
+To study the complexity dynamics of networks transitioning from memorizing to generalizing solutions,
+we adopt the “grokking” tasks first reported in Power et al. (2022). These are a set of modular arithmetic
+tasks which networks easily over-fit, quickly achieving zero training error while test error remains large,
+suggesting memorization of the training examples. After many further steps of gradient descent after
+over-fitting, networks suddenly generalize and achieve perfect test accuracy. Although grokking is a sign of
+improperly regularized training, the extended delay between memorization and generalization is convenient
+for understanding complexity dynamics, and their relationship with generalization.
+We demonstrate a regularizer, Lreg on the grokking tasks and show that 1) it causes grokking 2) it results
+in lower complexity networks than weight decay alone, the most widely-used regularization method, as
+measured by our complexity metric.
+We reproduce a subset of the grokking experiments first reported in Power et al. (2022). Our training tasks
+all consist of learning a binary operation mod a prime number p = 113. For each binary operation we construct
+a dataset of equations of the form ⟨x⟩⟨op⟩⟨y⟩⟨=⟩⟨x◦y⟩, where ⟨a⟩stands for the token corresponding to element
+a. We train standard decoder-only transformers with a single layer for mod addition and multiplication, and
+two layers for mod subtraction and division. Further training details can be found in the appendix. We use
+Algorithm 1 to compute complexity upper-bounds on the coarse-grained models. The final compression step
+is performed by bzip2, an off-the-shelf compression utility.
+11
+
+[[p.12]]
+First, we establish that grokking occurs in all regularized models, and does not occur in unregularized
+models in Appendix Figure A.10. Next, we plot accuracy and complexity together for the regularized models
+in Fig 2, which shows our main result: as expected from Occam’s Razor, complexity is maximized during
+memorization and falls during generalization, demonstrating a clear complexity phase transition. In contrast,
+Fig 3 demonstrates that without regularization, models tend to stay in the high-complexity memorization
+regime indefinitely. Next, we plot algorithmic rate–distortion curves of best fit in Fig 4. We fit curves of the
+form y = a log(x) + b, and display R2 values in the legend. These curves show how lossy model compression
+trades off with lossless data compression for the converged models at varying distortion bounds. Fig 5 shows
+how the complexity dynamics change under varying distortion levels ϵ: we see that as the distortion bound is
+loosened (larger ϵ), the corresponding complexity falls for the same model, as expected from the theory of
+rate–distortion.
+Plotting the generalization bound from Eqn. 4, we see in Fig 6 the models trained with our regularizer
+come closest to a non-trivial generalization bound: they achieve the least sum of data entropy and model
+complexity. Fig A.11 in the appendix plots the total description length of the dataset under each model,
+which mirrors the generalization bound.
+6. Conclusion
+Just as physical systems can transition between distinct phases of matter, we show that learning systems
+can transition between distinct phases characterized by the complexity of their internal representations. We
+suggest that a complexity phase transition is the central mechanism driving the grokking phenomenon, in
+contrast to prior works which focus on more specific signatures such as weight norms (Varma et al., 2023) or
+linear structure (Liu et al., 2022a). We justify our analysis on theoretical grounds by linking complexity to
+generalization through formal statistical generalization bounds (Lotfi et al., 2024). From this perspective, we
+can see that small weight norms or linear structure are different ways for networks to be simple, but these
+metrics alone are insufficient explanations since complexity can emerge through a variety of mechanisms. For
+example, we showed how the effective rank of the network is one means by which complexity can emerge,
+which we penalize through the spectral entropy measure we introduced in Section 4.2.
+The distinctive separation between the memorizing and generalizing phases makes the grokking phe-
+nomenon an ideal model system to initiate the study of complexity phase transitions in learning systems. A
+related pathological phenomenon observed in learning systems is double descent (Nakkiran et al., 2019), in
+which test error first falls, then rises, then falls again as a function of model size, with training steps fixed.
+A unified theory of complexity and generalization should predict when and under which conditions such
+training dynamics occur, and may suggest avenues for further progress in the theory of machine learning.
+Generalizing our results to account for arbitrary learning systems could lead to a deeper understanding of
+the interplay between optimization dynamics, the loss landscape, data, model capacity, and complexity.
+Equipped with such a theory, practitioners could predict the performance of machine learning systems
+before running costly experiments, and insights gained from a more complete theory of machine learning
+could enable new breakthroughs in our understanding of complex systems more broadly. The emerging field
+of algorithmic thermodynamics (Ebtekar and Hutter, 2025; Baez and Stay, 2012; Kolchinsky and Wolpert,
+2020) provides a promising mathematical and computational framework to analyze these systems.
+The study of phase transitions in learning systems provides a window into fundamental questions about
+the nature of generalization and the emergence of structure in dynamical systems. The rise and fall of
+complexity we report in this work is conjectured to be a generic property of certain complex dynamical
+systems (Aaronson et al., 2014), and understanding its origin in greater detail could help explain not only
+the emergence of abstraction and generalization in learning systems, but also the apparent complexity we
+observe in the natural world more broadly. Machine learning systems such as neural networks are convenient
+model complex systems to study from a theoretical perspective due to their transparency and controllability,
+and the study of their complexity-theoretic properties is a promising avenue for further research.
+12
+
+[[p.13]]
+Acknowledgments
+The authors thank Jasmine Brewer and Andrew P. Turner for valuable discussions that strengthened this
+work.
+Funding
+This work was supported by the EPSRC Programme Grant “From Sensing to Collaboration” (EP/V000748/1).
+Branton DeMoss was supported by an AWS Lighthouse Scholarship.
+References
+A. Power, Y. Burda, H. Edwards, I. Babuschkin, V. Misra, Grokking: Generalization beyond overfitting on small algorithmic
+datasets, ArXiv abs/2201.02177 (2022).
+S. Aaronson, S. M. Carroll, L. Ouellette, Quantifying the rise and fall of complexity in closed systems: The coffee automaton,
+2014. URL: https://arxiv.org/abs/1405.6903. arXiv:1405.6903.
+J. Rissanen, Modeling by shortest data description*, Autom. 14 (1978) 465–471.
+C. E. Shannon, A mathematical theory of communication, Bell Syst. Tech. J. 27 (1948) 623–656.
+V. N. Vapnik, Principles of risk minimization for learning theory, in: Neural Information Processing Systems, 1991.
+P. L. Bartlett, S. Mendelson, Rademacher and gaussian complexities: Risk bounds and structural results, J. Mach. Learn. Res.
+3 (2003) 463–482.
+V. N. Vapnik, A. Chervonenkis, On the uniform convergence of relative frequencies of events to their probabilities, 1971.
+Z. Liu, O. Kitouni, N. Nolte, E. J. Michaud, M. Tegmark, M. Williams, Towards understanding grokking: An effective theory of
+representation learning, ArXiv abs/2205.10343 (2022a).
+Z. Liu, E. J. Michaud, M. Tegmark, Omnigrok: Grokking beyond algorithmic data, ArXiv abs/2210.01117 (2022b).
+V. Varma, R. Shah, Z. Kenton, J. Kram’ar, R. Kumar, Explaining grokking through circuit efficiency, ArXiv abs/2309.02390
+(2023).
+N. Nanda, L. Chan, T. Lieberum, J. Smith, J. Steinhardt, Progress measures for grokking via mechanistic interpretability,
+ArXiv abs/2301.05217 (2023).
+P. Nakkiran, G. Kaplun, Y. Bansal, T. Yang, B. Barak, I. Sutskever, Deep double descent: where bigger models and more data
+hurt, Journal of Statistical Mechanics: Theory and Experiment 2021 (2019).
+J. Kaplan, S. McCandlish, T. Henighan, T. B. Brown, B. Chess, R. Child, S. Gray, A. Radford, J. Wu, D. Amodei, Scaling laws
+for neural language models, 2020. URL: https://arxiv.org/abs/2001.08361. arXiv:2001.08361.
+T. Henighan, J. Kaplan, M. Katz, M. Chen, C. Hesse, J. Jackson, H. Jun, T. B. Brown, P. Dhariwal, S. Gray, C. Hallacy,
+B. Mann, A. Radford, A. Ramesh, N. Ryder, D. M. Ziegler, J. Schulman, D. Amodei, S. McCandlish, Scaling laws for
+autoregressive generative modeling, ArXiv abs/2010.14701 (2020).
+S. Lotfi, M. Finzi, Y. Kuang, T. G. J. Rudner, M. Goldblum, A. G. Wilson, Non-vacuous generalization bounds for large
+language models, ICML 2024 (2024). URL: https://arxiv.org/abs/2312.17173. arXiv:2312.17173.
+M. Goldblum, M. Finzi, K. Rowan, A. G. Wilson, The no free lunch theorem, kolmogorov complexity, and the role of inductive
+biases in machine learning, ArXiv abs/2304.05366 (2023).
+J. Langford, M. Seeger, Bounds for averaging classifiers., Carnegie Mellon (2001). URL: https://www.cs.cmu.edu/~jcl/papers/
+averaging/averaging_tech.pdf.
+M. Li, P. M. B. Vitányi, An introduction to kolmogorov complexity and its applications, in: Graduate Texts in Computer
+Science, 1993.
+Y. Blau, T. Michaeli, Rethinking lossy compression: The rate-distortion-perception tradeoff, in: International Conference on
+Machine Learning, 2019.
+N. K. Vereshchagin, P. M. B. Vitányi, Rate distortion and denoising of individual data using kolmogorov complexity, IEEE
+Transactions on Information Theory 56 (2004) 3438–3454.
+P. Micikevicius, S. Narang, J. Alben, G. F. Diamos, E. Elsen, D. García, B. Ginsburg, M. Houston, O. Kuchaiev, G. Venkatesh,
+H. Wu, Mixed precision training, ArXiv abs/1710.03740 (2017).
+S. Ma, H. Wang, L. Ma, L. Wang, W. Wang, S. Huang, L. Dong, R. Wang, J. Xue, F. Wei, The era of 1-bit llms: All large
+language models are in 1.58 bits, ArXiv abs/2402.17764 (2024).
+G. E. Hinton, D. van Camp, Keeping the neural networks simple by minimizing the description length of the weights, in:
+Annual Conference Computational Learning Theory, 1993.
+J. E. Hu, Y. Shen, P. Wallis, Z. Allen-Zhu, Y. Li, S. Wang, W. Chen, Lora: Low-rank adaptation of large language models,
+ArXiv abs/2106.09685 (2021).
+T. Dettmers, A. Pagnoni, A. Holtzman, L. Zettlemoyer, Qlora: Efficient finetuning of quantized llms, ArXiv abs/2305.14314
+(2023).
+C. Li, H. Farkhoor, R. Liu, J. Yosinski, Measuring the intrinsic dimension of objective landscapes, ArXiv abs/1804.08838 (2018).
+A. Aghajanyan, L. Zettlemoyer, S. Gupta, Intrinsic dimensionality explains the effectiveness of language model fine-tuning,
+ArXiv abs/2012.13255 (2020).
+13
+
+[[p.14]]
+O. Roy, M. Vetterli, The effective rank: A measure of effective dimensionality, 2007 15th European Signal Processing Conference
+(2007) 606–610.
+A. Ebtekar, M. Hutter, Foundations of algorithmic thermodynamics, Phys. Rev. E 111 (2025) 014118. URL: https://link.aps.
+org/doi/10.1103/PhysRevE.111.014118. doi:10.1103/PhysRevE.111.014118.
+J. Baez, M. Stay, Algorithmic thermodynamics, Mathematical Structures in Computer Science 22 (2012) 771–787. doi:10.1017/
+S0960129511000521.
+A. Kolchinsky, D. H. Wolpert, Thermodynamic costs of turing machines, Phys. Rev. Res. 2 (2020) 033312. URL: https:
+//link.aps.org/doi/10.1103/PhysRevResearch.2.033312. doi:10.1103/PhysRevResearch.2.033312.
+Appendix A. Appendix
+Algorithm 2: Complexity by Quantization
+Data: params, epsilon
+Result: best_complexity
+best_complexity ←compress(params);
+for bin_sizing from small to large do
+quantized_params ←Quantize(params, bin_sizing);
+if |Loss(quantized_params) −Loss(params)| < ϵ then
+best_complexity ←min(compress(quantized_params), best_complexity);
+end
+end
+return best_complexity
+Table A.1: Hyperparameters
+Description
+Symbol
+Value
+Modulus
+p
+113
+Dataset size
+N
+p2 = 12769
+Modular arithmetic tasks
+{+, ×, −, ÷}
+-
+Train data fraction per task
+-
+(+, × : 20%), (−, ÷ : 30%)
+Transformer layers
+nlayers
+(+, × : 1), (−, ÷ : 2)
+Transformer hidden dimension
+dmodel
+128
+Transformer heads dimension
+dhead
+32
+Transformer head count
+nhead
+4
+Transformer MLP dimension
+dmlp
+512
+Noise regularization scale
+δ
+(+, × : 10−2), (−, ÷ : 10−3)
+Spectral entropy scalar
+β
+10−1
+Optimizer
+-
+AdamW
+Weight decay scalar
+-
+1
+Learning rate
+-
+10−3
+14
+
+[[p.15]]
+Figure A.7: Complexity estimates using quantization coarse-graining alone, according to Algorithm 2. Detecting the complexity
+dynamics requires relatively tight complexity bounds. While we see a similar rise and fall pattern in the regularized models of
+the top row, this method fails to distinguish these dynamics in the weight decayed models in the subtraction and addition. Note
+that the complexity bounds are about two times worse than those achieved by the spectral method in Fig 2.
+15
+
+[[p.16]]
+Figure A.8: Effective rank (rankeff = eHsvd) of models throughout training. We see that the regularized models fall in effective
+rank when generalizing, while the unregularized model remains near full rank throughout training. Our regularizer explicitly
+penalizes this measure, and results in both the lowest rank and most compressible model amongst those we study.
+16
+
+[[p.17]]
+Figure A.9: In this figure, we simply plot the naïve bzip2 compression of the model weights without any coarse-graining (note
+the y-axis scales). The range of variation in these complexity estimates is very small throughout training—if we plotted it on
+the same scale as other complexity plots, it would simply look like a flat line from the starting estimate. The dynamics here
+may correspond to weight patterns induced by the different regularizers that the compression algorithm is particularly suited or
+unsuited to compressing. Intriguingly, the dips in the complexity bounds of the regularized models around 103 steps corresponds
+to generalization, giving some slight hint that some change has occurred in the model. To fully reveal this phenomenon, the
+coarse-graining procedure is required.
+17
+
+[[p.18]]
+Figure A.10: Test and train accuracy vs steps. Grokking occurs in all regularized models, and does not occur in unregularized
+models. We plot the mean over six seeds, and shade the std. error.
+18
+
+[[p.19]]
+Figure A.11: Total description length (complexity + entropy) vs training steps. Models trained with our regularization (red)
+have a smaller total description length compared to baselines. The unregularized model collapses during memorization in the
+subtraction and division tasks. Apparent complexity computed for ϵ = 1.
+19

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doshi et al.（损坏数据）｜论文详情｜Grokking 研究导读</title>
+<meta name="description" content="To grok or not to grok: Disentangling generalization and memorization on corrupted algorithmic datasets（Darshil Doshi 等 4 人，2023）的中文导读：研究问题、原理推导、证据与复现、结论局限、论文关系与原文定位。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script defer src="../assets/js/site.js?v=20261224"></script>
+
+</head>
+<body>
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="../index.html" aria-label="返回首页">
+      <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+        <path d="M1 8 H18 L27 23" fill="none" stroke="#C64B12" stroke-width="2.6"/>
+        <path d="M1 14 H22" fill="none" stroke="#3A6EA5" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="logo-text">Grokking 研究导读</span>
+        <span class="logo-sub">PHASE TRANSITION LAB NOTES</span>
+      </span>
+    </a>
+    <button class="btn-mini nav-toggle" aria-expanded="false" aria-controls="mainnav" onclick="
+      const n=document.getElementById('mainnav');const o=n.classList.toggle('open');
+      this.setAttribute('aria-expanded',o);">菜单</button>
+    <nav class="main" id="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../pages/route-beginner.html">入门路线</a>
+      <a href="../pages/topics.html">研究专题</a>
+      <a href="../pages/papers.html">论文索引</a>
+      <a href="../pages/figures.html">机制与实验</a>
+      <a href="../pages/timeline.html">时间线</a>
+      <a href="../pages/glossary.html">术语表</a>
+      <a href="../pages/about.html">关于与资料</a>
+    </nav>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="搜索论文 / 术语…"
+             autocomplete="off" aria-label="站内搜索"
+             data-rel="../">
+      <div class="search-results" id="search-results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="../index.html">首页</a><span class="sep">›</span><a href="../pages/papers.html">论文索引</a><span class="sep">›</span>Doshi et al.（损坏数据）
+  <span class="sep">›</span><a href="../pages/topic-phenomena.html">现象与条件</a><span class="sep">/</span><a href="../pages/topic-delay.html">为什么泛化会延迟</a>
+</nav>
+
+<h1>
+  Grok 还是不 Grok：在损坏算法数据集上 disentangle 泛化与记忆
+  <span class="en-title">To grok or not to grok: Disentangling generalization and memorization on corrupted algorithmic datasets</span>
+</h1>
+
+<div class="badges">
+  
+  <span class="badge b-teal">本站已深读</span>
+  
+  <a class="badge b-train" href="../pages/topic-phenomena.html" style="text-decoration:none">现象与条件</a><a class="badge b-train" href="../pages/topic-delay.html" style="text-decoration:none">为什么泛化会延迟</a>
+  
+  <span class="badge">ICLR 2024</span>
+  <span class="badge b-amber">难度：进阶</span>
+</div>
+
+<div class="specimen" aria-label="论文元数据（已联网核验）">
+  <div class="spec-row"><span class="spec-key">作者</span><span class="spec-val">Darshil Doshi, Aritra Das, Tianyu He, Andrey Gromov</span></div>
+  <div class="spec-row"><span class="spec-key">年份 / 状态</span><span class="spec-val">2023 · ICLR 2024 · arXiv v2（本地）= 线上最新 v2</span></div>
+  
+  <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2310.13061">https://arxiv.org/abs/2310.13061</a> · <a href="https://arxiv.org/pdf/2310.13061v2">PDF 原文</a></span></div>
+  
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2310.13061_to-grok-or-not-Doshi2023.pdf</code>（29 页）· <a href="../../2310.13061_to-grok-or-not-Doshi2023.pdf">打开本地 PDF</a></span></div>
+  
+</div>
+
+<div class="paper-layout">
+  <div class="paper-main">
+    
+    <div class="quiz" style="border-style:solid;border-left:3px solid var(--test)">
+      <div class="quiz-q">这篇论文要回答的问题</div>
+      <p style="margin-bottom:0">训练数据里混入错误标签，网络还 grok 吗？这篇 ICLR 论文系统扫描噪声比例，发现泛化与记忆可以共存也可以分离——『to grok or not』取决于噪声结构与正则强度。</p>
+    </div>
+    
+    <h2 id="sec-1"><span class="sec-no">§1</span>研究问题与贡献</h2>
+<p><strong>空缺</strong>：真实标注数据必含噪声标签；「网络是记住了噪声还是理解了规则」在自然设定下不可辨。马里兰大学的 ICLR 2024 论文选择<strong>可解析可分</strong>的设定：MLP 与 transformer 在模算术任务上，以比例 ξ·100% 的标签被腐蚀（训练集中部分模运算结果错误）；泛化表征与记忆表征<strong>解析可分</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2310.13061v2#page=1">p.1</a></span> 摘要）。</p>
+<p><strong>四种结果</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2310.13061v2#page=1">p.1</a></span> 摘要 (i)–(iv)）：
+(i) 网络可以<strong>记住腐蚀标签</strong>并在未腐蚀数据集上保持某种泛化；
+(ii) 网络也可以在优化中<strong>忽略腐蚀数据</strong>、达到 100% 准确率（真规则泛化）；
+(iii) 有正则时出现特征签名：<strong>训练准确率突然从 100% 跳到 100(1−ξ)%</strong>——网络学会真规则后「拒绝」腐蚀标签，训练准确率降到未腐蚀比例（<span class="ref"><a href="https://arxiv.org/pdf/2310.13061v2#page=1">p.1</a></span>：「train accuracy suddenly jumps from 100% to 100(1−ξ)%」）；
+(iv) 正则方法的作用<strong>机制上可解释</strong>：weight decay 与 dropout 迫使<strong>所有</strong>神经元学习泛化表征，而 BatchNorm 使该效应<strong>去放大</strong>（de-amplifies）（<span class="ref"><a href="https://arxiv.org/pdf/2310.13061v2#page=1">p.1</a></span>）。</p>
+<p><strong>架构</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2310.13061v2#page=2">p.2</a></span>）：两层 MLP；输入为左右嵌入拼接 $(e_m \oplus e_n)\in\mathbb{R}^{2p}$；$W_{in}\in\mathbb{R}^{N\times 2p}$、$W\in\mathbb{R}^{p\times N}$；任务表述为分类（<span class="ref"><a href="https://arxiv.org/pdf/2310.13061v2#page=2">p.2</a></span>）。泛化表征的定性理解沿用 Nanda et al. 2023 / Liu et al.（<span class="ref"><a href="https://arxiv.org/pdf/2310.13061v2#page=2">p.2</a></span>）。</p>
+<h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
+<p><strong>噪声即额外记忆样本</strong>：腐蚀标签要求网络为同一 $(a,b)$ 存两个矛盾答案 → 记忆容量需求增加；wd 压力下高范数的「噪声成分」先被剪枝 → 泛化成分存活。ξ 跨过临界值时发生「grok or not」相变。</p>
+<div class="site-math"><span class="math-kind">本站补充推导 · 100(1−ξ)% 签名的手算</span>
+<p>训练集大小 $N$，其中腐蚀样本 $\xi N$ 个。网络若完全学到真规则：对 $(1-\xi)N$ 个干净样本预测正确、对 $\xi N$ 个腐蚀样本预测「真值」而非「标注值」→ 训练准确率 $=(1-\xi)N/N = 100(1-\xi)\%$。若网络选择记忆：全部 $N$ 个标注都对 → 100% 训练准确率、但测试（未腐蚀）准确率崩。故「训练准确率从 100% **下降**到 $100(1-\xi)\%$」是**泛化发生**的签名——训练准确率下降反而变好，这是噪声设定下最干净的判据反转（<span class="ref"><a href="https://arxiv.org/pdf/2310.13061v2#page=1">p.1</a></span>）。ξ 的读取：由跳变终值直接估出腐蚀比例。</p>
+</div>
+
+<p><strong>正则的机制分层</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2310.13061v2#page=1">p.1</a></span>）：wd/dropout 作用于<strong>所有神经元</strong>的表征形成（迫使每神经元学泛化基）；BatchNorm 的去放大效应提示「归一化改变表征放大力」是另一条独立旋钮——与 Hu（归一化消除 detour 态）呼应。</p>
+<h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
+<ul>
+<li><strong>ξ 扫描 + 可分表征追踪</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2310.13061v2#page=1">p.1</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2310.13061v2#page=2">p.2</a></span>）；</li>
+<li><strong>100→100(1−ξ)% 跳变签名</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2310.13061v2#page=1">p.1</a></span>）；</li>
+<li><strong>wd/dropout/BatchNorm 机制对照</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2310.13061v2#page=1">p.1</a></span> 摘要 (iv)；<span class="ref"><a href="https://arxiv.org/pdf/2310.13061v2#page=2">p.2</a></span> Fig.2b「Adding weight decay」）；</li>
+<li><strong>周期性表征示例</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2310.13061v2#page=3">p.3</a></span>：行向量 $U_k\cdot$ 前后对比）；</li>
+<li><strong>原文未报告</strong>：ξ 临界的解析标度律；transformer 设定与 MLP 设定的定量差异汇总。</li>
+</ul>
+<h2 id="sec-4"><span class="sec-no">§4</span>结论与局限</h2>
+<p><strong>结论</strong>：<span class="badge b-teal">原文实验</span> + 解析可分设定。噪声不消除 grokking 但移动其临界点；记忆/泛化可 disentangle；正则作用机制分层。</p>
+<p><strong>适用条件</strong>：合成噪声（非自然噪声结构/偏差）；模算术任务族；ξ 为均匀腐蚀模型。</p>
+<h3 id="sec-5">自测题</h3>
+<p><strong>问</strong>：ξ 临界值随 wd 如何移动？
+<strong>答</strong>：wd 越大越能剪掉噪声记忆成分 → 临界 ξ 右移（更多噪声下仍能 grok）——与 Varma 效率叙事一致；<span class="ref"><a href="https://arxiv.org/pdf/2310.13061v2#page=1">p.1</a></span> 的 wd/dropout 全神经元效应支持该方向。</p>
+<h2 id="sec-6"><span class="sec-no">§5</span>论文关系</h2>
+<p><strong>明确引用</strong>：引用 Power（离群点初步实验——本文是其严格化）、Nanda/Liu（可分表征传统）、Gromov。</p>
+<p><strong>编辑归类</strong>：「现象与条件」家族的噪声条目；与 Power 附录 A.4、Charton 重复样本、Zhu 临界规模构成「数据质量/构成旋钮」四联；100(1−ξ)% 签名被本站入门路线 §2 引为「判据反转」实例。</p>
+    
+
+    
+    <h2 id="locate"><span class="sec-no">§L</span>原文定位</h2>
+    <p class="fig-cap">页码口径说明：「文件页序」= 本地 PDF 的物理页；「印刷页码」= 论文自身页脚编号。两者不一致时以括号注明。链接指向 arXiv 原文对应页（浏览器 PDF 片段定位）。</p>
+    <div class="table-scroll locate">
+    <table class="data">
+      <thead><tr><th>结论 / 细节</th><th>位置</th><th>证据类型</th><th>原文</th></tr></thead>
+      <tbody>
+      
+      <tr>
+        <td>三阶段定义：记忆（训练损失降、测试不动）→平台（双停滞）→泛化（测试骤升）；困惑主要在平台期</td>
+        <td><span class="ref">§1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2310.13061v2#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Fig. 1 示例曲线：训练损失 1000 epoch 内近零；1000–4000 epoch 停滞；4000–8000 epoch 测试准确率收敛</td>
+        <td><span class="ref">Fig. 1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2310.13061v2#page=2">PDF 第 2 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>§4 系统梳理 11 种解释：Stumbling in the Dark、LU 机制、Slingshot、Kernel/Rich、Low Complexity、Competing Sub-Networks、Maximal Margin、Different Convergence Rates、Detour States、Good Representation、Numerical Stability（+Summary）</td>
+        <td><span class="ref">§4.1–4.12</span></td>
+        <td><span class="badge b-train">编辑归类</span></td>
+        <td><a href="https://arxiv.org/pdf/2310.13061v2#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Barak et al. 对 Stumbling in the Dark 的五项反证：无幸运初始化、无更快轨迹、收敛时间不服从幂律、多副本不加速、存在持续改善的隐藏进度</td>
+        <td><span class="ref">§4.1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2310.13061v2#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>许可：CC BY-NC-ND 4.0（据首页声明）；ACM Comput. Surv. 58(13) Art. 327, June 2026, DOI 10.1145/3814603</td>
+        <td><span class="ref">首页脚注 + ACM Reference Format</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2310.13061v2#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      </tbody>
+    </table>
+    </div>
+    
+  </div>
+
+  <aside class="toc" aria-label="本页目录">
+    <div class="toc-title">本页目录</div>
+    <a class="" href="#sec-1">§1研究问题与贡献</a>
+<a class="" href="#sec-2">§2原理与推导</a>
+<a class="" href="#sec-3">§3证据与复现</a>
+<a class="" href="#sec-4">§4结论与局限</a>
+<a class="l3" href="#sec-5">自测题</a>
+<a class="" href="#sec-6">§5论文关系</a>
+    
+    <div class="toc-title" style="margin-top:1.2rem">相关交互实验</div>
+    
+  </aside>
+</div>
+
+<nav class="pager" aria-label="前后篇">
+  <a href="../pages/paper-2310-06110-lazy-to-rich-kumar2023.html"><span class="pager-dir">← 上一篇（按 arXiv 号/年份）</span>Kumar et al.（lazy→rich）</a>
+  <a href="../pages/paper-2310-16441-linear-estimators-levi2023.html" style="text-align:right"><span class="pager-dir">下一篇 →</span>Levi et al.（线性估计器）</a>
+</nav>
+
+</main>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div>
+      <strong>Grokking 研究导读与机制实验室</strong><br>
+      基于本地 55 篇 PDF 资料库构建 · 资料核验日期 2026-12-24<br>
+      正文为本站原创中文讲解；论文原文版权归原作者。原 PDF 仅在本地目录保存，本站不随附分发。
+    </div>
+    <div>
+      构建与验证说明见 <a href="../README.md">website/README.md</a><br>
+      <a href="../pages/about.html">方法论与来源标注</a> ·
+      <a href="../docs/PROGRESS.md">进度日志</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

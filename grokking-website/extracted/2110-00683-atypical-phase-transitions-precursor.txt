@@ -1,0 +1,4895 @@
+
+[[p.1]]
+Learning through atypical ”phase transitions” in overparameterized neural networks
+Carlo Baldassi,1 Clarissa Lauditi,2 Enrico M. Malatesta,1 Rosalba Pacelli,2 Gabriele Perugini,1 and Riccardo Zecchina1
+1Artiﬁcial Intelligence Lab, Bocconi University, 20136 Milano, Italy
+2Department of Applied Science and Technology, Politecnico di Torino, 10129 Torino, Italy
+(Dated: June 14, 2022)
+Current deep neural networks are highly overparameterized (up to billions of connection weights) and nonlin-
+ear. Yet they can ﬁt data almost perfectly through variants of gradient descent algorithms and achieve unexpected
+levels of prediction accuracy without overﬁtting. These are formidable results that defy predictions of statistical
+learning and pose conceptual challenges for non-convex optimization. In this paper, we use methods from
+statistical physics of disordered systems to analytically study the computational fallout of overparameterization
+in non-convex binary neural network models, trained on data generated from a structurally simpler but “hidden”
+network. As the number of connection weights increases, we follow the changes of the geometrical structure of
+diﬀerent minima of the error loss function and relate them to learning and generalization performance. A ﬁrst
+transition happens at the so-called interpolation point, when solutions begin to exist (perfect ﬁtting becomes
+possible). This transition reﬂects the properties of typical solutions, which however are in sharp minima and
+hard to sample. After a gap, a second transition occurs, with the discontinuous appearance of a diﬀerent kind
+of “atypical” structures: wide regions of the weight space that are particularly solution-dense and have good
+generalization properties. The two kinds of solutions coexist, with the typical ones being exponentially more
+numerous, but empirically we ﬁnd that eﬃcient algorithms sample the atypical, rare ones. This suggests that the
+atypical phase transition is the relevant one for learning. The results of numerical tests with realistic networks
+on observables suggested by the theory are consistent with this scenario.
+Machine learning has recently advanced in a totally unex-
+pected way thanks to deep learning (DL), reaching unprece-
+dented performance in many ﬁelds of data-driven research and
+applications. Impressive spin-oﬀs are emerging not only in
+technological applications but also in a wide variety of basic
+scientiﬁc ﬁelds, from molecular biology and language process-
+ing, to the solution of partial diﬀerential equations for the study
+of materials and ﬂuids, to name a few recent examples. At the
+same time theoretical research is trying to build a unifying
+framework that explains deep learning performance, enables
+its development based on ﬁrst principles, and paves the way
+towards interdisciplinary methodological and modeling con-
+nections, including computational neuroscience.
+Among the most disruptive aspects of deep learning mod-
+els are their highly overparameterized and non-convex nature.
+Both of these aspects are a common trait of all the DL mod-
+els and have led to unexpected results for classical statistical
+learning theory and non-convex optimization. Current deep
+neural networks (DNN) are composed of millions (or even bil-
+lions) of connection weights and the learning process seeks to
+minimize the number of classiﬁcation errors made by the DNN
+over a training set. This optimization problem is highly non-
+convex, and learning algorithms need to eﬃciently ﬁnd good
+minima in a space of extremely high dimensionality without
+being trapped in local minima or saddle points for long times.
+Good minima are those that have good generalization capa-
+bilities, namely that do not suﬀer from overﬁtting given the
+inherent noisiness in the data and the huge number of param-
+eters that can be adjusted. Surprisingly, this goal can often be
+achieved by relatively simple algorithms based on variants of
+the gradient descent method.
+We are thus facing of two conceptually stimulating facts: (i)
+highly expressive neural network models can ﬁt the training
+data via simple variants of algorithms originally designed for
+convex optimization; (ii) even if trained with little control over
+their statistical complexity, these models achieve high levels
+of prediction accuracy, contrary to what classical statistical
+intuitions (such as the bias-variance tradeoﬀ) would suggest.
+In this paper, we focus on the computational fallout of over-
+parameterization in non-convex models. As the number of
+parameters increases, we study the changes in the geometric
+structure of the diﬀerent minima of the error loss function and
+we relate this to learning performance.
+Intuitively, one might be tempted to think that non-convex
+neural network models become eﬀectively convex (with most
+of the weight volume of the minima associated to wide, acces-
+sible ones) when the number of weights becomes suﬃciently
+large relative to the number of data to be classiﬁed. We will
+show analytically that this is not the case already in a sim-
+ple one-layer binary weights overparametrized model. To the
+contrary, we ﬁnd that an exponential number of sharp, iso-
+lated solutions with poor generalization properties exist even
+for very high levels of overparameterization. Indeed, these
+kind of solutions are by far in the majority, and algorithms that
+sample solutions with a ﬂat measure ﬁnd these typical ones (al-
+most surely, in the limit of large system sizes); however, they
+also take an exponential amount of time in doing so. Thus, in
+practice, these typical solutions can only be found empirically
+in rather small networks. Eﬃcient algorithms, that scale poly-
+nomially with the size of the problem, sample instead from
+wide regions of the space of the weights that are particularly
+dense with solutions and have good generalization properties.
+Both kinds of solutions have been studied in simpler, non-
+overparameterized models, using tools from statistical physics
+of disordered systems: the typical solutions are the equilibrium
+ones [1, 2], and the atypical, highly entropic ones can be
+described by a large deviation technique [3–8] or by using a
+robustness bias [9]. Those techniques are non-rigorous, but a
+arXiv:2110.00683v2  [cs.LG]  11 Jun 2022
+
+[[p.2]]
+2
+few rigorous conﬁrmation of some of the ﬁndings have been
+obtained [10–12].
+Here, we extend those techniques to the study of the eﬀect of
+overparameterization. We show that, contrary to what happens
+in overparameterized convex models, there are two transition
+points, separated by a gap. The ﬁrst one is the information-
+theoretic interpolation threshold of the model: this is the point
+when zero-error solutions appear and perfect ﬁtting of the data
+becomes possible. This point is obtained from an equilibrium
+computation and thus it is related to the typical, basically inac-
+cessible solutions. The second transition point coincides with
+the sharp appearance of the highly locally entropic atypical so-
+lutions, that are attractive to learning algorithms. These dense
+regions stem from the development of new solutions which
+connect the preexisting ones.
+We shall call this second transition the Local Entropy (LE)
+transition. This type of phase transition is not usually encoun-
+tered in statistical physics, as it is driven by the appearance of
+rare structures in the solution space. Still it can be of basic
+relevance for learning processes (even very simple ones) that
+are not bound to try to sample from the dominating set of
+minima (i.e. are not designed to have the Gibbs distribution
+as stationary probability measure). This is indeed the case for
+all algorithms used for learning, which are subject to external
+perturbations, use ad hoc loss functions, and adopt peculiar
+optimization and initialization strategies, see also ref. [13].
+Interestingly, the phase transitions to rare states have simi-
+larities to the localization phase transitions that are well known
+in quantum mechanics [14]. This fact is also consistent with
+the eﬀectiveness of quantum annealing for learning problems
+similar to those discussed in this paper [15].
+The paper is organized as follows. In sec. I we review some
+related literature, and introduce some basic non-convex ana-
+lytically tractable versions of the random features models. In
+sec. II we study analytically the geometric structure of the
+loss landscape, derive Bayesian generalization bounds and the
+phase diagram for the interpolation and LE transitions.
+In
+sec. III, we report the results of numerical experiments on pro-
+gressively less idealized and more realistic settings, validating
+the analytical ﬁndings, and conﬁrming in particular that when
+the training algorithms start to be able to ﬁt the data, they have
+already passed the interpolation point, and that they sample
+wide minima.
+I.
+NON-CONVEX OVERPARAMETERIZED NEURAL
+CLASSIFIERS
+Related work. The eﬀects of overparameterization and the
+interpolation threshold have been recently studied in convex
+neural classiﬁers in which the input data are projected in a ar-
+bitrarily high dimensional space. These models are variants of
+the Random Features Model (RFM) which was ﬁrst introduced
+as a tool to accelerate the training of Kernel machines [16–18].
+More recently, the observation [19] that inﬁnitely wide neu-
+ral networks operate in the so-called “lazy regime”, where the
+weights do not change much from their initial values during the
+gradient descent training dynamics, suggested that the behav-
+ior of neural networks can be approximated to some extent by
+random feature models, where the randomness in the features
+comes from the random initialization of the network weights
+(see for example [20] for a recent review). In the absence of
+speciﬁc regularization controls and for a given training set, as
+the size of the model increases the training and testing errors
+tend, initially, to decrease jointly. When the training error is
+about to reach perfect interpolation of the data, the test error
+begins to increase, giving rise to the famous U-shaped curve
+that describes the so called bias-variance trade-oﬀin classical
+statistics. Not without surprise, if we keep adding parameters
+to the model, the test error behaves in a non-monotonic way:
+when the model exceeds the interpolation threshold, the train-
+ing error remains zero and the test error starts to fall again,
+and tends to an absolute minimum in the regime of extreme
+overparameterization where the number of parameters is much
+larger than the number of samples. This phenomenon, called
+“double-descent” [21, 22], has been studied and reproduced
+in a number of diﬀerent frameworks, ranging from rigorous
+computations [23] to statistical physics computations [24–27]
+in simple models of neural nets, to realistic architectures, see
+for example refs. [28, 29]. Subsequent numerical analysis of
+the Hessian of largely overparameterized models [30] showed
+that minimizers present many ﬂat directions, and that it is not
+hard to ﬁnd a path of zero training error connecting two solu-
+tions [31, 32]. In underparameterized neural networks, on the
+other hand, the authors of [33] showed that the landscape is
+very rough and dynamics is glassy. This led to think that the
+landscape of overparameterized networks where the dynamics
+is not glassy anymore, presents no “poor” minima at all [34].
+According to our analysis, this is not the case. As we antici-
+pated in the introduction, overparametrization has the eﬀect of
+letting those connected regions appear at the LE transition, not
+letting “poor” minima completely disappear. Overparametriz-
+ing the network even further it is possible to increase the size
+of the connected region; “poor” or “sharp” solutions how-
+ever remain the most numerous ones and dominate the Gibbs
+measure.
+Overparameterized non-convex tractable model. Here we
+consider a non-convex RFM for binary classiﬁcation with
+two layers.
+We consider random weights in the ﬁrst layer
+(the “random features”) and a second layer with 𝑁binary
+weights 𝒘∈{−1, 1}𝑁that are learned. Indeed, using binary
+weights suﬃces to make the overall learning problem highly
+non-convex.
+In the model, each pattern 𝝃is generated on a hidden mani-
+fold, of dimension 𝐷, and projected as a pattern ˜𝝃on a visible
+feature space of dimension 𝑁. This models the common sit-
+uation in which the raw input data is highly redundant, and
+its eﬀective dimensionality is much lower. The projection is
+deﬁned by:
+˜𝜉𝑖= 𝜎
+ 
+1
+√
+𝐷
+𝐷
+∑︁
+𝑘=1
+𝐹𝑘𝑖𝜉𝑘
+!
+(1)
+
+[[p.3]]
+3
+where 𝐹is a 𝐷× 𝑁feature matrix and 𝜎(·) is a non-linear
+activation function. In the following we will consider for def-
+initeness 𝜎(𝑥) = sign(𝑥) and a feature matrix of the Gaussian
+Orthogonal Ensemble (GOE) type, i.e. every element of 𝐹
+is a standard normal Gaussian; however our analytical results
+are valid for any 𝜎(·) and every matrix having independent
+random entries with matching ﬁrst and second moments, and
+that satisfy the hypothesis of the Gaussian Equivalence theo-
+rem [23, 24, 26, 35, 36]; see the details in the Supplementary
+Information (SI).
+The corresponding output of the network is:
+𝑦out ≡sign
+ 
+1
+√
+𝑁
+𝑁
+∑︁
+𝑖=1
+𝑤𝑖˜𝜉𝑖
+!
+(2)
+We consider a training set composed of 𝑃= 𝛼𝑁random
+patterns extracted from a standard normal distribution; the la-
+bel 𝑦𝜇corresponding to a given pattern 𝝃𝜇is assigned by
+a “teacher” network having random binary weights 𝒘𝑇∈
+{−1, 1}𝐷as 𝑦𝜇= sign
+
+1
+√
+𝐷
+Í𝐷
+𝑘=1 𝑤𝑇
+𝑘𝜉𝜇
+𝑘
+
+.
+This intends to
+model the situation in which the true labels depend in a simple
+way from a latent representation, to which however the student
+network does not have access. The learning task consists in
+ﬁnding the weights 𝒘that ﬁt all the data in the training set and
+that generalize well on the whole generative model.
+II.
+GEOMETRY OF MINIMA VS
+OVERPARAMETERIZATION: THRESHOLD PHENOMENA
+In the following we consider the primitive loss function that
+counts the number of misclassiﬁed patterns in the training set
+whose stability is greater than a given margin of 𝜅≥0. For
+each pattern, the stability Δ𝜇is deﬁned as the product of the
+pre-activation of the output unit 𝜆𝜇(𝒘) and the binary label of
+pattern 𝑦𝜇= ±1:
+Δ𝜇(𝒘) ≡𝑦𝜇𝜆𝜇(𝒘)
+(3)
+where
+𝜆𝜇(𝒘) ≡
+1
+√
+𝑁
+𝑁
+∑︁
+𝑖=1
+𝑤𝑖˜𝜉𝑖
+(4)
+The loss function per pattern is deﬁned as
+ℓ𝑁𝐸(−Δ𝜇(𝒘); 𝜅) = Θ (−Δ𝜇(𝒘) + 𝜅)
+(5)
+where Θ(·) is the Heaviside step function: Θ (𝑥) = 1 if 𝑥> 0
+and zero otherwise. For 𝜅= 0 this loss reduces to the one that
+counts the number of training errors; with a slight abuse of
+language we call it “number-of-errors loss” even if the margin
+is non-zero. For the analytical study, we will be interested in
+the large-size limit, where our calculations can be performed
+by asymptotic methods: 𝑁, 𝐷, 𝑃→∞while keeping ﬁnite
+the ratios
+𝛼≡𝑃
+𝑁, 𝛼𝑇≡𝑃
+𝐷, 𝛼𝐷≡𝐷
+𝑁,
+(6)
+with 𝛼= 𝛼𝑇𝛼𝐷. In order to compute the typical properties of
+the solution space, the key quantity of interest is the averaged
+free entropy of the model, i.e.
+𝜙=
+lim
+𝑁,𝑃,𝐷→∞
+1
+𝑁⟨ln 𝑍⟩𝜉,𝐹
+(7)
+where we denoted with ⟨•⟩𝜉,𝐹the average over both the pat-
+terns (including the desired outputs and thus the teacher) and
+the features. Here 𝑍denotes the partition function of the model
+which reads
+𝑍(𝛽) =
+∑︁
+𝒘
+𝑒−𝛽Í𝑃
+𝜇=1 ℓ𝑁𝐸(−Δ𝜇(𝒘);𝜅)
+(8)
+For generic 𝛽, 𝑍(𝛽) is the generating function in the variable
+𝑒−𝛽of the number of errors. In the analytical computations
+however we have only considered the large 𝛽limit, where the
+partition function reduces to counting the number of global
+minima, i.e. zero-error conﬁgurations (solutions) when they
+exist:
+𝑍=
+∑︁
+𝒘
+𝑃
+Ö
+𝜇=1
+Θ (Δ𝜇(𝒘) −𝜅) ≡
+∑︁
+𝒘
+X𝜉,𝐹(𝒘; 𝜅)
+(9)
+where X𝜉,𝐹is the indicator function on 𝒘that all patterns are
+being correctly classiﬁed with the required robustness.
+The averages of the logarithm in eq. (7), give access to
+the most probable number of solutions for a randomly cho-
+sen training set, and can be computed by asymptotic methods
+developed in the theory of disordered systems, either the so
+called replica method or the cavity method [37].
+A ﬁrst basic result of the analysis is that, for ﬁxed 𝛼𝑇and
+𝜅, there is an 𝛼max(𝜅, 𝛼𝑇) for which 𝜙≥0, signalling that,
+with high probability, for 𝛼> 𝛼max(𝜅, 𝛼𝑇) solutions with
+stability 𝜅or larger cease to exist. In this context, supposing
+that the learning problem and thus 𝛼𝑇was ﬁxed and that we
+are controlling the degree of overparameterization via 𝛼, the
+“interpolation threshold” 𝛼𝑐(𝛼𝑇) is the value of 𝛼for which
+all solutions disappear, i.e. 𝛼𝑐(𝛼𝑇) = 𝛼max(0, 𝛼𝑇).
+Conversely,
+we
+also
+deﬁne
+the
+maximum
+margin
+𝜅max(𝛼, 𝛼𝑇) for ﬁxed values of 𝛼, 𝛼𝑇as the value of 𝜅for
+which 𝜙= 0. The solutions with maximum margin play a
+central role in our analysis, since they lie in the middle of
+dense regions whose breakup (as 𝛼increases) signals the LE
+phase transition. It is useful to point out that even if the en-
+tropy of the solutions vanishes at 𝜅max, their typical overlap
+(i.e. normalized dot product, also called cosine similarity) is
+still strictly smaller than 1.
+Phase diagram. Before diving into analytical details, we
+anticipate how the geometry of the space of solutions changes
+as we increase the degree of overparameterization. The phase
+diagram of the model is reported in Fig. 1. The plane (𝛼𝑇, 𝛼)
+is divided into three distinct regions:
+(1) an UNSAT region when the value of the density of
+constraints exceeds the interpolation threshold: 𝛼> 𝛼𝑐(𝛼𝑇).
+In this region there exists no conﬁguration of weights that is
+
+[[p.4]]
+4
+0
+0.5
+1
+1.5
+2
+2.5
+0
+5
+10
+15
+20
+T
+c
+U
+UNSAT
+SAT
+SAT/UNSAT
+LE
+E0 = 0, wide minima absent
+E0 = 0, wide minima present
+E0 >0
+N "
+0
+0.05
+0.1
+0.15
+0.2
+0.25
+1
+10
+1/
+LE
+1/
+c
+train error
+1/
+SA
+SBPI
+BNet
+fBP
+Figure 1. SAT/UNSAT interpolation threshold and Local Entropy
+transition versus 𝛼𝑇for the binary non-convex model of random
+features. For 𝛼𝑇→0 we recover the critical capacity [1] and the local
+entropy transition [9] of a non-overparameterized binary perceptron
+trained on random patterns. In the inset we show the training error
+of SA, fBP and SBPI versus the degree of overparameterization 1/𝛼
+for 𝐷= 201 and 𝛼𝑇= 3. Points are averages over 20 independent
+samples (except for fBP where we used 10 samples) and 5 independent
+runs per samples (3 for fBP). None of those algorithms is able to ﬁnd
+solutions for 𝛼> 𝛼LE.
+able to the whole training set. This threshold is independent
+of the learning algorithm, it depends only on the properties of
+the training data and of the architecture. On the other hand
+for 𝛼< 𝛼𝑐(𝛼𝑇) we have a SAT region, so in principle the
+complexity of the model is suﬃcient to learn the data.
+(2) for 𝛼LE(𝛼𝑇) < 𝛼< 𝛼𝑐(𝛼𝑇), despite the existence of
+conﬁgurations of weights that ﬁt all the training set, they are
+either isolated or belong to minima that have a small character-
+istic size. These solutions turn out to be not easily accessible
+by learning algorithms.
+(3) for 𝛼≤𝛼LE(𝛼𝑇) highly entropic wide minima start to
+appear. These ﬂat minima, though exponentially rare com-
+pared to the isolated solutions, are accessible by simple, eﬃ-
+cient algorithms. The threshold 𝛼LE(𝛼𝑇) is thus the location
+of the Local Entropy transition, which we interpret as an upper
+bound for the eﬀectiveness of learning algorithms.
+As an experimental check of this picture, we show in the in-
+set of Fig. 1 the train error of four algorithms that are represen-
+tative of a spectrum of sampling strategies. On one extreme of
+the spectrum, we used Simulated Annealing (SA) [38], which
+samples from the equilibrium Gibbs distribution. On the op-
+posite end, we used focusing Belief Propagation (fBP) [4],
+which is a modiﬁed version of the message-passing Belief
+Propagation (BP) algorithm [39] and is designed to target high
+local entropy regions (if present). The goal of the original
+BP algorithm is to perform statistical inference, and at conver-
+gence its messages allow to derive the marginal probabilities
+for each variable, computed for a uniform distribution over the
+solutions of the training task. The modiﬁcation introduced by
+fBP consists in forcing the messages to progressively focus on
+the most dense regions, until they become peaked on a sin-
+gle conﬁguration, thereby resulting in an eﬃcient solver. The
+focusing process is controlled by ﬁxing an overall “strength”
+𝑦> 1 and by scheduling a parameter 𝛾from 0 to ∞. Two
+more heuristic algorithms are speciﬁcally designed to work
+eﬃciently on binary architectures. One is the Stochastic BP-
+inspired (SBPI) algorithm [40], which can be regarded as a
+simple and fast approximate version of fBP. The other is Bina-
+ryNet (BNet) [41], which is a modiﬁed version of Stochastic
+Gradient Descent (SGD). As we can observe in the ﬁgure,
+none of these algorithms can ﬁnd solutions below 1/𝛼LE.
+Typical solutions. Using the replica method in its replica
+symmetric (RS) version (see SI), the averaged free entropy in
+eq. (7) turns out to depend on the “order parameters” 𝑞, 𝑝,
+𝑝𝑑, 𝑟and their conjugate Lagrange multipliers ˆ𝑞, ˆ𝑝, ˆ𝑝𝑑, ˆ𝑟.
+Geometrically 𝑞represent the typical overlap between a pair
+of solutions; 𝑝is the typical overlap between a pair of solutions
+projected in the teacher space (which has dimension 𝐷), the
+projection being performed simply by using the feature matrix
+𝐹𝑘𝑖; 𝑝𝑑is the typical squared norm of a projected solution
+and ﬁnally 𝑟denotes the typical overlap between a projected
+solution and the teacher.
+Eventually, 𝜙can be found with the saddle point method, by
+optimizing over eight order parameters
+𝜙=
+max
+𝑞, ˆ𝑞,𝑝, ˆ𝑝,𝑝𝑑, ˆ𝑝𝑑,𝑟, ˆ𝑟
+𝜙𝑅𝑆(𝑞, ˆ𝑞, 𝑝, ˆ𝑝, 𝑝𝑑, ˆ𝑝𝑑, 𝑟, ˆ𝑟)
+(10)
+where 𝜙𝑅𝑆is the RS expression for 𝜙(see SI). Knowing the
+order parameters for which the function 𝜙𝑅𝑆is maximal allows
+to compute not only the entropy but also other quantities of
+interest, such as the generalization error 𝜖𝑔, deﬁned as the
+probability of wrongly classifying a new (unseen) pattern
+𝜖𝑔= E𝜉ℓ𝑁𝐸(−Δ(𝒘); 𝜅) .
+(11)
+We ﬁnd
+𝜖𝑔= 1
+𝜋arccos
+ 𝑀
+√𝑄𝑑
+
+(12)
+where 𝑀≡𝜇1𝑟, 𝑄𝑑≡𝜇2
+★+ 𝜇2
+1𝑝𝑑, and 𝜇1, 𝜇★are constants
+that depend only on the nonlinear function 𝜎(see SI for their
+expressions). From the solutions of the saddle point equations
+we can also compute the probability that the average of the
+outputs of students sampled from the posterior on a random
+new pattern has diﬀerent sign than that given by the teacher
+(see the SI for the deﬁnition); this turns out to be equivalent to
+computing the generalization error of the barycenter of typical
+solutions. All the details of the computation are reported in
+the SI; here we report the ﬁnal result
+𝜖𝐵
+𝑔= 1
+𝜋arccos
+ 𝑀
+√𝑄
+
+,
+(13)
+where 𝑄≡𝜇2
+★𝑞+ 𝜇2
+1𝑝. In Fig. 2 we show the plot of the
+generalization error of typical solutions with zero, non-zero
+
+[[p.5]]
+5
+ 0.15
+ 0.2
+ 0.25
+ 0.3
+ 0.35
+ 1
+ 10
+1/𝛼LE
+1/𝛼c
+1/𝛼*
+Generalization error εg
+1/𝛼
+𝜅=0
+𝜅=0.107
+𝜅=1
+𝜅max
+SA
+fBP
+BP barycenter
+Barycenter 𝜅opt
+Barycenter 𝜅=0
+ 0
+ 1
+ 2
+ 3
+ 4
+ 5
+ 1
+ 10
+ 100
+𝜅opt
+0
+0.05
+0.1
+0.15
+0.2
+0.25
+0.3
+0.35
+0.4
+0.45
+0.5
+0
+5
+10
+15
+20
+25
+30
+generalization error εg
+𝛼T
+theory, 𝛼=0.05
+Barycenter 𝜅opt
+SBPI
+BNet
+fBP
+SA
+Figure 2. (Left panel) Generalization error as a function of the degree of overparameterization 1/𝛼, for 𝛼𝑇= 3. Vertical dashed lines
+denote the SAT-UNSAT transition 𝛼−1
+𝑐, the local entropy transition 𝛼−1
+LE, and the 𝜅opt transition (𝛼∗)−1. We show the generalization error of
+typical solutions with ﬁxed margin 𝜅= 0, 0.107, 1 and with maximum margin 𝜅max(𝛼, 𝛼𝑇). The dashed turquoise curve is the error of the
+barycenter of typical solutions having zero margin, whereas the black line represents the generalization error of the “best” barycenter which
+was found by optimizing the margin. In the inset we show that this optimal margin 𝜅opt undergoes a transition when crossing 𝛼∗. We also show
+numerical results (𝐷= 201) of two representative algorithms: SA (violet points) and fBP (blue points). When SA is able to ﬁnd solutions, the
+corresponding generalization error is compatible to the one obtained by typical zero-margin conﬁgurations. In the large overparameterization
+regime fBP behaves similarly to the generalization error of the barycenter of zero-margin solutions. Yellow points (error bars not shown for
+clarity) represent the barycenter of zero margin solutions as computed by using the BP estimation of the posterior distribution. (Right panel)
+Generalization error versus 𝛼𝑇in the large overparameterization regime (𝛼= 0.05, 𝐷= 201). While SA gives the same generalization error
+of typical zero-margin solutions, SBPI, BNet and fBP, that do not target or sample from the Gibbs measure, perform much better. All points
+are averages over 5 independent samples, 2 independent runs per sample.
+and maximum possible margin versus the degree of overpa-
+rameterization 1/𝛼, together with the generalization error of
+the barycenter of typical solutions having zero margin. All
+those curves are monotonically decreasing.
+Moreover we show that the margin 𝜅opt that should be im-
+posed in order to minimize the generalization error of the
+barycenter undergoes a transition from zero (for 𝛼> 𝛼∗) to
+non-zero values (for 𝛼< 𝛼∗) whenever we increase the degree
+of overparameterization. The value of the optimal margin 𝜅opt
+is plotted in the inset of Fig. 2.
+Numerical Checks. In order to corroborate the analytical
+ﬁndings, we have performed some numerical experiments (see
+Fig. 2) using the four algorithms mentioned above: SA, fBP,
+SBPI and BNet. Similarly to what happens in spin glass mod-
+els, we found that for suﬃciently low 𝛼(i.e. for relatively small
+system sizes) SA is able to escape from local minima and ﬁnd
+solutions that have generalization error which matches the one
+obtained by replica theory. We also found a perfect agreement
+between the theoretical results and the numerical experiments
+when we computed the distribution of the stabilities of typi-
+cal conﬁgurations (see SI). We remark that the ability of SA
+to ﬁnd solutions for low values of 𝛼is due to ﬁnite-size ef-
+fects: indeed we show in the SI that scaling up the sizes while
+keeping 𝛼, 𝛼𝑇ﬁxed, at a certain point SA is no longer able
+to ﬁnd solutions. We ﬁnd that fBP, SBPI and BNet, despite
+being mildly aﬀected by ﬁnite-size eﬀects as well, converge to
+entropic states that have a much better generalization error, as
+also predicted by the theory.
+The entropy landscape around a typical solution. Having
+established that algorithms ﬁnd solutions with diﬀerent gener-
+alization properties, it remains to understand in which regions
+of the landscape those solutions end up and how they arise in
+terms of the degree of overparameterization.
+A way to answer those questions is by studying the local
+entropy landscape by the computation of the so-called Franz-
+Parisi potential [42]. This technique has been introduced as a
+tool to study the role of metastable states in spin glasses [42]
+and recently [2, 5] it was used to show that, in one and two-layer
+binary neural networks, typical solutions with zero margin
+are organized as clusters with vanishing internal entropy, a
+scenario that has been called frozen-1RSB.
+Given a conﬁguration ˜𝒘with margin ˜𝜅that we call the
+“reference”, the local entropy is the log of the number of
+conﬁgurations N ( ˜𝒘, 𝑑; 𝜅) that are solutions with margin 𝜅
+and that are constrained to be at a given normalized Hamming
+distance 𝑑from ˜𝒘:
+N ( ˜𝒘, 𝑑; 𝜅) =
+∑︁
+𝒘
+X𝜉,𝐹(𝒘; 𝜅) 𝛿
+ 
+𝑁(1 −2𝑑) −
+∑︁
+𝑖
+𝑤𝑖˜𝑤𝑖
+!
+.
+(14)
+The properties of the landscape around typical references can
+then be investigated by studying their average local entropy,
+which is called Franz-Parisi free entropy [2, 42]
+𝜙FP(𝑑; ˜𝜅, 𝜅) =
+*
+1
+𝑍
+∑︁
+˜𝒘
+X𝜉,𝐹( ˜𝒘; ˜𝜅) ln N ( ˜𝒘, 𝑑; 𝜅)
++
+𝜉,𝐹
+. (15)
+
+[[p.6]]
+6
+-0.02
+0
+0.02
+0.04
+0.06
+0.08
+0.1
+0.12
+0.14
+0.16
+0.18
+0
+0.005
+0.01
+0.015
+0.02
+0.025
+0.03
+0.035
+0.04
+Franz-Parisi entropy 𝜙𝐹𝑃
+distance 𝑑
+𝜅̃=0
+𝜅̃=0.02
+𝜅̃=0.04
+𝜅̃=0.1
+𝜅̃=κmax=0.847
+-0.002
+0
+0.002
+0.004
+0.006
+0.008
+0
+0.002
+Figure 3. Local entropy of solutions with zero margin 𝜅= 0 as a
+function of the distance 𝑑, evaluated for typical references having
+diﬀerent values of the margin ˜𝜅. Here 𝛼= 0.5 and 𝛼𝑇= 8. The
+(barely visible) dotted gray line at the top represents the total num-
+ber of conﬁgurations at that given distance, which is a geometrical
+upper bound for the local entropy. The maximum margin that can
+be imposed is 𝜅max ≃0.847 and corresponds to the curve with the
+largest local entropy. The inset refers to the entropy curves for small
+distances (they are not complete due to numerical issues). For all
+curves 𝜙FP(𝑑= 0; ˜𝜅, 𝜅) = 0, so for ˜𝜅= 0 the curve is non-monotonic
+in a neighborhood of 𝑑= 0, while for ˜𝜅> 0 the proﬁles shown are
+all positive.
+This quantity can be again computed by the replica method
+with a double analytic continuation (details in the SI).
+Here, following ref. [9], we are chieﬂy interested in the
+behavior of this quantity when 𝜅= 0. For a given value of 𝛼<
+𝛼𝑐, the local entropy curves of the references exhibit diﬀerent
+characteristics as ˜𝜅varies. This is shown in Fig. 3. The overall
+picture closely resembles that of simpler models [9], and we
+point out some noteworthy results (here and in the following
+we omit 𝛼𝑇, which we consider to be ﬁxed, for simplicity):
+(1) Zero-margin references are isolated: 𝜙FP(𝑑; ˜𝜅= 0, 𝜅=
+0) is always negative in a neighborhood of 𝑑= 0. This explains
+the poor performance, both in terms of eﬃciency in ﬁnding
+a solution and in terms of the generalization properties of the
+solution it ﬁnds, of the SA algorithm, which directly targets
+the Gibbs measure. Even for small non-zero values of ˜𝜅the
+local entropy is negative for some distances 𝑑, or it is non-
+monotonic, denoting the existence of small isolated clusters of
+solutions.
+(2) Fixing a small enough value of 𝛼and keeping increas-
+ing the margin of the reference conﬁguration one eventually
+reaches a threshold value ˜𝜅= 𝜅𝑢(𝛼) that separates a region
+for ˜𝜅< 𝜅𝑢(𝛼) where the local entropy is non-monotonic (as
+described in the previous point) from a phase where the local
+entropy is monotonic (for ˜𝜅> 𝜅𝑢(𝛼)). This means that those
+references are located inside a dense region of solutions that
+extends to very large scales.
+The monotonic local entropy
+phase extends up to ˜𝜅= 𝜅max(𝛼). As shown in Fig. 3, the
+highest curve in terms of local entropy is found by the typical
+conﬁgurations having maximum margin ˜𝜅= 𝜅max(𝛼). These
+large-scale regions are apparently targeted by eﬃcient solvers,
+which also have lower generalization errors than SA.
+Local Entropy transition. A fundamental question that re-
+mains to be answered is how those (atypical) dense regions
+change when increasing 𝛼. In previously studied convex mod-
+els those regions tend to shrink continuously and they reduce to
+a point at the SAT/UNSAT transition. This is not the case here:
+similarly to what happens in previously studied teacher-student
+non-convex models, those regions shrink when increasing 𝛼,
+until a critical value 𝛼LE < 𝛼𝑐is reached, beyond which they
+fracture in multiple pieces. This is the LE transition. For
+𝛼> 𝛼LE no algorithm is seemingly able to ﬁnd a solution
+eﬃciently, whereas below it eﬃcient algorithms with good
+scaling properties only ﬁnd solutions in non-isolated regions.
+Thus, 𝛼LE can be regarded as a fairly good upper bound to the
+algorithmic capacity for the most eﬃcient algorithms.
+Diﬀerent approaches have been devised in order to estimate
+analytically 𝛼LE. The ﬁrst one is based on the use of a large
+deviations analysis [3, 4] which however leads to a quite heavy
+formalism for the models under study. We have thus adopted
+a recently introduced simpler method [9] which gives similar
+results to the large deviations approach. It is based on the
+observation that, by deﬁnition of 𝛼LE, references located in
+the large-scale dense region should not exist anymore when
+𝛼> 𝛼LE. We can therefore estimate 𝛼LE by the condition
+𝜅𝑢(𝛼LE) = 𝜅max(𝛼LE)
+(16)
+meaning that 𝛼LE is the value of 𝛼after which not even maxi-
+mum margin solutions have a monotonic local entropy proﬁle:
+all ˜𝜅-margin solutions are located in disconnected balls in con-
+ﬁguration space (see Fig. 4). This is a stricter condition than
+the one obtained from the large deviation analysis, which uses
+the criterion that all solutions have non-monotonic proﬁles;
+thus, it likely slightly under-estimates the true 𝛼LE, but this
+diﬀerence is smaller than the resolution that can be detected
+by our numerical experiments.
+III.
+NUMERICAL EXPERIMENTS
+In order to assess the relevance of the analysis presented
+above to more realistic cases, we have performed a series of
+numerical studies that consider progressively less idealized
+scenarios. First, we investigated the simplest non-convex con-
+tinuous overparameterized model, namely a tree-like commit-
+tee machine trained on randomly generated and randomly pro-
+jected data, again with labels provided by a random teacher.
+Second, we moved to deeper networks: we studied a fully-
+connected multi-layer network with a ﬁxed number of variable-
+width layers, trained with gradient descent using the popular
+ADAM optimizer, and a deep convolutional networks trained
+with both SGD and the ADAM optimizer. These deep models
+have been trained respectively on the ﬁrst 10 principal com-
+ponents of a reduced version of the MNIST dataset and on
+images of CIFAR10.
+
+[[p.7]]
+7
+0
+0.05
+0.1
+0.15
+0.2
+0.25
+0.3
+0
+0.02
+0.04
+0.06
+0.08
+0.1
+0.12
+0.14
+0.16
+Franz-Parisi entropy 𝜙𝐹𝑃
+distance 𝑑
+𝛼 = 0.8
+𝛼 = 0.85
+𝛼 = 0.9
+𝛼 = 0.906
+𝛼 = 0.91
+𝛼 = 0.92
+-0.5
+0
+0.5
+1
+1.5
+2
+0
+0.01
+0.02
+0.03
+0.04
+∂𝜙𝐹𝑃/∂𝑑
+Figure 4. Estimating the Local Entropy transition 𝛼LE by looking
+to the local entropy proﬁles of maximum margin references and its
+derivative with respect to distance (inset).
+Here 𝛼𝑇= 2 and the
+critical capacity is 𝛼𝑐≃1.045. For low values of 𝛼, e.g. 0.8, 0.85
+and 0.9 typical references with maximum margin are located inside a
+dense region extending to a very long scale, since the local entropy is
+monotonic. Near 𝛼= 𝛼LE ≃0.906 the derivative of the local entropy
+develops a new zero for small distances. This signals a transition in
+the geometrical structure of the dense regions. For 𝛼> 𝛼LE, the local
+entropy is not monotonic anymore, meaning that typical maximum
+margin references (as well as all other typical solutions with smaller
+margin) are located in disconnected balls in conﬁguration space.
+Across these tests, we found some common characteristics,
+compatible with the analytical ﬁndings. In order to ﬁnd a so-
+lution, the networks require a minimum number of parameters
+that is larger than the size of the input. When that degree
+of overparameterization is achieved, we observe that indeed
+we have already passed the “interpolation” point, since many
+solutions exist (even after having accounted for the permuta-
+tion and rescaling symmetries in the networks) and they are
+located far apart from each other and belong to a ﬂat region.
+As we increase the amount of overparameterization, the solu-
+tions that we found grow further apart in distance1, their local
+landscapes become even ﬂatter, and their generalization prop-
+erties improve. We also observe that within such ﬂat regions,
+diﬀerent algorithms sample solutions of diﬀerent types, more
+or less barycentric, and with a diﬀerent ﬂatness (as estimated
+by their local energy proﬁles, deﬁned below).
+Overparameterized tree committee machine: We studied an
+overparameterized tree-committee architecture with 𝐾hidden
+units, trained on random patterns. The teacher and the patterns
+are generated in the same way as for the perceptron of eq. 2,
+and in particular the device receives binary inputs ˜𝝃of length
+𝑁obtained by projecting randomly-generated 𝐷-dimensional
+inputs 𝝃through a random matrix 𝐹and a non-linearity 𝜎, as
+in eq. (1). Again, we choose 𝜎= sign. We now consider only
+1 The distance appears to plateau at a value strictly lower than the geometrical
+bound.
+values of 𝑁divisible by 𝐾, and divide the inputs into groups
+of 𝑁/𝐾, each of which is fed to one of the 𝐾hidden units; the
+ﬁnal output is then decided by majority voting, as:
+𝑦out ≡sign
+©­­
+«
+𝐾
+∑︁
+ℎ=1
+sign ©­
+«
+1
+√︁
+𝑁/𝐾
+ℎ𝑁
+𝐾
+∑︁
+𝑖=(ℎ−1) 𝑁
+𝐾+1
+𝑤𝑖˜𝜉𝑖
+ª®®
+¬
+ª®®
+¬
+(17)
+Beside the architecture, one major diﬀerence with the per-
+ceptron case is that here the weights 𝒘are assumed to be
+continuous. Due to the sign activation function, each unit is
+invariant to scaling, and thus we normalize the weights of the
+units by ﬁxing their norms to 1.
+We consider two learning algorithms for this architecture.
+The ﬁrst one is a version of focusing-BP (fBP) that operates
+with continuous weights [7]. The implementation exploits the
+central limit theorem and thus it only works well for relatively
+large values of 𝑁/𝐾; furthermore, even in the large 𝑁limit, it
+is only approximately correct on the tree-committee machine
+architecture.
+Despite this, in practice it produces excellent
+results.
+The second algorithm is Stochastic Gradient Descent with
+cross-entropy loss. Following ref. [7], we substituted the (non-
+diﬀerentiable) units’ activation function in eq. 17, sign (Δ),
+with tanh (𝛽Δ).
+The new parameter 𝛽can be regarded as
+taking the role of the norm of the unit’s weights, since we keep
+the weights normalized at each step. We explicitly schedule
+this parameter, letting it start from a small value and making
+it diverge during the training, thereby recovering the original
+sign activation at the end 2. Analogously, we also schedule
+a parameter 𝛾that has the role of the norm of the (ﬁxed)
+weights in the second layer, and that we can simply plug in the
+cross-entropy (see the Materials and Methods).
+Here, we report the result of tests performed on a commit-
+tee machine with 𝐾= 9 hidden units, trained on 𝑃= 10005
+patterns produced in 𝐷= 2001 dimensions, thus at a fairly
+large 𝛼𝑇= 𝑃/𝐷= 5, while varying the degree of overparam-
+eterization 𝑁= 𝑃𝛼−1 (see the Materials and Methods for the
+details of the settings used for the training). Our results are
+reported in Fig. 5. We found that both fBP and SGD fail to
+ﬁnd a solution below 𝛼−1 ≈0.36, which we thus take to be
+a plausible estimate for the algorithmic threshold 𝛼−1
+LE where
+the phase of the robust solutions presumably changes. This
+is corroborated by the study of the overlaps: for any given
+training set, the SGD algorithm ﬁnds diﬀerent solutions when
+started from diﬀerent random initial conditions (this is not
+true for fBP due to its deterministic nature). We measured
+the average overlap (cosine similarity) between the solutions,
+⟨𝑤𝑎·𝑤𝑏
+𝑁
+⟩, and found that when reducing 𝛼−1 the overlap grows,
+but it does not tend to 1 as 𝛼tends to 𝛼LE, which one would
+expect if the solutions shrank to a single interpolation point
+2 Note that the divergence of the norms would occur naturally anyway in
+standard SGD with the cross-entropy loss.
+
+[[p.8]]
+8
+0
+0.2
+0.4
+0.6
+0.8
+1
+2000
+4000
+6000
+8000
+10000
+12000
+14000
+16000
+0.1
+0.15
+0.2
+0.25
+0.3
+0.35
+0.4
+0.45
+0.5
+overlap
+test error
+number of parameters N
+fBP
+SGD
+0
+0.05
+0.1
+0.15
+0.2
+0
+0.1 0.2 0.3 0.4 0.5
+error
+distance
+Figure 5.
+Results for the overparameterized continuous tree-like
+committee machine.
+Tests performed with 𝐷= 2001, 𝛼𝑇= 5,
+𝐾= 9. All points are averages over 5 samples, with 5 independent
+runs per sample for SGD. Dashed red line: mean overlap between
+two SGD solutions on the same sample, as a function of the number
+of parameters 𝑁. Solid lines: test error for BP and SGD. The vertical
+dashed grey line at 𝑁= 3600 (𝛼−1 ≈0.36) denotes the algorithmic
+threshold below which the algorithms solve fewer than 50% of the
+samples. The overlaps are still far from 1 at this point. Inset: Local
+energy proﬁles, i.e. average train error as a function of the Euclidean
+distance from a solution. The dashed lines are measured at 𝑁= 3996
+(𝛼−1 ≈0.4), the solid lines at 𝑁≈13500 (𝛼−1 ≈1.35).
+like in convex models. The generalization error behaves as
+expected, decreasing monotonically with 𝑁; SGD is slightly
+worse than fBP in this regard. We also measured the ﬂatness
+of the minima found by the algorithm by plotting the "aver-
+age local energy"3, i.e. the average training error proﬁle of
+the landscape surrounding each solution, as a function of the
+distance. This can be estimated straightforwardly and robustly
+by randomly perturbing the weights, with a varying degree of
+multiplicative noise (the weights are still renormalized after
+the perturbation). In Fig. 5, we show two sets of curves, one
+at 𝛼−1 ≈0.4, close to 𝛼−1
+LE, and one at 𝛼−1 ≈1.35, at the
+opposite end. As expected, close to the threshold the minima
+are generally sharper, but in all cases both SGD and fBP have
+ﬂat proﬁles for small distances, reﬂecting the fact that both
+algorithms are inherently biased towards wide ﬂat minima [7].
+The bias is stronger for the fBP algorithm, which was explicitly
+designed for this purpose, and its proﬁles are indeed ﬂatter.
+Overall, all the phenomenological features that we could
+measure on this model are compatible with the theoretical anal-
+ysis of the previous section on the binary perceptron, despite
+the more complex architecture and the continuous weights,
+even in the context of gradient-based learning.
+Comparing solutions in Deep architectures: removing sym-
+metries
+3 Notice that the local energy of a conﬁguration is highly correlated with its
+local entropy, see e.g. [43]
+When discussing the space of conﬁgurations of standard
+multi-layer architectures, we need to be more careful compared
+to the simple models discussed so far, due to the presence of
+additional symmetries [44].
+First, the ReLU activation function that is commonly used
+in deep learning models has the property that ReLU (𝑎𝑥) =
+𝑎ReLU (𝑥), which implies that if we scale all the input weights
+of a hidden unit by a factor 𝑎−1 and all its output weights by a
+factor 𝑎the network’s output will be unaﬀected. By setting the
+factor 𝑎to the norm of the input weights, one can normalize a
+hidden unit by simply "pushing up" its norm to the next layer.
+Furthermore, when a network is used for classiﬁcation tasks,
+the output label is determined by an argmax operation, which
+is invariant to scaling. Thus, normalizing the last layer too is
+possible without aﬀecting the classiﬁcation properties of the
+network. In the full conﬁguration space, each neural network
+has inﬁnitely many parameter representations, and the error
+rate landscape has some trivially null directions. This issue can
+be avoided by normalization, which can be performed simply
+by starting from the ﬁrst layer and moving up, as described
+above.
+There is also a second, discrete symmetry, since networks
+are invariant to permutations of the units inside any hidden
+layer. If we failed to take into account this, we could measure
+a non-zero distance between networks which are just permuted
+versions of each other and thus functionally equivalent. One
+natural way to break this symmetry is to normalize and align
+the networks before comparing their weights. In our tests, we
+adopted again a sequential approach for aligning two given
+networks.
+Starting from the ﬁrst hidden layer, we ﬁnd the
+permutation of the second networks’ units that minimizes the
+distance between the weights of the two networks for that
+layer4, apply it, and proceed to the following layer.
+In the following paragraphs, we present experiments on deep
+architectures that have both these symmetries. We use stan-
+dard techniques to train them, and thus do not explicitly keep
+the norms and permutations under control. We do however
+normalize and align them when we compare two solutions,
+either to compare their error rates or to measure their distance.
+Multi-layer neural network We studied a simple fully-
+connected multi-layer perceptron inspired by ref. [29]. The
+network has a ﬁxed number 𝐻of hidden layers (𝐻= 5 in the
+numerical experiments) whose width is varied in order to in-
+crease the number of model parameters. The model is required
+to perform a binary classiﬁcation task on the parity of digits of
+10000 MNIST images, using as inputs only the ﬁrst 10 prin-
+cipal components of each image. We trained the model using
+full batch gradient descent with ADAM optimization, both
+with random orthogonal initialization [45] and with adversar-
+ial initialization [46]. The results are reported in Fig. 6 where
+it can be seen that in general diﬀerent optimization schemes
+4 This can be accomplished by a matching algorithm, which is 𝑂(𝐻3) if 𝐻
+is the number of hidden units of the layer. In practical terms, it is typically
+much quicker than the training.
+
+[[p.9]]
+9
+0
+0.2
+0.4
+0.6
+0.8
+1
+0
+5000
+10000
+15000
+20000
+25000
+0
+0.02
+0.04
+0.06
+0.08
+0.1
+0.12
+0.14
+overlap
+error
+N
+train, ADAM
+train, ADAM, adv.
+test, ADAM
+test, ADAM, adv.
+0
+0.02
+0.04
+0.06
+0
+0.02
+0.04
+error
+distance
+Figure 6. Train (full points) and test (empty points) error as a function
+of the network parameters 𝑁for a fully-connected network with 5
+hidden layers.
+All points are averages over 10 independent runs.
+The network is trained using full batch gradient descent with ADAM
+optimization, with random orthogonal initialization (red curves) and
+adversarial initialization (blue curves). When the algorithms start
+ﬁnding zero errors solutions, the mean overlap between solutions
+is far below 1 (dashed lines). Inset: local energy proﬁles for both
+algorithms at two diﬀerent values of the overparameterization (𝑁≃
+9 · 103 (full lines) and 𝑁≃2 · 104 (dashed lines)).
+lead to diﬀerent generalization error plateaus and diﬀerent al-
+gorithmic thresholds. When the model starts to ﬁt the training
+set, the solution is not unique and as a consequence the mean
+overlap between independent instances is lower than 1. The
+inset shows that the solutions are indeed robust to noise per-
+turbations even in the proximity of the algorithmic threshold,
+and they become ﬂatter as the overpameterization increases.
+Convolutional networks As a second representative case of
+deep architectures we analyze a 5-layer NN, with 4 convolu-
+tional layers followed by a fully connected one, as in ref. [28].
+After each 2d convolution, a batch normalization is performed
+before applying a ReLU nonlinearity. The overparameteriza-
+tion in this model is adjusted via a parameter 𝐶: in layer ℓ
+there are 2ℓ·𝐶, 3x3 convolutional ﬁlters. This CNN is trained
+on CIFAR10 for 200 epochs, using two diﬀerent learning al-
+gorithms: ADAM with momentum and SGD with a learning
+rate 𝜂= 10−2. For real datasets like the one we considered,
+while it is relatively easy to achieve a very low training error,
+getting to precisely 0 error requires a disproportionate amount
+of additional computation. For this reason, we consider as
+solutions all conﬁgurations that misclassify at most 1 pattern
+(<0.0017% training error), and estimate the algorithmic LE
+threshold according to this criterion. In Fig. 7, train (dashed
+line) and test (solid line) errors are shown for both optimiz-
+ers.
+SGD and ADAM begin to ﬁt the training set data at
+𝐶= 50 and 𝐶= 60 respectively, while the generalization er-
+ror is monotonically decreasing with the number of network
+parameters. It is worth noticing that these architectures work
+in a relatively lazy training regime: on one hand, the ﬁrst
+layer is less aﬀected by the training, while the following layers
+0
+0.05
+0.1
+0.15
+0.2
+0.25
+0.3
+0.35
+0.4
+0.45
+0
+20
+40
+60
+80
+100
+0
+0.2
+0.4
+0.6
+0.8
+1
+SGD
+ADAM
+Error rate
+Overlap
+C - proportional to # of network parameters
+SGD
+ADAM
+0
+0.01
+0.02
+0
+0.02
+0.04
+0.06
+0.08
+Error rate
+distance from solution
+Figure 7. Train (dashed) and test (solid) errors of solutions obtained
+with SGD and ADAM (gray and blue lines respectively) as a function
+of 𝐶. Each point is the average on 5 independent samples. Red dotted
+line: average overlap between 3 diﬀerent pairs of solutions (ADAM).
+Inset: local energy as a function of the distance from solutions (gray:
+SGD with 𝐶= 54; blue: ADAM with 𝐶= 64).
+change progressively more; on the other hand, the distance
+of the trained conﬁgurations from their initial conditions does
+not drop to zero as the number of parameters diverges (see
+details in the SI). Consistently with the analytical results, and
+similarly to other networks we have studied, we ﬁnd that the
+learning algorithms, namely SGD and ADAM, ﬁnd diﬀerent
+solutions depending on initial conditions. In particular, even
+when we get close to the algorithmic threshold, we observe that
+the overlaps, in contrast to what happens at the interpolation
+threshold in convex networks, do not tend to their maximum
+value of one (red curve in Fig. 7). The solutions found by
+SGD and ADAM show similar geometric properties, i.e., they
+belong to ﬂat regions of the training error landscape. This can
+be seen in the inset of Fig. 7, where we display the results of
+the numerical analysis of the average (local energy) landscape
+around a given solution. Like for the other models, this was
+measured by random sampling, perturbing the solutions with
+multiplicative noise (see the SI for details). The ﬁrst derivative
+at short distances is essentially zero.
+IV.
+CONCLUDING REMARKS
+Our results characterize the interplay between overparame-
+terization and nonconvexity in neural networks learning data
+generated by structurally diﬀerent networks randomly chosen
+from a natural distribution. In particular, we identify a new
+phenomenon, namely the existence of a phase transition driven
+by the appearance of solution sets that are statistically atypical
+but which seem to be the ones targeted by learning algorithms.
+For the same systems we are able to derive the generalization
+error of diﬀerent types of solutions and predict how to optimize
+the Bayesian error. The analytical techniques also suggest a
+number of numerical veriﬁcations that can be done on deep
+
+[[p.10]]
+10
+networks and for diﬀerent learning algorithms. The consis-
+tency of the results is very good, suggesting that the scenario
+identiﬁed in the analytically tractable models, i.e., the essential
+role played by highly entropic atypical solutions, may in fact
+be general.
+There are several natural future directions. On the one hand,
+in-depth numerical studies of large deep networks should be
+conducted, and algorithms should be further optimized build-
+ing on the information derived from the structure of solutions.
+Most algorithms already do this as a result of the tuning pro-
+cess that has been put in practice during the last decade. Still
+further progress appear to be possibile, and some steps in
+this direction have already been taken. On the other hand,
+it would be important to corroborate our results with rigor-
+ous bounds, for more general data distributions, in order to
+reach a more complete mathematical theory for learning in
+non-convex overparameterized systems. Finally, a theoretical
+conﬁrmation that dynamics of a broad class of algorithms is
+indeed attracted to these structures would be of great interest
+(an analysis that shows that SGD is biased towards ﬂat minima
+can be found in [13], but some of the assumptions are justiﬁed
+phenomenologically).
+From a physics and modeling perspective, it seems to us that
+having identiﬁed that atypical states play a key role in learning
+processes opens the way toward a fertile connection between
+out-of-equilibrium physics and modeling of learning systems.
+Indeed, such states are inherently atypical with respect to al-
+gorithmic dynamics that tend to sample energy with a Gibbs
+measure and where the basic energy function, or loss function,
+is deﬁned directly on the data as the number of errors.
+ACKNOWLEDGEMENTS
+We gratefully thank Fabrizio Pittorino for sharing with us
+his code implementing matching of CNN.
+[1] Werner Krauth and Marc Mézard.
+Storage capacity of
+memory networks with binary couplings.
+Journal de
+Physique, 50(20):3057–3066, 1989. doi:/10.1051/jphys:
+0198900500200305700.
+[2] Haiping Huang and Yoshiyuki Kabashima. Origin of the compu-
+tational hardness for learning with binary synapses. Phys. Rev. E,
+90:052813, Nov 2014. doi:10.1103/PhysRevE.90.052813.
+[3] Carlo Baldassi, Alessandro Ingrosso, Carlo Lucibello, Luca
+Saglietti, and Riccardo Zecchina. Subdominant dense clusters
+allow for simple learning and high computational performance
+in neural networks with discrete synapses.
+Phys. Rev. Lett.,
+115:128101, Sep 2015.
+doi:10.1103/PhysRevLett.115.
+128101.
+[4] Carlo Baldassi, Christian Borgs, Jennifer T. Chayes, Alessan-
+dro Ingrosso, Carlo Lucibello, Luca Saglietti, and Riccardo
+Zecchina. Unreasonable eﬀectiveness of learning neural net-
+works: From accessible states and robust ensembles to basic
+algorithmic schemes. Proceedings of the National Academy of
+Sciences, 113(48):E7655–E7662, 2016. doi:10.1073/pnas.
+1608103113.
+[5] Carlo Baldassi, Enrico M. Malatesta, and Riccardo Zecchina.
+Properties of the geometry of solutions and capacity of mul-
+tilayer neural networks with rectiﬁed linear unit activations.
+Phys. Rev. Lett., 123:170602, Oct 2019.
+doi:10.1103/
+PhysRevLett.123.170602.
+[6] Carlo Baldassi, Riccardo Della Vecchia, Carlo Lucibello, and
+Riccardo Zecchina. Clustering of solutions in the symmetric
+binary perceptron.
+Journal of Statistical Mechanics:
+The-
+ory and Experiment, 2020(7):073303, 2020. doi:10.1088/
+1742-5468/ab99be.
+[7] Carlo Baldassi, Fabrizio Pittorino, and Riccardo Zecchina.
+Shaping the learning landscape in neural networks around wide
+ﬂat minima. Proceedings of the National Academy of Sciences,
+117(1):161–170, 2020. doi:10.1073/pnas.1908636117.
+[8] Carlo Baldassi, Enrico M Malatesta, Matteo Negri, and Ric-
+cardo Zecchina. Wide ﬂat minima and optimal generalization in
+classifying high-dimensional gaussian mixtures. Journal of Sta-
+tistical Mechanics: Theory and Experiment, 2020(12):124012,
+2020. doi:10.1088/1742-5468/abcd31.
+[9] Carlo Baldassi, Clarissa Lauditi, Enrico M Malatesta, Gabriele
+Perugini, and Riccardo Zecchina. Unveiling the structure of
+wide ﬂat minima in neural networks.
+Physical Review Let-
+ters, 127(27):278301, 2021.
+doi:10.1103/PhysRevLett.
+127.278301.
+[10] Will Perkins and Changji Xu. Frozen 1-rsb structure of the
+symmetric ising perceptron. In Proceedings of the 53rd An-
+nual ACM SIGACT Symposium on Theory of Computing, pages
+1579–1588, 2021. doi:10.1145/3406325.3451119.
+[11] Emmanuel Abbe, Shuangping Li, and Allan Sly. Proof of the
+contiguity conjecture and lognormal limit for the symmetric
+perceptron. arXiv preprint arXiv:2102.13069, 2021. arXiv:
+2102.13069.
+[12] Emmanuel Abbe, Shuangping Li, and Allan Sly. Binary per-
+ceptron: eﬃcient algorithms can ﬁnd solutions in a rare well-
+connected cluster.
+arXiv preprint arXiv:2111.03084, 2021.
+arXiv:2111.03084.
+[13] Yu Feng and Yuhai Tu. The inverse variance–ﬂatness relation
+in stochastic gradient descent is critical for ﬁnding ﬂat minima.
+Proceedings of the National Academy of Sciences, 118(9), 2021.
+doi:10.1073/pnas.2015617118.
+[14] Rahul Nandkishore and David A Huse.
+Many-body local-
+ization and thermalization in quantum statistical mechanics.
+Annu. Rev. Condens. Matter Phys., 6(1):15–38, 2015. doi:
+10.1146/annurev-conmatphys-031214-014726.
+[15] Carlo Baldassi and Riccardo Zecchina. Eﬃciency of quantum
+vs. classical annealing in nonconvex learning problems. Pro-
+ceedings of the National Academy of Sciences, 115(7):1457–
+1462, 2018. doi:10.1073/pnas.1711456115.
+[16] Ali
+Rahimi
+and
+Benjamin
+Recht.
+Random
+features
+for
+large-scale
+kernel
+machines.
+In
+Proceedings
+of
+the
+20th
+International
+Conference
+on
+Neural
+Infor-
+mation
+Processing
+Systems,
+pages
+1177–1184,
+2007.
+URL:
+https://papers.nips.cc/paper/2007/hash/
+013a006f03dbc5392effeb8f18fda755-Abstract.html.
+[17] Radford M. Neal. Bayesian Learning for Neural Networks. Lec-
+ture Notes in Statistics. Springer-Verlag, New York, NY, 1996.
+doi:10.1007/978-1-4612-0745-0.
+[18] Jaehoon Lee, Yasaman Bahri, Roman Novak, Samuel S.
+Schoenholz, Jeﬀrey Pennington, and Jascha Sohl-Dickstein.
+Deep neural networks as gaussian processes. arXiv preprint
+arXiv:1711.00165, 2017. cite arxiv:1711.00165Comment: Pub-
+
+[[p.11]]
+11
+lished version in ICLR 2018. 10 pages + appendix.
+URL:
+http://arxiv.org/abs/1711.00165.
+[19] Arthur
+Jacot,
+Franck
+Gabriel,
+and
+Clement
+Hongler.
+Neural
+tangent
+kernel:
+Convergence
+and
+generaliza-
+tion in neural networks.
+In S. Bengio,
+H. Wallach,
+H. Larochelle, K. Grauman, N. Cesa-Bianchi, and R. Gar-
+nett,
+editors,
+Advances in Neural Information Process-
+ing Systems, volume 31. Curran Associates, Inc., 2018.
+URL:
+https://papers.nips.cc/paper/2018/hash/
+5a4be1fa34e62bb8a6ec6b91d2462f5a-Abstract.html.
+[20] Mario Geiger, Leonardo Petrini, and Matthieu Wyart. Perspec-
+tive: A phase diagram for deep learning unifying jamming,
+feature learning and lazy training, 2020. arXiv:2012.15110.
+[21] Mikhail Belkin, Daniel Hsu, Siyuan Ma, and Soumik Mandal.
+Reconciling modern machine-learning practice and the classical
+bias–variance trade-oﬀ. Proceedings of the National Academy of
+Sciences, 116(32):15849–15854, 2019. doi:10.1073/pnas.
+1903070116.
+[22] Stefano Spigler, Mario Geiger, Stéphane d’Ascoli, Levent Sa-
+gun, Giulio Biroli, and Matthieu Wyart. A jamming transition
+from under- to over-parametrization aﬀects generalization in
+deep learning. Journal of Physics A: Mathematical and Theo-
+retical, 52(47):474001, Oct 2019. doi:10.1088/1751-8121/
+ab4c8b.
+[23] Song Mei and Andrea Montanari. The generalization error of
+random features regression: Precise asymptotics and the double
+descent curve. Communications on Pure and Applied Math-
+ematics, n/a(n/a), 2019. doi:https://doi.org/10.1002/
+cpa.22008.
+[24] Sebastian Goldt, Marc Mézard, Florent Krzakala, and Lenka
+Zdeborová. Modeling the inﬂuence of data structure on learning
+in neural networks: The hidden manifold model. Phys. Rev. X,
+10:041044, Dec 2020. doi:10.1103/PhysRevX.10.041044.
+[25] Stèphane d’Ascoli, Maria Reﬁnetti, Giulio Biroli, and Florent
+Krzakala. Double trouble in double descent : Bias and vari-
+ance(s) in the lazy regime, 2020. arXiv:2003.01054.
+[26] Federica Gerace, Bruno Loureiro, Florent Krzakala, Marc
+Mezard, and Lenka Zdeborova. Generalisation error in learn-
+ing with random features and the hidden manifold model. In
+Hal Daumé III and Aarti Singh, editors, Proceedings of the 37th
+International Conference on Machine Learning, volume 119 of
+Proceedings of Machine Learning Research, pages 3452–3462.
+PMLR, 13–18 Jul 2020. URL: http://proceedings.mlr.
+press/v119/gerace20a.html.
+[27] Jason W Rocks and Pankaj Mehta. Memorizing without overﬁt-
+ting: Bias, variance, and interpolation in over-parameterized
+models.
+arXiv preprint arXiv:2010.13933, 2020.
+arXiv:
+2010.13933.
+[28] Preetum Nakkiran, Gal Kaplun, Yamini Bansal, Tristan Yang,
+Boaz Barak, and Ilya Sutskever. Deep double descent: Where
+bigger models and more data hurt. Journal of Statistical Me-
+chanics:
+Theory and Experiment, 2021(12):124003, 2021.
+doi:10.1088/1742-5468/ac3a74.
+[29] Mario Geiger, Arthur Jacot, Stefano Spigler, Franck Gabriel,
+Levent Sagun, Stéphane d’Ascoli, Giulio Biroli, Clément Hon-
+gler, and Matthieu Wyart. Scaling description of generalization
+with number of parameters in deep learning. Journal of Statis-
+tical Mechanics: Theory and Experiment, 2020(2):023401, feb
+2020. doi:10.1088/1742-5468/ab633c.
+[30] Levent Sagun, Utku Evci, V Ugur Guney, Yann Dauphin,
+and Leon Bottou.
+Empirical analysis
+of
+the
+hessian
+of
+over-parametrized
+neural
+networks.
+arXiv
+preprint
+arXiv:1706.04454, 2017. arXiv:1706.04454.
+[31] Hao Li, Zheng Xu, Gavin Taylor, Christoph Studer, and
+Tom Goldstein.
+Visualizing the loss landscape of neu-
+ral nets.
+In S. Bengio,
+H. Wallach,
+H. Larochelle,
+K.
+Grauman,
+N.
+Cesa-Bianchi,
+and
+R.
+Garnett,
+ed-
+itors,
+Advances
+in
+Neural
+Information
+Processing
+Systems,
+volume
+31.
+Curran
+Associates,
+Inc.,
+2018.
+URL:
+https://papers.nips.cc/paper/2018/hash/
+a41b3bb3e6b050b6c9067c67f663b915-Abstract.html.
+[32] Felix Draxler, Kambis Veschgini, Manfred Salmhofer, and Fred
+Hamprecht. Essentially no barriers in neural network energy
+landscape. In Jennifer Dy and Andreas Krause, editors, Pro-
+ceedings of the 35th International Conference on Machine
+Learning, volume 80 of Proceedings of Machine Learning Re-
+search, pages 1309–1318. PMLR, 10–15 Jul 2018. URL: http:
+//proceedings.mlr.press/v80/draxler18a.html.
+[33] Marco Baity-Jesi, Levent Sagun, Mario Geiger, Stefano Spigler,
+Gérard Ben Arous, Chiara Cammarota, Yann LeCun, Matthieu
+Wyart, and Giulio Biroli. Comparing dynamics: Deep neural
+networks versus glassy systems. In International Conference on
+Machine Learning, pages 314–323. PMLR, 2018.
+[34] S Spigler, M Geiger, S d’Ascoli, L Sagun, G Biroli, and M Wyart.
+A jamming transition from under- to over-parametrization af-
+fects generalization in deep learning.
+Journal of Physics
+A: Mathematical and Theoretical, 52(47):474001, oct 2019.
+doi:10.1088/1751-8121/ab4c8b.
+[35] Sebastian Goldt, Bruno Loureiro, Galen Reeves, Florent Krza-
+kala, Marc Mezard, and Lenka Zdeborova. The gaussian equiv-
+alence of generative models for learning with shallow neural
+networks. In Joan Bruna, Jan Hesthaven, and Lenka Zdeborova,
+editors, Proceedings of the 2nd Mathematical and Scientiﬁc
+Machine Learning Conference, volume 145 of Proceedings of
+Machine Learning Research, pages 426–471. PMLR, 16–19
+Aug 2022. URL: https://proceedings.mlr.press/v145/
+goldt22a.html.
+[36] Hong
+Hu
+and
+Yue
+M.
+Lu.
+Universality
+laws
+for
+high-dimensional
+learning
+with
+random
+features,
+2020.
+URL:
+https://arxiv.org/abs/2009.07669,
+doi:10.
+48550/ARXIV.2009.07669.
+[37] Marc Mézard, Giorgio Parisi, and Miguel Virasoro. Spin glass
+theory and beyond: An Introduction to the Replica Method
+and Its Applications, volume 9. World Scientiﬁc Publishing
+Company, 1987. doi:10.1142/0271.
+[38] S. Kirkpatrick, C. D. Gelatt, and M. P. Vecchi. Optimization
+by simulated annealing. Science, 220(4598):671–680, 1983.
+doi:10.1126/science.220.4598.671.
+[39] Jonathan S Yedidia, William T Freeman, Yair Weiss, et al.
+Understanding belief propagation and its generalizations. Ex-
+ploring artiﬁcial intelligence in the new millennium, 8:236–239,
+2003. URL: https://www.cs.huji.ac.il/course/2005/
+pmai/tirguls/TR2001-22.pdf.
+[40] Carlo Baldassi, Alfredo Braunstein, Nicolas Brunel, and Ric-
+cardo Zecchina. Eﬃcient supervised learning in networks with
+binary synapses.
+Proceedings of the National Academy of
+Sciences, 104(26):11079–11084, 2007. doi:10.1073/pnas.
+0700324104.
+[41] Itay Hubara, Matthieu Courbariaux, Daniel Soudry, Ran
+El-Yaniv, and Yoshua Bengio.
+Binarized neural networks.
+Advances in neural information processing systems, 29, 2016.
+URL:
+https://papers.nips.cc/paper/2016/hash/
+d8330f857a17c53d217014ee776bfd50-Abstract.html.
+[42] Silvio Franz and Giorgio Parisi. Recipes for metastable states
+in spin glasses. Journal de Physique I, 5(11):1401–1415, 1995.
+doi:10.1051/jp1:1995201.
+[43] Fabrizio Pittorino,
+Carlo Lucibello,
+Christoph Feinauer,
+Gabriele Perugini, Carlo Baldassi, Elizaveta Demyanenko, and
+
+[[p.12]]
+12
+Riccardo Zecchina. Entropic gradient descent algorithms and
+wide ﬂat minima. Journal of Statistical Mechanics: Theory
+and Experiment, 2021(12):124015, dec 2021. doi:10.1088/
+1742-5468/ac3ae8.
+[44] Fabrizio
+Pittorino,
+Antonio
+Ferraro,
+Gabriele
+Perugini,
+Christoph Feinauer, Carlo Baldassi, and Riccardo Zecchina.
+Deep networks on toroids: Removing symmetries reveals the
+structure of ﬂat regions in the landscape geometry.
+arXiv
+preprint arXiv:2202.03038, 2022.
+[45] Andrew M Saxe, James L McClelland, and Surya Ganguli. Ex-
+act solutions to the nonlinear dynamics of learning in deep
+linear neural networks. arXiv preprint arXiv:1312.6120, 2013.
+arXiv:1312.6120.
+[46] Shengchao Liu, Dimitris Papailiopoulos, and Dimitris Achliop-
+tas. Bad global minima exist and sgd can reach them. Ad-
+vances in Neural Information Processing Systems, 33, 2020.
+arXiv:1906.02613.
+[47] E Gardner. The space of interactions in neural network models.
+Journal of Physics A: Mathematical and General, 21(1):257–
+270, jan 1988. doi:10.1088/0305-4470/21/1/030.
+[48] E Gardner and B Derrida. Optimal storage properties of neural
+network models. Journal of Physics A: Mathematical and Gen-
+eral, 21(1):271–284, jan 1988. doi:10.1088/0305-4470/
+21/1/031.
+[49] E Gardner and B Derrida.
+Three unﬁnished works on the
+optimal storage capacity of networks.
+Journal of Physics
+A: Mathematical and General, 22(12):1983–1994, jun 1989.
+doi:10.1088/0305-4470/22/12/004.
+[50] Géza Györgyi. First-order transition to perfect generalization in
+a neural network with binary synapses. Phys. Rev. A, 41:7097–
+7100, Jun 1990. doi:10.1103/PhysRevA.41.7097.
+[51] Andreas Engel and Christian Van den Broeck. Statistical me-
+chanics of learning. Cambridge University Press, 2001.
+[52] Yiding Jiang, Behnam Neyshabur, Hossein Mobahi, Dilip Kr-
+ishnan, and Samy Bengio. Fantastic generalization measures
+and where to ﬁnd them, 2019. arXiv:1912.02178.
+[53] Fabrizio Pittorino,
+Carlo Lucibello,
+Christoph Feinauer,
+Gabriele Perugini, Carlo Baldassi, Elizaveta Demyanenko, and
+Riccardo Zecchina. Entropic gradient descent algorithms and
+wide ﬂat minima.
+In International Conference on Learning
+Representations, 2021.
+URL: https://openreview.net/
+forum?id=xjXg0bnoDmS.
+[54] Carlo Baldassi. Generalization learning in a perceptron with
+binary synapses. Journal of Statistical Physics, 136(5):902–
+916, 2009. doi:10.1007/s10955-009-9822-1.
+Appendix A: Some preliminary deﬁnitions
+We denote by 𝑤𝑇
+𝑘the weights of a teacher that lives in a 𝐷-dimensional space (𝑘= 1, . . . , 𝐷). The teacher assigns to i.i.d.
+standard normal random input variables 𝜉𝜇
+𝑘(with 𝜇= 1, . . . , 𝑃) a label, via
+𝑦𝜇= sign (𝑢𝜇) = sign
+ 
+1
+√
+𝐷
+𝐷
+∑︁
+𝑘=1
+𝑤𝑇
+𝑘𝜉𝜇
+𝑘
+!
+.
+(A1)
+The student sees a projection of the patterns in an 𝑁dimensional space plus a non linearity 𝜎. The dimensionality of the space
+𝑁can either be higher or lower than the true dimension 𝐷. The projection is therefore identiﬁed by an 𝐷× 𝑁feature matrix 𝐹𝑘𝑖,
+so that
+˜𝜉𝜇
+𝑖= 𝜎
+ 
+1
+√
+𝐷
+𝐷
+∑︁
+𝑘=1
+𝐹𝑘𝑖𝜉𝜇
+𝑘
+!
+(A2)
+The student then classiﬁes the projected patterns with its weights as
+ˆ𝑦𝜇= sign (𝜆𝜇) = sign
+ 
+1
+√
+𝑁
+𝑁
+∑︁
+𝑖=1
+𝑤𝑖˜𝜉𝜇
+𝑖
+!
+= sign
+ 
+1
+√
+𝑁
+𝑁
+∑︁
+𝑖=1
+𝑤𝑖𝜎
+ 
+1
+√
+𝐷
+𝐷
+∑︁
+𝑘=1
+𝐹𝑘𝑖𝜉𝜇
+𝑘
+!!
+(A3)
+Notice that we have denoted with 𝑢𝜇and 𝜆𝜇the preactivation of pattern 𝜇for the teacher and the student respectively. The only
+assumptions we make on the feature matrix are
+1
+𝐷
+𝐷
+∑︁
+𝑘=1
+𝐹2
+𝑘𝑖= 1 ,
+∀𝑖
+(A4a)
+1
+√
+𝐷
+𝐷
+∑︁
+𝑘=1
+𝐹𝑘𝑖𝐹𝑘𝑗= O(1) ,
+∀𝑖≠𝑗
+(A4b)
+𝑠𝑎1,...,𝑎𝑛
+𝑘1,...,𝑘𝑠
+≡
+1
+√
+𝑁
+𝑁
+∑︁
+𝑖=1
+𝑤𝑎1
+𝑖. . . 𝑤𝑎𝑛
+𝑖𝐹𝑘1𝑖. . . 𝐹𝑘𝑠𝑖= O(1) ,
+∀𝑛, 𝑠≥1
+(A4c)
+In particular the second requirement tells us that two diﬀerent sub-perceptrons are almost uncorrelated. In general, choosing the
+entries of the matrix 𝐹𝑘𝑖to be random i.i.d. standard Gaussian random variables or random i.i.d. binary ones will do the job.
+
+[[p.13]]
+13
+The partition function of the model is, therefore,
+𝑍=
+∫Ö
+𝑖
+𝑑𝑤𝑖𝑃𝑤(𝒘) 𝑒−𝛽Í𝑃
+𝜇=1 ℓ(−𝑦𝜇𝜆𝜇)
+(A5)
+where ℓ(·) is a loss function per pattern and 𝑃𝑤(𝒘) represents the prior over the weights and identiﬁes their space of deﬁnition.
+We will adopt a similar probability density 𝑃𝑤𝑇(𝒘𝑇) for the teacher weights. In the following we will study analytically the non
+convex “binary” problem, where both the teacher and the student are ±1; the “spherical”, problem where the weights live on the
+sphere, is convex and has been already studied in the literature [26]. In this paper we will focus on the loss that simply counts the
+number of patterns in the training set whose stability 𝑦𝜇𝜆𝜇is larger than a given positive margin 𝜅
+ℓ𝑁𝐸(−𝑥; 𝜅) = Θ (−𝑥+ 𝜅)
+(A6)
+where Θ(·) is the Heaviside step function: Θ (𝑥) = 1 if 𝑥> 0 and zero otherwise. For 𝜅= 0 this loss reduces to the one that
+counts the number of errors; with a slight abuse of notation we call it number of errors loss even if the margin is non-zero. In the
+following we will be interested in the binary weights case; we will compute the free entropy of solution in the thermodynamic
+limit
+𝑁, 𝐷, 𝑃→∞
+ﬁxing 𝛼≡𝑃
+𝑁and 𝛼𝑇= 𝑃
+𝐷≡𝛼
+𝛼𝐷
+.
+(A7)
+We will also limit ourselves to the case of random i.i.d. standard Gaussian features 𝐹𝑘𝑖.
+Appendix B: Replica Method
+Introducing replicas we get
+𝑍𝑛=
+∫Ö
+𝑖𝑎
+𝑑𝑤𝑎
+𝑖𝑃𝑤(𝒘𝑎) 𝑒−𝛽Í𝑃
+𝜇=1
+Í𝑛
+𝑎=1 Θ(−𝑦𝜇𝜆𝜇𝑎+𝜅)
+(B1)
+We now enforce the deﬁnitions of the preactivations of the teacher and the student by using delta functions
+E{𝝃𝜇}[𝑍𝑛] =
+∫Ö
+𝑖𝑎
+𝑑𝑤𝑎
+𝑖𝑃𝑊(𝒘𝑎)
+∫Ö
+𝜇
+𝑑𝑢𝜇
+Ö
+𝜇𝑎
+𝑑𝜆𝜇
+𝑎𝑒−𝛽Í𝑃
+𝜇=1
+Í𝑛
+𝑎=1 Θ(−sign(𝑢𝜇)𝜆𝜇
+𝑎+𝜅)
+× E{𝝃𝜇}
+"Ö
+𝜇
+𝛿
+ 
+𝑢𝜇−
+1
+√
+𝐷
+𝐷
+∑︁
+𝑘=1
+𝑤𝑇
+𝑘𝜉𝜇
+𝑘
+! Ö
+𝜇𝑎
+𝛿
+ 
+𝜆𝜇
+𝑎−
+1
+√
+𝑁
+𝑁
+∑︁
+𝑖=1
+𝑤𝑎
+𝑖𝜎
+ 
+1
+√
+𝐷
+𝐷
+∑︁
+𝑘=1
+𝐹𝑘𝑖𝜉𝜇
+𝑘
+!!#
+.
+(B2)
+Notice that if the distributions of patterns and features are symmetric, we can perform the gauge transformation 𝜉𝜇
+𝑘→𝑤𝑇
+𝑘𝜉𝜇
+𝑘,
+𝐹𝑘𝑖→𝑤𝑇
+𝑘𝐹𝑘𝑖, so that we can consider 𝑤𝑇
+𝑘= 1, ∀𝑘, without loss of generality.
+1.
+Average over the disorder: Gaussian equivalence theorem
+When 𝜎is linear, the average can be easily computed by using the integral representation of the delta function. When 𝜎is
+non-linear the computation of the average is more involved. We can, however, compute the moments of the variables 𝑢𝜇and
+𝜆𝜇
+𝑎as deﬁned in equation (B2). One can show that in the thermodynamic limit (A7), the moments are those of a multivariate
+Gaussian random variable [23, 24]. This result is equivalent to the central limit theorem that is easy to derive in the classical
+models without (random) feature projections [47–50] and has been renamed as “Gaussian equivalence theorem”. In the following
+we will compute explicitly the ﬁrst two moments of the random variables 𝑢𝜇and 𝜆𝜇
+𝑎, and we will refer to [24] for the computation
+of the fourth moment.
+We start deﬁning the following useful quantities
+𝜇0 =
+∫
+𝐷𝑧𝜎(𝑧)
+(B3a)
+𝜇1 =
+∫
+𝐷𝑧𝑧𝜎(𝑧) =
+∫
+𝐷𝑧𝜎′(𝑧)
+(B3b)
+𝜇2 =
+∫
+𝐷𝑧𝜎2(𝑧)
+(B3c)
+𝜇2
+★= 𝜇2 −𝜇2
+1 −𝜇2
+0
+(B3d)
+
+[[p.14]]
+14
+where 𝐷𝑧≡𝑒−𝑧2/2
+√
+2𝜋𝑑𝑧. The mean of 𝑢𝜇is trivial
+E𝝃[𝑢𝜇] = 0
+(B4)
+whereas that of 𝜆𝜇
+𝑎is
+E𝝃𝜇
+
+𝜆𝜇
+𝑎
+
+=
+∫
+𝑁
+Ö
+𝑖=1
+𝑑𝑣𝜇
+𝑖𝑑ˆ𝑣𝜇
+𝑖
+2𝜋
+𝑒𝑖Í
+𝑖ˆ𝑣𝜇
+𝑖𝑣𝜇
+𝑖
+"
+1
+√
+𝑁
+𝑁
+∑︁
+𝑖=1
+𝑤𝑎
+𝑖𝜎𝑣𝜇
+𝑖
+
+# Ö
+𝑘
+E𝜉𝜇
+𝑘
+𝑒−𝑖
+𝜉𝜇
+𝑘
+√
+𝐷(Í
+𝑖ˆ𝑣𝜇
+𝑖𝐹𝑘𝑖)
+=
+∫
+𝑁
+Ö
+𝑖=1
+𝑑𝑣𝜇
+𝑖𝑑ˆ𝑣𝜇
+𝑖
+2𝜋
+𝑒𝑖Í
+𝑖ˆ𝑣𝜇
+𝑖𝑣𝜇
+𝑖
+"
+1
+√
+𝑁
+𝑁
+∑︁
+𝑖=1
+𝑤𝑎
+𝑖𝜎𝑣𝜇
+𝑖
+
+#
+𝑒−1
+2
+Í
+𝑖𝑗( 1
+𝐷
+Í
+𝑘𝐹𝑘𝑖𝐹𝑘𝑗) ˆ𝑣𝜇
+𝑖ˆ𝑣𝜇
+𝑗
+(B5)
+We now use (A4a) and (A4b) obtaining
+E𝝃𝜇
+
+𝜆𝜇
+𝑎
+
+=
+1
+√
+𝑁
+𝑁
+∑︁
+𝑖=1
+𝑤𝑎
+𝑖
+∫
+𝑑𝑣𝜇𝑑ˆ𝑣𝜇
+2𝜋
+𝑒𝑖ˆ𝑣𝜇𝑣𝜇𝜎𝑣𝜇
+ 𝑒−
+ˆ𝑣2𝜇
+2 = 𝜇0
+1
+√
+𝑁
+∑︁
+𝑖
+𝑤𝑎
+𝑖.
+(B6)
+The second moment of 𝑢𝜇is
+E𝝃𝜇
+
+𝑢2
+𝜇
+
+= 1
+𝐷
+𝐷
+∑︁
+𝑘=1
+
+𝑤𝑇
+𝑘
+2
+= 1
+(B7)
+whereas that of 𝜆𝜇
+𝑎is
+E𝝃𝜇
+
+𝜆𝑎
+𝜇𝜆𝑏
+𝜇
+
+=
+∫
+𝑁
+Ö
+𝑖=1
+𝑑𝑣𝜇
+𝑖𝑑ˆ𝑣𝜇
+𝑖
+2𝜋
+𝑒𝑖Í
+𝑖ˆ𝑣𝜇
+𝑖𝑣𝜇
+𝑖
+"
+1
+𝑁
+∑︁
+𝑖𝑗
+𝑤𝑎
+𝑖𝑤𝑏
+𝑗𝜎𝑣𝜇
+𝑖
+ 𝜎
+
+𝑣𝜇
+𝑗
+#
+𝑒−1
+2
+Í
+𝑖𝑗( 1
+𝐷
+Í
+𝑘𝐹𝑘𝑖𝐹𝑘𝑗) ˆ𝑣𝜇
+𝑖ˆ𝑣𝜇
+𝑗.
+(B8)
+Now we split 𝑖= 𝑗and 𝑖≠𝑗contributions. Because of (A4b),
+1
+𝐷
+Í
+𝑘𝐹𝑘𝑖𝐹𝑘𝑗with 𝑖≠𝑗is of order 1/
+√
+𝐷; we can therefore
+expand the exponential. We have
+𝑒𝑖ˆ𝑣𝜇
+𝑖𝑣𝜇
+𝑖+𝑖ˆ𝑣𝜇
+𝑗𝑣𝜇
+𝑗−( 1
+𝐷
+Í
+𝑘𝐹𝑘𝑖𝐹𝑘𝑗) ˆ𝑣𝜇
+𝑖ˆ𝑣𝜇
+𝑗≃𝑒𝑖ˆ𝑣𝜇
+𝑖𝑣𝜇
+𝑖+𝑖ˆ𝑣𝜇
+𝑗𝑣𝜇
+𝑗
+"
+1 −1
+2
+ 
+1
+𝐷
+∑︁
+𝑘
+𝐹𝑘𝑖𝐹𝑘𝑗
+!
+ˆ𝑣𝜇
+𝑖ˆ𝑣𝜇
+𝑗
+#
+=
+"
+1 +
+ 
+1
+𝐷
+∑︁
+𝑘
+𝐹𝑘𝑖𝐹𝑘𝑗
+!
+𝑑
+𝑑𝑣𝜇
+𝑖
+𝑑
+𝑑𝑣𝜇
+𝑗
+#
+𝑒𝑖ˆ𝑣𝜇
+𝑖𝑣𝜇
+𝑖+𝑖ˆ𝑣𝜇
+𝑗𝑣𝜇
+𝑗
+(B9)
+so that, performing the integrals we have
+E𝝃𝜇
+
+𝜆𝑎
+𝜇𝜆𝑏
+𝜇
+
+= 𝜇2
+1
+𝑁
+∑︁
+𝑖
+𝑤𝑎
+𝑖𝑤𝑏
+𝑖+ 1
+𝑁
+∑︁
+𝑖≠𝑗
+𝑤𝑎
+𝑖𝑤𝑏
+𝑗
+∫
+𝐷𝑣𝜇
+𝑖𝐷𝑣𝜇
+𝑗𝜎𝑣𝜇
+𝑖
+ 𝜎
+
+𝑣𝜇
+𝑗
+ "
+1 +
+ 
+1
+𝐷
+∑︁
+𝑘
+𝐹𝑘𝑖𝐹𝑘𝑗
+!
+𝑣𝜇
+𝑖𝑣𝜇
+𝑗
+#
+=
+
+𝜇2 −𝜇2
+1 −𝜇2
+0
+ 1
+𝑁
+∑︁
+𝑖
+𝑤𝑎
+𝑖𝑤𝑏
+𝑖+
+𝜇2
+0
+𝑁
+∑︁
+𝑖
+𝑤𝑎
+𝑖
+∑︁
+𝑗
+𝑤𝑏
+𝑗+ 𝜇2
+1
+1
+𝐷
+𝐷
+∑︁
+𝑘=1
+𝑠𝑎
+𝑘𝑠𝑏
+𝑘
+(B10)
+where we have deﬁned the “projected” weights 𝑠𝑎
+𝑘as
+𝑠𝑎
+𝑘≡
+1
+√
+𝑁
+𝑁
+∑︁
+𝑖=1
+𝐹𝑘𝑖𝑤𝑎
+𝑖.
+(B11)
+The covariance is therefore
+E𝝃𝜇
+
+𝜆𝑎
+𝜇𝜆𝑏
+𝜇
+
+−E𝝃𝜇
+
+𝜆𝑎
+𝜇
+
+E𝝃𝜇
+
+𝜆𝑏
+𝜇
+
+= 𝜇2
+★
+1
+𝑁
+∑︁
+𝑖
+𝑤𝑎
+𝑖𝑤𝑏
+𝑖+ 𝜇2
+1
+1
+𝐷
+𝐷
+∑︁
+𝑘=1
+𝑠𝑎
+𝑘𝑠𝑏
+𝑘.
+(B12)
+We also deﬁne the “projected” teacher weights as
+𝑠𝑇
+𝑖≡1
+𝐷
+𝐷
+∑︁
+𝑘=1
+𝐹𝑘𝑖𝑤𝑇
+𝑘.
+(B13)
+
+[[p.15]]
+15
+Using again assumptions (A4a) and (A4b) we get for the cross term
+E𝝃𝜇
+
+𝑢𝜇𝜆𝑎
+𝜇
+
+=
+∫Ö
+𝑖
+𝑑𝑣𝜇
+𝑖𝑑ˆ𝑣𝜇
+𝑖
+2𝜋
+𝑑𝑢𝜇𝑑ˆ𝑢𝜇
+2𝜋
+𝑒𝑖Í
+𝑖ˆ𝑣𝜇
+𝑖𝑣𝜇
+𝑖+𝑖ˆ𝑢𝜇𝑢𝜇
+"
+𝑢𝜇
+√
+𝑁
+∑︁
+𝑖
+𝑤𝑎
+𝑖𝜎𝑣𝜇
+𝑖
+
+#
+𝑒−
+ˆ𝑢2𝜇
+2 −1
+2
+Í
+𝑖𝑗( 1
+𝐷
+Í
+𝑘𝐹𝑘𝑖𝐹𝑘𝑗) ˆ𝑣𝜇
+𝑖ˆ𝑣𝜇
+𝑗−ˆ𝑢𝜇
+Í
+𝑖ˆ𝑣𝜇
+𝑖𝑠𝑇
+𝑖
+=
+1
+√
+𝑁
+∑︁
+𝑖
+𝑤𝑎
+𝑖
+∫
+𝑑𝑣𝜇𝑑ˆ𝑣𝜇
+2𝜋
+𝑑𝑢𝜇𝑑ˆ𝑢𝜇
+2𝜋
+𝑒𝑖ˆ𝑣𝜇𝑣𝜇+𝑖ˆ𝑢𝜇𝑢𝜇
+
+𝑢𝜇𝜎𝑣𝜇
+
+𝑒−
+ˆ𝑢2𝜇
+2 −
+ˆ𝑣2𝜇
+2 −ˆ𝑢𝜇ˆ𝑣𝜇𝑠𝑇
+𝑖
+= 𝜇1
+1
+√
+𝑁
+∑︁
+𝑖
+𝑤𝑎
+𝑖𝑠𝑇
+𝑖= 𝜇1
+1
+𝐷
+𝐷
+∑︁
+𝑘=1
+𝑠𝑎
+𝑘𝑤𝑇
+𝑘.
+(B14)
+The distribution of random variables 𝑢𝜇and 𝜆𝜇
+𝑎therefore can be written as a multivariate Gaussian. The ﬁnal result reads
+𝑃𝑢𝜇,
+
+𝜆𝜇
+𝑎
+	 =
+1
+√
+2𝜋det Σ
+𝑒−1
+2
+Í𝑛
+𝛾, 𝛿=0(Υ𝜇
+𝛾−𝜌𝛾)(Σ−1)𝛾𝛿(Υ𝜇
+𝛿−𝜌𝛿)
+(B15)
+where Υ𝜇
+0 ≡𝑢𝜇and Υ𝜇
+𝑎≡𝜆𝜇
+𝑎, ∀𝑎= 1, . . . , 𝑛. The mean vector is 𝜌0 = 0 and 𝜌𝑎=
+𝜇0
+√
+𝑁
+Í
+𝑖𝑤𝑎
+𝑖for 𝑎= 1, . . . , 𝑛; the covariance is
+Σ ≡
+ 1
+𝑀𝑎
+𝑀𝑎𝑄𝑎𝑏
+
+(B16)
+where
+𝑀𝑎= 𝜇1
+1
+𝐷
+𝐷
+∑︁
+𝑘=1
+𝑠𝑎
+𝑘𝑤𝑇
+𝑘≡𝜇1𝑟𝑎
+(B17a)
+𝑄𝑎𝑏= 𝜇2
+★
+1
+𝑁
+𝑁
+∑︁
+𝑖=1
+𝑤𝑎
+𝑖𝑤𝑏
+𝑖+ 𝜇2
+1
+1
+𝐷
+𝐷
+∑︁
+𝑘=1
+𝑠𝑎
+𝑘𝑠𝑏
+𝑘≡𝜇2
+★𝑞𝑎𝑏+ 𝜇2
+1𝑝𝑎𝑏
+(B17b)
+The average over the replicated partition function therefore takes the form
+E{𝝃𝜇}[𝑍𝑛] =
+∫Ö
+𝑖𝑎
+𝑑𝑤𝑎
+𝑖𝑃𝑤(𝒘𝑎)
+∫Ö
+𝜇
+𝑑𝑢𝜇
+Ö
+𝜇𝑎
+𝑑𝜆𝜇
+𝑎𝑒−𝛽Í𝑃
+𝜇=1
+Í𝑛
+𝑎=1 Θ(−sign(𝑢𝜇)𝜆𝜇
+𝑎+𝜅)𝑃𝑢𝜇,
+
+𝜆𝜇
+𝑎
+	
+(B18)
+or, equivalently
+E{𝝃𝜇}[𝑍𝑛] =
+∫Ö
+𝑖𝑎
+𝑑𝑤𝑎
+𝑖𝑃𝑤(𝒘𝑎)
+∫Ö
+𝜇
+𝑑𝑢𝜇𝑑ˆ𝑢𝜇
+2𝜋
+Ö
+𝜇𝑎
+𝑑𝜆𝜇
+𝑎𝑑ˆ𝜆𝜇
+𝑎
+2𝜋
+𝑒−𝛽Í𝑃
+𝜇=1
+Í𝑛
+𝑎=1 Θ(−sign(𝑢𝜇)𝜆𝜇
+𝑎+𝜅)
+×
+Ö
+𝜇
+𝑒𝑖𝑢𝜇ˆ𝑢𝜇+𝑖Í
+𝑎(𝜆𝜇
+𝑎−𝜌𝑎) ˆ𝜆𝜇
+𝑎−( ˆ𝑢𝜇)2
+2
+−1
+2
+Í
+𝑎𝑏𝑄𝑎𝑏ˆ𝜆𝜇
+𝑎ˆ𝜆𝜇
+𝑏−Í
+𝑎𝑀𝑎ˆ𝑢𝜇ˆ𝜆𝜇
+𝑎.
+(B19)
+Therefore the analytical expression of the average over patterns is similar to the one of the non-overparameterized teacher-student
+scenario [49, 50], except for two important diﬀerences. Firstly, 𝑀𝑎, i.e. the overlap between the teacher and the student with
+replica index 𝑎has a diﬀerent deﬁnition (see eq. (B17a)) since the two architectures live in spaces with diﬀerent dimensions.
+Secondly, also the deﬁnition of the overlap matrix 𝑄𝑎𝑏changes (see eq. (B17b)). In particular notice that an additional matrix
+of overlaps 𝑝𝑎𝑏appears; this represents the overlap between the projection (in the teacher space) of the weights of two students
+with replica indexes 𝑎and 𝑏.
+Notice that equation (B18) can be obtained starting from (B2), also by using the following mapping (Gaussian covariate model)
+˜𝜉𝜇
+𝑖= 𝜎
+ 
+1
+√
+𝐷
+𝐷
+∑︁
+𝑘=1
+𝐹𝑘𝑖𝜉𝜇
+𝑘
+!
+= 𝜇0 + 𝜇1
+√
+𝐷
+𝐷
+∑︁
+𝑘=1
+𝐹𝑘𝑖𝜉𝜇
+𝑘+ 𝜇★𝜂𝜇
+𝑖
+(B20)
+where 𝜂𝑖∼N (0, 1) are i.i.d. standard Gaussian random variables. This means that in the thermodynamic limit (A7), the
+statistical properties of the random feature model are equivalent to a Gaussian covariate model, in which each projected pattern
+˜𝝃
+𝜇
+is a linear combination of the patterns components 𝜉𝜇
+𝑘plus noise. The strength of the noise depends on the degree of
+non-linearity of the activation function 𝜎. This was already noticed in [23].
+In the following we will limit ourselves to the case 𝜎(𝑥) = sign(𝑥), but our analytical results are valid to the class of functions
+𝜎(·) for which 𝜇0 = 0; this will also impose 𝜌𝑎= 0, reducing the number of terms in the calculations.
+
+[[p.16]]
+16
+2.
+Average over features and introduction of the order parameters
+Inserting the deﬁnition of the projected weights (B11) using delta functions it becomes easy to perform the average over
+random Gaussian features. We get a terms of the following form
+∫Ö
+𝑘𝑎
+𝑑𝑠𝑎
+𝑘𝑑ˆ𝑠𝑎
+𝑘
+2𝜋
+𝑒𝑖Í
+𝑘𝑎𝑠𝑎
+𝑘ˆ𝑠𝑎
+𝑘
+Ö
+𝑘𝑖
+E𝐹𝑘𝑖
+
+𝑒−𝑖𝐹𝑘𝑖
+√
+𝑁
+Í
+𝑎ˆ𝑠𝑎
+𝑘𝑤𝑎
+𝑖
+
+=
+∫Ö
+𝑘𝑎
+𝑑𝑠𝑎
+𝑘𝑑ˆ𝑠𝑎
+𝑘
+2𝜋
+𝑒𝑖Í
+𝑘𝑎𝑠𝑎
+𝑘ˆ𝑠𝑎
+𝑘−1
+2
+Í
+𝑎𝑏,𝑘ˆ𝑠𝑎
+𝑘ˆ𝑠𝑏
+𝑘( 1
+𝑁
+Í
+𝑖𝑤𝑎
+𝑖𝑤𝑏
+𝑖) .
+(B21)
+Next we can safely impose the deﬁnitions of the order parameters
+𝑞𝑎𝑏≡1
+𝑁
+∑︁
+𝑖
+𝑤𝑎
+𝑖𝑤𝑏
+𝑖,
+𝑝𝑎𝑏≡1
+𝐷
+∑︁
+𝑘
+𝑠𝑎
+𝑘𝑠𝑏
+𝑘,
+𝑟𝑎≡1
+𝐷
+∑︁
+𝑘
+𝑠𝑎
+𝑘𝑤𝑇
+𝑘,
+(B22)
+Notice that 𝑞𝑎𝑎= 1 since we have binary weights. Denoting by · · · the average over both patterns and random features, the ﬁnal
+result reads
+𝑍𝑛=
+∫Ö
+𝑎<𝑏
+𝑑𝑞𝑎𝑏𝑑ˆ𝑞𝑎𝑏
+2𝜋
+Ö
+𝑎≤𝑏
+𝑑𝑝𝑎𝑏𝑑ˆ𝑝𝑎𝑏
+2𝜋
+Ö
+𝑎
+𝑑𝑟𝑎𝑑ˆ𝑟𝑎
+2𝜋
+𝑒𝑁𝜙
+(B23)
+where
+𝜙= −
+∑︁
+𝑎<𝑏
+𝑞𝑎𝑏ˆ𝑞𝑎𝑏−𝛼𝐷
+2
+∑︁
+𝑎𝑏
+𝑝𝑎𝑏ˆ𝑝𝑎𝑏−𝛼𝐷
+∑︁
+𝑎
+𝑟𝑎ˆ𝑟𝑎+ 𝐺𝑆𝑆+ 𝛼𝐷𝐺𝑆𝐸+ 𝛼𝐺𝐸
+(B24a)
+𝐺𝑆𝑆= ln
+∫Ö
+𝑎
+𝑑𝑤𝑎𝑃𝑤(𝑤𝑎) 𝑒
+1
+2
+Í
+𝑎≠𝑏ˆ𝑞𝑎𝑏𝑤𝑎𝑤𝑏
+(B24b)
+𝐺𝑆𝐸= ln
+∫Ö
+𝑎
+𝑑𝑠𝑎𝑑ˆ𝑠𝑎
+2𝜋
+𝑒𝑖Í
+𝑎𝑠𝑎ˆ𝑠𝑎+Í
+𝑎ˆ𝑟𝑎𝑠𝑎+ 1
+2
+Í
+𝑎𝑏ˆ𝑝𝑎𝑏𝑠𝑎𝑠𝑏−1
+2
+Í
+𝑎𝑏𝑞𝑎𝑏ˆ𝑠𝑎ˆ𝑠𝑏
+(B24c)
+𝐺𝐸= ln
+∫Ö
+𝑎
+𝑑𝜆𝑎𝑑ˆ𝜆𝑎
+2𝜋
+𝑑𝑢𝑑ˆ𝑢
+2𝜋
+𝑒𝑖𝑢ˆ𝑢+𝑖Í
+𝑎𝜆𝑎ˆ𝜆𝑎−𝛽Í
+𝑎Θ(−sign(𝑢)𝜆𝑎+𝜅)−ˆ𝑢2
+2 −1
+2
+Í
+𝑎𝑏𝑄𝑎𝑏ˆ𝜆𝑎ˆ𝜆𝑏−ˆ𝑢Í
+𝑎𝑀𝑎ˆ𝜆𝑎
+(B24d)
+and 𝑀𝑎, 𝑄𝑎𝑏are deﬁned in terms of 𝑞𝑎𝑏, 𝑝𝑎𝑏, 𝑟𝑎in (B17), and as usual 𝛼𝐷≡𝐷/𝑁. Notice that 𝐺𝑆𝑆is the usual “entropic”
+contribution in a perceptron storing random patterns, whereas 𝐺𝐸is the usual “energetic” contribution in the teacher student
+setting. 𝐺𝑆𝐸is a new term that we call “entropic-energetic” since it depends on both overlaps 𝑞𝑎𝑏and conjugated ones ˆ𝑝𝑎𝑏, ˆ𝑟𝑎.
+Notice that 𝐺𝑆𝐸can be computed analytically, since it contains only Gaussian integrals. It reads
+𝐺𝑆𝐸= −1
+2 ln det (I −𝑞ˆ𝑝) + 1
+2
+∑︁
+𝑎𝑏
+ˆ𝑟𝑎
+
+(I −𝑞ˆ𝑝)−1 𝑞
+
+𝑎𝑏ˆ𝑟𝑏.
+(B25)
+3.
+Replica-Symmetric ansatz
+We impose a Replica-Symmetric (RS) ansatz for the order parameters: 𝑞𝑎𝑏= 𝛿𝑎𝑏+ 𝑞(1 −𝛿𝑎𝑏), ˆ𝑞𝑎𝑏= ˆ𝑞(1 −𝛿𝑎𝑏);
+𝑝𝑎𝑏= 𝑝𝑑𝛿𝑎𝑏+ 𝑝(1 −𝛿𝑎𝑏), ˆ𝑝𝑎𝑏= −ˆ𝑝𝑑𝛿𝑎𝑏+ ˆ𝑝(1 −𝛿𝑎𝑏) and 𝑟𝑎= 𝑟, ˆ𝑟𝑎= ˆ𝑟.
+We obtain
+G𝑆𝑆≡ˆ𝑞
+2 + lim
+𝑛→0
+𝐺𝑆𝑆
+𝑛
+=
+∫
+𝐷𝑥ln 2 cosh
+√︁
+ˆ𝑞𝑥
+
+(B26a)
+G𝑆𝐸≡lim
+𝑛→0
+𝐺𝑆𝐸
+𝑛
+= −1
+2
+𝑞
+1 −𝑞−1
+2 ln [1 + ( ˆ𝑝+ ˆ𝑝𝑑)(1 −𝑞)] + 1
+2
+( ˆ𝑝+ ˆ𝑟2)(1 −𝑞) +
+𝑞
+1−𝑞
+1 + ( ˆ𝑝+ ˆ𝑝𝑑)(1 −𝑞)
+(B26b)
+G𝐸≡lim
+𝑛→0
+𝐺𝐸
+𝑛
+= 2
+∫
+𝐷𝑥𝐻
+ 
+−
+𝑀𝑥
+√︁
+𝑄−𝑀2
+!
+ln 𝐻𝛽
+ 𝜅−√𝑄𝑥
+√𝑄𝑑−𝑄
+
+(B26c)
+where 𝑀≡𝜇1𝑟, 𝑄≡𝜇2
+★𝑞+ 𝜇2
+1𝑝, 𝑄𝑑≡𝜇2
+★+ 𝜇2
+1𝑝𝑑. We have also deﬁned
+𝐻(𝑥) ≡1
+2Erfc
+ 𝑥√
+2
+
+,
+(B27a)
+𝐻𝛽(𝑥) ≡𝑒−𝛽+
+
+1 −𝑒−𝛽
+
+𝐻(𝑥) .
+(B27b)
+
+[[p.17]]
+17
+-1
+-0.8
+-0.6
+-0.4
+-0.2
+0
+0.2
+0.4
+0.6
+0.8
+0
+0.2
+0.4
+0.6
+0.8
+1
+1.2
+1.4
+1.6
+1.8
+entropy 𝜙
+𝛼
+𝜅=0
+𝜅=0.1
+𝜅=0.5
+-0.5
+-0.4
+-0.3
+-0.2
+-0.1
+0
+0.1
+0.2
+0.3
+0.4
+0.5
+0
+5
+10
+15
+20
+25
+30
+entropy 𝜙
+𝛼T
+𝜅=0
+𝜅=0.1
+𝜅=0.5
+Figure 8. Plot of the entropy as a function of 𝛼for ﬁxed 𝛼𝑇= 3 (left panel) and as a function of 𝛼𝑇for ﬁxed 𝛼= 1 (right panel) for diﬀerent
+values of the margin 𝜅.
+The free entropy of the system is
+𝜙= −ˆ𝑞
+2 (1 −𝑞) + 𝛼𝐷
+2 (𝑝𝑑ˆ𝑝𝑑+ 𝑝ˆ𝑝) −𝛼𝐷𝑟ˆ𝑟+ G𝑆𝑆+ 𝛼𝐷G𝑆𝐸+ 𝛼G𝐸.
+(B28)
+The order parameters 𝑞, 𝑝, 𝑝𝑑, 𝑟, ˆ𝑞, ˆ𝑝, ˆ𝑝𝑑, ˆ𝑟are found by saddle point equations
+𝑞= 1 −2𝜕G𝑆𝑆
+𝜕ˆ𝑞
+,
+𝑝= −2𝜕G𝑆𝐸
+𝜕ˆ𝑝
+,
+𝑝𝑑= −2𝜕G𝑆𝐸
+𝜕ˆ𝑝𝑑
+,
+𝑟= 𝜕G𝑆𝐸
+𝜕ˆ𝑟
+,
+ˆ𝑞= −2𝛼𝐷
+𝜕G𝑆𝐸
+𝜕𝑞
+−2𝛼𝜕G𝐸
+𝜕𝑞,
+ˆ𝑝= −2𝛼𝑇
+𝜕G𝐸
+𝜕𝑝,
+ˆ𝑝𝑑= −2𝛼𝑇
+𝜕G𝐸
+𝜕𝑝𝑑
+,
+ˆ𝑟= 𝛼𝑇
+𝜕G𝐸
+𝜕𝑟
+,
+(B29)
+As in the simple binary perceptron [1], the “interpolation threshold” or critical capacity is found by looking to the value of 𝛼
+for which the RS free entropy vanishes. We show in 8 the behaviour of the entropy (i.e. the free entropy in the 𝛽→∞limit) as
+a function of 𝛼(for a ﬁxed value of 𝛼𝑇) and 𝛼𝑇(for a ﬁxed value of 𝛼) for diﬀerent margins.
+a.
+Generalization error
+To compute the generalization error, we extract a new pattern 𝝃★and label 𝑦★and we compute the average number of errors.
+Denoting by ⟨·⟩the ensemble average, we have
+𝜖𝑔≡⟨E𝝃★Θ −𝑦★ˆ𝑦★⟩
+=
+∫
+𝑑𝑢𝑑𝜆Θ (−𝑢𝜆) E𝝃★
+*
+𝛿
+ 
+𝑢−
+1
+√
+𝐷
+𝐷
+∑︁
+𝑘=1
+𝑤𝑇
+𝑘𝜉★
+𝑘
+!
+𝛿
+ 
+𝜆−
+1
+√
+𝑁
+𝑁
+∑︁
+𝑖=1
+𝑤𝑖𝜎
+ 
+1
+√
+𝐷
+𝐷
+∑︁
+𝑘=1
+𝐹𝑘𝑖𝜉★
+𝑘
+!!+
+=
+∫
+𝑑𝑢𝑑ˆ𝑢
+2𝜋
+𝑑𝜆𝑑ˆ𝜆
+2𝜋
+Θ (−𝑢𝜆) 𝑒𝑖𝑢ˆ𝑢+𝑖𝜆ˆ𝜆−ˆ𝑢2
+2 −1
+2 𝑄𝑑ˆ𝜆2−𝑀ˆ𝑢ˆ𝜆= 2
+∫∞
+0
+𝐷𝑢𝐻
+ 
+−
+𝑀𝑢
+√︁
+𝑄𝑑−𝑀2
+!
+.
+(B30)
+Performing the last integral we ﬁnally obtain
+𝜖𝑔= 1
+𝜋arccos
+ 𝑀
+√𝑄𝑑
+
+,
+(B31)
+which is nothing but the standard formula of the generalization error for the classical teacher-student problem, but written in
+terms of the “projected” overlap with the teacher 𝑀and the “projected” norm of the weights 𝑄𝑑.
+
+[[p.18]]
+18
+0
+0.05
+0.1
+0.15
+0.2
+0.25
+0.3
+0.35
+0.4
+0.45
+0.5
+0
+5
+10
+15
+20
+25
+30
+generalization error εg
+𝛼T
+𝜅=0
+𝜅=0.5
+𝜅=1
+𝜅=2
+Figure 9. Generalization error in the large overparameterization limit (𝛼→0) versus 𝛼𝑇= 𝑃/𝐷for diﬀerent values of the margin 𝜅. The
+dotted lines represent the corresponding generalization error of the barycenter of typical solutions (see section D)
+b.
+Storage problem
+When the dimension of the teacher is much larger than the number of patterns in the training set 𝛼𝑇= 𝑃
+𝐷≪0, the problem is
+as if the student sees random patterns. Indeed the saddle point equations (B29) reduce in the limit 𝛼𝑇→0 to
+𝑞= 1 −2𝜕G𝑆𝑆
+𝜕ˆ𝑞
+,
+𝑝= 𝑞,
+𝑝𝑑= 1 ,
+𝑟= 0 ,
+ˆ𝑞= −2𝛼𝜕G𝐸
+𝜕𝑞,
+ˆ𝑝= 0 ,
+ˆ𝑝𝑑= 0 ,
+ˆ𝑟= 0 .
+(B32)
+Therefore 𝑄= 𝜇2
+★+ 𝜇2
+1
+ 𝑞, 𝑄𝑑= 𝜇2
+★+ 𝜇2
+1 and the free entropy reduces to
+𝜙= −ˆ𝑞
+2 (1 −𝑞) + G𝑆𝑆+ 𝛼G𝐸.
+(B33)
+with
+G𝑆𝑆=
+∫
+𝐷𝑥ln cosh
+√︁
+ˆ𝑞𝑥
+
+(B34a)
+G𝐸=
+∫
+𝐷𝑥ln 𝐻𝛽
+
+−
+√︂
+𝑞
+1 −𝑞𝑥
+
+.
+(B34b)
+This is exactly the free entropy of the storage problem as derived by Gardner [47, 48].
+Notice that this limit is achieved
+independently of the non-linearity 𝜎(·) used.
+c.
+Overparameterization limit
+Here we want to address analytically the inﬁnite overparameterization limit, i.e. 𝛼→0 for a ﬁxed value of 𝛼𝑇. In this limit
+also 𝛼𝐷=
+𝛼
+𝛼𝑇
+is vanishing, therefore from saddle point equations (B29) we see that ˆ𝑞→0 and consequently 𝑞→0, meaning
+that typical solutions are uncorrelated in the space of the students. However there is still information about the teacher, so the
+corresponding overlap in the space of the teacher is not zero. Furthermore we can eliminate all other conjugated parameters ˆ𝑝,
+ˆ𝑝𝑑and ˆ𝑟by expressing them in terms of the other order parameters. The entropy can be written as
+𝜙≃ln 2 + 𝛼
+𝛼𝑇
+𝛿𝜙
+(B35)
+
+[[p.19]]
+19
+where
+𝛿𝜙= 1
+2
+
+1 −𝑝𝑑−
+𝑟2
+𝑝𝑑−𝑝
+
++ G𝑆𝐸+ 𝛼𝑇G𝐸
+(B36a)
+G𝑆𝐸= 1
+2
+
+𝑝
+𝑝𝑑−𝑝+ ln(𝑝𝑑−𝑝)
+
+(B36b)
+G𝐸= 2
+∫
+𝐷𝑥𝐻
+ 
+−
+𝑟𝑥
+√︁
+𝑝−𝑟2
+!
+ln 𝐻𝛽
+©­­­­
+«
+𝜅−√𝑝𝑥
+√︂
+𝜇2
+★
+𝜇2
+1
++ 𝑝𝑑−𝑝
+ª®®®®
+¬
+(B36c)
+Notice that G𝐸apart for the dependence on 𝜎(·) is identical to the energetic term of the classical teacher-student problem. Instead
+G𝑆𝐸is identical to the entropic term of a spherical perceptron storing random patterns.
+By solving the corresponding saddle point equations, we are able to numerically compute the plateau of the generalization
+error; this is plotted as a function of 𝛼𝑇in Fig. 9 for diﬀerent values of the margin.
+d.
+Stability distribution
+The stability of the weights 𝒘given a pattern 𝜉𝜇and its corresponding label 𝑦𝜇is deﬁned as
+Δ𝜇≡𝑦𝜇𝜆𝜇= 𝑦𝜇
+√
+𝑁
+𝑁
+∑︁
+𝑖=1
+𝑤𝑖𝜎
+ 
+1
+√
+𝐷
+𝐷
+∑︁
+𝑘=1
+𝐹𝑘𝑖𝜉𝜇
+𝑘
+!
+.
+(B37)
+We restrict for simplicity to the case of zero margin 𝜅. Once the saddle point equations (B29) are solved, we can compute the
+stability distribution
+𝑃(Δ) ≡⟨𝛿(Δ −Δ𝜇)⟩= 1
+𝑍
+∫Ö
+𝑖
+𝑑𝑤𝑖𝑃𝑤(𝒘) 𝑒−𝛽Í𝑃
+𝜇=1 Θ(−𝑦𝜇ˆ𝑦𝜇)𝛿(Δ −Δ𝜇)
+(B38)
+using the replica method. We obtain
+𝑃(Δ) = lim
+𝑛→0
+∫
+𝑑𝑢𝑑ˆ𝑢
+2𝜋
+Ö
+𝑎
+𝑑𝜆𝑎𝑑ˆ𝜆𝑎
+2𝜋
+𝑒𝑖𝑢ˆ𝑢+𝑖Í
+𝑎𝜆𝑎ˆ𝜆𝑎−ˆ𝑢2
+2 −𝛽Í
+𝑎Θ(−𝑢𝜆𝑎)−1
+2
+Í
+𝑎𝑏𝑄𝑎𝑏ˆ𝜆𝑎ˆ𝜆𝑏−ˆ𝑢Í
+𝑎𝑀𝑎ˆ𝜆𝑎𝛿(Δ −sign(𝑢)𝜆1) ,
+(B39)
+that in the RS ansatz reduces to
+𝑃(Δ) = 2𝑒−𝛽Θ(−Δ)
+√𝑄𝑑−𝑄
+∫
+𝐷𝑥𝐺
+ Δ −√𝑄𝑥
+√𝑄𝑑−𝑄
+
+𝐻
+
+−
+𝑀𝑥
+√
+𝑄−𝑀2
+
+𝐻𝛽
+
+−
+√︃
+𝑄
+𝑄𝑑−𝑄𝑥
+ ,
+(B40)
+where 𝐺(𝑥) ≡𝑒−𝑥2/2
+√
+2𝜋.
+In Fig. 12 we show the distribution of stabilities of typical solutions for diﬀerent values of 𝛼𝑇. The maximum of the distribution
+appears to be near the origin, especially for low values of 𝛼𝑇; this has been already noted to be a characteristic of “sharp” solutions
+in one-layer [51] and two-layer neural networks [5] in contrast to “ﬂat” or high local entropy ones, for which it is usually noted
+that a low probability of having a small stability (i.e. targeting high local entropy regions induces a soft margin).
+Appendix C: Agreement with numerical simulations
+We have performed some numerical simulations in order to corroborate analytical results of typical solutions. We have used
+very simple algorithms that have the Gibbs distribution as stationary probability measure such as the zero-temperature Monte
+Carlo (MCT0) and the Simulated Annealing algorithm (SA) [38].
+Both algorithms have diﬃculties in ﬁnding solutions since the dominant set of minima consist of isolated point like clusters
+with vanishing internal entropy. Nevertheless, for ﬁnite size systems, in the highly overparameterized regime those algorithms
+
+[[p.20]]
+20
+-0.02
+0
+0.02
+0.04
+0.06
+0.08
+0.1
+0.12
+0.14
+0.16
+0.18
+0.2
+1
+10
+Train error
+1/𝛼
+D=51
+D=101
+D=201
+D=401
+0.27
+0.28
+0.29
+0.3
+0.31
+0.32
+0.33
+0.34
+0.35
+0.36
+0.37
+0.38
+1
+10
+Generalization error εg
+1/𝛼
+D=51
+D=101
+D=201
+D=401
+typical 𝛼→0
+Figure 10. Train (left panel) and test error (right panel) of the SA algorithm as a function of 1/𝛼. Diﬀerent colors represent the result of the
+simulations with diﬀerent values of 𝐷, while maintaining ﬁxed 𝛼𝑇= 3. The points are averages over 40 samples for 𝐷= 51, 101, 20 samples
+for 𝐷= 201, 401, and 2 independent runs per sample. Approaching the thermodynamic limit, it is harder to ﬁnd a solution. Nonetheless for a
+ﬁxed system size we can reach zero or suﬃciently small the training errors in the overparameterized regime. The corresponding generalization
+error matches the replica theory result (dotted horizontal line).
+0
+0.05
+0.1
+0.15
+0.2
+0.25
+0.3
+0.35
+0.4
+0.45
+10
+train error
+1/𝛼
+MCT0 𝜅=0
+MCT0 𝜅=0.3
+MCT0 𝜅=0.8
+0.2
+0.25
+0.3
+0.35
+0.4
+0.45
+0.5
+10
+test error
+1/𝛼
+MCT0 𝜅=0
+MCT0 𝜅=0.3
+MCT0 𝜅=0.8
+Figure 11. Train (left panel) and test error (right panel) of zero-temperature Monte Carlo algorithm as a function of 1/𝛼for diﬀerent values of
+margins. In the simulations we ﬁxed 𝐷= 201 and 𝑃= 603 i.e. 𝛼𝑇= 3, and we ran the algorithm for a ﬁxed number of sweeps (200). Points
+are averages over 10 samples and 2 random restarts for each sample. We show also in dashed the analytical predictions coming from replica
+theory.
+are able to ﬁnd solutions (see left panel of Fig. 10 for the behaviour of the train error as a function of 1/𝛼obtained by using the
+SA algorithm for diﬀerent system sizes). The statistical properties of those solutions are in agreement with the predictions of
+the replica theory (see right panel of Fig. 10). The same results hold for MCT0: in Fig. 11 we show that the generalization error
+obtained by replica theory for several values of the margin is in perfect agreement with that obtained by numerical simulations.
+Notice how increasing the margin makes ﬁnding the solution more diﬃcult (since they are rarer); however when solutions start
+to be accessible, increasing the margin increases the accuracy on the test set. This is consistent with the fact that even if high
+margin solutions lie in ﬂat regions of the loss landscape (see main text) they are still isolated between each other. Finally in
+Fig. 12 we show the agreement between the analytical (see equation (B40)) and numerical distribution of stabilities for diﬀerent
+values of 𝛼𝑇obtained by MCT0.
+Appendix D: Bayesian generalization error
+We want to compute the average probability that the ensemble of students generalizes correctly with respect to the teacher, i.e.
+the probability that the average of the outputs of the students on a random new pattern has diﬀerent sign than that given by the
+
+[[p.21]]
+21
+0
+0.1
+0.2
+0.3
+0.4
+0.5
+0.6
+0.7
+0.8
+0
+0.5
+1
+1.5
+2
+2.5
+3
+3.5
+4
+4.5
+5
+distribution of stabilities P(Δ)
+Δ
+theory
+0
+0.1
+0.2
+0.3
+0.4
+0.5
+0.6
+0.7
+0
+0.5
+1
+1.5
+2
+2.5
+3
+3.5
+4
+4.5
+5
+distribution of stabilities P(Δ)
+Δ
+theory
+0
+0.1
+0.2
+0.3
+0.4
+0.5
+0.6
+0
+0.5
+1
+1.5
+2
+2.5
+3
+3.5
+4
+4.5
+5
+distribution of stabilities P(Δ)
+Δ
+theory
+Figure 12. Histograms of the distribution of stabilities for zero temperature Monte Carlo solutions for 𝛼𝑇= 1.4 (top left), 𝛼𝑇= 5 (top right)
+and 𝛼𝑇= 10 (bottom). The algorithm was ran until a solution is found or a maximum number of sweeps (200) is reached. The histograms are
+averaged over 40 samples and 2 random restarts for each sample. The full line is the replica prediction of the distribution for typical solutions
+in the thermodynamic limit given by equation (B40).
+teacher:
+𝜖𝐵
+𝑔= E𝝃★Θ −𝑦★⟨ˆ𝑦★⟩𝒘|{𝝃𝜇}
+
+(D1)
+In the previous equation 𝝃★, 𝑦★are respectively a test pattern and its corresponding label (computed using equation (A1)); ˆ𝑦★
+is the output of the student given input 𝝃★as in (A3); · · · is the average over training patterns {𝝃𝜇} and random features 𝐹,
+and ﬁnally ⟨·⟩𝒘|{𝝃𝜇} is the average over the posterior distribution, namely the average over the probability distribution of student
+weights given training data
+⟨ˆ𝑦★⟩𝒘|{𝝃𝜇} = 1
+𝑍
+∫Ö
+𝑖
+𝑑𝑤𝑖𝑃𝑤(𝒘) sign
+ 
+1
+√
+𝑁
+∑︁
+𝑖
+𝑤𝑖𝜎
+ 
+1
+√
+𝐷
+∑︁
+𝑘
+𝐹𝑘𝑖𝜉★
+𝑘
+!!
+× 𝑒−𝛽Í
+𝜇Θ
+h
+−
+
+1
+√
+𝐷
+Í
+𝑘𝜉𝜇
+𝑘
+ 
+1
+√
+𝑁
+Í
+𝑖𝑤𝑖𝜎
+
+1
+√
+𝐷
+Í
+𝑘𝐹𝑘𝑖𝜉𝜇
+𝑘
+i
+(D2)
+We have used again 𝑤𝑇
+𝑘= 1 without loss of generality. We start the computation by extracting the deﬁnitions ˆ𝑦★by using delta
+functions
+𝜖𝐵
+𝑔=
+∫
+𝑑𝑥𝑑ˆ𝑥
+2𝜋
+𝑒𝑖𝑥ˆ𝑥E𝝃★Θ
+"
+−
+ 
+1
+√
+𝐷
+∑︁
+𝑘
+𝜉★
+𝑘
+!
+𝑥
+#
+𝑒−𝑖ˆ𝑥⟨𝑦★⟩𝒘|{𝝃𝜇} .
+(D3)
+Next, we use the following identity
+𝑒−𝑖ˆ𝑥⟨𝑦★⟩𝒘|{𝝃𝜇} =
+∞
+∑︁
+𝑠=0
+(−𝑖ˆ𝑥)𝑠
+𝑠!
+
+𝑦★𝑠
+𝒘|{𝝃𝜇} ,
+(D4)
+
+[[p.22]]
+22
+which enables us to perform the average over training patterns and random features. Two replica indexes are needed: the ﬁrst
+one is due to the factor 𝑍−1 in equation (D2) which can be re-written as 1
+𝑍= lim
+𝑛→0
+𝑍𝑛−1; the second one is due to the power 𝑠
+in (D4). We use as before 𝑎, 𝑏∈[𝑛], whereas indexes 𝑙, 𝑚∈[𝑠] for the new replicas. We have
+
+𝑦★𝑠
+𝒘|{𝝃𝜇} = lim
+𝑛→0
+∫Ö
+𝑙
+𝑑ℎ𝑙𝑑ˆℎ𝑙
+2𝜋
+𝑒𝑖Í
+𝑙ℎ𝑙ˆℎ𝑙
+Ö
+𝑙
+sign(ℎ𝑙)
+∫Ö
+𝑖𝑎𝑙
+𝑑𝑤𝑙𝑎
+𝑖𝑃𝑤(𝒘𝑙𝑎)
+× 𝑒−𝛽Í
+𝜇𝑎Θ
+h
+−( 1
+𝐷
+Í
+𝑘𝜉𝜇
+𝑘)
+
+1
+√
+𝑁
+Í
+𝑖𝑤𝑙𝑎
+𝑖
+𝜎
+
+1
+√
+𝐷
+Í
+𝑘𝐹𝑘𝑖𝜉𝜇
+𝑘
+i
+−
+𝑖
+√
+𝑁
+Í
+𝑙ˆℎ𝑙
+Í
+𝑖𝑤𝑙1
+𝑖𝜎
+
+1
+√
+𝐷
+Í
+𝑘𝐹𝑘𝑖𝜉★
+𝑘
+
+(D5)
+The average over patterns and features is now straightforward using the central limit theorem of section B 1. We ﬁnally get
+⟨𝑦★⟩𝑠
+𝒘|{𝝃𝜇} = lim
+𝑛→0
+∫Ö
+𝑙
+𝑑ℎ𝑙𝑑ˆℎ𝑙
+2𝜋
+𝑒𝑖Í
+𝑙ℎ𝑙ˆℎ𝑙−
+𝜇2★
+2
+Í
+𝑙𝑚𝑞𝑙𝑚
+11
+ˆℎ𝑙ˆℎ𝑚
+Ö
+𝑙
+sign(ℎ𝑙)
+×
+∫Ö
+𝑎<𝑏
+𝑙𝑚
+𝑑𝑞𝑙𝑚
+𝑎𝑏𝑑ˆ𝑞𝑙𝑚
+𝑎𝑏
+2𝜋
+Ö
+𝑎≤𝑏
+𝑙𝑚
+𝑑𝑝𝑙𝑚
+𝑎𝑏𝑑ˆ𝑝𝑙𝑚
+𝑎𝑏
+2𝜋
+Ö
+𝑎𝑙
+𝑑𝑟𝑙
+𝑎𝑑ˆ𝑟𝑙
+𝑎
+2𝜋
+𝑒𝑁𝜙′
+(D6)
+where we have deﬁned
+𝜙′ = −
+∑︁
+𝑎<𝑏
+∑︁
+𝑙𝑚
+𝑞𝑙𝑚
+𝑎𝑏ˆ𝑞𝑙𝑚
+𝑎𝑏−𝛼𝐷
+2
+∑︁
+𝑎𝑏
+𝑝𝑙𝑚
+𝑎𝑏ˆ𝑝𝑙𝑚
+𝑎𝑏−𝛼𝐷
+∑︁
+𝑎
+𝑟𝑙
+𝑎ˆ𝑟𝑙
+𝑎+ 𝐺𝑆𝑆+ 𝛼𝐷𝐺′
+𝑆𝐸+ 𝛼𝐺𝐸
+(D7a)
+𝐺𝑆𝑆= ln
+∫Ö
+𝑎𝑙
+𝑑𝑤𝑙𝑎𝑃𝑤(𝑤𝑙𝑎) 𝑒
+1
+2
+Í
+𝑎≠𝑏ˆ𝑞𝑙𝑚
+𝑎𝑏𝑤𝑙𝑎𝑤𝑚𝑏
+(D7b)
+𝐺′
+𝑆𝐸= 1
+𝐷
+∑︁
+𝑘
+ln
+∫Ö
+𝑎𝑙
+𝑑𝑠𝑙𝑎
+𝑘𝑑ˆ𝑠𝑙𝑎
+𝑘
+2𝜋
+𝑒𝑖Í
+𝑙𝑎𝑠𝑙𝑎
+𝑘ˆ𝑠𝑙𝑎
+𝑘+Í
+𝑙𝑎ˆ𝑟𝑙
+𝑎𝑠𝑙𝑎
+𝑘+ 1
+2
+Í
+𝑎𝑏
+Í
+𝑙𝑚ˆ𝑝𝑙𝑚
+𝑎𝑏𝑠𝑙𝑎
+𝑘𝑠𝑚𝑏
+𝑘
+−1
+2
+Í
+𝑎𝑏
+Í
+𝑙𝑚𝑞𝑙𝑚
+𝑎𝑏ˆ𝑠𝑙𝑎
+𝑘ˆ𝑠𝑚𝑏
+𝑘
+−𝑖
+𝜇1 𝜉★
+𝑘
+√
+𝐷
+Í
+𝑙ˆℎ𝑙𝑠𝑙1
+𝑘
+(D7c)
+𝐺𝐸= ln
+∫Ö
+𝑙𝑎
+𝑑𝜆𝑙𝑎𝑑ˆ𝜆𝑙𝑎
+2𝜋
+𝑑𝑢𝑑ˆ𝑢
+2𝜋
+𝑒𝑖𝑢ˆ𝑢+𝑖Í
+𝑙𝑎𝜆𝑙𝑎ˆ𝜆𝑙𝑎−𝛽Í
+𝑙𝑎Θ(−𝑢𝜆𝑙𝑎)−ˆ𝑢2
+2 −1
+2
+Í
+𝑎𝑏
+Í
+𝑙𝑚𝑄𝑙𝑚
+𝑎𝑏ˆ𝜆𝑙𝑎ˆ𝜆𝑚𝑏−ˆ𝑢Í
+𝑙𝑎𝑀𝑙
+𝑎ˆ𝜆𝑙𝑎
+(D7d)
+Apart for the diﬀerent numbers of replicas 𝐺𝑆𝑆and 𝐺𝐸have the same expression as before, see equations (B24). The entropic-
+energetic term instead is the same as before apart for an additional term that depends on the test pattern 𝝃★; for this reason we
+denote it with a prime index,
+𝐺′
+𝑆𝐸= 𝐺𝑆𝐸+ 1
+𝐷𝛿𝐺𝑆𝐸
+(D8)
+where 𝐺𝑆𝐸is given in (B24c) and
+𝛿𝐺𝑆𝐸≡
+∑︁
+𝑘
+ln⟨⟨𝑒−
+𝜇1 𝜉★
+𝑘
+√
+𝐷
+Í
+𝑙ˆℎ𝑙𝑠𝑙1
+𝑘⟩⟩𝑘
+(D9a)
+⟨⟨•⟩⟩𝑘≡
+∫Ö
+𝑎𝑙
+𝑑𝑠𝑙𝑎
+𝑘𝑑ˆ𝑠𝑙𝑎
+𝑘
+2𝜋
+𝑒𝑖Í
+𝑙𝑎𝑠𝑙𝑎
+𝑘ˆ𝑠𝑙𝑎
+𝑘+Í
+𝑙𝑎ˆ𝑟𝑙
+𝑎𝑠𝑙𝑎
+𝑘+ 1
+2
+Í
+𝑎𝑏
+Í
+𝑙𝑚ˆ𝑝𝑙𝑚
+𝑎𝑏𝑠𝑙𝑎
+𝑘𝑠𝑚𝑏
+𝑘
+−1
+2
+Í
+𝑎𝑏
+Í
+𝑙𝑚𝑞𝑙𝑚
+𝑎𝑏ˆ𝑠𝑙𝑎
+𝑘ˆ𝑠𝑚𝑏
+𝑘•
+∫Ö
+𝑎𝑙
+𝑑𝑠𝑙𝑎
+𝑘𝑑ˆ𝑠𝑙𝑎
+𝑘
+2𝜋
+𝑒𝑖Í
+𝑙𝑎𝑠𝑙𝑎
+𝑘ˆ𝑠𝑙𝑎
+𝑘+Í
+𝑙𝑎ˆ𝑟𝑙
+𝑎𝑠𝑙𝑎
+𝑘+ 1
+2
+Í
+𝑎𝑏
+Í
+𝑙𝑚ˆ𝑝𝑙𝑚
+𝑎𝑏𝑠𝑙𝑎
+𝑘𝑠𝑚𝑏
+𝑘
+−1
+2
+Í
+𝑎𝑏
+Í
+𝑙𝑚𝑞𝑙𝑚
+𝑎𝑏ˆ𝑠𝑙𝑎
+𝑘ˆ𝑠𝑚𝑏
+𝑘
+(D9b)
+Given that at ﬁrst order in 𝐷, 𝐺′
+𝑆𝐸is equal to 𝐺𝑆𝐸, we therefore have the same saddle point equations for every ansatz over
+replicas, as expected. Next, we can expand for large 𝐷equation (D9a)
+𝛿𝐺𝑆𝐸= ln
+Ö
+𝑘
+"
+1 −𝑖𝜇1
+√
+𝐷
+𝜉★
+𝑘
+∑︁
+𝑙
+⟨⟨𝑠𝑙1
+𝑘⟩⟩𝑘ˆℎ𝑙−
+𝜇2
+1
+2𝐷(𝜉★
+𝑘)2
+∑︁
+𝑙𝑚
+⟨⟨𝑠𝑙1
+𝑘𝑠𝑚1
+𝑘⟩⟩𝑘ˆℎ𝑙ˆℎ𝑚
+#
+.
+(D10)
+As can be seen from (D7), the measure ⟨⟨•⟩⟩𝑘is related to the derivatives of 𝐺𝑆𝐸; therefore we can use the saddle point equations
+and substitute the complicated integral expression with corresponding order parameters
+⟨⟨𝑠𝑙𝑎
+𝑘⟩⟩𝑘= 𝜕𝐺𝑆𝐸
+𝜕ˆ𝑟𝑙𝑎
+= 𝑟𝑙
+𝑎
+(D11a)
+⟨⟨𝑠𝑙𝑎
+𝑘𝑠𝑚𝑏
+𝑘⟩⟩𝑘= 𝜕𝐺𝑆𝐸
+𝜕ˆ𝑝𝑙𝑚
+𝑎𝑏
+= 𝑝𝑙𝑚
+𝑎𝑏
+(D11b)
+
+[[p.23]]
+23
+Notice how the right-hand expressions do not depend on 𝑘anymore, since 𝐺𝑆𝐸is factorized over this index. We obtain
+𝛿𝐺𝑆𝐸= ln
+Ö
+𝑘
+"
+1 −𝑖𝜇1
+√
+𝐷
+𝜉★
+𝑘
+∑︁
+𝑙
+𝑟𝑙
+1 ˆℎ𝑙−
+𝜇2
+1
+2𝐷(𝜉★
+𝑘)2
+∑︁
+𝑙𝑚
+𝑝𝑙𝑚
+11 ˆℎ𝑙ˆℎ𝑚
+#
+≃−𝑖𝜇1
+ 
+1
+√
+𝐷
+∑︁
+𝑘
+𝜉★
+𝑘
+! ∑︁
+𝑙
+𝑟𝑙
+1 ˆℎ𝑙−
+𝜇2
+1
+2
+ 
+1
+𝐷
+∑︁
+𝑘
+(𝜉★
+𝑘)2
+! ∑︁
+𝑙𝑚
+
+𝑝𝑙𝑚
+11 −𝑟𝑙
+1𝑟𝑚
+1
+
+ˆℎ𝑙ˆℎ𝑚.
+(D12)
+In the RS ansatz we get
+𝛿𝐺𝑆𝐸≃−𝑖𝜇1
+ 
+1
+√
+𝐷
+∑︁
+𝑘
+𝜉★
+𝑘
+!
+𝑟
+∑︁
+𝑙
+ˆℎ𝑙−
+𝜇2
+1
+2
+ 
+1
+𝐷
+∑︁
+𝑘
+(𝜉★
+𝑘)2
+! 
+
+𝑝−𝑟2
+ ∑︁
+𝑙
+ˆℎ𝑙
+!2
++ (𝑝𝑑−𝑝)
+∑︁
+𝑙
+ˆℎ2
+𝑙
+
+.
+(D13)
+so that
+⟨𝑦★⟩𝑠
+𝒘|{𝝃𝜇}
+=
+∫Ö
+𝑙
+𝑑ℎ𝑙𝑑ˆℎ𝑙
+2𝜋
+𝑒𝑖Í
+𝑙
+
+ℎ𝑙−𝜇1𝑚★
+𝜉𝑟
+
+ˆℎ𝑙−1
+2
+
+𝜇2
+★(1−𝑞)+𝜇2
+1 𝜎★
+𝜉( 𝑝𝑑−𝑝)
+ Í
+𝑙ˆℎ2
+𝑙−1
+2
+
+𝜇2
+1 𝜎★
+𝜉( 𝑝−𝑟2)+𝜇2
+★𝑞
+
+(Í
+𝑙ˆℎ𝑙)
+2 Ö
+𝑙
+sign(ℎ𝑙)
+(D14)
+where
+𝑚★
+𝜉≡
+1
+√
+𝐷
+∑︁
+𝑘
+𝜉★
+𝑘,
+(D15a)
+𝜎★
+𝜉≡1
+𝐷
+∑︁
+𝑘
+𝜉★
+𝑘
+2 .
+(D15b)
+Using an Hubbard-Stratonovich transformation we ﬁnally obtain
+⟨𝑦★⟩𝑠
+𝒘|{𝝃𝜇} =
+∫
+𝐷𝑧
+∫
+𝑑ℎ𝑑ˆℎ
+2𝜋𝑒
+𝑖
+
+ℎ−𝜇1𝑚★
+𝜉𝑟−
+√︃
+𝜇2
+1 𝜎★
+𝜉( 𝑝−𝑟2)+𝜇2
+★𝑞𝑧
+
+ˆℎ−1
+2
+
+𝜇2
+★(1−𝑞)+𝜇2
+1 𝜎★
+𝜉( 𝑝𝑑−𝑝)
+
+ˆℎ2
+sign(ℎ)
+𝑠
+=
+∫
+𝐷𝑧
+∫
+𝐷ℎsign
+
+𝜇1𝑚★
+𝜉𝑟+
+√︃
+𝜇2
+★(1 −𝑞) + 𝜇2
+1𝜎★
+𝜉(𝑝𝑑−𝑝) ℎ+
+√︃
+𝜇2
+1𝜎★
+𝜉
+𝑝−𝑟2 + 𝜇2
+★𝑞𝑧
+𝑠
+=
+∫
+𝐷𝑧
+
+erf
+©­­
+«
+𝜇1𝑚★
+𝜉𝑟+
+√︃
+𝜇2
+1𝜎★
+𝜉
+𝑝−𝑟2 + 𝜇2
+★𝑞𝑧
+√︃
+2𝜇2
+★(1 −𝑞) + 2𝜇2
+1𝜎★
+𝜉(𝑝𝑑−𝑝)
+ª®®
+¬
+
+𝑠
+(D16)
+Inserting this expression into (D4) and (D3) we ﬁnd
+𝜖𝐵
+𝑔=
+∫
+𝐷𝑧E𝝃★Θ
+
+−𝑚★
+𝜉erf
+©­­
+«
+𝜇1𝑚★
+𝜉𝑟+
+√︃
+𝜇2
+1𝜎★
+𝜉
+𝑝−𝑟2 + 𝜇2
+★𝑞𝑧
+√︃
+2𝜇2
+★(1 −𝑞) + 2𝜇2
+1𝜎★
+𝜉(𝑝𝑑−𝑝)
+ª®®
+¬
+
+=
+∫
+𝐷𝑧𝐷𝑢Θ
+
+−𝑢
+
+𝜇1𝑟𝑢+
+√︃
+𝜇2
+1
+𝑝−𝑟2 + 𝜇2
+★𝑞𝑧
+
+= 2
+∫∞
+0
+𝐷𝑢𝐻
+©­­
+«
+𝜇1𝑟𝑢
+√︃
+𝜇2
+1
+𝑝−𝑟2 + 𝜇2
+★𝑞
+ª®®
+¬
+= 1
+𝜋arccos
+©­­
+«
+𝜇1𝑟
+√︃
+𝜇2
+1𝑝+ 𝜇2
+★𝑞
+ª®®
+¬
+= 1
+𝜋arccos
+ 𝑀
+√𝑄
+
+(D17)
+Notice that if we want to compute the generalization error of the barycenter of typical solutions with a given margin 𝜅, the formula
+above remains the same. The only dependence on the margin is implicit in the order parameters 𝑞, 𝑝and 𝑟.
+The behaviour of the generalization error of the barycenter of typical solutions with vanishing and non-vanishing margins can
+be found in Fig. 9. As shown in the main text the barycenter achieving the minimal generalization error has a margin 𝜅opt that
+undergoes a transition when crossing the value 𝛼= 𝛼∗: 𝜅opt = 0 for 𝛼> 𝛼∗whereas it becomes larger then zero when 𝛼< 𝛼∗.
+
+[[p.24]]
+24
+Appendix E: Local entropy lanscape of solutions
+1.
+Analytical approach: Franz-Parisi entropy
+To study the local entropy landscape of solutions around a given typical conﬁguration we use the Franz-Parisi approach [2, 42].
+The Franz-Parisi free entropy is deﬁned as
+Φ𝐹𝑃(𝑡1) = 1
+𝑍
+∫Ö
+𝑖
+𝑑˜𝑤𝑖𝑃𝑤( ˜𝒘)𝑒−˜𝛽Í
+𝜇ℓ𝑁𝐸(−𝑦𝜇˜𝜆𝜇; ˜𝜅) ln N ( ˜𝒘, 𝑡1)
+(E1)
+where N ( ˜𝒘, 𝑡1) is the number of conﬁgurations 𝒘extracted from the Gibbs measure that have an overlap 𝑡1 with the reference
+conﬁguration ˜𝒘
+N ( ˜𝒘, 𝑡1) ≡
+∫Ö
+𝑖
+𝑑𝑤𝑖𝑃𝑤(𝒘)𝑒−𝛽Í
+𝜇ℓ𝑁𝐸(−𝑦𝜇𝜆𝜇;𝜅)𝛿
+ ∑︁
+𝑖
+𝑤𝑖˜𝑤𝑖−𝑁𝑡1
+!
+.
+(E2)
+In order to compute the Franz-Parisi free entropy, we introduce two sets of replicas, one for the partition function 𝑍in the
+denominator of (E1) (replica index 𝑎= 1, . . . , 𝑛), and the other one for the logarithm in the same equation (replica index
+𝑐= 1, . . . , 𝑠)
+Φ𝐹𝑃(𝑡1) = lim
+𝑛→0
+lim
+𝑠→0
+𝜕𝑠
+∫Ö
+𝑖𝑎
+𝑑˜𝑤𝑎
+𝑖
+𝑛
+Ö
+𝑎=1
+𝑃𝑤( ˜𝒘𝑎)𝑒−˜𝛽Í
+𝜇𝑎ℓ𝑁𝐸(−𝑦𝜇˜𝜆𝜇
+𝑎; ˜𝜅)N 𝑠( ˜𝒘𝑎=1, 𝑡1)
+= lim
+𝑛→0
+𝑠→0
+𝜕𝑠
+∫Ö
+𝑖𝑎
+𝑑˜𝑤𝑎
+𝑖
+∫Ö
+𝑖𝑎
+𝑑𝑤𝑐
+𝑖
+𝑛
+Ö
+𝑎=1
+𝑃𝑤( ˜𝒘𝑎)
+𝑠
+Ö
+𝑐=1
+𝑃𝑤(𝒘𝑎)
+Ö
+𝑐
+𝛿
+ ∑︁
+𝑖
+𝑤𝑐
+𝑖˜𝑤1
+𝑖−𝑁𝑡1
+!
+× 𝑒−˜𝛽Í
+𝜇𝑎ℓ𝑁𝐸(−𝑦𝜇˜𝜆𝜇
+𝑎; ˜𝜅)−𝛽Í
+𝜇𝑐ℓ𝑁𝐸(−𝑦𝜇𝜆𝜇
+𝑐;𝜅)
+(E3)
+The computation is more involved, but proceeds in the same way as before; ﬁrst of all we extract the teacher and student
+preactivations (both for the reference and constrained conﬁgurations)
+Φ𝐹𝑃(𝑡1) = lim
+𝑛→0
+𝑠→0
+𝜕𝑠
+∫Ö
+𝜇
+𝑑𝑢𝜇𝑑ˆ𝑢𝜇
+2𝜋
+Ö
+𝜇𝑎
+𝑑˜𝜆𝜇
+𝑎𝑑ˆ˜𝜆𝜇
+𝑎
+2𝜋
+Ö
+𝜇𝑐
+𝑑𝜆𝜇
+𝑐𝑑ˆ𝜆𝜇
+𝑐
+2𝜋
+Ö
+𝜇
+𝑒𝑖𝑢𝜇ˆ𝑢𝜇+𝑖Í
+𝑎˜𝜆𝜇
+𝑎ˆ˜𝜆𝜇
+𝑎+𝑖Í
+𝑐𝜆𝜇
+𝑐ˆ𝜆𝜇
+𝑐
+×
+∫Ö
+𝑖𝑎
+𝑑˜𝑤𝑎
+𝑖
+Ö
+𝑖𝑎
+𝑑𝑤𝑐
+𝑖
+𝑛
+Ö
+𝑎=1
+𝑃𝑤( ˜𝒘𝑎)
+𝑠
+Ö
+𝑐=1
+𝑃𝑤(𝒘𝑎)
+Ö
+𝑐
+𝛿
+ ∑︁
+𝑖
+𝑤𝑐
+𝑖˜𝑤1
+𝑖−𝑁𝑡1
+!
+×
+Ö
+𝜇
+𝑒−˜𝛽Í
+𝑎ℓ𝑁𝐸(−𝑦𝜇˜𝜆𝜇
+𝑎; ˜𝜅)−𝛽Í
+𝑐ℓ𝑁𝐸(−𝑦𝜇𝜆𝜇
+𝑐;𝜅)−𝑖ˆ𝑢𝜇
+1
+√
+𝐷
+Í
+𝑘𝑤𝑇
+𝑘𝜉𝜇
+𝑘−𝑖Í
+𝑎
+ˆ˜𝜆𝜇
+𝑎
+1
+√
+𝑁
+Í
+𝑖𝑤𝑎
+𝑖
+˜𝜉𝜇
+𝑖−𝑖Í
+𝑐ˆ𝜆𝜇
+𝑐
+1
+√
+𝑁
+Í
+𝑖𝑤𝑐
+𝑖˜𝜉𝜇
+𝑖.
+(E4)
+Then we average over the patterns and features, using the central limit theorem of Section B 1. We ﬁnally ﬁnd
+Φ𝐹𝑃(𝑡1) = lim
+𝑛→0
+𝑠→0
+𝜕𝑠
+∫Ö
+𝑎<𝑏
+𝑑˜𝑞𝑎𝑏𝑑ˆ˜𝑞𝑎𝑏
+2𝜋
+Ö
+𝑐<𝑑
+𝑑𝑞𝑐𝑑𝑑ˆ𝑞𝑐𝑑
+2𝜋
+Ö
+𝑎≤𝑏
+𝑑˜𝑝𝑎𝑏𝑑ˆ˜𝑝𝑎𝑏
+2𝜋
+Ö
+𝑐≤𝑑
+𝑑𝑝𝑐𝑑𝑑ˆ𝑝𝑐𝑑
+2𝜋
+Ö
+𝑎
+𝑑˜𝑟𝑎𝑑ˆ˜𝑟𝑎
+2𝜋
+Ö
+𝑐
+𝑑𝑟𝑐𝑑ˆ𝑟𝑐
+2𝜋
+×
+∫Ö
+𝑎𝑐
+𝑑𝑘𝑎𝑐𝑑ˆ𝑘𝑎𝑐
+2𝜋
+Ö
+𝑐,𝑎≠1
+𝑑𝑡𝑎𝑐𝑑ˆ𝑡𝑎𝑐
+2𝜋
+𝑒𝑁𝜙𝐹𝑃
+(E5)
+
+[[p.25]]
+25
+where
+𝜙𝐹𝑃= −
+∑︁
+𝑎<𝑏
+˜𝑞𝑎𝑏ˆ˜𝑞𝑎𝑏−𝛼𝐷
+2
+∑︁
+𝑎𝑏
+˜𝑝𝑎𝑏ˆ˜𝑝𝑎𝑏−𝛼𝐷
+∑︁
+𝑎
+˜𝑟𝑎ˆ˜𝑟𝑎−
+∑︁
+𝑐<𝑑
+𝑞𝑐𝑑ˆ𝑞𝑐𝑑−𝛼𝐷
+2
+∑︁
+𝑐𝑑
+𝑝𝑐𝑑ˆ𝑝𝑐𝑑−𝛼𝐷
+∑︁
+𝑐
+𝑟𝑐ˆ𝑟𝑐
+(E6a)
+−𝛼𝐷
+∑︁
+𝑎𝑐
+𝑘𝑎𝑐ˆ𝑘𝑎𝑐−
+∑︁
+𝑎𝑐
+𝑡𝑎𝑐ˆ𝑡𝑎𝑐+ 𝐺𝑆𝑆+ 𝛼𝐷𝐺𝑆𝐸+ 𝛼𝐺𝐸
+𝐺𝑆𝑆= ln
+∫Ö
+𝑎
+𝑑˜𝑤𝑎𝑃𝑤( ˜𝑤𝑎)
+∫Ö
+𝑐
+𝑑𝑤𝑐𝑃𝑤(𝑤𝑐) 𝑒
+1
+2
+Í
+𝑎≠𝑏ˆ˜𝑞𝑎𝑏˜𝑤𝑎˜𝑤𝑏−1
+2
+Í
+𝑎≠𝑏ˆ𝑞𝑐𝑑𝑤𝑐𝑤𝑑+Í
+𝑎𝑐ˆ𝑡𝑎𝑐˜𝑤𝑎𝑤𝑐
+(E6b)
+𝐺𝑆𝐸= ln
+∫Ö
+𝑎
+𝑑˜𝑠𝑎𝑑ˆ˜𝑠𝑎
+2𝜋
+Ö
+𝑐
+𝑑𝑠𝑐𝑑ˆ𝑠𝑐
+2𝜋
+𝑒𝑖Í
+𝑎˜𝑠𝑎ˆ˜𝑠𝑎+𝑖Í
+𝑐𝑠𝑐ˆ𝑠𝑐+Í
+𝑎ˆ˜𝑟𝑎˜𝑠𝑎+Í
+𝑐ˆ𝑟𝑐𝑠𝑐+ 1
+2
+Í
+𝑎𝑏ˆ˜𝑝𝑎𝑏˜𝑠𝑎˜𝑠𝑏+ 1
+2
+Í
+𝑐𝑑ˆ𝑝𝑐𝑑𝑠𝑐𝑠𝑑
+(E6c)
+× 𝑒−1
+2
+Í
+𝑎𝑏˜𝑞𝑎𝑏ˆ˜𝑠𝑎ˆ˜𝑠𝑏−1
+2
+Í
+𝑐𝑑𝑞𝑐𝑑ˆ𝑠𝑐ˆ𝑠𝑑+Í
+𝑎𝑐ˆ𝑘𝑎𝑐˜𝑠𝑎𝑠𝑐−Í
+𝑎𝑐𝑡𝑎𝑐ˆ˜𝑠𝑎ˆ𝑠𝑐
+𝐺𝐸= ln
+∫Ö
+𝑎
+𝑑˜𝜆𝑎𝑑ˆ˜𝜆𝑎
+2𝜋
+Ö
+𝑎
+𝑑𝜆𝑐𝑑ˆ𝜆𝑐
+2𝜋
+𝑑𝑢𝑑ˆ𝑢
+2𝜋
+𝑒𝑖𝑢ˆ𝑢+𝑖Í
+𝑎˜𝜆𝑎ˆ˜𝜆𝑎+𝑖Í
+𝑐𝜆𝑐ˆ𝜆𝑐−˜𝛽Í
+𝑐Θ(−sign(𝑢) ˜𝜆𝑐+ ˜𝜅)−𝛽Í
+𝑎Θ(−sign(𝑢)𝜆𝑎+𝜅)
+(E6d)
+× 𝑒−ˆ𝑢2
+2 −1
+2
+Í
+𝑎𝑏˜𝑄𝑎𝑏ˆ˜𝜆𝑎ˆ˜𝜆𝑏−1
+2
+Í
+𝑐𝑑𝑄𝑐𝑑ˆ𝜆𝑐ˆ𝜆𝑑−ˆ𝑢Í
+𝑎˜𝑀𝑎ˆ˜𝜆𝑎−ˆ𝑢Í
+𝑐𝑀𝑐ˆ𝜆𝑐−Í
+𝑎𝑐𝑇𝑎𝑐ˆ˜𝜆𝑎ˆ𝜆𝑐
+All the order parameters appearing in the previous formulas are
+𝑀𝑐= 𝜇1𝑟𝑐,
+𝑟𝑐= 1
+𝐷
+𝐷
+∑︁
+𝑘=1
+𝑠𝑐
+𝑘,
+𝑠𝑎
+𝑘=
+1
+√
+𝑁
+𝑁
+∑︁
+𝑖=1
+𝐹𝑘𝑖𝑤𝑖
+˜𝑀𝑎= 𝜇1 ˜𝑟𝑎,
+˜𝑟𝑎= 1
+𝐷
+𝐷
+∑︁
+𝑘=1
+˜𝑠𝑎
+𝑘,
+˜𝑠𝑎
+𝑘=
+1
+√
+𝑁
+𝑁
+∑︁
+𝑖=1
+𝐹𝑘𝑖˜𝑤𝑖
+𝑄𝑐𝑑= 𝜇2
+1𝑝𝑐𝑑+ 𝜇2
+★𝑞𝑐𝑑,
+𝑝𝑐𝑑= 1
+𝐷
+𝐷
+∑︁
+𝑘=1
+𝑠𝑐
+𝑘𝑠𝑑
+𝑘,
+𝑞𝑐𝑑= 1
+𝑁
+𝑁
+∑︁
+𝑖=1
+𝑤𝑐
+𝑖𝑤𝑑
+𝑖
+˜𝑄𝑎𝑏= 𝜇2
+1 ˜𝑝𝑎𝑏+ 𝜇2
+★˜𝑞𝑎𝑏,
+˜𝑝𝑎𝑏= 1
+𝐷
+𝐷
+∑︁
+𝑘=1
+˜𝑠𝑎
+𝑘˜𝑠𝑏
+𝑘,
+˜𝑞𝑎𝑏= 1
+𝑁
+𝑁
+∑︁
+𝑖=1
+˜𝑤𝑎
+𝑖˜𝑤𝑏
+𝑖
+𝑇𝑎𝑐= 𝜇2
+1𝑘𝑎𝑐+ 𝜇2
+★𝑡𝑎𝑐,
+𝑘𝑎𝑐= 1
+𝐷
+𝐷
+∑︁
+𝑘=1
+˜𝑠𝑎
+𝑘𝑠𝑐
+𝑘,
+𝑡𝑎𝑐= 1
+𝑁
+𝑁
+∑︁
+𝑖=1
+˜𝑤𝑎
+𝑖𝑤𝑐
+𝑘.
+We have understood that 𝑡1𝑐≡𝑡1 as this condition is imposed by the delta function in equation (E2).
+Notice that, as in Section B 2, the entropic-energetic term 𝐺𝑆𝐸is Gaussian, so it can be readily solved. Deﬁning the quantities
+ˆ𝑟𝛼≡ˆ˜𝑟𝑎, ˆ𝑟𝑐
+ ∈R𝑛+𝑠,
+(E7a)
+𝑞𝛼𝛽≡
+ ˜𝑞𝑎𝑏
+𝑡𝑎𝑐
+𝑡𝑎𝑐
+𝑞𝑐𝑑
+
+∈R(𝑛+𝑠)×(𝑛+𝑠)
+(E7b)
+ˆ𝑝𝛼𝛽≡
+ ˆ˜𝑝𝑎𝑏𝑘𝑎𝑐
+𝑘𝑎𝑐
+ˆ𝑝𝑐𝑑
+
+∈R(𝑛+𝑠)×(𝑛+𝑠)
+(E7c)
+it can be seen that (E6c) can be written in the same way as (B24c) in terms of ˆ𝑟𝛼, 𝑞𝛼𝛽and ˆ𝑝𝛼𝛽, so that
+𝐺𝑆𝐸= −1
+2 ln det
+
+I −𝑞ˆ𝑝
+
++ 1
+2
+∑︁
+𝛼𝛽
+ˆ𝑟𝛼
+
+I −𝑞ˆ𝑝
+−1
+𝑞
+
+𝛼𝛽
+ˆ𝑟𝛽.
+(E8)
+
+[[p.26]]
+26
+a.
+RS ansatz
+We impose an RS ansatz over the order parameters:
+𝑞𝑎𝑏= 𝛿𝑎𝑏+ 𝑞(1 −𝛿𝑎𝑏)
+ˆ𝑞𝑎𝑏= ˆ𝑞(1 −𝛿𝑎𝑏)
+(E9a)
+𝑝𝑎𝑏= 𝑝𝑑𝛿𝑎𝑏+ 𝑝(1 −𝛿𝑎𝑏)
+ˆ𝑝𝑎𝑏= −ˆ𝑝𝑑𝛿𝑎𝑏+ ˆ𝑝(1 −𝛿𝑎𝑏)
+(E9b)
+𝑟𝑎= 𝑟
+ˆ𝑟𝑎= 𝑟
+(E9c)
+𝑘𝑎𝑐= 𝑘1𝛿𝑎1 + 𝑘0(1 −𝛿𝑎1)
+ˆ𝑘𝑎𝑐= ˆ𝑘1𝛿𝑎1 + ˆ𝑘0(1 −𝛿𝑎1)
+(E9d)
+𝑡𝑎𝑐= 𝑡1𝛿𝑎1 + 𝑡0(1 −𝛿𝑎1)
+ˆ𝑡𝑎𝑐= ˆ𝑡1𝛿𝑎1 + ˆ𝑡0(1 −𝛿𝑎1)
+(E9e)
+A similar ansatz is imposed for the tilde order parameters.
+b.
+Entropic-Entropic and Energetic terms
+Let us start from the entropic-entropic contribution. This term is exactly equal to the entropic contribution of a storage
+problem [2]. It is equal to
+G𝑆𝑆≡ˆ𝑞
+2 + lim
+𝑛→0
+𝑠→0
+𝜕𝑠𝐺𝑆𝑆=
+∫
+𝐷𝑥
+Í
+˜𝑤=±1 𝑒
+√
+ˆ˜𝑞˜𝑤𝑥∫
+𝐷𝑦ln 2 cosh
+ √︂
+ˆ𝑞−
+ˆ𝑡2
+0
+ˆ˜𝑞𝑦+
+ˆ𝑡0
+√
+ˆ˜𝑞
+𝑥+ (ˆ𝑡1 −ˆ𝑡0) ˜𝑤
+!
+2 cosh
+√︁ˆ˜𝑞𝑥
+
+(E10)
+The energetic term is a bit more involved. It is however equal (apart for a redeﬁnition of order parameters) to the energetic term
+that is obtained in a classic teacher-student problem. It is equal to
+G𝐸≡lim
+𝑛→0
+𝑠→0
+𝜕𝑠𝐺𝐸= 2
+∫
+𝐷𝑥𝐷𝑦
+𝐻˜𝛽(𝑢(𝑥, 𝑦))
+𝐻˜𝛽(ℎ(𝑥))
+∫∞
+ℎ(𝑥)
+𝐷𝑧ln 𝐻𝛽(𝑣(𝑥, 𝑦, 𝑧))
+(E11)
+with
+𝑢(𝑥, 𝑦) ≡
+˜𝑀
+√
+Γ (𝑏𝑦−𝑎𝑥) −𝑀
+√︁˜𝑄𝑦
+√︁
+( ˜𝑄−˜𝑀2)(Γ −𝑀2) −(𝑇0 −𝑀˜𝑀)2
+(E12a)
+𝑣(𝑥, 𝑦, 𝑧) ≡
+𝜅−
+√
+Γ(𝑎𝑦+ 𝑏𝑥) −
+𝑇1−𝑇0
+√˜𝑄𝑑−˜𝑄
+𝑧
+√𝑄𝑑−𝑄
+(E12b)
+ℎ(𝑥) ≡˜𝜅−
+√︁˜𝑄𝑥
+√︁˜𝑄𝑑−˜𝑄
+(E12c)
+Γ ≡𝑄−(𝑇1 −𝑇0)2
+˜𝑄𝑑−˜𝑄
+(E12d)
+𝑏≡
+𝑇0
+√︁˜𝑄Γ
+,
+𝑎≡
+√︁
+1 −𝑏2
+(E12e)
+
+[[p.27]]
+27
+c.
+Entropic-Energetic term
+Following a series of algebraic manipulations, the entropic-energetic term reads
+G𝑆𝐸≡lim
+𝑛→0
+𝑠→0
+𝜕𝑠𝐺𝑆𝐸= −1
+2 ln 𝜂+ 1
+2𝜂
+h
+ˆ𝑝+ ˆ𝑟2
+
+(1 −𝑞) −( ˆ𝑝𝑑+ ˆ𝑝) 𝑞
+i
++
++
+1
+2𝜂˜𝜂
+
+(1 −𝑞)( ˆ𝑘1 −ˆ𝑘0)2
+
+1 −𝑞+ 1
+˜𝜂
+
+(1 −˜𝑞)2( ˆ˜𝑝+ ˆ˜𝑟2) + 𝑞
+
++ 2( ˆ𝑘1 −ˆ𝑘0)
+
+(1 −𝑞)(1 −˜𝑞)( ˆ𝑘0 + ˆ𝑟ˆ˜𝑟) + 𝑡0
+
++
+1
+2𝜂˜𝜂
+
+( ˆ𝑝𝑑+ ˆ𝑝)(𝑡1 −𝑡0)2
+
+ˆ˜𝑝𝑑+ ˆ˜𝑝−1
+˜𝜂
+
+ˆ˜𝑝+ ˆ˜𝑟2 + ( ˆ˜𝑝𝑑+ ˆ˜𝑝)2 ˜𝑞
+
++ 2(𝑡1 −𝑡0)
+
+( ˆ𝑝𝑑+ ˆ𝑝)  ˆ˜𝑝𝑑+ ˆ˜𝑝 𝑡0 + ˆ𝑘0 + ˆ𝑟ˆ˜𝑟
+
++ ( ˆ𝑘1 −ˆ𝑘0)(𝑡1 −𝑡0)
+𝜂˜𝜂
+
+1 + 1
+˜𝜂
+h
+(1 −˜𝑞)
+
+ˆ˜𝑝+ ˆ˜𝑟2
+
+−( ˆ˜𝑝𝑑+ ˆ˜𝑝) ˜𝑞
+i
+(E13)
+where we have deﬁned the quantities
+𝜂≡1 + ( ˆ𝑝𝑑+ ˆ𝑝)(1 −𝑞)
+(E14a)
+˜𝜂≡1 + ( ˆ˜𝑝𝑑+ ˆ˜𝑝)(1 −˜𝑞)
+(E14b)
+d.
+Final expression of the free entropy
+The RS Franz-Parisi free entropy is ﬁnally
+Φ𝐹𝑃(𝑡1) = −ˆ𝑞
+2 (1 −𝑞) + 𝛼𝐷
+2 (𝑝𝑑ˆ𝑝𝑑+ 𝑝ˆ𝑝) −𝛼𝐷𝑟ˆ𝑟−𝛼𝐷(𝑘1 ˆ𝑘1 −𝑘0 ˆ𝑘0) −𝑡1ˆ𝑡1 + 𝑡0ˆ𝑡0 + G𝑆𝑆+ 𝛼𝐷G𝑆𝐸+ 𝛼G𝐸
+(E15)
+The tilde order parameters being those one characterizing the reference conﬁguration will satisfy the RS saddle point equation
+analyzed in Section B 3. The order parameters 𝑞, ˆ𝑞, 𝑝𝑑, ˆ𝑝𝑑, 𝑝, ˆ𝑝, 𝑟, ˆ𝑟, 𝑘1, ˆ𝑘1, 𝑘0, ˆ𝑘0, ˆ𝑡1, 𝑡0 and ˆ𝑡0 are found by solving the saddle
+point equations obtained by taking the corresponding derivatives of the Franz-Parisi entropy and imposing them to be equal to
+zero.
+2.
+Numerical experiments
+Local energy curves. To compare the geometrical structure of solutions found by diﬀerent algorithms, we computed the
+local energy proﬁles [52, 53]. For all the architectures we have analyzed in the main text (continuous tree committee machine,
+multi-layer perceptrons, CNN), we have computed the local energy as follows. Given a solution to the learning problem, we
+perturbed it using a multiplicative Gaussian noise that acts on the network weights as follows
+𝑊−→𝑊(1 + 𝜂)
+where 𝑊is a weight of the network while the variance of the noise 𝜂is tuned to obtain perturbed vectors that have increasing
+distance from 𝑊. After the perturbation, the networks are normalized as explained in the main text, and we measure their
+Euclidean distance from the original solution. We repeatedly perturb every solution for each level of noise, and collect the
+distances and training errors. The “local energy” curve is the average training error rate displayed as a function of the average
+distance.
+In the main text we show curves for the multi-layer perceptron architecture and for the CNN.
+Here we show in Fig. 13 the local energy curves for three diﬀerent algorithms trained on the (binary) overparameterized
+perceptron: MCT0, SBPI and BP. In general one can argue that overparameterizing the network leads to higher ﬂatness; however
+for the MCT0 algorithm, the solution is always sharp, as predicted by the replica theory.
+Lazy regime description for CNNs trained on CIFAR10 dataset. These big architectures have been shown to work in the
+so-called lazy training regime: the initial layers changes less than the following ones. This can be quantiﬁed numerically
+studying the overlap between the single layer weight conﬁguration at epoch 0 and at epoch 𝑡, as shown in Fig. 14. The overlap
+decreases for every layer, with a drop rate that depends on the layer position.
+
+[[p.28]]
+28
+0.00
+0.05
+0.10
+0.15
+0.20
+0.25
+0.30
+hamming distance
+0.0
+0.1
+0.2
+0.3
+0.4
+0.5
+E
+=1
+=0.5
+=0.2
+=0.1
+=0.05
+=0.025
+0
+20
+40
+1 / 
+0.0
+0.2
+0.4
+Error
+train error
+test error
+0.00
+0.05
+0.10
+0.15
+0.20
+0.25
+0.30
+hamming distance
+0.00
+0.05
+0.10
+0.15
+0.20
+0.25
+0.30
+0.35
+E
+=1
+=0.5
+=0.2
+=0.1
+=0.05
+=0.025
+0
+20
+40
+1 / 
+0.0
+0.1
+0.2
+Error
+train error
+test error
+0.00
+0.05
+0.10
+0.15
+0.20
+0.25
+0.30
+hamming distance
+0.00
+0.05
+0.10
+0.15
+0.20
+0.25
+0.30
+E
+=1
+=0.5
+=0.2
+=0.1
+=0.05
+=0.025
+0
+20
+40
+1 / 
+0.0
+0.1
+0.2
+Error
+train error
+test error
+Figure 13. Local energy 𝛿𝐸as a function of distance from the reference solution in the overparameterized perceptron model ﬁxing 𝛼𝑇= 5, for
+diﬀerent values of 𝛼and for MCT0, SBPI and BP solutions. Train and test error are depicted in the insets. While MCT0 solutions are sharp,
+even in the 𝛼→0 limit, other algorithms ﬁnd solutions whose ﬂatness increases as the student is more overparameterized.
+0
+0.2
+0.4
+0.6
+0.8
+1
+0
+20
+40
+60
+80
+100
+120
+140
+160
+180
+Overlap with initial condition
+Epochs
+layer1
+layer2
+layer3
+layer4
+Figure 14. Overlap of a solution with its initial condition (epoch 0) as a function of the number of epochs. The overlap is represented layer by
+layer and it refers to ADAM optimizer, a number of ﬁlters proportional to 𝐶= 20, and a 𝑙𝑟= 0.01.
+
+[[p.29]]
+29
+Appendix F: Material and Methods
+Gaussian Equivalence theorem. It has been shown by [23], that in the thermodynamic limit (A7), the statistical properties of
+the random feature model are equivalent to a Gaussian covariate model, in which each projected pattern ˜𝝃
+𝜇
+is a linear combination
+of the patterns components 𝜉𝜇
+𝑘plus noise. The strength of the noise depends on the degree of non-linearity of the activation
+function 𝜎. In mathematical terms the following mapping between diﬀerent models holds
+˜𝜉𝜇
+𝑖= 𝜎
+ 
+1
+√
+𝐷
+𝐷
+∑︁
+𝑘=1
+𝐹𝑘𝑖𝜉𝜇
+𝑘
+!
+= 𝜇0 + 𝜇1
+√
+𝐷
+𝐷
+∑︁
+𝑘=1
+𝐹𝑘𝑖𝜉𝜇
+𝑘+ 𝜇★𝜂𝜇
+𝑖
+(F1)
+where 𝜂𝑖∼N (0, 1) are i.i.d. standard Gaussian random variables and 𝜇0 =
+∫
+𝐷𝑧𝜎(𝑧), 𝜇1 =
+∫
+𝐷𝑧𝑧𝜎(𝑧), 𝜇2 =
+∫
+𝐷𝑧𝜎2(𝑧),
+𝜇2
+★= 𝜇2 −𝜇2
+1 −𝜇2
+0 with 𝐷𝑧≡𝑒−𝑧2/2
+√
+2𝜋. We provide a sketch of the proof, based on the explicit computations of the moments, in
+the SI and refer to [23, 24] for more details.
+Numerical Experiments on the Binary Perceptron. Here we report the details for the numerical experiments performed on
+the overparameterized binary perceptron. (SA) Simulated Annealing, based on a standard Metropolis algorithm that attempts
+one weight ﬂip at a time, is run until either a solution is found or a maximum number of sweeps (4000) is reached, where a sweep
+consists of 𝑁attempted moves. We used an initial inverse temperature 𝛽= 1.0 that is increased at every sweep with a linear
+increment Δ𝛽= 5 · 10−3. (SBPI) For a complete description of the SBPI algorithm see ref. [54]. In the numerical experiments
+we set the maximum number of allowed iterations to 500 and used a threshold 𝜃m = 2 and a probability 𝑝s = 0.3 of updating the
+synapses with a stability 0 ≤Δ𝜇≤𝜃m. (BP) We used a standard BP implementation with damping 𝛿= 0.5 and a maximum
+number of updates ﬁxed to 200. The magnetization are randomly initialized with a uniform distribution in the interval [−𝜖, 𝜖]
+with 𝜖= 10−2. (fBP) For the focusing BP algorithm we used the same initialization of BP, and a damping factor 𝛿= 0.9. We
+set the number of virtual replicas to 𝑦= 10 and update the messages until convergence for 30 steps, each time increasing the
+coupling strength 𝛾according to 𝛾= atanh (𝑖/29) where 𝑖= 0, . . . , 29 (using by convention 𝛾= 10 for the last step). (BNet)
+We used the standard implementation of BinaryNet (see. ref [41]) using sign activation function and cross-entropy loss, without
+using batch normalization. We ﬁxed the learning rate 𝜂= 5 · 10−3 and ran a full batch gradient update for 2000 epochs.
+Numerical Experiments on the committee machine. Here we report the details for the numerical experiments performed
+on the overparameterized continuous tree-like committee machine, for the two algorithms used.
+(fBP) In all experiments,
+we set 𝑦= 10 and ranged 𝛾between 0.5 and 30 with an exponential schedule divided into 30 steps; at each step, the
+algorithm was run (with damping 𝛿= 0.1) until convergence (with a convergence criterion set to 𝜖= 10−2) or at most 200
+iterations. (SGD) The expression for the cross-entropy loss in the binary classiﬁcation case, with a scale parameter 𝛾, is:
+𝑓𝛾(𝑥) = −𝑥
+2 + 1
+2𝛾log (2 cosh (𝛾𝑥)). This is just the standard expression but with the input 𝑥scaled by 𝛾(which is equivalent to
+setting the norm of the input weights to 𝛾) and the output scaled by 1/𝛾(equivalent to scaling the gradients by 1/𝛾). In all the
+experiments, we set the batch size to 100, the maximum number of epochs to 700, and the learning rate to 10−2. The weights
+were initialized from a uniform distribution and then normalized for each unit. The norm parameters 𝛾and 𝛽were initialized at
+the values 𝛾= 10, 𝛽= 1 and multiplied by 1 + 10−4, 1 + 10−2, respectively, after each epoch. The algorithm stopped as soon
+as it found a solution (this was determined using the desired architecture with sign activation and output functions, which is
+equivalent to letting 𝛽, 𝛾→∞and checking for a zero-error).
+Numerical Experiments on the Multi-layer neural network Our implementation follows closely the one of ref. [29]. We
+set the learning rate to 10−4 and train the model with full batch gradient descent with ADAM optimization for a ﬁxed number of
+epochs (5000). In all the simulations we used ReLU non-linearities and the square-hinge loss with a margin ﬁxed to 1. In order to
+train the model with the adversarial initialization, we ﬁrst trained the network using SGD with a ﬁxed number of epochs (5000)
+(with minibatches of size 128 and learinig rate set to 5 · 10−3) on a modiﬁed train set in which the labels have been randomized,
+then we used the resulting weights as the initial condition for ADAM.
+Numerical Experiments on CNNs. We used standard PyTorch initialization (HE for ReLU activation function) and the
+cross-entropy loss function for all the experiments. We took 5 independent samples for both optimizers: SGD with momentum
+and ADAM. In all experiments, the learning rate was 10−2, the batch size 50 and the number of epochs was 200. For SGD the
+momentum was set to 0.3. All the additional parameters were taken as in the default Pytorch settings. The number of network
+parameters was controlled by the value to 𝐶as deﬁned in the main text.

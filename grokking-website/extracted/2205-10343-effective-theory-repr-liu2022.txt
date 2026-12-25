@@ -1,0 +1,2264 @@
+
+[[p.1]]
+Towards Understanding Grokking:
+An Effective Theory of Representation Learning
+Ziming Liu, Ouail Kitouni, Niklas Nolte, Eric J. Michaud, Max Tegmark, Mike Williams
+Department of Physics, Institute for AI and Fundamental Interactions, MIT
+{zmliu,kitouni,nnolte,ericjm,tegmark,mwill}@mit.edu
+Abstract
+We aim to understand grokking, a phenomenon where models generalize long after
+overﬁtting their training set. We present both a microscopic analysis anchored by an
+effective theory and a macroscopic analysis of phase diagrams describing learning
+performance across hyperparameters. We ﬁnd that generalization originates from
+structured representations whose training dynamics and dependence on training set
+size can be predicted by our effective theory in a toy setting. We observe empirically
+the presence of four learning phases: comprehension, grokking, memorization, and
+confusion. We ﬁnd representation learning to occur only in a “Goldilocks zone”
+(including comprehension and grokking) between memorization and confusion.
+We ﬁnd on transformers the grokking phase stays closer to the memorization phase
+(compared to the comprehension phase), leading to delayed generalization. The
+Goldilocks phase is reminiscent of “intelligence from starvation” in Darwinian
+evolution, where resource limitations drive discovery of more efﬁcient solutions.
+This study not only provides intuitive explanations of the origin of grokking, but
+also highlights the usefulness of physics-inspired tools, e.g., effective theories and
+phase diagrams, for understanding deep learning.
+1
+Introduction
+Perhaps the central challenge of a scientiﬁc understanding of deep learning lies in accounting for neu-
+ral network generalization. Power et al. [1] recently added a new puzzle to the task of understanding
+generalization with their discovery of grokking. Grokking refers to the surprising phenomenon of
+delayed generalization where neural networks, on certain learning problems, generalize long after
+overﬁtting their training set. It is a rare albeit striking phenomenon that violates common machine
+learning intuitions, raising three key puzzles:
+Q1 The origin of generalization: When trained on the algorithmic datasets where grokking occurs,
+how do models generalize at all?
+Q2 The critical training size: Why does the training time needed to “grok” (generalize) diverge as
+the training set size decreases toward a critical point?
+Q3 Delayed generalization: Under what conditions does delayed generalization occur?
+We provide evidence that representation learning is central to answering each of these questions. Our
+answers can be summarized as follows:
+A1 Generalization can be attributed to learning a good representation of the input embeddings,
+i.e., a representation that has the appropriate structure for the task and which can be predicted
+from the theory in Section 3. See Figures 1 and 2.
+A2 The critical training set size corresponds to the least amount of training data that can determine
+such a representation (which, in some cases, is unique up to linear transformations).
+36th Conference on Neural Information Processing Systems (NeurIPS 2022).
+arXiv:2205.10343v2  [cs.LG]  14 Oct 2022
+
+[[p.2]]
+Initialization (0 iterations)
+train acc: 0.0 — val acc: 0.0
+Overﬁtting (1000 iterations)
+train acc: 1.0 — val acc: 0.1
+Representation Learning (20000 iterations)
+train acc: 1.0 — val acc: 1.0
+Figure 1: Visualization of the ﬁrst two principal components of the learned input embeddings at
+different training stages of a transformer learning modular addition. We observe that generalization
+coincides with the emergence of structure in the embeddings. See Section 4.2 for the training details.
+A3 Grokking is a phase between “comprehension” and “memorization” phases and it can be
+remedied with proper hyperparmeter tuning, as illustrated by the phase diagrams in Figure 6.
+This paper is organized as follows: In Section 2, we introduce the problem setting and build a
+simpliﬁed toy model. In Section 3, we will use an effective theory approach, a useful tool from
+theoretical physics, to shed some light on questions Q1 and Q2 and show the relationship between
+generalization and the learning of structured representations. In Section 4, we explain Q3 by
+displaying phase diagrams from a grid search of hyperparameters and show how we can “de-delay”
+generalization by following intuition developed from the phase diagram. We discuss related work in
+Section 5, followed by conclusions in Section 6.1
+2
+Problem Setting
+Power et al. [1] observe grokking on a less common task – learning “algorithmic” binary operations.
+Given some binary operation ◦, a network is tasked with learning the map (a, b) 7→c where c = a ◦b.
+They use a decoder-only transformer to predict the second to last token in a tokenized equation of the
+form “<lhs> <op> <rhs> <eq> <result> <eos>”. Each token is represented as a 256-dimensional
+embedding vector. The embeddings are learnable and initialized randomly. After the transformer, a
+ﬁnal linear layer maps the output to class logits for each token.
+Toy Model We primarily study grokking in a simpler toy model, which still retains the key behaviors
+from the setup of [1]. Although [1] treated this as a classiﬁcation task, we study both regression
+(mean-squared error) and classiﬁcation (cross-entropy). The basic setup is as follows: our model
+takes as input the symbols a, b and maps them to trainable embedding vectors Ea, Eb ∈Rdin. It
+then sums Ea, Eb and sends the resulting vector through a “decoder” MLP. The target output vector,
+denoted Yc ∈Rdout is a ﬁxed random vector (regression task) or a one-hot vector (classiﬁcation
+task). Our model architecture can therefore be compactly described as (a, b) 7→Dec(Ea + Eb),
+where the embeddings E∗and the decoder are trainable. Despite its simplicity, this toy model can
+generalize to all abelian groups (discussed in Appendix B). In sections 3-4.1, we consider only the
+binary operation of addition. We consider modular addition in Section 4.2 to generalize some of our
+results to a transformer architecture and study general non-abelian operations in Appendix H.
+Dataset In our toy setting, we are concerned with learning the addition operation. A data sample
+corresponding to i + j is denoted as (i, j) for simplicity. If i, j ∈{0, . . . , p −1}, there are in total
+p(p + 1)/2 different samples since we consider i + j and j + i to be the same sample. A dataset D
+is a set of non-repeating data samples. We denote the full dataset as D0 and split it into a training
+dataset D and a validation dataset D′, i.e., D S D′ = D0, D T D′ = ∅. We deﬁne training data
+fraction = |D|/|D0| where | · | denotes the cardinality of the set.
+1Project code can be found at: https://github.com/ejmichaud/grokking-squared
+2
+
+[[p.3]]
+RQI: 0.0 — Accuracy - train: 1.0, validation: 0.1
+0
+2
+4
+6
+8
+10
+12
+14
+16
+18
+20
+(a) Memorization in toy addition
+RQI: 0.6 — Accuracy - train: 1.0, validation: 0.9
+0
+2
+4
+6
+8
+10
+12
+14
+16
+18
+20
+(b) Generalization in toy addition
+Accuracy - train: 1.0, validation: 0.1
+0
+2
+4
+6
+8
+10
+(c) Memorization in toy modular addition
+Accuracy - train: 1.0, validation: 0.9
+0
+2
+4
+6
+8
+10
+(d) Generalization in toy modular addition
+Figure 2: Visualization of the learned set of embeddings (p = 11) and the decoder function associated
+with it for the case of 2D embeddings. Axes refer to each dimension of the learned embeddings. The
+decoder is evaluated on a grid of points in embedding-space and the color at each point represents
+the highest probability class. For visualization purposes, the decoder is trained on inputs of the form
+(Ei + Ej)/2. One can read off the output of the decoder when fed the operation i ◦j from this ﬁgure
+simply by taking the midpoint between the respective embeddings of i and j.
+3
+Why Generalization Occurs: Representations and Dynamics
+We can see that generalization appears to be linked to the emergence of highly-structured embeddings
+in Figure 2. In particular, Figure 2 (a, b) shows parallelograms in toy addition, and (c, d) shows a
+circle in toy modular addition. We now restrict ourselves to the toy addition setup and formalize a
+notion of representation quality and show that it predicts the model’s performance. We then develop a
+physics-inspired effective theory of learning which can accurately predict the critical training set size
+and training trajectories of representations. The concept of an effective theory in physics is similar
+to model reduction in computational methods in that it aims to describe complex phenomena with
+simple yet intuitive pictures. In our effective theory, we will model the dynamics of representation
+learning not as gradient descent of the true task loss but rather a simpler effective loss function ℓeff
+which depends only on the representations in embedding space and not on the decoder.
+3.1
+Representation quality predicts generalization for the toy model
+A rigorous deﬁnition for structure in the learned representation is necessary. We propose the following
+deﬁnition,
+Deﬁnition 1. (i, j, m, n) is a δ-parallelogram in the representation R ≡[E0, · · · , Ep−1] if
+|(Ei + Ej) −(Em + En)| ≤δ.
+In the following derivations, we can take δ, which is a small threshold to tolerate numerical errors, to
+be zero.
+Proposition 1. When the training loss is zero, any parallelogram (i, j, m, n) in representation R
+satisﬁes i + j = m + n.
+Proof. Suppose that this is not the case, i.e., suppose Ei + Ej = Em + En but i + j̸ = m + n, then
+Yi+j = Dec(Ei + Ej) = Dec(Em + En) = Ym+n where the ﬁrst and last equalities come from
+the zero training loss assumption. However, since i + j̸ = m + n, we have Yi+j̸ = Yn+m (almost
+surely in the regression task), a contradiction.
+3
+
+[[p.4]]
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+training data fraction
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Acc
+Memorization
+(a)
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+training set fraction
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+d
+Acc
+(b)
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+d
+Acc
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Acc
+(c)
+Figure 3: We compute accuracy (of the full dataset) either measured empirically Acc, or predicted
+from the representation of the embeddings d
+Acc. These two accuracies as a function of training data
+fraction are plotted in (a)(b), and their agreement is shown in (c).
+It is convenient to deﬁne the permissible parallelogram set associated with a training dataset D
+(“permissible” means consistent with 100% training accuracy) as
+P0(D) = {(i, j, m, n)|(i, j) ∈D, (m, n) ∈D, i + j = m + n}.
+(1)
+For simplicity, we denote P0 ≡P0(D0). Given a representation R, we can check how many
+permissible parallelograms actually exist in R within error δ, so we deﬁne the parallelogram set
+corresponding to R as
+P(R, δ) = {(i, j, m, n)|(i, j, m, n) ∈P0, |(Ei + Ej) −(Em + En)| ≤δ}.
+(2)
+For brevity we will write P(R), suppressing the dependence on δ. We deﬁne the representation
+quality index (RQI) as
+RQI(R) = |P(R)|
+|P0|
+∈[0, 1].
+(3)
+We will use the term linear representation or linear structure to refer to a representation whose
+embeddings are of the form Ek = a + kb (k = 0, · · · , p −1; a, b ∈Rdin). A linear representation
+has RQI = 1, while a random representation (sampled from, say, a normal dstribution) has RQI = 0
+with high probability.
+Quantitatively, we denote the “predicted accuracy” d
+Acc as the accuracy achievable on the whole
+dataset given the representation R (see Appendix D for the full details). In Figure 3, we see that
+the predicted d
+Acc aligns well with the true accuracy Acc, establishing good evidence that structured
+representation of input embeddings leads to generalization. We use an example to illustrate the origin
+of generalization here. In the setup of Figure 2 (b), suppose the decoder can achieve zero training
+loss and E6 + E8 is a training sample hence Dec(E6 + E8) = Y14. At validation time, the decoder
+is tasked with predicting a validation sample E5 + E9. Since (5, 9, 6, 8) forms a parallelogram
+such that E5 + E9 = E6 + E8, the decoder can predict the validation sample correctly because
+Dec(E5 + E9) = Dec(E6 + E8) = Y14.
+3.2
+The dynamics of embedding vectors
+Suppose that we have an ideal model M∗= (Dec∗, R∗) such that:2
+• (1) M∗can achieve zero training loss;
+• (2) M∗has an injective decoder, i.e., Dec∗(x1)̸ = Dec∗(x2) for any x1̸ = x2.
+Then Proposition 2 provides a mechanism for the formation of parallelograms.
+2One can verify a posteriori if a trained model M is close to being an ideal model M∗. Please refer to
+Appendix E for details.
+4
+
+[[p.5]]
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+training data fraction
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Probability(linear structure)
+rc = 0.4
+(a) Theory: phase transition
+0.4
+0.6
+0.8
+1.0
+training data fraction
+102
+103
+104
+Steps to RQI>0.95
+rc = 0.4
+(b) Empirical: phase transition
+Runs that reached
+RQI>0.95 in 104 steps
+Runs that didn’t reach
+RQI>0.95 in 104 steps
+0
+500
+1000
+1500
+2000
+step
+−1.5
+−1.0
+−0.5
+0.0
+0.5
+1.0
+1.5
+1D representation
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+3nh
+(c) Theory: trajectory
+0
+500
+1000
+1500
+2000
+step
+−1.5
+−1.0
+−0.5
+0.0
+0.5
+1.0
+1.5
+1D normalized representation
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+3nh
+(d) Empirical: trajectory
+Figure 4: (a) The effective theory predicts a phase transition in the probability of obtaining a linear
+representation around rc = 0.4. (b) Empirical results display a phase transition of RQI around
+rc = 0.4, in agreement with the theory (the blue line shows the median of multiple random seeds).
+The evolution of 1D representations predicted by the effective theory or obtained from neural network
+training (shown in (c) and (d) respectively) agree creditably well.
+Proposition 2. If a training set D contains two samples (i, j) and (m, n) with i + j = m + n,
+then M∗learns a representation R∗such that Ei + Ej = Em + En, i.e., (i, j, m, n) forms a
+parallelogram.
+Proof. Due to the zero training loss assumption, we have Dec∗(Ei + Ej) = Yi+j = Ym+n =
+Dec∗(Em + En). Then the injectivity of Dec∗implies Ei + Ej = Em + En.
+The dynamics of the trained embedding vectors are determined by various factors interacting in
+complex ways, for instance: the details of the decoder architecture, the optimizer hyperparameters,
+and the various kinds of implicit regularization induced by the training procedure. We will see that
+the dynamics of normalized quantities, namely, the normalized embeddings at time t, deﬁned as
+˜E(t)
+k
+= E(t)
+k −µt
+σt
+, where µt = 1
+p
+P
+k E(t)
+k
+and σt = 1
+p
+P
+k |E(t)
+k −µt|2, can be qualitatively described
+by a simple effective loss (in the physics effective theory sense). We will assume that the normalized
+embedding vectors obey a gradient ﬂow for an effective loss function of the form
+d˜Ei
+dt = −∂ℓeff
+∂˜Ei
+,
+(4)
+ℓeff = ℓ0
+Z0
+,
+ℓ0 ≡
+X
+(i,j,m,n)∈P0(D)
+|˜Ei + ˜Ej −˜Em −˜En|2/|P0(D)|,
+Z0 ≡
+X
+k
+|˜Ek|2,
+(5)
+where | · | denotes Euclidean vector norm. Note that the embeddings do not collapse to the trivial
+solution E0 = · · · = Ep−1 = 0 unless initialized as such, because two conserved quantities exist, as
+proven in Appendix F:
+C =
+X
+k
+Ek,
+Z0 =
+X
+k
+|Ek|2.
+(6)
+We shall now use the effective dynamics to explain empirical observations such as the existence of a
+critical training set size for generalization.
+Degeneracy of ground states (loss optima) We deﬁne ground states as those representations satis-
+fying ℓeff = 0, which requires the following linear equations to hold:
+A(P) = {Ei + Ej = Em + En|(i, j, m, n) ∈P}.
+(7)
+Since each embedding dimension obeys the same set of linear equations, we will assume, without loss
+of generality, that din = 1. The dimension of the null space of A(P), denoted as n0, is the number of
+degrees of freedom of the ground states. Given a set of parallelograms implied by a training dataset
+D, the nullity of A(P(D)) could be obtained by computing the singular values 0 ≤σ1 ≤· · · ≤σp.
+We always have n0 ≥2, i.e., σ1 = σ2 = 0 because the nullity of A(P0), the set of linear equations
+given by all possible parallelograms, is Nullity(A(P0)) = 2 which can be attributed to two degrees
+5
+
+[[p.6]]
+of freedom (translation and scaling). If n0 = 2, the representation is unique up to translations and
+scaling factors, and the embeddings have the form Ek = a + kb. Otherwise, when n0 > 2, the
+representation is not constrained enough such that all the embeddings lie on a line.
+We present theoretical predictions alongside empirical results for addition (p = 10) in Figure 4. As
+shown in Figure 4 (a), our effective theory predicts that the probability that the training set implies a
+unique linear structure (which would result in perfect generalization) depends on the training data
+fraction and has a phase transition around rc = 0.4. Empirical results from training different models
+are shown in Figure 4 (b). The number of steps to reach RQI > 0.95 is seen to have a phase transition
+at rc = 0.4, agreeing with the proposed effective theory and with the empirical ﬁndings in [1].
+Time towards the linear structure We deﬁne the Hessian matrix of ℓ0 as
+Hij = 1
+Z0
+∂2ℓ0
+∂Ei∂Ej
+,
+(8)
+Note that ℓeﬀ= 1
+2RT HR, R = [E0, E1, · · · , Ep−1], so the gradient descent is linear, i.e.,
+dR
+dt = −HR.
+(9)
+If H has eigenvalues λi = σ2
+i (sorted in increasing order) and eigenvectors ¯vi, and we have the initial
+condition R(t = 0) = P
+i ai¯vi, then we have R(t) = P
+i ai¯vie−λit. The ﬁrst two eigenvalues
+vanish and th = 1/λ3 determines the timescale for the slowest component to decrease by a factor
+of e. We call λ3 the grokking rate. When the step size is η, the corresponding number of steps is
+nh = th/η = 1/(λ3η).
+We verify the above analysis with empirical results. Figure 4 (c)(d) show the trajectories obtained
+from the effective theory and from neural network training, respectively. The 1D neural representation
+in Figure 4 (d) are manually normalized to zero mean and unit variance. The two trajectories agree
+qualitatively, and it takes about 3nh steps for two trajectories to converge to the linear structure. The
+quantitative differences might be due to the absence of the decoder in the effective theory, which
+assumes the decoder to take inﬁnitesimal step sizes.
+Dependence of grokking on data size Note that ℓeﬀinvolves averaging over parallelograms in the
+training set, it is dependent on training data size, so is λ3. In Figure 5 (a), we plot the dependence of
+λ3 on training data fraction. There are many datasets with the same data size, so λ3 is a probabilistic
+function of data size.
+Two insights on grokking can be extracted from this plot: (i) When the data fraction is below some
+threshold (around 0.4), λ3 is zero with high probability, corresponding to no generalization. This
+again veriﬁes our critical point in Figure 4. (ii) When data size is above the threshold, λ3 (on average)
+is an increasing function of data size. This implies that grokking time t ∼1/λ3 decreases as training
+data size becomes larger, an important observation from [1].
+To verify our effective theory, we compare the grokking steps obtained from real neural network
+training (deﬁned as steps to RQI > 0.95), and those predicted by our theory tth ∼
+1
+λ3η (η is the
+embedding learning rate), shown in Figure 5 (b). The theory agrees qualitatively with neural networks,
+showing the trend of decreasing grokking steps as increasing data size. The quantitative differences
+might be explained as the gap between our effective loss and actual loss.
+Limitations of the effective theory While our theory deﬁnes an effective loss based on the Euclidean
+distance between embeddings Ei + Ej and En + Em, one could imagine generalizing the theory to
+deﬁne a broader notion of parallogram given by some other metric on the representation space. For
+instance, if we have a decoder like in Figure 2 (d) then the distance between distinct representations
+within the same “pizza slice” is low, meaning that representations arranged not in parallelograms
+w.r.t. the Euclidean metric may be parallelograms with respect to the metric deﬁned by the decoder.
+4
+Delayed Generalization: A Phase Diagram
+So far, we have (1) observed empirically that generalization on algorithmic datasets corresponds with
+the emergence of well-structured representations, (2) deﬁned a notion of representation quality in a
+toy setting and shown that it predicts generalization, and (3) developed an effective theory to describe
+6
+
+[[p.7]]
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+training data fraction
+0.0
+0.1
+0.2
+0.3
+0.4
+grokking rate λ3
+(a)
+10−2
+10−1
+100
+grokking rate λ3
+103
+104
+Steps to RQI > 0.95
+tth = 1/(2λ3η)
+Runs that didn’t reach RQI > 0.95 in 104 steps
+Runs that reached RQI > 0.95 in 104 steps
+(b)
+Figure 5: Effective theory explains the dependence of grokking time on data size, for the addition
+task. (a) Dependence of λ3 on training data fraction. Above the critical data fraction (around 0.4),
+as data size becomes larger, λ3 increases hence grokking time t ∼1/λ3 (predicted by our effective
+theory) decreases. (b) Comparing grokking steps (deﬁned as RQI > 0.95) predicted by the effective
+theory with real neural network results. η = 10−3 is the learning rate of the embeddings.
+the learning dynamics of the representations in the same toy setting. We now study how optimizer
+hyperparameters affect high-level learning performance. In particular, we develop phase diagrams for
+how learning performance depends on the representation learning rate, decoder learning rate and the
+decoder weight decay. These parameters are of interest since they most explicitly regulate a kind of
+competition between the encoder and decoder, as we elaborate below.
+4.1
+Phase diagram of a toy model
+Training details We update the representation and the decoder with different optimizers. For the
+1D embeddings, we use the Adam optimizer with learning rate [10−5, 10−2] and zero weight decay.
+For the decoder, we use an AdamW optimizer with the learning rate in [10−5, 10−2] and the weight
+decay in [0, 10] (regression) or [0, 20] (classiﬁcation). For training/validation spliting, we choose
+45/10 for non-modular addition (p = 10) and 24/12 for the permutation group S3. We hard-code
+addition or matrix multiplication (details in Appendix H) in the decoder for the addition group and
+the permutation group, respectively.
+For each choice of learning rate and weight decay, we compute the number of steps to reach high
+(90%) training/validation accuracy. The 2D plane is split into four phases: comprehension, grokking,
+memorization and confusion, deﬁned in Table 1 in Appendix A. Both comprehension and grokking are
+able to generalize (in the “Goldilocks zone”), although the grokking phase has delayed generalization.
+Memorization is also called overﬁtting, and confusion means failure to even memorize training data.
+Figure 6 shows the phase diagrams for the addition group and the permutation group. They display
+quite rich phenomena.
+Competition between representation learning and decoder overﬁtting In the regression setup of
+the addition dataset, we show how the competition between representation learning and decoder
+learning (which depend on both learning rate and weight decay, among other things) lead to different
+learning phases in Figure 6 (a). As expected, a fast decoder coupled with slow representation learning
+(bottom right) lead to memorization. In the opposite extreme, although an extremely slow decoder
+coupled with fast representation learning (top left) will generalize in the end, the generalization time is
+long due to the inefﬁcient decoder training. The ideal phase (comprehension) requires representation
+learning to be faster, but not too much, than the decoder.
+Drawing from an analogy to physical systems, one can think of embedding vectors as a group of
+particles. In our effective theory from Section 3.2, the dynamics of the particles are described only
+by their relative positions, in that sense, structure forms mainly due to inter-particle interactions (in
+reality, these interactions are mediated by the decoder and the loss). The decoder plays the role of an
+environment exerting external forces on the embeddings. If the magnitude of the external forces are
+small/large one can expect better/worse representations.
+7
+
+[[p.8]]
+1e-5
+1e-4
+1e-3
+1e-2
+decoder learning rate
+1e-2
+1e-3
+1e-4
+1e-5
+representation learning rate
+comprehension
+memorization
+grokking
+(a) Addition, regression
+1e-5
+1e-4
+1e-3
+1e-2
+decoder learning rate
+0
+5
+10
+weight decay
+comprehension
+memorization
+grokking
+confusion
+(b) Addition, regression
+1e-5
+1e-4
+1e-3
+1e-2
+decoder learning rate
+0
+10
+20
+weight decay
+comprehension
+memorization
+grokking
+confusion
+(c) Addition, classiﬁcation
+1e-5
+1e-4
+1e-3
+1e-2
+decoder learning rate
+0
+10
+200
+weight decay
+comprehension
+memorization
+grokking
+confusion
+(d) Permutation, regression
+Figure 6: Phase diagrams of learning for the addition group and the permutation group. (a) shows the
+competition between representation and decoder. (b)(c)(d): each phase diagram contains four phases:
+comprehension, grokking, memorization and confusion, deﬁned in Table 1. In (b)(c)(d), grokking is
+sandwiched between comprehension and memorization.
+Universality of phase diagrams We ﬁx the embedding learning rate to be 10−3 and sweep instead
+decoder weight decay in Figure 6 (b)(c)(d). The phase diagrams correspond to addition regression (b),
+addition classiﬁcation (c) and permutation regression (d), respectively. Common phenomena emerge
+from these different tasks: (i) they all include four phases; (ii) The top right corner (a fast and capable
+decoder) is the memorization phase; (iii) the bottom right corner (a fast and simple decoder) is the
+confusion phase; (iv) grokking is sandwiched between comprehension and memorization, which
+seems to imply that it is an undesirable phase that stems from improperly tuned hyperparameters.
+4.2
+Beyond the toy model
+We conjecture that many of the principles which we saw dictate the training dynamics in the toy
+model also apply more generally. Below, we will see how our framework generalizes to transformer
+architectures for the task of addition modulo p, a minimal reproducible example of the original
+grokking paper [1].
+We ﬁrst encode p = 53 integers into 256D learnable embeddings, then pass two integers to a decoder-
+only transformer architecture. For simplicity, we do not encode the operation symbols here. The
+outputs from the last layer are concatenated and passed to a linear layer for classiﬁcation. Training
+both the encoder and the decoder with the same optimizer (i.e., with the same hyperparameters)
+leads to the grokking phenomenon. Generalization appears much earlier once we lower the effective
+decoder capacity with weight decay (full phase diagram in Figure 7).
+Early on, the model is able to perfectly ﬁt the training set while having no generalization. We study
+the embeddings at different training times and ﬁnd that neither PCA (shown in Figure 1) nor t-SNE
+(not shown here) reveal any structure. Eventually, validation accuracy starts to increase, and perfect
+generalization coincides with the PCA projecting the embeddings into a circle in 2D. Of course, no
+8
+
+[[p.9]]
+100
+102
+104
+step
+30
+35
+40
+45
+50
+55
+eﬀective dimension eS
+eS
+generalization
+memorization
+0.0
+0.2
+0.4
+dropout rate
+101
+103
+105
+epochs to 90% accuracy
+validation
+train
+validation - train
+3e-7
+1e-4
+4e-2
+learning rate
+1e-2
+2e-1
+2e+0
+3e+1
+weight decay
+comprehension
+memorization
+grokking
+confusion
+Figure 7: Left: Evolution of the effective dimension of the embeddings (deﬁned as the exponential of
+the entropy) during training and evaluated over 100 seeds. Center: Effect of dropout on speeding up
+generalization. Right: Phase diagram of the transformer architecture. A scan is performed over the
+weight decay and learning rate of the decoder while the learning rate of the embeddings is kept ﬁxed
+at 10−3 (with zero weight decay).
+choice of dimensionality reduction is guaranteed to ﬁnd any structure, and thus, it is challenging
+to show explicitly that generalization only occurs when a structure exists. Nevertheless, the fact
+that, when coupled with the implicit regularization of the optimizer for sparse solutions, such a clear
+structure appears in a simple PCA so quickly at generalization time suggests that our analysis in
+the toy setting is applicable here as well. This is also seen in the evolution of the entropy of the
+explained variance ratio in the PCA of the embeddings (deﬁned as S = −P
+i σi log σi where σi is
+the fractional variance explained by the ith principal component). As seen in Figure 7, the entropy
+increases up to generalization time then decreases drastically afterwards which would be consistent
+with the conjecture that generalization occurs when a low-dimensional structure is discovered. The
+decoder then primarily relies on the information in this low-dimensional manifold and essentially
+“prunes” the rest of the high-dimensional embedding space. Another interesting insight appears when
+we project the embeddings at initialization onto the principal axes at the end of training. Some of the
+structure required for generalization exists before training hinting at a connection with the Lottery
+Ticket Hypothesis. See Appendix K for more details.
+In Figure 7 (right), we show a comparable phase diagram to Figure 6 evaluated now in the transformer
+setting. Note that, as opposed to the setting in [1], weight decay has only been applied to the decoder
+and not to the embedding layer. Contrary to the toy model, a certain amount of weight decay proves
+beneﬁcial to generalization and speeds it up signiﬁcantly. We conjecture that this difference comes
+from the different embedding dimensions. With a highly over-parameterized setting, a non-zero
+weight decay gives a crucial incentive to reduce complexity in the decoder and help generalize in
+fewer steps. This is subject to further investigation. We also explore the effect of dropout layers
+in the decoder blocks of the transformer. With a signiﬁcant dropout rate, the generalization time
+can be brought down to under 103 steps and the grokking phenomenon vanishes completely. The
+overall trend suggests that constraining the decoder with the same tools used to avoid overﬁtting
+reduces generalization time and can avoid the grokking phenomenon. This is also observed in an
+image classiﬁcation task where we were able to induce grokking. See Appendix J for more details.
+4.3
+Grokking Experiment on MNIST
+We now demonstrate, for the ﬁrst time, that grokking (signiﬁcantly delayed generalization) is a more
+general phenomenon in machine learning that can occur not only on algorithmic datasets, but also
+on mainstream benchmark datasets. In particular, we exhibit grokking on MNIST in Figure 8 and
+demonstrate that we can control grokking by varying optimization hyperparameters. More details on
+the experimental setup are in Appendix J.
+5
+Related work
+Relatively few works have analyzed the phenomenon of grokking. [2] describe the circuit that
+transformers use to perform modular addition, track its formation over training, and broadly suggest
+that grokking is related to the phenomenon of “phase changes” in neural network training. [3, 4]
+9
+
+[[p.10]]
+102
+103
+104
+105
+Optimization Steps
+0.2
+0.4
+0.6
+0.8
+1.0
+Accuracy
+Train Points: 1000 | Initialization Scale: 9.0
+train
+val
+(a)
+1.00e-06
+2.98e-05
+8.86e-04
+2.64e-02
+7.85e-01
+Last Layer Learning Rate
+1.00e-05
+2.98e-04
+8.86e-03
+2.64e-01
+7.85e+00
+Weight Decay
+Memorization
+Grokking
+Comprehension
+Confusion
+(b)
+Figure 8: Left: Training curves for a run on MNIST, in the setting where we observe grokking. Right:
+Phase diagram with the four phases of learning dynamics on MNIST.
+provided earlier speculative, informal conjectures on grokking [3, 4]. Our work is related to the
+following broad research directions:
+Learning mathematical structures [5] trains a neural network to learn arithmetic operation from
+pictures of digits, but they do not observe grokking due to their abundant training data. Beyond
+arithmetic relations, machine learning has been applied to learn other mathematical structures,
+including geometry [6], knot theory [7] and group theory [8].
+Double descent Grokking is somewhat reminiscent of the phenomena of “epoch-wise” double
+descent [9], where generalization can improve after a period of overﬁtting. [10] ﬁnd that regularization
+can mitigate double descent, similar perhaps to how weight decay inﬂuences grokking.
+Representation learning Representation learning lies at the core of machine learning [11–14].
+Representation quality is usually measured by (perhaps vague) semantic meanings or performance on
+downstream tasks. In our study, the simplicity of arithmetic datasets allows us to deﬁne representation
+quality and study evolution of representations in a quantitative way.
+Physics of learning Physics-inspired tools have proved to be useful in understanding deep learning
+from a theoretical perspective. These tools include effective theories [15, 16], conservation laws [17]
+and free energy principle [18]. In addition, statistical physics has been identiﬁed as a powerful tool in
+studying generalization in neural networks [19–22]. Our work connects a low-level understanding of
+models with their high-level performance. In a recent work, researchers at Anthropic [23], connect a
+sudden decrease in loss during training with the emergence of induction heads within their models.
+They analogize their work to statistical physics, since it bridges a “microscopic”, mechanistic
+understanding of networks with “macroscopic” facts about overall model performance.
+6
+Conclusion
+We have shown how, in both toy models and general settings, that representation enables generalization
+when it reﬂects structure in the data. We developed an effective theory of representation learning
+dynamics (in a toy setting) which predicts the critical dependence of learning on the training data
+fraction. We then presented four learning phases (comprehension, grokking, memorization and
+confusion) which depend on the decoder capacity and learning speed (given by, among other things,
+learning rate and weight decay) in decoder-only architectures. While we have mostly focused on a
+toy model, we ﬁnd preliminary evidence that our results generalize to the setting of [1].
+Our work can be viewed as a step towards a statistical physics of deep learning, connecting the
+“microphysics” of low-level network dynamics with the “thermodynamics” of high-level model
+behavior. We view the application of theoretical tools from physics, such as effective theories [24], to
+be a rich area for further work. The broader impact of such work, if successful, could be to make
+models more transparent and predictable [23, 25, 26], crucial to the task of ensuring the safety of
+advanced AI systems.
+10
+
+[[p.11]]
+References
+[1] Alethea Power, Yuri Burda, Harri Edwards, Igor Babuschkin, and Vedant Misra. Grokking: Gen-
+eralization beyond overﬁtting on small algorithmic datasets. arXiv preprint arXiv:2201.02177,
+2022.
+[2] Neel
+Nanda
+and
+Tom
+Lieberum.
+A
+mechanistic
+interpretability
+analysis
+of
+grokking, 2022. URL https://www.alignmentforum.org/posts/N6WM6hs7RQMKDhYjB/
+a-mechanistic-interpretability-analysis-of-grokking.
+[3] Beren
+Millidge.
+Grokking
+’grokking’.
+https://beren.io/
+2022-01-11-Grokking-Grokking/, 2022.
+[4] Rohin
+Shah.
+Alignment
+Newsletter
+#159.
+https:
+//www.alignmentforum.org/posts/zvWqPmQasssaAWkrj/
+an-159-building-agents-that-know-how-to-experiment-by#DEEP_LEARNING_,
+2021.
+[5] Yedid Hoshen and Shmuel Peleg. Visual learning of arithmetic operation. In AAAI, 2016.
+[6] Yang-Hui He. Machine-learning mathematical structures. arXiv preprint arXiv:2101.06317,
+2021.
+[7] Sergei Gukov, James Halverson, Fabian Ruehle, and Piotr Sułkowski. Learning to unknot.
+Machine Learning: Science and Technology, 2(2):025035, 2021.
+[8] Alex Davies, Petar Veliˇckovi´c, Lars Buesing, Sam Blackwell, Daniel Zheng, Nenad Tomašev,
+Richard Tanburn, Peter Battaglia, Charles Blundell, András Juhász, et al. Advancing mathemat-
+ics by guiding human intuition with ai. Nature, 600(7887):70–74, 2021.
+[9] Preetum Nakkiran, Gal Kaplun, Yamini Bansal, Tristan Yang, Boaz Barak, and Ilya Sutskever.
+Deep double descent: Where bigger models and more data hurt. Journal of Statistical Mechanics:
+Theory and Experiment, 2021(12):124003, 2021.
+[10] Preetum Nakkiran, Prayaag Venkat, Sham Kakade, and Tengyu Ma. Optimal regularization can
+mitigate double descent. arXiv preprint arXiv:2003.01897, 2020.
+[11] Yoshua Bengio, Aaron Courville, and Pascal Vincent. Representation learning: A review and
+new perspectives. IEEE transactions on pattern analysis and machine intelligence, 35(8):
+1798–1828, 2013.
+[12] Yassine Ouali, Céline Hudelot, and Myriam Tami. An overview of deep semi-supervised
+learning. arXiv preprint arXiv:2006.05278, 2020.
+[13] Jean-Bastien Grill, Florian Strub, Florent Altché, Corentin Tallec, Pierre Richemond, Elena
+Buchatskaya, Carl Doersch, Bernardo Avila Pires, Zhaohan Guo, Mohammad Gheshlaghi Azar,
+et al. Bootstrap your own latent-a new approach to self-supervised learning. Advances in Neural
+Information Processing Systems, 33:21271–21284, 2020.
+[14] Phuc H Le-Khac, Graham Healy, and Alan F Smeaton. Contrastive representation learning: A
+framework and review. IEEE Access, 8:193907–193934, 2020.
+[15] James Halverson, Anindita Maiti, and Keegan Stoner. Neural networks and quantum ﬁeld
+theory. Machine Learning: Science and Technology, 2(3):035002, 2021.
+[16] Daniel A Roberts, Sho Yaida, and Boris Hanin. The principles of deep learning theory. arXiv
+preprint arXiv:2106.10165, 2021.
+[17] Daniel Kunin, Javier Sagastuy-Brena, Surya Ganguli, Daniel LK Yamins, and Hidenori Tanaka.
+Neural mechanics: Symmetry and broken conservation laws in deep learning dynamics. arXiv
+preprint arXiv:2012.04728, 2020.
+[18] Yansong Gao and Pratik Chaudhari. A free-energy principle for representation learning. In
+International Conference on Machine Learning, pages 3367–3376. PMLR, 2020.
+11
+
+[[p.12]]
+[19] Federica Gerace, Bruno Loureiro, Florent Krzakala, Marc Mézard, and Lenka Zdeborová.
+Generalisation error in learning with random features and the hidden manifold model. In
+International Conference on Machine Learning, pages 3452–3462. PMLR, 2020.
+[20] Mohammad Pezeshki, Amartya Mitra, Yoshua Bengio, and Guillaume Lajoie. Multi-scale
+feature learning dynamics: Insights for double descent. In International Conference on Machine
+Learning, pages 17669–17690. PMLR, 2022.
+[21] Sebastian Goldt, Bruno Loureiro, Galen Reeves, Florent Krzakala, Marc Mezard, and Lenka
+Zdeborova. The gaussian equivalence of generative models for learning with shallow neural
+networks. In Joan Bruna, Jan Hesthaven, and Lenka Zdeborova, editors, Proceedings of the
+2nd Mathematical and Scientiﬁc Machine Learning Conference, volume 145 of Proceedings
+of Machine Learning Research, pages 426–471. PMLR, 16–19 Aug 2022.
+URL https:
+//proceedings.mlr.press/v145/goldt22a.html.
+[22] R Kuhn and S Bos. Statistical mechanics for neural networks with continuous-time dynamics.
+Journal of Physics A: Mathematical and General, 26(4):831, 1993.
+[23] Catherine Olsson, Nelson Elhage, Neel Nanda, Nicholas Joseph, Nova DasSarma, Tom
+Henighan, Ben Mann, Amanda Askell, Yuntao Bai, Anna Chen, Tom Conerly, Dawn Drain,
+Deep Ganguli, Zac Hatﬁeld-Dodds, Danny Hernandez, Scott Johnston, Andy Jones, Jackson
+Kernion, Liane Lovitt, Kamal Ndousse, Dario Amodei, Tom Brown, Jack Clark, Jared Kaplan,
+Sam McCandlish, and Chris Olah. In-context learning and induction heads. Transformer
+Circuits Thread, 2022. https://transformer-circuits.pub/2022/in-context-learning-and-induction-
+heads/index.html.
+[24] Daniel A. Roberts, Sho Yaida, and Boris Hanin. The Principles of Deep Learning Theory.
+Cambridge University Press, 2022. https://deeplearningtheory.com.
+[25] Deep Ganguli, Danny Hernandez, Liane Lovitt, Nova DasSarma, Tom Henighan, Andy Jones,
+Nicholas Joseph, Jackson Kernion, Ben Mann, Amanda Askell, et al. Predictability and surprise
+in large generative models. arXiv preprint arXiv:2202.07785, 2022.
+[26] Jacob Steinhardt.
+Future ML Systems Will Be Qualitatively Different.
+https://www.
+lesswrong.com/s/4aARF2ZoBpFZAhbbe/p/pZaPhGg2hmmPwByHc, 2022.
+[27] Manzil Zaheer, Satwik Kottur, Siamak Ravanbakhsh, Barnabas Poczos, Russ R Salakhutdinov,
+and Alexander J Smola. Deep sets. Advances in neural information processing systems, 30,
+2017.
+[28] Vardan Papyan, XY Han, and David L Donoho. Prevalence of neural collapse during the
+terminal phase of deep learning training. Proceedings of the National Academy of Sciences, 117
+(40):24652–24663, 2020.
+[29] Wikipedia
+contributors.
+Thomson
+problem
+—
+Wikipedia,
+the
+free
+encyclope-
+dia.
+https://en.wikipedia.org/w/index.php?title=Thomson_problem&oldid=
+1091431454, 2022. [Online; accessed 29-July-2022].
+[30] Xinlei Chen and Kaiming He. Exploring simple siamese representation learning. In Proceedings
+of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, pages 15750–15758,
+2021.
+[31] Zhi-Qin John Xu, Yaoyu Zhang, and Yanyang Xiao. Training behavior of deep neural network
+in frequency domain. In International Conference on Neural Information Processing, pages
+264–274. Springer, 2019.
+[32] Yaoyu Zhang, Zhi-Qin John Xu, Tao Luo, and Zheng Ma. A type of generalization error induced
+by initialization in deep neural networks. In Mathematical and Scientiﬁc Machine Learning,
+pages 144–164. PMLR, 2020.
+[33] Ziming Liu, Eric J. Michaud, and Max Tegmark. Omnigrok: Grokking beyond algorithmic data,
+2022.
+12
+
+[[p.13]]
+[34] Blake Woodworth, Suriya Gunasekar, Jason D. Lee, Edward Moroshko, Pedro Savarese, Itay
+Golan, Daniel Soudry, and Nathan Srebro. Kernel and rich regimes in overparametrized models.
+In Jacob Abernethy and Shivani Agarwal, editors, Proceedings of Thirty Third Conference on
+Learning Theory, volume 125 of Proceedings of Machine Learning Research, pages 3635–3673.
+PMLR, 09–12 Jul 2020. URL https://proceedings.mlr.press/v125/woodworth20a.
+html.
+Checklist
+1. For all authors...
+(a) Do the main claims made in the abstract and introduction accurately reﬂect the paper’s
+contributions and scope? [Yes]
+(b) Did you describe the limitations of your work? [Yes]
+(c) Did you discuss any potential negative societal impacts of your work? [N/A]
+(d) Have you read the ethics review guidelines and ensured that your paper conforms to
+them? [Yes]
+2. If you are including theoretical results...
+(a) Did you state the full set of assumptions of all theoretical results? [Yes]
+(b) Did you include complete proofs of all theoretical results? [Yes]
+3. If you ran experiments...
+(a) Did you include the code, data, and instructions needed to reproduce the main experi-
+mental results (either in the supplemental material or as a URL)? [Yes]
+(b) Did you specify all the training details (e.g., data splits, hyperparameters, how they
+were chosen)? [Yes]
+(c) Did you report error bars (e.g., with respect to the random seed after running experi-
+ments multiple times)? [Yes]
+(d) Did you include the total amount of compute and the type of resources used (e.g., type
+of GPUs, internal cluster, or cloud provider)? [Yes] All experiments were run on a
+workstation with two NVIDIA A6000 GPUs within a few days.
+4. If you are using existing assets (e.g., code, data, models) or curating/releasing new assets...
+(a) If your work uses existing assets, did you cite the creators? [N/A]
+(b) Did you mention the license of the assets? [N/A]
+(c) Did you include any new assets either in the supplemental material or as a URL? [N/A]
+(d) Did you discuss whether and how consent was obtained from people whose data you’re
+using/curating? [N/A]
+(e) Did you discuss whether the data you are using/curating contains personally identiﬁable
+information or offensive content? [N/A]
+5. If you used crowdsourcing or conducted research with human subjects...
+(a) Did you include the full text of instructions given to participants and screenshots, if
+applicable? [N/A]
+(b) Did you describe any potential participant risks, with links to Institutional Review
+Board (IRB) approvals, if applicable? [N/A]
+(c) Did you include the estimated hourly wage paid to participants and the total amount
+spent on participant compensation? [N/A]
+13
+
+[[p.14]]
+Appendix
+A
+Deﬁnitions of the phases of learning
+Table 1: Deﬁnitions of the four phases of learning
+criteria
+Phase
+training acc > 90%
+within 105 steps
+validation acc > 90%
+within 105 steps
+step(validation acc>90%)
+−step(training acc>90%)<103
+Comprehension
+Yes
+Yes
+Yes
+Grokking
+Yes
+Yes
+No
+Memorization
+Yes
+No
+Not Applicable
+Confusion
+No
+No
+Not Applicable
+B
+Applicability of our toy setting
+In the main paper, we focused on the toy setting with (1) the addition dataset and (2) the addition
+operation hard coded in the decoder. Although both simpliﬁcations appear to have quite limited
+applicability, we argue below that the analysis of the toy setting can actually apply to all Abelian
+groups.
+The addition dataset is the building block of all Abelian groups A cyclic group is a group that
+is generated by a single element. A ﬁnite cyclic group with order n is Cn = {e, g, g2, · · · , gn−1}
+where e is the identify element and g is the generator and gi = gj whenever i = j (mod n). The
+modulo addition and {0, 1, · · · , n −1} form a cyclic group with e = 0 and g can be any number q
+coprime to n such that (q, n) = 1. Since algorithmic datasets contain only symbolic but no arithmetic
+information, the datasets of modulo addition could apply to all other cyclic groups, e.g., modulo
+multiplication and discrete rotation groups in 2D.
+Although not all Abelian groups are cyclic, a ﬁnite Abelian group G can be always decomposed into
+a direct product of k cyclic groups G = Cn1 × Cn2 · · · Cnk. So after training k neural networks with
+each handling one cyclic group separately, it is easy to construct a larger neural network that handles
+the whole Abelian group.
+The addition operation is valid for all Abelian groups It is proved in [27] that for a permutation
+invariant function f(x1, x2, · · · , xn), there exists ρ and φ such that
+f(x1, x2, · · · , xn) = ρ[
+n
+X
+i=1
+φ(xi)],
+(10)
+or f(x1, x2) = ρ(φ(x1) + φ(x2)) for n = 2. Notice that φ(xi) corresponds to the embedding vector
+Ei, ρ corresponds to the decoder. The addition operator naturally emerges from the commutativity
+of the operator, not restricting the operator itself to be addition. For example, multiplication of
+two numbers x1 and x2 can be written as x1x2 = exp(ln(x1) + ln(x2)) where ρ(x) = exp(x) and
+φ(x) = ln(x).
+C
+An illustrative example
+We use a concrete case to illustrate why parallelograms lead to generalization (see Figure 9). For the
+purpose of illustration, we exploit a curriculum learning setting, where a neural network is fed with a
+few new samples each time. We will illustrate that, as we have more samples in the training set, the
+ideal model M∗(deﬁned in Section 3.2) will arrange the representation R∗in a more structured way,
+i.e., more parallelograms are formed, which helps generalization to unseen validation samples. For
+simplicity we choose p = 6.
+• D1 = (0, 4) and D2 = (1, 3) have the same label, so (0, 4, 1, 3) becomes a parallelogram
+such that E0 + E4 = E1 + E3 →E3 −E0 = E4 −E1. D3 = (1, 5) and D4 = (2, 4) have
+14
+
+[[p.15]]
+the same label, so (1, 5, 2, 4) becomes a parallelogram such that E1 + E5 = E2 + E4 →
+E4 −E1 = E5 −E2. We can derive from the ﬁrst two equations that E5 −E2 = E3 −E0 →
+E0 + E5 = E2 + E3, which implies that (0, 5, 2, 3) is also a parallelogram (see Figure 9(a)).
+This means if (0, 5) in training set, our model can predict (2, 3) correctly.
+• D5 = (0, 2) and D6 = (1, 1) have the same label, so E0 + E2 = 2E1, i.e., 1 is the middle
+point of 0 and 2 (see Figure 9(b)). Now we can derive that 2E4 = E3 + E5, i.e., 4 is the
+middle point of 3 and 5. If (4, 4) is in the training data, our model can predict (3, 5) correctly.
+• Finally, D7 = (2, 4) and D8 = (3, 3) have the same label, so 2E3 = E2 + E4, i.e., 3 should
+be placed at the middle point of 2 and 4, ending up Figure 9(c). This linear structure agrees
+with the arithmetic structure of R.
+In summary, although we have p(p + 1)/2 = 21 different training samples for p = 6, we only need 8
+training samples to uniquely determine the perfect linear structure (up to linear transformation). The
+punchline is: representations lead to generalization.
+Figure 9: As we include more data in the training set, the (ideal) model is capable of discovering
+increasingly structured representations (better RQI), from (a) to (b) to (c).
+D
+Deﬁnition of d
+Acc
+Given a training set D and a representation R, if (i, j) is a validation sample, can the neural network
+correctly predict its output, i.e., Dec(Ei + Ej) = Yi+j? Since neural network has never seen (i, j)
+in the training set, one possible mechanism of induction is through
+Dec(Ei + Ej) = Dec(Em + En) = Ym+n(= Yi+j).
+(11)
+The ﬁrst equality Dec(Ei + Ej) = Dec(Em + En) holds only when Ei + Ej = Em + En (i.e.,
+(i, j, m, n) is a parallelogram). The second equality Dec(Em + En) = Ym+n, holds when (m, n)
+is in the training set, i.e., (m, n) ∈D, under the zero training loss assumption. Rigorously, given a
+training set D and a parallelogram set P (which can be calculated from R), we collect all zero loss
+samples in an augmented training set D
+D(D, P) = D
+[
+{(i, j)|∃(m, n) ∈D, (i, j, m, n) ∈P}.
+(12)
+Keeping D ﬁxed, a larger P would probably produce a larger D, i.e., if P1 ⊆P2, then D(D, P1) ⊆
+D(P, P2), which is why in Eq. (3) our deﬁned RQI ∝|P| gets its name “representation quality
+index", because higher RQI normally means better generalization. Finally, the expected accuracy
+from a dataset D and a parallelogram set P is:
+d
+Acc = |D(D, P)|
+|D0|
+,
+(13)
+which is the estimated accuracy (of the full dataset), and P = P(R) is deﬁned on the representation
+after training. On the other hand, accuracy Acc can be accessed empirically from trained neural
+network. We veriﬁed Acc ≈d
+Acc in a toy setup (addition dataset p = 10, 1D embedding space,
+hard code addition), as shown in Figure 3 (c). Figure 3 (a)(b) show Acc and d
+Acc as a function of
+training set ratio, with each dot corresponding to a different random seed. The dashed red diagonal
+corresponds to memorization of the training set, and the vertical gap refers to generalization.
+15
+
+[[p.16]]
+Although the agreement is good for 1D embedding vectors, we do not expect such agreement can
+trivially extend to high dimensional embedding vectors. In high dimensions, our deﬁnition of RQI is
+too restrictive. For example, suppose we have an embedding space with N dimensions. Although the
+representation may form a linear structure in the ﬁrst dimension, the representation can be arbitrary
+in other N −1 dimensions, leading to RQI ≈0. However, the model may still generalize well if the
+decoder learns to keep only the useful dimension and drop all other N −1 useless dimensions. It
+would be interesting to investigate how to deﬁne an RQI that takes into account the role of decoder in
+future works.
+E
+The gap of a realistic model M and the ideal model M∗
+Realistic models M usually form fewer number of parallelograms than ideal models M∗. In this
+section, we analyze the properties of ideal models and calculated ideal RQI and ideal accuracy,
+which set upper bounds for empirical RQI and accuracy. The upper bound relations are veriﬁed via
+numerical experiments in Figure 10.
+Similar to Eq. (12) where some validation samples can be derived from training samples, we
+demonstrate how implicit parallelograms can be ‘derived’ from explicit ones in P0(D). The so-called
+derivation follows a simple geometric argument that: if A1B1 is equal and parallel to A2B2, and
+A2B2 is equal and parallel to A3B3, then we can deduce that A1B1 is equal and parallel to A3B3
+(hence (A1, B2, A2, B1) is a parallelogram).
+Recall that a parallelogram (i, j, m, n) is equivalent to Ei + Ej = Em + En (∗). So we are
+equivalently asking if equation (∗) can be expressed as a linear combination of equations in
+A(P0(D)). If yes, then (∗) is dependent on A(P0(D)) (deﬁned in Eq. (7)), i.e., A(P0(D)) and
+A(P0(D) S (i, j, m, n)) should have the same rank. We augment P0(D) by adding implicit parallel-
+ograms, and denote the augmented parallelogram set as
+P(D) = P0(D)
+[
+{q ≡(i, j, m, n)|q ∈P0, rank(A(P0(D))) = rank(A(P0(D)
+[
+q))}.
+(14)
+We need to emphasize that an assumption behind Eq. (14) is that we have an ideal model M∗. When
+the model is not ideal, e.g., when the injectivity of the encoder breaks down, fewer parallelograms
+are expected to form, i.e.,
+P(R) ⊆P(D).
+(15)
+The inequality is saying, whenever a parallelogram is formed in the representation after training, the
+reason is hidden in the training set. This is not a strict argument, but rather a belief that today’s neural
+networks can only copy what datasets (explicitly or implicitly) tell it to do, without any autonomous
+creativity or intelligence. For simplicity we call this belief Alexander Principle. In very rare cases
+when something lucky happens (e.g., neural networks are initialized at approximate correct weights),
+Alexander principle may be violated. Alexander principle sets an upper bound for RQI:
+RQI(R) ≤|P(D)|
+|P0|
+≡RQI,
+(16)
+and sets an upper bound for d
+Acc:
+d
+Acc ≡d
+Acc(D, P(R)) ≤d
+Acc(D, P(D)) ≡Acc.
+(17)
+In Figure 10 (c)(f), we verify Eq. (16) and Eq. (17). We choose δ = 0.01 to compute RQI(R,δ). We
+ﬁnd the trained models are usually far from being ideal, although we already include a few useful
+tricks proposed in Section 4 to enhance representation learning. It would be an interesting future
+direction to develop better algorithms so that the gap due to Alexander principle can be reduced
+or even closed. In Figure 10 (a)(b)(d)(e), four quantities (RQI, RQI, Acc, Acc) as functions of the
+training data fraction are shown, each dot corresponding to one random seed. It is interesting to
+note that it is possible to have RQI = 1 only with < 40% training data, i.e., 55 × 0.4 = 22 samples,
+agreeing with our observation in Section 3.
+Realistic representations Suppose an ideal model M∗and a realistic model M which train on the
+training set D give the representation R∗and R, respectively. What is the relationship between R
+and R∗? Due to the Alexander principle we know P(R) ⊆P(D) = P(R∗). This means R∗has
+more parallelograms than R, hence R∗has fewer degrees of freedom than R.
+16
+
+[[p.17]]
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+training data fraction
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+RQI
+(a)
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+training data fraction
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+RQI
+(b)
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+RQI
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+RQI
+Ideal Algorithm
+Alexander
+Principle
+(c)
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+training data fraction
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Acc
+Memorization
+(d)
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+training data fraction
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Acc
+Memorization
+(e)
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Acc
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Acc
+Ideal Algorithm
+Alexander
+Principle
+(f)
+Figure 10: We compare RQI and Acc for an ideal algorithm (with bar) and a realistic algorithm
+(without bar). In (a)(b)(d)(e), four quantities (RQI, RQI, Acc, Acc) as functions of training data
+fraction are shown. In (c)(f), RQI and Acc of the ideal algorithm sets upper bounds for those of the
+realistic algorithm.
+We illustrate with the toy case p = 4. The whole dataset contains p(p + 1)/2 = 10 samples, i.e.,
+D0 = {(0, 0), (0, 1), (0, 2), (0, 3), (1, 1), (1, 2), (1, 3), (2, 2), (2, 3), (3, 3)}.
+(18)
+The parallelogram set contains only three elements, i.e.,
+P0 = {(0, 1, 1, 2), (0, 1, 2, 3), (1, 2, 2, 3)},
+(19)
+Or equivalently the equation set
+A0 = {A1 : E0 + E2 = 2E1, A2 : E0 + E3 = E1 + E2, A3 : E1 + E3 = 2E2}.
+(20)
+Pictorially, we can split all possible subsets {A|A ⊆A0} into different levels, each level deﬁned by
+|A| (the number of elements). A subset A1 in the ith level points an direct arrow to another subset
+A2 in the (i + 1)th level if A2 ⊂A1, and we say A2 is a child of A1, and A1 is a parent of A2.
+Each subset A can determine a representation R with n(A) degrees of freedom. So R should be a
+descendant of R∗, and n(R∗) ≤n(R). Numerically, n(A) is equal to the dimension of the null space
+of A.
+Suppose we have a training set
+D = {(0, 2), (1, 1), (0, 3), (1, 2), (1, 3), (2, 2)},
+(21)
+and correspondingly P(D) = P0, A(P) = A0. So an ideal model M∗will have the linear structure
+Ek = a + kb (see Figure 11 leftmost). However, a realistic model M may produce any descendants
+of the linear structure, depending on various hyperparameters and even random seeds.
+In Figure 12, we show our algorithms actually generates all possible representations. We have
+two settings: (1) fast decoder (η1, η2) = (10−3, 10−2) (Figure 12 left), and (2) relatively slow
+decoder (η1, η2) = (10−2, 10−3) (Figure 12) right). The relatively slow decoder produces better
+representations (in the sense of higher RQI) than a fast decoder, agreeing with our observation in
+Section 4.
+17
+
+[[p.18]]
+Figure 11: p = 4 case. Equation set A (or geometrically, representation) has a hierarchy: a →b
+means a is a parent of b, and b is a child of a. A realistic model can only generate representations that
+are descendants of the representation generated by an ideal model.
+Figure 12: p = 4 case. Representations obtained from training neural networks are displayed. η1 and
+η2 are learning rates of the representation and the decoder, respectively. As described in the main text,
+(η1, η2) = (10−2, 10−3) (right) is more ideal than (η1, η2) = (10−3, 10−2) (left), thus producing
+representations containing more parallelograms.
+F
+Conservation laws of the effective theory
+Recall that the effective loss function
+ℓeff = ℓ0
+Z0
+,
+ℓ0 ≡
+X
+(i,j,m,n)∈P0(D)
+|Ei + Ej −Em −En|2/|P0(D)|,
+Z0 ≡
+X
+k
+|Ek|2
+(22)
+where ℓ0 and Z0 are both quadratic functions of R = {E0, · · · , Ep−1}, and ℓeff = 0 remains zero
+under rescaling and translation E′
+i = aEi + b. We will ignore the 1/|P0(D)| factor in ℓ0 since
+having it is equivalent to rescaing time, which does not affect conservation laws. The representation
+vector Ei evolves according to the gradient descent
+dEi
+dt = −∂ℓeff
+∂Ei
+.
+(23)
+We will prove the following two quantities are conserved:
+C =
+X
+k
+Ek,
+Z0 =
+X
+k
+|Ek|2.
+(24)
+Eq. (22) and Eq. (23) give
+dEi
+dt = −ℓeff
+∂Ei
+= −
+∂( ℓ0
+Z0
+)
+∂Ei
+= −1
+Z0
+∂ℓ0
+∂Ei
++ ℓ0
+Z2
+0
+∂Z0
+∂Ei
+.
+(25)
+18
+
+[[p.19]]
+Then
+dZ0
+dt = 2
+X
+i
+Ek · dEk
+dt
+(26)
+= 2
+Z2
+0
+X
+i
+Ei · (−Z0
+∂ℓ0
+∂Ek
++ 2ℓ0Ek)
+= 2
+Z0
+(−
+X
+k
+∂ℓ0
+∂Ek
+· Ek + 2ℓ0)
+= 0.
+where the last equation uses the fact that
+X
+k
+∂ℓ0
+∂Ek
+· Ek = 2
+X
+k
+X
+(i,j,m,n)∈P0(D)
+(Ei + Ej −Em −En)(δik + δjk −δmk −δnk) · Ek
+= 2
+X
+(i,j,m,n)∈P0(D)
+(Ei + Ej −Em −En)
+X
+k
+(δik + δjk −δmk −δnk) · Ek
+=
+X
+(i,j,m,n)∈P0(D)
+(Ei + Ej −Em −En) · (Ei + Ej −Em −En)
+= 2ℓ0
+The conservation of Z0 prohibits the representation from collapsing to zero. Now that we have
+demonstrated that Z0 is a conserved quantity, we can also show
+dC
+dt =
+X
+k
+dEk
+dt
+(27)
+= −1
+Z0
+X
+k
+∂ℓ0
+∂Ek
+= −2
+Z0
+X
+k
+X
+(i,j,m,n)∈P0(D)
+(Ei + Ej −Em −En)(δik + δjk −δmk −δnk)
+= 0.
+The last equality holds because the two summations can be swapped and P
+k(δik+δjk−δmk−δnk) =
+0.
+G
+More phase diagrams of the toy setup
+We study another three hyperparameters in the toy setup by showing phase diagrams similar to
+Figure 6. The toy setup is: (1) addition without modulo (p = 10); (2) training/validation is split into
+45/10; (3) hard code addition; (4) 1D embedding. In the following experiments, the decoder is an
+MLP with size 1-200-200-30. The representation and the encoder are optimized with AdamW with
+different hyperparameters. The learning rate of the representation is 10−3. We sweep the learning
+rate of the decoder in range [10−4, 10−2] as the x axis, and sweep another hyperparameter as the
+y axis. By default, we use full batch size 45, initialization scale s = 1 and zero weight decay of
+representation.
+Batch size controls the amount of noise in the training dynamics. In Figure 13, the grokking region
+appears at the top left of the phase diagram (small decoder learning rate and small batch size).
+However, large batch size (with small learning rate) leads to comprehension, implying that smaller
+batch size seems harmful. This makes sense since to get crystals (good structures) in experiments,
+one needs a freezer which gradually decreases temperature, rather than something perturbing the
+system with noise.
+Initialization scale controls distances among embedding vectors at initialization. We initialize
+components of embedding vectors from independent uniform distribution U[−s/2, s/2] where s
+19
+
+[[p.20]]
+1e-4
+1e-3
+1e-2
+learning rate
+1
+12
+45
+batch size
+comprehension
+memorization
+grokking
+confusion
+Addition group (regression)
+1e-4
+1e-3
+1e-2
+learning rate
+1
+12
+45
+batch size
+comprehension
+memorization
+grokking
+confusion
+Addition group (classiﬁcation)
+Figure 13: Phase diagrams of decoder learning rate (x axis) and batch size (y axis) for the addition
+group (left: regression; right: classiﬁcation). Small decoder leanrning rate and large batch size
+(bottom left) lead to comprehension.
+1e-4
+1e-3
+1e-2
+learning rate
+0.01
+1.0
+100.0
+initialization scale
+comprehension
+memorization
+confusion
+Addition group (regression)
+1e-4
+1e-3
+1e-2
+learning rate
+0.01
+1.0
+100.0
+initialization scale
+comprehension
+memorization
+confusion
+Addition group (classiﬁcation)
+Figure 14: Phase diagrams of decoder learning rate (x axis) and initialization (y axis) for the addition
+group (left: regression; right: classiﬁcation). Small intialization scale (top) leads to comprehension.
+is called the initialization scale. Shown in Figure 14, it is beneﬁcial to use a smaller initialization
+scale. This agrees with the physical intuition that closer particles are more likely to interact and form
+structures. For example, the distances among molecules in ice are much smaller than distances in gas.
+Representation weight decay controls the magnitude of embedding vectors. Shown in Figure 15,
+we see the representation weight decay in general does not affect model performance much.
+H
+General groups
+H.1
+Theory
+We focused on Abelian groups for the most part of the paper. This is, however, simply due to
+pedagogical reasons. In this section, we show that it is straight-forward to extend deﬁnitions of
+parallelograms and representation quality index (RQI) to general non-Abelian groups. We will also
+show that most (if not all) qualitative results for the addition group also apply to the permutation
+group.
+20
+
+[[p.21]]
+1e-4
+1e-3
+1e-2
+learning rate
+0.0
+5.0
+10.0
+weight decay (representation)
+comprehension
+memorization
+grokking
+Addition group (regression)
+1e-4
+1e-3
+1e-2
+learning rate
+0.0
+5.0
+10.0
+weight decay (representation)
+comprehension
+memorization
+grokking
+confusion
+Addition group (classiﬁcation)
+Figure 15: Phase diagrams of decoder learning rate (x axis) and representation weight decay (y axis)
+for the addition group (left: regression; right: classiﬁcation). Representation weight decay does not
+affect model performance much.
+Matrix representation for general groups Let us ﬁrst review the deﬁnition of group representation.
+A representation of a group G on a vector space V is a group homomorphism from G to GL(V ), the
+general linear group on V . That is, a representation is a map ρ : G →GL(V ) such that
+ρ(g1g2) = ρ(g1)ρ(g2),
+∀g1, g2 ∈G.
+(28)
+In the case V is of ﬁnite dimension n, it is common to identify GL(V ) with n by n invertible matrices.
+The punchline is that: each group element can be represented as a matrix, and the binary operation is
+represented as matrix multiplication.
+A new architecture for general groups Inspired by the matrix representation, we embed each group
+element a as a learnable matrix Ea ∈Rd×d (as opposed to a vector), and manually do matrix
+multiplication before sending the product to the deocder for regression or classiﬁcation. More
+concretly, for a ◦b = c, our architecture takes as input two embedding matrices Ea and Eb and
+aims to predict Yc such that Yc = Dec(EaEb), where EaEb means the matrix multiplication of Ea
+and Eb. The goal of this simplication is to disentangle learning the representation and learning the
+arithmetic operation (i.e, the matrix multiplication). We will show that, even with this simpliﬁcation,
+we are still able to reproduce the characteristic grokking behavior and other rich phenomenon.
+Generalized parallelograms we deﬁne generalized parallelograms: (a, b, c, d) is a generalized
+parallelogram in the representation if ||EaEb −EcEd||2
+F ≤δ, where δ > 0 is a threshold to tolerate
+numerical errors. Before presenting the numerical results for the permutation group, we show an
+intuitive picture about how new parallelograms can be deduced from old ones for general groups,
+which is the key to generalization.
+Deduction of parallelograms We ﬁrst recall the case of the Abelian group (e.g., addition group). As
+shown in Figure 16, when (a, d, b, c) and (c, f, d, e) are two parallelograms, we have
+Ea + Ed = Eb + Ec,
+Ec + Ef = Ed + Ed.
+(29)
+We can derive that Ea + Ef = Eb + Ee implying that (a, f, b, e) is also a parallelogram. That is, for
+Abelian groups, two parallelograms are needed to deduce a new parallelogram.
+For the non-Abelian group, if we have only two parallelograms such that
+EaEd = EbEc,
+EfEc = EeEd,
+(30)
+we have E−1
+b Ea = EcE−1
+d
+= E−1
+f Ee, but this does not lead to something like EfEa = EeEb,
+hence useless for generalization. However, if we have a third parallelogram such that
+EeEh = EfEg
+(31)
+21
+
+[[p.22]]
+Figure 16: Deduction of parallelograms
+we have E−1
+b Ea = EcE−1
+d
+= E−1
+f Ee = EgE−1
+h , equivalent to EaEh = EbEg, thus establishing a
+new parallelogram (a, h, b, g). That is, for non-Abelian groups, three parallelograms are needed to
+deduce a new parallelogram.
+H.2
+Numerical Results
+In this section, we conduct numerical experiments on a simple non-abelian group: the permutation
+group S3. The group has 6 group elements, hence the full dataset contains 36 samples. We embed each
+group element a into a learnable 3×3 embedding matrix Ea. We adopt the new architecture described
+in the above subsection: we hard code matrix multiplication of two input embedding matrices before
+feeding to the decoder. After deﬁning the generalized parallelogram in the last subsection, we can
+continue to deﬁne RQI (as in Section 3) and predict accuracy d
+Acc from representation (as in appendix
+D). We also compute the number of steps needed to reach RQI = 0.95.
+Representation We ﬂatten each embedding matrix into a vector, and apply principal component
+analysis (PCA) to the vectors. We show the ﬁrst three principal components of these group elements
+in Figure 17. On the plane of PC1 and PC3, the six points are organized as a hexagon.
+PC 1
+3
+2
+1
+0
+1
+2
+3
+PC 2
+1.5
+1.0
+0.5
+0.0
+0.5
+1.0
+1.5
+PC 3
+1.5
+1.0
+0.5
+0.0
+0.5
+1.0
+1.5
+[0, 1, 2]
+[0, 2, 1]
+[1, 0, 2]
+[1, 2, 0]
+[2, 0, 1]
+[2, 1, 0]
+3
+2
+1
+0
+1
+2
+3
+PC1
+1.5
+1.0
+0.5
+0.0
+0.5
+1.0
+1.5
+PC2
+[0, 1, 2]
+[0, 2, 1]
+[1, 0, 2]
+[1, 2, 0]
+[2, 0, 1]
+[2, 1, 0]
+3
+2
+1
+0
+1
+2
+3
+PC1
+1.5
+1.0
+0.5
+0.0
+0.5
+1.0
+1.5
+PC3
+[0, 1, 2]
+[0, 2, 1]
+[1, 0, 2]
+[1, 2, 0]
+[2, 0, 1]
+[2, 1, 0]
+1.5
+1.0
+0.5
+0.0
+0.5
+1.0
+1.5
+PC2
+1.5
+1.0
+0.5
+0.0
+0.5
+1.0
+1.5
+PC3
+[0, 1, 2]
+[0, 2, 1]
+[1, 0, 2]
+[1, 2, 0]
+[2, 0, 1]
+[2, 1, 0]
+Figure 17: Permuation group S3. First three principal components of six embedding matrices R3×3.
+RQI In Figure 18 (a), we show RQI as a function of training data fraction. For each training data
+fraction, we run 11 random seeds (shown as scatter points), and the blue line corresponds to the
+highest RQI.
+Steps to reach RQI= 0.95 In Figure 18 (b), we whow the steps to reach RQI > 0.95 as a function
+of training data fraction, and ﬁnd a phase transition at r = rc = 0.5. The blue line corresponds to the
+best model (smallest number of steps).
+22
+
+[[p.23]]
+0.4
+0.6
+0.8
+training data fraction
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+RQI
+(a)
+0.4
+0.6
+0.8
+training data fraction
+103
+104
+steps to RQI>0.95
+rc = 0.5
+(b)
+0.2
+0.4
+0.6
+0.8
+1.0
+training data fraction
+0.2
+0.3
+0.4
+0.5
+0.6
+0.7
+0.8
+0.9
+1.0
+Acc
+(c)
+0.2
+0.4
+0.6
+0.8
+1.0
+training data fraction
+0.2
+0.3
+0.4
+0.5
+0.6
+0.7
+0.8
+0.9
+1.0
+d
+Acc
+(d)
+0.2
+0.4
+0.6
+0.8
+1.0
+d
+Acc
+0.2
+0.3
+0.4
+0.5
+0.6
+0.7
+0.8
+0.9
+1.0
+Acc
+(e)
+Figure 18: Permutation group S3. (a) RQI increases as training set becomes larger. Each scatter point
+is a random seed, and the blue line is the highest RQI obtained with a ﬁxed training set ratio; (b)
+steps to reach RQI > 0.95. The blue line is the smallest number of steps required. There is a phase
+transition around rc = 0.5. (c) real accuracy Acc; (d) predicted accuracy d
+Acc; (e) comparison of Acc
+and d
+Acc: d
+Acc serves as a lower bound of Acc.
+Accuracy The real accuracy Acc is shown in Figure 18 (c), while the predicted accuracy d
+Acc
+(calculated from RQI) is shown in Figure 18 (d). Their comparison is shown in (e): d
+Acc is a lower
+bound of Acc, implying that there must be some generalization mechanism beyond RQI.
+Phase diagram We investigate how the model performance varies under the change of two knobs:
+decoder learning rate and decoder weight decay. We calculate the number of steps to training accuracy
+≥0.9 and validation accuracy ≥0.9, respectively, shown in Figure 6 (d).
+I
+Effective theory for image classiﬁcation
+In this section, we show our effective theory proposed in Section 3.2 can generalize beyond algorith-
+mic datasets. In particular, we will apply the effective theory to image classiﬁcations. We ﬁnd that:
+(i) The effective theory naturally gives rise to a novel self-supervised learning method, which can
+provably avoid mode collapse without contrastive pairs. (ii) The effective theory can shed light on the
+neural collapse phenomenon [28], in which same-class representations collapse to their class-means.
+We ﬁrst describe how the effective theory applies to image classiﬁcation. The basic idea is again that,
+similar to algorithmic datasets, neural networks try to develop a structured representation of the inputs
+based on the relational information between samples (class labels in the case of image classiﬁcation,
+sum parallelograms in the case of addition, etc.). The effective theory has two ingredients: (i) samples
+with the same label are encouraged to have similar representations; (ii) the effective loss function
+is scale-invariant to avoid all representations collapsing to zero (global collapse). As a result, an
+effective loss for image classiﬁcation has the form
+ℓeﬀ= ℓ
+Z ,
+ℓ=
+X
+(x,y)∈P
+|f(x) −f(y)|2,
+Z =
+X
+x
+|f(x)|2
+(32)
+where x is an image, f(x) is its representation, (x, y) ∈P refers to unique pairs x and y that have
+the same label. Scale invariance means the loss function ℓeﬀdoes not change under the linear scaling
+f(x) →af(x).
+Relation to neural collapse It was observed in [28] that image representations in the penultimate
+layer of the model have some interesting features: (i) representations of same-class images collapse
+to their class-means; (ii) class-means of different classes develop into an equiangular tight frame. Our
+effective theory is able to predict the same-class collapse, but does not necessarily put class-means
+into equiangular tight frames. We conjecture that little explicit repulsion among different classes can
+help class-means develop into an equiangular tight frame, similar to electrons developing into lattice
+structures on a sphere under repulsive Coulomb forces (the Thomson problem [29]). We would like
+to investigate this modiﬁcation of the effective theory in the future.
+Experiment on MNIST We directly apply the effective loss Eq. (32) to the MNIST dataset. Firstly,
+each image x is randomly encoded to a 2D embedding f(x) via the same encoder MLP whose weights
+are randomly initialized. We then train these embeddings by minimizing the effective loss ℓeﬀwith
+23
+
+[[p.24]]
+Figure 19: Our effective theory applies to MNIST image classiﬁcations. Same-class images collapse
+to their class-means, while class-means of different classes stay separable. As such, the effective
+theory serves as a novel self-supervised learning method, as well as shed some light on neural collapse.
+Please see texts in Appendix I.
+an Adam optimizer (10−3 learning rate) for 100 steps. We show the evolution of these embeddings in
+Figure 19. Images of the same class collapse to their class-means, and different class-means do not
+collapse. This means that our effective theory can give rise to a good representation learning method
+which only exploits non-contrastive relational information in datasets.
+Link to self-supervised learning Note that ℓitself is vulnerable to global collapse, in the context
+of Siamese learning without contrastive pairs. Various tricks (e.g., decoder with momentum, stop
+gradient) [13, 30] have been proposed to avoid global collapse. However, the reasons why these
+tricks can avoid global collapse are unclear. We argue ℓfails simply because ℓ→a2ℓunder scaling
+f(x) →af(x) so gradient descent on ℓencourage a →0. Based on this picture, our effective theory
+provides another possible ﬁx: make the loss function ℓscale-invariant (by the normalized loss ℓeﬀ),
+so the gradient ﬂow has no incentive to change representation scales. In fact, we can prove that
+24
+
+[[p.25]]
+the gradient ﬂow on ℓeﬀpreserve Z (variance of representations) so that global collapse is avoided
+provably:
+∂ℓeﬀ
+∂f(x) = 1
+Z
+∂ℓ
+∂f(x) −l
+Z2
+∂Z
+∂f(x) = 2
+Z
+X
+y∼x
+(f(x) −f(y)) −2ℓ
+Z2 f(x),
+dZ
+dt = 2
+X
+x
+f(x) · df(x)
+dt
+= 2
+X
+x
+f(x) · ∂ℓeﬀ
+∂f(x)
+= 4
+Z
+X
+x
+f(x) · (
+X
+y∼x
+(f(x) −f(y)) −ℓ
+Z f(x))
+= 4
+Z
+ X
+x
+f(x) ·
+X
+y∼x
+(f(x) −f(y)) −
+X
+x
+ℓ
+Z |f(x)|2
+= 0.
+(33)
+where we use the fact that
+X
+x
+f(x) ·
+X
+y∼x
+(f(x) −f(y)) =
+X
+(x,y)∈P
+(f(x) −f(y)) · (f(x) −f(y)) = ℓ
+(34)
+J
+Grokking on MNIST
+To induce grokking on MNIST, we make two nonstandard decisions: (1) we reduce the size of the
+training set from 50k to 1k samples (by taking a random subset) and (2) we increase the scale of the
+weight initialization distribution (by multiplying the initial weights, sampled with Kaiming uniform
+initialization, by a constant > 1).
+The choice of large initializations is justiﬁed by [31–33] which ﬁnd large initializations overﬁt data
+easily but prone to poor generalization. Relevant to this, initialization scale is found to regulate
+“kernel” vs “rich” learning regimes in networks [34].
+With these modiﬁcations to training set size and initialization scale, we train a depth-3 width-200
+MLP with ReLU activations with the AdamW optimizer. We use MSE loss with one-hot targets,
+rather than cross-entropy. With this setup, we ﬁnd that the network quickly ﬁts the train set, and then
+much later in training validation accuracy improves, as shown in Figure 8a. This closely follows the
+stereotypical grokking learning, ﬁrst observed in algorithmic datasets.
+With this setup, we also compute a phase diagram over the model weight decay and the last layer
+learning rate. See Figure 8b. While in MLPs it is less clear what parts of the network to consider
+the “encoder” vs the “decoder”, for our purposes here we consider the last layer to be the “decoder”
+and vary its learning rate relative to the rest of the network. The resulting phase diagram has some
+similarity to Figure 7. We observe a “confusion”phase in the bottom right (high learning rate and
+high weight decay), a “comprehension” phase bordering it, a “grokking” phase as one decreases
+weight decay and decoder learning rate, and a “memorization“ phase at low weight decay and low
+learning rate. Instead of an accuracy threshold of 95%, we use a threshold of 60% here for validation
+accuracy for runs to count as comprehension or grokking. This phase diagram demonstrates that with
+sufﬁcient regularization, we can again “de-grok” learning.
+We also investigate the effect of training set size on time to generalization on MNIST. We ﬁnd a result
+similar to what Power et al. [1] observed, namely that generalization time increases rapidly once one
+drops below a certain amount of training data. See Figure 20.
+K
+Lottery Ticket Hypothesis Connection
+In Figure 21, we show the projection of the learned embeddings after generalization to their ﬁrst
+two principal components. Compared to the projection at initialization, structure clearly emerges in
+embedding space when the neural network is able to generalize (> 99% validation accuracy). What
+is intriguing is that the projection of the embeddings at initialization to the principal components
+of the embeddings at generalization seem to already contain much of that structure. In this sense,
+25
+
+[[p.26]]
+0
+5000
+10000
+15000
+20000
+25000
+30000
+Train Points
+104
+105
+Steps to Validation Accuracy > 60%
+Steps until generalization for MNIST (weight decay 
+5e-3)
+Mean
+Runs that didn't reach 60% val acc in 10^5 steps
+Runs that reached 60% val acc in 10^5 steps
+Figure 20: Time to generalize as a function of training set size, on MNIST.
+−4
+−2
+0
+2
+4
+Generalization PCA 1
+−4
+−2
+0
+2
+4
+Generalization PCA 2
+After generalization
+−5.0
+−2.5
+0.0
+2.5
+5.0
+7.5
+Initialization PCA 1
+−6
+−4
+−2
+0
+2
+4
+6
+Initialization PCA 2
+At initialization
+−4
+−2
+0
+2
+4
+Generalization PCA 1
+−3
+−2
+−1
+0
+1
+2
+3
+4
+Generalization PCA 2
+At initialization
+Figure 21: (Left) Input embeddings after generalization projected on their ﬁrst 2 principal compo-
+nents.(Center) Input embeddings at initialization projected on their ﬁrst 2 principal components.
+(Right) Input embeddings at initialization projected on the ﬁrst 2 principal components of the
+embeddings after generalization at the end of training (same PCA as the left ﬁgure).
+the structured representation necessary for generalization already existed (partially) at initialization.
+The training procedure essentially prunes other unnecessary dimensions and forms the required
+parallelograms for generalization. This is a nonstandard interpretation of the lottery ticket hypothesis
+where the winning tickets are not weights or subnetworks but instead particular axes or linear
+combinations of the weights (the learned embeddings).
+In Figure 22, we show the original training curves (dashed lines). In solid lines, we recompute
+accuracy with models which use embeddings that are projected onto the n principal components of
+the embeddings at the end of training (and back). Clearly, the ﬁrst few principal components contain
+enough information to reach 99% accuracy. The ﬁrst few PCs explain the most variance by deﬁnition,
+however, we note that this is not necessarily the main reason for why they can generalize so well. In
+fact, embeddings reconstructed from the PCA at the end of training (solid lines) perform better than
+current highest variance axes (dotted line). This behavior is consistent across seeds.
+26
+
+[[p.27]]
+102
+103
+104
+Epoch
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Accuracy
+10 Components
+Test Reconstructed (Final PCA)
+Train Reconstructed (Final PCA)
+Train Reconstructed (Current PCA)
+Test Reconstructed (Current PCA)
+Test
+Train
+102
+103
+104
+Epoch
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Accuracy
+6 Components
+Test Reconstructed (Final PCA)
+Train Reconstructed (Final PCA)
+Train Reconstructed (Current PCA)
+Test Reconstructed (Current PCA)
+Test
+Train
+102
+103
+104
+Epoch
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Accuracy
+5 Components
+Test Reconstructed (Final PCA)
+Train Reconstructed (Final PCA)
+Train Reconstructed (Current PCA)
+Test Reconstructed (Current PCA)
+Test
+Train
+102
+103
+104
+Epoch
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Accuracy
+2 Components
+Test Reconstructed (Final PCA)
+Train Reconstructed (Final PCA)
+Train Reconstructed (Current PCA)
+Test Reconstructed (Current PCA)
+Test
+Train
+Figure 22: Train and test accuracy computed while using actual embeddings (dashed line) and
+embeddings projected onto and reconstructed from their ﬁrst n principal components (dotted lines)
+and, ﬁnally, using embeddings projected onto and reconstructed from the ﬁrst n PCs of the embeddings
+at the end of training (solid lines).
+27
+
+[[p.28]]
+L
+Derivation of the effective loss
+In this section, we will further motivate the use of our effective loss to study the dynamics of
+representation learning by deriving it from the gradient ﬂow dynamics on the actual MSE loss in
+linear regression. The loss landscape of a neural network is in general nonlinear, but the linear case
+may shed some light on how the effective loss can be derived from actual loss. For a sample r (which
+is the sum of two embeddings Ei and Ej), the prediction of the linear network is D(r) = Ar + b.
+The loss function is (y is its corresponding label):
+ℓ= 1
+2|Ar + b −y|2
+|
+{z
+}
+ℓpred
++ γ
+2 ||A||2
+F
+|
+{z
+}
+ℓreg
+,
+(35)
+where the ﬁrst and the second term are prediction error and regularization, respectively. Both the
+model (A, b) and the input r are updated via gradient ﬂow, with learning rate ηA and ηx, respectively:
+dA
+dt = −ηA
+∂ℓ
+∂A, db
+dt = −ηA
+∂ℓ
+∂b, dr
+dt = −ηx
+∂ℓ
+∂r.
+(36)
+Inserting ℓinto the above equations, we obtain the gradient ﬂow:
+dA
+dt = −ηA
+∂ℓ
+∂A = −ηA[A(rrT + γ) + (b −y)rT ],
+db
+dt = −ηA
+∂ℓ
+∂b = −ηA(Ar + b −y)
+dr
+dt = −ηx
+∂ℓ
+∂r = −ηxAT (Ar + b −y).
+(37)
+For the db/dt equation, after ignoring the Ar term and set the initial condition b(0) = 0, we obtain
+analytically b(t) = (1 −e−2ηAt)y. Inserting this into the ﬁrst and third equations, we have
+dA
+dt = −ηA[A(rrT + γ) −e−2ηAtyrT ],
+dr
+dt =
+−ηxAT Ar
+|
+{z
+}
+internal interaction
++ ηxe−2ηAtAT y
+|
+{z
+}
+external force
+.
+(38)
+For the second equation on the evolution of dr/dt, we can artiﬁcially decompose the right hand side
+into two terms, based on whether they depend on the label y. In this way, we call the ﬁrst term
+"internal interaction" since it does not depend on y, while the second term "external force". Note
+this distinction seems a bit artiﬁcial from a mathematical perspective, but it can be conceptually
+helpful from a physics perspective. We will show below the internal interaction term is important for
+representations to form. Because we are interested in how two samples interact, we now consider
+another sample at r′, and the evolution becomes
+dA
+dt = −ηA[A(rrT + r′r′T + 2γ) −e−2ηAty(r + r′)T ],
+dr
+dt = −ηxAT Ar + ηxe−2ηAtAT y,
+dr′
+dt = −ηxAT Ar′ + ηxe−2ηAtAT y.
+(39)
+Subtracting dr/dt by dr′/dt and setting r′ = −r, the above equations further simply to
+dA
+dt = −2ηAA(rrT + γ),
+dr
+dt = −ηxAT Ar.
+(40)
+The second equation implies that the pair of samples interact via a quadratic potential U(r) =
+1
+2rT AT Ar, leading to a linear attractive force f(r) ∝r. We now consider the adiabatic limit where
+ηA →0.
+28
+
+[[p.29]]
+The adiabatic limit Using the standard initialization (e.g., Xavier initialization) of neural networks,
+we have AT
+0 A0 ≈I. As a result, the quadratic potential becomes U(r) = 1
+2rT r, which is time-
+independent because ηA →0. We are now in the position to analyze the addition problem. For two
+samples x(1) = Ei + Ej and x(2) = Em + En with the same label (i + j = m + n), they contribute
+to an interaction term
+U(i, j, m, n) = 1
+2|Ei + Ej −Em −En|2
+2.
+(41)
+Averaging over all possible quadruples in the training dataset D, the total energy of the system is
+ℓ0 =
+X
+(i,j,m,n)∈P0(D)
+1
+2|Ei + Ej −Em −En|2
+2/|P0(D)|,
+(42)
+where P0(D) = {(i, j, m, n)|i + j = m + n, (i, j) ∈D, (m, n) ∈D}. To make it scale-invariant,
+we deﬁne the normalized Hamiltonian Eq. (42) as
+ℓeﬀ= ℓ0
+Z0
+,
+Z0 =
+X
+i
+|Ei|2
+2
+(43)
+which is the effective loss we used in Section 3.2.
+29

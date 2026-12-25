@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wang et al.（隐式推理者）｜论文详情｜Grokking 研究导读</title>
+<meta name="description" content="Grokked Transformers are Implicit Reasoners: A Mechanistic Journey to the Edge of Generalization（Boshi Wang 等 4 人，2024）的中文导读：研究问题、原理推导、证据与复现、结论局限、论文关系与原文定位。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script defer src="../assets/js/site.js?v=20261224"></script>
+
+</head>
+<body>
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="../index.html" aria-label="返回首页">
+      <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+        <path d="M1 8 H18 L27 23" fill="none" stroke="#C64B12" stroke-width="2.6"/>
+        <path d="M1 14 H22" fill="none" stroke="#3A6EA5" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="logo-text">Grokking 研究导读</span>
+        <span class="logo-sub">PHASE TRANSITION LAB NOTES</span>
+      </span>
+    </a>
+    <button class="btn-mini nav-toggle" aria-expanded="false" aria-controls="mainnav" onclick="
+      const n=document.getElementById('mainnav');const o=n.classList.toggle('open');
+      this.setAttribute('aria-expanded',o);">菜单</button>
+    <nav class="main" id="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../pages/route-beginner.html">入门路线</a>
+      <a href="../pages/topics.html">研究专题</a>
+      <a href="../pages/papers.html">论文索引</a>
+      <a href="../pages/figures.html">机制与实验</a>
+      <a href="../pages/timeline.html">时间线</a>
+      <a href="../pages/glossary.html">术语表</a>
+      <a href="../pages/about.html">关于与资料</a>
+    </nav>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="搜索论文 / 术语…"
+             autocomplete="off" aria-label="站内搜索"
+             data-rel="../">
+      <div class="search-results" id="search-results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="../index.html">首页</a><span class="sep">›</span><a href="../pages/papers.html">论文索引</a><span class="sep">›</span>Wang et al.（隐式推理者）
+  <span class="sep">›</span><a href="../pages/topic-boundaries.html">现象的边界</a><span class="sep">/</span><a href="../pages/topic-learns.html">模型学到了什么</a>
+</nav>
+
+<h1>
+  已 grok 的 Transformer 是隐式推理者：走向泛化边缘的机制之旅
+  <span class="en-title">Grokked Transformers are Implicit Reasoners: A Mechanistic Journey to the Edge of Generalization</span>
+</h1>
+
+<div class="badges">
+  
+  <span class="badge b-teal">本站已深读</span>
+  
+  <a class="badge b-train" href="../pages/topic-boundaries.html" style="text-decoration:none">现象的边界</a><a class="badge b-train" href="../pages/topic-learns.html" style="text-decoration:none">模型学到了什么</a>
+  <span class="badge b-solid-test">两篇深读之一</span>
+  <span class="badge">NeurIPS 2024</span>
+  <span class="badge b-amber">难度：进阶</span>
+</div>
+
+<div class="specimen" aria-label="论文元数据（已联网核验）">
+  <div class="spec-row"><span class="spec-key">作者</span><span class="spec-val">Boshi Wang, Xiang Yue, Yu Su, Huan Sun</span></div>
+  <div class="spec-row"><span class="spec-key">年份 / 状态</span><span class="spec-val">2024 · NeurIPS 2024 · arXiv v3（本地）= 线上最新 v3</span></div>
+  
+  <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2405.15071">https://arxiv.org/abs/2405.15071</a> · <a href="https://arxiv.org/pdf/2405.15071v3">PDF 原文</a> · 官方代码 <a href="https://github.com/OSU-NLP-Group/GrokkedTransformer">https://github.com/OSU-NLP-Group/GrokkedTransformer</a></span></div>
+  
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2405.15071_implicit-reasoners-Wang2024.pdf</code>（22 页）· <a href="../../2405.15071_implicit-reasoners-Wang2024.pdf">打开本地 PDF</a></span></div>
+  
+</div>
+
+<div class="paper-layout">
+  <div class="paper-main">
+    
+    <div class="quiz" style="border-style:solid;border-left:3px solid var(--test)">
+      <div class="quiz-q">这篇论文要回答的问题</div>
+      <p style="margin-bottom:0">GPT-4 都做不好的隐式推理（组合两跳事实、比较实体属性），一个从零训练的小 transformer 能做到近乎完美——但只能靠 grokking 学会。OSU 这篇 NeurIPS 论文解剖出两种电路：组合电路因『跨层记忆不共享』在 OOD 上失败，比较电路因并行检索而系统性泛化。</p>
+    </div>
+    
+    <h2 id="sec-1"><span class="sec-no">§1</span>研究问题与贡献</h2>
+<p><strong>针对的空缺</strong>：LLM 的<strong>隐式推理</strong>（不用思维链、直接对参数化知识做演绎）缺陷是公认的——GPT-4 也不能稳健地组合内化事实、比较实体属性。这是规模问题还是 transformer 的根本局限？OSU/CMU 的这篇 NeurIPS 2024 论文（CLOSE-READINGS 精读二）给出一个出人意料的回答：一个从零训练的小 transformer 能把它做到 near-perfect——<strong>但只能靠 grokking 学会</strong>；而且组合与比较两类推理的分布外（OOD）命运截然不同，根因藏在两种电路的结构差异里。</p>
+<p><strong>实验构造</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2405.15071v3#page=2">p.2</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2405.15071v3#page=3">p.3</a></span>）：合成知识库 = 采样<strong>原子事实</strong>（如「Barack 的妻子是 Michelle」）+ 用潜在规则演绎出的<strong>推断事实</strong>（「Barack 的妻子生于 1964」）——类比形式系统的公理与定理。模型学规则本身，考核是<strong>新演绎</strong>（补全没见过的推断事实）。两类任务：
+- <strong>组合（Composition）</strong>：两跳事实链接，输入 (h, r₁, r₂)，中间有桥实体 b；
+- <strong>比较（Comparison）</strong>：1000 实体 × 20 属性 × 20 序数值，由 (e₁,a,v₁)∧(e,a,v₂)∧v₁&lt;v₂ 推出「e₁ 比 e₂ 年轻」类关系（a&lt;, a=, a&gt;）。</p>
+<p><strong>模型与训练</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2405.15071v3#page=3">p.3</a></span>）：GPT-2 式 decoder-only，8 层 / 768 维 / 12 头；AdamW lr=1e-4、batch 512、<strong>wd=0.1</strong>、2000 步 warmup；训练远超饱和点（约 14K 步时原子+推断事实均 &gt;99% 准确率，<span class="ref"><a href="https://arxiv.org/pdf/2405.15071v3#page=4">p.4</a></span>）。评测分 <strong>ID</strong>（用 atomic_ID 演绎的未见推断事实，考「学没学会规则」）与 <strong>OOD</strong>（用 atomic_OOD 演绎，考「系统性泛化」）；关键变量 <strong>φ = 推断事实/原子事实比例</strong>。</p>
+<p><strong>四项核心发现</strong>：
+1. 两类隐式推理都<strong>只能靠 grokking 学会</strong>——泛化在远超过拟合的长期训练后突然涌现（<span class="ref"><a href="https://arxiv.org/pdf/2405.15071v3#page=4">p.4</a></span>）；
+2. 决定 grok 快慢的是数据<strong>分布</strong>而非<strong>数量</strong>：泛化速度 ∝ φ，与训练数据绝对量几乎无关；wd 越大 grok 越快（附录 E.1）——把「临界数据规模」修正为「临界数据分布」（<span class="ref"><a href="https://arxiv.org/pdf/2405.15071v3#page=4">p.4</a></span>）；
+3. 机制解剖（logit lens + 因果追踪）：<strong>组合与比较用不同电路，OOD 命运不同</strong>——组合电路因「跨层记忆不共享」在 OOD 失败，比较电路因并行检索而系统性泛化（<span class="ref"><a href="https://arxiv.org/pdf/2405.15071v3#page=5">p.5</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2405.15071v3#page=7">p.7</a></span>）；
+4. GPT-4-Turbo 与 Gemini-1.5-Pro 无论提示还是检索增强都惨败，而 grok 后的小 transformer near-perfect（<span class="ref"><a href="https://arxiv.org/pdf/2405.15071v3#page=9">p.9</a></span>）——把规则压缩进参数比把事实摊在上下文里强大得多。</p>
+<h2 id="sec-2"><span class="sec-no">§2</span>原理与推导：两种电路的结构差异</h2>
+<p><strong>记忆电路 C_mem</strong>（原文记号 Cmem/Cgen，本站为可读性加下划线）：把原子事实与推断事实<strong>全部</strong>存进权重；存储量 N_mem 随 φ 快速增长（推断事实越多，要背的定理越多）（<span class="ref"><a href="https://arxiv.org/pdf/2405.15071v3#page=6">p.6</a></span>）。</p>
+<p><strong>组合的泛化电路 C_gen</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2405.15071v3#page=5">p.5</a></span>）：节点在层 0/5/8——
+- 下层：从 (h, r₁) 取回第一跳事实 (h, r₁, b)，把桥实体 b 存入 S[5, r₁]，并「延迟」处理 r₂ 到 S[5, r₂]；
+- 上层：从 S[5,r₁] + S[5,r₂] 取回第二跳 (b, r₂, t)，把答案 t 写入输出态 S[8, r₂]。
+grok 过程中观测到 S[5,r₁]→最终预测的因果强度显著增长、S[5,r₂] 中 r₂ 成分的 MRR 上升——模型在上层逐步「长出」第二跳。grok 之前，模型把 (h,r₁,r₂)→t 整条死记，不走第一跳。
+C_gen 的存储 N_gen <strong>有界</strong>（≤ 2×原子事实总数），随 φ 增长慢（<span class="ref"><a href="https://arxiv.org/pdf/2405.15071v3#page=6">p.6</a></span>）。</p>
+<p><strong>φ 定律的电路效率解释</strong>（承接 Varma 2309.02390，<span class="ref"><a href="https://arxiv.org/pdf/2405.15071v3#page=6">p.6</a></span>）：φ↑ → C_gen 相对 C_mem 越「高效」（存储增长慢）→ 优化隐式偏置 + weight decay 推动模型从 C_mem 转向 C_gen。这同时解释「数据量不影响 grok 速度」（不改变相对效率）与「wd 越大 grok 越快」。</p>
+<p><strong>为什么组合 OOD 失败</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2405.15071v3#page=7">p.7</a></span>）：C_gen 没有动机把「训练中从未当过第二跳」的原子事实存进上层 → OOD 原子事实在上层被查询第二跳时<strong>根本不在场</strong>。根因：transformer <strong>非循环设计禁止跨层记忆共享</strong>。药方：跨层记忆共享（记忆增强、显式循环、Universal Transformer 式参数共享——附录 E.2 证实后者能改善组合 OOD，<span class="ref"><a href="https://arxiv.org/pdf/2405.15071v3#page=20">p.20</a></span>）。这机制化解释了「LLM 只会第一跳推理、不会第二跳」的既有观察。</p>
+<p><strong>为什么比较 OOD 成功</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2405.15071v3#page=6">p.6</a></span>）：比较的泛化电路是<strong>并行</strong>结构——一条独立流从属性 a 准备标签空间 {a&lt;,a=,a&gt;} 存入 S[7,a]；下层（0–5 层）<strong>并行</strong>取回两个原子事实，v₁、v₂ 分别存 S[5,e₁]、S[5,e₂]；上层（5–8 层）比较 v₁,v₂ 并从 S[7,a] 取标签。关键差异：两事实并行检索 → 原子事实<strong>只需存下层一份</strong> → 任何原子事实都可被查询 → 系统性泛化成立。</p>
+<div class="site-math"><span class="math-kind">本站补充推导 · 为什么「存一份」与「存副本」决定 OOD</span>
+<p>设原子事实集合 A，推断事实集合 I（|I|=φ|A|）。C_mem 需存 A∪I 全部 → N_mem = |A|(1+φ)。C_gen 的下层存 A（每事实一份），上层只存「曾作为第二跳出现」的原子事实副本，上限 2|A| → N_gen ≤ 2|A|，与 φ 无关。OOD 查询需要「任意原子事实都能作为第一跳或第二跳被检索」：并行检索结构（比较）天然满足（下层全量在场）；串行两跳结构（组合）的第二跳查询只命中上层副本 → 未当过第二跳的事实缺席。因此 OOD 成功率 ≈ f(副本覆盖率)，而副本覆盖率由训练分布中「该事实当过第二跳」的频率决定——OOD 事实恰好是训练时没当过第二跳的那批，故失败是结构性的，不是数据量问题。</p>
+</div>
+
+<h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
+<ul>
+<li><strong>grokking 显化</strong>：两类任务上，ID/OOD 泛化均在训练饱和（&gt;99%）后很久才跃升；训练步数远超饱和点（<span class="ref"><a href="https://arxiv.org/pdf/2405.15071v3#page=4">p.4</a></span>）。</li>
+<li><strong>φ 扫描</strong>：泛化速度随 φ 单调加快、与数据绝对量解耦（<span class="ref"><a href="https://arxiv.org/pdf/2405.15071v3#page=4">p.4</a></span>）；wd 扫描（附录 E.1，Fig. 13）证实 wd↑ → grok 快。</li>
+<li><strong>机制追踪方法</strong>：logit lens + 因果追踪（causal tracing）逐 checkpoint 解剖；报告 S[5,r₁] 因果强度增长、MRR 变化（<span class="ref"><a href="https://arxiv.org/pdf/2405.15071v3#page=5">p.5</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2405.15071v3#page=6">p.6</a></span>）。</li>
+<li><strong>干预</strong>：Universal Transformer 式参数共享改善组合 OOD（附录 E.2，<span class="ref"><a href="https://arxiv.org/pdf/2405.15071v3#page=20">p.20</a></span>）——对「根因是跨层不共享」的因果检验。</li>
+<li><strong>GPT-4 对决</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2405.15071v3#page=9">p.9</a></span>）：困难推理任务（大搜索空间）上 GPT-4-Turbo（仅检索增强设定，受上下文长度限制）与 Gemini-1.5-Pro 惨败；grok 小 transformer near-perfect。</li>
+<li><strong>原文未报告</strong>：φ 与 grok 时刻的定量函数形式（原文给单调趋势与对照，未拟合公式）；多 seed 方差汇总；比较任务 OOD 的失败边界（原文只报成功侧）。</li>
+</ul>
+<h2 id="sec-4"><span class="sec-no">§4</span>结论与局限</h2>
+<p><strong>结论</strong>（逐条带依据）：
+1. 隐式推理可学，但只能经 grokking（依据：ID/OOD 曲线，原文实验）；
+2. φ 分布定律修正临界数据规模（依据：φ 扫描 + wd 扫描，原文实验）；
+3. 组合/比较的 OOD 分裂由电路结构决定（依据：因果追踪 + UT 干预，原文实验）；
+4. 参数化规则压缩优于非参数化记忆（依据：GPT-4 对决，原文实验；外推到一般 LLM 推理是作者主张）。</p>
+<p><strong>条件依赖</strong>：合成知识库的规模与规则形式（真实知识图谱的噪声/冲突未建模）；8 层 GPT-2 尺度（更大模型的跨层共享是否自发出现未验证）；OOD 的定义依赖「原子事实划分 ID/OOD」的构造方式。</p>
+<p><strong>与 Humayun et al. 的对照</strong>（合读）：Wang 回答「grok 了什么电路、为何 OOD 分裂」；Humayun 回答「grokking 在哪显现、几何签名是什么」。Wang 的电路效率解释是 Varma 框架在推理任务上的定量版；Humayun 的 LC 是任务无关版。两者都验证了 Nanda 范式：跳变 = 内部结构渐进形成的阈值显化。</p>
+<h3 id="sec-5">自测题</h3>
+<p><strong>问</strong>：把 φ 从 0.5 提高到 2（推断事实翻倍），同时把原子事实数量也翻倍，总数据量变为 3 倍。按本文两个预测，grok 时刻与组合 OOD 成功率分别会怎样？</p>
+<p><strong>答</strong>：grok 时刻：φ 不变（比例不变）→ 相对效率不变 → grok 速度大致不变（数据绝对量不是变量）；这正是 φ 定律对「临界数据规模」的修正。组合 OOD 成功率：仍由「未当过第二跳的原子事实」占比决定——原子事实翻倍但训练覆盖的第二跳副本覆盖率结构不变 → OOD 失败依旧（结构性），除非引入跨层共享。两问合起来说明：φ 控制「多快 grok」，电路结构控制「grok 后泛化到哪」。</p>
+<h2 id="sec-6"><span class="sec-no">§5</span>论文关系</h2>
+<p><strong>明确引用</strong>：本文引用 Varma et al.（电路效率）、Nanda et al.（进度度量/逆向范式）、Wei et al.（涌现能力）、GPT-4/Gemini 技术报告、Universal Transformer；被后续推理机制工作引用。</p>
+<p><strong>编辑归类</strong>（本站归纳）：
+- 与 Varma 2309.02390：φ 定律是电路效率解释的定量延伸（N_mem/N_gen 增长律）；
+- 与 Zhu 2401.10463：直接修正其「临界数据规模」假说为「临界数据分布」；
+- 与 Nanda 2301.05217：logit lens + 因果追踪是 Nanda 式逆向工程在推理任务上的典范应用；
+- 与 Humayun 2402.15555：本站「两篇精读」的另一极（机制视角 vs 几何视角）；
+- 对架构研究的启示（跨层记忆共享）与「现象的边界」专题中 ICL/预训练论文（He、ICLR2026）形成「grokking 教会模型什么能力」的对话。</p>
+<p><strong>合读建议</strong>：先读 Varma 页理解电路效率框架，再读本页看 φ 定律与 OOD 分裂；然后读 Humayun 页做视角对照；最后用图解 6（隐式推理与 OOD 教学模型）亲手切换 φ 与覆盖情况观察信息流。</p>
+    
+
+    
+    <h2 id="locate"><span class="sec-no">§L</span>原文定位</h2>
+    <p class="fig-cap">页码口径说明：「文件页序」= 本地 PDF 的物理页；「印刷页码」= 论文自身页脚编号。两者不一致时以括号注明。链接指向 arXiv 原文对应页（浏览器 PDF 片段定位）。</p>
+    <div class="table-scroll locate">
+    <table class="data">
+      <thead><tr><th>结论 / 细节</th><th>位置</th><th>证据类型</th><th>原文</th></tr></thead>
+      <tbody>
+      
+      <tr>
+        <td>三阶段定义：记忆（训练损失降、测试不动）→平台（双停滞）→泛化（测试骤升）；困惑主要在平台期</td>
+        <td><span class="ref">§1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2405.15071v3#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Fig. 1 示例曲线：训练损失 1000 epoch 内近零；1000–4000 epoch 停滞；4000–8000 epoch 测试准确率收敛</td>
+        <td><span class="ref">Fig. 1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2405.15071v3#page=2">PDF 第 2 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>§4 系统梳理 11 种解释：Stumbling in the Dark、LU 机制、Slingshot、Kernel/Rich、Low Complexity、Competing Sub-Networks、Maximal Margin、Different Convergence Rates、Detour States、Good Representation、Numerical Stability（+Summary）</td>
+        <td><span class="ref">§4.1–4.12</span></td>
+        <td><span class="badge b-train">编辑归类</span></td>
+        <td><a href="https://arxiv.org/pdf/2405.15071v3#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Barak et al. 对 Stumbling in the Dark 的五项反证：无幸运初始化、无更快轨迹、收敛时间不服从幂律、多副本不加速、存在持续改善的隐藏进度</td>
+        <td><span class="ref">§4.1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2405.15071v3#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>许可：CC BY-NC-ND 4.0（据首页声明）；ACM Comput. Surv. 58(13) Art. 327, June 2026, DOI 10.1145/3814603</td>
+        <td><span class="ref">首页脚注 + ACM Reference Format</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2405.15071v3#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      </tbody>
+    </table>
+    </div>
+    
+  </div>
+
+  <aside class="toc" aria-label="本页目录">
+    <div class="toc-title">本页目录</div>
+    <a class="" href="#sec-1">§1研究问题与贡献</a>
+<a class="" href="#sec-2">§2原理与推导：两种电路的结构差异</a>
+<a class="" href="#sec-3">§3证据与复现</a>
+<a class="" href="#sec-4">§4结论与局限</a>
+<a class="l3" href="#sec-5">自测题</a>
+<a class="" href="#sec-6">§5论文关系</a>
+    
+    <div class="toc-title" style="margin-top:1.2rem">论文关系（编辑归纳）</div>
+    
+    <a href="../pages/paper-2309-02390-circuit-efficiency-varma.html">理论工具：电路效率解释 φ 定律</a>
+    
+    <a href="../pages/paper-2301-05217-progress-measures-mechinterp-nanda2023.html">方法源头：logit lens + 因果追踪的逆向范式</a>
+    
+    <a href="../pages/paper-2401-10463-critical-data-size-zhu2024.html">修正对象：临界数据规模→临界数据分布</a>
+    
+    <a href="../pages/paper-2402-15555-deep-networks-always-grok-humayun2024.html">合读：两篇精读（见 CLOSE-READINGS）</a>
+    
+    
+    <div class="toc-title" style="margin-top:1.2rem">相关交互实验</div>
+    
+    <a href="../pages/figures.html#fig-reasoning">fig-reasoning</a>
+    
+  </aside>
+</div>
+
+<nav class="pager" aria-label="前后篇">
+  <a href="../pages/paper-2404-16367-learning-syntax-without-planting-trees.html"><span class="pager-dir">← 上一篇（按 arXiv 号/年份）</span>Ahuja et al.（无 planted trees）</a>
+  <a href="../pages/paper-2405-16658-ka-representation-park2024.html" style="text-align:right"><span class="pager-dir">下一篇 →</span>Park et al.（KA 加速）</a>
+</nav>
+
+</main>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div>
+      <strong>Grokking 研究导读与机制实验室</strong><br>
+      基于本地 55 篇 PDF 资料库构建 · 资料核验日期 2026-12-24<br>
+      正文为本站原创中文讲解；论文原文版权归原作者。原 PDF 仅在本地目录保存，本站不随附分发。
+    </div>
+    <div>
+      构建与验证说明见 <a href="../README.md">website/README.md</a><br>
+      <a href="../pages/about.html">方法论与来源标注</a> ·
+      <a href="../docs/PROGRESS.md">进度日志</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

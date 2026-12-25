@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Levi et al.（线性估计器）｜论文详情｜Grokking 研究导读</title>
+<meta name="description" content="Grokking in Linear Estimators -- A Solvable Model that Groks without Understanding（Noam Levi 等 3 人，2023）的中文导读：研究问题、原理推导、证据与复现、结论局限、论文关系与原文定位。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script defer src="../assets/js/site.js?v=20261224"></script>
+
+</head>
+<body>
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="../index.html" aria-label="返回首页">
+      <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+        <path d="M1 8 H18 L27 23" fill="none" stroke="#C64B12" stroke-width="2.6"/>
+        <path d="M1 14 H22" fill="none" stroke="#3A6EA5" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="logo-text">Grokking 研究导读</span>
+        <span class="logo-sub">PHASE TRANSITION LAB NOTES</span>
+      </span>
+    </a>
+    <button class="btn-mini nav-toggle" aria-expanded="false" aria-controls="mainnav" onclick="
+      const n=document.getElementById('mainnav');const o=n.classList.toggle('open');
+      this.setAttribute('aria-expanded',o);">菜单</button>
+    <nav class="main" id="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../pages/route-beginner.html">入门路线</a>
+      <a href="../pages/topics.html">研究专题</a>
+      <a href="../pages/papers.html">论文索引</a>
+      <a href="../pages/figures.html">机制与实验</a>
+      <a href="../pages/timeline.html">时间线</a>
+      <a href="../pages/glossary.html">术语表</a>
+      <a href="../pages/about.html">关于与资料</a>
+    </nav>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="搜索论文 / 术语…"
+             autocomplete="off" aria-label="站内搜索"
+             data-rel="../">
+      <div class="search-results" id="search-results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="../index.html">首页</a><span class="sep">›</span><a href="../pages/papers.html">论文索引</a><span class="sep">›</span>Levi et al.（线性估计器）
+  <span class="sep">›</span><a href="../pages/topic-boundaries.html">现象的边界</a><span class="sep">/</span><a href="../pages/topic-delay.html">为什么泛化会延迟</a>
+</nav>
+
+<h1>
+  线性估计器中的 Grokking——一个『不懂却会 grok』的可解模型
+  <span class="en-title">Grokking in Linear Estimators -- A Solvable Model that Groks without Understanding</span>
+</h1>
+
+<div class="badges">
+  
+  <span class="badge b-teal">本站已深读</span>
+  
+  <a class="badge b-train" href="../pages/topic-boundaries.html" style="text-decoration:none">现象的边界</a><a class="badge b-train" href="../pages/topic-delay.html" style="text-decoration:none">为什么泛化会延迟</a>
+  
+  <span class="badge">Proceedings of the International Conference on Learning Representations (ICLR), 2024</span>
+  <span class="badge b-amber">难度：深入</span>
+</div>
+
+<div class="specimen" aria-label="论文元数据（已联网核验）">
+  <div class="spec-row"><span class="spec-key">作者</span><span class="spec-val">Noam Levi, Alon Beck, Yohai Bar-Sinai</span></div>
+  <div class="spec-row"><span class="spec-key">年份 / 状态</span><span class="spec-val">2023 · Proceedings of the International Conference on Learning Representations (ICLR), 2024 · arXiv v1（本地）= 线上最新 v1</span></div>
+  
+  <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2310.16441">https://arxiv.org/abs/2310.16441</a> · <a href="https://arxiv.org/pdf/2310.16441v1">PDF 原文</a></span></div>
+  
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2310.16441_linear-estimators-Levi2023.pdf</code>（17 页）· <a href="../../2310.16441_linear-estimators-Levi2023.pdf">打开本地 PDF</a></span></div>
+  
+</div>
+
+<div class="paper-layout">
+  <div class="paper-main">
+    
+    <div class="quiz" style="border-style:solid;border-left:3px solid var(--test)">
+      <div class="quiz-q">这篇论文要回答的问题</div>
+      <p style="margin-bottom:0">没有非线性、没有深度、甚至没有神经网络——grokking 还会发生吗？会。这篇论文在线性估计器里解析求出：训练损失与泛化损失以不同速率收敛，延迟泛化只是速率差的表现。</p>
+    </div>
+    
+    <h2 id="sec-1"><span class="sec-no">§1</span>研究问题与贡献</h2>
+<p><strong>空缺</strong>：grokking 是否需要神经网络/非线性/深度？特拉维夫大学的这篇论文在<strong>线性估计器</strong>（线性网络、高斯协变量 teacher-student 设定）上解析求出全部训练动态：grokking 可以「 surprisingly」发生在<strong>最简单的网络函数</strong>上（<span class="ref"><a href="https://arxiv.org/pdf/2310.16441v1#page=1">p.1</a></span>、<span class="ref"><a href="https://arxiv.org/pdf/2310.16441v1#page=3">p.3</a></span>：「Grokking can occur even for the simplest possible network function」）；并从<strong>随机矩阵理论</strong>视角把数据集性质与经验动态联系起来（<span class="ref"><a href="https://arxiv.org/pdf/2310.16441v1#page=2">p.2</a></span>）。</p>
+<p><strong>关键警世结论</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2310.16441v1#page=1">p.1</a></span> 摘要）：泛化准确率的 sharp 上升<strong>未必</strong>意味着从「记忆」到「理解」的转变——可能只是<strong>准确率度量的 artifact</strong>；作者给出收敛判据的解析式（<span class="ref"><a href="https://arxiv.org/pdf/2310.16441v1#page=6">p.6</a></span>：$L(t^*)\approx 95\%$ 当每损失满足 $L(t^*)=\epsilon/4$）。</p>
+<p><strong>验证</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2310.16441v1#page=5">p.5</a></span> Fig.1）：解析预测与数值解「in excellent agreement」；三个面板、不同阈值 $\epsilon$、diamonds/stars 标训练/泛化准确率收敛到 95% 的时刻。</p>
+<h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
+<p><strong>谱速率机制</strong>：训练/泛化损失的动态由训练数据协方差与泛化数据协方差的谱决定；延迟 = 两谱方向上收敛速率差。权重初始化的效应 = 对训练动态的<strong>人为重缩放</strong>，直到某临界维度后准确率度量才显现差异（<span class="ref"><a href="https://arxiv.org/pdf/2310.16441v1#page=2">p.2</a></span>：「The effect of different weight initializations is to generate an artificial rescaling of the training dynamics… up to a critical dimension after which the measure of accuracy…」）。</p>
+<div class="site-math"><span class="math-kind">本站补充推导 · 两速率手算：平台从哪来</span>
+<p>设训练损失含两个谱方向：快方向 $e^{-\lambda_f t}$（$\lambda_f=1$）与慢方向 $e^{-\lambda_s t}$（$\lambda_s=0.05$）。训练损失 $L_{train}\approx e^{-t}$ 在 $t=10$ 已 $&lt;10^{-4}$（拟合完成）；泛化损失 $L_{test}\approx e^{-0.05 t}$ 要到 $t\approx 60$ 才同量级——$t\in[10,60]$ 就是平台期，长度 $\approx \ln(a/b)/(\lambda_f\lambda_s/(\lambda_f-\lambda_s))$ 量级。若准确率阈值 $\epsilon$ 定得高（如 95%），「跳变时刻」$t^*$ 由慢方向的 $\epsilon$-穿越决定——与快方向无关：**跳变的突然性是阈值 × 慢速率的产物**，不需要任何「理解」叙事。这正是本文 artifact 论的解析骨架。</p>
+</div>
+
+<p><strong>N 缩放</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2310.16441v1#page=4">p.4</a></span>）：训练损失不满足而泛化损失满足某种 $N$ scaling——两损失对样本量的依赖不同，是延迟随数据规模变化的来源。</p>
+<h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
+<ul>
+<li><strong>解析 vs 数值</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2310.16441v1#page=5">p.5</a></span> Fig.1 excellent agreement；不同 $\epsilon$ 曲线）；</li>
+<li><strong>收敛判据解析式</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2310.16441v1#page=6">p.6</a></span>：$L(t^*)=\epsilon/4$ 型条件）；</li>
+<li><strong>深网络/非线性激活初步结果</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2310.16441v1#page=1">p.1</a></span> 摘要）；</li>
+<li><strong>阈值定义</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2310.16441v1#page=3">p.3</a></span>）：设 $\epsilon&gt;0$，预测满足阈值才算正确分类——判据本身是自由度；</li>
+<li><strong>原文未报告</strong>：非线性设定的完整理论；跨任务普适性验证。</li>
+</ul>
+<h2 id="sec-4"><span class="sec-no">§4</span>结论与局限</h2>
+<p><strong>结论</strong>：<span class="badge b-plum">理论证明</span>（线性/高斯设定）+ <span class="badge b-teal">原文实验</span>。grokking 可在「不懂」的模型中出现；准确率跳变 ≠ 认知转变。</p>
+<p><strong>适用条件</strong>：线性/高斯协变量设定；深网络外推仅初步；「artifact」论依赖度量选择（与 PassUntil 的度量批判呼应）。</p>
+<h3 id="sec-5">自测题</h3>
+<p><strong>问</strong>：若某任务的 grokking 完全符合线性模型的速率预测，还值得做机制逆向吗？
+<strong>答</strong>：值得但期望应调整：机制逆向用于<strong>描述实现路径</strong>（网络用了哪些成分），而非解释「为何延迟」——延迟可由更简单的谱速率原因产生。本文提醒：在调用机制叙事前先排除速率差解释。</p>
+<h2 id="sec-6"><span class="sec-no">§5</span>论文关系</h2>
+<p><strong>明确引用</strong>：引用 Power et al. 2018/2022 系（算法数据集 grokking 的首次报告 <span class="ref"><a href="https://arxiv.org/pdf/2310.16441v1#page=1">p.1</a></span>）、Liu（初始化尺度）、Thilak（slingshot）、Millidge；被 Miller 2402.08946 用作 sharpness 测量的理论框架之一。</p>
+<p><strong>编辑归类</strong>：「现象的边界」（非神经网络/可解模型）与「为什么延迟」家族 A4（速率差）的交汇点；综述 §4.8「不同收敛速率」假说的代表。与 Levi-Sharpness（同作者群后续）构成「解析框架→测量工具」线。</p>
+    
+
+    
+    <h2 id="locate"><span class="sec-no">§L</span>原文定位</h2>
+    <p class="fig-cap">页码口径说明：「文件页序」= 本地 PDF 的物理页；「印刷页码」= 论文自身页脚编号。两者不一致时以括号注明。链接指向 arXiv 原文对应页（浏览器 PDF 片段定位）。</p>
+    <div class="table-scroll locate">
+    <table class="data">
+      <thead><tr><th>结论 / 细节</th><th>位置</th><th>证据类型</th><th>原文</th></tr></thead>
+      <tbody>
+      
+      <tr>
+        <td>三阶段定义：记忆（训练损失降、测试不动）→平台（双停滞）→泛化（测试骤升）；困惑主要在平台期</td>
+        <td><span class="ref">§1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2310.16441v1#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Fig. 1 示例曲线：训练损失 1000 epoch 内近零；1000–4000 epoch 停滞；4000–8000 epoch 测试准确率收敛</td>
+        <td><span class="ref">Fig. 1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2310.16441v1#page=2">PDF 第 2 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>§4 系统梳理 11 种解释：Stumbling in the Dark、LU 机制、Slingshot、Kernel/Rich、Low Complexity、Competing Sub-Networks、Maximal Margin、Different Convergence Rates、Detour States、Good Representation、Numerical Stability（+Summary）</td>
+        <td><span class="ref">§4.1–4.12</span></td>
+        <td><span class="badge b-train">编辑归类</span></td>
+        <td><a href="https://arxiv.org/pdf/2310.16441v1#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Barak et al. 对 Stumbling in the Dark 的五项反证：无幸运初始化、无更快轨迹、收敛时间不服从幂律、多副本不加速、存在持续改善的隐藏进度</td>
+        <td><span class="ref">§4.1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2310.16441v1#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>许可：CC BY-NC-ND 4.0（据首页声明）；ACM Comput. Surv. 58(13) Art. 327, June 2026, DOI 10.1145/3814603</td>
+        <td><span class="ref">首页脚注 + ACM Reference Format</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2310.16441v1#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      </tbody>
+    </table>
+    </div>
+    
+  </div>
+
+  <aside class="toc" aria-label="本页目录">
+    <div class="toc-title">本页目录</div>
+    <a class="" href="#sec-1">§1研究问题与贡献</a>
+<a class="" href="#sec-2">§2原理与推导</a>
+<a class="" href="#sec-3">§3证据与复现</a>
+<a class="" href="#sec-4">§4结论与局限</a>
+<a class="l3" href="#sec-5">自测题</a>
+<a class="" href="#sec-6">§5论文关系</a>
+    
+    <div class="toc-title" style="margin-top:1.2rem">相关交互实验</div>
+    
+  </aside>
+</div>
+
+<nav class="pager" aria-label="前后篇">
+  <a href="../pages/paper-2310-13061-to-grok-or-not-doshi2023.html"><span class="pager-dir">← 上一篇（按 arXiv 号/年份）</span>Doshi et al.（损坏数据）</a>
+  <a href="../pages/paper-2310-17247-beyond-neural-networks-miller2023.html" style="text-align:right"><span class="pager-dir">下一篇 →</span>Miller et al.（非神经网络）</a>
+</nav>
+
+</main>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div>
+      <strong>Grokking 研究导读与机制实验室</strong><br>
+      基于本地 55 篇 PDF 资料库构建 · 资料核验日期 2026-12-24<br>
+      正文为本站原创中文讲解；论文原文版权归原作者。原 PDF 仅在本地目录保存，本站不随附分发。
+    </div>
+    <div>
+      构建与验证说明见 <a href="../README.md">website/README.md</a><br>
+      <a href="../pages/about.html">方法论与来源标注</a> ·
+      <a href="../docs/PROGRESS.md">进度日志</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>全量论文索引（55 篇）｜Grokking 研究导读</title>
+<meta name="description" content="Grokking（延迟泛化）论文群的中文互动导读：55 篇论文索引、六条研究专题、可交互的机制图解与原文定位。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script defer src="../assets/js/site.js?v=20261224"></script>
+
+</head>
+<body>
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="../index.html" aria-label="返回首页">
+      <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+        <path d="M1 8 H18 L27 23" fill="none" stroke="#C64B12" stroke-width="2.6"/>
+        <path d="M1 14 H22" fill="none" stroke="#3A6EA5" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="logo-text">Grokking 研究导读</span>
+        <span class="logo-sub">PHASE TRANSITION LAB NOTES</span>
+      </span>
+    </a>
+    <button class="btn-mini nav-toggle" aria-expanded="false" aria-controls="mainnav" onclick="
+      const n=document.getElementById('mainnav');const o=n.classList.toggle('open');
+      this.setAttribute('aria-expanded',o);">菜单</button>
+    <nav class="main" id="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../pages/route-beginner.html">入门路线</a>
+      <a href="../pages/topics.html">研究专题</a>
+      <a href="../pages/papers.html" aria-current="page">论文索引</a>
+      <a href="../pages/figures.html">机制与实验</a>
+      <a href="../pages/timeline.html">时间线</a>
+      <a href="../pages/glossary.html">术语表</a>
+      <a href="../pages/about.html">关于与资料</a>
+    </nav>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="搜索论文 / 术语…"
+             autocomplete="off" aria-label="站内搜索"
+             data-rel="../">
+      <div class="search-results" id="search-results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="../index.html">首页</a><span class="sep">›</span>论文索引
+</nav>
+
+<h1>全量论文索引</h1>
+<p class="lede">55 篇本地 PDF 与本页一一对应（自动核对）。筛选条件会同步到 URL，可直接分享。</p>
+
+<div class="chips" id="filter-chips" role="group" aria-label="筛选">
+  <button class="chip chip-test" data-f="topic" data-v="" aria-pressed="true">全部专题</button>
+  <button class="chip chip-test" data-f="topic" data-v="phenomena" aria-pressed="false">现象与条件</button><button class="chip chip-test" data-f="topic" data-v="learns" aria-pressed="false">模型学到了什么</button><button class="chip chip-test" data-f="topic" data-v="delay" aria-pressed="false">为什么泛化会延迟</button><button class="chip chip-test" data-f="topic" data-v="observe" aria-pressed="false">怎样提前观察和加速</button><button class="chip chip-test" data-f="topic" data-v="boundaries" aria-pressed="false">现象的边界</button>
+</div>
+<div class="ctl-row">
+  <span class="ctl"><label for="ix-task">任务</label><select id="ix-task"><option value="">全部</option><option>arithmetic</option><option>cellular-automaton</option><option>copying</option><option>discrete-log</option><option>gcd+modular+eigenvalue</option><option>group-multiplication</option><option>group-operations</option><option>hierarchical-cfg</option><option>hierarchical-syntax</option><option>implicit-reasoning</option><option>k-parity</option><option>llm-benchmarks</option><option>llm-pretraining</option><option>lm-sentiment</option><option>modular</option><option>modular+algorithmic</option><option>modular+parity</option><option>modular+vision</option><option>modular-addition</option><option>modular-addition+group</option><option>modular-addition+noise</option><option>modular-arithmetic</option><option>modular-division</option><option>modular-linear-family</option><option>modular-mul</option><option>modular-polynomials</option><option>multi-task</option><option>op-tables</option><option>parity+modular</option><option>parity+synthetic</option><option>prime-field-ops</option><option>real-data+op-tables</option><option>real-vision</option><option>real-vision+op-tables</option><option>real-vision+text</option><option>sparse-boolean-parity</option><option>survey</option><option>synthetic-regression</option><option>teacher-student</option><option>theory+vision</option><option>toy+boosting</option><option>two-layers-net</option><option>unified-view</option></select></span>
+  <span class="ctl"><label for="ix-model">模型</label><select id="ix-model"><option value="">全部</option><option>agop-rfm</option><option>analytic-net</option><option>diffusion-lm</option><option>gp+bnn+rf</option><option>gpt</option><option>gpt2</option><option>kan-transformer</option><option>linear-estimator</option><option>llm</option><option>lm</option><option>mlp</option><option>mlp+cnn+resnet+gpt</option><option>mlp+resnet</option><option>mlp+transformer</option><option>solvable+tensor-network</option><option>spin-glass</option><option>survey</option><option>telescoping-model</option><option>theoretical</option><option>theory</option><option>theory+empirical</option><option>theory+mlp</option><option>theory+transformer</option><option>toy+transformer</option><option>transformer</option><option>transformer+cnn</option><option>transformer+lstm</option><option>transformer+mlp</option><option>transformer+theory</option><option>transformer+toy</option></select></span>
+  <span class="ctl"><label for="ix-year">年代</label><select id="ix-year"><option value="">全部</option><option>2020</option><option>2021</option><option>2022</option><option>2023</option><option>2024</option><option>2025</option><option>2026</option></select></span>
+  <span class="ctl"><label for="ix-diff">难度</label><select id="ix-diff"><option value="">全部</option><option>入门</option><option>进阶</option><option>深入</option></select></span>
+  <span class="ctl"><label for="ix-status">阅读状态</label><select id="ix-status"><option value="">全部</option><option value="deep">已深读</option><option value="targeted">定点核对</option><option value="draft">初稿</option><option value="pending">待读</option></select></span>
+  <span class="ctl"><label for="ix-q">关键词</label><input type="search" id="ix-q" placeholder="标题 / 作者 / 备注…" style="font-family:var(--sans);font-size:0.84rem;padding:0.25rem 0.5rem;border:1px solid var(--rule-strong);background:var(--paper);width:12rem"></span>
+  <span class="ctl"><output id="ix-count" style="color:var(--ink-soft)"></output></span>
+</div>
+
+<div class="table-scroll">
+<table class="data" id="paper-index">
+  <thead>
+    <tr>
+      <th class="num">#</th><th>论文</th><th>年</th><th>专题</th><th>任务</th><th>模型</th><th>难度</th><th>状态</th>
+    </tr>
+  </thead>
+  <tbody>
+  
+    <tr data-topics="phenomena,delay" data-task="real-vision" data-model="theory+mlp"
+        data-year="2020" data-diff="3" data-status="deep"
+        data-q="the large learning rate phase of deep learning: the catapult mechanism aitor lewkowycz, yasaman bahri, ethan dyer, jascha sohl-dickstein, guy gur-ari 大学习率相变（catapult）：grokking 思想的统计物理前身；可解网络+mnist/cifar 实证 深度学习的大学习率阶段：弹弓（catapult）机制">
+      <td class="num">1</td>
+      <td>
+        <a href="../pages/paper-2003-02218-catapult-mechanism-precursor.html"><strong>Catapult 机制（前身）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2003.02218 · Aitor Lewkowycz 等 5 人</span>
+      </td>
+      <td class="num">2020</td>
+      <td><a href="../pages/topic-phenomena.html" style="text-decoration:none;font-size:0.78rem">现象与条件</a> ·<a href="../pages/topic-delay.html" style="text-decoration:none;font-size:0.78rem">为什么泛化会延迟</a></td>
+      <td style="font-size:0.8rem">real-vision</td>
+      <td style="font-size:0.8rem">theory+mlp</td>
+      <td class="num">深入</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="phenomena,delay" data-task="teacher-student" data-model="spin-glass"
+        data-year="2021" data-diff="3" data-status="deep"
+        data-q="learning through atypical &#34;phase transitions&#34; in overparameterized neural networks carlo baldassi, clarissa lauditi, enrico m. malatesta, rosalba pacelli, gabriele perugini, riccardo zecchina 过参数化网络非典型相变：统计物理路线，grokking 前身的理论工作 通过过参数化网络中的非典型『相变』学习">
+      <td class="num">2</td>
+      <td>
+        <a href="../pages/paper-2110-00683-atypical-phase-transitions-precursor.html"><strong>非典型相变（前身）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2110.00683 · Carlo Baldassi 等 6 人</span>
+      </td>
+      <td class="num">2021</td>
+      <td><a href="../pages/topic-phenomena.html" style="text-decoration:none;font-size:0.78rem">现象与条件</a> ·<a href="../pages/topic-delay.html" style="text-decoration:none;font-size:0.78rem">为什么泛化会延迟</a></td>
+      <td style="font-size:0.8rem">teacher-student</td>
+      <td style="font-size:0.8rem">spin-glass</td>
+      <td class="num">深入</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="phenomena" data-task="op-tables" data-model="transformer"
+        data-year="2022" data-diff="1" data-status="deep"
+        data-q="grokking: generalization beyond overfitting on small algorithmic datasets alethea power, yuri burda, harri edwards, igor babuschkin, vedant misra 起源论文：模除 mod 97 等二元运算表上首次系统报告延迟泛化；数据效率曲线；权重衰减消融 grokking：小算法数据集上超越过拟合的泛化">
+      <td class="num">3</td>
+      <td>
+        <a href="../pages/paper-2201-02177-grokking-origin-power2022.html"><strong>Power et al.（起源）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2201.02177 · Alethea Power 等 5 人</span>
+      </td>
+      <td class="num">2022</td>
+      <td><a href="../pages/topic-phenomena.html" style="text-decoration:none;font-size:0.78rem">现象与条件</a></td>
+      <td style="font-size:0.8rem">op-tables</td>
+      <td style="font-size:0.8rem">transformer</td>
+      <td class="num">入门</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="delay,phenomena" data-task="modular-addition" data-model="toy+transformer"
+        data-year="2022" data-diff="3" data-status="deep"
+        data-q="towards understanding grokking: an effective theory of representation learning ziming liu, ouail kitouni, niklas nolte, eric j. michaud, max tegmark, mike williams 表征学习有效理论：四阶段、goldilocks zone、权重范数与初始化尺度 理解 grokking：表征学习的有效理论">
+      <td class="num">4</td>
+      <td>
+        <a href="../pages/paper-2205-10343-effective-theory-repr-liu2022.html"><strong>Liu et al.（有效理论）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2205.10343 · Ziming Liu 等 6 人</span>
+      </td>
+      <td class="num">2022</td>
+      <td><a href="../pages/topic-delay.html" style="text-decoration:none;font-size:0.78rem">为什么泛化会延迟</a> ·<a href="../pages/topic-phenomena.html" style="text-decoration:none;font-size:0.78rem">现象与条件</a></td>
+      <td style="font-size:0.8rem">modular-addition</td>
+      <td style="font-size:0.8rem">toy+transformer</td>
+      <td class="num">深入</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="delay" data-task="real-vision+op-tables" data-model="transformer"
+        data-year="2022" data-diff="2" data-status="deep"
+        data-q="the slingshot mechanism: an empirical study of adaptive optimizers and the grokking phenomenon vimal thilak, etai littwin, shuangfei zhai, omid saremi, roni paiss, joshua susskind 弹弓机制：自适应优化器下最后一层范数的循环增长与损失尖峰，隐式正则化 弹弓机制：自适应优化器与 grokking 现象的实证研究">
+      <td class="num">5</td>
+      <td>
+        <a href="../pages/paper-2206-04817-slingshot-mechanism.html"><strong>Thilak et al.（弹弓机制）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2206.04817 · Vimal Thilak 等 6 人</span>
+      </td>
+      <td class="num">2022</td>
+      <td><a href="../pages/topic-delay.html" style="text-decoration:none;font-size:0.78rem">为什么泛化会延迟</a></td>
+      <td style="font-size:0.8rem">real-vision+op-tables</td>
+      <td style="font-size:0.8rem">transformer</td>
+      <td class="num">进阶</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="phenomena,delay,boundaries" data-task="real-data+op-tables" data-model="mlp+transformer"
+        data-year="2022" data-diff="2" data-status="deep"
+        data-q="omnigrok: grokking beyond algorithmic data ziming liu, eric j. michaud, max tegmark omnigrok：推广到 qm9 等非算法数据（效应更弱）；训练/测试损失景观失配解释 omnigrok：超越算法数据的 grokking">
+      <td class="num">6</td>
+      <td>
+        <a href="../pages/paper-2210-01117-omnigrok-liu2022.html"><strong>Liu et al.（Omnigrok）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2210.01117 · Ziming Liu 等 3 人</span>
+      </td>
+      <td class="num">2022</td>
+      <td><a href="../pages/topic-phenomena.html" style="text-decoration:none;font-size:0.78rem">现象与条件</a> ·<a href="../pages/topic-delay.html" style="text-decoration:none;font-size:0.78rem">为什么泛化会延迟</a> ·<a href="../pages/topic-boundaries.html" style="text-decoration:none;font-size:0.78rem">现象的边界</a></td>
+      <td style="font-size:0.8rem">real-data+op-tables</td>
+      <td style="font-size:0.8rem">mlp+transformer</td>
+      <td class="num">进阶</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="boundaries,phenomena" data-task="cellular-automaton" data-model="solvable+tensor-network"
+        data-year="2022" data-diff="3" data-status="deep"
+        data-q="grokking phase transitions in learning local rules with gradient descent bojan žunkovič, enej ilievski 局部规则（1d 规则 30）学习的 grokking 相变：临界指数与 grokking 时间分布的解析结果 梯度学习局域规则时的 grokking 相变">
+      <td class="num">7</td>
+      <td>
+        <a href="../pages/paper-2210-15435-phase-transitions-local-rules.html"><strong>Žunkovič &amp; Ilievski（局域规则）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2210.15435 · Bojan Žunkovič 等 2 人</span>
+      </td>
+      <td class="num">2022</td>
+      <td><a href="../pages/topic-boundaries.html" style="text-decoration:none;font-size:0.78rem">现象的边界</a> ·<a href="../pages/topic-phenomena.html" style="text-decoration:none;font-size:0.78rem">现象与条件</a></td>
+      <td style="font-size:0.8rem">cellular-automaton</td>
+      <td style="font-size:0.8rem">solvable+tensor-network</td>
+      <td class="num">深入</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="learns" data-task="modular-arithmetic" data-model="analytic-net"
+        data-year="2023" data-diff="2" data-status="deep"
+        data-q="grokking modular arithmetic andrey gromov 模算术的解析权重解：完全可解释的 grokking 网络，离散傅里叶结构 grokking 模算术">
+      <td class="num">8</td>
+      <td>
+        <a href="../pages/paper-2301-02679-grokking-modular-arithmetic-gromov.html"><strong>Gromov（解析解）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2301.02679 · Andrey Gromov</span>
+      </td>
+      <td class="num">2023</td>
+      <td><a href="../pages/topic-learns.html" style="text-decoration:none;font-size:0.78rem">模型学到了什么</a></td>
+      <td style="font-size:0.8rem">modular-arithmetic</td>
+      <td style="font-size:0.8rem">analytic-net</td>
+      <td class="num">进阶</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="learns,observe" data-task="modular-addition" data-model="transformer"
+        data-year="2023" data-diff="2" data-status="deep"
+        data-q="progress measures for grokking via mechanistic interpretability neel nanda, lawrence chan, tom lieberum, jess smith, jacob steinhardt 逆向工程出时钟算法（傅里叶乘法）；restricted/excluded loss 进度度量；三阶段 用机制可解释性为 grokking 找到进度度量">
+      <td class="num">9</td>
+      <td>
+        <a href="../pages/paper-2301-05217-progress-measures-mechinterp-nanda2023.html"><strong>Nanda et al.（时钟算法）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2301.05217 · Neel Nanda 等 5 人</span>
+      </td>
+      <td class="num">2023</td>
+      <td><a href="../pages/topic-learns.html" style="text-decoration:none;font-size:0.78rem">模型学到了什么</a> ·<a href="../pages/topic-observe.html" style="text-decoration:none;font-size:0.78rem">怎样提前观察和加速</a></td>
+      <td style="font-size:0.8rem">modular-addition</td>
+      <td style="font-size:0.8rem">transformer</td>
+      <td class="num">进阶</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="learns" data-task="group-operations" data-model="transformer+toy"
+        data-year="2023" data-diff="2" data-status="deep"
+        data-q="a toy model of universality: reverse engineering how networks learn group operations bilal chughtai, lawrence chan, neel nanda 普适性玩具模型：s_n 不可约表示、二面体群；网络如何学群运算 普适性的玩具模型：逆向工程网络如何学习群运算">
+      <td class="num">10</td>
+      <td>
+        <a href="../pages/paper-2302-03025-toy-model-universality-chughtai.html"><strong>Chughtai et al.（普适性）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2302.03025 · Bilal Chughtai 等 3 人</span>
+      </td>
+      <td class="num">2023</td>
+      <td><a href="../pages/topic-learns.html" style="text-decoration:none;font-size:0.78rem">模型学到了什么</a></td>
+      <td style="font-size:0.8rem">group-operations</td>
+      <td style="font-size:0.8rem">transformer+toy</td>
+      <td class="num">进阶</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="boundaries" data-task="hierarchical-cfg" data-model="gpt"
+        data-year="2023" data-diff="3" data-status="deep"
+        data-q="physics of language models: part 1, learning hierarchical language structures zeyuan allen-zhu, yuanzhi li physics of lm part 1：gpt 学数百 token 的 cfg 层级结构；隐状态捕获结构、注意力≈动态规划 语言模型的物理学·第一部分：学习层级语言结构">
+      <td class="num">11</td>
+      <td>
+        <a href="../pages/paper-2305-13673-physics-of-lm-part1-hierarchical-cfg.html"><strong>Allen-Zhu &amp; Li（CFG 层级）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2305.13673 · Zeyuan Allen-Zhu 等 2 人</span>
+      </td>
+      <td class="num">2023</td>
+      <td><a href="../pages/topic-boundaries.html" style="text-decoration:none;font-size:0.78rem">现象的边界</a></td>
+      <td style="font-size:0.8rem">hierarchical-cfg</td>
+      <td style="font-size:0.8rem">gpt</td>
+      <td class="num">深入</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="boundaries" data-task="hierarchical-syntax" data-model="transformer"
+        data-year="2023" data-diff="2" data-status="deep"
+        data-q="grokking of hierarchical structure in vanilla transformers shikhar murty, pratyusha sharma, jacob andreas, christopher d. manning structural grokking 开山（acl 2023）：语法句子域内饱和后需超长训练才层级泛化；深度呈倒 u 型 普通 transformer 中层级结构的 grokking">
+      <td class="num">12</td>
+      <td>
+        <a href="../pages/paper-2305-18741-structural-grokking-murty2023.html"><strong>Murty et al.（structural grokking）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2305.18741 · Shikhar Murty 等 4 人</span>
+      </td>
+      <td class="num">2023</td>
+      <td><a href="../pages/topic-boundaries.html" style="text-decoration:none;font-size:0.78rem">现象的边界</a></td>
+      <td style="font-size:0.8rem">hierarchical-syntax</td>
+      <td style="font-size:0.8rem">transformer</td>
+      <td class="num">进阶</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="observe" data-task="op-tables" data-model="transformer"
+        data-year="2023" data-diff="3" data-status="deep"
+        data-q="predicting grokking long before it happens: a look into the loss landscape of models which grok pascal jr. tikeng notsawo, hattie zhou, mohammad pezeshki, irina rish, guillaume dumas 从损失景观提前预测 grokking：景观几何统计量在 grok 前很久已可分 在 grokking 发生前很久就预测它：看向会 grok 模型的损失景观">
+      <td class="num">13</td>
+      <td>
+        <a href="../pages/paper-2306-13253-predicting-grokking-loss-landscape.html"><strong>Notsawo et al.（景观预测）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2306.13253 · Pascal Jr. Tikeng Notsawo 等 5 人</span>
+      </td>
+      <td class="num">2023</td>
+      <td><a href="../pages/topic-observe.html" style="text-decoration:none;font-size:0.78rem">怎样提前观察和加速</a></td>
+      <td style="font-size:0.8rem">op-tables</td>
+      <td style="font-size:0.8rem">transformer</td>
+      <td class="num">深入</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="learns" data-task="modular-addition" data-model="transformer+mlp"
+        data-year="2023" data-diff="2" data-status="deep"
+        data-q="the clock and the pizza: two stories in mechanistic explanation of neural networks ziqian zhong, ziming liu, max tegmark, jacob andreas 时钟 vs 披萨算法：同一任务的不同机制解；梯度对称性/距离无关性指标；算法相图 时钟与披萨：神经网络机制解释的两种故事">
+      <td class="num">14</td>
+      <td>
+        <a href="../pages/paper-2306-17844-clock-and-pizza-zhong2023.html"><strong>Zhong et al.（时钟与披萨）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2306.17844 · Ziqian Zhong 等 4 人</span>
+      </td>
+      <td class="num">2023</td>
+      <td><a href="../pages/topic-learns.html" style="text-decoration:none;font-size:0.78rem">模型学到了什么</a></td>
+      <td style="font-size:0.8rem">modular-addition</td>
+      <td style="font-size:0.8rem">transformer+mlp</td>
+      <td class="num">进阶</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="observe,delay" data-task="multi-task" data-model="transformer+mlp"
+        data-year="2023" data-diff="3" data-status="deep"
+        data-q="latent state models of training dynamics michael y. hu, angelica chen, naomi saphra, kyunghyun cho 潜状态模型（hmm）：延迟、绕行（detour）与分叉的训练动态分解 训练动态的潜状态模型：延迟、绕行与分叉">
+      <td class="num">15</td>
+      <td>
+        <a href="../pages/paper-2308-09543-latent-state-models.html"><strong>Hu et al.（潜状态模型）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2308.09543 · Michael Y. Hu 等 4 人</span>
+      </td>
+      <td class="num">2023</td>
+      <td><a href="../pages/topic-observe.html" style="text-decoration:none;font-size:0.78rem">怎样提前观察和加速</a> ·<a href="../pages/topic-delay.html" style="text-decoration:none;font-size:0.78rem">为什么泛化会延迟</a></td>
+      <td style="font-size:0.8rem">multi-task</td>
+      <td style="font-size:0.8rem">transformer+mlp</td>
+      <td class="num">深入</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="delay,learns" data-task="modular-addition+group" data-model="transformer"
+        data-year="2023" data-diff="2" data-status="deep"
+        data-q="explaining grokking through circuit efficiency vikrant varma, rohin shah, zachary kenton, jános kramár, ramana kumar 电路效率解释：泛化电路参数范数更高效，权重衰减推动从记忆电路切换 用电路效率解释 grokking">
+      <td class="num">16</td>
+      <td>
+        <a href="../pages/paper-2309-02390-circuit-efficiency-varma.html"><strong>Varma et al.（电路效率）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2309.02390 · Vikrant Varma 等 5 人</span>
+      </td>
+      <td class="num">2023</td>
+      <td><a href="../pages/topic-delay.html" style="text-decoration:none;font-size:0.78rem">为什么泛化会延迟</a> ·<a href="../pages/topic-learns.html" style="text-decoration:none;font-size:0.78rem">模型学到了什么</a></td>
+      <td style="font-size:0.8rem">modular-addition+group</td>
+      <td style="font-size:0.8rem">transformer</td>
+      <td class="num">进阶</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="observe,boundaries" data-task="llm-benchmarks" data-model="llm"
+        data-year="2023" data-diff="3" data-status="deep"
+        data-q="predicting emergent abilities with infinite resolution evaluation shengding hu, xin liu, xu han, xinrong zhang, chaoqun he, weilin zhao, yankai lin, ning ding, zebin ou, guoyang zeng, zhiyuan liu, maosong sun passuntil：无穷分辨率评估把突变能力解析为平滑曲线，预测涌现 用无穷分辨率评估预测涌现能力">
+      <td class="num">17</td>
+      <td>
+        <a href="../pages/paper-2310-03262-passuntil-hu2023.html"><strong>Hu et al.（PassUntil）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2310.03262 · Shengding Hu 等 12 人</span>
+      </td>
+      <td class="num">2023</td>
+      <td><a href="../pages/topic-observe.html" style="text-decoration:none;font-size:0.78rem">怎样提前观察和加速</a> ·<a href="../pages/topic-boundaries.html" style="text-decoration:none;font-size:0.78rem">现象的边界</a></td>
+      <td style="font-size:0.8rem">llm-benchmarks</td>
+      <td style="font-size:0.8rem">llm</td>
+      <td class="num">深入</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="delay" data-task="modular-addition" data-model="theoretical"
+        data-year="2023" data-diff="3" data-status="deep"
+        data-q="grokking as the transition from lazy to rich training dynamics tanishq kumar, blake bordelon, samuel j. gershman, cengiz pehlevan lazy→rich 转变理论：核区到时滞后的相变解释 grokking 是从 lazy 到 rich 训练动态的转变">
+      <td class="num">18</td>
+      <td>
+        <a href="../pages/paper-2310-06110-lazy-to-rich-kumar2023.html"><strong>Kumar et al.（lazy→rich）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2310.06110 · Tanishq Kumar 等 4 人</span>
+      </td>
+      <td class="num">2023</td>
+      <td><a href="../pages/topic-delay.html" style="text-decoration:none;font-size:0.78rem">为什么泛化会延迟</a></td>
+      <td style="font-size:0.8rem">modular-addition</td>
+      <td style="font-size:0.8rem">theoretical</td>
+      <td class="num">深入</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="phenomena,delay" data-task="modular-addition+noise" data-model="transformer"
+        data-year="2023" data-diff="2" data-status="deep"
+        data-q="to grok or not to grok: disentangling generalization and memorization on corrupted algorithmic datasets darshil doshi, aritra das, tianyu he, andrey gromov 损坏数据上的 grokking：标签噪声下 disentangle 记忆与泛化 grok 还是不 grok：在损坏算法数据集上 disentangle 泛化与记忆">
+      <td class="num">19</td>
+      <td>
+        <a href="../pages/paper-2310-13061-to-grok-or-not-doshi2023.html"><strong>Doshi et al.（损坏数据）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2310.13061 · Darshil Doshi 等 4 人</span>
+      </td>
+      <td class="num">2023</td>
+      <td><a href="../pages/topic-phenomena.html" style="text-decoration:none;font-size:0.78rem">现象与条件</a> ·<a href="../pages/topic-delay.html" style="text-decoration:none;font-size:0.78rem">为什么泛化会延迟</a></td>
+      <td style="font-size:0.8rem">modular-addition+noise</td>
+      <td style="font-size:0.8rem">transformer</td>
+      <td class="num">进阶</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="boundaries,delay" data-task="synthetic-regression" data-model="linear-estimator"
+        data-year="2023" data-diff="3" data-status="deep"
+        data-q="grokking in linear estimators -- a solvable model that groks without understanding noam levi, alon beck, yohai bar-sinai 线性估计器中的可解 grokking：&#39;会 grok 却不懂&#39;，收敛速率差解释 线性估计器中的 grokking——一个『不懂却会 grok』的可解模型">
+      <td class="num">20</td>
+      <td>
+        <a href="../pages/paper-2310-16441-linear-estimators-levi2023.html"><strong>Levi et al.（线性估计器）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2310.16441 · Noam Levi 等 3 人</span>
+      </td>
+      <td class="num">2023</td>
+      <td><a href="../pages/topic-boundaries.html" style="text-decoration:none;font-size:0.78rem">现象的边界</a> ·<a href="../pages/topic-delay.html" style="text-decoration:none;font-size:0.78rem">为什么泛化会延迟</a></td>
+      <td style="font-size:0.8rem">synthetic-regression</td>
+      <td style="font-size:0.8rem">linear-estimator</td>
+      <td class="num">深入</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="boundaries" data-task="parity+synthetic" data-model="gp+bnn+rf"
+        data-year="2023" data-diff="2" data-status="deep"
+        data-q="grokking beyond neural networks: an empirical exploration with model complexity jack miller, charles o&#39;neill, thang bui 非神经网络（高斯过程/bnn/随机森林）也能 grok：模型复杂度视角 超越神经网络：用模型复杂度实证探索 grokking">
+      <td class="num">21</td>
+      <td>
+        <a href="../pages/paper-2310-17247-beyond-neural-networks-miller2023.html"><strong>Miller et al.（非神经网络）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2310.17247 · Jack Miller 等 3 人</span>
+      </td>
+      <td class="num">2023</td>
+      <td><a href="../pages/topic-boundaries.html" style="text-decoration:none;font-size:0.78rem">现象的边界</a></td>
+      <td style="font-size:0.8rem">parity+synthetic</td>
+      <td style="font-size:0.8rem">gp+bnn+rf</td>
+      <td class="num">进阶</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="delay" data-task="theory+vision" data-model="theory"
+        data-year="2023" data-diff="3" data-status="deep"
+        data-q="outliers with opposing signals have an outsized effect on neural network optimization elan rosenfeld, andrej risteski 相反信号的离群点对优化的超额影响：与 grokking 关联待细读核实 带相反信号的离群点对神经网络优化有超额影响">
+      <td class="num">22</td>
+      <td>
+        <a href="../pages/paper-2311-04163-outliers-opposing-signals.html"><strong>Rosenfeld &amp; Risteski（离群点）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2311.04163 · Elan Rosenfeld 等 2 人</span>
+      </td>
+      <td class="num">2023</td>
+      <td><a href="../pages/topic-delay.html" style="text-decoration:none;font-size:0.78rem">为什么泛化会延迟</a></td>
+      <td style="font-size:0.8rem">theory+vision</td>
+      <td style="font-size:0.8rem">theory</td>
+      <td class="num">深入</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="delay" data-task="two-layers-net" data-model="theory"
+        data-year="2023" data-diff="3" data-status="deep"
+        data-q="dichotomy of early and late phase implicit biases can provably induce grokking kaifeng lyu, jikai jin, zhiyuan li, simon s. du, jason d. lee, wei hu 早/晚相位隐式偏好的二分可证明诱导 grokking（流形/特征学习视角） 早/晚相位隐式偏好的二分可证明地诱导 grokking">
+      <td class="num">23</td>
+      <td>
+        <a href="../pages/paper-2311-18817-early-late-implicit-biases-lyu.html"><strong>Lyu et al.（隐式偏好二分）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2311.18817 · Kaifeng Lyu 等 6 人</span>
+      </td>
+      <td class="num">2023</td>
+      <td><a href="../pages/topic-delay.html" style="text-decoration:none;font-size:0.78rem">为什么泛化会延迟</a></td>
+      <td style="font-size:0.8rem">two-layers-net</td>
+      <td style="font-size:0.8rem">theory</td>
+      <td class="num">深入</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="learns" data-task="group-multiplication" data-model="transformer"
+        data-year="2023" data-diff="2" data-status="deep"
+        data-q="grokking group multiplication with cosets dashiell stander, qinan yu, honglu fan, stella biderman 陪集分解学群乘法：s4~s6、d2n、frobenius 群 f20 用陪集 grok 群乘法">
+      <td class="num">24</td>
+      <td>
+        <a href="../pages/paper-2312-06581-group-multiplication-cosets-stander.html"><strong>Stander et al.（陪集）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2312.06581 · Dashiell Stander 等 4 人</span>
+      </td>
+      <td class="num">2023</td>
+      <td><a href="../pages/topic-learns.html" style="text-decoration:none;font-size:0.78rem">模型学到了什么</a></td>
+      <td style="font-size:0.8rem">group-multiplication</td>
+      <td style="font-size:0.8rem">transformer</td>
+      <td class="num">进阶</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="phenomena,boundaries" data-task="lm-sentiment" data-model="gpt2"
+        data-year="2024" data-diff="2" data-status="deep"
+        data-q="critical data size of language models from a grokking perspective xuekai zhu, yao fu, bowen zhou, zhouhan lin 语言模型临界数据规模：imdb/yelp 上构造 grokking，提出临界数据量假设 从 grokking 视角看语言模型的临界数据规模">
+      <td class="num">25</td>
+      <td>
+        <a href="../pages/paper-2401-10463-critical-data-size-zhu2024.html"><strong>Zhu et al.（临界数据规模）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2401.10463 · Xuekai Zhu 等 4 人</span>
+      </td>
+      <td class="num">2024</td>
+      <td><a href="../pages/topic-phenomena.html" style="text-decoration:none;font-size:0.78rem">现象与条件</a> ·<a href="../pages/topic-boundaries.html" style="text-decoration:none;font-size:0.78rem">现象的边界</a></td>
+      <td style="font-size:0.8rem">lm-sentiment</td>
+      <td style="font-size:0.8rem">gpt2</td>
+      <td class="num">进阶</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="observe" data-task="parity+modular" data-model="mlp"
+        data-year="2024" data-diff="2" data-status="deep"
+        data-q="measuring sharpness in grokking jack miller, patrick gleeson, charles o&#39;neill, thang bui, noam levi grokking 中 sharpness 的测量：尖度动态与泛化时刻 测量 grokking 中的 sharpness">
+      <td class="num">26</td>
+      <td>
+        <a href="../pages/paper-2402-08946-sharpness-miller2024.html"><strong>Miller et al.（sharpness）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2402.08946 · Jack Miller 等 5 人</span>
+      </td>
+      <td class="num">2024</td>
+      <td><a href="../pages/topic-observe.html" style="text-decoration:none;font-size:0.78rem">怎样提前观察和加速</a></td>
+      <td style="font-size:0.8rem">parity+modular</td>
+      <td style="font-size:0.8rem">mlp</td>
+      <td class="num">进阶</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="delay" data-task="unified-view" data-model="theory+transformer"
+        data-year="2024" data-diff="2" data-status="deep"
+        data-q="unified view of grokking, double descent and emergent abilities: a perspective from circuits competition yufei huang, shengding hu, xu han, zhiyuan liu, maosong sun 电路竞争统一视角：grokking=双下降=涌现能力？ grokking、双下降与涌现能力的统一视角：电路竞争">
+      <td class="num">27</td>
+      <td>
+        <a href="../pages/paper-2402-15175-circuits-competition-huang2024.html"><strong>Huang et al.（电路竞争）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2402.15175 · Yufei Huang 等 5 人</span>
+      </td>
+      <td class="num">2024</td>
+      <td><a href="../pages/topic-delay.html" style="text-decoration:none;font-size:0.78rem">为什么泛化会延迟</a></td>
+      <td style="font-size:0.8rem">unified-view</td>
+      <td style="font-size:0.8rem">theory+transformer</td>
+      <td class="num">进阶</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="readings,boundaries,delay,observe" data-task="real-vision+text" data-model="mlp+cnn+resnet+gpt"
+        data-year="2024" data-diff="2" data-status="deep"
+        data-q="deep networks always grok and here is why ahmed imtiaz humayun, randall balestriero, richard baraniuk 精读一：延迟鲁棒性、局部复杂度、区域迁移；&#39;dnn 总是 grok&#39; 深度网络总是 grok，原因在此">
+      <td class="num">28</td>
+      <td>
+        <a href="../pages/paper-2402-15555-deep-networks-always-grok-humayun2024.html"><strong>Humayun et al.（总是 grok）</strong></a>
+        
+        <span class="badge b-solid-test" style="margin-left:0.4rem">精读</span>
+        <br><span class="ref">arXiv:2402.15555 · Ahmed Imtiaz Humayun 等 3 人</span>
+      </td>
+      <td class="num">2024</td>
+      <td><a href="../pages/topic-boundaries.html" style="text-decoration:none;font-size:0.78rem">现象的边界</a> ·<a href="../pages/topic-delay.html" style="text-decoration:none;font-size:0.78rem">为什么泛化会延迟</a> ·<a href="../pages/topic-observe.html" style="text-decoration:none;font-size:0.78rem">怎样提前观察和加速</a></td>
+      <td style="font-size:0.8rem">real-vision+text</td>
+      <td style="font-size:0.8rem">mlp+cnn+resnet+gpt</td>
+      <td class="num">进阶</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="learns" data-task="modular-polynomials" data-model="transformer"
+        data-year="2024" data-diff="2" data-status="deep"
+        data-q="towards empirical interpretation of internal circuits and properties in grokked transformers on modular polynomials hiroki furuta, gouki minegishi, yusuke iwasawa, yutaka matsuo 模多项式 grokked transformer 的内部电路实证解释（减法等不对称性） 模多项式上 grokked transformer 内部电路与性质的实证解释">
+      <td class="num">29</td>
+      <td>
+        <a href="../pages/paper-2402-16726-modular-polynomials-circuits-furuta.html"><strong>Furuta et al.（模多项式电路）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2402.16726 · Hiroki Furuta 等 4 人</span>
+      </td>
+      <td class="num">2024</td>
+      <td><a href="../pages/topic-learns.html" style="text-decoration:none;font-size:0.78rem">模型学到了什么</a></td>
+      <td style="font-size:0.8rem">modular-polynomials</td>
+      <td style="font-size:0.8rem">transformer</td>
+      <td class="num">进阶</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="boundaries" data-task="hierarchical-syntax" data-model="transformer"
+        data-year="2024" data-diff="2" data-status="deep"
+        data-q="learning syntax without planting trees: understanding hierarchical generalization in transformers kabir ahuja, vidhisha balachandran, madhur panwar, tianxing he, noah a. smith, navin goyal, yulia tsvetkov 无 planted trees 学层级语法：lm 目标是层级泛化的归纳偏置；贝叶斯视角 不种树也能学语法：理解 transformer 的层级泛化">
+      <td class="num">30</td>
+      <td>
+        <a href="../pages/paper-2404-16367-learning-syntax-without-planting-trees.html"><strong>Ahuja et al.（无 planted trees）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2404.16367 · Kabir Ahuja 等 7 人</span>
+      </td>
+      <td class="num">2024</td>
+      <td><a href="../pages/topic-boundaries.html" style="text-decoration:none;font-size:0.78rem">现象的边界</a></td>
+      <td style="font-size:0.8rem">hierarchical-syntax</td>
+      <td style="font-size:0.8rem">transformer</td>
+      <td class="num">进阶</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="readings,boundaries,learns" data-task="implicit-reasoning" data-model="gpt2"
+        data-year="2024" data-diff="2" data-status="deep"
+        data-q="grokked transformers are implicit reasoners: a mechanistic journey to the edge of generalization boshi wang, xiang yue, yu su, huan sun 精读二：组合/比较隐式推理只能靠 grokking 学会；φ 分布定律；两种电路两种 ood 命运 已 grok 的 transformer 是隐式推理者：走向泛化边缘的机制之旅">
+      <td class="num">31</td>
+      <td>
+        <a href="../pages/paper-2405-15071-implicit-reasoners-wang2024.html"><strong>Wang et al.（隐式推理者）</strong></a>
+        
+        <span class="badge b-solid-test" style="margin-left:0.4rem">精读</span>
+        <br><span class="ref">arXiv:2405.15071 · Boshi Wang 等 4 人</span>
+      </td>
+      <td class="num">2024</td>
+      <td><a href="../pages/topic-boundaries.html" style="text-decoration:none;font-size:0.78rem">现象的边界</a> ·<a href="../pages/topic-learns.html" style="text-decoration:none;font-size:0.78rem">模型学到了什么</a></td>
+      <td style="font-size:0.8rem">implicit-reasoning</td>
+      <td style="font-size:0.8rem">gpt2</td>
+      <td class="num">进阶</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="observe" data-task="arithmetic" data-model="kan-transformer"
+        data-year="2024" data-diff="3" data-status="deep"
+        data-q="acceleration of grokking in learning arithmetic operations via kolmogorov-arnold representation yeachan park, minseok kim, yeoneung kim kolmogorov-arnold 表征加速算术 grokking 用 kolmogorov-arnold 表征加速算术 grokking">
+      <td class="num">32</td>
+      <td>
+        <a href="../pages/paper-2405-16658-ka-representation-park2024.html"><strong>Park et al.（KA 加速）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2405.16658 · Yeachan Park 等 3 人</span>
+      </td>
+      <td class="num">2024</td>
+      <td><a href="../pages/topic-observe.html" style="text-decoration:none;font-size:0.78rem">怎样提前观察和加速</a></td>
+      <td style="font-size:0.8rem">arithmetic</td>
+      <td style="font-size:0.8rem">kan-transformer</td>
+      <td class="num">深入</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="phenomena" data-task="modular+vision" data-model="mlp+resnet"
+        data-year="2024" data-diff="2" data-status="deep"
+        data-q="deep grokking: would deep neural networks generalize better? simin fan, razvan pascanu, martin jaggi deep grokking：深度/宽度对泛化时刻的影响 deep grokking：深度神经网络会泛化得更好吗？">
+      <td class="num">33</td>
+      <td>
+        <a href="../pages/paper-2405-19454-deep-grokking-fan2024.html"><strong>Fan et al.（Deep grokking）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2405.19454 · Simin Fan 等 3 人</span>
+      </td>
+      <td class="num">2024</td>
+      <td><a href="../pages/topic-phenomena.html" style="text-decoration:none;font-size:0.78rem">现象与条件</a></td>
+      <td style="font-size:0.8rem">modular+vision</td>
+      <td style="font-size:0.8rem">mlp+resnet</td>
+      <td class="num">进阶</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="observe" data-task="modular-mul" data-model="transformer"
+        data-year="2024" data-diff="2" data-status="deep"
+        data-q="grokfast: accelerated grokking by amplifying slow gradients jaerin lee, bong gyun kang, kihoon kim, kyoung mu lee grokfast：放大慢梯度（正交投影到记忆子空间之外）加速 grokking 43.84× grokfast：放大慢梯度以加速 grokking">
+      <td class="num">34</td>
+      <td>
+        <a href="../pages/paper-2405-20233-grokfast-lee2024.html"><strong>Lee et al.（GrokFast）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2405.20233 · Jaerin Lee 等 4 人</span>
+      </td>
+      <td class="num">2024</td>
+      <td><a href="../pages/topic-observe.html" style="text-decoration:none;font-size:0.78rem">怎样提前观察和加速</a></td>
+      <td style="font-size:0.8rem">modular-mul</td>
+      <td style="font-size:0.8rem">transformer</td>
+      <td class="num">进阶</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="boundaries" data-task="modular-linear-family" data-model="transformer"
+        data-year="2024" data-diff="3" data-status="deep"
+        data-q="learning to grok: emergence of in-context learning and skill composition in modular arithmetic tasks tianyu he, darshil doshi, aritra das, andrey gromov 上下文学习与技能组合的涌现：部分任务预训练、其余 ood 测试 学会 grok：模算术任务中上下文学习与技能组合的涌现">
+      <td class="num">35</td>
+      <td>
+        <a href="../pages/paper-2406-02550-learning-to-grok-icl-he2024.html"><strong>He et al.（ICL 涌现）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2406.02550 · Tianyu He 等 4 人</span>
+      </td>
+      <td class="num">2024</td>
+      <td><a href="../pages/topic-boundaries.html" style="text-decoration:none;font-size:0.78rem">现象的边界</a></td>
+      <td style="font-size:0.8rem">modular-linear-family</td>
+      <td style="font-size:0.8rem">transformer</td>
+      <td class="num">深入</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="learns" data-task="modular-polynomials" data-model="transformer+theory"
+        data-year="2024" data-diff="3" data-status="deep"
+        data-q="grokking modular polynomials darshil doshi, tianyu he, aritra das, andrey gromov 模多项式 grokking：解析解与可学习性分类 grokking 模多项式">
+      <td class="num">36</td>
+      <td>
+        <a href="../pages/paper-2406-03495-modular-polynomials-doshi2024.html"><strong>Doshi et al.（模多项式）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2406.03495 · Darshil Doshi 等 4 人</span>
+      </td>
+      <td class="num">2024</td>
+      <td><a href="../pages/topic-learns.html" style="text-decoration:none;font-size:0.78rem">模型学到了什么</a></td>
+      <td style="font-size:0.8rem">modular-polynomials</td>
+      <td style="font-size:0.8rem">transformer+theory</td>
+      <td class="num">深入</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="delay" data-task="modular-addition" data-model="theory"
+        data-year="2024" data-diff="3" data-status="deep"
+        data-q="why do you grok? a theoretical analysis of grokking modular addition mohamad amin mohamadi, zhiyuan li, lei wu, danica j. sutherland 核区→逃逸核区的严格理论：最大边际与特征学习 你为何 grok？模加法 grokking 的理论分析">
+      <td class="num">37</td>
+      <td>
+        <a href="../pages/paper-2407-12332-why-do-you-grok-mohamadi2024.html"><strong>Mohamadi et al.（理论分析）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2407.12332 · Mohamad Amin Mohamadi 等 4 人</span>
+      </td>
+      <td class="num">2024</td>
+      <td><a href="../pages/topic-delay.html" style="text-decoration:none;font-size:0.78rem">为什么泛化会延迟</a></td>
+      <td style="font-size:0.8rem">modular-addition</td>
+      <td style="font-size:0.8rem">theory</td>
+      <td class="num">深入</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="boundaries" data-task="modular-arithmetic" data-model="agop-rfm"
+        data-year="2024" data-diff="3" data-status="deep"
+        data-q="emergence in non-neural models: grokking modular arithmetic via average gradient outer product neil mallinar, daniel beaglehole, libin zhu, adityanarayanan radhakrishnan, parthe pandit, mikhail belkin 非梯度模型（agop/随机森林类）也 grok：学 block-circulant 特征 非神经网络中的涌现：用平均梯度外积 grok 模算术">
+      <td class="num">38</td>
+      <td>
+        <a href="../pages/paper-2407-20199-agop-non-neural-mallinar2024.html"><strong>Mallinar et al.（AGOP 非神经）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2407.20199 · Neil Mallinar 等 6 人</span>
+      </td>
+      <td class="num">2024</td>
+      <td><a href="../pages/topic-boundaries.html" style="text-decoration:none;font-size:0.78rem">现象的边界</a></td>
+      <td style="font-size:0.8rem">modular-arithmetic</td>
+      <td style="font-size:0.8rem">agop-rfm</td>
+      <td class="num">深入</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="observe,phenomena" data-task="modular+parity" data-model="mlp"
+        data-year="2024" data-diff="2" data-status="deep"
+        data-q="information-theoretic progress measures reveal grokking is an emergent phase transition kenzo clauw, sebastiano stramaglia, daniele marinazzo 高阶互信息进度度量：grokking 是涌现相变 信息论进度度量揭示 grokking 是涌现相变">
+      <td class="num">39</td>
+      <td>
+        <a href="../pages/paper-2408-08944-info-theoretic-progress-clauw2024.html"><strong>Clauw et al.（信息论度量）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2408.08944 · Kenzo Clauw 等 3 人</span>
+      </td>
+      <td class="num">2024</td>
+      <td><a href="../pages/topic-observe.html" style="text-decoration:none;font-size:0.78rem">怎样提前观察和加速</a> ·<a href="../pages/topic-phenomena.html" style="text-decoration:none;font-size:0.78rem">现象与条件</a></td>
+      <td style="font-size:0.8rem">modular+parity</td>
+      <td style="font-size:0.8rem">mlp</td>
+      <td class="num">进阶</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="phenomena,boundaries" data-task="gcd+modular+eigenvalue" data-model="transformer"
+        data-year="2024" data-diff="2" data-status="deep"
+        data-q="emergent properties with repeated examples françois charton, julia kempe 重复样本（two-set 训练）带来的涌现性质：gcd、模乘、矩阵特征值 重复样本带来的涌现性质">
+      <td class="num">40</td>
+      <td>
+        <a href="../pages/paper-2410-07041-repeated-examples-charton2024.html"><strong>Charton &amp; Kempe（重复样本）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2410.07041 · François Charton 等 2 人</span>
+      </td>
+      <td class="num">2024</td>
+      <td><a href="../pages/topic-phenomena.html" style="text-decoration:none;font-size:0.78rem">现象与条件</a> ·<a href="../pages/topic-boundaries.html" style="text-decoration:none;font-size:0.78rem">现象的边界</a></td>
+      <td style="font-size:0.8rem">gcd+modular+eigenvalue</td>
+      <td style="font-size:0.8rem">transformer</td>
+      <td class="num">进阶</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="delay,boundaries" data-task="toy+boosting" data-model="telescoping-model"
+        data-year="2024" data-diff="2" data-status="deep"
+        data-q="deep learning through a telescoping lens: a simple model provides empirical insights on grokking, gradient boosting &amp; beyond alan jeffares, alicia curth, mihaela van der schaar 望远镜透镜：简单树集成模型给 grokking/梯度提升以实证洞察 透过望远镜透镜看深度学习：一个简单模型对 grokking、梯度提升等的实证洞察">
+      <td class="num">41</td>
+      <td>
+        <a href="../pages/paper-2411-00247-telescoping-lens-jeffares2024.html"><strong>Jeffares et al.（望远镜透镜）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2411.00247 · Alan Jeffares 等 3 人</span>
+      </td>
+      <td class="num">2024</td>
+      <td><a href="../pages/topic-delay.html" style="text-decoration:none;font-size:0.78rem">为什么泛化会延迟</a> ·<a href="../pages/topic-boundaries.html" style="text-decoration:none;font-size:0.78rem">现象的边界</a></td>
+      <td style="font-size:0.8rem">toy+boosting</td>
+      <td style="font-size:0.8rem">telescoping-model</td>
+      <td class="num">进阶</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="boundaries" data-task="hierarchical-syntax" data-model="lm"
+        data-year="2024" data-diff="2" data-status="deep"
+        data-q="sometimes i am a tree: data drives unstable hierarchical generalization tian qin, naomi saphra, david alvarez-melis structural grokking=线性 vs 层级训练子集竞争；无竞争则立即学会 有时我是一棵树：数据驱动的不稳定层级泛化">
+      <td class="num">42</td>
+      <td>
+        <a href="../pages/paper-2412-04619-sometimes-i-am-a-tree.html"><strong>Qin et al.（树与竞争）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2412.04619 · Tian Qin 等 3 人</span>
+      </td>
+      <td class="num">2024</td>
+      <td><a href="../pages/topic-boundaries.html" style="text-decoration:none;font-size:0.78rem">现象的边界</a></td>
+      <td style="font-size:0.8rem">hierarchical-syntax</td>
+      <td style="font-size:0.8rem">lm</td>
+      <td class="num">进阶</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="observe,delay" data-task="modular+vision" data-model="transformer+cnn"
+        data-year="2024" data-diff="2" data-status="deep"
+        data-q="the complexity dynamics of grokking branton demoss, silvia sapora, jakob foerster, nick hawes, ingmar posner 复杂度动态：压缩率代理的复杂度相变；惩罚复杂度可加速 grokking 的复杂度动态">
+      <td class="num">43</td>
+      <td>
+        <a href="../pages/paper-2412-09810-complexity-dynamics-demoss2024.html"><strong>DeMoss et al.（复杂度动态）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2412.09810 · Branton DeMoss 等 5 人</span>
+      </td>
+      <td class="num">2024</td>
+      <td><a href="../pages/topic-observe.html" style="text-decoration:none;font-size:0.78rem">怎样提前观察和加速</a> ·<a href="../pages/topic-delay.html" style="text-decoration:none;font-size:0.78rem">为什么泛化会延迟</a></td>
+      <td style="font-size:0.8rem">modular+vision</td>
+      <td style="font-size:0.8rem">transformer+cnn</td>
+      <td class="num">进阶</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="delay,observe" data-task="modular+algorithmic" data-model="transformer"
+        data-year="2025" data-diff="3" data-status="deep"
+        data-q="grokking at the edge of numerical stability lucas prieto, melih barsbey, pedro a. m. mediano, tolga birdal 数值稳定性边缘：grokking 与浮点精度/训练稳定性的关系 在数值稳定性边缘 grokking">
+      <td class="num">44</td>
+      <td>
+        <a href="../pages/paper-2501-04697-numerical-stability-prieto2025.html"><strong>Prieto et al.（数值稳定性）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2501.04697 · Lucas Prieto 等 4 人</span>
+      </td>
+      <td class="num">2025</td>
+      <td><a href="../pages/topic-delay.html" style="text-decoration:none;font-size:0.78rem">为什么泛化会延迟</a> ·<a href="../pages/topic-observe.html" style="text-decoration:none;font-size:0.78rem">怎样提前观察和加速</a></td>
+      <td style="font-size:0.8rem">modular+algorithmic</td>
+      <td style="font-size:0.8rem">transformer</td>
+      <td class="num">深入</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="delay" data-task="modular" data-model="theory+empirical"
+        data-year="2025" data-diff="2" data-status="deep"
+        data-q="grokking explained: a statistical phenomenon breno w. carvalho, artur s. d&#39;avila garcez, luís c. lamb, emílio vital brazil 统计现象解释：grokking 是记忆/泛化分解的统计结果 grokking explained：一个统计现象">
+      <td class="num">45</td>
+      <td>
+        <a href="../pages/paper-2502-01774-statistical-phenomenon-2025.html"><strong>Carvalho et al.（统计解释）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2502.01774 · Breno W. Carvalho 等 4 人</span>
+      </td>
+      <td class="num">2025</td>
+      <td><a href="../pages/topic-delay.html" style="text-decoration:none;font-size:0.78rem">为什么泛化会延迟</a></td>
+      <td style="font-size:0.8rem">modular</td>
+      <td style="font-size:0.8rem">theory+empirical</td>
+      <td class="num">进阶</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="learns,observe" data-task="prime-field-ops" data-model="transformer+theory"
+        data-year="2025" data-diff="3" data-status="deep"
+        data-q="beyond progress measures: theoretical insights into the mechanism of grokking zihan gu, ruoyu chen, hua zhang, yue hu, xiaochun cao 超越进度度量：素数域运算上 grokking 机制的理论洞察 超越进度度量：grokking 机制的理论洞察">
+      <td class="num">46</td>
+      <td>
+        <a href="../pages/paper-2504-03162-beyond-progress-measures-2025.html"><strong>Gu et al.（超越进度度量）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2504.03162 · Zihan Gu 等 5 人</span>
+      </td>
+      <td class="num">2025</td>
+      <td><a href="../pages/topic-learns.html" style="text-decoration:none;font-size:0.78rem">模型学到了什么</a> ·<a href="../pages/topic-observe.html" style="text-decoration:none;font-size:0.78rem">怎样提前观察和加速</a></td>
+      <td style="font-size:0.8rem">prime-field-ops</td>
+      <td style="font-size:0.8rem">transformer+theory</td>
+      <td class="num">深入</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="phenomena" data-task="modular-division" data-model="transformer"
+        data-year="2026" data-diff="3" data-status="deep"
+        data-q="how large must a model be to grok? a competition between memorisation and generalisation timescales yiding song, hanming ye 模型容量决定 grok：记忆化速度 t_mem 与泛化速度 t_gen 相交的容量点（neurips 2026） 模型要多大才会 grok？记忆化与泛化时间尺度的竞争">
+      <td class="num">47</td>
+      <td>
+        <a href="../pages/paper-2605-09724-model-capacity-determines-grokking.html"><strong>Song &amp; Ye（模型容量）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2605.09724 · Yiding Song 等 2 人</span>
+      </td>
+      <td class="num">2026</td>
+      <td><a href="../pages/topic-phenomena.html" style="text-decoration:none;font-size:0.78rem">现象与条件</a></td>
+      <td style="font-size:0.8rem">modular-division</td>
+      <td style="font-size:0.8rem">transformer</td>
+      <td class="num">深入</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="phenomena" data-task="parity+modular" data-model="theory+empirical"
+        data-year="2026" data-diff="3" data-status="deep"
+        data-q="what makes a representational prior work? feature families, label-free invariances, and critical windows in grokking gunner levi howe 表征先验为何有效：特征族对齐、无标签不变性、关键窗口 什么样的表征先验才有效？特征族、无标签不变性与关键窗口">
+      <td class="num">48</td>
+      <td>
+        <a href="../pages/paper-2607-12735-representational-prior-grokking.html"><strong>Howe（表征先验）</strong></a>
+        
+        
+        <br><span class="ref">arXiv:2607.12735 · Gunner Levi Howe</span>
+      </td>
+      <td class="num">2026</td>
+      <td><a href="../pages/topic-phenomena.html" style="text-decoration:none;font-size:0.78rem">现象与条件</a></td>
+      <td style="font-size:0.8rem">parity+modular</td>
+      <td style="font-size:0.8rem">theory+empirical</td>
+      <td class="num">深入</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="boundaries" data-task="sparse-boolean-parity" data-model="transformer+lstm"
+        data-year="2023" data-diff="2" data-status="deep"
+        data-q="simplicity bias in transformers and their ability to learn sparse boolean functions satwik bhattamishra, arkil patel, varun kanade, phil blunsom 稀疏布尔奇偶上的 simplicity bias：transformer 语言简单变体泛化优于 lstm transformer 的简单性偏置及其学习稀疏布尔函数的能力">
+      <td class="num">49</td>
+      <td>
+        <a href="../pages/paper-acl2023-simplicity-bias-sparse-boolean-parity.html"><strong>Bhattamishra et al.（稀疏奇偶）</strong></a>
+        
+        
+        <br><span class="ref">ACL 2023 (Long) · Satwik Bhattamishra 等 4 人</span>
+      </td>
+      <td class="num">2023</td>
+      <td><a href="../pages/topic-boundaries.html" style="text-decoration:none;font-size:0.78rem">现象的边界</a></td>
+      <td style="font-size:0.8rem">sparse-boolean-parity</td>
+      <td style="font-size:0.8rem">transformer+lstm</td>
+      <td class="num">进阶</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="boundaries" data-task="hierarchical-syntax" data-model="transformer"
+        data-year="2024" data-diff="2" data-status="deep"
+        data-q="semantic training signals promote hierarchical syntactic generalization in transformers aditya yedetore, najoung kim 语义训练信号促进层级句法泛化：形式+语义使层级泛化提前 语义训练信号促进 transformer 的层级句法泛化">
+      <td class="num">50</td>
+      <td>
+        <a href="../pages/paper-emnlp2024-semantic-training-signals-hierarchical.html"><strong>Yedetore &amp; Kim（语义信号）</strong></a>
+        
+        
+        <br><span class="ref">EMNLP 2024 · Aditya Yedetore 等 2 人</span>
+      </td>
+      <td class="num">2024</td>
+      <td><a href="../pages/topic-boundaries.html" style="text-decoration:none;font-size:0.78rem">现象的边界</a></td>
+      <td style="font-size:0.8rem">hierarchical-syntax</td>
+      <td style="font-size:0.8rem">transformer</td>
+      <td class="num">进阶</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="boundaries" data-task="copying" data-model="gpt2"
+        data-year="2025" data-diff="2" data-status="deep"
+        data-q="language models “grok” to copy ang lv, ruobing xie, xingwu sun, zhanhui kang, rui yan 复制能力的 grokking：induction head 自浅入深形成，速度与 token 量无关 语言模型『grok』到复制">
+      <td class="num">51</td>
+      <td>
+        <a href="../pages/paper-naacl2025-lm-grok-to-copy.html"><strong>Lv et al.（grok 到复制）</strong></a>
+        
+        
+        <br><span class="ref">NAACL 2025 (Short) · Ang Lv 等 5 人</span>
+      </td>
+      <td class="num">2025</td>
+      <td><a href="../pages/topic-boundaries.html" style="text-decoration:none;font-size:0.78rem">现象的边界</a></td>
+      <td style="font-size:0.8rem">copying</td>
+      <td style="font-size:0.8rem">gpt2</td>
+      <td class="num">进阶</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="boundaries,observe" data-task="llm-pretraining" data-model="llm"
+        data-year="2026" data-diff="2" data-status="deep"
+        data-q="grokking in pretraining? monitor llm&#39;s memorization-to-generalization without test ziyue li, chenrui fan, tianyi zhou 真实 llm 预训练中的 grokking：记忆化完成 vs 下游泛化起飞的滞后；无测试集监控 预训练中的 grokking？不用测试集监控 llm 的记忆化→泛化">
+      <td class="num">52</td>
+      <td>
+        <a href="../pages/paper-iclr2026-grokking-in-pretraining.html"><strong>Li et al.（预训练 grokking）</strong></a>
+        
+        
+        <br><span class="ref">ICLR 2026 (Poster) · Ziyue Li 等 3 人</span>
+      </td>
+      <td class="num">2026</td>
+      <td><a href="../pages/topic-boundaries.html" style="text-decoration:none;font-size:0.78rem">现象的边界</a> ·<a href="../pages/topic-observe.html" style="text-decoration:none;font-size:0.78rem">怎样提前观察和加速</a></td>
+      <td style="font-size:0.8rem">llm-pretraining</td>
+      <td style="font-size:0.8rem">llm</td>
+      <td class="num">进阶</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="boundaries" data-task="k-parity" data-model="diffusion-lm"
+        data-year="2026" data-diff="3" data-status="deep"
+        data-q="tuning the implicit regularizer of masked diffusion language models: enhancing generalization via insights from k-parity jianhao huang, baharan mirzasoleiman masked diffusion 目标下 k-parity 不再 grok：目标函数重塑学习景观（icml 2026） 调节 masked diffusion 语言模型的隐式正则器：从 k-parity 泛化洞察">
+      <td class="num">53</td>
+      <td>
+        <a href="../pages/paper-pmlr2026-masked-diffusion-kparity.html"><strong>Huang &amp; Mirzasoleiman（diffusion k-parity）</strong></a>
+        
+        
+        <br><span class="ref">ICML 2026 (PMLR v306) · Jianhao Huang 等 2 人</span>
+      </td>
+      <td class="num">2026</td>
+      <td><a href="../pages/topic-boundaries.html" style="text-decoration:none;font-size:0.78rem">现象的边界</a></td>
+      <td style="font-size:0.8rem">k-parity</td>
+      <td style="font-size:0.8rem">diffusion-lm</td>
+      <td class="num">深入</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="boundaries,learns" data-task="discrete-log" data-model="transformer"
+        data-year="2026" data-diff="3" data-status="deep"
+        data-q="grokking the discrete logarithm: scaling across model capacity and mechanistic analysis david vesterlund 离散对数的首次系统 grokking：staged 数据调度；乘性特征结构（预印本，未同行评审） grok 离散对数：跨模型容量的扩展与机制分析">
+      <td class="num">54</td>
+      <td>
+        <a href="../pages/paper-ressquare2026-grokking-discrete-log.html"><strong>Vesterlund（离散对数）</strong></a>
+        
+        
+        <br><span class="ref">Research Square 预印本（未同行评审） · David Vesterlund</span>
+      </td>
+      <td class="num">2026</td>
+      <td><a href="../pages/topic-boundaries.html" style="text-decoration:none;font-size:0.78rem">现象的边界</a> ·<a href="../pages/topic-learns.html" style="text-decoration:none;font-size:0.78rem">模型学到了什么</a></td>
+      <td style="font-size:0.8rem">discrete-log</td>
+      <td style="font-size:0.8rem">transformer</td>
+      <td class="num">深入</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+    <tr data-topics="phenomena,delay" data-task="survey" data-model="survey"
+        data-year="2026" data-diff="1" data-status="deep"
+        data-q="a survey on grokking francesco bertolotti, walter cazzola acm 综述：三阶段定义；11 种解释假说系统梳理（§4） grokking 综述">
+      <td class="num">55</td>
+      <td>
+        <a href="../pages/paper-survey-grokking-acm-computing-surveys-2026.html"><strong>Bertolotti &amp; Cazzola（ACM 综述）</strong></a>
+        <span class="badge b-plum" style="margin-left:0.4rem">综述</span>
+        
+        <br><span class="ref">ACM Computing Surveys 58(13), Article 327 · Francesco Bertolotti 等 2 人</span>
+      </td>
+      <td class="num">2026</td>
+      <td><a href="../pages/topic-phenomena.html" style="text-decoration:none;font-size:0.78rem">现象与条件</a> ·<a href="../pages/topic-delay.html" style="text-decoration:none;font-size:0.78rem">为什么泛化会延迟</a></td>
+      <td style="font-size:0.8rem">survey</td>
+      <td style="font-size:0.8rem">survey</td>
+      <td class="num">入门</td>
+      <td style="font-size:0.78rem">已深读</td>
+    </tr>
+  
+  </tbody>
+</table>
+</div>
+<p class="fig-cap">难度为编辑标注：入门 = 只需直觉与基础概念；进阶 = 需要线性代数/概率与神经网络基础；深入 = 需要领域背景或数学成熟度。状态反映本站阅读进度，不代表论文质量。</p>
+
+</main>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div>
+      <strong>Grokking 研究导读与机制实验室</strong><br>
+      基于本地 55 篇 PDF 资料库构建 · 资料核验日期 2026-12-24<br>
+      正文为本站原创中文讲解；论文原文版权归原作者。原 PDF 仅在本地目录保存，本站不随附分发。
+    </div>
+    <div>
+      构建与验证说明见 <a href="../README.md">website/README.md</a><br>
+      <a href="../pages/about.html">方法论与来源标注</a> ·
+      <a href="../docs/PROGRESS.md">进度日志</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

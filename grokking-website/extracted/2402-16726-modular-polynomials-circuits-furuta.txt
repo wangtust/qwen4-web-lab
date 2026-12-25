@@ -1,0 +1,4433 @@
+
+[[p.1]]
+Published in Transactions on Machine Learning Research (11/2024)
+Towards Empirical Interpretation of Internal Circuits and
+Properties in Grokked Transformers on Modular Polynomials
+Hiroki Furuta
+Gouki Minegishi
+Yusuke Iwasawa
+Yutaka Matsuo
+{furuta,minegishi,iwasawa,matsuo}@weblab.t.u-tokyo.ac.jp
+The University of Tokyo
+Reviewed on OpenReview: https: // openreview. net/ forum? id= MzSf70uXJO
+Abstract
+Grokking has been actively explored to reveal the mystery of delayed generalization and
+identifying interpretable representations and algorithms inside the grokked models is a
+suggestive hint to understanding its mechanism. Grokking on modular addition has been
+known to implement Fourier representation and its calculation circuits with trigonometric
+identities in Transformers. Considering the periodicity in modular arithmetic, the natural
+question is to what extent these explanations and interpretations hold for the grokking on
+other modular operations beyond addition. For a closer look, we first hypothesize that (1) any
+modular operations can be characterized with distinctive Fourier representation or internal
+circuits, (2) grokked models obtain common features transferable among similar operations,
+and (3) mixing datasets with similar operations promotes grokking. Then, we extensively
+examine them by learning Transformers on complex modular arithmetic tasks, including
+polynomials. Our Fourier analysis and novel progress measure for modular arithmetic,
+Fourier Frequency Density and Fourier Coefficient Ratio, characterize distinctive internal
+representations of grokked models per modular operation; for instance, polynomials often
+result in the superposition of the Fourier components seen in elementary arithmetic, but clear
+patterns do not emerge in challenging non-factorizable polynomials. In contrast, our ablation
+study on the pre-grokked models reveals that the transferability among the models grokked
+with each operation can be only limited to specific combinations, such as from elementary
+arithmetic to linear expressions. Moreover, some multi-task mixtures may lead to co-grokking
+– where grokking simultaneously happens for all the tasks – and accelerate generalization,
+while others may not find optimal solutions. We empirically provide significant steps towards
+the interpretability of internal circuits learned through modular operations, where analytical
+solutions are not attainable.
+1
+Introduction
+Grokking is a late generalization phenomenon when training Transformer (Vaswani et al., 2017) and other
+architectures with algorithmic data (Power et al., 2022) where training accuracy soon reaches 100% with
+low test accuracy (often 0%), and after several iterations, test accuracy gradually reaches 100%. Grokking
+has been actively explored to reveal the mystery of delayed generalization, and identifying interpretable
+circuits inside the grokked models should be a suggestive hint to understanding the grokking mechanism
+and dynamics. The interpretability analysis has mainly shed light on modular addition, where grokking
+obtains the calculation with Fourier basis and trigonometric identities (Nanda et al., 2023; Zhong et al., 2023;
+Gromov, 2023; Rubin et al., 2023). Considering the periodicity in modular arithmetic, the natural question is
+to what extent these explanations and interpretations hold for the grokking on other modular operations
+beyond addition.
+For a closer look at the connections among the grokking phenomena in other modular operations, we first
+hypothesize that (1) any modular operations can be characterized with unique Fourier representation or
+1
+arXiv:2402.16726v4  [cs.LG]  30 Dec 2024
+
+[[p.2]]
+Published in Transactions on Machine Learning Research (11/2024)
+algorithms (circuit formulation), (2) grokked models obtain common features transferable among similar
+operations (transferability), and (3) mixing functionally similar operations in dataset promote grokking
+(multi-task training). Revealing these relations would help us understand and analyze the dynamics of
+grokking better. In this work, beyond the simplest and well-studied operation, we observe the internal circuits
+learned through grokking in complex modular arithmetic via interpretable reverse engineering, and extensively
+verify our three hypotheses, while also investigating whether grokked models may exhibit transferability
+among the models grokked with other operations and scaling to the similarity and the number of tasks1.
+First, analyzing modular subtraction, multiplication, and polynomials reveals that the operations that
+cause grokking have unique Fourier representations (Section 5). For instance, subtraction poses a strong
+asymmetry on Transformer (Section 5.1), and multiplication requires cosine-biased components at all
+frequencies (Section 5.2). Grokking can easily occur in certain modular polynomials, such as the sum
+of powers and higher-degree expressions factorizable with basic symmetric and alternating expressions
+(Section 6). These polynomials have a superposition of representations in modular elementary arithmetic,
+while “non-grokked” operations do not have explicit patterns (Section 6.1). We also introduce the novel
+progress measure for modular arithmetic; Fourier Frequency Density (FFD) and Fourier Coefficient Ratio
+(FCR), which not only indicate the late generalization but also characterize distinctive internal representations
+of grokked models per modular operation (Section 6.3). We prove that our proposed FFD and FCR decrease
+accompanying the test accuracy improvement, and they reflect features of internal circuits, such as the
+coexistence of addition and multiplication patterns in ab + b, or dependence of the factorizable polynomials
+on the parity of exponent n.
+In contrast, the ablation study with pre-grokked models reveals that the transferability of grokked embeddings
+and models is limited to specific combinations, such as from elementary arithmetic to linear expressions
+(Section 7.1), and could be rarely observed in higher-degree expressions (Section 7.2). Besides, some mixtures
+of multiple operations lead to the co-occurrence of grokking and even accelerate generalization (Section 8.1).
+In contrast, others may interfere with each other, not reaching optimal solutions (Section 8.2). These
+observations indicate that the mechanism of grokking might not always share the underlying dynamics with
+common machine learning. We provide significant insights in the empirical interpretation of internal circuits
+learned through modular operations, where analytical solutions are not attainable.
+2
+Related Work
+Grokking
+Grokking has been actively studied to answer the questions: (1) when it happens, (2) why
+it happens, and (3) what representations are learned. In simple algorithmic tasks like modular addition,
+grokking would be observed with proper weight decay and the ratio of train-test splits (Power et al., 2022;
+Lyu et al., 2023). In addition to synthetic data (Liu et al., 2023b), grokking could occur in more general
+settings such as teacher-student (Levi et al., 2023), NLP (Murty et al., 2023), computer vision (Thilak
+et al., 2022), or molecular graph tasks (Liu et al., 2023a), which could be explained with the dynamic phase
+transitions during training (Rubin et al., 2023; Kumar et al., 2023) or mismatch between the train-test loss
+landscape against weight norm (Liu et al., 2023a). Recent findings have revealed that while grokking has
+initially been observed in neural networks (MLP and Transformer) with weight decay, it may also occur in
+Gaussian processes and linear regression models (Levi et al., 2023; Miller et al., 2023) or even the case without
+weight decay (Kumar et al., 2023). Our work focuses on complex modular arithmetic including subtraction,
+multiplication, polynomials, and a multi-task mixture, and then empirically analyzes the difference between
+grokked and non-grokked modular operations.
+Several works have argued that the late generalization dynamics has been driven by the sparsification of
+neural network emerging dominant sub-networks (Merrill et al., 2023; Tan & Huang, 2023) and the structured
+representations (Liu et al., 2022); the training process could be a phase transition divided into memorization,
+circuit formation, and cleanup phase (Nanda et al., 2023; Xu et al., 2023; Doshi et al., 2023; Davies et al.,
+2023; Žunkovič & Ilievski, 2022), and the formation of generalization circuits produces higher logits with
+small norm parameters than memorization circuits (Varma et al., 2023). The sparse lottery tickets in neural
+1https://github.com/frt03/grok_mod_poly
+2
+
+[[p.3]]
+Published in Transactions on Machine Learning Research (11/2024)
+networks may also promote grokking (Minegishi et al., 2023). Moreover, our work highlights that in modular
+arithmetic such sparse representations are obtained interpretably through the discrete Fourier transform.
+Mechanistic Interpretability While training neural networks is often accompanied by mysterious phe-
+nomena such as double descent (Nakkiran et al., 2019), many works along the mechanistic interpretability
+have attempted to systematically understand what happened during training and inference through extensive
+reverse engineering (Olah et al., 2020; Olsson et al., 2022; Akyürek et al., 2023; Elhage et al., 2022; Notsawo
+et al., 2023). Paying attention to the activation of neurons, those studies have tried to identify the functional
+modules or circuits inside neural networks (Elhage et al., 2021; Conmy et al., 2023). Even for recent large
+language models, controlling activation patterns via activation patching can unveil the role of each module (Vig
+et al., 2020; Meng et al., 2023; Zhang & Nanda, 2024). In grokking literature, several works have revealed
+what kind of algorithmic pattern was obtained inside the model when it worked on modular addition (Zhong
+et al., 2023; Nanda et al., 2023; Morwani et al., 2023) or group composition (Chughtai et al., 2023; Stander
+et al., 2023) through the Fourier transform of logits or investigating gradients. Gromov (2023) points out
+that the learned weights and algorithms in some arithmetic tasks are analytically solvable if MLP uses a
+quadratic activation. In contrast, we extend the analysis from addition to other modular operations, such as
+subtraction, multiplication, polynomials, and a multi-task mixture, which can bridge the gap between simple
+synthetic data from modular addition and complex structured data as seen in the real world.
+3
+Preliminaries
+Grokking This paper focuses on grokking on the classification tasks from simple algorithmic data commonly
+investigated in the literature (Power et al., 2022; Liu et al., 2022; Barak et al., 2022). We have train and test
+datasets (Strain, Stest) without overlap, and learn a neural network f(x; θ) where input x is a feature vector
+of elements in the underlying algorithm space for synthetic data and θ are weights of neural network. The
+small-size Transformers (e.g. one or two layers) or MLP are usually adopted as f. Specifically, prior works
+train the network using stochastic gradient decent over the cross-entropy loss L and weight decay:
+θ ←argmin
+θ
+E(x,y)∼S
+
+L(f(x; θ), y) + λ
+2 ∥θ∥2
+
+,
+where y ∈{0, ..., p −1} is a scalar class label (p is a number of classes) correspond to the inputs x ∈
+{0, ..., p −1} × {0, ..., p −1}, and λ is a hyper-parameter controlling the regularization. The weight decay is
+one of the factors inducing the grokking phenomenon (Power et al., 2022; Liu et al., 2023a; Varma et al.,
+2023). We employ AdamW (Loshchilov & Hutter, 2019) as an optimizer in practice. The fraction of training
+data from all the combinations is defined as:
+r =
+|Strain|
+|Strain| + |Stest|
+
+= |Strain|
+p2
+
+.
+It has been observed that a larger fraction tends to facilitate fast model grokking, whereas a smaller fraction
+makes grokking more challenging and slow especially in complex settings such as modular polynomial tasks.
+Transformers As discussed in Elhage et al. (2021), the functionality of a small-size Transformer can be
+written down with several distinctive matrices. We denote embedding weights as WE ∈Rdemb×p, output
+weights at the last MLP block as Wout ∈Rdemb×dmlp, and unembedding weights as WU ∈Rp×demb. The
+logit vector on inputs a, b can be approximately written with activatations from MLP block, MLP(a, b), as
+Logits(a, b) ≈WUWoutMLP(a, b) by ignoring residual connection (Nanda et al., 2023), and we investigate
+the neuron-logit map WL = WUWout ∈Rp×dmlp in the later analysis. See Appendix A for further details.
+Analysis in Modular Addition Nanda et al. (2023) first pointed out that Transformer uses particular
+Fourier components and trigonometric identities after grokking occurred in modular addition 2. The modular
+addition is a basic mathematical operation as (a + b) % p = c where a, b, c are integers. The model predicts c
+given a pair of a and b. As a slightly abused notation, a, b, c may represent one-hot representation, and we
+2Zhong et al. (2023) revealed the existence of algorithms independent of trigonometric identities if the model does not have
+attention. Since we employ a Transformer with attention, this paper assumes the algorithms based on trigonometric identities.
+3
+
+[[p.4]]
+Published in Transactions on Machine Learning Research (11/2024)
+will omit % p in later sections. In the case of modular addition, the way Transformer model represents the
+task has been well-studied (Zhong et al., 2023; Nanda et al., 2023), where the embedding matrix WE maps
+the input one-hot vectors into cosine and sine functions for various frequencies ωk = 2kπ
+p , k ∈{0, ..., p −1},
+such as a −→cos(ωka), sin(ωka). It is also known that the addition is implemented inside the Transformer
+with trigonometric identities,
+cos(ωk(a + b)) = cos(ωka) cos(ωkb) −sin(ωka) sin(ωkb),
+sin(ωk(a + b)) = sin(ωka) cos(ωkb) + cos(ωka) sin(ωkb),
+and then the neuron-logit map WL reads off cos(ωk(a + b −c)) by also using trigonometric identities,
+cos(ωk(a + b −c)) = cos(ωk(a + b)) cos(ωkc) + sin(ωk(a + b)) sin(ωkc).
+(1)
+The logits of c are the weighted sum of cos(ωk(a + b −c)) over k. Note that we only consider the first half of
+frequencies (i.e. k ∈{1, ..., [ p
+2]}) because of the symmetry. We show the example Python code for Fourier
+analysis in Appendix B.
+Input
+Embed
+Transformer
+Unembed
+Logit
+Input
+Transformer
+Unembed
+Logit
+Input
+Embed
+Transformer
+Unembed
+Logit
+Grokking
+from Scratch
+Grokking
+with Pre-Grokked Models
+Embed ❄ 
+❄ 
+Figure 1: Grokking has been inves-
+tigated with training from scratch.
+To shed light on the dynamics in-
+side Transformer, we introduce the
+notion of pre-grokked models, which
+are pre-trained on a similar task un-
+til grokking and used to replace ran-
+domly initialized modules without
+any parameter updates (i.e. frozen).
+We use pre-grokked embedding and
+Transformer in the later section.
+Experimental Setup In this paper, we expand the discussion above
+on modular addition to entire modular arithmetic: a ◦b % p = c where ◦
+represents arbitrary operations (or polynomials) that take two integers a
+and b as inputs, such as a −b (subtract), a ∗b (multiplication), 2a −b, ab +
+b, a2 +b2, a3 +ab, (a+b)4 (polynomials) 3. Transformer takes three one-hot
+tokens as inputs, a, ◦, b. In addition to p integer tokens, we prepare
+nop special tokens representing the mathematical operations above. The
+models are trained to predict c as an output.
+Our neural network is composed of a single-layer causal Transformer
+architecture (Figure 1) with learnable embedding and unembedding
+(demb = 128). We use ReLU for the activation functions and remove
+positional embedding, layer normalization, and bias terms for all the layers.
+We initialize each weight from Gaussian distribution, where the mean is
+0 and the standard deviation is
+1
+√dout
+(LeCun et al., 2012). This Trans-
+former is trained via full batch gradient descent with AdamW (Loshchilov
+& Hutter, 2019) and weight decay λ = 1.0. We use p = 97 for all the
+experiments. For the dataset faction, we use r = 0.3 unless otherwise
+mentioned. We conduct the experiments with 3 random seeds and report
+the average4. Other hyper-parameters are described in Appendix C.
+4
+Pre-Grokked Models and Fourier Metrics
+In contrast to modular addition, the exact analysis of internal circuits across other modular arithmetic would
+be challenging, since not all the operations have analytical algorithms. To mitigate such interpretability issues,
+we introduce the notion of pre-grokked models, and propose a pair of novel progress measures for grokking
+in modular arithmetic; Fourier Frequency Density (FFD) and Fourier Coefficient Ratio (FCR), which are
+derived from our empirical observation on sparsity and sinusoidal bias in embedding and neuron-logit map.
+Pre-Grokked Models To dive into the internal dynamics, we leverage pre-grokked models, which are pre-
+trained on similar algorithmic tasks until grokking and used for another training to replace randomly initialized
+modules without any parameter updates (i.e. frozen). This allows us to consider learning representations and
+algorithms separately. We will use pre-grokked embedding (freezing Wemb) and Transformer (freezing all the
+weights except for Wemb and WU) in later sections. We also use the same random seed between pre-grokking
+and downstream grokking experiments to reduce identifiability issues (Singh et al., 2024).
+3We omit the discussion on modular division, since it requires division into cases while we also consider a multi-task mixture.
+4We optimize the models up to 3e5 gradient steps and then judge whether grokking happens or not.
+4
+
+[[p.5]]
+Published in Transactions on Machine Learning Research (11/2024)
+101
+103
+0.00
+0.25
+0.50
+0.75
+1.00
+Accuracy
+a + b 
+ a + b (mod p = 97)
+101
+103
+0.00
+0.25
+0.50
+0.75
+1.00
+a + b 
+ a −b (mod p = 97)
+102
+103
+104
+0.00
+0.25
+0.50
+0.75
+1.00
+a + b 
+ a ∗b (mod p = 97)
+101
+103
+0.00
+0.25
+0.50
+0.75
+1.00
+a + b 
+ a + b (mod p = 97)
+101
+103
+0.00
+0.25
+0.50
+0.75
+1.00
+a + b 
+ a −b (mod p = 97)
+102
+103
+104
+0.00
+0.25
+0.50
+0.75
+1.00
+a + b 
+ a ∗b (mod p = 97)
+101
+103
+0.00
+0.25
+0.50
+0.75
+1.00
+Accuracy
+a −b 
+ a + b (mod p = 97)
+101
+103
+0.00
+0.25
+0.50
+0.75
+1.00
+a −b 
+ a −b (mod p = 97)
+102
+103
+104
+0.00
+0.25
+0.50
+0.75
+1.00
+a −b 
+ a ∗b (mod p = 97)
+101
+103
+0.00
+0.25
+0.50
+0.75
+1.00
+a −b 
+ a + b (mod p = 97)
+101
+103
+0.00
+0.25
+0.50
+0.75
+1.00
+a −b 
+ a −b (mod p = 97)
+102
+103
+104
+0.00
+0.25
+0.50
+0.75
+1.00
+a −b 
+ a ∗b (mod p = 97)
+101
+103
+Optimization Steps
+0.00
+0.25
+0.50
+0.75
+1.00
+Accuracy
+a ∗b 
+ a + b (mod p = 97)
+101
+103
+Optimization Steps
+0.00
+0.25
+0.50
+0.75
+1.00
+a ∗b 
+ a −b (mod p = 97)
+102
+103
+104
+Optimization Steps
+0.00
+0.25
+0.50
+0.75
+1.00
+a ∗b 
+ a ∗b (mod p = 97)
+101
+103
+Optimization Steps
+0.00
+0.25
+0.50
+0.75
+1.00
+a ∗b 
+ a + b (mod p = 97)
+101
+103
+Optimization Steps
+0.00
+0.25
+0.50
+0.75
+1.00
+a ∗b 
+ a −b (mod p = 97)
+102
+103
+104
+Optimization Steps
+0.00
+0.25
+0.50
+0.75
+1.00
+a ∗b 
+ a ∗b (mod p = 97)
+Scratch
+Pre-Grokked Embedding
+Pre-Grokked Transformer
+r = 0.3
+r = 0.5
+r = 0.7
+r = 0.9
+Figure 2: Test accuracy in modular elementary arithmetic (addition, subtraction, and multiplication) with pre-grokked
+models (embedding and Transformer). The x-axis is the logarithmic scale. Because of the task simplicity, grokking
+always occurs in elementary arithmetic. However, in certain combinations, pre-grokked models hinder grokking even
+with a r = 0.9 fraction. For pre-grokked embedding, addition and subtraction accelerate grokking each other (fig[0:2,
+0:2]), while multiplication and those do not show synergy (+: fig[2, 0] and [0, 2], −: fig[2, 1] and [1, 2]). In contrast,
+for pre-grokked Transformer, subtraction is challenging in both directions, even transferring subtraction models into
+subtraction itself (fig[1, 4]). With small r, addition and multiplication accelerate each other (fig[0, 5] and [2, 3]).
+Fourier Frequency Density (FFD) FFD quantitatively measures the sparsity of Fourier components in a
+certain layer (embedding or neuron-logit map),
+FFD(η, µ, ν) =
+1
+2
+ p
+2
+
+[
+p
+2]
+X
+k
+1
+
+
+∥µk∥2
+max
+µ
+∥µi∥2
+> η
+
++ 1
+"
+∥νk∥2
+max
+ν
+∥νj∥2
+> η
+#
+,
+where uk ∈µ = {µ1, ..., µk, ...} is a coefficient of cosine components (µk =
+2
+[
+p
+2]
+P[
+p
+2]
+t=1 W[t] cos (ωkt); W[t] is a
+t-th index of weight matrix W) and νk ∈ν is a coefficient of sine components (νk =
+2
+[
+p
+2]
+P[
+p
+2]
+t=1 W[t] sin (ωkt))
+with frequency ωk. We set η = 0.5. The low FFD indicates that a few key frequencies are dominant in the
+Fourier domain, which can be often observed in modular addition.
+Fourier Coefficient Ratio (FCR) FCR quantifies the sinusoidal bias of Fourier components in a certain
+weight matrix,
+FCR(µ, ν) =
+1
+ p
+2
+
+[
+p
+2]
+X
+k
+min
+∥µk∥2
+∥νk∥2
+, ∥νk∥2
+∥µk∥2
+
+.
+The low FCR means that Fourier representations of the weights have either cosine- or sine-biased components,
+which can be often observed in modular multiplication.
+The decrease of either FFD or FCR (or both) correlates to the progress of grokking, and the responsible
+indicator varies for each modular operation; for instance, FFD is a good measure for addition, and FCR
+is for multiplication. They are not only aligned with the late improvement in test accuracy but also can
+characterize each Fourier representation of modular operations at a certain layer (Section 6.3).
+5
+Analysis in Elementary Arithmetic
+We start with the analysis with internal circuits of pre-grokked models, which can reveal the characteristics
+of each arithmetic operation; if pre-grokked embedding encourages grokking in downstream tasks, the learned
+embedding should be similar, but if pre-grokked embedding prevents grokking, those tasks may require
+5
+
+[[p.6]]
+Published in Transactions on Machine Learning Research (11/2024)
+0
+10
+20
+30
+40
+50
+0
+1
+2
+3
+4
+a + b
+ Norm of Fourier Component
+Fourier Components of Embedding Matrix
+sin
+cos
+0
+10
+20
+30
+40
+50
+0
+5
+10
+15
+20
+a + b
+ Norm of Fourier Component
+Fourier Components of Neuron-Logit Map
+sin
+cos
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+cos 32
+sin 36
+cos 41
+sin 45
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+cos 32
+sin 36
+cos 41
+sin 45
+a + b
+b Component
+Norms of Logits in 2D Fourier Basis
+0
+10
+20
+30
+40
+50
+0
+1
+2
+3
+4
+a −b
+ Norm of Fourier Component
+sin
+cos
+0
+10
+20
+30
+40
+50
+0
+5
+10
+15
+20
+25
+30
+a −b
+ Norm of Fourier Component
+sin
+cos
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+cos 32
+sin 36
+cos 41
+sin 45
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+cos 32
+sin 36
+cos 41
+sin 45
+a −b
+b Component
+0
+10
+20
+30
+40
+50
+Frequency k
+0.00
+0.25
+0.50
+0.75
+1.00
+1.25
+1.50
+a ∗b
+ Norm of Fourier Component
+sin
+cos
+0
+10
+20
+30
+40
+50
+Frequency k
+0
+1
+2
+3
+4
+5
+6
+a ∗b
+ Norm of Fourier Component
+sin
+cos
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+cos 32
+sin 36
+cos 41
+sin 45
+a Component
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+cos 32
+sin 36
+cos 41
+sin 45
+a ∗b
+b Component
+Figure 3: Frequency analysis in grokking with elementary arithmetic. Subtraction learns similar embedding to addition
+with sparse Fourier components (fig[0, 0] and fig[1, 0]). However, it imposes an asymmetric neuron-logit map and
+norm of logits with cosine biases (fig[1, 1] and fig[1, 2]). Multiplication obtains quite a different embedding from
+others (fig[2, :]); it employs all the frequencies equally with cosine bias for both embedding and neuron-logit map.
+101
+103
+Optimization Steps
+0.00
+0.25
+0.50
+0.75
+1.00
+Accuracy
+a2 + b 2 (mod p = 97)
+101
+103
+105
+Optimization Steps
+0.00
+0.25
+0.50
+0.75
+1.00
+a2 + b (mod p = 97)
+103
+105
+Optimization Steps
+0.00
+0.25
+0.50
+0.75
+1.00
+a2 −b (mod p = 97)
+101
+103
+105
+Optimization Steps
+0.00
+0.25
+0.50
+0.75
+1.00
+a3 + 2b (mod p = 97)
+101
+103
+105
+Optimization Steps
+0.00
+0.25
+0.50
+0.75
+1.00
+a3 −2b (mod p = 97)
+102
+103
+104
+Optimization Steps
+0.00
+0.25
+0.50
+0.75
+1.00
+ab + a + b (mod p = 97)
+r = 0.3
+r = 0.5
+r = 0.7
+r = 0.9
+Figure 4: Test accuracy in modular polynomials (univariate terms: a2 + b2, a2 ± b, a3 ± 2b, the degree-1 with cross
+term: ab + a + b). Grokking occurs even in quadratic or cubic expressions asymmetric with input a and b.
+different types of representations. Moreover, if a pre-grokked Transformer accelerates generalization, it means
+the algorithms obtained internally would have similar properties, while the failure may hint at algorithmic
+differences.
+Figure 2 shows test accuracy in elementary arithmetic (addition, subtraction, and multiplication) with
+pre-grokked embedding and Transformer5. Because of the task simplicity, grokking always occurs among
+those operations. However, in certain combinations, pre-grokked models hinder grokking even with a r = 0.9
+fraction. For pre-grokked embedding, modular addition and subtraction accelerate grokking (Figure 2[0:2,
+0:2]), while modular multiplication and those two hurt the performances each other (+: Figure 2[2, 0] and [0,
+2], −: Figure 2[2, 1] and [1, 2]). In contrast, for pre-grokked Transformer, modular subtraction is challenging
+in both directions, even transferring subtraction models into subtraction itself (Figure 2[1, 4]). Pre-grokked
+Transformer on addition or multiplication accelerates each other (Figure 2[0, 5] and [2, 3]). Those results
+might imply that (1) while there is a similarity between the learned embeddings in addition and subtraction,
+their acquired algorithms significantly differ (Section 5.1), and that (2) multiplication requires representations
+independent of addition or subtraction but the algorithm might be transferable (Section 5.2).
+5To avoid the confusion, we will mention the sub-figures using pythonic coordinates like Figure[i, j] for row i column j.
+6
+
+[[p.7]]
+Published in Transactions on Machine Learning Research (11/2024)
+5.1
+Modular Subtraction Imposes Strong Asymmetry
+Considering the sign in trigonometric identities, Transformers should learn modular subtraction in the Fourier
+domain with trigonometric identities as the case of addition (Equation 1):
+cos(ωk(a −b −c)) = cos(ωk(a −b)) cos(ωkc) + sin(ωk(a −b)) sin(ωkc),
+and then we would anticipate similar interpretable representations to addition. However, we observe that
+the grokked models exhibit asymmetric properties for both embedding and Transformer. We transform
+the embedding into a Fourier domain along the input dimension and compute the L2 norm along other
+dimensions. In Figure 3, subtraction learns similar embedding to addition with sparse Fourier components
+(Figure 3[0, 0] and [1, 0]). On the other hand, it imposes an asymmetric neuron-logit map and norms of logits
+with cosine-biased components (Figure 3[1, 1] and [1, 2]), which may represent alternatings (a −b̸ = b −a).
+Such an asymmetry is also observed in grokked Transformers. The pre-grokked Transformer on subtraction
+could not be transferred to any downstream elementary arithmetic (Figure 2[1, :]), even subtraction itself
+(Figure 2[1, 4]), and pre-grokked models with addition or multiplication could not learn subtraction as well
+(Figure 2[:, 4]). This implies that while we could interpret subtraction as a part of addition with negative
+numbers, it is possible that the embedding and algorithm inside Transformer are quite different.
+Lastly, we examine the restricted loss and ablated loss in Appendix E, where the restricted loss is calculated
+only with the Fourier components of significant frequencies, and the ablated loss is calculated by removing a
+certain frequency from the logits. The analysis emphasizes the subtle dependency on other frequencies than
+significant ones.
+5.2
+Modular Multiplication Leverages All Frequencies
+In contrast to modular addition and subtraction, we do not attempt to fully interpret the learned model in a
+closed form or a form of pseudocode. However, following the empirical analysis in modular addition, we can
+observe that multiplication also leverages the periodicity in the Fourier domain.
+Figure 3 reveals that multiplication obtains significantly different Fourier representation from addition or
+subtraction (Figure 3[2, :]); it employs all the frequencies equally with cosine bias for both embedding and
+neuron-logit map. Surprisingly, multiplication-pre-grokked Transformer accelerates grokking in addition
+(Figure 2[2, 3]) and addition-pre-grokked Transformer (Figure 2[0, 5]) causes grokking in multiplication. This
+implies that in contrast to the asymmetry of subtraction, addition, and multiplication leverage their symmetry
+in the operations. Since the embedding of multiplication is quite different from addition and subtraction,
+it seems to be reasonable to fail to grok with addition/subtraction-pre-grokked embeddings (Figure 2[0:2,
+2] and [2, 0:2]). Moreover, we find that grokking in elementary arithmetic occurs even with frozen random
+embedding (see Appendix F; sampled from the same random seed) that does not have biased components nor
+sparsity, which also supports that some unique, non-transferable patterns are learned in grokked models.
+6
+Analysis in Polynomials
+It has been known that grokking would be less likely to occur as increasing the complexity of operators in
+general (Power et al., 2022), but the underlying reasons or conditions are still unclear. In addition to elementary
+operations, we examine the interpretable patterns of grokked models in modular polynomials. We first
+investigate the case of simple polynomials (Section 6.1), quadratic, cubic, and quartic expressions (Section 6.2).
+6.1
+Polynomials Discover Superposition of Representations for Elementary Arithmetic
+We here investigate the relatively simple polynomials that induce grokking (univariate terms: a2 + b2, a2 ± b,
+a3 ± 2b, the degree-1 with cross term: ab + a + b). In Figure 4, grokking occurs even in quadratic or cubic
+expressions asymmetric with input a and b, and suggests that the existence of symmetry or the cross term
+might be a key for occurrence.
+7
+
+[[p.8]]
+Published in Transactions on Machine Learning Research (11/2024)
+0
+10
+20
+30
+40
+50
+0.0
+0.5
+1.0
+1.5
+2.0
+a2 + b 2
+ Norm of Fourier Component
+Fourier Components of Embedding Matrix
+sin
+cos
+0
+10
+20
+30
+40
+50
+0.0
+2.5
+5.0
+7.5
+10.0
+12.5
+15.0
+17.5
+a2 + b 2
+ Norm of Fourier Component
+Fourier Components of Neuron-Logit Map
+sin
+cos
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+cos 32
+sin 36
+cos 41
+sin 45
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+cos 32
+sin 36
+cos 41
+sin 45
+a2 + b 2
+b Component
+Norms of Logits in 2D Fourier Basis
+0
+10
+20
+30
+40
+50
+0
+1
+2
+3
+4
+5
+a2 −b
+ Norm of Fourier Component
+sin
+cos
+0
+10
+20
+30
+40
+50
+0
+5
+10
+15
+20
+25
+a2 −b
+ Norm of Fourier Component
+sin
+cos
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+cos 32
+sin 36
+cos 41
+sin 45
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+cos 32
+sin 36
+cos 41
+sin 45
+a2 −b
+b Component
+0
+10
+20
+30
+40
+50
+Frequency k
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+1.2
+1.4
+ab + a + b
+ Norm of Fourier Component
+sin
+cos
+0
+10
+20
+30
+40
+50
+Frequency k
+0
+1
+2
+3
+4
+5
+ab + a + b
+ Norm of Fourier Component
+sin
+cos
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+cos 32
+sin 36
+cos 41
+sin 45
+a Component
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+cos 32
+sin 36
+cos 41
+sin 45
+ab + a + b
+b Component
+Figure 5: Frequency analysis in grokking with modular polynomials (a2 + b2, a2 −b, ab + a + b). Grokking discovers
+the superposition of frequency sparsity and bias seen in elementary arithmetic; a2 −b inherits both biased sparsity in
+subtraction and significant cosine biases in multiplication for embedding (fig[1,0]). Its neuron-logit map leverages
+addition-like sparsity (fig[1,1]).
+101
+103
+0.00
+0.25
+0.50
+0.75
+1.00
+Accuracy
+a2 −b 2 (mod p = 97)
+101
+103
+0.00
+0.25
+0.50
+0.75
+1.00
+a2 + ab + b 2 (mod p = 97)
+101
+103
+0.00
+0.25
+0.50
+0.75
+1.00a2 + ab + b 2 + a (mod p = 97)
+101
+103
+0.00
+0.25
+0.50
+0.75
+1.00
+a2 + 2ab + b 2 = (a + b)2 (mod p = 97)
+101
+103
+0.00
+0.25
+0.50
+0.75
+1.00
+(a + b)2 + a + b (mod p = 97)
+101
+103
+0.00
+0.25
+0.50
+0.75
+1.00
+(a −b)2 (mod p = 97)
+103
+105
+Optimization Steps
+0.00
+0.25
+0.50
+0.75
+1.00
+Accuracy
+a3 + ab (mod p = 97)
+103
+105
+Optimization Steps
+0.00
+0.25
+0.50
+0.75
+1.00
+a3 + ab 2 + b (mod p = 97)
+103
+105
+Optimization Steps
+0.00
+0.25
+0.50
+0.75
+1.00
+(a + b)3 (mod p = 97)
+103
+105
+Optimization Steps
+0.00
+0.25
+0.50
+0.75
+1.00
+(a −b)3 (mod p = 97)
+103
+105
+Optimization Steps
+0.00
+0.25
+0.50
+0.75
+1.00
+(a + b)4 (mod p = 97)
+103
+105
+Optimization Steps
+0.00
+0.25
+0.50
+0.75
+1.00
+(a −b)4 (mod p = 97)
+r = 0.3
+r = 0.5
+r = 0.7
+r = 0.9
+Figure 6: Test accuracy in modular polynomials with quadratic, cubic, and quartic formulas. Compared to the
+elementary arithmetic (Figure 2), these requires longer optimization steps. Transformers suffer from late generalization
+in degree-n polynomials with cross-term (a2 + ab + b2, a2 + ab + b2 + a, a3 + ab, a3 + ab2 + b). If polynomials are
+factorizable with addition (a + b) or subtraction (a −b), they are easy to grok (e.g. (a + b)2 + a + b; fig[0][4]) although
+they also have a cross term (c.f. a2 + ab + b2). Even, cubic ((a ± b)3; fig[1][2:4]) or quartic ((a ± b)4; fig[1][4:])
+expressions, grokking occurs if they are factorizable.
+Moreover, the grokked models exhibit partially-similar internal states to the one in elementary arithmetic.
+Figure 5 provides frequency analysis with modular polynomials (a2 + b2, a2 −b, ab + a + b), where grokking
+discovers superposition of representations (frequency sparsity and bias) for elementary arithmetic. For instance,
+a2 + b2 finds a cosine-biased embedding like multiplication and a sparse neuron-logit map like addition. a2 −b
+inherits both biased sparsity in subtraction and significant cosine biases in multiplication for embedding. Its
+neuron-logit map leverages addition-like sparsity. ab + a + b is similar to multiplication; leveraging biased all
+the frequencies while using sine components, because it can be factorized as (a + 1)(b + 1) −1. These trends
+are flipped between embedding and neuron-logit map. Norms of logits in 2D Fourier basis basically follow the
+trend in multiplication (Figure 5[:,2]), and especially a2 −b activates key frequency columns (Figure 5[1,2]).
+8
+
+[[p.9]]
+Published in Transactions on Machine Learning Research (11/2024)
+0
+10
+20
+30
+40
+50
+0
+1
+2
+3
+4
+a2 + ab + b 2
+ Norm of Fourier Component
+Fourier Components of Embedding Matrix
+sin
+cos
+0
+10
+20
+30
+40
+50
+0
+2
+4
+6
+8
+a2 + ab + b 2
+ Norm of Fourier Component
+Fourier Components of Neuron-Logit Map
+sin
+cos
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+cos 32
+sin 36
+cos 41
+sin 45
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+cos 32
+sin 36
+cos 41
+sin 45
+a2 + ab + b 2
+b Component
+Norms of Logits in 2D Fourier Basis
+0
+10
+20
+30
+40
+50
+0
+1
+2
+3
+4
+5
+(a + b)2
+ Norm of Fourier Component
+sin
+cos
+0
+10
+20
+30
+40
+50
+0
+2
+4
+6
+8
+10
+(a + b)2
+ Norm of Fourier Component
+sin
+cos
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+cos 32
+sin 36
+cos 41
+sin 45
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+cos 32
+sin 36
+cos 41
+sin 45
+(a + b)2
+b Component
+0
+10
+20
+30
+40
+50
+Frequency k
+0.0
+0.5
+1.0
+1.5
+2.0
+2.5
+3.0
+3.5
+(a + b)3
+ Norm of Fourier Component
+sin
+cos
+0
+10
+20
+30
+40
+50
+Frequency k
+0
+2
+4
+6
+8
+10
+(a + b)3
+ Norm of Fourier Component
+sin
+cos
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+cos 32
+sin 36
+cos 41
+sin 45
+a Component
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+cos 32
+sin 36
+cos 41
+sin 45
+(a + b)3
+b Component
+Figure 7: Frequency analysis in grokking with factorizable polynomials. Non-factorizable operation (a2 + ab + b2, fig[0,
+:]) cannot find sparse embedding representations. In contrast, factorization with elementary arithmetic accelerates
+grokking in both quadratic ((a + b)2, fig[1, :]) and cubic expression ((a + b)3, fig[2, :]) with sparse Fourier features.
+Figure 8: FFD and FCR as progress measure of grokking. The decrease of either FFD or FCR (or both) indicates the
+progress of grokking synchronizing with the test accuracy improvement. The responsible indicator depends on each
+operation. See Appendix G for the details.
+6.2
+High-Degree Factorization Allows Grokking
+Increasing the complexity of operators, we test modular polynomials with quadratic, cubic, and quartic
+formulas in Figure 6. Apparently, Transformer fails to generalize in degree-n polynomials with cross term
+(a2 + ab + b2, a2 + ab + b2 + a, a3 + ab, a3 + ab2 + b). However, if polynomials are factorizable as a product of
+addition or subtraction (in the form of (a ± b)n), they easily grok, even when they also have cross terms (e.g.,
+(a + b)2 + a + b). Besides, the sum of powers is also easy to be grokked. Even, cubic (Figure 6[1, 2:4]) or
+quartic (Figure 6[1, 4:]) expressions, grokking occurs if they are factorizable. Comparing a2 + ab + b2 and
+(a + b)2 or a2 + ab + b2 + a and (a + b)2 + a + b emphasizes the importance of factorizability for the emergence
+of grokking.
+Figure 7 analyzes the frequency components in factorizable polynomials. Non-factorizable operation (a2 +ab+
+b2) cannot find the sparse embedding representation. In contrast, factorizable operations promote grokking in
+both quadratic ((a + b)2) and cubic expression ((a + b)3) obtaining sparsity in embedding. The factorizable
+operations find more biased Fourier components than the non-factorizable ones in the neuron-logit map.
+Moreover, factorizable polynomials exhibit clear logits patterns as shown in elementary arithmetic (Figure 3),
+while non-factorizable ones only show significant norms around a constant component.
+9
+
+[[p.10]]
+Published in Transactions on Machine Learning Research (11/2024)
+101
+103
+Optimization Steps
+0.00
+0.25
+0.50
+0.75
+1.00
+Accuracy
+a + b 
+ 2a + b (mod p = 97)
+101
+103
+105
+Optimization Steps
+0.00
+0.25
+0.50
+0.75
+1.00
+a + b 
+ 2a −b (mod p = 97)
+103
+105
+Optimization Steps
+0.00
+0.25
+0.50
+0.75
+1.00
+a + b 
+ 2a + 3b (mod p = 97)
+101
+103
+105
+Optimization Steps
+0.00
+0.25
+0.50
+0.75
+1.00
+a + b 
+ 2a −3b (mod p = 97)
+101
+103
+105
+Optimization Steps
+0.00
+0.25
+0.50
+0.75
+1.00
+a ∗b 
+ ab + b (mod p = 97)
+102
+103
+104
+Optimization Steps
+0.00
+0.25
+0.50
+0.75
+1.00
+a ∗b 
+ ab −b (mod p = 97)
+Scratch
+Pre-Grokked Embedding
+Pre-Grokked Transformer
+r = 0.3
+r = 0.5
+r = 0.7
+r = 0.9
+Figure 9: Test accuracy in modular linear expression (2a±b, 2a±3b) and degree-1 polynomials with cross term (ab±b).
+Pre-grokked embedding in modular addition accelerates grokking in 2a ± b, 2a ± 3b, and pre-grokked Transformer in
+modular multiplication accelerates grokking in ab ± b, while the training from scratch could not generalize in r = 0.3.
+6.3
+FFD and FCR as Progress Measures
+As shown in Figure 8, we measure FFD and FCR in embedding layer WE for various modular operations.
+See Appendix G for the results in neuron-logit map WL.
+Elementary Arithmetic
+Addition (red) and subtraction (blue) decrease FFD and keep a high FCR,
+whereas multiplication maintains FFD as 1.0 and decreases FCR (green). In all the cases, the saturation
+of accuracy and inflection point of either FFD or FCR almost match (vertical lines). Interestingly, ab + b
+(purple) exhibits decreasing both FFD and FCR, which reflects the feature of addition and multiplication
+simultaneously.
+Sum of Powers In an +bn, FFD and FCR exhibit the same progress as multiplication, while the neuron-logit
+map has sparsity the same as addition (Appendix G). We also observe different behaviors depending on the
+parity of exponent n; FFD decreases more when n is odd (blue) and FCR drops more when n is even (red).
+Factorizable Polynomials
+(a + b)n exhibits the same trend as addition: high sparsity and balanced
+components. In contrast, the neuron-logit map behaves similarly to multiplication (Appendix G). As in the
+sum of powers, the dynamics would be different depending on the parity of exponent n; FCR significantly
+drops when n is even. In the case of non-factorizable a2 + ab + b2, FFD do not change during training, and
+the model cannot achieve late generalization.
+7
+Analysis in Transferability
+Since all the modular arithmetic has periodicity, we could hypothesize that grokked models obtain common
+features among similar operations (transferability). Furthermore, pre-grokked models in a certain task
+could promote grokking in other similar tasks because they already have a useful basis. We first test the
+transferability of pre-grokked models from elementary arithmetic to linear expressions (Section 7.1), and then
+extensively investigate it with higher-order polynomials (Section 7.2).
+7.1
+Pre-Grokked Models Accelerate Grokking in Linear Expression
+We test whether frozen pre-grokked modules in elementary arithmetic (a + b, a ∗b) are transferable to
+grokking in modular linear expression (2a ± b, 2a ± 3b, ab ± b). Those asymmetric expressions are hard to
+grok from scratch, especially if the fraction is small (r = 0.3) despite their simplicity. Figure 9 shows that
+pre-grokked embedding with addition accelerates grokking in 2a ± b, 2a ± 3b, and pre-grokked Transformer
+with multiplication does in ab ± b. These support our hypothesis and imply that in complex operations,
+internal circuits struggle with finding interpretable patterns.
+7.2
+Pre-Grokked Models May not Help Higher-Order Polynomials
+In Section 7.1, we demonstrate that pre-grokked models accelerate grokking in linear expressions. We here
+extensively test pre-grokked models in higher-order polynomials (quadratic and cubic). Table 1 shows that
+pre-grokked models could not accelerate, and they even prevent grokking in higher-order polynomials, which
+implies that pre-grokked models may not always help grokking accelerations, except for linear expressions.
+While the learned representation of polynomials seems to be a superposition of that of elementary arithmetic
+(e.g. Section 6.1), their functionalities might differ significantly.
+10
+
+[[p.11]]
+Published in Transactions on Machine Learning Research (11/2024)
+Addition (a + b)
+Multiplication (a ∗b)
+Subtraction (a −b)
+Downstream Op.
+PG-E
+PG-T
+PG-E
+PG-T
+PG-E
+PG-T
+From Scratch
+2a + b
+"
+"
+%
+"
+r = 0.4
+r = 0.7
+r = 0.5
+2a −b
+"
+"
+%
+"
+"
+r = 0.5
+r = 0.4
+2a + 3b
+"
+"
+%
+"
+r = 0.4
+%
+r = 0.4
+2a −3b
+"
+"
+%
+"
+r = 0.4
+r = 0.8
+r = 0.4
+ab + b
+%
+"
+r = 0.4
+"
+%
+r = 0.7
+r = 0.5
+ab −b
+%
+r = 0.4
+r = 0.4
+"
+%
+r = 0.7
+r = 0.5
+(a + b)2
+"
+"
+r = 0.8
+"
+"
+r = 0.9
+"
+(a −b)2
+"
+%
+r = 0.9
+%
+"
+r = 0.8
+"
+(a + b)2 + a + b
+"
+r = 0.4
+%
+"
+"
+"
+"
+a2 + ab + b2
+r = 0.9
+%
+r = 0.7
+%
+r = 0.9
+%
+r = 0.8
+a2 −b
+r = 0.4
+"
+%
+"
+r = 0.6
+r = 0.9
+r = 0.4
+a2 −b2
+r = 0.6
+r = 0.7
+r = 0.6
+r = 0.5
+r = 0.7
+r = 0.4
+"
+(a + b)3
+"
+%
+%
+%
+r = 0.6
+%
+"
+(a −b)3
+r = 0.4
+%
+%
+%
+r = 0.6
+%
+r = 0.5
+a3 + ab
+%
+%
+%
+%
+%
+%
+r = 0.9
+a3 + ab2 + b
+%
+%
+%
+%
+%
+%
+%
+Table 1: Summary of grokked modular operators with pre-grokked models (both embedding and Transformer). We
+provide the smallest train fraction where grokking happens. PG-E/T stands for pre-grokked embedding/Transformer.
+The shaded ones are the results presented in Figure 9.
+100
+101
+102
+103
+104
+Optimization Steps
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Accuracy
+a + b (mod p = 97)
+100
+101
+102
+103
+104
+Optimization Steps
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+a −b (mod p = 97)
+100
+101
+102
+103
+104
+Optimization Steps
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+a ∗b (mod p = 97)
+0
+10
+20
+30
+40
+50
+Frequency k
+0
+1
+2
+3
+4
+5
+6
+7
+Norm of Fourier Component
+Fourier Components of Embedding Matrix
+sin
+cos
+0
+10
+20
+30
+40
+50
+Frequency k
+0.0
+2.5
+5.0
+7.5
+10.0
+12.5
+15.0
+Norm of Fourier Component
+Fourier Components of Neuron-Logit Map
+sin
+cos
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+cos 32
+sin 36
+cos 41
+sin 45
+a Component
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+cos 32
+sin 36
+cos 41
+sin 45
+a + b, a −b
+b Component
+Norms of Logits in 2D Fourier Basis
+r = 0.3
+r = 0.5
+r = 0.7
+r = 0.9
+Figure 10: Test accuracy and frequency analysis in grokking with a mixture of elementary arithmetic. Co-grokking
+across different operations occurs, but it needs a larger fraction than a single task (r = 0.3 does not work).
+These ablation studies reveal that the transferability of pre-grokked embeddings and models is limited to
+specific combinations, such as from elementary arithmetic to linear expressions, and could be rarely observed
+in higher-degree expressions. From the transferability of learned representation perspective, we should note
+that there is still an analysis gap between the grokking with synthetic data and common machine learning.
+8
+Analysis in Multi-Task Training
+While previous works on grokking have only dealt with a single task during training, the application of
+Transformers such as large language models (Brown et al., 2020) is usually trained on a mixture of various
+tasks or datasets. Given the periodicity and similarity across entire modular arithmetic, we also hypothesize
+that mixing functionally similar operations in the dataset promotes grokking. To fill the gap between
+synthetic tasks and practice, we here investigate grokking on mixed datasets with addition, subtraction, and
+multiplication (Section 8.1). We also study multi-task training mixing hard and easy polynomial operations
+(Section 8.2). We prepare r = 0.3 datasets and jointly train Transformers on their mixture.
+11
+
+[[p.12]]
+Published in Transactions on Machine Learning Research (11/2024)
+100
+101
+102
+103
+104
+Optimization Steps
+0.00
+0.20
+0.40
+0.60
+0.80
+1.00
+Accuracy
+ab + b (mod p = 97)
+100
+101
+102
+103
+104
+Optimization Steps
+0.00
+0.20
+0.40
+0.60
+0.80
+1.00
+a2 + ab + b 2 (mod p = 97)
+Single-Task
+Multi-Task
+r = 0.3
+r = 0.5
+r = 0.7
+r = 0.9
+100
+101
+102
+103
+104
+Optimization Steps
+0.00
+0.20
+0.40
+0.60
+0.80
+1.00
+Accuracy
+a3 + ab (mod p = 97)
+100
+101
+102
+103
+104
+Optimization Steps
+0.00
+0.20
+0.40
+0.60
+0.80
+1.00
+a3 + ab 2 + b (mod p = 97)
+Single-Task
+Multi-Task
+r = 0.3
+r = 0.5
+r = 0.7
+r = 0.9
+Figure 11: (Left) Test accuracy in grokking with a mixture of modular polynomials ({a + b, ab + b} and {a2 + b2, a2 +
+ab + b2, (a + b)2}). The multi-task training across similar operations promotes grokking. (Right) Test accuracy in
+grokking with a mixture of modular polynomials ({(a + b)3, a3 + ab} and {(a + b)3, a3 + ab2 + b}). The multi-task
+training across similar operations promotes the improvement of test accuracy.
+8.1
+Multi-Task Mixture Discovers Coexisting Solutions
+Figure 10 reveals that co-grokking (i.e. grokking happens for all the tasks) occurs, but it requires a larger
+fraction of train dataset than a single task; for instance, r = 0.3 could not cause grokking while it does in
+Figure 2. The test accuracy of multiplication increases slower than the other two, which implies the conflict
+among different Fourier representations may affect the performance and generalization.
+For the Fourier analysis of grokked models, training with a multi-task mixture seems to discover “Pareto-
+optimal” representations for all the operations in embedding and neuron-logit map (Figure 10[1, :]). We can
+see the coexistence of component sparsity in embedding (addition), asymmetric cosine sparsity in neuron-logit
+map (subtraction), and cosine-biased components for all the frequencies (multiplication). Furthermore, the
+norms of logits in 2D Fourier basis for addition and subtraction exhibit the same patterns. This means that
+addition and subtraction can be expressed on the same representation space originally, while they find quite
+different grokked models after the single-task training.
+8.2
+Proper Multi-Task Mixture also Accelerates Grokking in Polynomials
+We also investigate the multi-task training with the mixture of polynomials; preparing the combination
+of easy and hard operations as {a + b, ab + b}, {a2 + b2, a2 + ab + b2, (a + b)2}, {(a + b)3, a3 + ab} and
+{(a + b)3, a3 + ab2 + b}. As shown in Figure 11 (left), a proper mixture of polynomials, in terms of operation
+similarity, also accelerates grokking in multi-task settings. For instance, a2+b2 and (a+b)2 help generalization
+in a2 + ab + b2. This implies that the required representations among {a2 + b2, a2 + ab + b2, (a + b)2} would
+be the same while original single-task a2 + ab + b2 fails to grok due to the difficulty in non-factorizable cross
+term. The test accuracy also improves in the cubic expression (Figure 11, right). However, it hits a plateau
+before the perfect generalization.
+The results imply that some multi-task mixtures may lead to co-grokking and accelerate generalization while
+others may not find optimal solutions. It would be an interesting future direction to further reveal the
+grokking dynamics and mechanism for multi-task training.
+9
+Conclusion
+Our empirical analysis has shed light on significant differences in internal circuits and grokking dynamics
+across modular arithmetic. The learned representations are distinct from each other depending on the type
+of mathematical expressions. and despite the periodicity of modular arithmetic itself, the distinctive Fourier
+representations are only obtained in the operations that cause grokking. While grokking can also happen
+with complex synthetic data, we find that not all the insights are related to the nature seen in practical
+models. For instance, the ablation with frozen pre-grokked modules demonstrates that the transferability
+could only be limited to the specific combination of modular operations. The functional similarity between the
+mathematical expressions may not help. In addition, some multi-operation mixtures may lead to co-grokking
+and even promote generalization while others might not reach optimal solutions. We hope our extensive
+empirical analysis encourages the community to further bridge the gap between simple synthetic data and
+the data where analytical solutions are not attainable for a better understanding of grokked internal circuits.
+12
+
+[[p.13]]
+Published in Transactions on Machine Learning Research (11/2024)
+Limitation
+We have observed all modular arithmetic operations that can cause grokking have shown
+interpretable trends with the Fourier basis. However, except for a few cases, we may not derive exact
+algorithms. It remains as future works to derive the approximate solutions covering the other modular
+operations beyond addition remain as future works. We also have examined a broader range of complex
+modular arithmetic than prior works and obtained some implications to bridge the analysis gaps between the
+synthetic and practical settings. However, our observations imply that the mechanism of grokking might not
+always share the underlying dynamics with common machine learning. Further investigations of internal
+circuits in practical models such as LLMs are important future directions.
+Acknowledgments
+We thank Tadashi Kozuno for helpful discussion on this work. HF was supported by JSPS KAKENHI Grant
+Number JP22J21582.
+References
+Ekin Akyürek, Dale Schuurmans, Jacob Andreas, Tengyu Ma, and Denny Zhou. What learning algorithm
+is in-context learning?
+investigations with linear models.
+In International Conference on Learning
+Representations, 2023.
+Boaz Barak, Benjamin L. Edelman, Surbhi Goel, Sham M. Kakade, eran malach, and Cyril Zhang. Hidden
+progress in deep learning: SGD learns parities near the computational limit. In Advances in Neural
+Information Processing Systems, 2022.
+Tom B. Brown, Benjamin Mann, Nick Ryder, Melanie Subbiah, Jared Kaplan, Prafulla Dhariwal, Arvind
+Neelakantan, Pranav Shyam, Girish Sastry, Amanda Askell, Sandhini Agarwal, Ariel Herbert-Voss, Gretchen
+Krueger, Tom Henighan, Rewon Child, Aditya Ramesh, Daniel M. Ziegler, Jeffrey Wu, Clemens Winter,
+Christopher Hesse, Mark Chen, Eric Sigler, Mateusz Litwin, Scott Gray, Benjamin Chess, Jack Clark,
+Christopher Berner, Sam McCandlish, Alec Radford, Ilya Sutskever, and Dario Amodei. Language models
+are few-shot learners. arXiv preprint arXiv:2005.14165, 2020.
+Bilal Chughtai, Lawrence Chan, and Neel Nanda. A toy model of universality: Reverse engineering how
+networks learn group operations. arXiv preprint arXiv:2302.03025, 2023.
+Arthur Conmy, Augustine N. Mavor-Parker, Aengus Lynch, Stefan Heimersheim, and Adrià Garriga-Alonso.
+Towards automated circuit discovery for mechanistic interpretability. In Thirty-seventh Conference on
+Neural Information Processing Systems, 2023.
+Xander Davies, Lauro Langosco, and David Krueger. Unifying grokking and double descent. arXiv preprint
+arXiv:2303.06173, 2023.
+Darshil Doshi, Aritra Das, Tianyu He, and Andrey Gromov.
+To grok or not to grok: Disentangling
+generalization and memorization on corrupted algorithmic datasets. arXiv preprint arXiv:2310.13061,
+2023.
+Nouha Dziri, Ximing Lu, Melanie Sclar, Xiang Lorraine Li, Liwei Jiang, Bill Yuchen Lin, Peter West, Chandra
+Bhagavatula, Ronan Le Bras, Jena D. Hwang, Soumya Sanyal, Sean Welleck, Xiang Ren, Allyson Ettinger,
+Zaid Harchaoui, and Yejin Choi. Faith and fate: Limits of transformers on compositionality. arXiv preprint
+arxiv:2305.18654, 2023.
+Nelson Elhage, Neel Nanda, Catherine Olsson, Tom Henighan, Nicholas Joseph, Ben Mann, Amanda Askell,
+Yuntao Bai, Anna Chen, Tom Conerly, Nova DasSarma, Dawn Drain, Deep Ganguli, Zac Hatfield-Dodds,
+Danny Hernandez, Andy Jones, Jackson Kernion, Liane Lovitt, Kamal Ndousse, Dario Amodei, Tom Brown,
+Jack Clark, Jared Kaplan, Sam McCandlish, and Chris Olah. A mathematical framework for transformer
+circuits. Transformer Circuits Thread, 2021. https://transformer-circuits.pub/2021/framework/index.html.
+Nelson Elhage, Tristan Hume, Catherine Olsson, Nicholas Schiefer, Tom Henighan, Shauna Kravec, Zac
+Hatfield-Dodds, Robert Lasenby, Dawn Drain, Carol Chen, Roger Grosse, Sam McCandlish, Jared Kaplan,
+Dario Amodei, Martin Wattenberg, and Christopher Olah. Toy models of superposition, 2022.
+13
+
+[[p.14]]
+Published in Transactions on Machine Learning Research (11/2024)
+Hiroki Furuta, Yutaka Matsuo, Aleksandra Faust, and Izzeddin Gur. Exposing limitations of language model
+agents in sequential-task compositions on the web. arXiv preprint arXiv:2311.18751, 2023.
+Andrey Gromov. Grokking modular arithmetic. arXiv preprint arXiv:2301.02679, 2023.
+Tanishq Kumar, Blake Bordelon, Samuel J. Gershman, and Cengiz Pehlevan. Grokking as the transition
+from lazy to rich training dynamics. arXiv preprint arXiv:2310.06110, 2023.
+Yann A. LeCun, Léon Bottou, Genevieve B. Orr, and Klaus-Robert Müller. Efficient BackProp, pp. 9–48.
+Springer Berlin Heidelberg, 2012.
+Nayoung Lee, Kartik Sreenivasan, Jason D. Lee, Kangwook Lee, and Dimitris Papailiopoulos. Teaching
+arithmetic to small transformers. arXiv preprint arxiv:2307.03381, 2023.
+Noam Levi, Alon Beck, and Yohai Bar-Sinai. Grokking in linear estimators – a solvable model that groks
+without understanding. arXiv preprint arXiv:2310.16441, 2023.
+Ziming Liu, Ouail Kitouni, Niklas Nolte, Eric J. Michaud, Max Tegmark, and Mike Williams. Towards
+understanding grokking: An effective theory of representation learning. arXiv preprint arXiv:2205.10343,
+2022.
+Ziming Liu, Eric J Michaud, and Max Tegmark.
+Omnigrok: Grokking beyond algorithmic data.
+In
+International Conference on Learning Representations, 2023a.
+Ziming Liu, Ziqian Zhong, and Max Tegmark. Grokking as compression: A nonlinear complexity perspective.
+arXiv preprint arXiv:2310.05918, 2023b.
+Ilya Loshchilov and Frank Hutter. Decoupled weight decay regularization. In International Conference on
+Learning Representations, 2019.
+Kaifeng Lyu, Jikai Jin, Zhiyuan Li, Simon S. Du, Jason D. Lee, and Wei Hu. Dichotomy of early and late
+phase implicit biases can provably induce grokking. arXiv preprint arXiv:2311.18817, 2023.
+Kevin Meng, David Bau, Alex Andonian, and Yonatan Belinkov. Locating and editing factual associations in
+gpt. arXiv preprint arXiv:2202.05262, 2023.
+William Merrill, Nikolaos Tsilivis, and Aman Shukla. A tale of two circuits: Grokking as competition of
+sparse and dense subnetworks. arXiv preprint arXiv:2303.11873, 2023.
+Jack Miller, Charles O’Neill, and Thang Bui. Grokking beyond neural networks: An empirical exploration
+with model complexity. arXiv preprint arXiv:2310.17247, 2023.
+Gouki Minegishi, Yusuke Iwasawa, and Yutaka Matsuo. Bridging Lottery ticket and Grokking: Is weight
+norm sufficient to explain delayed generalization?, 2023.
+Depen Morwani, Benjamin L. Edelman, Costin-Andrei Oncescu, Rosie Zhao, and Sham Kakade. Feature
+emergence via margin maximization: case studies in algebraic tasks. arXiv preprint arXiv:2311.07568,
+2023.
+Shikhar Murty, Pratyusha Sharma, Jacob Andreas, and Christopher D. Manning. Grokking of hierarchical
+structure in vanilla transformers. arXiv preprint arXiv:2305.18741, 2023.
+Preetum Nakkiran, Gal Kaplun, Yamini Bansal, Tristan Yang, Boaz Barak, and Ilya Sutskever. Deep double
+descent: Where bigger models and more data hurt. arXiv preprint arXiv:1912.02292, 2019.
+Neel Nanda, Lawrence Chan, Tom Lieberum, Jess Smith, and Jacob Steinhardt. Progress measures for
+grokking via mechanistic interpretability. In International Conference on Learning Representations, 2023.
+Pascal Jr. Tikeng Notsawo, Hattie Zhou, Mohammad Pezeshki, Irina Rish, and Guillaume Dumas. Predicting
+grokking long before it happens: A look into the loss landscape of models which grok. arXiv preprint
+arXiv:2306.13253, 2023.
+14
+
+[[p.15]]
+Published in Transactions on Machine Learning Research (11/2024)
+Chris Olah, Nick Cammarata, Ludwig Schubert, Gabriel Goh, Michael Petrov, and Shan Carter.
+Zoom
+in:
+An
+introduction
+to
+circuits.
+Distill,
+2020.
+doi:
+10.23915/distill.00024.001.
+https://distill.pub/2020/circuits/zoom-in.
+Catherine Olsson, Nelson Elhage, Neel Nanda, Nicholas Joseph, Nova DasSarma, Tom Henighan, Ben Mann,
+Amanda Askell, Yuntao Bai, Anna Chen, Tom Conerly, Dawn Drain, Deep Ganguli, Zac Hatfield-Dodds,
+Danny Hernandez, Scott Johnston, Andy Jones, Jackson Kernion, Liane Lovitt, Kamal Ndousse, Dario
+Amodei, Tom Brown, Jack Clark, Jared Kaplan, Sam McCandlish, and Chris Olah. In-context learning and
+induction heads. Transformer Circuits Thread, 2022. https://transformer-circuits.pub/2022/in-context-
+learning-and-induction-heads/index.html.
+Alethea Power, Yuri Burda, Harri Edwards, Igor Babuschkin, and Vedant Misra. Grokking: Generalization
+beyond overfitting on small algorithmic datasets. arXiv preprint arXiv:2201.02177, 2022.
+Noa Rubin, Inbar Seroussi, and Zohar Ringel. Droplets of good representations: Grokking as a first order
+phase transition in two layer networks. arXiv preprint arXiv:2310.03789, 2023.
+Aaditya K. Singh, Ted Moskovitz, Felix Hill, Stephanie C. Y. Chan, and Andrew M. Saxe. What needs to go
+right for an induction head? a mechanistic study of in-context learning circuits and their formation. arXiv
+preprint arxiv:2404.07129, 2024.
+Dashiell Stander, Qinan Yu, Honglu Fan, and Stella Biderman. Grokking group multiplication with cosets.
+arXiv preprint arXiv:2312.06581, 2023.
+Zhiquan Tan and Weiran Huang. Understanding grokking through a robustness viewpoint. arXiv preprint
+arXiv:2311.06597, 2023.
+Vimal Thilak, Etai Littwin, Shuangfei Zhai, Omid Saremi, Roni Paiss, and Joshua Susskind. The slingshot
+mechanism: An empirical study of adaptive optimizers and the grokking phenomenon. arXiv preprint
+arXiv:2206.04817, 2022.
+Vikrant Varma, Rohin Shah, Zachary Kenton, János Kramár, and Ramana Kumar. Explaining grokking
+through circuit efficiency. arXiv preprint arXiv:2309.02390, 2023.
+Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N. Gomez, Lukasz Kaiser,
+and Illia Polosukhin. Attention is all you need. arXiv preprint arXiv:1706.03762, 2017.
+Jesse Vig, Sebastian Gehrmann, Yonatan Belinkov, Sharon Qian, Daniel Nevo, Yaron Singer, and Stuart
+Shieber. Investigating gender bias in language models using causal mediation analysis. In H. Larochelle,
+M. Ranzato, R. Hadsell, M.F. Balcan, and H. Lin (eds.), Advances in Neural Information Processing
+Systems, 2020.
+Jason Wei, Yi Tay, Rishi Bommasani, Colin Raffel, Barret Zoph, Sebastian Borgeaud, Dani Yogatama,
+Maarten Bosma, Denny Zhou, Donald Metzler, Ed H. Chi, Tatsunori Hashimoto, Oriol Vinyals, Percy
+Liang, Jeff Dean, and William Fedus.
+Emergent abilities of large language models.
+arXiv preprint
+arXiv:2206.08853, 2022.
+Zhiwei Xu, Yutong Wang, Spencer Frei, Gal Vardi, and Wei Hu. Benign overfitting and grokking in relu
+networks for xor cluster data. arXiv preprint arXiv:2310.02541, 2023.
+Fred Zhang and Neel Nanda. Towards best practices of activation patching in language models: Metrics and
+methods. arXiv preprint arXiv:2309.16042, 2024.
+Ziqian Zhong, Ziming Liu, Max Tegmark, and Jacob Andreas. The clock and the pizza: Two stories in
+mechanistic explanation of neural networks. In Neural Information Processing Systems, 2023.
+Bojan Žunkovič and Enej Ilievski. Grokking phase transitions in learning local rules with gradient descent.
+arXiv preprint arXiv:2210.15435, 2022.
+15
+
+[[p.16]]
+Published in Transactions on Machine Learning Research (11/2024)
+Appendix
+A
+Mathematical Description of Transformer
+In this section, we describe the structure of causal Transformer in our work, loosely following the notation of
+Elhage et al. (2021).
+As defined in Section 3, we define embedding matrix as WE, query, key, and value matrices of j-th head in the
+attention layer as W j
+Q, W j
+K, W j
+V . The input and output layer at the MLP block is denoted as Win, Wout, and
+the unembedding matrix is denoted as WU. We use ReLU for the activation functions and remove positional
+embedding, layer normalization, and bias terms for all the layers.
+We also denote the token (one-hot representation of integers) in position i as ti, the initial residual stream
+on i-th token as x(0)
+i , causal attention scores from the last tokens (t2, because the context length is 3) to
+all previous tokens at j-th head as Aj, the attention output at j-th head as W j
+O, the residual stream after
+the attention layer on the final token as x(1), the neuron activations in the MLP block as “MLP”, and the
+final residual stream on the final token as x(2). “Logits” represents the logits on the final token since we only
+consider the loss from it.
+We can formalize the logit calculation via the following equations.
+• Embedding: x(0)
+i
+= WEti
+• Attention score: Aj = softmax(x(0)T
+W j
+K
+T
+W j
+Qx(0)
+2 )
+• Attention block: x(1) = x(0)
+2
++ P
+j W j
+OW j
+V (x(0)Aj)
+• MLP activations: MLP = ReLU(Winx(1))
+• MLP block: x(2) = WoutMLP + x(1)
+• Logits: WUx(2)
+Note that these focus on the operations for the representation from the final token x(0)
+2
+and the above reflects
+the causal modeling. Following the discussion in Nanda et al. (2023), we ignore the residual connection and
+investigate the neuron logit map WL = WUWout as a dominant part to decide the logits.
+16
+
+[[p.17]]
+Published in Transactions on Machine Learning Research (11/2024)
+B
+Example Python Code for Discrete Fourier Transform
+In this section, we provide the example Python code to analyze the weights with discrete Fourier transform,
+as done in Section 5 and 6.
+1
+# Import
+necessary
+libraries
+2
+import
+torch
+3
+import
+numpy as np
+4
+import
+pandas as pd
+5
+6
+# Define
+useful
+functions
+7
+def
+to_numpy(tensor , flat=False):
+8
+if type(tensor) != torch.Tensor:
+9
+return
+tensor
+10
+if flat:
+11
+return
+tensor.flatten ().detach ().cpu ().numpy ()
+12
+else:
+13
+return
+tensor.detach ().cpu().numpy ()
+14
+15
+def
+melt(tensor):
+16
+arr = to_numpy(tensor)
+17
+n = arr.ndim
+18
+grid = np.ogrid[tuple(map(slice , arr.shape))]
+19
+out = np.empty(arr.shape + (n+1,), dtype=np. result_type (arr.dtype , int))
+20
+offset = 1
+21
+22
+for i in range(n):
+23
+out [... , i+offset] = grid[i]
+24
+out [... ,
+-1+ offset] = arr
+25
+out.shape = (-1, n+1)
+26
+27
+df = pd.DataFrame(out , columns =[’value ’]+[ str(i)
+28
+for i in range(n)], dtype=float)
+29
+return df. convert_dtypes ([ float ]+[ int ]*n)
+30
+31
+n_op = 5
+32
+p = 97
+33
+model = Transformer ()
+34
+35
+# Compute
+Fourier
+basis
+36
+fourier_basis = []
+37
+fourier_basis .append(torch.ones(p)/np.sqrt(p))
+38
+for i in range (1, p//2 +1):
+39
+fourier_basis .append(torch.cos (2* torch.pi*torch.arange(p)*i/p))
+40
+fourier_basis .append(torch.sin (2* torch.pi*torch.arange(p)*i/p))
+41
+fourier_basis [-2] /=
+fourier_basis [ -2]. norm ()
+42
+fourier_basis [-1] /=
+fourier_basis [ -1]. norm ()
+43
+fourier_basis = torch.stack(fourier_basis , dim =0)
+44
+45
+# Extract
+the
+embedding
+weights
+from
+Transformer
+46
+W_E = model.embed.W_E[:, :-n_op]
+47
+# Extract
+the neuron -logit
+map
+weights
+from
+Transformer
+48
+W_out = model.blocks [0]. mlp.W_out
+49
+W_U = model.unembed.W_U[:, :-n_op ].T
+50
+W_L = W_U @ W_out
+51
+52
+group_labels = {0: ’sin’, 1: ’cos’}
+53
+54
+# Appy
+discrete
+Fourier
+transform
+to
+embedding
+55
+fourier_embed_in = (W_E @ fourier_basis .T).norm(dim =0)
+56
+cos_sin_embed_in = torch.stack ([ fourier_embed_in [1::2] ,
+fourier_embed_in [2::2]])
+57
+df_in = melt( cos_sin_embed_in )
+58
+df_in[’Trig ’] = df_in[’0’].map(lambda x: group_labels [x])
+59
+# Label
+the
+norm of
+Fouier
+components
+60
+norm_in = {’sin ’: df_in[’value ’][ df_in[’Trig ’]== ’sin ’], ’cos ’: df_in[’value ’][ df_in[’Trig ’]== ’cos ’]}
+61
+62
+# Appy
+discrete
+Fourier
+transform
+to neuron
+logit
+map
+63
+fourier_embed_out = ( fourier_basis @ W_L).norm(dim =1)
+64
+cos_sin_embed_out = torch.stack ([ fourier_embed_out [1::2] ,
+fourier_embed_out [2::2]])
+65
+df_out = melt( cos_sin_embed_out )
+66
+df_out[’Trig ’] = df_out[’0’].map(lambda x: group_labels [x])
+67
+# Label
+the
+norm of
+Fouier
+components
+68
+norm_out = {’sin’: df_out[’value ’][ df_out[’Trig ’]==’sin ’], ’cos ’: df_out[’value ’][ df_out[’Trig ’]== ’cos’]}
+17
+
+[[p.18]]
+Published in Transactions on Machine Learning Research (11/2024)
+C
+Experimental Details
+We summarize the hyper-parameters for the experiments (dimension in Transformers, optimizers, etc.) in
+Table 2. We provide the code in supplementary material.
+Name
+Value
+Mod p
+97
+Epochs
+1e6
+Optimizer
+AdamW (Loshchilov & Hutter, 2019)
+Learning Rate
+0.001
+AdamW Betas
+(0.9, 0.98)
+Weight Decay λ
+1.0
+Batch Size
+(Full batch)
+Max Optimization Steps
+3e5
+Number of Seeds
+3
+Embedding Dimension demb
+128
+MLP Dimension dmlp
+512
+Number of Heads
+4
+Head Dimension
+32
+Number of Layers
+1
+Activation
+ReLU
+Layer Normalization
+False
+Bias Term in Weight Matrix
+False
+Weight Initialization
+N(0,
+1
+√dout
+)
+Vocabulary Size p′
+p + nop (including operation tokens)
+Context Length
+3
+Table 2: Hyper-parameters for the grokking experiments. We follow the previous works (Power et al., 2022; Nanda
+et al., 2023; Zhong et al., 2023).
+D
+Terminology for Mathematical Expressions
+As a reference, we summarize the terminology for mathematical expressions in Table 3.
+Term
+Expressions
+Modular Arithmetic
+(a ◦b) % p = c
+Addition
+a + b
+Subtraction
+a −b
+Multiplication
+a ∗b
+Elementary Arithmetic
+all the above (+, −, ∗)
+Polynomials
+a2 + b2, a3 + ab, (a + b)4, ... (including all the below)
+Linear Expression (degree-1)
+2a −b, 2a + 3b, ab + b, ...
+Cross Term
+ab, ab2, ...
+Quadratic Expression (degree-2)
+(a ± b)2, a2 + ab, a2 −b
+Cubic Expression (degree-3)
+(a ± b)3, ...
+Quartic Expression (degree-4)
+(a ± b)4, ...
+Factorizable Polynomials
+(a ± b)n, (a ± b)n ± P(a ± b)k (n = 2, 3, ..., k < n)
+Polynomials with Cross Term
+a2 + ab + b2, a3 + ab2 + b, ...
+(Non-Factorizable Polynomials)
+Sum of Powers
+an + bn (n = 2, 3, ...)
+Table 3: Terminology for mathematical expressions in this paper.
+18
+
+[[p.19]]
+Published in Transactions on Machine Learning Research (11/2024)
+E
+Analysis of Restricted Loss in Modular Subtraction
+In Figure 12, we test the restricted loss and ablated loss, the metrics proposed by Nanda et al. (2023), where
+the restricted loss is calculated only with the Fourier components of key frequencies, and the ablated loss is
+calculated by removing a certain frequency from the logits. The results show that modular subtraction has
+several dependent frequencies, which cause worse restricted loss if ablated, while they are not key frequencies
+(we set the threshold to ∆L > 1e −9). Those dependent frequencies are not observed in modular addition.
+Moreover, the restricted loss for modular subtraction significantly gets worse than the original loss, which
+also emphasizes the subtle dependency on other frequency components.
+Moreover, we extensively evaluate the relationships between loss and Fourier components. We here decompose
+the logits as follows:
+Logits = (Logits from key frequencies) + (Logits from non-key frequencies) + (Logits from residuals),
+where logits from residuals are estimated by subtracting logits of all the frequencies from the raw logits.
+The results are presented in Table 4. In modular addition, we find that key frequencies contribute to the
+prediction and non-key frequencies only have a negligible effect on the loss (e.g. train loss v.s. ablation
+(d), restricted loss v.s. ablation (c)). The residuals actually hinder prediction accuracy (e.g., train loss
+v.s. ablation (c)). In modular subtraction, any ablations drop the performance and all the components
+contribute to the predictions, which implies that the grokked models in modular subtraction have informative
+representations to some degree over all the frequencies, even residuals in the logits.
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+Restrict
+Original
+10
+9
+10
+7
+10
+5
+10
+3
+10
+1
+log Loss
+Loss after Ablating Frequencies (Addition)
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+Restrict
+Original
+ωk
+10
+9
+10
+7
+10
+5
+10
+3
+10
+1
+log Loss
+Loss after Ablating Frequencies (Subtraction)
+Key Freq
+Dependent Freq
+Other Freq
+Restricted Loss
+Original Loss
+Figure 12: Loss of Transformer when ablating each frequency (k = 1, ..., 48) and everything except for the key
+frequencies (restricted loss). In modular subtraction, we find several dependent frequencies (orange), which cause
+worse restricted loss if ablated while they are not key frequencies.
+Logits
+Loss (↓)
+Key Freq.
+Non-key Freq.
+Residuals
+Add (+)
+Sub (−)
+Train Loss
+"
+"
+"
+1.008e-7
+1.336e-7
+Restricted Loss
+"
+4.985e-8
+7.141e-1
+Ablation (a)
+"
+4.576
+7.741
+(b)
+"
+5.385
+2.179e+1
+(c)
+"
+"
+4.989e-8
+5.582e-1
+(d)
+"
+"
+1.015e-7
+5.348e-6
+(e)
+"
+"
+5.383
+2.188e+1
+Table 4: Loss of Transformer when ablating the components of key frequencies, non-key frequencies, and residuals,
+from the logits.
+19
+
+[[p.20]]
+Published in Transactions on Machine Learning Research (11/2024)
+F
+Grokking with Frozen Random Embedding
+We here show that even if the sparsity and non-trivial biases are not realizable in embedding, grokking could
+occur in Figure 13. In this experiment, we initialize embedding weights from Gaussian distribution, where
+the mean is 0 and the standard deviation is
+1
+√dout
+(LeCun et al., 2012), and then freeze them not allowing
+any parameter updates during training. Even with the restricted capacity, the models exhibit grokking in
+elementary arithmetic.
+0
+10
+20
+30
+40
+50
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+1.2
+a + b
+ Norm of Fourier Component
+Fourier Components of Embedding Matrix
+sin
+cos
+0
+10
+20
+30
+40
+50
+0
+10
+20
+30
+40
+50
+a + b
+ Norm of Fourier Component
+Fourier Components of Neuron-Logit Map
+sin
+cos
+102
+103
+104
+Optimization Steps
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Accuracy
+a + b (mod p = 97)
+0
+10
+20
+30
+40
+50
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+1.2
+a −b
+ Norm of Fourier Component
+sin
+cos
+0
+10
+20
+30
+40
+50
+0
+10
+20
+30
+40
+50
+60
+70
+80
+a −b
+ Norm of Fourier Component
+sin
+cos
+102
+103
+104
+Optimization Steps
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Accuracy
+a −b (mod p = 97)
+0
+10
+20
+30
+40
+50
+Frequency k
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+1.2
+a ∗b
+ Norm of Fourier Component
+sin
+cos
+0
+10
+20
+30
+40
+50
+Frequency k
+0
+2
+4
+6
+8
+10
+12
+14
+16
+a ∗b
+ Norm of Fourier Component
+sin
+cos
+102
+103
+104
+Optimization Steps
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Accuracy
+a ∗b (mod p = 97)
+r = 0.3
+r = 0.5
+r = 0.7
+r = 0.9
+Figure 13: Test accuracy with elementary arithmetic from random embedding. Grokking can occur even using frozen
+random embedding, while unembedding obtains similar Fourier representation as discussed in Section 5.
+20
+
+[[p.21]]
+Published in Transactions on Machine Learning Research (11/2024)
+G
+FFD and FCR in Neuron-Logit Map
+Figure 14 presents our progress measures: FFD and FCR in neuron-logit map WL. For elementary arithmetic
+operators, the dynamics seem to be the same as seen in embedding (Figure 8). This might be due to the
+similarity of embedding and neuron-logit map (Figure 3). For sum of powers (an + bn) and the factorizable
+((a + b)n) behaves differently from embedding (Figure 8). The sum of powers decreases FFD while keeping
+FCR relatively higher. The factorizable polynomials maintain both FFD and FCR relatively higher. This
+might be due to the representation asymmetry between embedding and neuron-logit map in polynomials
+(Figure 7).
+Figure 14: FFD and FCR in neuron-logit map for each operation (a + b, a −b, a ∗b, ab + b, an + bn, (a + b)n).
+H
+Detailed Analysis on FFD and FCR
+In this section, we provide experiments to measure the FCR and FFD with different train dataset fractions r
+or threshold η. As shown in Figure 15 (above), if we change the dataset ratio, the needed optimization steps
+to be grokked are also changed, and the inflection point of the corresponding progress measure is changed too.
+For instance, when we change r = 0.3 with r = 0.5 in a + b and a −b, the decrease of FFD is also accelerated
+along with the increase of test accuracy. We also observe that if the grokking does not happen, the progress
+measure does not exhibit the change, such as the case of FFD in ab + b with r = 0.3.
+As for different threshold η, Figure 16 demonstrates that lower η delays the decrease of the metrics in contrast
+to the progress of grokking; for instance, the decrease of the metrics starts after test accuracy reaches 1.0 (in
+the case of a + b, a −b, ab + b). On the other hand, larger η results in too fast convergence. Based on those
+observations, we have set η = 0.5 in this paper.
+0
+2500
+5000
+Optimization Steps
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+FFD(a + b)
+0
+5000
+10000
+15000
+20000
+Optimization Steps
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+FFD(a −b)
+0
+2500
+5000
+Optimization Steps
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+FFD(ab)
+0
+10000
+20000
+30000
+Optimization Steps
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+FFD(ab + b)
+0
+2500
+5000
+Optimization Steps
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+FCR(a + b)
+0
+5000
+10000
+15000
+20000
+Optimization Steps
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+FCR(a −b)
+0
+2500
+5000
+Optimization Steps
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+FCR(ab)
+0
+10000
+20000
+30000
+Optimization Steps
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+FCR(ab + b)
+FFD/FCR
+Test Accuracy
+r = 0.3
+r = 0.5
+r = 0.7
+r = 0.9
+Figure 15: FFD and FCR in embedding for each operation (a + b, a −b, a ∗b, ab + b) with different r.
+21
+
+[[p.22]]
+Published in Transactions on Machine Learning Research (11/2024)
+0
+2500
+5000
+7500
+10000
+Optimization Steps
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+FFD(a + b)
+0
+10000
+20000
+30000
+Optimization Steps
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+FFD(a −b)
+0
+2500
+5000
+7500
+10000
+Optimization Steps
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+FFD(ab)
+0
+10000
+20000
+30000
+Optimization Steps
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+FFD(ab + b)
+FFD
+Test Accuracy
+η = 0.1
+η = 0.3
+η = 0.5
+η = 0.7
+η = 0.9
+Figure 16: FFD in embedding for each operation (a + b, a −b, a ∗b, ab + b) with different threshold η.
+I
+Summary of Grokked Modular Operators
+Table 5 summarizes if each modular operator can cause grokking in r = 0.3 or not. We provide the best test
+accuracy if they do not grok.
+Elementary Arithmetic
+Linear Expression
+Fraction
+a + b
+a −b
+a ∗b
+2a + b
+a + b →2a + b
+2a −b
+a + b →2a −b
+2a + 3b
+a + b →2a + 3b
+2a −3b
+a + b →2a −3b
+r = 0.3
+"
+"
+"
+3.1%
+"
+2.5%
+"
+3.3%
+"
+3.7%
+"
+r = 0.4
+"
+"
+"
+9.0%
+"
+"
+"
+"
+"
+"
+"
+r = 0.5
+"
+"
+"
+"
+"
+"
+"
+"
+"
+"
+"
+r = 0.6
+"
+"
+"
+"
+"
+"
+"
+"
+"
+"
+"
+r = 0.7
+"
+"
+"
+"
+"
+"
+"
+"
+"
+"
+"
+r = 0.8
+"
+"
+"
+"
+"
+"
+"
+"
+"
+"
+"
+r = 0.9
+"
+"
+"
+"
+"
+"
+"
+"
+"
+"
+"
+Cross Term (Degree-1)
+Univariate Terms
+ab + a + b
+ab + b
+a ∗b →ab + b
+ab −b
+a ∗b →ab −b
+a2 + b
+a2 −b
+a3 + 2b
+a3 −2b
+r = 0.3
+"
+6.1%
+"
+5.6%
+"
+"
+9.5%
+"
+"
+r = 0.4
+"
+9.7%
+"
+10%
+"
+"
+"
+"
+"
+r = 0.5
+"
+"
+"
+"
+"
+"
+"
+"
+"
+r = 0.6
+"
+"
+"
+"
+"
+"
+"
+"
+"
+r = 0.7
+"
+"
+"
+"
+"
+"
+"
+"
+"
+r = 0.8
+"
+"
+"
+"
+"
+"
+"
+"
+"
+r = 0.9
+"
+"
+"
+"
+"
+"
+"
+"
+"
+Cross Term (Degree-n)
+Sum of Powers
+Fraction
+a2 + ab + b2
+a2 + ab + b2 + a
+a3 + ab
+a3 + ab2 + b
+a2 + b2
+a2 −b2
+a3 + b3
+a4 + b4
+a5 + b5
+a6 + b6
+a7 + b7
+r = 0.3
+34%
+4.8%
+4.9%
+4.0%
+"
+"
+"
+"
+"
+"
+"
+r = 0.4
+47%
+8.2%
+9.4%
+7.8%
+"
+"
+"
+"
+"
+"
+"
+r = 0.5
+56%
+10%
+11%
+10%
+"
+"
+"
+"
+"
+"
+"
+r = 0.6
+65%
+13%
+13%
+12%
+"
+"
+"
+"
+"
+"
+"
+r = 0.7
+74%
+17%
+14%
+13%
+"
+"
+"
+"
+"
+"
+"
+r = 0.8
+"
+42%
+16%
+15%
+"
+"
+"
+"
+"
+"
+"
+r = 0.9
+"
+67%
+"
+18%
+"
+"
+"
+"
+"
+"
+"
+Factorizable
+Fraction
+(a + b)2
+(a + b)2 + a + b
+a2 −b2
+(a −b)2
+(a + b)3
+(a −b)3
+(a + b)4
+(a −b)4
+(a + b)5
+(a + b)6
+(a + b)7
+r = 0.3
+"
+"
+"
+"
+"
+5.9%
+"
+85%
+"
+"
+"
+r = 0.4
+"
+"
+"
+"
+"
+12%
+"
+91%
+"
+"
+"
+r = 0.5
+"
+"
+"
+"
+"
+"
+"
+91%
+"
+"
+"
+r = 0.6
+"
+"
+"
+"
+"
+"
+"
+92%
+"
+"
+"
+r = 0.7
+"
+"
+"
+"
+"
+"
+"
+"
+"
+"
+"
+r = 0.8
+"
+"
+"
+"
+"
+"
+"
+"
+"
+"
+"
+r = 0.9
+"
+"
+"
+"
+"
+"
+"
+"
+"
+"
+"
+Table 5: Summary of grokked modular operators tested in this paper (p = 97). We provide the best test accuracy if
+the operator does not cause grokking.
+22
+
+[[p.23]]
+Published in Transactions on Machine Learning Research (11/2024)
+J
+Analysis on Grokking with Different Modulo p
+J.1
+Periodic Patterns in Fourier Components are Common Characteristics
+We here provide the ablation study with different modulo p = 59, 113 (from Figure 17 to Figure 21). These
+results show that, basically, our findings and observed trends in the main text (done with p = 97) can be seen
+in different modulo p as well. The periodic patterns in Fourier components can be common characteristics
+among different p in most cases.
+100
+101
+102
+103
+104
+0.00
+0.25
+0.50
+0.75
+1.00
+Accuracy
+a + b (mod p = 59)
+100
+101
+102
+103
+104
+0.00
+0.25
+0.50
+0.75
+1.00
+a −b (mod p = 59)
+100
+101
+102
+103
+104
+0.00
+0.25
+0.50
+0.75
+1.00
+a ∗b (mod p = 59)
+100
+101
+102
+103
+104
+0.00
+0.25
+0.50
+0.75
+1.00
+a2 + b 2 (mod p = 59)
+100
+101
+102
+103
+104
+0.00
+0.25
+0.50
+0.75
+1.00
+a2 −b (mod p = 59)
+100
+101
+102
+103
+104
+0.00
+0.25
+0.50
+0.75
+1.00
+ab + a + b (mod p = 59)
+100
+101
+102
+103
+104
+Optimization Steps
+0.00
+0.25
+0.50
+0.75
+1.00
+Accuracy
+a + b (mod p = 113)
+100
+101
+102
+103
+104
+Optimization Steps
+0.00
+0.25
+0.50
+0.75
+1.00
+a −b (mod p = 113)
+100
+101
+102
+103
+104
+Optimization Steps
+0.00
+0.25
+0.50
+0.75
+1.00
+ab (mod p = 113)
+100
+101
+102
+103
+104
+Optimization Steps
+0.00
+0.25
+0.50
+0.75
+1.00
+a2 + b 2 (mod p = 113)
+100
+101
+102
+103
+104
+Optimization Steps
+0.00
+0.25
+0.50
+0.75
+1.00
+a2 −b (mod p = 113)
+100
+101
+102
+103
+104
+Optimization Steps
+0.00
+0.25
+0.50
+0.75
+1.00
+ab + a + b (mod p = 113)
+r = 0.3
+r = 0.5
+r = 0.7
+r = 0.9
+Figure 17: Test accuracy with different modulo p ∈{59, 113} (a + b, a −b, a ∗b, a2 + b2, a2 −b, ab + a + b).
+0
+5
+10
+15
+20
+25
+30
+0
+1
+2
+3
+4
+a + b
+ Norm of Fourier Component
+Fourier Components of Embedding Matrix
+sin
+cos
+0
+5
+10
+15
+20
+25
+30
+0.0
+2.5
+5.0
+7.5
+10.0
+12.5
+15.0
+17.5
+a + b
+ Norm of Fourier Component
+Fourier Components of Neuron-Logit Map
+sin
+cos
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+a + b
+b Component
+Norms of Logits in 2D Fourier Basis
+0
+5
+10
+15
+20
+25
+30
+0
+1
+2
+3
+4
+a −b
+ Norm of Fourier Component
+sin
+cos
+0
+5
+10
+15
+20
+25
+30
+0
+5
+10
+15
+20
+25
+a −b
+ Norm of Fourier Component
+sin
+cos
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+a −b
+b Component
+0
+5
+10
+15
+20
+25
+30
+Frequency k
+0.00
+0.25
+0.50
+0.75
+1.00
+1.25
+1.50
+1.75
+a ∗b
+ Norm of Fourier Component
+sin
+cos
+0
+5
+10
+15
+20
+25
+30
+Frequency k
+0
+1
+2
+3
+4
+5
+6
+a ∗b
+ Norm of Fourier Component
+sin
+cos
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+a Component
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+a ∗b
+b Component
+Figure 18: Frequency analysis in grokking with modulo p = 59 (a + b, a −b, a ∗b).
+23
+
+[[p.24]]
+Published in Transactions on Machine Learning Research (11/2024)
+0
+20
+40
+0
+1
+2
+3
+4
+a + b
+ Norm of Fourier Component
+Fourier Components of Embedding Matrix
+sin
+cos
+0
+20
+40
+0
+5
+10
+15
+20
+a + b
+ Norm of Fourier Component
+Fourier Components of Neuron-Logit Map
+sin
+cos
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+cos 32
+sin 36
+cos 41
+sin 45
+cos 50
+sin 54
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+cos 32
+sin 36
+cos 41
+sin 45
+cos 50
+sin 54
+a + b
+b Component
+Norms of Logits in 2D Fourier Basis
+0
+20
+40
+0
+1
+2
+3
+4
+a −b
+ Norm of Fourier Component
+sin
+cos
+0
+20
+40
+0
+5
+10
+15
+20
+25
+a −b
+ Norm of Fourier Component
+sin
+cos
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+cos 32
+sin 36
+cos 41
+sin 45
+cos 50
+sin 54
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+cos 32
+sin 36
+cos 41
+sin 45
+cos 50
+sin 54
+a −b
+b Component
+0
+20
+40
+Frequency k
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+1.2
+1.4
+a ∗b
+ Norm of Fourier Component
+sin
+cos
+0
+20
+40
+Frequency k
+0
+1
+2
+3
+4
+5
+6
+7
+a ∗b
+ Norm of Fourier Component
+sin
+cos
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+cos 32
+sin 36
+cos 41
+sin 45
+cos 50
+sin 54
+a Component
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+cos 32
+sin 36
+cos 41
+sin 45
+cos 50
+sin 54
+a ∗b
+b Component
+Figure 19: Frequency analysis in grokking with modulo p = 113 (a + b, a −b, a ∗b).
+0
+5
+10
+15
+20
+25
+30
+0.0
+0.5
+1.0
+1.5
+2.0
+a2 + b 2
+ Norm of Fourier Component
+Fourier Components of Embedding Matrix
+sin
+cos
+0
+5
+10
+15
+20
+25
+30
+0
+2
+4
+6
+8
+10
+12
+14
+a2 + b 2
+ Norm of Fourier Component
+Fourier Components of Neuron-Logit Map
+sin
+cos
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+a2 + b 2
+b Component
+Norms of Logits in 2D Fourier Basis
+0
+5
+10
+15
+20
+25
+30
+0
+1
+2
+3
+4
+a2 −b
+ Norm of Fourier Component
+sin
+cos
+0
+5
+10
+15
+20
+25
+30
+0.0
+2.5
+5.0
+7.5
+10.0
+12.5
+15.0
+a2 −b
+ Norm of Fourier Component
+sin
+cos
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+a2 −b
+b Component
+0
+5
+10
+15
+20
+25
+30
+Frequency k
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+1.2
+1.4
+ab + a + b
+ Norm of Fourier Component
+sin
+cos
+0
+5
+10
+15
+20
+25
+30
+Frequency k
+0
+1
+2
+3
+4
+5
+6
+ab + a + b
+ Norm of Fourier Component
+sin
+cos
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+a Component
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+ab + a + b
+ Norm of Fourier Component
+Figure 20: Frequency analysis in grokking with modulo p = 59 (a2 + b2, a2 −b, ab + a + b).
+24
+
+[[p.25]]
+Published in Transactions on Machine Learning Research (11/2024)
+0
+20
+40
+0.00
+0.25
+0.50
+0.75
+1.00
+1.25
+1.50
+1.75
+a2 + b 2
+ Norm of Fourier Component
+Fourier Components of Embedding Matrix
+sin
+cos
+0
+20
+40
+0.0
+2.5
+5.0
+7.5
+10.0
+12.5
+15.0
+17.5
+a2 + b 2
+ Norm of Fourier Component
+Fourier Components of Neuron-Logit Map
+sin
+cos
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+cos 32
+sin 36
+cos 41
+sin 45
+cos 50
+sin 54
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+cos 32
+sin 36
+cos 41
+sin 45
+cos 50
+sin 54
+a2 + b 2
+b Component
+Norms of Logits in 2D Fourier Basis
+0
+20
+40
+0
+1
+2
+3
+4
+a2 −b
+ Norm of Fourier Component
+sin
+cos
+0
+20
+40
+0
+5
+10
+15
+20
+25
+a2 −b
+ Norm of Fourier Component
+sin
+cos
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+cos 32
+sin 36
+cos 41
+sin 45
+cos 50
+sin 54
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+cos 32
+sin 36
+cos 41
+sin 45
+cos 50
+sin 54
+a2 −b
+b Component
+0
+20
+40
+Frequency k
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+1.2
+1.4
+ab + a + b
+ Norm of Fourier Component
+sin
+cos
+0
+20
+40
+Frequency k
+0
+1
+2
+3
+4
+5
+6
+7
+ab + a + b
+ Norm of Fourier Component
+sin
+cos
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+cos 32
+sin 36
+cos 41
+sin 45
+cos 50
+sin 54
+a Component
+Const
+cos 5
+sin 9
+cos 14
+sin 18
+cos 23
+sin 27
+cos 32
+sin 36
+cos 41
+sin 45
+cos 50
+sin 54
+ab + a + b
+ Norm of Fourier Component
+Figure 21: Frequency analysis in grokking with modulo p = 113 (a2 + b2, a2 −b, ab + a + b).
+J.2
+Grokking Can be a Function of Modulo p
+In addition to mathematical operation and dataset fraction, grokking can be a function of modulo p. Figure 22
+shows that p = 97 causes grokking with a3 + ab, while p = 59 and p = 113 do not. Surprisingly, p = 59 has
+fewer combinations than p = 97, but p = 59 does not generalize to the test set even with r = 0.9. The results
+suggest that we might need to care about the choice of p for grokking analysis.
+100
+101
+102
+103
+104
+Optimization Steps
+0.00
+0.25
+0.50
+0.75
+1.00
+Accuracy
+a3 + ab (mod p = 59, 97, 113)
+p = 59 (r = 0.9)
+p = 97 (r = 0.9)
+p = 113 (r = 0.9)
+Figure 22: Test accuracy in grokking with a3 + ab (r = 0.9). p = 97 only causes grokking among {59, 97, 113}.
+25
+
+[[p.26]]
+Published in Transactions on Machine Learning Research (11/2024)
+K
+Dataset Distribution Does not Have Significant Effects
+One possible hypothesis why some modular polynomials are hard to generalize is that some polynomials bias
+the label distribution in the dataset. To examine this hypothesis, we calculate several statistics on label
+distribution in the dataset. We first randomly split train and test dataset (r = 0.3), and get categorical
+label distributions. We compute the KL divergence between train label distribution dtrain and test label
+distribution dtest, train label entropy, and test label entropy, averaging them with 100 random seeds.
+Figure 23 shows KL divergence between train and test datasets (top), train dataset entropy (middle), and
+test dataset entropy (bottom). While those values slightly differ across the operations, there are no significant
+difference between generalizable (e.g. a3 + b3, a2 + b2) and non-generalizable (e.g. a3 + ab, a2 + ab + b2)
+polynomials despite their similarity. The results do not imply that dataset distribution has significant impacts
+on grokking.
+0.00
+0.02
+1
+2(DKL(dtrain|dtest) + DKL(dtest|dtrain))
+0.00
+0.02
+0.04
+−dtrainlogdtrain
+a + b
+a −b
+a ∗b
+a2 + b 2
+a2 −b 2
+a2 + b
+a2 −b
+a3 + 2b
+a3 −2b
+ab + a + b
+ab + b
+ab −b
+2a + b
+2a −b
+2a + 3b
+2a −3b
+a2 + ab + b 2
+(a + b)2
+(a + b)2 + a + b
+(a −b)2
+(a + b)3
+(a −b)3
+(a + b)4
+(a −b)4
+a3 + ab
+a3 + ab 2 + b
+a3 + b 3
+a4 + b 4
+a5 + b 5
+a6 + b 6
+a7 + b 7
+(a + b)5
+(a + b)6
+(a + b)7
+0.00
+0.02
+0.04
+−dtestlogdtest
+Figure 23: KL divergence between train and test datasets (top), train dataset entropy (middle), and test dataset
+entropy (bottom).
+L
+Extended Limitation
+Our work extends the grokking analysis from simple modular addition to complex modular polynomials.
+However, those tasks are still synthetic and far from LLMs (Brown et al., 2020), the most popular application
+of Transformers. Connecting grokking phenomena or mechanistic interpretability analysis into the emergent
+capability (Wei et al., 2022), or limitation in compositional generalization (Dziri et al., 2023; Furuta et al.,
+2023) and arithmetic (Lee et al., 2023) would be interesting future directions.
+26
+
+[[p.27]]
+Published in Transactions on Machine Learning Research (11/2024)
+M
+Initialization and Pre-Grokked Models
+To clarify that our experimental observations do not trivially come from random initialization, we provide
+a detailed version of Figure 2 in Figure 24, which has a visualization of standard deviation among three
+random seeds (shadow area). These results show that the overlap is small and thus our observations are
+consistent and do not come from the initialization or variance.
+100
+101
+102
+103
+104
+0.00
+0.25
+0.50
+0.75
+1.00
+Accuracy
+r = 0.3
+a −b 
+ a + b (mod p = 97)
+100
+101
+102
+103
+104
+0.00
+0.25
+0.50
+0.75
+1.00
+Accuracy
+r = 0.5
+a −b 
+ a + b (mod p = 97)
+100
+101
+102
+103
+104
+0.00
+0.25
+0.50
+0.75
+1.00
+Accuracy
+r = 0.7
+a −b 
+ a + b (mod p = 97)
+100
+101
+102
+103
+104
+0.00
+0.25
+0.50
+0.75
+1.00
+Accuracy
+r = 0.9
+a −b 
+ a + b (mod p = 97)
+100
+101
+102
+103
+104
+0.00
+0.25
+0.50
+0.75
+1.00
+Accuracy
+a −b 
+ a + b (mod p = 97)
+100
+101
+102
+103
+104
+0.00
+0.25
+0.50
+0.75
+1.00
+Accuracy
+a −b 
+ a + b (mod p = 97)
+100
+101
+102
+103
+104
+0.00
+0.25
+0.50
+0.75
+1.00
+Accuracy
+a −b 
+ a + b (mod p = 97)
+100
+101
+102
+103
+104
+0.00
+0.25
+0.50
+0.75
+1.00
+Accuracy
+a −b 
+ a + b (mod p = 97)
+100
+101
+102
+103
+104
+0.00
+0.25
+0.50
+0.75
+1.00
+Accuracy
+a −b 
+ a ∗b (mod p = 97)
+100
+101
+102
+103
+104
+0.00
+0.25
+0.50
+0.75
+1.00
+Accuracy
+a −b 
+ a ∗b (mod p = 97)
+100
+101
+102
+103
+104
+0.00
+0.25
+0.50
+0.75
+1.00
+Accuracy
+a −b 
+ a ∗b (mod p = 97)
+100
+101
+102
+103
+104
+0.0
+0.5
+1.0
+Accuracy
+a −b 
+ a ∗b (mod p = 97)
+100
+101
+102
+103
+104
+0.00
+0.25
+0.50
+0.75
+1.00
+Accuracy
+a −b 
+ a ∗b (mod p = 97)
+100
+101
+102
+103
+104
+0.00
+0.25
+0.50
+0.75
+1.00
+Accuracy
+a −b 
+ a ∗b (mod p = 97)
+100
+101
+102
+103
+104
+0.00
+0.25
+0.50
+0.75
+1.00
+Accuracy
+a −b 
+ a ∗b (mod p = 97)
+100
+101
+102
+103
+104
+0.0
+0.5
+1.0
+Accuracy
+a −b 
+ a ∗b (mod p = 97)
+Scratch
+Pre-Grokked Embedding
+Pre-Grokked Transformer
+r = 0.3
+r = 0.5
+r = 0.7
+r = 0.9
+Figure 24: Test accuracy in modular elementary arithmetic (addition and multiplication) with pre-grokked models
+(embedding and Transformer) trained with subtraction. In addition to the plot in Figure 2, we visualize the standard
+deviation (shadow area).
+N
+Identifiability and Pre-Grokked Models
+Through the experiments with pre-grokked models, we observe that some pre-grokked models prevent
+grokking in certain combinations. However, Singh et al. (2024) point out that freezing a subset of models
+may suffer from identifiability issues, which may not prompt the downstream performance. To mitigate the
+potential issues, our experiments use the same random seed between pre-grokking and downstream grokking
+experiments. Moreover, we observe that the combinations that cannot accelerate grokking have quite different
+Fourier components (for instance, modular addition and multiplication as seen in Figure 3) in the weight
+matrix, while the rotating operations to the weight matrix do not change the Fourier basis. We think that
+our claims are not just due to the identifiability issues.
+27

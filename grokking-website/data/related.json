@@ -1,0 +1,45 @@
+{
+ "2201-02177-grokking-origin-power2022": [
+  {"id": "2301-05217-progress-measures-mechinterp-nanda2023", "label": "后续：Nanda 逆向出本文任务的机制"},
+  {"id": "2205-10343-effective-theory-repr-liu2022", "label": "后续：Liu 有效理论解释本文现象"},
+  {"id": "2402-15555-deep-networks-always-grok-humayun2024", "label": "后续：把现象推向真实数据"},
+  {"id": "survey-grokking-acm-computing-surveys-2026", "label": "综述：以本文为起点梳理全领域"}
+ ],
+ "2301-05217-progress-measures-mechinterp-nanda2023": [
+  {"id": "2201-02177-grokking-origin-power2022", "label": "前提：grokking 现象由本文报告"},
+  {"id": "2306-17844-clock-and-pizza-zhong2023", "label": "对话：时钟算法不是唯一解（披萨算法）"},
+  {"id": "2309-02390-circuit-efficiency-varma", "label": "平行：电路效率解释清理阶段"},
+  {"id": "2302-03025-toy-model-universality-chughtai", "label": "平行：群运算上的逆向工程"},
+  {"id": "2405-15071-implicit-reasoners-wang2024", "label": " downstream：把进度度量思想用于推理任务"}
+ ],
+ "2306-17844-clock-and-pizza-zhong2023": [
+  {"id": "2301-05217-progress-measures-mechinterp-nanda2023", "label": "对话对象：时钟算法的原始报告"},
+  {"id": "2302-03025-toy-model-universality-chughtai", "label": "相关：算法多样性 vs 普适性"},
+  {"id": "2301-02679-grokking-modular-arithmetic-gromov", "label": "相关：模算术的解析解视角"}
+ ],
+ "2402-15555-deep-networks-always-grok-humayun2024": [
+  {"id": "2301-05217-progress-measures-mechinterp-nanda2023", "label": "方法源头：任务无关进度度量思想"},
+  {"id": "2210-01117-omnigrok-liu2022", "label": "对照：真实数据上 grokking 变弱"},
+  {"id": "2405-15071-implicit-reasoners-wang2024", "label": "合读：几何视角 vs 电路视角（见 CLOSE-READINGS）"}
+ ],
+ "2405-15071-implicit-reasoners-wang2024": [
+  {"id": "2309-02390-circuit-efficiency-varma", "label": "理论工具：电路效率解释 φ 定律"},
+  {"id": "2301-05217-progress-measures-mechinterp-nanda2023", "label": "方法源头：logit lens + 因果追踪的逆向范式"},
+  {"id": "2401-10463-critical-data-size-zhu2024", "label": "修正对象：临界数据规模→临界数据分布"},
+  {"id": "2402-15555-deep-networks-always-grok-humayun2024", "label": "合读：两篇精读（见 CLOSE-READINGS）"}
+ ],
+ "2401-10463-critical-data-size-zhu2024": [
+  {"id": "2405-15071-implicit-reasoners-wang2024", "label": "被修正：φ 分布定律"},
+  {"id": "2210-01117-omnigrok-liu2022", "label": "前提：真实数据 grokking 的最初报告"}
+ ],
+ "2309-02390-circuit-efficiency-varma": [
+  {"id": "2301-05217-progress-measures-mechinterp-nanda2023", "label": "机制证据：清理阶段的电路竞争"},
+  {"id": "2405-15071-implicit-reasoners-wang2024", "label": "应用：推理任务上的 C_mem/C_gen"},
+  {"id": "2402-15175-circuits-competition-huang2024", "label": "统一：电路竞争框架"}
+ ],
+ "survey-grokking-acm-computing-surveys-2026": [
+  {"id": "2201-02177-grokking-origin-power2022", "label": "起点：现象的原始报告"},
+  {"id": "2301-05217-progress-measures-mechinterp-nanda2023", "label": "核心机制文献"},
+  {"id": "2407-12332-why-do-you-grok-mohamadi2024", "label": "理论支柱：核区逃逸"}
+ ]
+}

@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block title %}训练集已经拟合，为什么测试集很久之后才变好？｜Grokking 研究导读{% endblock %}
+
+{% block body %}
+<section class="hero paper-grid" aria-labelledby="hero-q">
+  <div class="hero-grid-bg" aria-hidden="true"></div>
+  <div class="hero-inner">
+    <div>
+      <h1 class="hero-q" id="hero-q">训练集已经拟合到零损失，<br>为什么测试集表现<em>可能在很久之后</em>才突然改善？</h1>
+      <p class="hero-sub">
+        这个「先停滞后起飞」的现象叫 <strong>grokking</strong>（延迟泛化）。
+        本站把本地资料库中的 55 篇论文组织成三条阅读路线与六个研究专题：
+        每篇论文讲清它研究什么、怎样解释延迟泛化、哪些实验能区分不同解释，
+        并把关键结论定位到原文页码。
+      </p>
+      <div class="hero-cta">
+        <a class="btn btn-test" href="{{ rel }}pages/route-beginner.html">从入门路线开始</a>
+        <a class="btn" href="{{ rel }}pages/topics.html">按研究专题浏览</a>
+        <a class="btn" href="{{ rel }}pages/figures.html">直接玩交互图解</a>
+      </div>
+    </div>
+    <div>
+      <svg id="hero-curve" class="hero-curve" viewBox="0 0 560 300" role="img"
+           aria-label="交互式训练曲线：训练损失迅速下降，测试损失长期停滞随后骤降"></svg>
+      <div class="ctl-row" style="margin-top:0.4rem">
+        <span class="ctl">
+          <label for="hero-th">泛化判定阈值</label>
+          <input type="range" id="hero-th" min="0.5" max="0.99" step="0.01" value="0.95">
+          <output id="hero-th-out">0.95</output>
+        </span>
+        <span class="ctl">
+          <button class="btn-mini" id="hero-axis" aria-pressed="false">对数横轴</button>
+        </span>
+        <span class="ctl" id="hero-seed-ctl" hidden>
+          <label for="hero-seed">实验种子</label>
+          <select id="hero-seed"></select>
+        </span>
+      </div>
+      <p class="fig-cap" id="hero-cap">
+        <b>图 · 首页训练曲线</b>　
+        <span class="src-tag src-teach"><span class="dot"></span>教学模拟</span>
+        曲线为教学模拟（参数见下方说明）；「机制与实验」页提供基于本地复现实验的同类交互图。
+        拖动阈值滑杆，观察「拟合时刻」与「泛化时刻」的标注如何移动。
+      </p>
+    </div>
+  </div>
+</section>
+
+<div class="plateau-break" aria-hidden="true"></div>
+
+<section aria-labelledby="routes-h">
+  <h2 id="routes-h"><span class="sec-no">§1</span>三条阅读路线</h2>
+  <p class="lede">按你的背景选择入口。三条路线最终都通向同一批论文详情页与交互实验。</p>
+  <div class="routes">
+    {% for r in routes %}
+    <a class="route-card" data-accent="{{ loop.cycle('train','test','teal') }}"
+       href="{{ rel }}pages/route-{{ r.slug }}.html">
+      <span class="route-no">路线 {{ loop.index }} / 3</span>
+      <h3>{{ r.title }}</h3>
+      <span class="route-sub">{{ r.sub }}</span>
+      <span class="route-go">进入路线 →</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<div class="plateau-break" aria-hidden="true"></div>
+
+<section aria-labelledby="topics-h">
+  <h2 id="topics-h"><span class="sec-no">§2</span>六个研究专题</h2>
+  <p class="lede">
+    专题是本站的编辑归类（依据论文实际内容与 TASK-SURVEY 的任务版图），
+    一篇论文可属于多个专题；每篇详情页会说明归类依据，并区分「明确引用」与「编辑归类」。
+  </p>
+  <div class="table-scroll">
+  <table class="data" id="topic-table">
+    <thead><tr><th>专题</th><th>核心问题</th><th class="num">论文数</th><th>入口</th></tr></thead>
+    <tbody>
+    {% for t in topics %}
+      <tr>
+        <td><strong>{{ t.title }}</strong><br><span class="ref">{{ t.slug }}</span></td>
+        <td>{{ t.blurb }}</td>
+        <td class="num">{{ t.count }}</td>
+        <td><a href="{{ rel }}pages/topic-{{ t.slug }}.html">打开专题 →</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<div class="plateau-break" aria-hidden="true"></div>
+
+<section aria-labelledby="search-h">
+  <h2 id="search-h"><span class="sec-no">§3</span>按任务 · 机制 · 模型 · 年代 · 难度检索</h2>
+  <p class="lede">选择条件，跳转到全量论文索引（55 篇，含筛选状态）：</p>
+  <form class="ctl-row" action="{{ rel }}pages/papers.html" method="get" id="home-filter"
+        style="gap:1rem 1.6rem">
+    <span class="ctl"><label for="f-task">任务</label>
+      <select name="task" id="f-task"><option value="">全部</option>
+      {% for v in facets.task %}<option value="{{ v }}">{{ v }}</option>{% endfor %}</select></span>
+    <span class="ctl"><label for="f-model">模型</label>
+      <select name="model" id="f-model"><option value="">全部</option>
+      {% for v in facets.model %}<option value="{{ v }}">{{ v }}</option>{% endfor %}</select></span>
+    <span class="ctl"><label for="f-topic">机制/专题</label>
+      <select name="topic" id="f-topic"><option value="">全部</option>
+      {% for t in topics %}<option value="{{ t.slug }}">{{ t.title }}</option>{% endfor %}</select></span>
+    <span class="ctl"><label for="f-year">年代</label>
+      <select name="year" id="f-year"><option value="">全部</option>
+      {% for v in facets.year %}<option value="{{ v }}">{{ v }}</option>{% endfor %}</select></span>
+    <span class="ctl"><label for="f-diff">难度</label>
+      <select name="diff" id="f-diff"><option value="">全部</option>
+      {% for v in facets.diff %}<option value="{{ v }}">{{ v }}</option>{% endfor %}</select></span>
+    <button class="btn btn-test" type="submit">检索论文索引</button>
+  </form>
+</section>
+
+<div class="plateau-break" aria-hidden="true"></div>
+
+<section aria-labelledby="figs-h">
+  <h2 id="figs-h"><span class="sec-no">§4</span>优先交互图解</h2>
+  <p class="lede">
+    所有图解标明数据来源：<span class="src-tag src-original"><span class="dot"></span>原文数据</span>
+    <span class="src-tag src-repro"><span class="dot"></span>本地复现实验</span>
+    <span class="src-tag src-teach"><span class="dot"></span>教学模拟</span>
+    <span class="src-tag src-diagram"><span class="dot"></span>示意图</span>。
+    示意参数一律不当作论文测量值。
+  </p>
+  <div class="routes">
+    <a class="route-card" data-accent="test" href="{{ rel }}pages/figures.html#fig-curves">
+      <span class="route-no">图解 1</span>
+      <h3>训练轨迹 explorer</h3>
+      <span class="route-sub">同步显示训练/测试损失与准确率；调判定阈值、切线性/对数横轴、标出拟合与泛化时刻，并展示观察期内未泛化的对照运行。</span>
+      <span class="route-go">打开 →</span>
+    </a>
+    <a class="route-card" data-accent="train" href="{{ rel }}pages/figures.html#fig-modular">
+      <span class="route-no">图解 2</span>
+      <h3>模加法与傅里叶电路</h3>
+      <span class="route-sub">改模数、输入与频率；逐步显示余数表、单位圆相位、正弦余弦乘积、候选输出分数与频率叠加；用小模数穷举验证单一频率的歧义。</span>
+      <span class="route-go">打开 →</span>
+    </a>
+    <a class="route-card" data-accent="teal" href="{{ rel }}pages/figures.html#fig-measures">
+      <span class="route-no">图解 3</span>
+      <h3>机制与进度指标</h3>
+      <span class="route-sub">用可切换频率、消融前后对照和训练阶段解释 restricted / excluded loss 等指标；逐项核实计算定义，展示指标与准确率为何不同步。</span>
+      <span class="route-go">打开 →</span>
+    </a>
+  </div>
+</section>
+
+<div class="plateau-break" aria-hidden="true"></div>
+
+<section aria-labelledby="data-h">
+  <h2 id="data-h"><span class="sec-no">§5</span>资料库状态</h2>
+  <div class="table-scroll">
+  <table class="data">
+    <tbody>
+      <tr><td>本地 PDF</td><td class="num">55</td><td>48 篇 arXiv（版本戳与线上最新一致）+ 7 篇非 arXiv（出处已逐一核验）</td></tr>
+      <tr><td>深读完成</td><td class="num">{{ stats.deep }}</td><td>Power（起源）、Nanda（时钟算法）、Clock &amp; Pizza、ACM 综述</td></tr>
+      <tr><td>定点核对</td><td class="num">{{ stats.targeted }}</td><td>Humayun（延迟鲁棒性/区域迁移）、Wang（隐式推理）——对照 CLOSE-READINGS.md 逐项回原文验证</td></tr>
+      <tr><td>本地复现实验</td><td class="num">{{ stats.repro_runs }}</td><td>模加法 + 一层 transformer + AdamW（numpy，固定种子，原始日志在 <code>data/curves/</code>）</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block head %}
+<script defer src="{{ rel }}assets/js/curves.js?v=20261224"></script>
+{% endblock %}

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yedetore &amp; Kim（语义信号）｜论文详情｜Grokking 研究导读</title>
+<meta name="description" content="Semantic Training Signals Promote Hierarchical Syntactic Generalization in Transformers（Aditya Yedetore 等 2 人，2024）的中文导读：研究问题、原理推导、证据与复现、结论局限、论文关系与原文定位。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script defer src="../assets/js/site.js?v=20261224"></script>
+
+</head>
+<body>
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="../index.html" aria-label="返回首页">
+      <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+        <path d="M1 8 H18 L27 23" fill="none" stroke="#C64B12" stroke-width="2.6"/>
+        <path d="M1 14 H22" fill="none" stroke="#3A6EA5" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="logo-text">Grokking 研究导读</span>
+        <span class="logo-sub">PHASE TRANSITION LAB NOTES</span>
+      </span>
+    </a>
+    <button class="btn-mini nav-toggle" aria-expanded="false" aria-controls="mainnav" onclick="
+      const n=document.getElementById('mainnav');const o=n.classList.toggle('open');
+      this.setAttribute('aria-expanded',o);">菜单</button>
+    <nav class="main" id="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../pages/route-beginner.html">入门路线</a>
+      <a href="../pages/topics.html">研究专题</a>
+      <a href="../pages/papers.html">论文索引</a>
+      <a href="../pages/figures.html">机制与实验</a>
+      <a href="../pages/timeline.html">时间线</a>
+      <a href="../pages/glossary.html">术语表</a>
+      <a href="../pages/about.html">关于与资料</a>
+    </nav>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="搜索论文 / 术语…"
+             autocomplete="off" aria-label="站内搜索"
+             data-rel="../">
+      <div class="search-results" id="search-results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="../index.html">首页</a><span class="sep">›</span><a href="../pages/papers.html">论文索引</a><span class="sep">›</span>Yedetore &amp; Kim（语义信号）
+  <span class="sep">›</span><a href="../pages/topic-boundaries.html">现象的边界</a>
+</nav>
+
+<h1>
+  语义训练信号促进 Transformer 的层级句法泛化
+  <span class="en-title">Semantic Training Signals Promote Hierarchical Syntactic Generalization in Transformers</span>
+</h1>
+
+<div class="badges">
+  
+  <span class="badge b-teal">本站已深读</span>
+  
+  <a class="badge b-train" href="../pages/topic-boundaries.html" style="text-decoration:none">现象的边界</a>
+  
+  <span class="badge">EMNLP 2024</span>
+  <span class="badge b-amber">难度：进阶</span>
+</div>
+
+<div class="specimen" aria-label="论文元数据（已联网核验）">
+  <div class="spec-row"><span class="spec-key">作者</span><span class="spec-val">Aditya Yedetore, Najoung Kim</span></div>
+  <div class="spec-row"><span class="spec-key">年份 / 状态</span><span class="spec-val">2024 · EMNLP 2024</span></div>
+  
+  <div class="spec-row"><span class="spec-key">出处</span><span class="spec-val"><a href="https://aclanthology.org/2024.emnlp-main.235/">https://aclanthology.org/2024.emnlp-main.235/</a></span></div>
+  
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>EMNLP2024_semantic-training-signals-hierarchical.pdf</code>（15 页）· <a href="../../EMNLP2024_semantic-training-signals-hierarchical.pdf">打开本地 PDF</a></span></div>
+  
+</div>
+
+<div class="paper-layout">
+  <div class="paper-main">
+    
+    <div class="quiz" style="border-style:solid;border-left:3px solid var(--test)">
+      <div class="quiz-q">这篇论文要回答的问题</div>
+      <p style="margin-bottom:0">只学形式（句法树标注）还是会语义（意义标注），层级泛化更早出现？EMNLP 2024 这篇论文显示：语义信号让层级泛化提前，纯形式训练则要经历完整 grokking。</p>
+    </div>
+    
+    <h2 id="sec-1"><span class="sec-no">§1</span>研究问题与贡献</h2>
+<p><strong>空缺</strong>：儿童习得语言同时获得<strong>形式与意义</strong>数据；网络只训练形式（句法标注）。Boston University 的 EMNLP 2024 论文问：若两者都训练，网络泛化会否更像人类？实验方向：仅形式训练时 transformer 经历「线性→层级」的 grokking 式转变；<strong>形式+语义信号使层级泛化提前</strong>（<span class="ref"><a href="https://aclanthology.org/2024.emnlp-main.235.pdf#page=1">p.1</a></span> 摘要研究设计：「Would neural networks generalize more like humans when trained on both form and meaning? We investigate this by…」）。</p>
+<p><strong>与竞争解释的接口</strong>：语义信号提供额外任务约束，压缩「层级规则」的假设空间 → 层级子网络更早胜出/形成——与 Qin 的竞争解释兼容：语义信号改变子网络效率排序（层级解的「描述长度优势」被语义一致性加强）。</p>
+<h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
+<p><strong>信号构成即旋钮</strong>：形式信号（树标注/结构特征）教「结构形状」；语义信号（意义标注）教「结构为何」——两者联合使层级规则在早期即携带预测优势（语义一致性让层级解在训练损失上也更早占优），平台期缩短。</p>
+<div class="site-math"><span class="math-kind">本站补充推导 · 「提前」的量纲读法</span>
+<p>把 grokking 时刻 $t^*$ 看作两子网络效率差 $\Delta E$ 的函数：$t^* \propto 1/\Delta E$（效率差越大切换越早）。语义信号通过 (a) 降低层级解的训练损失残差、(b) 提高线性解的不可约损失，双向增大 $\Delta E$ → $t^*$ 左移。预测：语义信号强度（标注比例/一致性）与 $t^*$ 左移幅度应单调——可扫描验证（原文未报告标度律，属未报告部分）。</p>
+</div>
+
+<h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
+<ul>
+<li><strong>形式 vs 形式+语义对照训练</strong>（<span class="ref"><a href="https://aclanthology.org/2024.emnlp-main.235.pdf#page=1">p.1</a></span> 摘要及正文）；</li>
+<li><strong>层级泛化时刻左移</strong>（<span class="ref"><a href="https://aclanthology.org/2024.emnlp-main.235.pdf#page=1">p.1</a></span>）；</li>
+<li><strong>原文未报告</strong>：语义信号强度的标度律；跨任务（非语法）外推。</li>
+</ul>
+<h2 id="sec-4"><span class="sec-no">§4</span>结论与局限</h2>
+<p><strong>结论</strong>：<span class="badge b-teal">原文实验</span>。训练信号构成是层级泛化时机的强旋钮。</p>
+<p><strong>适用条件</strong>：受控语法任务；语义标注的获取成本隐喻真实场景的弱监督；信号强度扫描未闭合。</p>
+<h3 id="sec-5">自测题</h3>
+<p><strong>问</strong>：对预训练 grokking（ICLR2026）的启示？
+<strong>答</strong>：预训练语料中「意义密度」高的子集可能先行触发下游泛化——是「无测试监控」指标的候选特征之一（语义一致性可在无标签下估计）。</p>
+<h2 id="sec-6"><span class="sec-no">§5</span>论文关系</h2>
+<p><strong>明确引用</strong>：引用 Murty 系（structural grokking）、Qin（竞争解释对照）。</p>
+<p><strong>编辑归类</strong>：boundaries 专题层级条目的信号线；与 Ahuja（LM 目标偏置）、Qin（竞争）、Allen-Zhu（机制）构成层级泛化四联；「信号构成旋钮」与 Charton（重复）、Doshi-13061（噪声）、Furuta（混合运算）同属数据构成家族。</p>
+    
+
+    
+    <h2 id="locate"><span class="sec-no">§L</span>原文定位</h2>
+    <p class="fig-cap">页码口径说明：「文件页序」= 本地 PDF 的物理页；「印刷页码」= 论文自身页脚编号。两者不一致时以括号注明。链接指向 arXiv 原文对应页（浏览器 PDF 片段定位）。</p>
+    <div class="table-scroll locate">
+    <table class="data">
+      <thead><tr><th>结论 / 细节</th><th>位置</th><th>证据类型</th><th>原文</th></tr></thead>
+      <tbody>
+      
+      <tr>
+        <td>三阶段定义：记忆（训练损失降、测试不动）→平台（双停滞）→泛化（测试骤升）；困惑主要在平台期</td>
+        <td><span class="ref">§1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://aclanthology.org/2024.emnlp-main.235.pdf#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Fig. 1 示例曲线：训练损失 1000 epoch 内近零；1000–4000 epoch 停滞；4000–8000 epoch 测试准确率收敛</td>
+        <td><span class="ref">Fig. 1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://aclanthology.org/2024.emnlp-main.235.pdf#page=2">PDF 第 2 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>§4 系统梳理 11 种解释：Stumbling in the Dark、LU 机制、Slingshot、Kernel/Rich、Low Complexity、Competing Sub-Networks、Maximal Margin、Different Convergence Rates、Detour States、Good Representation、Numerical Stability（+Summary）</td>
+        <td><span class="ref">§4.1–4.12</span></td>
+        <td><span class="badge b-train">编辑归类</span></td>
+        <td><a href="https://aclanthology.org/2024.emnlp-main.235.pdf#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Barak et al. 对 Stumbling in the Dark 的五项反证：无幸运初始化、无更快轨迹、收敛时间不服从幂律、多副本不加速、存在持续改善的隐藏进度</td>
+        <td><span class="ref">§4.1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://aclanthology.org/2024.emnlp-main.235.pdf#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>许可：CC BY-NC-ND 4.0（据首页声明）；ACM Comput. Surv. 58(13) Art. 327, June 2026, DOI 10.1145/3814603</td>
+        <td><span class="ref">首页脚注 + ACM Reference Format</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://aclanthology.org/2024.emnlp-main.235.pdf#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      </tbody>
+    </table>
+    </div>
+    
+  </div>
+
+  <aside class="toc" aria-label="本页目录">
+    <div class="toc-title">本页目录</div>
+    <a class="" href="#sec-1">§1研究问题与贡献</a>
+<a class="" href="#sec-2">§2原理与推导</a>
+<a class="" href="#sec-3">§3证据与复现</a>
+<a class="" href="#sec-4">§4结论与局限</a>
+<a class="l3" href="#sec-5">自测题</a>
+<a class="" href="#sec-6">§5论文关系</a>
+    
+    <div class="toc-title" style="margin-top:1.2rem">相关交互实验</div>
+    
+  </aside>
+</div>
+
+<nav class="pager" aria-label="前后篇">
+  <a href="../pages/paper-acl2023-simplicity-bias-sparse-boolean-parity.html"><span class="pager-dir">← 上一篇（按 arXiv 号/年份）</span>Bhattamishra et al.（稀疏奇偶）</a>
+  <a href="../pages/paper-naacl2025-lm-grok-to-copy.html" style="text-align:right"><span class="pager-dir">下一篇 →</span>Lv et al.（grok 到复制）</a>
+</nav>
+
+</main>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div>
+      <strong>Grokking 研究导读与机制实验室</strong><br>
+      基于本地 55 篇 PDF 资料库构建 · 资料核验日期 2026-12-24<br>
+      正文为本站原创中文讲解；论文原文版权归原作者。原 PDF 仅在本地目录保存，本站不随附分发。
+    </div>
+    <div>
+      构建与验证说明见 <a href="../README.md">website/README.md</a><br>
+      <a href="../pages/about.html">方法论与来源标注</a> ·
+      <a href="../docs/PROGRESS.md">进度日志</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

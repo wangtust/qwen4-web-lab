@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>原理｜跟着模型算一次｜Grokking 研究导读</title>
+<meta name="description" content="Grokking（延迟泛化）论文群的中文互动导读：55 篇论文索引、六条研究专题、可交互的机制图解与原文定位。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script defer src="../assets/js/site.js?v=20261224"></script>
+
+<script defer src="../assets/js/curves.js?v=20261224"></script>
+<script defer src="../assets/js/modular.js?v=20261224"></script>
+
+</head>
+<body>
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="../index.html" aria-label="返回首页">
+      <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+        <path d="M1 8 H18 L27 23" fill="none" stroke="#C64B12" stroke-width="2.6"/>
+        <path d="M1 14 H22" fill="none" stroke="#3A6EA5" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="logo-text">Grokking 研究导读</span>
+        <span class="logo-sub">PHASE TRANSITION LAB NOTES</span>
+      </span>
+    </a>
+    <button class="btn-mini nav-toggle" aria-expanded="false" aria-controls="mainnav" onclick="
+      const n=document.getElementById('mainnav');const o=n.classList.toggle('open');
+      this.setAttribute('aria-expanded',o);">菜单</button>
+    <nav class="main" id="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../pages/route-beginner.html">入门路线</a>
+      <a href="../pages/topics.html">研究专题</a>
+      <a href="../pages/papers.html">论文索引</a>
+      <a href="../pages/figures.html">机制与实验</a>
+      <a href="../pages/timeline.html">时间线</a>
+      <a href="../pages/glossary.html">术语表</a>
+      <a href="../pages/about.html">关于与资料</a>
+    </nav>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="搜索论文 / 术语…"
+             autocomplete="off" aria-label="站内搜索"
+             data-rel="../">
+      <div class="search-results" id="search-results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="../index.html">首页</a><span class="sep">›</span>学习路线<span class="sep">›</span>原理｜跟着模型算一次
+</nav>
+
+<div class="wrap-narrow">
+  <h1>原理｜跟着模型算一次</h1>
+  <p class="lede">从模加法数据表到傅里叶电路，一步一步算出答案。</p>
+  
+</div>
+
+<div class="paper-layout">
+  <div class="paper-main wrap-narrow" style="max-width:none">
+    <h2 id="sec-1"><span class="sec-no">§0</span>这条路线做什么</h2>
+<p>不满足于「看到跳变」，而要<strong>亲手算一遍</strong>：从模加法的完整数据表出发，走过嵌入、傅里叶基、三角恒等式、频率组合、输出打分的每一步，再对照真实模型里观察到的机制，指出数学构造与实际学到之间的<strong>联系与差异</strong>。</p>
+<p>前置知识：复数或三角函数即可；线性代数基础（矩阵乘法、秩）；不需要 transformer 先修知识——本路线会把需要的部分现讲。</p>
+<h2 id="sec-2"><span class="sec-no">§1</span>从一张完整的表开始</h2>
+<p>模加法 $\mathrm{add}_P$：输入 $(a,b)$，$a,b\in\{0,\dots,P-1\}$，输出 $(a+b)\bmod P$。以 $P=5$ 为例，全部 $25$ 个方程：</p>
+<pre><code>0+0=0  0+1=1  0+2=2  0+3=3  0+4=4
+1+0=1  1+1=2  1+2=3  1+3=4  1+4=0   ← 注意 1+4=0：模运算把表「卷」起来了
+2+0=2  2+1=3  2+2=4  2+3=0  2+4=1
+3+0=3  3+1=4  3+2=0  3+3=1  3+4=2
+4+0=4  4+1=0  4+2=1  4+3=2  4+4=3
+</code></pre>
+<p>训练划分：随机取 $P^2$ 个方程的一个子集作训练集，其余作测试集。$P=113$ 时共 $12769$ 个方程，Nanda 主线用 30%（3831 个）训练。Power 的模除任务类似（$b\neq 0$，共 $97\times 96=9312$ 个，取 50%）。</p>
+<p><strong>为什么这个任务特殊</strong>：TASK-SURVEY 的总结很准确——它是唯一同时满足三点的任务：<strong>(i) 有解析解算法</strong>（时钟算法）；<strong>(ii) 泛化可穷举验证</strong>（全部 $P^2$ 个输入可枚举，测试准确率=精确的泛化率）；<strong>(iii) 训练便宜</strong>（单卡分钟级）。它是这个领域的「氢原子」。</p>
+<h2 id="sec-3"><span class="sec-no">§2</span>模型怎么吃进一个方程</h2>
+<p>以 Nanda 主线模型为例（1 层 ReLU transformer，$d=128$，4 头，MLP 隐层 512，无 LayerNorm）：</p>
+<ol>
+<li><strong>Token 化</strong>：输入序列「a b =」，三个 token。$a$、$b$ 各是 $P$ 维 one-hot 的取值，经嵌入矩阵 $W_E$（$(2P+1)\times d$）查表得到向量；「=」是特殊 token，在它的位置读出答案分布。</li>
+<li><strong>注意力</strong>：在「=」位置，对前两个 token 做加权聚合（4 个头各自算权重）。这是模型把 $a$ 和 $b$ 的信息<strong>汇聚到一处</strong>的唯一通道。</li>
+<li><strong>MLP</strong>：对汇聚后的向量做 $\mathrm{ReLU}(W_{in}x+b_{in})W_{out}$——二次非线性的来源。</li>
+<li><strong>读出</strong>：$W_U$（$d\times P$）把最终状态映射为 $P$ 个 logits，softmax 后取 argmax 作答案。损失只在答案位置计算。</li>
+</ol>
+<p>张量形状小结（$N$ 为样本数）：嵌入 $(N,3,d)$；注意力权重 $(N,4,3)$；MLP 激活 $(N,512)$；logits $(N,P)$。</p>
+<h2 id="sec-4"><span class="sec-no">§3</span>傅里叶基：把「加法」变成「旋转」</h2>
+<p><strong>关键观察</strong>：函数 $x \mapsto \cos\!\big(\tfrac{2\pi k}{P}x\big)$ 是周期 $P$ 的——在 $\mathbb{Z}_P$ 上，它和 $\sin$ 一起构成<strong>离散傅里叶基</strong>：任何 $\mathbb{Z}_P\to\mathbb{R}$ 的函数都能唯一展开成 $\sum_k a_k\cos(w_kx)+b_k\sin(w_kx)$，$w_k=2\pi k/P$。</p>
+<p>模加法的输出为什么适合傅里叶语言？因为「$(a+b)\bmod P$ 的指示函数」有干净的谱分解：</p>
+<p>$$\mathbb{1}[c \equiv a+b] \;\text{可由}\; \sum_k \cos\big(w_k(a+b-c)\big) \;\text{刻画}$$</p>
+<p>展开第三项用的正是积化和差：</p>
+<p>$$\cos\big(w_k(a+b-c)\big) = \cos\big(w_k(a+b)\big)\cos(w_k c) + \sin\big(w_k(a+b)\big)\sin(w_k c)$$</p>
+<p>而 $\cos(w_k(a+b))$、$\sin(w_k(a+b))$ 又能用<strong>三角恒等式</strong>拆成 $a$、$b$ 各自坐标的二次型：</p>
+<p>$$\cos(w_k(a+b)) = \cos(w_k a)\cos(w_k b) - \sin(w_k a)\sin(w_k b)$$
+$$\sin(w_k(a+b)) = \sin(w_k a)\cos(w_k b) + \cos(w_k a)\sin(w_k b)$$</p>
+<p><strong>几何图像</strong>：把整数 $x$ 映到单位圆上角度 $w_k x$ 的点。加 $a$ 和加 $b$ = 旋转两次 = 旋转一次（角度相加）。模型只要学会「把两个圆上的点转到位再相加」，加法就完成了。这就是<strong>时钟算法</strong>（Nanda）——完整推导见其论文页 §2。</p>
+<p><strong>单频率的歧义</strong>：只用一个 $k$，打分函数 $\cos(w_k(a+b-c))$ 在错误答案处也有接近 1 的次峰（$P=113,k=52$ 时 $a+b-c=2$ 给出 $\cos(2\pi\cdot 9/113)\approx 0.996$）。<strong>多个频率叠加</strong>才把正确位置修成尖峰、把次峰压下去（Nanda 附录 B）。5 个关键频率 $k\in\{14,35,41,42,52\}$ 是 $P=113$ 主线模型实际选中的组合——不同种子/数据比例会选出不同组合，但「稀疏傅里叶电路」的结构不变。</p>
+<h2 id="sec-5"><span class="sec-no">§4</span>动手算：图解 2</h2>
+<p>下面的交互面板把 §3 的全部数学变成可操作对象：改模数、改输入 $(a,b)$、改频率组，逐步看余数表高亮、单位圆相位、乘积公式的<strong>实数代入</strong>、候选答案得分条形图、频率叠加曲线；还能一键穷举验证「叠加峰值是否恰在 $(a+b)\bmod P$」，并对比单频率的歧义。$P=113$ 的默认频率组来自 Nanda 论文 Fig. 3（原文数据）；其他模数下的频率是教学构造（真实训练不保证选出它们）。</p>
+<!-- ============ 图解 2：模加法与傅里叶电路 ============ -->
+<section class="panel" id="fig-modular" aria-labelledby="fig-modular-h">
+  <div class="panel-head">
+    <span class="panel-title" id="fig-modular-h">图解 2 · 模加法与傅里叶电路</span>
+    <span class="src-tag src-original"><span class="dot"></span>原文数据（P=113 关键频率）</span>
+    <span class="src-tag src-teach"><span class="dot"></span>教学构造（其他模数/频率）</span>
+  </div>
+  <div class="panel-body">
+    <div class="ctl-row">
+      <span class="ctl"><label for="m2-P">模数 P</label><select id="m2-P">
+        <option value="113" selected>113（Nanda 主线）</option>
+        <option value="13">13</option><option value="31">31</option><option value="97">97</option>
+        <option value="custom">自定义…</option></select>
+        <input type="number" id="m2-P-custom" min="5" max="211" value="17" hidden aria-label="自定义模数"></span>
+      <span class="ctl"><label for="m2-a">输入 a</label><input type="number" id="m2-a" min="0" value="37"></span>
+      <span class="ctl"><label for="m2-b">输入 b</label><input type="number" id="m2-b" min="0" value="89"></span>
+      <span class="ctl"><label for="m2-freq">频率组</label><select id="m2-freq"></select></span>
+      <span class="ctl"><button class="btn-mini" id="m2-prev" aria-label="上一步">← 上一步</button>
+      <button class="btn-mini" id="m2-next" aria-label="下一步">下一步 →</button>
+      <button class="btn-mini" id="m2-reset">重置</button></span>
+    </div>
+    <p class="fig-cap" id="m2-stepcap" aria-live="polite"></p>
+    <div id="m2-stage" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem"></div>
+    <div class="ctl-row" style="margin-top:0.8rem">
+      <span class="ctl"><label for="m2-verify">穷举验证（当前频率组）</label>
+      <button class="btn-mini" id="m2-verify" aria-pressed="false">运行：对所有 (a,b) 检查叠加峰值是否恰在 c=(a+b) mod P</button></span>
+      <output id="m2-verify-out" aria-live="polite"></output>
+    </div>
+    <div class="ctl-row">
+      <span class="ctl"><label for="m2-ambig">单一频率歧义演示</label>
+      <button class="btn-mini" id="m2-ambig" aria-pressed="false">开启：对比单频率 vs 五频率叠加的得分曲线</button></span>
+    </div>
+    <div id="m2-ambig-stage" hidden></div>
+  </div>
+  <div class="panel-foot">
+    P=113 的五个关键频率 k∈{14, 35, 41, 42, 52} 取自 Nanda et al. 2301.05217 §4.1（Fig. 3，文件页序 p.4–5，原文数据）。
+    其余模数下的频率组合为本站教学构造（真实训练不一定选出这些频率），用于演示算法结构本身。
+    余数表、单位圆、乘积公式与得分均由浏览器实时计算，非预渲染图片。
+  </div>
+</section>
+
+<h2 id="sec-6"><span class="sec-no">§5</span>数学构造 vs 实际学到：联系与差异</h2>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>数学构造（理想电路）</th>
+<th>真实模型（Nanda 实测）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>嵌入</td>
+<td>精确的 $(\cos w_k a, \sin w_k a)$，任意 $k$</td>
+<td>只在 5–6 个频率上显著，其余被 wd 压掉；且不同 run 选不同 $k$</td>
+</tr>
+<tr>
+<td>乘法</td>
+<td>精确三角恒等式</td>
+<td>注意力头/MLP 神经元的<strong>近似</strong>：84.6% 神经元被单频率二次多项式解释 &gt;85% 方差，但残差存在</td>
+</tr>
+<tr>
+<td>求和干涉</td>
+<td>无限精度</td>
+<td>logits 用 5 项近似已解释 95% 方差；完全限制到关键频率后损失反而<strong>改善</strong> 77%</td>
+</tr>
+<tr>
+<td>鲁棒性</td>
+<td>峰值唯一</td>
+<td>单频率有次峰歧义，靠多频率叠加消除；对径/边界输入更易错</td>
+</tr>
+<tr>
+<td>唯一性</td>
+<td>时钟算法是标准解</td>
+<td><strong>不是</strong>：披萨算法（Zhong et al.）同样完美，只需绝对值非线性；还有非圆解</td>
+</tr>
+</tbody>
+</table>
+<p>差异的教训：<strong>「任务有解析解」不等于「训练必得该解」</strong>。优化器在权重衰减、初始化、架构偏置的共同作用下，从解族里挑一个——挑中的是哪个，有相当大的偶然性（种子效应）。这是「模型学到了什么」专题的核心张力，也是普适性假设（Chughtai et al.）检验的对象。</p>
+<h2 id="sec-7"><span class="sec-no">§6</span>延伸一步：从加法到群</h2>
+<p>循环群 $(\mathbb{Z}_P,+)$ 就是模加法。把任务换成一般群 $G$ 的乘法表（$S_5$、$S_4$–$S_6$、二面体群 $D_{2n}$、Frobenius 群 $F_{20}$），傅里叶基换成<strong>群的不约表示</strong>：Chughtai et al.（2302.03025）看到网络按表示分解组织知识；Stander et al.（2312.06581）看到<strong>陪集分解</strong>——先学子群陪集的结构，再组合出整张乘法表。Gromov（2301.02679）则直接给出模算术的解析权重解，把「电路长什么样」从逆向工程变成构造性数学。三篇都在路线 3 的「模型学到了什么」专题里。</p>
+  </div>
+  <aside class="toc" aria-label="本页目录">
+    <div class="toc-title">本页目录</div>
+    <a class="" href="#sec-1">§0这条路线做什么</a>
+<a class="" href="#sec-2">§1从一张完整的表开始</a>
+<a class="" href="#sec-3">§2模型怎么吃进一个方程</a>
+<a class="" href="#sec-4">§3傅里叶基：把「加法」变成「旋转」</a>
+<a class="" href="#sec-5">§4动手算：图解 2</a>
+<a class="" href="#sec-6">§5数学构造 vs 实际学到：联系与差异</a>
+<a class="" href="#sec-7">§6延伸一步：从加法到群</a>
+    <div class="toc-title" style="margin-top:1.2rem">路线包含的论文</div>
+    
+  </aside>
+</div>
+
+</main>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div>
+      <strong>Grokking 研究导读与机制实验室</strong><br>
+      基于本地 55 篇 PDF 资料库构建 · 资料核验日期 2026-12-24<br>
+      正文为本站原创中文讲解；论文原文版权归原作者。原 PDF 仅在本地目录保存，本站不随附分发。
+    </div>
+    <div>
+      构建与验证说明见 <a href="../README.md">website/README.md</a><br>
+      <a href="../pages/about.html">方法论与来源标注</a> ·
+      <a href="../docs/PROGRESS.md">进度日志</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

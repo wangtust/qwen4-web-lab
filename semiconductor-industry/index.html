@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>半导体产业史 · 从晶体管到 AI 加速器的八十年</title>
+<meta name="description" content="独立完成的半导体产业史互动网站：可筛选时间轴(1947–2026)、21 家企业档案、11 个技术专题、产业链交互图解与来源考证。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='1' width='14' height='14' fill='none' stroke='%23c98a4b' stroke-width='1.5'/%3E%3Crect x='4.5' y='4.5' width='7' height='7' fill='%237d6bd8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="nav-inner">
+    <a class="brand" href="index.html"><span class="chip-mark" aria-hidden="true"></span>半导体产业史</a>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="打开导航">☰</button>
+    <nav id="nav-links" class="nav-links" aria-label="主导航">
+      <a href="index.html" aria-current="page">首页</a>
+      <a href="timeline.html">时间轴</a>
+      <a href="companies.html">企业档案</a>
+      <a href="technology.html">技术专题</a>
+      <a href="industry.html">产业链</a>
+      <a href="glossary.html">术语</a>
+      <a href="sources.html">来源</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- 首屏 -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div>
+        <p class="hero-kicker"><b>1947 → 2026</b> · 八十年产业史 · 全部关键事实标注来源与口径</p>
+        <h1>半导体产业史</h1>
+        <p class="lede">从贝尔实验室的点接触晶体管,到台积电的 2nm GAA 与 SK 海力士的 HBM4:一条时间轴串起晶体管、集成电路、CMOS、微处理器、DRAM/NAND、光刻、FinFET/GAA、Chiplet、先进封装、HBM 与 AI 加速器;区分「发明、商用、量产」三种里程碑,收录 36 家企业与 14 个技术专题。</p>
+        <div class="hero-cta">
+          <a class="primary" href="timeline.html">进入时间轴</a>
+          <a href="industry.html">看产业链图解</a>
+        </div>
+        <div class="hero-stats" id="home-stats" style="margin-top:34px"></div>
+      </div>
+      <div class="wafer-box" aria-hidden="true">
+        <svg class="wafer-svg" viewBox="0 0 320 320" role="img" aria-label="硅片示意：带晶粒网格与定位平边的晶圆">
+          <defs>
+            <clipPath id="waferClip"><circle cx="160" cy="160" r="150"/></clipPath>
+            <radialGradient id="waferGrad" cx="35%" cy="30%" r="85%">
+              <stop offset="0%" stop-color="#2b303b"/>
+              <stop offset="55%" stop-color="#1d222b"/>
+              <stop offset="100%" stop-color="#15181e"/>
+            </radialGradient>
+            <linearGradient id="sheenGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#7d6bd8" stop-opacity="0"/>
+              <stop offset=".5" stop-color="#4fb3a9" stop-opacity=".5"/>
+              <stop offset="1" stop-color="#d9a441" stop-opacity="0"/>
+            </linearGradient>
+            <pattern id="dieGrid" width="25" height="25" patternUnits="userSpaceOnUse">
+              <path d="M25 0 H0 V25" fill="none" stroke="rgba(233,228,216,0.10)" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <circle cx="160" cy="160" r="150" fill="url(#waferGrad)" stroke="#3a4150" stroke-width="2"/>
+          <g clip-path="url(#waferClip)">
+            <rect x="10" y="10" width="300" height="300" fill="url(#dieGrid)"/>
+            <g class="wafer-sheen"><rect x="-60" y="-40" width="110" height="420" fill="url(#sheenGrad)" transform="rotate(18 160 160)"/></g>
+          </g>
+          <circle cx="160" cy="160" r="143" fill="none" stroke="rgba(201,138,75,0.35)" stroke-width="1"/>
+          <circle cx="160" cy="309" r="9" fill="#14161a" stroke="#3a4150" stroke-width="1.5"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- 功能入口 -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head"><span class="sq" aria-hidden="true"></span><h2>四个入口</h2></div>
+      <p class="section-sub">所有内容共享同一套数据：时间轴事件、企业、技术专题与来源互相链接,可相互跳转核对。</p>
+      <div class="card-grid" id="home-features"></div>
+    </div>
+  </section>
+
+  <!-- 里程碑口径 -->
+  <section class="section">
+    <div class="wrap-narrow">
+      <div class="section-head"><span class="sq" aria-hidden="true"></span><h2>里程碑口径：发明 / 商用 / 量产</h2></div>
+      <p class="section-sub">同一项技术往往在「发明」「商用」「量产」三个时点之间相差数年甚至数十年(例如闪存：1980 年构想、1987 年 IEDM 发表、1980 年代末才商业化)。本站对每条事件标注类型：</p>
+      <div class="notice">
+        <ul>
+          <li><span class="badge inv">发明</span> 实验室首次演示、原型机或专利/论文首次公开(如 1947 晶体管、1958 集成电路、1999 FinFET)。</li>
+          <li><span class="badge com">商用</span> 产品首次对外销售/发布,或首次进入客户量产设计(如 1970 年 DRAM 1103、1971 年 4004、2015 年首款 HBM 显卡)。</li>
+          <li><span class="badge mas">量产</span> 高 Volume 制造/产能爬坡开始(如 2011 年 Intel 22nm Tri-Gate 高量产、2019 年 TSMC N7+ EUV 量产、2025 年台积电 N2 量产)。</li>
+          <li><span class="badge oth">事件</span> 政策、标准、公司创立与并购等非产品类节点。</li>
+        </ul>
+        <p style="margin:10px 0 0">「全球首个/首次」类表述均注明公告方与口径(如三星 3nm GAA 为「初期生产」公告),不同口径在<a href="sources.html">来源页</a>集中说明。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 精选里程碑 -->
+  <section class="section" style="border-bottom:0">
+    <div class="wrap-narrow">
+      <div class="section-head"><span class="sq" aria-hidden="true"></span><h2>精选里程碑</h2></div>
+      <p class="section-sub">六个定义行业的瞬间;完整列表见<a href="timeline.html">时间轴</a>。</p>
+      <div id="home-picks"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <h4>关于本站</h4>
+        <p>独立完成的半导体产业史互动网站。关键日期与指标均标注出处、口径与查阅日期(2026-12-24);优先采用企业官方档案、年报、IEEE/学术论文、博物馆与行业组织数据。</p>
+      </div>
+      <div>
+        <h4>页面</h4>
+        <ul>
+          <li><a href="timeline.html">可筛选时间轴</a></li>
+          <li><a href="companies.html">企业档案</a></li>
+          <li><a href="technology.html">技术专题</a></li>
+          <li><a href="industry.html">产业链图解</a></li>
+          <li><a href="glossary.html">术语表</a></li>
+          <li><a href="sources.html">来源与口径</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>许可与素材</h4>
+        <p>代码 MIT;文字内容 CC BY 4.0。全部图形为原创 SVG,未使用第三方图片或商标素材;文中企业名称与商标归各自所有者。</p>
+      </div>
+    </div>
+    <p class="footer-note">最后内容更新：<span id="footer-updated">2026-12-24</span> · 历史口径存在来源差异,关键处已在文中标注;考证方法见<a href="sources.html">来源页</a>。</p>
+  </div>
+</footer>
+
+<script src="assets/js/data/meta.js"></script>
+<script src="assets/js/data/sources-1.js"></script>
+<script src="assets/js/data/sources-2.js"></script>
+<script src="assets/js/data/sources-3.js"></script>
+<script src="assets/js/data/sources-4.js"></script>
+<script src="assets/js/data/events-1.js"></script>
+<script src="assets/js/data/events-2.js"></script>
+<script src="assets/js/data/events-3.js"></script>
+<script src="assets/js/data/events-4.js"></script>
+<script src="assets/js/data/companies-1.js"></script>
+<script src="assets/js/data/companies-2.js"></script>
+<script src="assets/js/data/companies-3.js"></script>
+<script src="assets/js/data/companies-4.js"></script>
+<script src="assets/js/data/techs-1.js"></script>
+<script src="assets/js/data/techs-2.js"></script>
+<script src="assets/js/data/techs-3.js"></script>
+<script src="assets/js/data/techs-4.js"></script>
+<script src="assets/js/data/techs-5.js"></script>
+<script src="assets/js/data/industry.js"></script>
+<script src="assets/js/main.js"></script>
+<script src="assets/js/home.js"></script>
+</body>
+</html>

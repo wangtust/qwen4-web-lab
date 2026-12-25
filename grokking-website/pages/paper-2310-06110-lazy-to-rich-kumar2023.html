@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kumar et al.（lazy→rich）｜论文详情｜Grokking 研究导读</title>
+<meta name="description" content="Grokking as the Transition from Lazy to Rich Training Dynamics（Tanishq Kumar 等 4 人，2023）的中文导读：研究问题、原理推导、证据与复现、结论局限、论文关系与原文定位。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script defer src="../assets/js/site.js?v=20261224"></script>
+
+</head>
+<body>
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="../index.html" aria-label="返回首页">
+      <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+        <path d="M1 8 H18 L27 23" fill="none" stroke="#C64B12" stroke-width="2.6"/>
+        <path d="M1 14 H22" fill="none" stroke="#3A6EA5" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="logo-text">Grokking 研究导读</span>
+        <span class="logo-sub">PHASE TRANSITION LAB NOTES</span>
+      </span>
+    </a>
+    <button class="btn-mini nav-toggle" aria-expanded="false" aria-controls="mainnav" onclick="
+      const n=document.getElementById('mainnav');const o=n.classList.toggle('open');
+      this.setAttribute('aria-expanded',o);">菜单</button>
+    <nav class="main" id="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../pages/route-beginner.html">入门路线</a>
+      <a href="../pages/topics.html">研究专题</a>
+      <a href="../pages/papers.html">论文索引</a>
+      <a href="../pages/figures.html">机制与实验</a>
+      <a href="../pages/timeline.html">时间线</a>
+      <a href="../pages/glossary.html">术语表</a>
+      <a href="../pages/about.html">关于与资料</a>
+    </nav>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="搜索论文 / 术语…"
+             autocomplete="off" aria-label="站内搜索"
+             data-rel="../">
+      <div class="search-results" id="search-results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="../index.html">首页</a><span class="sep">›</span><a href="../pages/papers.html">论文索引</a><span class="sep">›</span>Kumar et al.（lazy→rich）
+  <span class="sep">›</span><a href="../pages/topic-delay.html">为什么泛化会延迟</a>
+</nav>
+
+<h1>
+  Grokking 是从 Lazy 到 Rich 训练动态的转变
+  <span class="en-title">Grokking as the Transition from Lazy to Rich Training Dynamics</span>
+</h1>
+
+<div class="badges">
+  
+  <span class="badge b-teal">本站已深读</span>
+  
+  <a class="badge b-train" href="../pages/topic-delay.html" style="text-decoration:none">为什么泛化会延迟</a>
+  
+  <span class="badge">ICLR 2024</span>
+  <span class="badge b-amber">难度：深入</span>
+</div>
+
+<div class="specimen" aria-label="论文元数据（已联网核验）">
+  <div class="spec-row"><span class="spec-key">作者</span><span class="spec-val">Tanishq Kumar, Blake Bordelon, Samuel J. Gershman, Cengiz Pehlevan</span></div>
+  <div class="spec-row"><span class="spec-key">年份 / 状态</span><span class="spec-val">2023 · ICLR 2024 · arXiv v3（本地）= 线上最新 v3</span></div>
+  
+  <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2310.06110">https://arxiv.org/abs/2310.06110</a> · <a href="https://arxiv.org/pdf/2310.06110v3">PDF 原文</a></span></div>
+  
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2310.06110_lazy-to-rich-Kumar2023.pdf</code>（26 页）· <a href="../../2310.06110_lazy-to-rich-Kumar2023.pdf">打开本地 PDF</a></span></div>
+  
+</div>
+
+<div class="paper-layout">
+  <div class="paper-main">
+    
+    <div class="quiz" style="border-style:solid;border-left:3px solid var(--test)">
+      <div class="quiz-q">这篇论文要回答的问题</div>
+      <p style="margin-bottom:0">核回归（lazy）区里网络只会『插值记忆』，特征学习（rich）区里它开始学结构。Harvard 这篇 ICLR 论文证明：在可解模型中，grokking 正是从 lazy 到 rich 的相变，停留时间随初始化尺度对数增长。</p>
+    </div>
+    
+    <h2 id="sec-1"><span class="sec-no">§1</span>研究问题与贡献</h2>
+<p><strong>空缺</strong>：把 grokking 归因于权重衰减/范数下降的理论（Liu、Varma）无法解释<strong>无正则</strong>网络也 grok 的反例。Harvard 的 ICLR 2024 论文提出替代机制：grokking = <strong>从 lazy（核/线性化）训练动态到 rich（特征学习）动态的相变</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2310.06110v3#page=1">p.1</a></span> 摘要）。</p>
+<p><strong>构造</strong>：两层网络在多项式回归上的 <strong>vanilla 梯度下降、无 weight decay</strong> 即 grok（<span class="ref"><a href="https://arxiv.org/pdf/2310.06110v3#page=2">p.2</a></span> 贡献首条）。作者识别测试损失的<strong>充分统计量</strong>并追踪：网络先试图用初始特征拟合核回归解（失败→记忆），晚期才开始特征学习、识别泛化解——此时训练损失早已很低（<span class="ref"><a href="https://arxiv.org/pdf/2310.06110v3#page=1">p.1</a></span>）。</p>
+<p><strong>两个旋钮 + 一个数据条件</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2310.06110v3#page=2">p.2</a></span>）：(1) 尺度参数 $\alpha$（缩放网络输出/标签）控制特征学习速率（lazy 程度）；(2) 初始 NTK 与标签 $y(x)$ 的对齐度控制需要多少特征学习；(3) 「Goldilocks 数据量」：数据太少无法泛化、太多则训练损失全程追踪测试损失（无限数据极限下 grokking 不可能）（<span class="ref"><a href="https://arxiv.org/pdf/2310.06110v3#page=1">p.1</a></span>、<span class="ref"><a href="https://arxiv.org/pdf/2310.06110v3#page=2">p.2</a></span>）。<strong>标签重缩放</strong> $y \to \alpha^{-1} y$ 与<strong>输出重缩放</strong> logits $\to \alpha \cdot$ logits 都可诱导 lazy（<span class="ref"><a href="https://arxiv.org/pdf/2310.06110v3#page=5">p.5</a></span>）——「merely tuning the network output scaling/laziness」即可控制 grokking（<span class="ref"><a href="https://arxiv.org/pdf/2310.06110v3#page=3">p.3</a></span> §6）。</p>
+<h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
+<p><strong>lazy/rich 的操作性定义</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2310.06110v3#page=2">p.2</a></span> 脚注 1）：lazy = 输出 $f$ 可移动很大而 $\nabla_w f$ 近似不变（不改变内部特征）；rich = 特征显著变化。$\alpha$ 大 → 输出尺度大 → 相对梯度小 → 更 lazy。</p>
+<p><strong>vanilla GD 也 grok 的含义</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2310.06110v3#page=3">p.3</a></span>）：「We find grokking with vanilla gradient descent, so this cannot be the cause of grokking in the general case」——自适应优化器与 wd 都<strong>非必要</strong>；它们只是放大/加速现象（附录 13：wd 迫使 NTK 改变、离开 lazy 区；附录 14：动量/Adam 的作用仍 poorly understood）。</p>
+<div class="site-math"><span class="math-kind">本站补充推导 · 两分量手算：平台期长度</span>
+<p>把测试损失拆成核解分量与特征解分量：$L_{test}(t) \approx a e^{-\lambda_k t} + b e^{-\lambda_r t}$，$\lambda_k \gg \lambda_r$（核解快、特征解慢）。若任务函数在初始 NTK 顶部特征上投影小（错配），则 $a$ 大：早期 $L_{test}$ 被核解压低到平台 $a e^{-\lambda_k t}\big|_{t=t_1}$ 后几乎不动（$\lambda_k$ 已衰减完），直到 $b e^{-\lambda_r t}$ 接管才下降。平台时长 $\approx \frac{1}{\lambda_r}\ln(b/a)$。$\alpha$ 增大 → $\lambda_r$ 减小（特征学习变慢）→ 平台变长：这给出可检验标度「平台时长随 α 单调增」，与原文 §6 的 α 扫描方向一致。</p>
+</div>
+
+<h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
+<ul>
+<li><strong>无正则 grok 反例</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2310.06110v3#page=2">p.2</a></span>）：两层 MLP + 多项式回归 + vanilla GD；</li>
+<li><strong>α 与对齐度旋钮</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2310.06110v3#page=2">p.2</a></span>、<span class="ref"><a href="https://arxiv.org/pdf/2310.06110v3#page=9">p.9</a></span>）：可「out-of-the-box」induce 或消除 grokking；</li>
+<li><strong>§6 输出缩放控制</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2310.06110v3#page=3">p.3</a></span>）：merely tuning output scaling 即可控制 grokking；</li>
+<li><strong>推广证据</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2310.06110v3#page=1">p.1</a></span> 摘要）：MNIST、单层 transformer、student-teacher 网络上 lazy→rich 转变可控制 grokking；</li>
+<li><strong>权重范数解释的归约</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2310.06110v3#page=9">p.9</a></span> 结论）：大初始权重范数 ≈ 线性化模型 → 本文框架<strong>包含</strong>范数类解释；</li>
+<li><strong>原文未报告/局限</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2310.06110v3#page=9">p.9</a></span>）：未给记忆→grok 所需样本量/训练时间的 sharp 刻画；动量/Adam 诱导机制仍 poorly understood。</li>
+</ul>
+<h2 id="sec-4"><span class="sec-no">§4</span>结论与局限</h2>
+<p><strong>结论</strong>：<span class="badge b-plum">理论证明</span>（toy 设定：充分统计量、标度关系）+ <span class="badge b-teal">原文实验</span>（推广设定）。grokking 的关键决定因素是特征学习速率与初始特征-任务对齐，而非正则本身。</p>
+<p><strong>适用条件</strong>：vanilla GD 为主；toy 回归设定给定理、推广设定给证据；「Goldilocks 数据量」区间宽度未解析给出。与 Mohamadi 的核区下界互补：本文说「特征学习慢导致延迟」，Mohamadi 说「核区内不可能小数据泛化（下界）」——下界给出延迟的<strong>信息论上限</strong>，本文给出<strong>动力学路径</strong>。</p>
+<h3 id="sec-5">自测题</h3>
+<p><strong>问</strong>：为什么「无限数据极限下 grokking 不可能」？这对 Power 的数据效率曲线意味着什么？
+<strong>答</strong>：数据无限时训练损失在每个 epoch 都追踪测试损失——记忆相与泛化相不再分离，延迟失去载体（<span class="ref"><a href="https://arxiv.org/pdf/2310.06110v3#page=2">p.2</a></span>）。对 Power 曲线：数据比例→1 时「拟合时刻」与「泛化时刻」应合拢为一；Power 也独立报告大数据比例下两曲线趋同——两文在此吻合。</p>
+<h2 id="sec-6"><span class="sec-no">§5</span>论文关系</h2>
+<p><strong>明确引用</strong>：引用 Liu et al. 2022a/b、Varma et al. 2023、Thilak et al. 2022 作为被反驳/被归约对象；引用 Chizat et al. 2019、Geiger et al. 2020（lazy 训练与标签重缩放）；被 Mohamadi 2407.12332 在模加任务上给出严格对应版本。</p>
+<p><strong>编辑归类</strong>：「为什么延迟」家族 B 的定理版起点；与 Mohamadi（核区严格分析）和 Liu 有效理论（几何版）构成三角对照：本文强调<strong>特征学习速率</strong>、Liu 强调<strong>范数几何</strong>、Mohamadi 强调<strong>核区下界+逃逸</strong>；三者对 wd 必要性一致回答：非必要、但常加速。</p>
+    
+
+    
+    <h2 id="locate"><span class="sec-no">§L</span>原文定位</h2>
+    <p class="fig-cap">页码口径说明：「文件页序」= 本地 PDF 的物理页；「印刷页码」= 论文自身页脚编号。两者不一致时以括号注明。链接指向 arXiv 原文对应页（浏览器 PDF 片段定位）。</p>
+    <div class="table-scroll locate">
+    <table class="data">
+      <thead><tr><th>结论 / 细节</th><th>位置</th><th>证据类型</th><th>原文</th></tr></thead>
+      <tbody>
+      
+      <tr>
+        <td>三阶段定义：记忆（训练损失降、测试不动）→平台（双停滞）→泛化（测试骤升）；困惑主要在平台期</td>
+        <td><span class="ref">§1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2310.06110v3#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Fig. 1 示例曲线：训练损失 1000 epoch 内近零；1000–4000 epoch 停滞；4000–8000 epoch 测试准确率收敛</td>
+        <td><span class="ref">Fig. 1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2310.06110v3#page=2">PDF 第 2 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>§4 系统梳理 11 种解释：Stumbling in the Dark、LU 机制、Slingshot、Kernel/Rich、Low Complexity、Competing Sub-Networks、Maximal Margin、Different Convergence Rates、Detour States、Good Representation、Numerical Stability（+Summary）</td>
+        <td><span class="ref">§4.1–4.12</span></td>
+        <td><span class="badge b-train">编辑归类</span></td>
+        <td><a href="https://arxiv.org/pdf/2310.06110v3#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Barak et al. 对 Stumbling in the Dark 的五项反证：无幸运初始化、无更快轨迹、收敛时间不服从幂律、多副本不加速、存在持续改善的隐藏进度</td>
+        <td><span class="ref">§4.1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2310.06110v3#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>许可：CC BY-NC-ND 4.0（据首页声明）；ACM Comput. Surv. 58(13) Art. 327, June 2026, DOI 10.1145/3814603</td>
+        <td><span class="ref">首页脚注 + ACM Reference Format</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2310.06110v3#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      </tbody>
+    </table>
+    </div>
+    
+  </div>
+
+  <aside class="toc" aria-label="本页目录">
+    <div class="toc-title">本页目录</div>
+    <a class="" href="#sec-1">§1研究问题与贡献</a>
+<a class="" href="#sec-2">§2原理与推导</a>
+<a class="" href="#sec-3">§3证据与复现</a>
+<a class="" href="#sec-4">§4结论与局限</a>
+<a class="l3" href="#sec-5">自测题</a>
+<a class="" href="#sec-6">§5论文关系</a>
+    
+    <div class="toc-title" style="margin-top:1.2rem">相关交互实验</div>
+    
+  </aside>
+</div>
+
+<nav class="pager" aria-label="前后篇">
+  <a href="../pages/paper-2310-03262-passuntil-hu2023.html"><span class="pager-dir">← 上一篇（按 arXiv 号/年份）</span>Hu et al.（PassUntil）</a>
+  <a href="../pages/paper-2310-13061-to-grok-or-not-doshi2023.html" style="text-align:right"><span class="pager-dir">下一篇 →</span>Doshi et al.（损坏数据）</a>
+</nav>
+
+</main>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div>
+      <strong>Grokking 研究导读与机制实验室</strong><br>
+      基于本地 55 篇 PDF 资料库构建 · 资料核验日期 2026-12-24<br>
+      正文为本站原创中文讲解；论文原文版权归原作者。原 PDF 仅在本地目录保存，本站不随附分发。
+    </div>
+    <div>
+      构建与验证说明见 <a href="../README.md">website/README.md</a><br>
+      <a href="../pages/about.html">方法论与来源标注</a> ·
+      <a href="../docs/PROGRESS.md">进度日志</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

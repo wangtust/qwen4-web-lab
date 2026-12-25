@@ -1,0 +1,1415 @@
+
+[[p.1]]
+Grokking in Linear Estimators – A Solvable Model that
+Groks without Understanding
+Noam Levi, Alon Beck & Yohai Bar Sinai
+Raymond and Beverly Sackler School of Physics and Astronomy
+Tel-Aviv University
+Tel-Aviv 69978, Israel
+{noam@,alonback@tauex,ybs@}.tau.ac.il
+26th October 2023
+Abstract
+Grokking is the intriguing phenomenon where a model learns to generalize long after it has fit
+the training data. We show both analytically and numerically that grokking can surprisingly occur
+in linear networks performing linear tasks in a simple teacher-student setup with Gaussian inputs.
+In this setting, the full training dynamics is derived in terms of the training and generalization data
+covariance matrix. We present exact predictions on how the grokking time depends on input and
+output dimensionality, train sample size, regularization, and network initialization. We demonstrate
+that the sharp increase in generalization accuracy may not imply a transition from "memorization"
+to "understanding", but can simply be an artifact of the accuracy measure. We provide empirical
+verification for our calculations, along with preliminary results indicating that some predictions also
+hold for deeper networks, with non-linear activations.
+1
+Introduction
+Understanding the underlying correlations in complex datasets is the main challenge of statistical
+learning. Assuming that training and generalization data are drawn from a similar distribution, the
+discrepancy between training and generalization metrics quantifies how well a model extracts meaningful
+features from the training data, and what portion of its reasoning is based on idiosyncrasies in the
+training data. Traditionally, one would expect that once a neural network (NN) training converges
+to a low loss value, the generalization error should either plateau, for good models, or deteriorate for
+models that overfit.
+Surprisingly, [18] found that a shallow transformer trained on algorithmic datasets features drastically
+different dynamics. The network first overfits the training data, achieving low and stable training
+loss with high generalization error for an extended period, then suddenly and rapidly transitions to a
+perfect generalization phase.
+This counter-intuitive phenomenon, dubbed grokking, has recently garnered much attention and
+many underlying mechanisms have been proposed as possible explanations. These include the difficulty
+of representation learning [10], the scale of parameters at initialization [11], spikes in loss ("slingshots")
+[21], random walks among optimal solutions [15], and the simplicity of the generalising solution [16,
+Appendix E].
+In this paper we take a different approach, leveraging the simplest possible models which still
+display grokking - linear estimators. Due to their simplicity, this class of models offers analytically
+1
+arXiv:2310.16441v1  [stat.ML]  25 Oct 2023
+
+[[p.2]]
+tractable dynamics, allowing a derivation of exact predictions for grokking, and a clear interpretation
+which is corroborated empirically. Our main contributions are:
+• We solve analytically the gradient-flow training dynamics in a linear teacher-student (T, S ∈
+Rdin×dout) model performing MSE classification. In this setting, the training and generalization
+losses Ltr, Lgen, are simply given by ||T −S||2
+Σ, where the norm is defined with respect to the
+training/generalization Gram matrices, Σtr and Σgen respectively. These matrices can be modeled
+with classical Random Matrix Theory (RMT) techniques.
+• Grokking in this setting does not imply any “interesting” generalization behavior, but rather the
+simple fact that the generalization loss decays slower than the training loss, because the gradients
+are set by the latter. The grokking time is mainly determined by a single parameter, the ratio
+between input dimension and number of training samples λ = din/Ntr.
+• Standard variations are included in the analysis:
+– The effect of different weight initializations is to generate an artificial rescaling of the training
+and generalization losses, increasing the effective accuracy value required for saturation and
+therefore increasing grokking time.
+– For small dout, Grokking time increases with output dimension due to effectively slower
+dynamics. This happens up to a critical dimension after which the measure of accuracy
+becomes insensitive to the value of the loss, reducing the grokking time.
+– L2 regularization suppresses grokking in overparameterized networks as expected, while
+having a subtle effect on the grokking time in underparameterized settings.
+• We further show semi-analytically that our results extend to architectures beyond shallow linear
+networks, including one hidden layer, with both linear and some nonlinear activations.
+2
+Related work
+Grokking
+Many works have attempted to explain the underlying mechanism responsible for grokking,
+since its discovery by [18]. Some works suggest "slingshots" [21] or "oscillations" [17] underlie grokking,
+but our explanation applies even without these dynamics. Other works identify ingredients for grokking
+[5, 16], analyze the trigonometric algorithms networks learn after grokking [16, 3, 14], and show similar
+dynamics in sparse parity tasks [14]. The addition of regularization has been shown to strongly affect
+grokking in certain scenarios [18, 11]. This connection may be attributed to weight decay (WD),
+for instance, improving generalization [8], though this property is not yet fully understood [22]. We
+incorporate WD in our setup and study its effects on grokking analytically, showing that it can either
+suppress or enhance grokking, depending on the number of network parameters and number of training
+samples.
+Key related works, most closely tied with our own, are [10, 11] and [23]. [10] show perfect general-
+ization on a non-modular addition task when enough data determines the structured representation.
+[11] relate grokking to memorization dynamics. [23] analyze solvable models displaying grokking
+and relate results to latent-space structure formation. Our work employs a similar setup but derives
+grokking dynamics from a random matrix theory perspective relating dataset properties to the empirical
+covariance matrix.
+2
+
+[[p.3]]
+Linear Estimators in High Dimensions
+A growing body of work has focused on deriving exact
+solutions for linear estimators trained on Gaussian data, particularly in the context of random feature
+models. The dynamics are often described in the gradient flow limit, which we employ in this work.
+Building on statistical physics methods, [4] provided an analytical characterization of the dynamics of
+learning in linear neural networks under gradient descent. Their mean-field analysis precisely tracks
+the evolution of the training and generalization errors, similar to [19]. More recently, [2, 1] further
+studied the dynamics of generalization under gradient descent for piecewise linear networks and for
+the Gaussian covariate model, corroborating the presence of epoch-wise descent structures. In the
+context of least squares estimation and multiple layers, [12, 7] analyzed the gradient flow dynamics
+and long-time behavior of the training and generalization errors. The tools from random matrix
+theory and statistical mechanics employed in these analyses allow precise tracking of the generalization
+curve and transitions thereof, akin to [6]. Our work adopts a similar theoretical framing to study the
+interplay between model capacity, overparameterization, and gradient flow optimization in determining
+generalization performance.
+3
+Training dynamics in a linear teacher-student setup
+The majority of our results are derived for a simple student teacher model [20], where the inputs
+are identical independently distributed (iid) normal variables. We draw Ntr training samples from a
+standard Gaussian distribution N(0, Idin×din), and the teacher model generates output labels. The
+student is trained to mimic the predictions of the teacher, which we take to be perfect.
+The teacher and student models, which we denote by T and S respectively, share the same
+architecture. As we show below, Grokking can occur even for the simplest possible network function,
+which is a linear Perceptron with no biases, or in other words – a simple linear transformation. The
+loss function is the standard MSE loss. Our analyses are done in the regime of large input dimension
+and large sample size, i.e., din, Ntr →∞, where the ratio λ ≡din/Ntr ∈R+ kept constant.
+Following the construction presented in [11], we can convert this regression problem into a classific-
+ation task by setting a threshold ϵ > 0 and defining a sample to be correctly classified if the prediction
+error is less than ϵ. The student model is trained with the full batch Gradient Descent (GD) optimizer
+for t steps with a learning rate η, which may also include a weight decay parameter γ. The training
+loss function is given by
+Ltr =
+1
+Ntrdout
+Ntr
+X
+i=1
+∥(S −T)T xi∥2 =
+1
+dout
+Tr
+h
+DT ΣtrD
+i
+,
+D ≡S −T .
+(1)
+where S, T ∈Rdin×dout are the student and teacher weight matrices, Σtr ≡
+1
+Ntr
+PNtr
+i=1 xixT
+i is the din ×din
+empirical data covariance, or Gram matrix for the training set, and we define D as the difference
+between the student and teacher matrices. The elements of T and S are drawn at initialization from
+a normal distribution S0, T ∼N(0, 1/(2dindout)). We do not include biases in the student or teacher
+weight matrices, as they have no effect on centrally distributed data.
+Similarly, the generalization loss function is defined as its expectation value over the input distribu-
+tion, which can be approximated by the empirical average over Ngen randomly sampled points
+Lgen = Ex∼N
+ 1
+dout
+∥(S −T)T x∥2
+
+=
+1
+dout
+Tr
+h
+DT ΣgenD
+i
+=
+1
+dout
+∥D∥2 .
+(2)
+Here Σgen is the covariance of the generalization distribution, which is the identity. Note that in
+practice the generalization loss is computed by a sample average over an independent set, which is not
+3
+
+[[p.4]]
+equal to the analytical expectation value. The gradient descent equations at training step t are
+∇DLtr =
+2
+dout
+ΣtrD ,
+Dt+1 =
+
+I −2η
+dout
+Σtr
+
+Dt −ηγ
+dout
+(Dt + T) ,
+(3)
+where γ ∈R+ is the weight decay parameter, and I ∈Rdin×din is the identity.
+It is worthwhile to emphasize the difference between Eq. (1) and Eq. (2), since the distinction
+between sample average and analytical expectation value is crucial to our analyses. In training, Eq. (1),
+we compute the loss over a fixed dataset whose covariance, Σtr, is non trivial. The generalization
+loss is defined as the expectation value over the input distribution, which has a trivial covariance by
+assumption, Σgen = I. Even if it is computed in practice by averaging over a finite sample with a non
+trivial covariance, it is independent of the training dynamics and the sample average will converge
+to the analytical expectation with the usual
+√
+N scaling. This is not true for the training loss, since
+the training dynamics will guide the network in a direction that minimizes the empirical loss with
+respect to the fixed covariance Σtr. This assertion is numerically verified below, as we compare the
+generalization loss, practically computed by sample averaging, to the analytical result of Eq. (2).
+3.1
+Warmup: the simplest model
+3.1.1
+Train and generalization loss
+Before analyzing the dynamics of the general linear model, we start with a simpler setting which
+captures the most important aspects of the full solution. Concretely, here we set dout = 1, reducing
+S, T ∈Rdin from matrices to vectors, and assume no weight decay γ = 0. Eq. (3) can be solved in the
+gradient flow limit of continuous time, setting η = η0dt and dt →0, resulting in
+˙D(t) = −2η0ΣtrD(t)
+→
+D(t) = e−2η0ΣtrtD0,
+(4)
+where D0 is simply the difference between teacher and student vectors at initialization. It follows that
+the empirical losses, calculated over a dataset functions admit closed form expressions as
+Ltr = DT
+0 e−4η0ΣtrtΣtrD0,
+Lgen = DT
+0 e−4η0ΣtrtD0.
+(5)
+These expressions for the losses are exact. To proceed, we need to know the Gram matrix of the
+training dataset, which is the empirical covariance of a random sample of Gaussian variables. It is
+known that eigenvectors of Σtr are uniformly distributed on the unit sphere in Rdout and its eigenvalues,
+νi, follow the Marchenko-Pastur (MP) distribution [13],
+pMP(ν)dν =
+
+1 −1
+λ
++
+δ0 +
+p
+(λ+ −ν)(ν −λ−)
+2πλν
+Iν∈[λ−,λ+]dν,
+(6)
+where δν is the Dirac mass at ν ∈R, we define x+ = max{x, 0} for x ∈R, and λ± = (1 ±
+√
+λ)2.
+Since the directions of both D and the eigenvectors of Σtr are uniformly distributed, we make the
+approximation that the projection of D on all eigenvectors is the same, which transforms Eq. (5) to
+the simple form
+Ltr ≈1
+din
+X
+i
+e−4η0νitνi ,
+Lgen ≈1
+din
+X
+i
+e−4η0νit .
+(7)
+It is seen that these sums are the empirical average over the function e−4η0νtν, if ν follows the MP
+distribution. This can be well approximated by their respective expectation values,
+Ltr(η0, λ, t) ≈Eν∼MP(λ)
+h
+νe−4η0νt
+i
+,
+Lgen(η0, λ, t) ≈Eν∼MP(λ)
+h
+e−4η0νt
+i
+.
+(8)
+4
+
+[[p.5]]
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+1
+100
+104
+106
+1
+10
+100 1000 104
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+1
+10
+100
+1000
+104
+10-7
+10-4
+0.1
+Train
+Gen
+Train
+Gen
+Figure 1:
+Grokking as a function of λ. Left: Empirical results for training (dashed) and generalization
+(solid) losses, for λ = 0.1, 0.9, 1.5 (red, blue, violet) against analytical solutions (black). Center:
+Similar comparison for the accuracy functions. Right: The grokking time as a function of λ, for
+different values of the threshold parameter ϵ. Different solid curves are numerical solutions for the
+expressions given in Section 3.1, shown against the analytic solution in Eq. (12) (dashed black). In all
+three panels, diamonds/stars indicate training/generalization accuracy convergence to 95%. Training
+is done using GD with η = η0 = 0.01, din =103, dout = 1, ϵ =10−3.
+The evolution of these loss functions are dictated by the MP distribution, which exhibits distinct
+behaviors for λ ≶1. For λ < 1, the first term in Eq. (6) vanishes, the distribution has no null
+eigenvalues and so Ltr, Lgen both are driven to 0 at t →∞, implying that perfect generalization is
+always obtained eventually. On the other hand, for λ > 1, Eq. (6) develops a number of zero eigenvalues,
+corresponding to flat directions in the training Gram matrix. In this case, while Ltr is driven to 0,
+since νe−4η0νt|ν=0 = 0, the generalization loss Lgen does not vanish, as e−4η0νt|ν=0 = 1 contributes a
+nonzero constant 1 −1
+λ to the loss, preventing perfect generalization. When dout = 1, the two regimes
+correspond directly to underparameterization (λ < 1) and overparameterization (λ > 1).
+In Fig. 1 we show that these analytical prediction are in excellent agreement with numerical
+experiments, with no fitting parameters, in both regimes.
+We also note that the expectation value of Ltr in Eq. (8) admits a closed form solution,
+Ltr = e−4η0(λ+1)t 0 ˜F1
+
+2; 16η2
+0t2λ
+
+,
+(9)
+where 0 ˜F1 (a; z) = 0F1(a; z)Γ(a) is the regularized confluent hypergeometric function. We could not
+find a closed form expression for Lgen, but approximate expressions for the expectation value can be
+derived for the late time behavior, cf. Appendix B.
+3.1.2
+Train and generalization accuracy
+Next, we describe the evolution of the training and generalization accuracy functions. As described
+above, in the construction of [11] the accuracy A is defined as the (empirical) fraction of points whose
+prediction error is smaller than ϵ, A =
+1
+N
+PN
+i=1 Θ(ϵ −(DT (t)xi)2), where Θ is the Heaviside step
+function. We define z = DT x ∈R, which is normally distributed with standard deviation DT ΣD = L,
+where Σ is the covariance of x (that is, Σtr for training and I for generalization). Then, in the limit of
+large sample sizes the empirical averages converge to
+Atr/gen →2 Pr
+|z| ≤√ϵ
+
+= Erf
+ s
+ϵ
+2Ltr/gen
+!
+.
+(10)
+The implication of this result is that the increase in accuracy in late stages of training can be simply
+mapped to the decrease of the loss below ϵ. Writing the accuracy as an explicit function of the loss
+5
+
+[[p.6]]
+allows an exact calculation of the grokking time, and of whether grokking occurs at all.
+3.1.3
+Grokking time
+In this framework, grokking is simply the phenomenon in which Ltr drops below ϵ before Lgen does.
+To understand exactly when these events happen, in Appendix B we derive approximate results in the
+long time limit, η0t ≫
+√
+λ, showing that
+Ltr ≃
+e−4η0(1−
+√
+λ)
+2
+t
+16√πλ3/4(η0t)3/2 ,
+Lgen ≃Ltr ×
+
+1 −
+√
+λ
+−2
+.
+(11)
+We define grokking time as the time difference between the training and generalization accuracies
+reaching Erf(
+√
+2) ≈95%, obtained when each loss satisfies L(t∗) = ϵ/4. In terms of the loss functions,
+we show in Appendix B that solving for the difference between t∗
+gen −t∗
+tr, and expanding the result in
+the limit of ϵ ≪1, one obtains an analytic expression for the grokking time difference
+∆tgrok = t∗
+gen −t∗
+tr ≃
+log
+
+1
+1−
+√
+λ
+
+2η0(1−
+√
+λ)
+2 .
+(12)
+Eq. (12) indicates that the maximal grokking time difference occurs near λ ≃1, where the grokking
+time diverges quadratically as ∆tgrok(λ →1) ∼
+1
+η0(λ−1)2 log
+
+4
+(1−λ)2
+
+. On the other hand, it vanishes
+for λ ≃0, which means Ntr ≫din and Σtr approaches the identity, as expected. These predictions are
+verified in Fig. 1(right).
+Effects of Initialization and Label Noise:
+We briefly comment on the effect of choosing a different
+initialization for the student weights compared to the teacher weights, which is discussed in [11], as
+well as adding training label noise. In the first setup, rescaling the student weights S →αS leads
+to a trivial rescaling of both the training and generalization loss functions as L →1+α2
+2
+L, which is
+tantamount to choosing a different threshold parameter ϵ →
+2ϵ
+1+α2 , leaving the results unchanged. In
+the case of training label noise y →y + δ , where δ ∼N(0, σ2
+δ), the student dynamics don’t change,
+but the generalization loss function would receive a constant contribution, proportional to the noise
+variance σ2
+δ. This contribution will simply imply that for small ϵ, grokking to perfect generalization
+cannot occur, but rather just to some finite accuracy.
+3.1.4
+Interpretation and intuition
+We conclude this section by summarizing and interpreting the analytical results for the simple 1-layer
+linear network with a scalar output and MSE loss. In this setting, the loss, which is an empirical
+average over a finite sample, is given by the norm of D = S −T, as measured by the metric defined
+by the covariance of the sample, L = DT ΣD. While the generalization covariance is the identity by
+construction, the train covariance only approaches the identity in the limit Ntr ≫din, and otherwise
+follows the Marchenko-Pastur distribution.
+The training gradients point to a direction that minimizes the training loss, which is ∥D∥Σtr, and
+in the long time limit it vanishes exponentially. This must imply that the generalization loss, ∥D∥I,
+which is the norm of the same vector but calculated wirth respect to a different metric, also vanishes
+exponentially but somewhat slower. Since in this setting the accuracy is a function of the loss, grokking
+is identified as the difference between the times that the training and generalization losses fall below
+the fixed threshold ϵ/4. We note that the fact that the accuracy is an explicit function of the loss is
+a useful peculiarity of this model. In more general settings it is not the case, though it is generally
+expected that low loss would imply high accuracy.
+6
+
+[[p.7]]
+1
+10
+100 1000 104
+105
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+1
+10
+100
+1000
+10
+100
+1000
+104
+105
+1
+10
+100 1000 104
+105
+10-7
+10-4
+0.1
+Train
+Gen
+Train
+Gen
+Figure 2:
+Effects of the output dimension dout > 1 on grokking. Left: Empirical results for training
+(dashed) and generalization (solid) losses, for dout = 1, 50, 700 (blue, red, violet) against analytical
+solutions (black), for λ = 0.9. Center: Similar comparison for the accuracy functions. Right: The
+grokking time as a function of dout, for different values of λ. Different solid curves are numerical
+solutions for the expressions given in Section 3.2. In all three panels, diamonds/stars indicate
+training/generalization accuracy convergence to 95%, shown for dmax
+out ≃50, where the grokking time is
+maximal. Training is done using GD with η = η0 = 0.01, din =103, ϵ =10−3.
+However, it is noteworthy that nothing particularly interesting is happening at this threshold, and
+the loss dynamics are oblivious to its existence. In other words, grokking in this setting, as reported
+previously by [11], is an artifact of the definition of accuracy and does not represent a transition from
+“memorization” to “understanding”, or any other qualitative increase in any generalization abilities of
+the network.
+Our analysis can be easily extended to include other effects in more complicated scenarios, which
+we detail below. In all these generalizations the qualitative interpretation remains valid.
+3.2
+The effect of dout
+We first extend our analysis to the case dout > 1. The algebra in this case is similar to what was shown
+in Section 3.1. We provide the full derivation in Appendix C and report the main results here.
+The loss evolution follows the same functional form as Eq. (8), with the replacement η0 →η0/dout.
+In addition, when dout > 1 the mapping between L and A, Eq. (10), should be corrected since
+∥z∥2 = ∥DT x∥2 now follows a χ2 distribution and not a normal distribution, resulting in
+Ldout≥1
+tr/gen =
+1
+dout
+Ldout=1
+tr/gen
+ η0
+dout
+, λ, t
+
+,
+Atr/gen = 1 −
+Γ
+
+dout
+2 ,
+doutϵ
+2Ltr/gen
+
+Γ
+
+dout
+2
+
+,
+(13)
+where Γ(a, z) =
+R ∞
+z
+dte−tta−1 is the incomplete gamma function, and Γ(z) =
+R ∞
+0 dte−ttz−1 is the
+gamma function. It is seen that A is still an explicit function of L, albeit somewhat more complicated.
+The effects of dout > 1 can be read from Eq. (13), and are twofold. Firstly, the accuracy rapidly
+approaches 1 as the output dimension dout increases, for any value of L and ϵ. This implies that in the
+limit of dout →∞, both training and generalization accuracies must be close to 100% shortly after
+initialization and no grokking occurs. Secondly, the learning rate η0 becomes effectively smaller as
+dout grows, implying that the overall time scale of convergence for both training and generalization
+accuracies increases, leading to a higher grokking time. These two competing effects, along with the
+monotonicity of the loss functions, give rise to a non-monotonic dependence of the grokking time on
+dout, which attains a maximum at a specific value dmax
+out , as can be seen in Fig. 2.
+7
+
+[[p.8]]
+10-5
+10-4
+0.001
+0.010
+0.100
+1
+10
+100
+1000
+104
+105
+1
+10
+100 1000 104
+105
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+1
+10
+100 1000 104
+105
+10-7
+10-4
+0.1
+No Grokking
+Train
+Gen
+Train
+Gen
+Figure 3:
+Effects of weight decay (γ) on grokking. Left: Empirical results for training (dashed) and
+generalization (solid) losses, for γ = 10−5, 10−3, 10−2 (blue, red, violet) against analytical solutions
+(black), for λ = 0.9. Center: Similar comparison for the accuracy functions. Right: The grokking
+time as a function of γ, for different values of λ. Different solid curves are numerical solutions for the
+expressions given in Section 3.2, while the shaded gray region corresponds to training/generalization
+saturation, without perfect generalization. In all three panels, diamonds/stars indicate the point
+where accuracy reaches 95%. Training is done using GD with η = η0 = 0.01, din =103, dout = 1, ϵ =10−3
+3.3
+The effect of weight decay
+We consider first the case of nonzero WD in the simpler case of dout = 1. Incorporating weight decay
+amounts to adding a regularization term at each gradient descent timestep, modifying Eq. (3) to
+Dt+1 = Dt −2η
+
+Σtr + 1
+2γI
+
+Dt −ηγT,
+(14)
+where γ ∈R+ is the weight decay parameter. Comparing to Eq. (3), it is seen that this basically
+amounts to shifting the eigenvalues of Σ by γ. The calculations are straightforward and detailed in
+Appendix D, the result being that Eq. (8) is modified to read
+Ltr/gen = 1
+2Eν∼MP(λ)
+
+
+
+
+e−4η0(ν+ 1
+2 γ)t +
+
+e−2η0(ν+ 1
+2 γ)tν + 1
+2γ
+ν + 1
+2γ
+
+
+2
+
+qtr/gen
+
+,
+(15)
+where qtr = ν and qgen = 1. Since γ only affects the gradient but not the accuracy, the expression in
+Eq. (10) of A as a function of L, remains unchanged.
+It is instructive to analyze Eq. (15) separately for the under and overparameterized regimes. When
+λ < 1, the MP distribution has no null eigenvalues, and the losses begin by decaying exponentially. We
+can study the grokking behavior by examining the late time limit, i.e. t →∞, in which the exponential
+terms decay, and approximating for small γ ≪1, we obtain the asymptotic expressions
+Ltr ≃
+γ2
+4(1 −λ),
+Lgen ≃
+γ2
+4(1 −λ)3 ,
+∆tgrok ≃
+log(1+
+√
+λ)
+2η0(1−
+√
+λ)
+2 .
+(16)
+This result means that the generalization loss has a higher asymptotic value than the training loss.
+Thus, there is a value of ϵ below which perfect generalization cannot be obtained. For ϵ above this
+threshold WD has no effect, and below it the grokking time decreases as given by Eq. (16).
+In the overparameterized regime, where λ > 1, the MP distribution necessarily contains vanishing
+eigenvalues, which, as shown in Fig. 1, cause the generalization loss to plateau. Introducing weight
+decay changes this picture somewhat, causing the null eigenvalues to be shifted by a factor of γ/2 and
+ensuring that better generalization performance is reached. Still, the late time behavior is the same as
+8
+
+[[p.9]]
+Figure 4:
+Grokking time phase diagrams. Left: A contour plot of the grokking time difference as
+a function of γ, dout. Shades of red indicate shorter grokking time, while blue tones indicate longer
+grokking time. White regions indicate no grokking, as generalization accuracy does not converge to
+95%. Center and Right: Similar phase diagrams for the grokking time difference as a function of
+γ, λ and dout, λ, respectively. The results of all three plots are obtained by numerically finding the
+grokking time, using the definition A(t∗) = 0.95 and the analytic formulas quoted in the main text.
+The fixed parameters for these plots are η0 = 0.01, ϵ =10−3.
+Eq. (16), following the same arguments as discussed above. We note that in this case, the relevant
+timescale of the generalization loss is determined by 1/γ, leading to suppressing grokking, as noted by
+[11].
+The grokking time behaviors for various values of γ are clearly demonstrated in Fig. 3.
+In Fig. 4, we summarize our results by combining all the separate effects, showing two dimensional
+slices of the grokking phase diagram, which depends on λ, dout and γ, mirroring each separate effect.
+4
+Generalizations
+4.1
+2-layer networks
+Our analysis can be generalized to multi-layer models. Here, we consider the addition of a single
+hidden layer, where the teacher network function is f(x) = (T (1))T σ((T (0))T x), where T (0) ∈Rdin×dh,
+T (1) ∈Rdh×dout, σ is an entry-wise activation function and dh is the width of the hidden layer. Similarly,
+the student network is defined by two matrices S(0), S(1). The empirical training loss reads
+Ltr =
+1
+Ntrdout
+Ntr
+X
+i=1
+
+(S(1))T σ((S(0))T xi) −(T (1))T σ((T (0))T xi)
+2
+.
+(17)
+In this setup, the weights are drawn at initialization from normal distributions S(0)
+0 , T (0) ∼
+N(0, 1/(2dindh)) and S(1)
+0 , T (1) ∼N(0, 1/(2doutdh)).
+As a solvable model, we consider first the case of linear activation, σ(z) = z, i.e., a two layer linear
+network. In this case we can define T = T (0)T (1) ∈Rdin×dout as we did in the previous sections, since
+the teacher weights are not updated dynamically. Similar to Eqs. (1) and (2), under the definition
+Dt = S(0)
+t
+S(1)
+t
+−T, we show in Appendix E that the gradient flow equations for the system are
+˙Dt = −2η0
+h
+d2
+out
+ΣtrD,
+˙ht = −8η0(T + D)T ΣtrD.
+(18)
+9
+
+[[p.10]]
+1
+10
+100 1000 104
+105
+10-8
+10-7
+10-6
+10-5
+10-4
+0.001
+0.010
+1
+10
+100 1000 104
+105
+10-8
+10-7
+10-6
+10-5
+10-4
+0.001
+0.010
+1
+10
+100 1000 104
+105
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+1
+10
+100 1000 104
+105
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Figure 5:
+2-Layer network and nonlinearities. Top row: Empirical results for training (dashed)
+and generalization (solid) losses/accuracies (left/right), for a two layer MLP (1000-dh-5) with linear
+activations and dh = 50, 200 (blue, red), against analytical solutions (black). Bottom row: Similar
+results, for a two layer MLP (1000-dh-5) with tanh activations in the hidden layer. In both cases,
+training is done using full batch gradient descent with η = η0 = 0.01, din = 1000, dout = 5, ϵ = 10−4.
+Here, h = Tr[H]/2 = ∥S(0)∥2/2 + ∥S(1)∥2/2, where H = ∇T
+θ ∇θLtr is the Hessian matrix and θ ≡
+{S(0), S(1)}. Although Eq. (18) describes a set of coupled equations, we note that the solution for ht
+can be simplified when considering the limit of small η0 ≪1, as we may ignore the time evolution and
+consider the trace (or kernel) as fixed to its initialization value, which is h0 ≃1/2 for dh ≫dout. In
+that case the loss solutions are a simple modification to the ones given in the previous sections, with
+the replacement η0 →η0/(2d2
+out). Subsequently, the training/generalization performance metrics are
+L2−layer
+tr/gen = ∥D0∥2L1−layer
+tr/gen
+ η0
+2d2
+out
+, λ, t
+
+,
+Atr/gen = 1 −
+Γ
+
+dout
+2 ,
+doutϵ
+2Ltr/gen
+
+Γ
+
+dout
+2
+
+.
+(19)
+We note that this setup can be generically classified within the overparameterized regime, provided
+that dh ≫1, regardless of dout and for any λ. In this sense, all of the results previously derived for
+λ < 1 hold, and grokking occurs as discussed in the previous sections. We experimentally verify that
+Eq. (19) correctly predicts the performance metrics and their dynamics in Fig. 5 (top row).
+4.2
+Non-linear Activations
+The final extension of our work is to consider the network in Section 4.1, but choosing nonlinear
+activation functions for the hidden layer. In the limit of large dh ≫1, we expect the network to begin
+to linearize, eventually converging to the Neural Tangent Kernel (NTK) regime [9]. In this regime, the
+results in Section 4.1 should hold, up to a redefinition of the kernel which depends on the nonlinearity.
+In Fig. 5 (bottom row), we show that the dynamics of a 2 layer MLP (1000-200-5) with tanh
+activations is well approximated by Eqs. (18) and (19), empirically verifying that our predictions hold
+beyond the linear regimes, in some cases.
+10
+
+[[p.11]]
+5
+Discussion
+We have shown that grokking can occur in simple linear teacher-student settings, and provided explicit
+analytical solutions for the training and generalization loss and accuracy dynamics during training. The
+predictions, which strictly apply in the gradient-flow limit and for large sample sizes, were corroborated
+against numerical experiments and provide an excellent description of the dynamics. In addition,
+preliminary evidence shows that some of the results are applicable also beyond the linear 1-layer setting,
+and are also pertinent for deeper networks and in the presence of non linearity.
+Qualitatively, for linear networks with MSE loss, the training and generalization losses are given by
+the squared norm of the difference between the student and teacher weights, calculated with respect to
+the metric defined by the respective covariance matrices. Training reduces both norms, and grokking in
+this context simply reflects the fact that the generalization loss lags behind the training loss. However,
+no qualitative change in the behavior occurs at grokking, and consequently in this setting grokking
+does not imply any transition between memorization and understanding.
+It would be interesting to go beyond the gradient flow limit, and study multilayer networks in
+the large learning rate regime, combining catapult/edge of stability dynamics with grokking analysis.
+Additionally, studying the effect of different optimizers on grokking could provide insights into how
+algorithmic choices influence the memorization to generalization transition. Furthermore, extending
+the grokking analysis to non-gaussian data or correlated inputs could reveal how data structure and
+correlations affect understanding versus memorization. Finally, in ongoing work, we consider more
+realistic accuracy measures such as softmax, or cross-entropy instead of mean squared error and connect
+these theoretical studies to practical deep learning settings. Overall, understanding grokking by building
+upon the insights provided by the linear estimator analysis could lead to a deeper understanding of
+how artificial neural networks balance fitting the training data with generalizing to new examples.
+6
+Acknowledgements
+We thank Nadav Cohen for fruitful discussions. YBS was supported by research grant ISF 1907/22 and
+Google Gift grant. NL would like to thank the Milner Foundation for the award of a Milner Fellowship.
+This work was initiated in part at Aspen Center for Physics, which is supported by National Science
+Foundation grant PHY-2210452.
+References
+[1] Antoine Bodin and Nicolas Macris. Gradient flow in the gaussian covariate model: exact solution
+of learning curves and multiple descent structures, 2022.
+[2] Eric Bodin and Nicolas Macris. Dynamics of generalization in learning with gradient descent for
+piecewise linear neural networks. Advances in Neural Information Processing Systems, 34, 2021.
+[3] Bilal Chughtai, Lawrence Chan, and Neel Nanda. A toy model of universality: Reverse engineering
+how networks learn group operations, 2023.
+[4] Andrea Crisanti and Haim Sompolinsky. Dynamics of learning in deep linear neural networks: A
+mean-field approach. Physical Review X, 8(4):041043, 2018.
+[5] Xander Davies, Lauro Langosco, and David Krueger. Unifying grokking and double descent. arXiv
+preprint arXiv:2303.06173, 2023.
+11
+
+[[p.12]]
+[6] Edgar Dobriban and Stefan Wager. High-dimensional asymptotics of prediction: Ridge regression
+and classification, 2015.
+[7] Sebastian Goldt, Marc M’ezard, Florent Krzakala, and Lenka Zdeborov’a. Modelling the infinite
+width limit of neural networks with mean field theory. AISTATS, pages 1028–1039, 2020.
+[8] Anders Krogh and John A. Hertz. A simple weight decay can improve generalization. In NIPS,
+1991.
+[9] Jaehoon Lee, Lechao Xiao, Samuel Schoenholz, Yasaman Bahri, Jascha Sohl-Dickstein, and Jeffrey
+Pennington. Wide neural networks of any depth evolve as linear models under gradient descent.
+Advances in neural information processing systems, 32, 2019.
+[10] Ziming Liu, Ouail Kitouni, Niklas S Nolte, Eric Michaud, Max Tegmark, and Mike Williams.
+Towards understanding grokking: An effective theory of representation learning. Advances in
+Neural Information Processing Systems, 35:34651–34663, 2022.
+[11] Ziming Liu, Eric J. Michaud, and Max Tegmark. Omnigrok: Grokking beyond algorithmic data,
+2023.
+[12] Bruno Loureiro, Cedric Gerbelot, Hugo Cui, Sebastian Goldt, Florent Krzakala, Marc Mezard,
+and Lenka Zdeborova. Learning curves of generic features maps for realistic datasets with a
+teacher-student model. Journal of Statistical Mechanics: Theory and Experiment, 2022(11):114001,
+nov 2022.
+[13] V A Marčenko and L A Pastur. Distribution of eigenvalues for some sets of random matrices.
+Mathematics of the USSR-Sbornik, 1(4):457, apr 1967.
+[14] William Merrill, Nikolaos Tsilivis, and Aman Shukla.
+A tale of two circuits: Grokking as
+competition of sparse and dense subnetworks, 2023.
+[15] Beren Millidge. Grokking ’grokking’, 2022.
+[16] Neel Nanda, Lawrence Chan, Tom Liberum, Jess Smith, and Jacob Steinhardt. Progress measures
+for grokking via mechanistic interpretability. arXiv preprint arXiv:2301.05217, 2023.
+[17] Pascal Jr. Tikeng Notsawo, Hattie Zhou, Mohammad Pezeshki, Irina Rish, and Guillaume Dumas.
+Predicting grokking long before it happens: A look into the loss landscape of models which grok,
+2023.
+[18] Alethea Power, Yuri Burda, Harri Edwards, Igor Babuschkin, and Vedant Misra. Grokking:
+Generalization beyond overfitting on small algorithmic datasets. arXiv preprint arXiv:2201.02177,
+2022.
+[19] Dominic Richards, Jaouad Mourtada, and Lorenzo Rosasco. Asymptotics of ridge (less) regression
+under general source condition, 2021.
+[20] Hyunjune Sebastian Seung, Haim Sompolinsky, and Naftali Tishby. Statistical mechanics of
+learning from examples. Physical review A, 45(8):6056, 1992.
+[21] Vimal Thilak, Etai Littwin, Shuangfei Zhai, Omid Saremi, Roni Paiss, and Joshua Susskind. The
+slingshot mechanism: An empirical study of adaptive optimizers and the grokking phenomenon.
+arXiv preprint arXiv:2206.04817, 2022.
+12
+
+[[p.13]]
+[22] Guodong Zhang, Chaoqi Wang, Bowen Xu, and Roger B. Grosse. Three mechanisms of weight
+decay regularization. CoRR, abs/1810.12281, 2018.
+[23] Bojan Žunkovič and Enej Ilievski. Grokking phase transitions in learning local rules with gradient
+descent, 2022.
+13
+
+[[p.14]]
+A
+Experimental Details
+In all of our experiments, we employ a teacher-student model with shared architecture for both teacher
+and student. The training data consists of a fixed number of training samples quoted in the main text
+for each experiment, drawn from a normal distribution N(0, I). All experiments are done on MLPs
+using MSE loss with the default definitions employed by PyTorch. The exact details of each MLP
+depend on the setup and are quoted in the main text. We train with full batch gradient descent, in all
+instances. We depart from the default weight initialization of PyTorch, using w ∼N(0, 1/(2dl−1dl) for
+each layer, where dl−1 is in the input dimension coming from the previous layer and dl is the output
+dimension of the current layer.
+B
+Derivation of the grokking time difference
+Here, we provide the full derivation for the grokking time difference presented in Eq. (12). Our starting
+point is the exact solution for the training loss in dout = 1 case for λ < 1, given by
+Ltr = e−4η0(λ+1)t 0 ˜F1
+
+2; 16η2
+0t2λ
+
+,
+(20)
+where 0 ˜F1 (a; z) = 0F1(a; z)Γ(a) is the regularized confluent hypergeometric function. We also note the
+relation
+dLgen
+dt
+= −4η0Ltr,
+(21)
+which we will use to relate training and generalization loss functions. Since we are interested in the
+late time behavior, where grokking occurs, we expand the training loss for η0t ≫
+√
+λ, which is given at
+leading order by
+Ltr ≃
+e−4η0(1−
+√
+λ)
+2
+t
+16√πλ3/4(η0t)3/2 .
+(22)
+Plugging in the result of Eq. (22) into Eq. (21) and integrating over time, we find the expression for
+the generalization loss at late times is given by
+Lgen ≃
+√η0te−4η0(1−
+√
+λ)
+2
+t
+2√πη0tλ3/4
+−
+
+1 −
+√
+λ
+
+Γ
+
+1
+2, 4η0t
+
+1 −
+√
+λ
+2
+√πλ3/4
+,
+(23)
+where Γ(a, z) =
+R ∞
+z
+dte−tta−1 is the incomplete gamma function. Expanding the result further for
+late times, we arrive at the result quoted in Eq. (11). In Fig. 6, we show the approximate late time
+solutions against the exact solutions. The approximations hold quite well even at somewhat early
+times, and become increasingly more accurate for later epochs.
+With the loss functions at hand, we turn to the grokking time itself. As described in the main text,
+we define the grokking time as the time difference between the training and generalization accuracies
+reaching Erf(
+√
+2) ≈95%, obtained when each loss satisfies L(t∗) = ϵ/4. Solving this equation for each
+loss separately, in the late time limit, gives the following expressions for the training and generalization
+times
+t∗
+tr ≃
+3
+8η0
+
+1 −
+√
+λ
+2 W
+
+
+
+
+2 22/3 3
+r
+λ3/2
+π
++
+1
+πλ3/2 −6λ
+π + 15
+√
+λ
+π
+−
+6
+πλ +
+15
+π
+√
+λ −20
+π
+3ϵ2/3
+
+
+
+,
+(24)
+t∗
+gen ≃
+3
+8η
+
+1 −
+√
+λ
+2 W
+
+
+25/3 3
+q
+1
+πλ3/2 +
+1
+π
+√
+λ −
+2
+πλ
+3ϵ2/3
+
+,
+(25)
+14
+
+[[p.15]]
+1
+10 1001000104 105 106
+10-12
+10-9
+10-6
+0.001
+1
+Figure 6:
+Exact training and generalization losses against approximate solutions at late times. In
+pink/light blue, we show the solutions of Eq. (8). In dashed red is Eq. (22), in dashed blue, we
+show Eq. (23), while dotted-dashed blue is the solution given in the main text, Eq. (11). Clearly,
+the asymptotic behavior matches the exact solutions. Here, η0 = 0.01, λ = 0.9, dout = 1.
+where W(z) is the Lambert W function, which solves the equation WeW = z, also known as the product-
+log function. As the argument of both training and generalization times are large, we can expand the
+Lambert function to leading order in z as W(z) ≃log(z). Taking the difference ∆tgrok = t∗
+gen −t∗
+tr and
+expanding to leading order in ϵ ≪1, we obtain the final expression
+∆tgrok = t∗
+gen −t∗
+tr ≃
+log
+
+1
+1−
+√
+λ
+
+2η0
+
+1 −
+√
+λ
+2 +
+3
+8η
+
+1 −
+√
+λ
+2 log
+
+
+
+
+
+
+1 +
+log
+
+1 −
+√
+λ
+4/3
+log
+ 
+2(2−2
+√
+λ)
+2/3
+3 3√π
+√
+λϵ2/3
+!
+
+
+
+
+
+
+,
+(26)
+where the second term goes to zero as ϵ →0, quoted in the main text as Eq. (12).
+C
+Derivation for dout > 1
+Here, we provide additional details on the derivation of Eq. (13). The starting point is the training
+and generalization loss functions, given by
+Ltr =
+1
+dout
+Tr
+h
+DT ΣtrD
+i
+,
+Lgen =
+1
+dout
+Tr
+h
+DT ΣgenD
+i
+=
+1
+dout
+∥D∥2 .
+(27)
+where S, T ∈Rdin×dout are the student and teacher weight matrices, Σtr ≡
+1
+Ntr
+PNtr
+i=1 xixT
+i is the
+empirical data covariance, or Gram matrix for the training set, and we define D ≡S −T, the
+difference between the student and teacher matrices. T and S are drawn at initialization from normal
+distributions S0, T ∼N(0, 1/(2dindout)). We do not include biases in the student or teacher weight
+matrices, as they have no effect on centrally distributed data. The gradient descent equations in this
+instance are simply
+Dt+1 =
+
+I −2η
+dout
+Σtr
+
+Dt,
+(28)
+where the only difference between the dout = 1 case and the equation above is the rescaled learning
+rate η →η/dout and the dimensions of Dt. Since the MP distribution is identical for each column of
+15
+
+[[p.16]]
+Dt, the results sum up and are identical to the dout = 1 case for the losses, apart from a factor of
+1/dout and the learning rate rescaling, leading to Eq. (13).
+D
+Loss calculations for Dynamics including Weight Decay
+Here, we provide the derivation for Eq. (15). We begin with the definitions of the loss function in the
+dout = 1 case
+Ltr = D(t)T ΣtrD(t),
+(29)
+where D(t) = S(t)−T is the difference between the student and the teacher vectors, Σtr =
+1
+Ntr
+PNtr
+i=1 xixT
+i
+is the training covariance matrix, and γ ≥0 is the weight decay parameter. Using the gradient descent
+equation in the gradient flow limit, ∂D
+∂t = −η∇DL, we obtain from Eq. (3) that
+∂D
+∂t = −2η
+
+Σtr + 1
+2γI
+
+D −ηγT.
+(30)
+Multiplying by the integration factor e2η(Σtr+ 1
+2 γI)t and taking the integral, we arrive at
+D(t) + 1
+2γ
+
+Σtr + 1
+2γI
+−1
+T = e−2η(Σtr+ 1
+2 γI)t
+"
+D(0) + 1
+2γ
+
+Σtr + 1
+2γI
+−1
+T
+#
+.
+(31)
+We note that now the limiting value of D(t →∞) is not zero, but rather D∞= −1
+2γ
+
+Σtr + 1
+2γI
+−1
+T.
+Next, we wish to calculate Ltr = D(t)T ΣtrD(t) and ˜Lgen = D(t)T ΣgenD(t), where we emphasize that
+in both cases D(t) is given by Eq. (31) and depends on Σtr. As described in the main text, it is
+a good approximation to set Σgen to be the identity matrix. For convenience, we will write both
+cases by Ltr/gen = D(t)T QD(t), where Q = Σtr for the train and Q = I (the identity matrix) for the
+generalization.
+We continue by diagonalizing Σtr; we write M = P T ΣtrP, where M is a diagonal matrix whose
+eigenvalues follow the MP distribution. Hence, we obtain
+Ltr/gen = ¯D(t)T ¯Q ¯D(t),
+(32)
+where ¯Q = M, I for the train, generalization correspondingly, and ¯D(t) is given by
+¯D(t) = e−2η(M+ 1
+2 γI)t
+"
+¯D(0) + 1
+2γ
+
+M + 1
+2γI
+−1
+¯T
+#
+−1
+2γ
+
+M + 1
+2γI
+−1
+¯T,
+(33)
+where ¯D(t) = P T D(t), ¯T = P T T. We notice now that the expression in Eq. (32) involves terms in
+the form of: V T f(M)W where V, W are some vectors, and f(M) is some function of the diagonal MP
+matrix. If V, W are random vectors in a large dimension, we can approximate that
+V T f(M)W =
+
+
+
+0
+V̸ = W,
+|V |2 R
+f(u)p(u)du
+V = W,
+(34)
+where |V | is the norm of V , and p(u) is the probability density function of the MP distribution. For
+example, in our case we will get that DT (0)f(M)T = −|T|2 R
+f(u)p(u)du (since D(0) = S(0) −T). All
+that is left now is to calculate the expression in Eq. (32) explicitly, using the approximation of Eq.
+(34). Doing this, at last we arrive into
+Ltr/gen = din
+Z
+
+
+|S(0)|2e−4η(u+ 1
+2 γ)t + |T|2
+
+e−2η(u+ 1
+2 γ)tu + 1
+2γ
+u + 1
+2γ
+
+
+2
+
+qtr/genp(u)du,
+(35)
+16
+
+[[p.17]]
+where qtr = u and qgen = 1. By also setting the student initialization and teacher vector norms to
+|S(0)|, |T| ≃1/√2din (as done in the main text), we finally get
+Ltr/gen = 1
+2
+Z
+
+
+e−4η(u+ 1
+2 γ)t +
+
+e−2η(u+ 1
+2 γ)tu + 1
+2γ
+u + 1
+2γ
+
+
+2
+
+qtr/genp(u)du.
+(36)
+E
+Derivation for the 2-layer network
+Here, we provide supplementary details on the derivation of Eq. (17). We consider the addition of
+a single hidden linear layer, where the teacher network function is f(x) = (T (1))T (T (0))T x, where
+T (0) ∈Rdin×dh, T (1) ∈Rdh×dout and dh is the width of the hidden layer. Similarly, the student network
+is defined by two matrices S(0), S(1). The empirical training loss over a sample set {xi}N
+i=1 reads
+Ltr =
+1
+Ntrdout
+Ntr
+X
+i=1
+
+(S(1))T (S(0))T xi −(T (1)))T (T (0)))T xi
+2
+.
+(37)
+In this setup the weights are drawn at initialization from normal distributions S(0)
+0 , T (0) ∼N(0, 1/(2dindh))
+, S(1)
+0 , T (1) ∼N(0, 1/(2doutdh)). Next, we define T = T (0)T (1) ∈Rdin×dout and derive the gradient flow
+equations for the system
+˙S(0)
+t
+= −2η0
+dout
+Σtr
+
+S(0)
+t
+S(1)
+t
+−T
+
+(S(1)
+t
+)T ,
+˙S(1)
+t
+= −2η0
+dout
+(S(0)
+t
+)T Σtr
+
+S(0)
+t
+S(1)
+t
+−T
+
+.
+(38)
+defining Dt = S(0)
+t
+S(1)
+t
+−T, and noting that ˙Dt = S(0)
+t
+˙S(1)
+t
++ ˙S(0)
+t
+S(1)
+t
+, we arrive at the equations quoted
+in the main text
+˙Dt = −2η0
+h
+d2
+out
+ΣtrD,
+˙ht = −8η0(T + D)T ΣtrD.
+(39)
+Here, h = Tr[H]/2 = ∥S(0)∥2/2 + ∥S(1)∥2/2, where H = ∇T
+θ ∇θLtr is the Hessian matrix and θ ≡
+{S(0), S(1)}. Although Eq. (18) describes a set of coupled equations, we note that the solution for ht
+can be simplified when considering
+the limit of small η0 ≪1, as we may ignore the time evolution and consider the trace (or kernel) as
+fixed to its initialization value, which is h0 ≃1/2 for dh ≫dout. In that case the loss solutions are a
+simple modification to the ones given in the previous sections, with the replacement η0 →η0/(2d2
+out).
+Subsequently, the training/generalization performance metrics are
+L2−layer
+tr/gen = ∥D0∥2L1−layer
+tr/gen
+ η0
+2d2
+out
+, λ, t
+
+,
+Atr/gen = 1 −
+Γ
+
+dout
+2 ,
+doutϵ
+2Ltr/gen
+
+Γ
+
+dout
+2
+
+.
+(40)
+17

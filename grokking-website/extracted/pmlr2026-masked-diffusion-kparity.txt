@@ -1,0 +1,2431 @@
+
+[[p.1]]
+Tuning the Implicit Regularizer of Masked Diffusion Language Models:
+Enhancing Generalization via Insights from k-Parity
+Jianhao Huang 1 Baharan Mirzasoleiman 1
+Abstract
+Masked Diffusion Language Models have re-
+cently
+emerged
+as
+a
+powerful
+generative
+paradigm, yet their generalization properties
+remain understudied compared to their auto-
+regressive counterparts. In this work, we inves-
+tigate these properties within the setting of the
+k-parity problem (computing the XOR sum of
+k relevant bits), where neural networks typically
+exhibit grokking—a prolonged plateau of chance-
+level performance followed by sudden general-
+ization. We theoretically decompose the Masked
+Diffusion (MD) objective into a Signal regime
+which drives feature learning, and a Noise regime
+which serves as an implicit regularizer. By train-
+ing nanoGPT using MD objective on the k-parity
+problem, we demonstrate that MD objective fun-
+damentally alters the learning landscape, enabling
+rapid and simultaneous generalization without ex-
+periencing grokking. Furthermore, we leverage
+our theoretical insights to optimize the distribu-
+tion of the mask probability in the MD objective.
+Our method significantly improves perplexity for
+50M-parameter models and achieves superior re-
+sults across both pre-training from scratch and
+supervised fine-tuning. Specifically, we observe
+performance gains peaking at 8.8% and 5.8%, re-
+spectively, on 8B-parameter models, confirming
+the scalability and effectiveness of our framework
+in large-scale masked diffusion language model
+regimes.
+1. Introduction
+Masked Diffusion Language Models (MDLMs) (Lou et al.,
+2024; Gong et al., 2025a; Nie et al., 2025a;b; Ye et al.,
+1Department of Computer Science, University of Califor-
+nia, Los Angeles.
+Correspondence to: Jianhao Huang <jh-
+huang2025@cs.ucla.edu>.
+Proceedings of the 43 rd International Conference on Machine
+Learning, Seoul, South Korea. PMLR 306, 2026. Copyright 2026
+by the author(s).
+2025) have recently emerged as a powerful alternative to the
+dominant autoregressive paradigm, achieving performance
+levels that rival standard Autoregressive Models (ARMs)
+(OpenAI, 2023; Liu et al., 2024; Comanici et al., 2025; Yang
+et al., 2025). Unlike ARMs, which are guided by next-token
+prediction, MDLMs utilize a training framework where
+tokens are independently masked at a ratio t ∼U[0, 1],
+requiring the model to reconstruct the original data from its
+corrupted version. Interestingly, recent work demonstrates
+that MDLMs can outperform ARMs in low-data regimes (Ni
+et al., 2025a) and in the absence of weight decay (Ni et al.,
+2025b), suggesting a natural superiority in generalization
+(see Section 2). However, the role of the MDLM objective
+in steering optimization toward generalizable solutions has
+yet to be rigorously characterized.
+To answer this quesiton, we study a simplified setting—a
+Transformer trained with a masked diffusion loss on the
+k-parity problem—to uncover the fundamental mechanisms
+that drive MDLM learning. The k-parity problem typi-
+cally presents a formidable challenge for standard training
+paradigms, which often fall into a “grokking” trap (Power
+et al., 2022): a prolonged plateau of chance-level perfor-
+mance followed by sudden, late-stage generalization.
+We demonstrate that the masked diffusion (MD) objective
+inherently circumvents this challenge. By analytically de-
+composing the objective, we reveal that the loss naturally
+partitions into a Signal Regime and a Noise Regime:
+Leff(θ) ≈PS ES[∥fθ(˜z) −f ∗∥2]
+|
+{z
+}
+Task Signal
++PN EN[∥fθ(˜z)∥2]
+|
+{z
+}
+Implicit Regularization
+.
+Intuitively, the Noise Regime arises when the masking pro-
+cess is either too aggressive, obscuring the bits necessary to
+compute the parity, or when it only masks irrelevant posi-
+tions, leaving the target bit untouched. In either case, the re-
+sulting sample becomes information-theoretically unidentifi-
+able. Because these unidentifiable examples do not provide
+sufficient information to reconstruct the target, the objec-
+tive forces the model to minimize its output norm on these
+inputs. This mechanism serves as an implicit regularizer
+that prevents the model from falling into pure memorization,
+1
+
+[[p.2]]
+Tuning the Implicit Regularizer of Masked Diffusion Language Models: Enhancing Generalization via Insights from k-Parity
+thereby promoting robust algorithmic generalization.
+Building on this structural insight, we hypothesize that the
+standard practice of uniform mask sampling (t ∈[0, 1]) is
+suboptimal for natural language since the extreme ends of
+the process (t ≈0 and t ≈1) may provide vanishingly small
+gradient signals or redundant regularization. We propose
+a Signal-Rich Mask Sampling strategy that concentrates
+training on the most informative masking intervals. We
+validate our framework across multiple scales from toy level
+to pretraining and fine-tuning 8B-parameter models.
+We thus summarize our primary contributions as follows:
+• Theoretical Discovery of Implicit Regularization.
+Using the k-parity problem as an analytical framework,
+we provide a formal decomposition of the MD ob-
+jective into a Signal Regime and a Noise Regime. We
+prove that the latter functions as a built-in implicit regu-
+larizer by penalizing model predictions on information-
+theoretically obscured inputs, a mechanism that elim-
+inates the generalization delay typical of standard su-
+pervised objectives.
+• Empirical Verification on the Parity Case.
+We
+demonstrate that the MD objective fundamentally al-
+ters the learning dynamics of discrete algorithmic tasks,
+enabling near-instant generalization on k-parity bench-
+marks.
+Notably, MD escapes the “grokking” phe-
+nomenon entirely. To the best of our knowledge, we are
+the first to identify that masked diffusion can achieve
+such rapid generalization on parity.
+• Generalization of Theoretical Insights to Large-
+Scale Models. We demonstrate that the principles
+derived from the k-parity case translate effectively to
+real-world language modeling and reasoning. We vali-
+date this transfer across two distinct scales. (i) At 50M
+scale, we show that tuning the masking range to con-
+centrate on high-signal regimes significantly improves
+perplexity on the WikiText dataset. (ii) We demon-
+strate that our signal-rich distribution remains robust
+at the 8B-parameter scale. Our approach achieves up
+to 8.8% improvement in pre-training. In supervised
+fine-tuning (SFT), optimizing noise intervals yields
+gains of up to 5.8% on discriminative tasks and 3.4%
+on complex generative reasoning.
+2. Related Work
+Masked Diffusion Language Models.
+Masked Diffu-
+sion Language Models (MDLM) (Lou et al., 2024; Gong
+et al., 2025a; Nie et al., 2025a;b; Ye et al., 2025) have
+recently emerged as a powerful alternative to the domi-
+nant autoregressive paradigm, achieving performance levels
+that rival standard Autoregressive Models (ARMs). Re-
+cent scaling-law analysis (Ni et al., 2025a;b) demonstrate
+a unique compute-data tradeoff: while MDLMs are more
+data-intensive under fixed compute budgets, they outper-
+form ARMs when training longer on small data.
+A particularly striking property of MDLM is its intrinsic ro-
+bustness to overfitting, which manifests across two distinct
+settings. First, in low data-budget settings, MDLMs remain
+largely unaffected by data repetition, whereas ARMs exhibit
+severe degradation in validation loss and benchmark perfor-
+mance (Ni et al., 2025a). Second, MDLMs maintain stable
+performance even without weight decay (Ni et al., 2025b),
+while removing weight decay typically compromises the
+generalization of ARMs.
+Theoretically, Shi et al. (2024) simplified the MDLM objec-
+tive into a weighted integral of cross-entropy losses. Sahoo
+et al. (2024) introduced a simplified, Rao-Blackwellized ob-
+jective that takes the form of a weighted average of masked
+language modeling losses (Devlin et al., 2019). Ou et al.
+(2025) established its equivalence to the expected nega-
+tive log-likelihood of any-order autoregressive models (AO-
+ARMs). While these studies clarify the structural form of
+the objective, they do not explain the superior generalization
+capabilities of the MDLM objective. We bridge this gap by
+analytically decomposing the MD objective, demonstrating
+that it contains an inherent implicit regularizer that penalizes
+the model’s output on unidentifiable inputs, thereby prevent-
+ing memorization and facilitating rapid generalization.
+We provide a detailed discussion for more related works of
+MDLM in Section A.
+Grokking is first discovered by Power et al. (2022) on a
+set of small algorithmic reasoning tasks. The intriguing
+phenomenon inspired follow-up works proposing different
+explanations. Merrill et al. (2023) describe it as a com-
+petition between generalization and memorization circuits,
+while Kumar et al. (2023) frame it as a transition from “lazy”
+to “rich” learning regimes. Additionally, recent research
+has analyzed grokking dynamics within specific contexts,
+such as clustering tasks (Xu et al., 2024), linear networks
+(Domin´e et al., 2025). Within the context of group arith-
+metic, Tian (2025) highlights weight decay as the critical
+mechanism for triggering the transition from memorization
+to algorithmic solutions.
+3. Preliminaries
+In this section, we establish the formal framework required
+to analyze the learning dynamics of masked diffusion. We
+first introduce the k-parity problem, which serves as a the-
+oretical testbed for the following analysis. We then define
+the architecture of a one-layer Transformer and formalize
+the stochastic training objective.
+2
+
+[[p.3]]
+Tuning the Implicit Regularizer of Masked Diffusion Language Models: Enhancing Generalization via Insights from k-Parity
+Notation We use [T] to denote the set {1, 2, ..., T}. Scalars
+are in lower-case unbolded letters (y, α, etc.). Matrices
+and vectors are denoted in upper-case bold letters (W , V ,
+etc.) and lower-case bold letters (x, w, etc.), respectively.
+W[i,j], W[i,:], W[:,j] respectively denotes the (i, j)-th entry,
+i-th row, and j-th column of the matrix W . W[:,−1] means
+the last column of the matrix W . The notation Wij denotes
+block matrices/vectors on the i-th row and j-th column
+according to context. We use 1{·} to denote the indicator
+function, use ⊙to denote the Hadamard product and use
+† to denote the Moore-Penrose pseudoinverse.
+3.1. Parity
+To move beyond empirical observations and isolate the
+mechanistic cause of MDLM’s robustness, we adopt the
+parity task as our theoretical playground. Parity is a well-
+studied theoretical benchmark in learning theory (Daniely &
+Malach, 2020; Abbe et al., 2022; 2023; Barak et al., 2022;
+Edelman et al., 2023; Kou et al., 2024; Kim & Suzuki, 2025;
+Wen et al., 2025), frequently utilized to analyze the abil-
+ity of neural architectures to extract low-rank signal from
+high-dimensional noise. Furthermore, the task constitutes
+a canonical case of grokking (Barak et al., 2022; Merrill
+et al., 2023; Bautiste et al., 2024; Prieto et al., 2025; Pasand
+& Dohmatob, 2025). By stripping away the linguistic com-
+plexities of natural language, parity provides a controlled
+environment to determine whether the MD objective inher-
+ently suppresses suboptimal memorization trajectories in
+favor of structural learning.
+Definition 3.1 ((n, k) Parity Task). Let S ⊂[n] be a secret
+set of indices with |S| = k. For an input x drawn uniformly
+from {−1, 1}n, the label yx is defined as the product of the
+bits in S: yx = Q
+j∈S xj.
+Definition 3.2 (Full Sequence x′). For training, the n in-
+put bits and the parity label are concatenated into a single
+sequence x′ ∈{−1, 1}n′
+of length n′ = n + 1
+x′ = (x′
+1, x′
+2, . . . , x′
+n, x′
+n+1)
+where x′
+j = xj for j ∈[n], and x′
+n+1 = yx. Define
+S′ = S ∪{n′} to be the secret set of the sequence x′.
+We consider a finite training dataset D′ = {x′
+i}N
+i=1 of size
+N, where each example x′
+i is independently generated as
+described above.
+3.2. One-Layer Transformer
+We consider a one-layer transformer equipped with single-
+head self-attention (SSA) and a feedforward network (FFN).
+Following Zhang et al. (2024); Nichani et al. (2024); Huang
+et al. (2025), we consolidate the projection matrix in FFN
+and the value matrix in SSA into a single matrix W , and
+merge the key and query matrices into A.
+Definition 3.3 (One-Layer Transformer). Let v ∈RD and
+W ∈RD×d be the FFN matrices and A ∈Rd×d be the
+attention matrix. Let σ be the element-wise activation func-
+tion such as ReLU. Define the parameter θ := {v, W , A}.
+The one-layer transformer TFθ operates on X ∈Rd×n by
+TFθ (X) = v⊤σ
+W Xsoftmax
+X⊤AX
+
+∈R1×n.
+We remark that the softmax function is applied colume-wise.
+3.3. Masked Diffusion Loss
+Definition 3.4 (Stochastic Masking). For a training sample
+x′, a mask probability t is sampled from a uniform dis-
+tribution, t ∼U[t0, t1]. A mask vector m ∈{0, 1}n′
+is
+then sampled, where each component mj is an independent
+Bernoulli trial mj ∼Bernoulli(t).
+We define the set of masked indices as Mm = {j | mj = 1}.
+Given x′ and m, define the corrupted sample
+˜x(x′, m) = x′⊙∼m.
+Definition 3.5 (Token Embeddings). The model operates in
+an embedding space Rd where d = 3n′ = 3(n + 1). This
+space provides a unique, orthogonal one-hot embedding for
+each token value b ∈{−1, 0, 1} (where ’0’ represents a
+mask token) at each position j ∈[n′].
+The embedding for value b at position j is the one-hot vector
+en′b+j ∈Rd. Given x′ and mask m, We denote the input as
+f
+X(˜x) =
+· · ·
+en′˜xj+j
+· · ·
+∈Rd×n′
+.
+We denote f
+X(˜x) simply as f
+X when the context is clear.
+Following recent empirical works (Nie et al., 2025b; Ye
+et al., 2025; Ni et al., 2025b), we consider full batch gradient
+flow dynamics over the mean squared loss computed only
+on the masked tokens.
+Definition 3.6 (Training Loss Function). The model is
+trained to predict the original values of the masked tokens.
+Given ti and mi sampled, the loss for a single sample x′
+i is
+defined as:
+ℓ(θ|x′
+i, ti, mi) = 1
+2ti
+X
+j∈Mti
+
+f(f
+Xi)[:,j] −x′
+j
+2
+.
+The overall training objective is the expected loss over the
+data, mask probability, and mask distributions:
+L(θ) = Ex′∈D′,t∼U[t0,t1],m [ℓ(θ|x′, t, m)] .
+(1)
+3.4. Evaluation
+To evaluate the model’s ability to recover the underlying
+logic of the parity task, we test its performance on a specific,
+3
+
+[[p.4]]
+Tuning the Implicit Regularizer of Masked Diffusion Language Models: Enhancing Generalization via Insights from k-Parity
+non-stochastic evaluation mask meval. In this setting, the
+model is provided with all input bits x1, . . . , xn, but the
+final parity bit x′
+n′ = yx is masked, such that Meval = {n′}.
+The evaluation input is constructed as
+exeval = ex(x′⊙∼meval).
+The model’s prediction is considered correct if the sign of
+the output at masked position matches the true parity bit yx.
+4. Understanding Masked Diffusion through
+Parity
+In this section, we investigate the learning process of masked
+diffusion using the parity task. We first demonstrate that
+the Transformer’s attention mechanism is not necessary for
+this task, allowing us to reduce the architecture to a two-
+layer fully connected neural network. We then provide
+a theoretical decomposition of the training objective into
+Signal and Noise regimes. Finally, we provide empirical
+evidence using a nanoGPT implementation.
+4.1. Structure Reduction
+While previous theoretical investigations of the parity task
+have primarily utilized 2-layer multi-layer perceptron (MLP)
+(Daniely & Malach, 2020; Abbe et al., 2022; 2023; Barak
+et al., 2022; Edelman et al., 2023; Kou et al., 2024), it is
+not immediately clear whether such simplifications hold for
+the MD objective. Unlike standard supervised learning, the
+objective involves a stochastic masking process that may
+rely on the Transformer’s attention mechanism to aggregate
+information across positions.
+To resolve this, we conduct a preliminary ablation by re-
+ducing the attention mechanism to uniform attention. We
+empirically find that the model still remains trainable and
+shows no sign of grokking (refer to Section F.1). This dis-
+covery confirms that the core generalization dynamics of
+masked discrete diffusion, in this context, are independent
+of the attention mechanism.
+Consequently, we reduce the transformer to a 2-layer MLP
+for our theoretical analysis. In the uniform attention case,
+the softmax operation simplifies to a constant uniform dis-
+tribution 1/n′ across all positions. We absorb the constant
+into parameters. Then, the model output TFθ(ex) at the each
+position is the same and becomes a function of the global
+sum of input embeddings. We define the aggregated input
+vector ˜z as
+˜z =
+n′
+X
+j=1
+en′˜xj+j ∈Rd.
+The reduced model with parameters θ = {v, W } then oper-
+Identifiable
+1
+0
+?
+1
+0
+✓Unique solution
+?
+1
+?
+0
+1
+✗Under-determined
+1
+?
+0
+0
+1
+✗Non-informative
+Unidentifiable
+Figure 1. Identifiability of masking patterns in the (n, k) = (4, 2)
+parity task. Blue cells indicate the secret set S and grey cells
+indicate the masked positions.
+ates on this aggregate vector as
+fθ(˜z) = v⊤σ(W ˜z) ∈R.
+4.2. Signal and Noise Regimes
+To characterize the learning dynamics, we must distinguish
+between input configurations where the masked tokens are
+information-theoretically identifiable (Signal) and those
+where they are statistically independent of the visible to-
+kens (Noise) (see Figure 1).
+The stochastic masking process induces a distribution over
+the aggregated input vectors ˜z. We partition the space of
+inputs into two disjoint regimes based on the mask m.
+Definition 4.1 (Signal and Noise Regimes). We classify
+mask configurations m into two regimes based on the ex-
+tended secret set S′:
+(i) Signal Regime RS = {m | |Mm ∩S′| = 1}, where the
+masked token x′
+j is determined by unmasked tokens in S′.
+(ii) Noise Regime RN = {m | |Mm ∩S′|̸ = 1}, where all
+masked token is unidentifable.
+Before analyzing how a model learns, we must ensure the
+parity function is uniquely determined by the available data.
+Unlike standard parity, the model only observes corrupted
+samples. We provide the following information-theoretic
+bound:
+Theorem 4.2 (Information-Theoretic Identifiability). Let
+D′ be a dataset of N samples subjected to the stochastic
+masking process in Definition 3.4. To ensure that the secret
+set S is uniquely identifiable from the corrupted dataset with
+probability at least 1 −δ, the number of samples N must
+satisfy:
+N ≥
+4 log(4n/δ)
+E[t] · (E[(1 −t)k])2 .
+(2)
+where k = |S| is the size of the secret set (excluding the
+parity bit itself).
+Please refer to Section B.1 for the whole proof. This re-
+sult establishes the data floor required for the algorithm to
+succeed. With this identifiability guaranteed, We now an-
+alyze the landscape of the MD objective to explain how it
+facilitates rapid generalization on the parity task.
+4
+
+[[p.5]]
+Tuning the Implicit Regularizer of Masked Diffusion Language Models: Enhancing Generalization via Insights from k-Parity
+4.3. Effective Loss and Energy Landscape
+We now analyze the gradient flow dynamics by projecting
+the finite sum loss onto the distribution of aggregated em-
+beddings ˜z.
+Theorem 4.3 (Effective Loss Decomposition). Consider
+the training objective Equation (1) over a finite dataset D′.
+For m ∈RS, we define f ∗(˜z) =
+1
+|Mm|x′
+Mm∩S′ to be the
+optimal target function. The loss is equivalent to:
+Leff(θ) = PSE˜z|RS
+|Mm|
+2t
+(fθ(˜z) −f ∗(˜z))2
+
++PNE˜z|RN
+|Mm|
+2t
+fθ(˜z)2
+
+,
+(3)
+where PS = (k + 1)Et∼U[t0,t1]
+
+t(1 −t)k
+and PN =
+1 −PS. The expectations are taken over the empirical
+distribution of ˜z conditioned on the respective regimes.
+Please refer to Section C.1 for the whole proof. The de-
+composition in Equation (3) reveals that the MD objective
+functions as a composite loss with a built-in regularizer.
+While the first term (Signal Regime) drives the model to
+map identifiable masked patterns to their latent labels, the
+second term (Noise Regime) acts as an implicit regularizer
+on the model’s output.
+Remark 4.4 (Extension to the Cross-Entropy Loss). The
+same signal–noise structure carries over to the binary cross-
+entropy (CE) objective, confirming that the mechanism is
+not an artifact of the squared loss but is intrinsic to the
+masking process itself. We refer the reader to Section C.2
+for the full derivation.
+To characterize the mechanism of feature learning, we adopt
+the lazy readout assumption following Tian et al. (2023);
+Marion & Berthier (2023); Berthier et al. (2025); Tian
+(2025), assuming the linear readout v converges to its op-
+timal value v∗(W ) much faster than hidden weights W .
+Under this assumption, the optimization of the effective loss
+reduces to maximizing an energy function E(W ), which
+characterizes the landscape governing feature learning:
+Theorem 4.5 (Energy Landscape). Consider the effective
+loss Leff(v, W ) defined in Equation (3).
+Let h(˜z) =
+σ(W ˜z). Let the correlation vector c(W ) and the covari-
+ance matrix Σ(W ) be defined as
+c(W ) = PSES
+|Mm|
+2t
+f ∗h
+
+, Σ(W ) = E
+|Mm|
+2t
+hh⊤
+
+.
+We assume the readout v is at optimality for a fixed W .
+Then minimizing the effective loss is equivalent to maximiz-
+ing the energy E(W )
+E(W ) = c(W )⊤Σ(W )†c(W ).
+Please refer to Section D.1 for the whole proof. Since
+E(W ) ∝P 2
+S, the signal ratio PS acts as a dynamic gain
+factor. It governs the ascent velocity on the energy land-
+scape, effectively scaling the learning rate of W specifically
+in the direction of the target f ∗.
+While PN →0 is practically impossible in masked diffu-
+sion, considering this limit reveals why the noise component
+is essential to maintain optimization.
+Corollary 4.6 (Feature Learning Collapse in Pure Signal
+Regime). Consider the limit where training falls entirely
+into the Signal Regime (PN →0). If the network is suffi-
+ciently expressive, the energy function saturates at a con-
+stant:
+E(W )
+PN→0
+−−−−→Const.
+Please refer to Section D.2 for the whole proof. Corol-
+lary 4.6 formalizes a critical failure mode where the gradi-
+ents for the internal parameters W vanish when the training
+falls entirely into the Pure Signal Regime (PN →0). In
+this regime, a sufficiently expressive network allows the
+feature covariance Σ(W ) to perfectly adapt and neutralize
+the directional information contained in c(W ). Because the
+energy function E(W ) saturates at a constant value, the re-
+sulting gradient ∇W E(W ) becomes zero. This effectively
+halts the evolution of the feature extractor and prevents the
+model from learning more sophisticated representations.
+The result presented here is consistent with the findings
+in Tian (2025), where it was shown that feature learning
+can collapse without proper regularization. In those cases,
+the model often settles into a lazy state where the internal
+weights stop receiving informative updates once the imme-
+diate training objective is met through simple correlation.
+4.4. Optimal Mask Sampling
+In this section, we derive the optimal sampling distribu-
+tions for t under two different optimization criteria: Sam-
+ple Complexity-Optimality, which minimizes the data
+required for structure discovery, and Signal-Optimality,
+which maximizes the clarity of the learning gradient.
+We first formalize the strategy for minimizing data require-
+ments by leveraging the information-theoretic bounds estab-
+lished in our earlier analysis. By Theorem 4.2, we directly
+obtain the optimal strategy in terms of the best sample com-
+plexity lower bound.
+Corollary 4.7 (Sample Complexity-Optimal Masking Rate).
+Assume the masking rate follows a uniform distribution
+t ∼U[t0, t1]. The sample complexity objective dictates the
+optimal strategy by minimizing the lowerbound in Equa-
+tion (2) as
+(i) Simple Dependencies (k = 1): Any uniform distribution
+is optimal provided the mean is E[t] = 1
+3.
+5
+
+[[p.6]]
+Tuning the Implicit Regularizer of Masked Diffusion Language Models: Enhancing Generalization via Insights from k-Parity
+(ii) Complex Dependencies (k > 1): The optimal distribu-
+tion is anchored at the lower boundary t0 = 0. The upper
+bound t1 ∈(0, 1) is the root of:
+(2k + 1)(1 −t1)k+1 −(2k + 2)(1 −t1)k + 1 = 0.
+While Corollary 4.7 provides a bound on the data volume
+required for success, it does not account for the clarity of
+the gradient during the learning process. To address this, we
+consider a second criterion based on Theorem 4.3 and The-
+orem 4.5. This Signal-Optimal strategy aims to maximize
+the identifiable signal component PS, effectively centering
+the training process on the masking rates that most clearly
+expose the underlying structure.
+Corollary 4.8 (Signal-Optimal Masking Rate). Assume the
+masking rate follows a uniform distribution t ∼U[t0, t1].
+The signal-noise ratio dictates the optimal strategy by maxi-
+mizing PS as
+t0 = t1 =
+1
+k + 1.
+Please see Section B.2 and Section E respectively for the
+whole proof. Notably, both objectives follow the functional
+form of t(1 −t)C. Consequently, the masking rate t cannot
+be too small or too large, as the expression vanishes toward
+zero in both limits.
+While both criteria provide theoretical instructions, we prior-
+itize the signal-optimal strategy for our subsequent analysis.
+This choice reflects the fact that natural language is char-
+acterized by significant redundancy rather than a singular
+objective mapping, making signal maximization a more
+robust driver of learning efficiency and performance.
+4.5. Experiments on k-parity
+We conduct experiments on the (n, k) = (20, 6) parity
+task using a standard Transformer architecture and cross-
+entropy loss to validate our theoretical framework. The
+model follows the nanoGPT implementation, incorporating
+self-attention, layer normalization, residual connections,
+and an MLP block. To isolate the effects of the diffusion
+objective, we set the weight decay η = 0.1 for all runs.
+The empirical results illustrated in Figure 2 yield several
+key observations that confirm the dynamics of the energy
+landscape.
+Elimination of Grokking and Simultaneous Generaliza-
+tion. The blue curve, representing standard training, ex-
+hibits classic grokking behavior. While the model achieves
+100% training accuracy almost immediately, the validation
+accuracy remains at a baseline of 50%, indicating a fail-
+ure to learn generalizable features in the early stage. In
+contrast, masked diffusion (purple and orange) facilitates
+near-simultaneous convergence of training and validation
+accuracy. This confirms that the MD objective provides
+0
+2500
+5000
+7500
+10000
+12500
+15000
+17500
+20000
+Steps
+0.5
+0.6
+0.7
+0.8
+0.9
+1.0
+Train Accuracy
+Diffusion (0-0.1)
+Diffusion (0-0.2)
+Diffusion (0-0.3)
+Diffusion (0-0.4)
+Output Supervision
+0
+2500
+5000
+7500
+10000
+12500
+15000
+17500
+20000
+Steps
+0.5
+0.6
+0.7
+0.8
+0.9
+1.0
+Test Accuracy
+Diffusion (0-0.1)
+Diffusion (0-0.2)
+Diffusion (0-0.3)
+Diffusion (0-0.4)
+Output Supervision
+Figure 2. Training and validation accuracy on (n, k) = (20, 6)
+parity. Standard training (blue, directly supervising yx) exhibits
+classic grokking behavior; while training accuracy reaches 100%
+rapidly, validation accuracy remains at chance level (50%) for a
+prolonged period before eventually converging to 1 (see full tra-
+jectory in Section F.2). In contrast, Masked Diffusion (purple,
+orange) enables near-simultaneous generalization. The fastest con-
+vergence is achieved near the theoretically predicted optimal range
+(U[0, 0.246]). Boundary cases (U[0, 0.1] and U[0, 0.4]) exhibit
+instability and slower convergence due to excessive regularization.
+an inherent regularization that boosts the feature learning
+process.
+Verification of the Signal-Optimal Range.
+The orange
+(U[0, 0.2]) and purple (U[0, 0.3]) curves exhibit the fastest
+convergence speeds, significantly outperforming other con-
+figurations. This empirical observation aligns closely with
+our theoretical derivation, which suggests that for a fixed
+t0 = 0, the optimal range resides near the U[0, 0.246] range
+where PS = 7Et∼U[0,t1]
+
+t(1 −t)6
+is maximized.
+Boundary Instability.
+The erratic performance of the yel-
+low (U[0, 0.1]) and brown (U[0, 0.4]) curves reflects the op-
+timization instability caused by insufficient signal. In both
+cases, PS is lower than in the orange and purple configura-
+tions. This lack of signal diminishes the update magnitude
+for W , making the learning process more susceptible to
+sampling noise and slowing down overall convergence. Fur-
+thermore, excessive regularization drastically alters the loss
+landscape which obscures the true global minima and traps
+the model in suboptimal solutions.
+5. Signal-Rich Mask Sampling in Language
+Modeling
+We now translate these theoretical insights into practical
+improvements for generative language modeling. Our anal-
+6
+
+[[p.7]]
+Tuning the Implicit Regularizer of Masked Diffusion Language Models: Enhancing Generalization via Insights from k-Parity
+ysis of the k-parity problem reveals that regularization is
+a double-edged sword: while essential for generalization,
+excessive regularization distorts the optimization landscape,
+which not only impedes learning efficiency but also leads
+to suboptimal convergence. We argue that the t ∼U[0, 1]
+distribution in natural language modeling may impose an
+over-regularizing effect that similarly degrades both training
+speed and model performance. Consequently, we hypoth-
+esize that the optimal training regime shifts significantly
+toward maximizing signal intensity.
+This shift suggests that the extrema of the standard uniform
+sampling range, t ∼U[0, 1], contribute little to the under-
+lying learning dynamics. At the lower bound (t →0), the
+task collapses into trivial reconstruction, yielding vanish-
+ing gradients that stall feature extraction. Conversely, at
+the upper bound (t →1), the input becomes information-
+theoretically void, forcing the model to predict marginal
+token distributions without the context necessary to learn
+inter-token dependencies.
+To concentrate the model’s capacity on the most informative
+samples, we propose restricting the training to a Signal-Rich
+window, t ∈[tmin, tmax]. By bypassing the computation-
+ally inefficient boundaries, we ensure that gradient updates
+are consistently driven by meaningful context. Under this
+framework, the training objective becomes the cross-entropy
+loss restricted to the signal-rich interval. Specifically, given
+a sequence x0, we sample a time step t ∼U[tmin, tmax] to
+construct the masked sequence xt, training the model pθ to
+minimize
+L(θ) = −Et,x0,xt
+"
+1
+t
+L
+X
+i=1
+1
+
+xi
+t = M
+
+log pθ
+xi
+0 | xt
+
+#
+.
+Crucially, while our training objective is localized to the
+signal-rich range, we evaluate all models using the standard
+test loss averaged over the full interval t ∈[0, 1].
+5.1. Locating the Signal-Rich Window
+To validate our hypothesis regarding the inefficiency of
+extreme masking rates, we conducted an empirical abla-
+tion study using a 50M-parameter model adapted from
+the nanoGPT framework. The model was trained on the
+WikiText dataset (Merity et al., 2017) with a batch size
+of 1024 and a block size of 150 for 6000 steps. We par-
+titioned the noise schedule t ∈[0, 1] into ten intervals of
+width 0.1 (e.g., t ∈[0, 0.1], t ∈[0.1, 0.2], etc.). We then
+trained separate models where the masking ratio t was sam-
+pled uniformly solely within each specific sub-interval. The
+results, illustrated in Figure 3, reveal a distinct U-shaped
+relationship between the masking interval and the final test
+loss. Please refer to Section F.3 for full loss vs time curves.
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Sampling Interval
+3.6
+4.0
+4.4
+4.8
+Test Loss
+Diffusion (0-1)
+Figure 3. Test Loss vs. Masking Interval. Evaluation of 50M-
+parameter models trained on restricted masking ranges of width
+0.1. The x-axis represents the midpoint of the sampling interval
+(e.g., x = 0.05 corresponds to t ∼U[0, 0.1]). The dashed blue
+line represents the baseline performance of standard full-range sam-
+pling (t ∼U[0, 1]). The U-shaped curve demonstrates that training
+exclusively within the ”Signal-Rich” window (t ∈[0.4, 0.5] or
+[0.5, 0.6]) significantly outperforms the standard practice of sam-
+pling the full range. As a result, we use the range t ∈[0.45, 0.55]
+for the following 8B experiments.
+Inefficiency at Extremes.
+Models trained on intervals
+near the boundaries (t ∈[0, 0.1] or t ∈[0.9, 1.0]) perform
+poorly, yielding test losses significantly worse than the base-
+line. This aligns with our theoretical insight: the signal
+would vanish if t goes to the boundaries.
+Superiority of the Middle Range.
+The dashed black
+line indicates the performance of the standard baseline
+(t ∼U[0, 1]), which yields a test loss of approximately
+3.88. Crucially, models trained exclusively within the mid-
+dle intervals (t ∈[0.4, 0.5] or [0.5, 0.6]) achieve losses as
+low as 3.62. This suggests that the standard practice of uni-
+form sampling over [0, 1] is suboptimal because it allocates
+significant computational budget to low-signal regimes. By
+restricting the diffusion schedule to the window where the
+signal-to-noise ratio is most informative, we can achieve su-
+perior generalization. Section F.4 gives a theoretical deriva-
+tion that predicts this optimum directly from corpus statis-
+tics.
+5.2. Scalability to Large Language Models (8B)
+5.2.1. PRETRAINING
+To further verify if the theoretical insights of the sig-
+nal regime translate to larger scales, we utilize dllm
+framework (Zhou et al., 2026) to pretrain two versions of
+LLaDA-8B architecture (Nie et al., 2025b) from scratch
+on DCLM-baseline dataset (Li et al., 2024). Both mod-
+els were trained with a batch size of 128 and block size
+of 4096 for 15, 000 steps. We prioritize the evolution of
+evaluation loss as our primary metric, as it provides a stable
+signal of optimization efficiency during the early stages of
+pre-training. As illustrated in Figure 4, the model trained ex-
+clusively within the signal-rich window (t ∈[0.45, 0.55], as
+suggested by Figure 3) exhibits a markedly faster reduction
+in perplexity compared to the standard U[0, 1] baseline.
+7
+
+[[p.8]]
+Tuning the Implicit Regularizer of Masked Diffusion Language Models: Enhancing Generalization via Insights from k-Parity
+0
+2000
+4000
+6000
+8000
+10000
+12000
+14000
+Steps
+3.5
+4.0
+4.5
+5.0
+5.5
+6.0
+Test Loss
+Diffusion (0.45-0.55)
+Diffusion (0-1)
+Figure 4. Pre-training Test Loss (LLaDA-8B). Evolution of the
+held-out negative log-likelihood (NLL) over 15K steps. The model
+trained with the restricted schedule t ∈[0.45, 0.55] (orange curve)
+consistently achieves lower loss compared to the standard t ∈[0, 1]
+baseline (blue curve), indicating superior training efficiency.
+To complement the loss dynamics, we select HellaSwag
+(Zellers et al., 2019) and ARC-Easy (Clark et al., 2018)
+for downstream evaluation. These specific benchmarks are
+chosen because they are uniquely sensitive to the initial ac-
+quisition of commonsense and factual associations, whereas
+more complex reasoning tasks often remain at chance-level
+performance during early pre-training. For details of infer-
+ence, we kindly refer readers to Section F.6.
+Consistent with our theoretical findings on the k-parity task,
+the model trained exclusively within the signal-rich win-
+dow (t ∈[0.45, 0.55]) demonstrates a significantly faster
+acquisition of downstream capabilities. As shown in Table
+1, the signal-optimized model achieves a 4.6% absolute im-
+provement on HellaSwag and a substantial 8.8% gain on
+ARC-Easy over the uniform baseline at the same training
+step. These results empirically validate that strategic mask
+sampling, informed by our loss decomposition, effectively
+concentrates the optimization effort on the most informative
+regimes, and accelerating the reduction of the test loss and
+improving the overall training efficiency of the MD model.
+Table 1. Downstream Task Evaluation (Pre-training). Compar-
+ison of zero-shot performance for LLaDA-8B models pretrained
+from scratch for 15,000 steps. We report accuracy on HellaSwag
+and ARC-Easy, as these benchmarks are sensitive to the emer-
+gence of basic linguistic features and common-sense reasoning
+during the early stages of pre-training. The signal-rich window
+(t ∈[0.45, 0.55]) consistently outperforms the standard U[0, 1]
+baseline, reflecting higher training efficiency.
+Method
+HellaSwag
+ARC-Easy
+PT (t ∈[0, 1])
+0.354
+0.342
+PT (t ∈[0.45, 0.55])
+0.400
+0.430
+5.2.2. SUPERVISED FINE-TUNING
+We further investigated whether these findings ap-
+ply
+to
+fine-tuning.
+Starting
+from
+a
+pre-trained
+LLaDA-8B Base model, we performed SFT on the
+tulu-3-sft-personas-math-filtered
+dataset
+(Lambert et al., 2025) (See Section F.5 for details) for 1,200
+steps (approx. 4 epochs) with a batch size of 256 and block
+size 1,024. For details of inference, we kindly refer readers
+to Section F.6.
+Evaluation on PPL-based Discriminative Tasks.
+We
+first evaluate our models on multiple-choice bench-
+marks
+including
+MMLU
+(Hendrycks
+et
+al.,
+2021a),
+ARC-Challenge, and GPQA (Rein et al., 2024).
+As
+shown in Table 2, the results validate our “signal-rich” hy-
+pothesis. Our signal-rich window (t ∈[0.45, 0.55]) demon-
+strates superior performance across all evaluated bench-
+marks compared to the standard U[0, 1] baseline. Most
+notably, in the context of knowledge-intensive reasoning
+(e.g., GPQA), our method achieves an accuracy of 0.402.
+This represents a substantial improvement over both the
+LLaDA Base model (0.252) and the vanilla SFT approach
+(0.344), which confirms that concentrating on the most in-
+formative levels enables the model to internalize complex
+patterns more efficiently.
+Table 2. Downstream Task Evaluation on PPL-based Discrimi-
+native Tasks (SFT). All models were fine-tuned on a mathematical
+dataset. For multiple-choice benchmarks, the signal-rich window
+(t ∈[0.45, 0.55]) consistently outperforms the uniform t ∈[0, 1]
+baseline, demonstrating better retention of general knowledge and
+more effective domain-specific learning.
+Method
+MMLU
+MMLU-stem
+ARC-Challenge
+GPQA
+LLaDA Base
+0.659
+0.629
+0.459
+0.252
+SFT (t ∈[0, 1])
+0.659
+0.621
+0.468
+0.344
+SFT (t ∈[0.45, 0.55])
+0.669
+0.635
+0.480
+0.402
+Evaluation on Generative Tasks.
+Interestingly, we ob-
+serve a performance divergence when moving to generative
+benchmarks. As illustrated in Table 3, the “signal-rich”
+window (t ∈[0.45, 0.55]) that excelled in discriminative
+tasks actually underperforms the uniform U[0, 1] baseline
+on GSM8K (Cobbe et al., 2021) and MATH (Hendrycks et al.,
+2021b). We argue that for complex reasoning, while the
+t →0 regime remains uninformative, the near-total mask
+regime (where t →1) is not merely informative but essen-
+tial. Intuitively, solving a difficult mathematical problem
+becomes significantly trivialized if even minimal “hints”
+(i.e., unmasked tokens) are provided. If a model is trained
+primarily on mid-range masking, it may learn to rely on
+these contextual anchors rather than developing the ability
+to “solve from scratch.” To verify this, we conducted a range
+ablation by gradually shifting the sampling interval towards
+t = 1. As shown in Table 3, performance scales positively
+as we emphasize higher masking ratios, with the [0.5, 1.0]
+configuration yielding the best results. This demonstrates
+that mastering logical reconstruction under extreme informa-
+tion scarcity is the key to superior generative performance,
+whereas the mid-range window is better suited for static
+knowledge recognition.
+8
+
+[[p.9]]
+Tuning the Implicit Regularizer of Masked Diffusion Language Models: Enhancing Generalization via Insights from k-Parity
+Table 3. Generative Task Performance vs. Masking Range.
+Evaluation of SFT models on GSM8K and MATH. Results show
+a positive correlation between performance and the emphasis on
+high-noise intervals. Shifting the sampling range toward t = 1
+(e.g., [0.5, 1.0]) significantly outperforms the mid-range ”signal-
+rich” window, demonstrating that mastering structural reconstruc-
+tion is essential for complex generative reasoning.
+Task
+Base
+[0.45, 0.55]
+[0, 1]
+[0.2, 1]
+[0.3, 1]
+[0.5, 1]
+GSM8K
+0.703
+0.738
+0.768
+0.762
+0.774
+0.785
+MATH
+0.314
+0.342
+0.341
+0.358
+0.360
+0.375
+6. Conclusion and Limitation
+In this work, we characterized the structural properties of
+the MD objective, identifying a fundamental decomposi-
+tion into a Signal Regime and an information-theoretically
+obscured Noise Regime. We proved that the latter func-
+tions as a powerful implicit regularizer, enabling models to
+bypass the grokking plateau and achieve rapid generaliza-
+tion on complex discrete structures like the k-parity prob-
+lem. Furthermore, we demonstrated the scalability of these
+insights, showing that our strategy significantly improves
+performance at both the 50M and 8B parameter scales.
+Despite these gains, this study has limitations that warrant
+future exploration. Our exploration was primarily limited
+to restricted uniform intervals of width 0.1 while complex
+non-linear or curriculum-based schedules may yield fur-
+ther improvements. We hope this work encourages further
+research into the training dynamics of discrete diffusion
+models.
+Acknowledgements
+This research was supported in part by the NSF CAREER
+Award 2146492, NSF-Simons AI Institute for Cosmic Ori-
+gins (CosmicAI), and NSF AI Institute for Foundations of
+Machine Learning (IFML). JH thanks Zixuan Wang for shar-
+ing the blog post that became the starting point of this work,
+and Yunwei Ren for insightful discussions.
+Impact Statement
+This paper presents work whose goal is to advance the field
+of Machine Learning. There are many potential societal
+consequences of our work, none which we feel must be
+specifically highlighted here.
+References
+Abbe, E., Adsera, E. B., and Misiakiewicz, T. The merged-
+staircase property: a necessary and nearly sufficient con-
+dition for sgd learning of sparse functions on two-layer
+neural networks. In Conference on Learning Theory, pp.
+4782–4887. PMLR, 2022.
+Abbe, E., Adsera, E. B., and Misiakiewicz, T. Sgd learning
+on neural networks: leap complexity and saddle-to-saddle
+dynamics. In The Thirty Sixth Annual Conference on
+Learning Theory, pp. 2552–2623. PMLR, 2023.
+Arriola, M., Gokaslan, A., Chiu, J. T., Yang, Z., Qi, Z., Han,
+J., Sahoo, S. S., and Kuleshov, V. Block diffusion: Inter-
+polating between autoregressive and diffusion language
+models. arXiv preprint arXiv:2503.09573, 2025.
+Azangulov, I., Pandeva, T., Prasad, N., Zazo, J., and Kar-
+malkar, S. Parallel sampling from masked diffusion mod-
+els via conditional independence testing. arXiv preprint
+arXiv:2510.21961, 2025.
+Barak, B., Edelman, B., Goel, S., Kakade, S., Malach, E.,
+and Zhang, C. Hidden progress in deep learning: Sgd
+learns parities near the computational limit. Advances
+in Neural Information Processing Systems, 35:21750–
+21764, 2022.
+Bautiste, J. S., Bachmann, G., He, B., Noci, L., and Hof-
+mann, T. Feature learning dynamics under grokking in a
+sparse parity task. In High-dimensional Learning Dynam-
+ics 2024: The Emergence of Structure and Reasoning,
+2024. URL https://openreview.net/forum?
+id=gciHssAM8A.
+Berthier, R., Montanari, A., and Zhou, K. Learning time-
+scales in two-layers neural networks. Foundations of
+Computational Mathematics, 25(5):1627–1710, 2025.
+Clark, P., Cowhey, I., Etzioni, O., Khot, T., Sabharwal, A.,
+Schoenick, C., and Tafjord, O. Think you have solved
+question answering? try arc, the ai2 reasoning challenge.
+arXiv preprint arXiv:1803.05457, 2018.
+Cobbe, K., Kosaraju, V., Bavarian, M., Chen, M., Jun, H.,
+Kaiser, L., Plappert, M., Tworek, J., Hilton, J., Nakano,
+R., et al. Training verifiers to solve math word problems.
+arXiv preprint arXiv:2110.14168, 2021.
+Comanici, G., Bieber, E., Schaekermann, M., Pasupat, I.,
+Sachdeva, N., Dhillon, I., Blistein, M., Ram, O., Zhang,
+D., Rosen, E., et al. Gemini 2.5: Pushing the frontier
+with advanced reasoning, multimodality, long context,
+and next generation agentic capabilities. arXiv preprint
+arXiv:2507.06261, 2025.
+Daniely, A. and Malach, E. Learning parities with neural
+networks. Advances in Neural Information Processing
+Systems, 33:20356–20365, 2020.
+Devlin, J., Chang, M.-W., Lee, K., and Toutanova, K. Bert:
+Pre-training of deep bidirectional transformers for lan-
+guage understanding. In Proceedings of the 2019 confer-
+ence of the North American chapter of the association for
+computational linguistics: human language technologies,
+volume 1 (long and short papers), pp. 4171–4186, 2019.
+9
+
+[[p.10]]
+Tuning the Implicit Regularizer of Masked Diffusion Language Models: Enhancing Generalization via Insights from k-Parity
+Domin´e, C. C. J., Anguita, N., Proca, A. M., Braun, L.,
+Kunin, D., Mediano, P. A. M., and Saxe, A. M. From lazy
+to rich: Exact learning dynamics in deep linear networks.
+In The Thirteenth International Conference on Learning
+Representations, 2025. URL https://openreview.
+net/forum?id=ZXaocmXc6d.
+Dong, Y., Ma, Z., Jiang, X., Fan, Z., Qian, J., Li, Y., Xiao, J.,
+Jin, Z., Cao, R., Li, B., et al. Saber: An efficient sampling
+with adaptive acceleration and backtracking enhanced
+remasking for diffusion language model. arXiv preprint
+arXiv:2510.18165, 2025.
+Edelman, B. L., Goel, S., Kakade, S. M., eran malach,
+and Zhang, C. Pareto frontiers in deep feature learn-
+ing: Data, compute, width, and luck. In Thirty-seventh
+Conference on Neural Information Processing Systems,
+2023. URL https://openreview.net/forum?
+id=Ypbke6biDm.
+Gong, S., Agarwal, S., Zhang, Y., Ye, J., Zheng, L., Li,
+M., An, C., Zhao, P., Bi, W., Han, J., Peng, H., and
+Kong, L. Scaling diffusion language models via adap-
+tation from autoregressive models. In The Thirteenth
+International Conference on Learning Representations,
+2025a. URL https://openreview.net/forum?
+id=j1tSLYKwg8.
+Gong, S., Zhang, R., Zheng, H., Gu, J., Jaitly, N., Kong, L.,
+and Zhang, Y. Diffucoder: Understanding and improving
+masked diffusion models for code generation.
+arXiv
+preprint arXiv:2506.20639, 2025b.
+He, H., Renz, K., Cao, Y., and Geiger, A. Mdpo: Overcom-
+ing the training-inference divide of masked diffusion lan-
+guage models. arXiv preprint arXiv:2508.13148, 2025.
+Hendrycks, D., Burns, C., Basart, S., Zou, A., Mazeika, M.,
+Song, D., and Steinhardt, J. Measuring massive multitask
+language understanding. In International Conference
+on Learning Representations, 2021a. URL https://
+openreview.net/forum?id=d7KBjmI3GmQ.
+Hendrycks, D., Burns, C., Kadavath, S., Arora, A., Basart,
+S., Tang, E., Song, D., and Steinhardt, J. Measuring
+mathematical problem solving with the MATH dataset.
+In Thirty-fifth Conference on Neural Information Process-
+ing Systems Datasets and Benchmarks Track (Round 2),
+2021b. URL https://openreview.net/forum?
+id=7Bywt2mQsCe.
+Hong, C., An, S., Kim, M.-S., and Ye, J. C. Improving
+discrete diffusion unmasking policies beyond explicit ref-
+erence policies. arXiv preprint arXiv:2510.05725, 2025a.
+Hong, F., Yu, G., Ye, Y., Huang, H., Zheng, H., Zhang, Y.,
+Wang, Y., and Yao, J. Wide-in, narrow-out: Revokable
+decoding for efficient and effective dllms. arXiv preprint
+arXiv:2507.18578, 2025b.
+Huang, J., Wang, Z., and Lee, J. D. Transformers learn
+to implement multi-step gradient descent with chain of
+thought.
+In The Thirteenth International Conference
+on Learning Representations, 2025. URL https://
+openreview.net/forum?id=r3DF5sOo5B.
+Huang, P., Liu, T., Liu, Z., Yan, Y., Wang, S., Xiao, T.,
+Chen, Z., and Sun, M. Empirical analysis of decoding
+biases in masked diffusion models, 2026. URL https:
+//arxiv.org/abs/2508.13021.
+Jazbec, M., Olausson, T. X., B´ethune, L., Ablin, P., Kirch-
+hof, M., Monterio, J., Turrisi, V., Ramapuram, J., and
+Cuturi, M. Learning unmasking policies for diffusion lan-
+guage models. arXiv preprint arXiv:2512.09106, 2025.
+Jurafsky, D. and Martin, J. H. Speech and Language Pro-
+cessing: An Introduction to Natural Language Processing,
+Computational Linguistics, and Speech Recognition, with
+Language Models. 3rd edition, 2026. URL https:
+//web.stanford.edu/˜jurafsky/slp3/. On-
+line manuscript released January 6, 2026.
+Kim, J. and Suzuki, T. Transformers provably solve par-
+ity efficiently with chain of thought. In The Thirteenth
+International Conference on Learning Representations,
+2025. URL https://openreview.net/forum?
+id=n2NidsYDop.
+Kim, J., Shah, K., Kontonis, V., Kakade, S., and Chen,
+S. Train for the worst, plan for the best: Understand-
+ing token ordering in masked diffusions. arXiv preprint
+arXiv:2502.06768, 2025.
+Kosmopoulou,
+D.,
+Georgiou,
+E.,
+Dorovatas,
+V.,
+Paraskevopoulos, G., and Potamianos, A.
+Masked
+diffusion language models with frequency-informed
+training. In Proceedings of the First BabyLM Workshop,
+pp. 531–539, 2025.
+Kou, Y., Chen, Z., Gu, Q., and Kakade, S. Matching the
+statistical query lower bound for k-sparse parity problems
+with sign stochastic gradient descent. Advances in Neu-
+ral Information Processing Systems, 37:113001–113037,
+2024.
+Kumar, T., Bordelon, B., Gershman, S. J., and Pehlevan,
+C. Grokking as the transition from lazy to rich training
+dynamics. In The twelfth international conference on
+learning representations, 2023.
+Lambert, N., Morrison, J., Pyatkin, V., Huang, S., Ivison, H.,
+Brahman, F., Miranda, L. J. V., Liu, A., Dziri, N., Lyu, X.,
+Gu, Y., Malik, S., Graf, V., Hwang, J. D., Yang, J., Bras,
+R. L., Tafjord, O., Wilhelm, C., Soldaini, L., Smith, N. A.,
+10
+
+[[p.11]]
+Tuning the Implicit Regularizer of Masked Diffusion Language Models: Enhancing Generalization via Insights from k-Parity
+Wang, Y., Dasigi, P., and Hajishirzi, H. Tulu 3: Pushing
+frontiers in open language model post-training. In Second
+Conference on Language Modeling, 2025. URL https:
+//openreview.net/forum?id=i1uGbfHHpH.
+Li, J., Fang, A., Smyrnis, G., Ivgi, M., Jordan, M., Gadre,
+S. Y., Bansal, H., Guha, E., Keh, S. S., Arora, K., et al.
+Datacomp-lm: In search of the next generation of training
+sets for language models. Advances in Neural Informa-
+tion Processing Systems, 37:14200–14282, 2024.
+Liu, A., Feng, B., Xue, B., Wang, B., Wu, B., Lu, C., Zhao,
+C., Deng, C., Zhang, C., Ruan, C., et al. Deepseek-v3
+technical report. arXiv preprint arXiv:2412.19437, 2024.
+Liu, J., Dong, X., Ye, Z., Mehta, R., Fu, Y., Singh, V., Kautz,
+J., Zhang, C., and Molchanov, P. Tidar: Think in diffusion,
+talk in autoregression. arXiv preprint arXiv:2511.08923,
+2025.
+Lou, A., Meng, C., and Ermon, S.
+Discrete diffusion
+modeling by estimating the ratios of the data distribu-
+tion. In Forty-first International Conference on Machine
+Learning, 2024. URL https://openreview.net/
+forum?id=CNicRIVIPA.
+Marion, P. and Berthier, R. Leveraging the two-timescale
+regime to demonstrate convergence of neural net-
+works.
+In Oh, A., Naumann, T., Globerson, A.,
+Saenko, K., Hardt, M., and Levine, S. (eds.), Ad-
+vances in Neural Information Processing Systems,
+volume 36, pp. 64996–65029. Curran Associates, Inc.,
+2023.
+URL https://proceedings.neurips.
+cc/paper_files/paper/2023/file/
+cd062f8003e38f55dcb93df55b2683d6-Paper-Conference.
+pdf.
+Merity, S., Xiong, C., Bradbury, J., and Socher, R. Pointer
+sentinel mixture models. In International Conference on
+Learning Representations, 2017.
+Merrill, W., Tsilivis, N., and Shukla, A. A tale of two
+circuits: Grokking as competition of sparse and dense
+subnetworks. In ICLR 2023 Workshop on Mathemati-
+cal and Empirical Understanding of Foundation Models,
+2023. URL https://openreview.net/forum?
+id=8GZxtu46Kx.
+Mikolov, T., Sutskever, I., Chen, K., Corrado, G. S., and
+Dean, J. Distributed representations of words and phrases
+and their compositionality. Advances in neural informa-
+tion processing systems, 26, 2013.
+Ni, J., Liu, Q., Dou, L., Du, C., Wang, Z., Yan, H., Pang, T.,
+and Shieh, M. Q. Diffusion language models are super
+data learners. arXiv preprint arXiv:2511.03276, 2025a.
+Ni, J., Liu, Q., Du, C., Dou, L., Yan, H., Wang, Z., Pang,
+T., and Shieh, M. Q. Training optimal large diffusion lan-
+guage models. arXiv preprint arXiv:2510.03280, 2025b.
+Nichani, E., Damian, A., and Lee, J. D. How transformers
+learn causal structure with gradient descent. In Forty-
+first International Conference on Machine Learning,
+2024. URL https://openreview.net/forum?
+id=jNM4imlHZv.
+Nie, S., Zhu, F., Du, C., Pang, T., Liu, Q., Zeng, G., Lin,
+M., and Li, C.
+Scaling up masked diffusion models
+on text.
+In The Thirteenth International Conference
+on Learning Representations, 2025a.
+URL https:
+//openreview.net/forum?id=WNvvwK0tut.
+Nie, S., Zhu, F., You, Z., Zhang, X., Ou, J., Hu, J., Zhou, J.,
+Lin, Y., Wen, J.-R., and Li, C. Large language diffusion
+models. In The Thirty-ninth Annual Conference on Neural
+Information Processing Systems, 2025b. URL https:
+//openreview.net/forum?id=KnqiC0znVF.
+OpenAI.
+Gpt-4 technical report.
+arXiv preprint
+arXiv:2303.08774, 2023.
+Ou, J., Nie, S., Xue, K., Zhu, F., Sun, J., Li, Z., and Li,
+C. Your absorbing discrete diffusion secretly models the
+conditional distributions of clean data. In The Thirteenth
+International Conference on Learning Representations,
+2025. URL https://openreview.net/forum?
+id=sMyXP8Tanm.
+Pasand, A. S. and Dohmatob, E. Egalitarian gradient de-
+scent: A simple approach to accelerated grokking, 2025.
+URL https://arxiv.org/abs/2510.04930.
+Piskorz, J., Pinneri, C., Correia, A., Alfarra, M., Garrepalli,
+R., and Louizos, C. Masks can be distracting: On con-
+text comprehension in diffusion language models. arXiv
+preprint arXiv:2511.21338, 2025.
+Power, A., Burda, Y., Edwards, H., Babuschkin, I., and
+Misra, V.
+Grokking: Generalization beyond overfit-
+ting on small algorithmic datasets.
+arXiv preprint
+arXiv:2201.02177, 2022.
+Prieto, L., Barsbey, M., Mediano, P. A. M., and Birdal, T.
+Grokking at the edge of numerical stability. In The Thir-
+teenth International Conference on Learning Represen-
+tations, 2025. URL https://openreview.net/
+forum?id=TvfkSyHZRA.
+Rein, D., Hou, B. L., Stickland, A. C., Petty, J., Pang, R. Y.,
+Dirani, J., Michael, J., and Bowman, S. R. Gpqa: A
+graduate-level google-proof q&a benchmark. In First
+Conference on Language Modeling, 2024.
+11
+
+[[p.12]]
+Tuning the Implicit Regularizer of Masked Diffusion Language Models: Enhancing Generalization via Insights from k-Parity
+Rosas, F. E., Mediano, P. A., Gastpar, M., and Jensen, H. J.
+Quantifying high-order interdependencies via multivari-
+ate extensions of the mutual information. Physical Review
+E, 100(3):032305, 2019.
+Sahoo, S. S., Arriola, M., Gokaslan, A., Marroquin, E. M.,
+Rush, A. M., Schiff, Y., Chiu, J. T., and Kuleshov, V.
+Simple and effective masked diffusion language mod-
+els. In The Thirty-eighth Annual Conference on Neural
+Information Processing Systems, 2024. URL https:
+//openreview.net/forum?id=L4uaAR4ArM.
+Shannon, C. E. Prediction and entropy of printed english.
+Bell system technical journal, 30(1):50–64, 1951.
+Shi, J. and Titsias, M. K. Demystifying diffusion objectives:
+Reweighted losses are better variational bounds. arXiv
+preprint arXiv:2511.19664, 2025.
+Shi, J., Han, K., Wang, Z., Doucet, A., and Titsias, M.
+Simplified and generalized masked diffusion for discrete
+data. Advances in neural information processing systems,
+37:103131–103167, 2024.
+Tian, Y.
+Provable scaling laws of feature emergence
+from learning dynamics of grokking.
+arXiv preprint
+arXiv:2509.21519, 2025.
+Tian, Y., Wang, Y., Chen, B., and Du, S. S. Scan and snap:
+Understanding training dynamics and token composition
+in 1-layer transformer. In Oh, A., Naumann, T., Glober-
+son, A., Saenko, K., Hardt, M., and Levine, S. (eds.),
+Advances in Neural Information Processing Systems,
+volume 36, pp. 71911–71947. Curran Associates, Inc.,
+2023.
+URL https://proceedings.neurips.
+cc/paper_files/paper/2023/file/
+e359ebe56ba306b674e8952349c6049e-Paper-Conference.
+pdf.
+Wang, W., Fang, B., Jing, C., Shen, Y., Shen, Y., Wang, Q.,
+Ouyang, H., Chen, H., and Shen, C. Time is a feature: Ex-
+ploiting temporal dynamics in diffusion language models.
+arXiv preprint arXiv:2508.09138, 2025a.
+Wang, X., Xu, C., Jin, Y., Jin, J., Zhang, H., and Deng,
+Z. Diffusion llms can do faster-than-ar inference via dis-
+crete diffusion forcing. arXiv preprint arXiv:2508.09192,
+2025b.
+Wen, K., Zhang, H., Lin, H., and Zhang, J. From sparse
+dependence to sparse attention: Unveiling how chain-
+of-thought enhances transformer sample efficiency. In
+The Thirteenth International Conference on Learning
+Representations, 2025. URL https://openreview.
+net/forum?id=AmEgWDhmTr.
+Williams, P. L. and Beer, R. D.
+Nonnegative decom-
+position of multivariate information.
+arXiv preprint
+arXiv:1004.2515, 2010.
+Wu, C., Zhang, H., Xue, S., Liu, Z., Diao, S., Zhu, L., Luo,
+P., Han, S., and Xie, E. Fast-dllm: Training-free acceler-
+ation of diffusion llm by enabling kv cache and parallel
+decoding. arXiv preprint arXiv:2505.22618, 2025.
+Xu, Z., Wang, Y., Frei, S., Vardi, G., and Hu, W.
+Be-
+nign overfitting and grokking in reLU networks for
+XOR cluster data. In The Twelfth International Confer-
+ence on Learning Representations, 2024. URL https:
+//openreview.net/forum?id=BxHgpC6FNv.
+Yang, A., Li, A., Yang, B., Zhang, B., Hui, B., Zheng, B.,
+Yu, B., Gao, C., Huang, C., Lv, C., et al. Qwen3 technical
+report. arXiv preprint arXiv:2505.09388, 2025.
+Ye, J., Xie, Z., Zheng, L., Gao, J., Wu, Z., Jiang, X., Li,
+Z., and Kong, L. Dream 7b: Diffusion large language
+models. arXiv preprint arXiv:2508.15487, 2025.
+Zellers, R., Holtzman, A., Bisk, Y., Farhadi, A., and Choi,
+Y. Hellaswag: Can a machine really finish your sentence?
+In Proceedings of the 57th Annual Meeting of the Asso-
+ciation for Computational Linguistics, pp. 4791–4800,
+2019.
+Zhang, R., Frei, S., and Bartlett, P. L. Trained transform-
+ers learn linear models in-context. Journal of Machine
+Learning Research, 25(49):1–55, 2024.
+Zhao, H., Liang, D., Tang, W., Yao, D., and Kallus,
+N.
+Diffpo:
+Training diffusion llms to reason fast
+and furious via reinforcement learning. arXiv preprint
+arXiv:2510.02212, 2025a.
+Zhao, S., Gupta, D., Zheng, Q., and Grover, A. d1: Scaling
+reasoning in diffusion large language models via rein-
+forcement learning. arXiv preprint arXiv:2504.12216,
+2025b.
+Zhao, S., Liu, M., Huang, J., Liu, M., Wang, C., Liu, B.,
+Tian, Y., Pang, G., Bell, S., Grover, A., et al. Inpainting-
+guided policy optimization for diffusion large language
+models. arXiv preprint arXiv:2509.10396, 2025c.
+Zhou, Z., Chen, L., Tong, H., and Song, D. dllm: Simple
+diffusion language modeling, 2026. URL https://
+arxiv.org/abs/2602.22661.
+12
+
+[[p.13]]
+Tuning the Implicit Regularizer of Masked Diffusion Language Models: Enhancing Generalization via Insights from k-Parity
+A. More related works of MDLM
+A.1. Training and Fine-tuning
+Recent improvements typically focus on the spatial or token-wise importance within a sequence. Kosmopoulou et al. (2025)
+assigns higher masking probabilities or loss weights to rare tokens. The intuition is to prioritize learning from infrequent
+but semantically rich tokens, preventing the model from being biased toward common function words. Dream (Ye et al.,
+2025) proposes reweighting each masked position based on the intuition that clean tokens in the neighborhood should exert
+a greater influence on the prediction of masked tokens, thereby improving context comprehension. Other works propose
+mask-agnostic objectives to enforce prediction invariance to mask counts (Piskorz et al., 2025) or utilize Reinforcement
+Learning (RL) for fine-tuning (Zhao et al., 2025b;c; Wang et al., 2025a; He et al., 2025; Gong et al., 2025b; Zhao et al.,
+2025a).
+A closely related direction reweights the objective along the temporal (noise-level) dimension rather than the spatial one.
+Shi & Titsias (2025) interpret reweighted losses as a cascade of time-dependent variational bounds that provably tighten the
+ELBO, yielding a reweighting scheme that applies to both continuous Gaussian and discrete (masked) diffusion. Our analysis
+offers a distinct and complementary perspective to this loss-centric view. Whereas Shi & Titsias (2025) justify reweighting
+by constructing tighter bounds, such bounds do not capture the actual optimization dynamics, which differ fundamentally
+between modalities. This distinction is consequential: as illustrated by the grokking phenomenon in Figure 2, attaining an
+exact (or better) loss does not necessarily translate into a better learning process. Our signal-to-noise analysis supplies this
+missing link, showing that adjusting the masking ratio t—which itself corresponds to a reweighting schedule—inherently
+acts as a regularizer (Theorem 4.3) and controls the effective learning rate (Theorem 4.5). These optimization-level effects
+are not recoverable from loss bounds such as Shi & Titsias (2025) alone, and the resulting theoretically derived t improves
+not only final performance but also convergence and training efficiency (Figure 2).
+A.2. Sampling during Inference
+Another line of research focuses on improving the generation process at test-time. This includes optimizing unmasking(Hong
+et al., 2025a; Jazbec et al., 2025; Wu et al., 2025; Huang et al., 2026; Wang et al., 2025a; Kim et al., 2025; Azangulov et al.,
+2025) and remasking (Hong et al., 2025b; Dong et al., 2025; He et al., 2025) strategies to find better decoding trajectories.
+Since these are test-time optimizations aimed at improving generation quality, they do not address the training-time
+signal-to-noise dynamics analyzed in our work.
+A.3. Hybrid Architectures
+Recent works explore the combination of ARMs and DLMs. For instance, TiDAR (Liu et al., 2025) introduces a “Thinking-
+Talking” paradigm, utilizing diffusion for parallel drafting and AR-logic for sampling within a single forward pass via
+structured attention masks. Similarly, Block Diffusion (Arriola et al., 2025) and D2F (Wang et al., 2025b) interpolates
+between the two by performing discrete diffusion at a block level, supporting flexible-length generation and KV caching.
+While these methods innovate on the sequence-level structure and drafting efficiency, their diffusion components still utilize
+standard training objectives and timestep schedules.
+B. Proof of Theorem 4.2 and Corollary 4.7
+B.1. Proof of Theorem 4.2
+To derive the sample complexity bound, we first formalize the notion of the theoretical minimum loss (Bayes Risk) for a
+specific feature i under the stochastic masking process.
+Definition B.1 (Bayes Optimal Risk). For a target bit x′
+i and a masking rate t, let ˜x denote the corrupted input vector. The
+Bayes optimal risk R∗
+i (t) is defined as the minimum expected cross-entropy loss achieving by any function f:
+R∗
+i (t) = inf
+f
+Em∼t [CE(x′
+i, f(˜x)) | i ∈Mm] = Em∼t
+
+H(x′
+i | ˜x\i)
+
+.
+where H(x′
+i | ˜x\i) is the conditional entropy of the masked bit given the visible tokens.
+We can explicitly calculate R∗
+i (t) for noise and signal features.
+13
+
+[[p.14]]
+Tuning the Implicit Regularizer of Masked Diffusion Language Models: Enhancing Generalization via Insights from k-Parity
+1. Noise Features (i /∈S′).
+Since the input bits are drawn uniformly xj ∼Unif{−1, 1}, a noise bit is statistically independent of all other bits.
+The posterior distribution is always uniform: P(x′
+i = 1|˜x) = 0.5. The entropy is maximal:
+R∗
+i (t) = −
+1
+2 log 1
+2 + 1
+2 log 1
+2
+
+= log 2.
+2. Parity Features (i ∈S′).
+The parity bit is deterministic given the other k bits in the secret set S′. In the identifiable case where all other k bits in
+S′ \ {i} are unmasked (which happens with probability (1 −t)k), the conditional entropy is 0. Otherwise, if any of the
+other k bits are masked, the partial view gives no information about the parity. The posterior reverts to uniform, and the
+entropy is log 2.
+Thus, the expected risk is:
+R∗
+i (t) = (1 −t)k · 0 + (1 −(1 −t)k) · log 2 = (1 −(1 −t)k) log 2.
+With these definitions established, we proceed to the proof.
+We restate the following theorem.
+Theorem B.2 (Sample Complexity for Support Identification). Let D′ be a dataset of N samples subjected to the stochastic
+masking process in Definition 3.4. To ensure that the secret set S is uniquely identifiable by the marginal loss gap with
+probability at least 1 −δ, the number of samples N must satisfy:
+N ≥
+4 log(4n/δ)
+E[t] · (E[(1 −t)k])2 .
+where k = |S| is the size of the secret set (excluding the parity bit itself).
+Proof. The goal is to identify the secret set S by exploiting the difference in expected loss between parity features and noise
+features. For a feature i, we define the theoretical minimum reconstruction loss under masking as R∗
+i (t).
+If i /∈S′, the bit is independent of all other bits; hence, when masked, it is completely unpredictable:
+R∗
+i (t) = log 2.
+If i ∈S′, the bit is determined by the other k bits in S′. It is recoverable if and only if all other k bits are unmasked (which
+occurs with probability (1 −t)k). Otherwise, it is unpredictable:
+R∗
+i (t) = (1 −(1 −t)k) log 2.
+Averaging over t, we define the expected loss ¯
+R∗
+i = Et[R∗
+i (t)]. The gap between noise and signal features is:
+∆= ¯R∗
+i/∈S −¯R∗
+i∈S = log 2 −(1 −ρk) log 2 = ρk log 2,
+where ρk = Et[(1 −t)k].
+Let mi be the number of times feature i is masked in the dataset. Let ˆRi be the empirical cross-entropy loss computed on
+these mi samples. By Hoeffding’s inequality, the probability that the empirical loss deviates from the true mean by more
+than a tolerance ϵ is:
+Pr
+ ˆRi −¯
+R∗
+i
+ ≥ϵ
+
+≤2 exp
+
+−2miϵ2
+(log 2)2
+
+.
+To reliably distinguish signal from noise, we set the tolerance ϵ = ∆/2. If this condition holds, the error intervals for signal
+and noise features will not overlap.
+14
+
+[[p.15]]
+Tuning the Implicit Regularizer of Masked Diffusion Language Models: Enhancing Generalization via Insights from k-Parity
+We require this condition to hold simultaneously for all n features with probability at least 1 −δ/2. Applying a union bound:
+Pr
+
+∃i,
+ ˆRi −¯
+R∗
+i
+ ≥∆
+2
+
+≤2n exp
+
+−2mmin(∆/2)2
+(log 2)2
+
+≤δ
+2.
+Substituting ∆= ρk log 2 and solving for the minimum required mask count mmin:
+2n exp
+
+−1
+2mminρ2
+k
+
+≤δ
+2
+−1
+2mminρ2
+k ≤ln
+ δ
+4n
+
+= −ln
+4n
+δ
+
+mmin ≥2
+ρ2
+k
+ln
+4n
+δ
+
+.
+Finally, we ensure that the dataset size N is large enough such that every feature is masked at least mmin times. The number
+of masks mi for any bit follows a binomial distribution mi ∼Bin(N, E[t]).
+We apply the multiplicative Chernoff bound to bound the probability that mi falls below half its expectation, i.e., mi ≤
+1
+2NE[t]:
+Pr
+
+mi ≤1
+2NE[t]
+
+≤exp
+
+−1
+8NE[t]
+
+.
+Applying a union bound over all n features, we require this failure probability to be at most δ/2:
+n exp
+
+−1
+8NE[t]
+
+≤δ
+2 =⇒N ≥
+8
+E[t] ln
+2n
+δ
+
+.
+Combining the requirements, we have
+1
+2NE[t] ≥2
+ρ2
+k
+ln
+4n
+δ
+
+.
+Solving for N yields the final bound:
+N ≥4 ln(4n/δ)
+E[t] · ρ2
+k
+.
+This completes the proof.
+B.2. Proof of Corollary 4.7
+We restate the corollary as follows.
+Corollary B.3 (Sample Complexity-Optimal Masking Rate). Assume the masking rate follows a uniform distribution
+t ∼U[t0, t1]. The sample complexity objective dictates the optimal strategy based on the dependency order k:
+1. Simple Dependencies (k = 1): Any uniform distribution is optimal provided the mean is:
+E[t] = 1
+3.
+This allows for any range [t0, t1] satisfying t0 + t1 = 2/3 (e.g., fixed t = 1/3 or U[0, 2/3]).
+2. Complex Dependencies (k > 1): The optimal distribution is anchored at the lower boundary t0 = 0. The upper bound
+t1 ∈(0, 1) is the root of:
+(2k + 1)(1 −t1)k+1 −(2k + 2)(1 −t1)k + 1 = 0.
+15
+
+[[p.16]]
+Tuning the Implicit Regularizer of Masked Diffusion Language Models: Enhancing Generalization via Insights from k-Parity
+Proof. We analyze the sample complexity objective J for a uniform masking distribution t ∼U[t0, t1]. The objective is
+given by:
+J(t0, t1) = E[t] ·
+E[(1 −t)k]
+2
+.
+(4)
+For the uniform distribution, the moments are E[t] = t0+t1
+2
+and E[(1 −t)k] = (1−t0)k+1−(1−t1)k+1
+(t1−t0)(k+1)
+. Dropping constant
+factors which do not affect the location of the optimum, we maximize
+ˆJ(t0, t1) = (t0 + t1)
+(1 −t0)k+1 −(1 −t1)k+1
+t1 −t0
+2
+.
+Let x = 1 −t0 and y = 1 −t1. The constraints 0 ≤t0 ≤t1 ≤1 map to 1 ≥x ≥y ≥0. The transformed objective
+function G(x, y) is
+G(x, y) = (2 −(x + y))
+xk+1 −yk+1
+x −y
+2
+.
+Let y = rx, where r ∈[0, 1]. We substitute this into the term inside the square
+xk+1 −(rx)k+1
+x −rx
+= xk 1 −rk+1
+1 −r
+.
+Substituting this back into G(x, y), we isolate the dependency on x and r
+G(x, r) =
+1 −rk+1
+1 −r
+2
+· x2k(2 −x(1 + r)).
+We denote A(r) =
+
+1−rk+1
+1−r
+2
+and Φ(x) = x2k(2 −x(1 + r)). We first maximize Φ(x) for a fixed ratio r. The derivative
+is
+Φ′(x) = 2kx2k−1(2 −x(1 + r)) + x2k(−(1 + r))
+= x2k−1 [4k −2kx(1 + r) −x(1 + r)]
+= x2k−1 [4k −(1 + r)(2k + 1)x] .
+Setting Φ′(x) = 0 yields the unique stationary point:
+x∗(r) =
+4k
+(2k + 1)(1 + r).
+The function Φ(x) strictly increases for x < x∗(r) and decreases for x > x∗(r). This defines two regimes:
+• x∗(r) ≤1: This occurs when r ≥2k−1
+2k+1. Here, the peak lies within the valid range, so the optimal scale is x = x∗(r).
+• x∗(r) > 1: This occurs when r < 2k−1
+2k+1. Here, the unconstrained peak lies to the right of the feasible region (x > 1).
+Since Φ(x) is strictly increasing on the feasible interval [0, 1], the maximum is constrained to the boundary. Thus, the
+optimal scale is clamped at x = 1.
+Next, we only consider the case where x∗(r) ≤1 and r ≥2k−1
+2k+1. We substitute the optimal x∗(r) back into the objective
+function to analyze the dependency on the distribution shape r. Since 2 −x∗(r)(1 + r) = 2 −
+4k
+2k+1 =
+2
+2k+1, the value
+function G(r) scales as:
+G(r) ∝A(r) · (x∗(r))2k ∝
+1 −rk+1
+1 −r
+2 
+1
+1 + r
+2k
+.
+When k = 1, G(r) is constant w.r.t r. Directly using Equation (4), we can get the only constraint is E[t] = 1
+3.
+16
+
+[[p.17]]
+Tuning the Implicit Regularizer of Masked Diffusion Language Models: Enhancing Generalization via Insights from k-Parity
+When k > 1, we have
+G′(r) =
+d
+
+1−rk+1
+1−r
+2 
+1
+1+r
+2k
+dr
+= −
+2
+
+1
+r+1
+2k+1rk+1 −1
+k(r −1)
+rk + 1
+
+−(r + 1)
+rk −1
+
+(1 −r)3
+.
+Since 1 + rk ≥ri + rk−i for any 1 ≤i ≤k −1 and 0 ≤r ≤1, we have
+(k −1) + (k −1)rk ≥2
+r + r2 + · · · + rk−1
+,
+k + krk ≥1 + 2
+r + r2 + · · · + rk−1
++ rk,
+k
+rk + 1
+
+≥(r + 1)
+1 + r + r2 + · · · + rk−1
+,
+k
+rk + 1
+
+(r −1) ≤(r + 1)
+rk −1
+
+.
+Therefore, G′(r) ≤0 and G(r) is monotonically non-increasing w.r.t 2k−1
+2k+1 ≤r ≤1. Thus, the optimal would be at the
+point where r∗= 2k−1
+2k+1 and x∗= 1.
+Since x∗= 1 at any case when k > 1, we maximize the objective with respect to y along the boundary
+G(1, y) = (1 −y)
+1 −yk+1
+1 −y
+2
+= (1 −yk+1)2
+1 −y
+.
+Differentiating ln G(1, y) with respect to y and setting to zero
+−2(k + 1)yk
+1 −yk+1
++
+1
+1 −y = 0.
+Rearranging terms leads to the defining polynomial for the optimal upper bound
+(2k + 1)yk+1 −(2k + 2)yk + 1 = 0.
+C. Proof of Theorem 4.3 and Remark 4.4
+C.1. Proof of Theorem 4.3
+We first restate the theorem.
+Theorem C.1 (Effective Loss Decomposition). Consider the training objective Equation (1) over a finite dataset D′. For
+m ∈RS, we define f ∗(˜z) =
+1
+|Mm|x′
+Mm∩S′ to be the optimal target function. The loss is equivalent to:
+Leff(θ) = PSE˜z|RS
+|Mm|
+2t
+(fθ(˜z) −f ∗(˜z))2
+
++ PNE˜z|RN
+|Mm|
+2t
+fθ(˜z)2
+
+where PS = (k + 1)Et∼U[t0,t1]
+
+t(1 −t)k
+and PN = 1 −PS. The expectations are taken over the empirical distribution of
+˜z conditioned on the respective regimes.
+Proof. We recall that the overall training objective is given by
+L(θ) = Ex′∈D′,t∼U[t0,t1],m
+
+1
+2t
+X
+j∈Mm
+
+TFθ(f
+X)[:,j] −x′
+j
+2
+
+
+= E˜z
+
+1
+2t
+X
+j∈Mm
+fθ(˜z) −x′
+j
+2
+
+
+= E˜z
+
+1
+2t
+
+
+|Mm|fθ(˜z)2 −2
+
+X
+j∈Mm
+x′
+j
+
+fθ(˜z) +
+P
+j∈Mm
+x′
+j
+2
+|Mm|
+
+
+
+
++ E˜z
+
+1
+2t
+
+
+
+X
+j∈Mm
+x′
+j
+2 −
+P
+j∈Mm
+x′
+j
+2
+|Mm|
+
+
+
+
+.
+17
+
+[[p.18]]
+Tuning the Implicit Regularizer of Masked Diffusion Language Models: Enhancing Generalization via Insights from k-Parity
+We denote C0 = E˜z
+
+1
+2t
+P
+j∈Mm x′
+j
+2 −(
+P
+j∈Mm x′
+j)
+2
+|Mm|
+
+, then the training objective reduces to
+L(θ) = Ex′,t,m
+"
+|Mm|
+2t
+
+fθ(˜z) −
+P
+j∈Mm x′
+j
+|Mm|
+2#
++ C0
+= Et,m
+"
+|Mm|
+2t
+Ex′|t,m
+"
+fθ(˜z) −
+P
+j∈Mm x′
+j
+|Mm|
+2##
++ C0.
+If m ∈RN, we consider the following two cases. If |Mm ∩S′| = 0, then the masked positions are irrelevant to the parity
+task. Therefore fθ(˜z) is independent to P
+j∈Mm x′
+j. In the second case, if |Mm ∩S′| ≥2, then for j ∈Mm ∩S′, x′
+j is
+orthogonal to any function of ˜z. In both cases, we have
+Ex′|t,m
+
+fθ(˜z)
+X
+j∈Mm
+x′
+j
+
+= 0.
+If m ∈RS, then we denote Mm ∩S′ = {k}. For j ∈Mm\{k}, fθ(˜z) is independent to x′
+j. Therefore, we have
+Ex′|t,m
+
+fθ(˜z)
+X
+j∈Mm
+x′
+j
+
+= Ex′|t,m[fθ(˜z)x′
+k].
+Therefore, absorb all constant to C1, we can then reduce the loss to
+L(θ) = Pr (m ∈RS) · E˜z|RS
+"
+|Mm|
+2t
+
+fθ(˜z) −
+x′
+k
+|Mm|
+2#
++ Pr (m ∈RN) · E˜z|RN
+|Mm|
+2t
+fθ(˜z)2
+
++ C1.
+We thus finish the proof by calculating
+Pr (m ∈RS) = (k + 1)Et∼U[t0,t1]
+
+t(1 −t)k
+.
+C.2. Proof of Remark 4.4
+For convenience, we first restate the result and then give its full derivation. With a slight abuse of notation, we overload fθ
+as fθ(˜z) = sigmoid
+v⊤σ(W ˜z)
+
+.
+Theorem C.2 (Extension to the Cross-Entropy Loss; restatement of Remark 4.4). Let fθ(˜z) ∈(0, 1) denote the predicted
+probability and define the regime-dependent targets
+f ∗
+S(˜z) = x′
+k + (|Mm| −1)/2
+|Mm|
+for m ∈RS, Mm ∩S′ = {k},
+f ∗
+N(˜z) = 1
+2 for m ∈RN.
+Then the binary cross-entropy objective is equivalent to
+Leff(θ) =
+X
+R∈{RS,RN}
+Pr(m ∈R) E˜z|R
+ |Mm|
+2t
+DKL(f ∗
+R(˜z) ∥fθ(˜z))
+
+.
+Proof. By the law of total expectation, we rewrite the objective by conditioning on the corrupted state ˜z:
+L(θ) = Et,m
+
+1
+2t Ez|t,m
+
+X
+j∈Mm
+Ex′|˜z
+
+BCE(x′
+j, fθ(˜z))
+
+
+
+
+.
+(5)
+Using the identity BCE(p, q) = DKL(p ∥q) + H(p), we evaluate the inner sum in each regime; note that BCE(p, q) is
+linear in its first argument p.
+18
+
+[[p.19]]
+Tuning the Implicit Regularizer of Masked Diffusion Language Models: Enhancing Generalization via Insights from k-Parity
+Case 1: m ∈RN.
+We have E[x′
+j | ˜z] = 1
+2 for every j ∈Mm. The inner sum becomes
+|Mm| BCE( 1
+2, fθ) = |Mm| DKL( 1
+2 ∥fθ) + C0,
+(6)
+where C0 = |Mm| H( 1
+2) is independent of θ.
+Case 2: m ∈RS.
+Here Mm ∩S′ = {k}, while the remaining |Mm| −1 masked tokens are noise with E[x′
+j | ˜z] = 1
+2.
+By linearity of BCE in its first argument, averaging the targets gives
+BCE(x′
+k, fθ) + (|Mm| −1) BCE( 1
+2, fθ) = |Mm| BCE(f ∗
+S(˜z), fθ) = |Mm| DKL(f ∗
+S(˜z) ∥fθ) + C1,
+(7)
+with C1 = |Mm| H(f ∗
+S(˜z)) independent of θ.
+Substituting both cases back into the outer expectations and splitting by the regime probabilities Pr(m ∈RS) and
+Pr(m ∈RN) yields the stated identity, completing the proof.
+D. Proof of Theorem 4.5 and Corollary 4.6
+D.1. Proof of Theorem 4.5
+Theorem D.1 (Masked Diffusion Energy Landscape). Consider the effective loss Leff(v, W ) defined in Equation (3). Let
+h(˜z) = σ(W ˜z). Let the correlation vector c(W ) and the covariance matrix Σ(W ) be defined as
+c(W ) = PSES
+|Mm|
+2t
+f ∗h
+
+Σ(W ) = PSES
+|Mm|
+2t
+hh⊤
+
++ PNEN
+|Mm|
+2t
+hh⊤
+
+.
+We assume the readout v is at optimality for a fixed W . Then minimizing the effective loss is equivalent to maximizing the
+energy E(W )
+E(W ) = c(W )⊤Σ(W )†c(W ).
+Proof. Recall the effective loss in Equation (3)
+Leff(θ) = PSE˜z|RS
+|Mm|
+2t
+(fθ(˜z) −f ∗(˜z))2
+
++ PNE˜z|RN
+|Mm|
+2t
+fθ(˜z)2
+
+,
+= v⊤
+
+PSES
+|Mm|
+2t
+hh⊤
+
++ PNEN
+|Mm|
+2t
+hh⊤
+
+v −2v⊤
+
+PSES
+|Mm|
+2t
+f ∗h
+
++ PSES
+|Mm|
+2t
+f ∗2
+
+We denote
+Σ(W ) = PSES
+|Mm|
+2t
+hh⊤
+
++ PNEN
+|Mm|
+2t
+hh⊤
+
+,
+c(W ) = PSES
+|Mm|
+2t
+f ∗h
+
+.
+For any fixed W , the optimal readout v∗is not unique if Σ(W ) is rank-deficient. However, the set of minimizers forms an
+affine space, and every point in this set yields the identical effective loss Leff. For simplicity, we choose
+v∗= Σ(W )†c(W ),
+which is the unique minimum-norm solution. Substituting v∗back into Leff, we have
+Leff(v∗, W ) = Const −c⊤Σ†c = Const −E(W ).
+This proves that minimizing the effective loss is equivalent to maximizing E(W ).
+19
+
+[[p.20]]
+Tuning the Implicit Regularizer of Masked Diffusion Language Models: Enhancing Generalization via Insights from k-Parity
+D.2. Proof of Corollary 4.6
+Corollary D.2 (Collapse of Feature Learning in Pure Signal Regime). Consider the case where the training falls entirely
+into the Signal Regime (PN →0). If the network is over-parameterized such that the target vector y ∈RT lies within the
+subspace spanned by the feature activations H ∈RD×T , the energy function degenerates to a data-dependent constant:
+E(W )
+PN→0
+−−−−→1
+T ∥y∥2 = Constant.
+In this regime, ∇W E(W ) = 0, implying no gradient pressure to learn structured representations.
+Proof. When PN = 0, the expectations are defined over the Signal Regime. Let T be the number of samples. We
+concatenate the feature vectors h(˜zi) into a matrix H ∈RD×T and the target values f ∗(˜zi) into a vector y ∈RT :
+H =
+r
+|Mm1|
+2t1
+h(˜z1)
+· · ·
+r
+|MmT |
+2tT
+h(˜zT )
+
+,
+y =
+
+
+r
+|Mm1|
+2t1
+f ∗(˜z1)
+...
+r
+|MmT |
+2tT
+f ∗(˜zT )
+
+
+.
+The empirical covariance and correlation can be written in matrix form as
+ΣS = 1
+T HH⊤,
+c = 1
+T Hy.
+Substituting these into the energy equation E(W ) = c⊤Σ†
+Sc:
+E(W ) =
+ 1
+T Hy
+⊤ 1
+T HH⊤
+†  1
+T Hy
+
+= 1
+T y⊤H⊤(HH⊤)†Hy.
+We recognize the term P = H⊤(HH⊤)†H as the orthogonal projection matrix onto the row space of H. Under the
+over-parameterization assumption, the network is expressive enough to represent the target perfectly, meaning y lies in the
+row space of H. Therefore, the projection preserves the vector: P y = y. The energy simplifies to:
+E(W ) = 1
+T y⊤y = 1
+T
+T
+X
+i=1
+|Mmi|
+2ti
+f ∗(˜zi)2.
+This value depends solely on the dataset labels and is independent of the weights W . Consequently, the energy landscape is
+flat, and feature learning collapses.
+E. Proof of Corollary 4.8
+Corollary E.1 (Signal-Optimal Masking Rate). Assume the masking rate follows a uniform distribution t ∼U[t0, t1]. The
+signal-noise ratio dictates the optimal strategy by maximizing PS as
+t0 = t1 =
+1
+k + 1.
+Proof. By Theorem 4.3 and Theorem 4.5, we get the signal-optimal masking rate by maximizing
+PS = (k + 1)Et∼U[t0,t1]
+
+t(1 −t)k
+.
+The maximum is reached when
+t0 = t1 = arg max
+t
+t(1 −t)k.
+20
+
+[[p.21]]
+Tuning the Implicit Regularizer of Masked Diffusion Language Models: Enhancing Generalization via Insights from k-Parity
+Set the derivative of t(1 −t)k to be 0, we have
+d
+
+t(1 −t)k
+
+dt
+= (1 −t)k −kt(1 −t)k−1 = 0.
+Thus, we get t∗=
+1
+k+1.
+Notably, when k →∞, we have
+lim
+k→∞
+PS = lim
+k→∞
+
+1 −
+1
+k + 1
+k
+= 1
+e.
+F. Experimental Details
+F.1. Learning Dynamics with Uniform Attention
+The model is trained using a masking range of t ∈[0, 0.2] with loss in Equation (1). We employ full-batch training with
+a batch size of 5,000, a learning rate of 1 × 10−3, and a hidden dimension of D = 2560 (embedding dimension d = 63).
+As shown in Figure 5, the model transitions smoothly from random guessing (0.5 accuracy) to near-perfect generalization
+without the prolonged ”plateau” phase typically associated with grokking in standard architectures. This suggests that the
+MD objective inherently stabilizes the learning of sparse functional dependencies, even when the attention structural is
+removed.
+0
+5000
+10000
+15000
+20000
+25000
+Steps
+0.5
+0.6
+0.7
+0.8
+0.9
+1.0
+Accuracy
+Train Accuracy
+Test Accuracy
+Figure 5. Learning Dynamics with Uniform Attention. Training and test accuracy on the (20, 6) parity task using an MLP model where
+attention is fixed to a uniform distribution. The model demonstrates efficient generalization to the test set shortly after the training loss
+begins to converge, showing no characteristic “grokking” delay despite the absence of attention mechanisms.
+F.2. Learning parity by output supervision
+In Section 4.5, we compared the convergence speeds of standard training and masked diffusion on the (n, k) = (20, 6)
+parity problem on the nanoGPT implementations where layer norm, residual connection and cross-entropy loss are included.
+Figure 2 (main text) shows that within the initial training window, standard training reaches perfect training accuracy but
+fails to generalize, staying at the 50% chance level.
+To confirm that this behavior constitutes grokking rather than a total failure to learn, we extended the training duration
+for the standard model. As illustrated in Figure 6, the validation accuracy for the standard training objective eventually
+converges to 100%, but only after a significantly longer period of plateauing compared to the Masked Diffusion.
+F.3. Full Test Loss Trajectories Across Masking Intervals
+To provide a more granular view of the training dynamics, we present the test loss trajectories for all ten sub-interval models
+and the full-range baseline (U[0, 1]) in Figure 7. While the final performance in Figure 3 summarizes the outcome at 6,000
+21
+
+[[p.22]]
+Tuning the Implicit Regularizer of Masked Diffusion Language Models: Enhancing Generalization via Insights from k-Parity
+0
+100000
+200000
+300000
+400000
+Steps
+0.5
+0.6
+0.7
+0.8
+0.9
+1.0
+Train Accuracy
+(a) Training Accuracy
+0
+100000
+200000
+300000
+400000
+Steps
+0.5
+0.6
+0.7
+0.8
+0.9
+1.0
+Test Accuracy
+(b) Validation Accuracy
+Figure 6. Learning parity by output supervision. (a) Training accuracy and (b) Validation accuracy. Output supervision finally
+converges to 100% test accuracy after a long training.
+steps, the temporal data reveals that models trained in the “Signal-Rich” window (t ∈[0.4, 0.6]) exhibit not only lower final
+loss but also a consistently steeper rate of convergence from the earliest stages of training.
+Notably, the extreme intervals (t ∈[0, 0.1] and t ∈[0.9, 1.0]) quickly plateau at a significantly higher loss level, confirming
+that these regions provide insufficient or overly noisy gradients for effective representation learning. The U[0, 1] baseline
+(black line) remains competitive but is consistently surpassed by the mid-range intervals, justifying our decision to
+concentrate the sampling budget on the most informative noise levels.
+0
+1000
+2000
+3000
+4000
+5000
+6000
+Steps
+4
+6
+8
+10
+Test Loss
+0-0.1
+0.1-0.2
+0.2-0.3
+0.3-0.4
+0.4-0.5
+0.5-0.6
+0.6-0.7
+0.7-0.8
+0.8-0.9
+0.9-1
+0-1
+Figure 7. Full Test Loss Trajectories Across Masking Intervals. Comparative evaluation of test loss over 6,000 training steps for
+50M-parameter models. Each colored line represents a model trained exclusively on a restricted masking interval of width 0.1. The black
+line represents the standard U[0, 1] baseline. Intervals centered around t = 0.5 show the most rapid and sustained decrease in loss, while
+extreme masking ratios (top lines) fail to converge to competitive minima. Zoom in for more details.
+F.4. Why Does the Optimum Fall Near t ≈0.5?
+The U-shaped curve in Figure 3 is not merely empirical. We now show that the location of the signal-rich window can be
+predicted from corpus statistics, by modeling natural language as a long-tail mixture of n-gram dependencies and asking
+which masking ratio maximizes the expected learning signal.
+Mixture of dependencies.
+Natural language is well approximated by a hierarchy of k-gram statistics (Shannon, 1951;
+Jurafsky & Martin, 2026). We treat the corpus as a mixture in which a fraction wi of the predictive structure is carried by
+order-i dependencies. Mastering the dependency of a full i-gram requires isolating the synergistic information absent from
+every lower-order sub-context; under Partial Information Decomposition, this pure synergy is canonically represented by
+the parity (XOR) interaction (Rosas et al., 2019; Williams & Beer, 2010). This grounds our use of parity as a proxy for
+high-order language modeling, rather than a heuristic.
+22
+
+[[p.23]]
+Tuning the Implicit Regularizer of Masked Diffusion Language Models: Enhancing Generalization via Insights from k-Parity
+Aggregate signal and the predicted optimum.
+Summing over the mixture gives the expected total learning signal
+Signal(t) ∝
+X
+i
+wi t (1 −t) i−1.
+To calculate the optimal t, we first estimate wi from the actual n-gram (i ∈[2, 6]) frequency distribution of WikiText,
+discarding n-grams occurring fewer than five times (Mikolov et al., 2013). The resulting long-tail weights are w2 = 0.7427,
+w3 = 0.2063, w4 = 0.0401, w5 = 0.0084, and w6 = 0.0024. Substituting these into Signal(t) and maximizing yields an
+optimal masking ratio of t⋆≈0.46, in close agreement with the empirically optimal window t ∈[0.4, 0.6] identified above.
+The theory therefore pinpoints the signal-rich window directly from corpus statistics, explaining why our chosen range
+t ∈[0.45, 0.55] is near-optimal.
+We note that this estimate is only an approximation: it models the learning signal as linear in PS. If we assume the signal
+scale quadratically with PS according to Theorem 4.5, t⋆would shift further toward 0.5 (to t⋆≈0.48 in the quadratic case).
+F.5. Details on dataset tulu-3-sft-personas-math-filtered
+The tulu-3-sft-personas-math-filtered dataset is a refined subset of the tulu-3-sft-personas-math
+collection within the tulu-3-sft-mixture. It comprises 80.5k synthetically generated examples specifically designed
+to bolster the model’s proficiency in resolving sophisticated and high-difficulty mathematical word problems.
+F.6. Details on Pretraining and Fine-tuning
+We utilize the AdamW optimizer for both the pretraining and fine-tuning stages. To ensure the reliability of our empirical
+results, we conducted extensive preliminary evaluations across various scales—from toy settings to 50M parameter
+models—and observed a consistent performance pattern that persists at the 8B scale.
+Experiments was conducted on 8×NVIDIA H100 GPUs. Pretraining on LLaDA-8B Base for 15,000 steps requires
+approximately 20 hours per run, while fine-tuning for 1,200 steps takes roughly 6 hours. Regarding evaluation, we strictly
+follow the protocols established by Nie et al. (2025b), with the exception of conditional generation benchmarks, where we
+fix both the generation length and the number of sampling steps to 512. The specific hyperparameter configurations are
+summarized in Table 4.
+Table 4. Hyperparameters for Pretraining and Fine-tuning on LLaDA-8B Base.
+Hyperparameter
+Pretraining
+Fine-tuning
+Optimizer
+AdamW
+AdamW
+Max Learning Rate
+1 × 10−4
+2 × 10−5
+Weight Decay
+0.01
+0
+Warm-up Steps
+2,000
+160
+23

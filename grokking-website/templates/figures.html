@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}机制与实验：交互图解｜Grokking 研究导读{% endblock %}
+
+{% block body %}
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="{{ rel }}index.html">首页</a><span class="sep">›</span>机制与实验
+</nav>
+
+<h1>机制与实验：交互图解</h1>
+<p class="lede">
+  七个交互图解，按任务书优先级排序。每个图解标明数据来源与生成方式：
+  <span class="src-tag src-original"><span class="dot"></span>原文数据</span>（取自论文图表/正文的数值）、
+  <span class="src-tag src-repro"><span class="dot"></span>本地复现实验</span>（固定种子的 numpy 复现，原始日志在 <code>data/curves/</code>）、
+  <span class="src-tag src-teach"><span class="dot"></span>教学模拟</span>（定性再现论文形态，参数非论文测量值）、
+  <span class="src-tag src-diagram"><span class="dot"></span>示意图</span>（结构示意，不含测量含义）。
+  示意参数一律不当作论文测量值。所有图解支持键盘操作与数据表读数。
+</p>
+
+{% include "_frag_fig_curves.html" %}
+
+{% include "_frag_fig_modular.html" %}
+
+<!-- ============ 图解 3：机制与进度指标 ============ -->
+<section class="panel" id="fig-measures" aria-labelledby="fig-measures-h">
+  <div class="panel-head">
+    <span class="panel-title" id="fig-measures-h">图解 3 · 机制与进度指标</span>
+    <span class="src-tag src-teach"><span class="dot"></span>教学模拟（阶段曲线）</span>
+    <span class="src-tag src-teach"><span class="dot"></span>教学构造（频谱消融，实时计算）</span>
+  </div>
+  <div class="panel-body">
+    <h3 style="margin-top:0">A · 三阶段与进度指标（Nanda Fig. 7 形态的定性再现）</h3>
+    <div class="ctl-row">
+      <span class="ctl"><label for="m3-seed">模拟种子</label><input type="number" id="m3-seed" min="1" value="7" style="width:5rem"></span>
+      <span class="ctl"><button class="btn-mini" id="m3-regen">重新生成</button>
+      <button class="btn-mini" id="m3-reset">重置</button></span>
+      <span class="ctl"><span class="badge b-amber">教学模拟</span> 曲线形态参照原文 Fig. 7 定性再现；数值不是论文测量值</span>
+    </div>
+    <svg id="m3-phases" viewBox="0 0 720 300" role="img" aria-label="训练三阶段与四种进度指标的模拟曲线"></svg>
+    <h3>B · 频谱消融实验室（实时计算）</h3>
+    <p class="fig-cap">
+      构造两类定义在 ℤ_P×ℤ_P 上的「模型输出」：<b>电路型</b> f(a,b)=Σ_k α_k·cos(w_k(a+b−c))（Nanda 时钟算法的数学形式）
+      与<b>记忆型</b>（在训练对上随机幅度的稀疏分量）。对其做二维 DFT，然后按 Nanda 的定义做消融：
+      「restricted」只保留常数项与关键频率的 20 个分量；「excluded」挖掉关键频率分量。损失 = 消融后函数对真实标签 c=(a+b) mod P 的交叉熵。
+      这是<b>对构造函数的真实计算</b>，不是对训练后网络的测量——但它精确演示了两种指标为何与准确率不同步。
+    </p>
+    <div class="ctl-row">
+      <span class="ctl"><label for="m3-P">P</label><select id="m3-P"><option>17</option><option selected>31</option><option>113</option></select></span>
+      <span class="ctl"><label for="m3-type">构造函数</label><select id="m3-type">
+        <option value="circuit">电路型（关键频率叠加）</option>
+        <option value="mem">记忆型（训练对稀疏随机）</option>
+        <option value="mix" selected>混合型（电路 + 记忆）</option></select></span>
+      <span class="ctl"><label for="m3-abl">消融</label><select id="m3-abl">
+        <option value="none">无</option><option value="restricted">restricted（只留关键频率）</option>
+        <option value="excluded">excluded（挖掉关键频率）</option></select></span>
+      <span class="ctl"><label for="m3-keyfreq">关键频率</label><input type="text" id="m3-keyfreq" value="3,7,11" style="width:7rem;font-family:var(--mono)" aria-label="逗号分隔的关键频率"></span>
+      <output id="m3-out" aria-live="polite"></output>
+    </div>
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem">
+      <svg id="m3-spectrum" viewBox="0 0 340 260" role="img" aria-label="构造函数的二维傅里叶频谱"></svg>
+      <svg id="m3-scoremap" viewBox="0 0 340 260" role="img" aria-label="消融前后对真实标签的得分热图"></svg>
+    </div>
+    <p class="fig-cap" id="m3-explain"></p>
+  </div>
+  <div class="panel-foot">
+    指标定义逐项核对自 Nanda et al. 2301.05217 §5.1（文件页序 p.8）：restricted loss = 对 logits 做二维 DFT 后，
+    只保留常数项与 5 个关键频率对应的 20 个分量再计算损失；excluded loss = 在训练集上挖掉关键频率分量后计算损失。
+    原文动机：记忆化解在傅里叶域弥散（挖掉少数方向几乎无损），泛化解集中在关键频率（挖掉即崩溃）——两者可分离出「电路形成」与「记忆残留」。
+  </div>
+</section>
+
+<!-- ============ 图解 4-7：按专题推进 ============ -->
+<section class="panel" id="fig-competition" aria-labelledby="fig-competition-h">
+  <div class="panel-head">
+    <span class="panel-title" id="fig-competition-h">图解 4 · 记忆与泛化竞争</span>
+    <span class="src-tag src-teach"><span class="dot"></span>教学模拟</span>
+  </div>
+  <div class="panel-body">
+    <p class="fig-cap">两个教学分量对同一批输入给出预测：<b>记忆分量</b>只在训练对上存了答案（需要更多参数范数才能保持置信），<b>泛化分量</b>对全部输入可组合地给出答案（更「便宜」）。调节两个分量的贡献与权重衰减压力，观察训练对/未见对准确率的分化——对应 Nanda 的清理阶段与 Varma 的电路效率解释。<b>示意模型假设</b>：线性叠加、范数-置信度单调；与真实网络的差别在详情页说明。</p>
+    <div class="ctl-row">
+      <span class="ctl"><label for="c4-wmem">记忆分量贡献</label><input type="range" id="c4-wmem" min="0" max="1" step="0.05" value="0.9"><output id="c4-wmem-out">0.90</output></span>
+      <span class="ctl"><label for="c4-wgen">泛化分量贡献</label><input type="range" id="c4-wgen" min="0" max="1" step="0.05" value="0.2"><output id="c4-wgen-out">0.20</output></span>
+      <span class="ctl"><label for="c4-press">权重衰减压力</label><input type="range" id="c4-press" min="0" max="100" step="5" value="0"><output id="c4-press-out">0%</output></span>
+    </div>
+    <div id="c4-stage"></div>
+    <p class="fig-cap" id="c4-read" aria-live="polite"></p>
+  </div>
+  <div class="panel-foot">教学模拟：参数化示意模型，用于演示「记忆/泛化两解并存与竞争」的结构；数值不是任何论文的测量值。电路效率的原始证据见 Varma et al. 2309.02390 与 Nanda et al. 2301.05217 §5.2（清理阶段）。</div>
+</section>
+
+<section class="panel" id="fig-complexity" aria-labelledby="fig-complexity-h">
+  <div class="panel-head">
+    <span class="panel-title" id="fig-complexity-h">图解 5 · 局部复杂度与区域迁移</span>
+    <span class="src-tag src-teach"><span class="dot"></span>教学模拟（区域计数实时计算）</span>
+  </div>
+  <div class="panel-body">
+    <p class="fig-cap">二维分段线性（ReLU 式）函数：背景色为两个输出的差（蓝/红两侧=决策边界两边），黑线为第一层神经元的零平面（线性区域边界），红点为训练点。拖动<b>阶段滑杆 t</b>：t→1 时折点向决策边界集中、训练点附近变平滑——区域迁移的教学再现；<b>半径滑杆 r</b> 对应 Humayun 估计 LC 的邻域半径（原文 r=0.005，ResNet/Imagenette 1e-4）。LC 读数为浏览器实时计数（邻域内区域边界穿越次数）。</p>
+    <div class="ctl-row">
+      <span class="ctl"><label for="c5-t">阶段 t</label><input type="range" id="c5-t" min="0" max="1" step="0.05" value="0"><output id="c5-t-out">0.00</output></span>
+      <span class="ctl"><label for="c5-r">邻域半径 r</label><input type="range" id="c5-r" min="0.05" max="0.5" step="0.05" value="0.15"><output id="c5-r-out">0.20</output></span>
+    </div>
+    <div id="c5-stage" tabindex="0" role="application" aria-label="区域迁移可视化。方向键调整阶段 t。"></div>
+    <p class="fig-cap" id="c5-read" aria-live="polite"></p>
+  </div>
+  <div class="panel-foot">与原文测量方法的对应：Humayun et al. 2402.15555 的 LC = 数据点邻域内线性区域密度（采样点 + 半径 r 估计，附录：1024 点、r=0.005、P=25）；本面板用构造网络上的实时区域计数再现其「训练点下降、边界上升」的形态，数值非论文测量。原动画见 bit.ly/grok-splinecam。</div>
+</section>
+
+<section class="panel" id="fig-reasoning" aria-labelledby="fig-reasoning-h">
+  <div class="panel-head">
+    <span class="panel-title" id="fig-reasoning-h">图解 6 · 隐式推理与分布外泛化</span>
+    <span class="src-tag src-teach"><span class="dot"></span>教学模拟（符号电路）</span>
+  </div>
+  <div class="panel-body">
+    <p class="fig-cap">小型事实图（原子事实=公理，推断事实=定理）。调节 <b>φ</b>（训练时见过的推断事实比例）与<b>覆盖情况</b>，选择一条 OOD 查询，逐步追踪三种教学电路的信息流：C_mem（背整条）、C_gen-serial（组合：下层第一跳+上层第二跳副本）、C_par（并行检索）。<b>逻辑推导的正确答案</b>与<b>模型实际行为</b>分开呈现。</p>
+    <div class="ctl-row">
+      <span class="ctl"><label for="c6-phi">φ（推断/原子比例）</label><input type="range" id="c6-phi" min="0" max="100" step="10" value="30"><output id="c6-phi-out">0.30</output></span>
+      <span class="ctl"><label for="c6-cov">原子事实作为第二跳的覆盖</label><select id="c6-cov"><option value="full">full（当过第二跳）</option><option value="partial">partial</option></select></span>
+      <span class="ctl"><label for="c6-query">OOD 查询</label><input type="number" id="c6-query" min="0" max="2" step="1" value="2" style="width:4rem"></span>
+    </div>
+    <div id="c6-stage"></div>
+  </div>
+  <div class="panel-foot">教学模拟：结构对应 Wang et al. 2405.15071 §5 的 C_mem / C_gen / 并行比较电路与附录 E.2 的跨层共享干预；真实模型的电路需 logit lens + 因果追踪验证，本面板只再现结构逻辑。</div>
+</section>
+
+<section class="panel" id="fig-compare" aria-labelledby="fig-compare-h">
+  <div class="panel-head">
+    <span class="panel-title" id="fig-compare-h">图解 7 · 跨论文实验对照</span>
+    <span class="badge b-amber">按专题推进中</span>
+  </div>
+  <div class="panel-body">
+    <p>计划：按任务、模型、数据比例、优化器和评价指标筛选的对照表（data/experiments.json）。
+    只填已从原文核实的数值；缺失处保留空缺并注明「原文未报告」，不强行排名。已核实条目随精读进度增加。</p>
+    <div class="table-scroll">
+    <table class="data" id="fig-compare-table">
+      <thead><tr><th>论文</th><th>任务</th><th>模型</th><th>数据比例</th><th>优化器/正则</th><th>评估判据</th><th>关键结果（已核实）</th></tr></thead>
+      <tbody>
+      {% for e in experiments %}
+      <tr>
+        <td><a href="{{ rel }}pages/paper-{{ e.paper }}.html">{{ paper_by_id[e.paper].short_title if e.paper in paper_by_id else e.paper }}</a></td>
+        <td>{{ e.task }}</td><td>{{ e.model }}</td>
+        <td class="num">{{ e.data_frac or "—" }}</td>
+        <td>{{ e.optimizer or "—" }}</td>
+        <td>{{ e.criterion or "—" }}</td>
+        <td>{{ e.result }}{% if e.ref %} <span class="ref">{{ e.ref }}</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block head %}
+<script defer src="{{ rel }}assets/js/curves.js?v=20261224"></script>
+<script defer src="{{ rel }}assets/js/modular.js?v=20261224"></script>
+<script defer src="{{ rel }}assets/js/measures.js?v=20261224b"></script>
+<script defer src="{{ rel }}assets/js/extras.js?v=20261224"></script>
+{% endblock %}

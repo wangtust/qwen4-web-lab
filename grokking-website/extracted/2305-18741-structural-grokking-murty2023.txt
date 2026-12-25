@@ -1,0 +1,718 @@
+
+[[p.1]]
+Grokking of Hierarchical Structure in Vanilla Transformers
+Shikhar Murty† Pratyusha Sharma‡ Jacob Andreas‡ Christopher D. Manning†
+†Computer Science Department, Stanford University
+‡MIT CSAIL
+{smurty, manning}@cs.stanford.edu, {pratyusha, jda}@mit.edu
+Abstract
+For humans, language production and compre-
+hension is sensitive to the hierarchical structure
+of sentences. In natural language processing,
+past work has questioned how effectively neu-
+ral sequence models like transformers capture
+this hierarchical structure when generalizing to
+structurally novel inputs. We show that trans-
+former language models can learn to general-
+ize hierarchically after training for extremely
+long periods—far beyond the point when in-
+domain accuracy has saturated. We call this
+phenomenon structural grokking. On multiple
+datasets, structural grokking exhibits inverted
+U-shaped scaling in model depth: intermediate-
+depth models generalize better than both very
+deep and very shallow transformers. When ana-
+lyzing the relationship between model-internal
+properties and grokking, we find that opti-
+mal depth for grokking can be identified using
+the tree-structuredness metric of Murty et al.
+(2023). Overall, our work provides strong evi-
+dence that, with extended training, vanilla trans-
+formers discover and use hierarchical structure.
+1
+Introduction
+Although human language is produced as a linear
+sequence, it is hierarchically organized. Smaller
+units compose to form larger constituents. The abil-
+ity to infer this hierarchical structure underlies our
+ability to produce and understand new sentences
+(Chomsky, 1965; Crain and Nakayama, 1987). In
+this paper, we investigate whether standard neural
+transformer models (Vaswani et al., 2017) can also
+generalize hierarchically when trained on language
+processing tasks (Fig 1). Our main finding is that
+hierarchical generalization in transformers does oc-
+cur, but very slowly: performance on structurally
+novel sentences increases gradually, long after per-
+formance on sentences from the training distribu-
+tion has plateaued. We term this phenomenon struc-
+tural grokking, by analogy to existing findings on
+simple classification tasks (Power et al., 2022).
+Example Non-hierarchical Rule (fits train set but does not generalize): 
+Hierarchical Rule (fits train set and also generalizes): 
+(b) Question-Formation
+Move the first auxiliary in the sentence.
+Move the auxiliary verb for the matrix subject.
+(a) Dyck-LM
+Training
+[ ( ( ( { { [ ] } } ) ) ) ]
+( [ ( [ ] ) ] ) { { ( [ ] ) } }
+( { { [ ] } } ) { { ( [ ] ) } }
+[ ( ( ) ) { } { } ( ) [ ] { { } } ]
+{ {  } ( ( ( ) ) ) [ ]
+My walrus does move. Does my walrus move?
+Her vultures don't comfort the dogs that do wait.
+Don’t her vultures comfort the dogs that do wait?
+Your xylophone who doesn't eat does swim. Does 
+your xylophone who doesn’t eat swim?
+Output the most frequent 
+bracket at this index.
+Match the most recent 
+unmatched open bracket.
+Training
+Generalization
+Generalization
+Figure 1: Examples from language modeling datasets
+we use to assess hierarchical generalization in vanilla
+transformers. These datasets are constructed so that
+both a non-hierarchical as well as a hierarchical rule can
+perfectly fit the training set, but only the hierarchical
+rule generalizes to structurally novel inputs.
+On two datasets, we show that structural
+grokking exhibits inverted U-shaped scaling be-
+havior as a function of model depth: hierarchi-
+cal generalization improves, then declines, as we
+train deeper models. Prior work suggests that a
+number of model-internal properties might track
+the emergence of hierarchical structure in trans-
+formers, including weight norms (Merrill et al.,
+2021; Liu et al., 2022; Power et al., 2022), attention
+sparsity (Merrill et al., 2021), and functional tree-
+structuredness (Murty et al., 2023). We find that
+functional tree-structuredness is uniquely able to
+predict structural grokking—while weight norms
+and attention sparsity increase monotonically in
+model depth, tree-structuredness is highest for mod-
+els of the optimal depth for structural grokking.
+Our results challenge findings from prior work
+(Mueller et al., 2022; Petty and Frank, 2021) claim-
+ing that ordinary transformers completely fail on
+the tests of hierarchical generalization that we study.
+We attribute these failures to early stopping based
+on in-domain validation performance, which signif-
+arXiv:2305.18741v1  [cs.CL]  30 May 2023
+
+[[p.2]]
+icantly underestimates hierarchical generalization
+due to structural grokking. On the datasets where
+this prior work reports generalization accuracies
+below 20%, simply by training for longer, mean
+accuracy across random seeds reaches 80%, and
+several seeds achieve near-perfect generalization
+performance. Past findings are also partially ex-
+plained by U-shaped scaling: this work uses mod-
+els that are too shallow (Mueller et al., 2022; Petty
+and Frank, 2021) or too deep (Mueller et al., 2022).
+Our results align with past findings on the role
+of extended training in other language processing
+problems (Csordás et al., 2021; Hoffmann et al.,
+2022).
+2
+Background
+Transformers
+Given a sequence of tokens
+w≤i = w1, w2, . . . , wi, where each token is drawn
+from a fixed vocabulary V , an L-layer transformer
+language model (LM) fL
+θ outputs a distribution
+over the next token wi+1 ∈V , fL
+θ (w≤i) ∈R|V |.
+A key part of the architecture is a sequence of L
+self-attention layers, where layer p computes con-
+textual vectors of token k as a non-linear paramet-
+ric function of a convex combination of contex-
+tual vectors of tokens w≤k from the previous layer,
+where coefficients ap
+k ∈Rk are known as the at-
+tention distribution. The LM weights are learned
+by maximizing the log probability of the correct
+continuation wk+1, given prefix w≤k.
+Hierarchical structure in transformers
+While
+unsupervised pre-training of transformers has led
+to state-of-the-art transfer learning results across
+NLP, the architecture itself has been claimed to lack
+human-like inductive biases toward hierarchical
+structure (Tran et al., 2018; Hahn, 2020; Petty and
+Frank, 2021; Mueller et al., 2022). We revisit these
+claims in this work.
+To understand whether a given model has a bias
+for acquiring hierarchical structure, we follow Mc-
+Coy et al. (2020) and evaluate generalization in
+models trained on ambiguous tasks in which train-
+ing data is consistent with both a “hierarchical rule”
+as well as a “non-hierarchical rule” (Fig 1). To test
+if the hierarchical rule has been acquired, we test
+generalization on a separate out-of-distribution test
+set, constructed such that only learners that have
+acquired the hierarchical rule are successful.
+Grokking
+Power et al. (2022) identify the phe-
+nomenon of grokking on small algorithmic datasets
+where they find that test performance improves
+long after training performance has saturated. We
+hypothesize a similar structural grokking, where
+the model groks hierarchical structure long after
+in-domain validation performance has saturated,
+and consequently, hierarchical generalization can
+continue to improve with extended training.
+3
+Experiments
+Datasets
+Since our goal is to understand hier-
+archical generalization in transformers, we use
+two datasets from (McCoy et al., 2020) and ad-
+ditionally evaluate on a simple bracket-tracking
+task. For Dyck, models are trained to predict next
+tokens in strings drawn from Dyck20,10, the lan-
+guage of well-nested brackets with 20 types and
+max nesting depth of 10. We evaluate generaliza-
+tion to structurally unobserved strings in Dyck20,10
+(see Fig 1 for examples and Appendix A for de-
+tails). For the McCoy et al. (2020) datasets, in
+Question-Formation, models must convert English
+sentences into questions and, in Tense-Inflection,
+models must map from sentences and tense markers
+to appropriately re-inflected sentences. We evalu-
+ate generalization on the out-of-distribution test set
+from McCoy et al. (2020).
+Model
+We train transformer LMs with {2, 4, 6, 8,
+10} layers (see Appendix B for more details). For
+each depth, we train models with 10 random seeds
+for 300k (400k for Dyck) steps. Given the input
+sentence (or prefix in the case of Dyck) we decode
+greedily from the model at test time. For Dyck, we
+report the accuracy of generating the correct clos-
+ing bracket type by ranking among closing brack-
+ets, given an input prefix from the language. As
+done in prior work (McCoy et al., 2020; Petty and
+Frank, 2021; Mueller et al., 2022), for Question-
+Formation, we report first word accuracy of the
+decoded question, and for Tense-Inflection, we re-
+port the fraction of test inputs for which the target
+verb is correctly inflected.
+3.1
+Main Results
+Transformers exhibit structural grokking
+We
+first present results obtained with the best model
+depth on all datasets in Fig 2. We find clear evi-
+dence of structural grokking: Across datasets, gen-
+eralization improves many training steps after in-
+distribution accuracy has saturated, sometimes ap-
+proaching perfect accuracy.
+
+[[p.3]]
+Early stopping on in-domain validation accuracy
+Training till structural grokking occurs
+(a) Dyck (6 layers)
+in-domain val accuracy
+generalization accuracy
+(b) Question-Formation (6 layers)
+in-domain val accuracy
+generalization accuracy
+(c) Tense-Inflection (4 layers)
+in-domain val accuracy
+generalization accuracy
+thousand steps
+thousand steps
+thousand steps
+Accuracy
+∆ ≈ 2%
+∆ ≈ 65%
+∆ ≈ 50%
+∆  ≈ 20%
+∆ ≈ 8%
+ ∆ ≈ 0%
+Figure 2: Average accuracy across 10 random seeds on the in-domain val set (solid) and generalization set (dashed)
+for all datasets. Generalization performance improves even after in-domain accuracies have saturated, showing
+structural grokking. We highlight with orange and blue lines the gap between in-domain and generalization
+accuracies at the point of early stopping based on the in-domain val set performance vs. at the end of training, noting
+that prior work stops training at the orange line. Stopping training prior to structural grokking can result in a vast
+underestimation of generalization performance.
+Tense-Inflection
+(a) Inverted U-shaped scaling
+(b) Dynamics of model internal properties
+Question-Formation
+Average success
+Average success
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+tree structuredness
+tree structuredness
+weight norm
+weight norm
+attention sparsity
+attention sparsity
+thousand steps
+thousand steps
+thousand steps
+10 layer > 6 layer > 2 layer
+6 layer > 10 layer > 2 layer
+10 layer > 6 layer > 2 layer
+6 layer >  4 layer  > 2 layer
+6 layer >  4 layer  > 2 layer
+4 layer >  6 layer  > 2 layer
+Figure 3: (a) Inverted U-shaped laws for grokking: On Question-Formation (top) and Tense-Inflection (bottom),
+we find that both very small and very deep models either fail to exhibit structural grokking or do so infrequently,
+compared to an in-between optimal model depth. (b) While weight norms and attention sparsity increase for all
+models and do not differentiate between different sizes, tree-structuredness is highest for the optimal model depth.
+Early stopping considered harmful
+Next, we
+compare generalization accuracy obtained by early
+stopping on in-domain validation accuracy (as done
+in Petty and Frank (2021); Mueller et al. (2022)) to
+longer training runs (Fig 2). Early stopping leads to
+vastly underestimating generalization. For instance,
+average generalization goes up from <40%, <50%
+to <90%, <80% on Question-Formation and Tense-
+Inflection, respectively.
+Inverted
+U-shaped
+scaling
+On
+Question-
+Formation and Tense-Inflection, we train models
+of increasing depths from 2 to 10 layers.
+For
+each depth, we report the fraction of seeds (out
+of 10) where generalization accuracy eventually
+crosses 80%, in Fig 3a.
+We find an inverted
+U-shaped scaling behavior—very shallow and very
+deep models are unsuccessful, while most seeds
+generalize in models of intermediate depth. This
+may also explain why prior work that either used
+very shallow models (1–3-layer transformers in
+Petty and Frank (2021); Mueller et al. (2022))
+or very deep models (12-layer transformers in
+Mueller et al. (2022)) failed to generalize well.
+4
+Analysis
+Given that structural grokking occurs only in a sub-
+set of model architectures, can we identify when it
+has happened (or predict when it will occur)? Sev-
+eral model-internal properties have been claimed to
+relate to either grokking or emergent hierarchical
+
+[[p.4]]
+structure in transformers.
+Weight Norms
+Recent work (Power et al., 2022;
+Liu et al., 2022) identifies the L2 norm of parame-
+ter weights as an important quantity for grokking.
+For instance, Power et al. (2022) find weight decay
+to improve grokking speed and Liu et al. (2022)
+identify a “goldilocks zone” in weight norm space
+where grokking occurs.
+More generally, norm
+growth over the course of training has been studied
+as a key factor in neural network generalization
+(Soudry et al., 2018).
+Attention Sparsity
+Merrill et al. (2021) prove
+that norm growth in transformers leads to attention
+saturation, an important property for emergent lin-
+guistic structure (Merrill et al., 2022). As a proxy
+for attention sparsity of fL
+θ , we compute the nega-
+tive mean entropy of all distributions {ap
+k}.
+Tree-structuredness
+McCoy et al. (2020) show
+that tree-structured encoders such as Tai et al.
+(2015) show near perfect hierarchical general-
+ization.
+While transformers are relatively un-
+constrained, recent evidence suggests that, when
+trained on language data, they implictly implement
+(approximately) tree-structured computations. In
+particular, the tree projection method of Murty
+et al. (2023) precisely characterizes the extent to
+which a transformer’s internal computation on an
+input can be approximated with a tree-structured
+neural encoding, providing a tree-structuredness
+score (tscore) for any transformer, and a binary tree
+that best approximates its computation on an input
+string (see Appendix C for details). To evaluate
+whether these trees correspond to human notions
+of syntax, we additionally compare recovered trees
+to gold-standard ones (tparseval, Black et al., 1991).
+4.1
+Results
+We characterize the dynamics of weight norms
+(normalized by number of layers to compare dif-
+ferent model depths), attention sparsity, and tree-
+structuredness, by computing these quantities every
+3k gradient updates for Question-Formation and
+Tense-Inflection. For data-dependent properties
+such as attention sparsity and tree-structuredness,
+we sample 10k examples from the training data.
+We plot these quantities for the smallest model, the
+largest model for which at least one run shows suc-
+cessful grokking, and for the optimal model depth,
+in Fig 3b.
+thousand steps
+thousand steps
+(a) Question-Formation
+(b) Tense-Inflection
+Figure 4: While some models fail to generalize hierar-
+chically, all models are effective at learning computa-
+tions whose closest tree structures progressively evolve
+towards ground truth syntax, matching or outperforming
+a right branching baseline (in dashed red).
+Optimal
+models
+are
+most
+tree-structured
+Weight norms and attention sparsity grow for all
+model settings in both datasets. However, these
+properties by themselves are unable to predict that
+both shallow and deep models fail—shallow mod-
+els learn the sparsest solutions as well as solutions
+with largest weight norms, but never generalize
+hierarchically. As noted by Murty et al. (2023),
+tscore improves over time for all models, indicat-
+ing increased tree-structuredness over time. For
+both datasets, the “optimal” model learns the most
+tree-structured solution compared to both deep and
+shallow models. Liu et al. (2022) note that, on
+algorithmic tasks, grokking “coincides with the
+emergence of structure in embeddings”. Similarly,
+for language tasks, we find that structural grokking
+coincides with the emergence of tree structured
+internal computations.
+Transformers are surprisingly effective at struc-
+ture induction
+From the dynamics of tparseval
+in Fig 4, we note that all models, regardless of
+whether they generalize or not, learn structures that
+are close to ground truth syntax, sometimes outper-
+forming a right-branching baseline. McCoy et al.
+(2020) note that tree-structured encoders only gen-
+eralize when structured according to correct parse
+trees. Here, we find that all transformers learn cor-
+rect tree structures, but only the ones that are the
+most tree-structured generalize best.
+5
+Conclusion
+This work shows that transformers are capable of
+exhibiting structure-sensitive “hierarchical general-
+ization” via a grokking mechanism. Their overall
+learning behavior gradually shifts from memoriza-
+tion (high in-domain accuracy, poor out-of-domain
+accuracy) to generalization (high in-domain and
+
+[[p.5]]
+out-of-domain accuracy). While we show such be-
+havior on relatively small datasets with small mod-
+els, we believe these results may have broader im-
+plications, as training for longer has been shown to
+help even for web-scale language modeling (Hoff-
+mann et al., 2022) and on compositional gener-
+alization tasks (Csordás et al., 2021). Structural
+grokking happens most often at “medium-sized”
+model depths, and both very shallow and very deep
+models fail to exhibit it. While properties pre-
+viously connected with linguistic generalization
+in transformers such as weight norms and atten-
+tion sparsity do not differentiate good architectures
+from bad ones, functional tree-structuredness of
+the transformer can well predict the optimal model
+depth. While there are clear limitations to the trans-
+former architecture (such as the inability to imple-
+ment unbounded recursion), our results show that it
+may have stronger inductive biases than previously
+believed: With sufficient training, transformers can
+represent hierarchical sentence structure and use
+this structure to generalize correctly.
+6
+Reproducibility
+All code and data for these experiments is avail-
+able
+at
+https://github.com/MurtyShikhar/
+structural-grokking.git.
+7
+Acknowledgements
+SM was funded by a gift from Apple Inc. CM is
+a fellow in the CIFAR Learning in Machines and
+Brains program. We thank John Hewitt, Belinda
+Li, Rishi Bommasani and members of the Stanford
+NLP group for feedback on the paper.
+Limitations
+Our work has the following limitations. First, we
+only evaluate generalization on datasets based on
+English language.
+Second, we show structural
+grokking on three datasets, and while we believe
+this to be a general phenomenon, we leave investi-
+gating similar behavior on other datasets for future
+work. Next, we also do not study the effect of train-
+ing data size on structural grokking, and do not
+investigate whether transformers learn to grok hier-
+archical structure in low data regimes. Finally, all
+datasets here are based on context-free grammars,
+either similar to or taken directly from prior work,
+and we believe constructing similar generalization
+benchmarks on real language data is a good avenue
+for future work.
+References
+E. Black, S. Abney, D. Flickenger, C. Gdaniec, R. Gr-
+ishman, P. Harrison, D. Hindle, R. Ingria, F. Jelinek,
+J. Klavans, M. Liberman, M. Marcus, S. Roukos,
+B. Santorini, and T. Strzalkowski. 1991. A procedure
+for quantitatively comparing the syntactic coverage
+of English grammars. In Speech and Natural Lan-
+guage: Proceedings of a Workshop Held at Pacific
+Grove, California, February 19-22, 1991.
+Noam Chomsky. 1965. Aspects of the Theory of Syntax.
+The MIT Press, Cambridge.
+Stephen Crain and Mineharu Nakayama. 1987. Struc-
+ture dependence in grammar formation. Language,
+63(3):522–543.
+Róbert Csordás, Kazuki Irie, and Juergen Schmidhuber.
+2021. The devil is in the detail: Simple tricks im-
+prove systematic generalization of transformers. In
+Proceedings of the 2021 Conference on Empirical
+Methods in Natural Language Processing, pages 619–
+634, Online and Punta Cana, Dominican Republic.
+Association for Computational Linguistics.
+Michael Hahn. 2020. Theoretical limitations of self-
+attention in neural sequence models. Transactions of
+the Association for Computational Linguistics, 8:156–
+171.
+Jordan Hoffmann, Sebastian Borgeaud, Arthur Mensch,
+Elena Buchatskaya, Trevor Cai, Eliza Rutherford,
+Diego de Las Casas, Lisa Anne Hendricks, Johannes
+Welbl, Aidan Clark, et al. 2022. Training compute-
+optimal large language models. In Proceedings of the
+36th Conference on Neural Information Processing
+Systems (NeurIPS 2022).
+Ziming Liu, Eric J Michaud, and Max Tegmark. 2022.
+Omnigrok: Grokking beyond algorithmic data. In
+The Eleventh International Conference on Learning
+Representations.
+R. Thomas McCoy, Robert Frank, and Tal Linzen. 2020.
+Does syntax need to grow on trees? Sources of hier-
+archical inductive bias in sequence-to-sequence net-
+works. Transactions of the Association for Computa-
+tional Linguistics.
+William Merrill, Vivek Ramanujan, Yoav Goldberg, Roy
+Schwartz, and Noah A. Smith. 2021. Effects of pa-
+rameter norm growth during transformer training:
+Inductive bias from gradient descent. In Proceedings
+of the 2021 Conference on Empirical Methods in Nat-
+ural Language Processing, pages 1766–1781, Online
+and Punta Cana, Dominican Republic. Association
+for Computational Linguistics.
+William Merrill, Ashish Sabharwal, and Noah A. Smith.
+2022.
+Saturated transformers are constant-depth
+threshold circuits. Transactions of the Association
+for Computational Linguistics, 10:843–856.
+Aaron Mueller, Robert Frank, Tal Linzen, Luheng Wang,
+and Sebastian Schuster. 2022. Coloring the blank
+
+[[p.6]]
+slate: Pre-training imparts a hierarchical inductive
+bias to sequence-to-sequence models. In Findings of
+the Association for Computational Linguistics: ACL
+2022, pages 1352–1368, Dublin, Ireland. Association
+for Computational Linguistics.
+Shikhar Murty, Pratyusha Sharma, Jacob Andreas, and
+Christopher D Manning. 2023. Characterizing intrin-
+sic compositionality in transformers with tree projec-
+tions. In The Eleventh International Conference on
+Learning Representations.
+Jackson Petty and Robert Frank. 2021.
+Trans-
+formers generalize
+linearly.
+arXiv preprint
+arXiv:2109.12036.
+Alethea Power, Yuri Burda, Harri Edwards, Igor
+Babuschkin, and Vedant Misra. 2022.
+Grokking:
+Generalization beyond overfitting on small algorith-
+mic datasets. arXiv preprint arXiv:2201.02177.
+Ofir Press and Lior Wolf. 2017. Using the output em-
+bedding to improve language models. In Proceedings
+of the 15th Conference of the European Chapter of
+the Association for Computational Linguistics: Vol-
+ume 2, Short Papers, pages 157–163, Valencia, Spain.
+Association for Computational Linguistics.
+Daniel Soudry, Elad Hoffer, Mor Shpigel Nacson,
+Suriya Gunasekar, and Nathan Srebro. 2018. The im-
+plicit bias of gradient descent on separable data. The
+Journal of Machine Learning Research, 19(1):2822–
+2878.
+Kai Sheng Tai, Richard Socher, and Christopher D. Man-
+ning. 2015. Improved semantic representations from
+tree-structured long short-term memory networks. In
+Proceedings of the 53rd Annual Meeting of the As-
+sociation for Computational Linguistics and the 7th
+International Joint Conference on Natural Language
+Processing (Volume 1: Long Papers), pages 1556–
+1566, Beijing, China. Association for Computational
+Linguistics.
+Ke M Tran, Arianna Bisazza, and Christof Monz. 2018.
+The importance of being recurrent for modeling hier-
+archical structure. In Proceedings of the 2018 Con-
+ference on Empirical Methods in Natural Language
+Processing, pages 4731–4736.
+Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob
+Uszkoreit, Llion Jones, Aidan N Gomez, Łukasz
+Kaiser, and Illia Polosukhin. 2017. Attention is all
+you need. In Advances in Neural Information Pro-
+cessing Systems, volume 30.
+
+[[p.7]]
+Dataset
+Train
+In-Domain Val
+Generalization
+Dyck
+200000
+20000
+20000
+Question-Formation
+100000
+1000
+10000
+Tense-Inflection
+100000
+1000
+10000
+Table 1: Statistics for all datasets used in this work.
+A
+Dataset Details
+All statistics are in Table 1.
+For Question-
+Formation and Tense-Inflection, we use splits as
+given in McCoy et al. (2020) with no additional
+preprocessing. We give details of Dyck below.
+Dyck Details
+We construct our Dyck dataset by
+sampling 200k strings from Dyck20,10, the lan-
+guage of well-nested brackets with 20 different
+bracket types and nesting depth atmost 10. For
+each string, we define its structure as a binary vec-
+tor of 0s and 1s. For instance the structure of “(([]))”
+is “11110000”. To construct a generalization set,
+we sample strings with unobserved structures i.e.
+strings whose 0-1 structure does not match the
+structure of any of the training strings. Since the
+objective at test time is to measure closing bracket
+accuracy, we only rank model probability among
+all closing brackets, and only evaluate on prefixes
+where the opening bracket is atleast 10 tokens away
+from its corresponding closing bracket.
+B
+Model Details
+We use a transformer language model with the fol-
+lowing hyperparameters:
+• Number of attention heads = 4
+• Hidden dimensionality = 512
+• Tied input and output matrices as done in
+Press and Wolf (2017)
+Next, we use the following hyperpameters for
+optimization:
+• AdamW (β1: 0.9, β2: 0.999, ϵ: 1e-7), with
+learning rates in {1e-4, 5e-5, 1e-5}, noting
+that 1e-4 works best for all experiments. We
+use a linear warmup scheduler warming up
+from 0 to the final learning rate over 10k gra-
+dient steps.
+• We clip gradients to have a max L2 norm of
+10.
+• We use a batch size of 8.
+C
+Functional Tree-Structuredness
+Tree Projections (TP; Murty et al. (2023)) measure
+how well computations performed by a given trans-
+former f can be approximated with tree-structured
+encoders. To do this, TP solves the following opti-
+mization problem:
+ϕproj, Tproj ≜arg min
+ϕ,T
+L(f, gϕ, T),
+(1)
+where gϕ is the class of tree structured encoders
+that processes sentence S according to bottom-up
+trees T(S), and L is a distance function between
+vector outputs of f and gϕ on spans from the binary
+tree T. TP minimizes Equation 1 approximately,
+and recovers an approximate bTproj. The tree score
+over a dataset D is defined as
+tscore ≜
+P
+S∈D ET SCI(S, T) −SCI(S, bTproj(S))
+|D|
+,
+(2)
+where SCI (span contextual invariance) is the dis-
+tance between contextual and context-free vector
+representations of all spans p in T (for more details,
+see Murty et al. (2023)). In particular, SCI score
+for a sentence S structured according to T(S) is
+SCI(S, T) ≜
+X
+s∈T
+d(vS
+p , ˜vp)
+(3)
+for some suitably chosen distance function d (here,
+cosine similarity). To measure the bracketing F1
+score (PARSEVAL; Black et al. (1991)) of the
+induced tree projection of the transformer bTproj
+against ground truth gold syntax trees, Tg, when
+available, Murty et al. (2023) define
+tparseval ≜PARSEVAL( bTproj, Tg, D).
+(4)
+D
+Training Loss Curves
+We explore the hypothesis that syntactic grokking
+is simply a result of the training loss continuing to
+decrease, even after in-domain validation perfor-
+mance has saturated in Fig 5. We note that training
+losses generally saturate before in-domain valida-
+tion performance saturates (also noted in Power
+et al. (2022)). Next, we also find that all models,
+regardless of whether they grok or not, eventually
+get to comparable training losses. We conclude
+that the inverted U-shaped trend is not an artifact
+of poorly optimized models.
+
+[[p.8]]
+(a) 2 layer
+(e) 10 layer
+(d) 8 layer
+(c) 6 layer
+(b) 4 layer
+Figure 5: We plot average training loss for all model depths on the Question-Formation dataset. We note that (1)
+grokking happens even though training losses fully flat line around 10k gradient steps, and that (2) the inverse
+U-shaped scaling is not a result of poor optimization of small / large models since all models eventually have the
+same stable training loss as the optimal model depth.

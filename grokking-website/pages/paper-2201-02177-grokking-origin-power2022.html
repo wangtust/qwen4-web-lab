@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power et al.（起源）｜论文详情｜Grokking 研究导读</title>
+<meta name="description" content="Grokking: Generalization Beyond Overfitting on Small Algorithmic Datasets（Alethea Power 等 5 人，2022）的中文导读：研究问题、原理推导、证据与复现、结论局限、论文关系与原文定位。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script defer src="../assets/js/site.js?v=20261224"></script>
+
+</head>
+<body>
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="../index.html" aria-label="返回首页">
+      <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+        <path d="M1 8 H18 L27 23" fill="none" stroke="#C64B12" stroke-width="2.6"/>
+        <path d="M1 14 H22" fill="none" stroke="#3A6EA5" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="logo-text">Grokking 研究导读</span>
+        <span class="logo-sub">PHASE TRANSITION LAB NOTES</span>
+      </span>
+    </a>
+    <button class="btn-mini nav-toggle" aria-expanded="false" aria-controls="mainnav" onclick="
+      const n=document.getElementById('mainnav');const o=n.classList.toggle('open');
+      this.setAttribute('aria-expanded',o);">菜单</button>
+    <nav class="main" id="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../pages/route-beginner.html">入门路线</a>
+      <a href="../pages/topics.html">研究专题</a>
+      <a href="../pages/papers.html">论文索引</a>
+      <a href="../pages/figures.html">机制与实验</a>
+      <a href="../pages/timeline.html">时间线</a>
+      <a href="../pages/glossary.html">术语表</a>
+      <a href="../pages/about.html">关于与资料</a>
+    </nav>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="搜索论文 / 术语…"
+             autocomplete="off" aria-label="站内搜索"
+             data-rel="../">
+      <div class="search-results" id="search-results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="../index.html">首页</a><span class="sep">›</span><a href="../pages/papers.html">论文索引</a><span class="sep">›</span>Power et al.（起源）
+  <span class="sep">›</span><a href="../pages/topic-phenomena.html">现象与条件</a>
+</nav>
+
+<h1>
+  Grokking：小算法数据集上超越过拟合的泛化
+  <span class="en-title">Grokking: Generalization Beyond Overfitting on Small Algorithmic Datasets</span>
+</h1>
+
+<div class="badges">
+  
+  <span class="badge b-teal">本站已深读</span>
+  
+  <a class="badge b-train" href="../pages/topic-phenomena.html" style="text-decoration:none">现象与条件</a>
+  
+  <span class="badge">arXiv 预印本</span>
+  <span class="badge b-amber">难度：入门</span>
+</div>
+
+<div class="specimen" aria-label="论文元数据（已联网核验）">
+  <div class="spec-row"><span class="spec-key">作者</span><span class="spec-val">Alethea Power, Yuri Burda, Harri Edwards, Igor Babuschkin, Vedant Misra</span></div>
+  <div class="spec-row"><span class="spec-key">年份 / 状态</span><span class="spec-val">2022 · arXiv 预印本 · arXiv v1（本地）= 线上最新 v1</span></div>
+  
+  <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2201.02177">https://arxiv.org/abs/2201.02177</a> · <a href="https://arxiv.org/pdf/2201.02177v1">PDF 原文</a> · 官方代码 <a href="https://github.com/openai/grok">https://github.com/openai/grok</a></span></div>
+  
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2201.02177_grokking-origin-POWER2022.pdf</code>（10 页）· <a href="../../2201.02177_grokking-origin-POWER2022.pdf">打开本地 PDF</a></span></div>
+  
+</div>
+
+<div class="paper-layout">
+  <div class="paper-main">
+    
+    <div class="quiz" style="border-style:solid;border-left:3px solid var(--test)">
+      <div class="quiz-q">这篇论文要回答的问题</div>
+      <p style="margin-bottom:0">给网络看一张只填了一半的运算表（比如模 97 除法），它先把训练集背得滚瓜烂熟，测试一塌糊涂；继续训练很久很久之后，它突然『会做整张表』了。这篇 OpenAI 论文第一次系统地报告并命名了这种现象。</p>
+    </div>
+    
+    <h2 id="sec-1"><span class="sec-no">§1</span>研究问题与贡献</h2>
+<p><strong>针对的空缺</strong>：2022 年之前，「过参数化网络为何泛化」主要在大容量自然数据上讨论（双下降、插值现象），缺少一个可以<strong>穷举验证泛化、单卡可复现、变量可控</strong>的实验平台。Power 等人（OpenAI）提出用小型算法生成数据集研究泛化，并系统报告了一种此前未被命名的现象。</p>
+<p><strong>本文的六项贡献</strong>（§1，文件页 p.2）：</p>
+<ol>
+<li>网络能对多种二元运算表的空白槽位泛化；</li>
+<li>严重过拟合之后很久，验证准确率仍会突然从随机水平爬向完美——本文命名此现象为 <strong>grokking</strong>；</li>
+<li>给出多种二元运算的数据效率曲线；</li>
+<li>数据集越小，达到泛化所需的优化步数<strong>急剧</strong>增加；</li>
+<li>比较多种优化细节的影响，发现<strong>权重衰减</strong>对泛化的改善最有效；</li>
+<li>可视化符号嵌入，发现其中有时浮现数学对象本身的recognizable结构（圆、陪集）。</li>
+</ol>
+<p><span class="badge b-train">编辑注</span> 第 2 条是全站的主题起点。注意原文的谨慎措辞：「validation accuracy <strong>sometimes</strong> suddenly begins to increase」——grokking 在原文中是「某些设定下的典型现象」，不是普适定律；这一限定在后续文献（Omnigrok、PassUntil、数值稳定性等）中被反复检验。</p>
+<h2 id="sec-2"><span class="sec-no">§2</span>原理与推导：实验是怎么搭的</h2>
+<p><strong>任务形式</strong>（§2 + 附录 A.1，文件页 p.2、6）：数据是二元运算表 $a \circ b = c$，其中 $a,b,c$ 是<strong>无内部结构的离散符号</strong>（每个元素一个独立 token，不用十进制表示、不用置换的行表示）。网络看不到数字，只能从元素间的相互作用学习它们的性质。训练=随机抽取全部方程的一个子集，验证=其余部分——「像做数独一样填空运算表」。</p>
+<p>$p=97$ 的运算清单（附录 A.1.1）：$x+y$、$x-y$、$x/y$、混合运算（$y$ 奇数时除、偶数时减）、$x^2+y^2$、$x^2+xy+y^2$、$x^2+xy+y^2+x$、$x^3+xy$、$x^3+xy^2+y$（均 mod 97），以及 $S_5$ 上的乘法、$x y x^{-1}$、$x y x$。</p>
+<p><strong>模型与训练</strong>（附录 A.1.2，文件页 p.6）：</p>
+<ul>
+<li>标准 decoder-only transformer，因果注意力掩码，只在答案部分计算损失与准确率；</li>
+<li>2 层、宽 128、4 个注意力头，非嵌入参数约 $4\times 10^5$；</li>
+<li>AdamW：lr $=10^{-3}$，weight decay $=1$，$\beta_1=0.9$，$\beta_2=0.98$，前 10 步线性 warmup，minibatch 512（或训练集一半），预算 $10^5$ 步；</li>
+<li>Fig. 1 的经典曲线刻意用 <strong>Adam 无权重衰减</strong>、预算 $10^6$ 步——为了展示泛化可以来得多晚；</li>
+<li>每组 3 个随机种子（数据效率曲线用 7 个）。</li>
+</ul>
+<div class="site-math"><span class="math-kind">本站补充推导 · 为什么符号表是「可控实验平台」</span>
+<p>模除 $a/b \bmod 97$ 共有 $97\times 96=9312$ 个方程（$b\neq 0$）。训练集取 50% 时约 4656 个方程，模型非嵌入参数约 $4\times10^5$——参数约为样本量的 86 倍，插值（背下全部训练对）绰绰有余。这正是现象尖锐的原因：**记忆在容量上毫无压力，泛化却迟迟不来**，于是「记忆完成」与「泛化开始」之间的间隔可以被干净地测量。若换用自然数据，样本与参数的比例、标签噪声、任务歧义都会把这个间隔淹没。</p>
+</div>
+
+<p><strong>一个容易忽略的史实</strong>（TASK-SURVEY 亦指出）：Fig. 1 那条被无数文章引用的 grokking 曲线，任务其实是<strong>模 97 除法</strong>，不是模加法。模加法成为主流是后来 Nanda 等人的选择（因为它有解析解、可穷举验证）。</p>
+<h2 id="sec-3"><span class="sec-no">§3</span>证据与复现：论文报告了什么</h2>
+<p>以下均为<span class="badge b-teal">原文实验</span>，位置见每条末尾的页码 chip；页码为本地 PDF 文件页序（与印刷页码一致）。</p>
+<p><strong>① 现象本体</strong>（Fig. 1，p.1–2）：模除 mod 97、50% 数据。训练准确率 $&lt;10^3$ 步接近完美；直到 $10^5$ 步前验证准确率几乎无泛化证据；约 $10^6$ 步验证准确率才达到训练水平——<strong>相差约 1000 倍</strong>。Fig. 4（附录，p.7）给出对应损失曲线：验证损失从 $10^2$ 量级先<strong>上升</strong>，到约 $10^5$ 步才开始第二次下降。</p>
+<p><strong>② 数据效率的爆炸性</strong>（§3.1.1 + Fig. 1 中，p.2–3）：以 $S_5$ 乘法为例，在 25–30% 数据附近，训练数据每减少 1%，达到 99% 验证准确率的<strong>中位步数增加 40–50%</strong>（7 个种子）；而训练达到 99% 始终只需 $10^3$–$10^4$ 步。原文在「能 grok 的所有算法任务」上都观察到这种指数式增长。</p>
+<p><strong>③ 任务谱系</strong>（§3.2 + Fig. 2 右，p.3）：
+- 由原根表示，$x+y \bmod (p-1)$ 与 $x \cdot y \bmod p$（$p$ 素数、非零元）对网络<strong>不可区分</strong>——实验证实 $x-y$ 与 $x/y$ 的数据效率曲线确实相近；
+- 对称运算（$x+y$、$x \cdot y$、$x^2+y^2$、$x^2+xy+y^2$）比相近的非对称运算（$x-y$、$x/y$、$x^2+xy+y^2+x$）需要更少数据；作者猜测部分原因是架构相关（transformer 可以忽略位置嵌入来学对称函数）；
+- $x^3+xy^2+y \bmod 97$ 在 95% 数据内<strong>始终不泛化</strong>——模型只记忆，「数据对它 effectively 是随机的」；
+- 混合运算（$y$ 奇除偶减）也能泛化——grokking 不要求任务有干净的群/环解释。</p>
+<p><strong>④ 干预实验</strong>（§3.3 + Fig. 2 左，p.3–4）：在 $S_5$ 上比较全批量 Adam、普通 Adam、+高斯更新噪声、+残差 dropout 0.1、AdamW wd=1、wd 向初始化、lr $3\times10^{-4}$/$3\times10^{-3}$、+权重噪声 0.01：
+- <strong>权重衰减效果最大</strong>：所需样本比多数其他干预少一半以上；
+- 向初始化的衰减有效但略逊于向零——说明「小权重先验」解释部分而非全部；
+- 各类噪声（minibatch、高斯权重/梯度噪声）有益，与「噪声导向更平坦极小值」的猜想一致；
+- 学习率必须调在约 <strong>1 个数量级</strong>的窗口内。</p>
+<p><strong>⑤ 嵌入结构</strong>（§3.4 + Fig. 3，p.4）：输出层权重矩阵的 t-SNE：模加网络呈<strong>圆形拓扑</strong>（沿「加 8」形成数线，颜色按 mod 8 分组）；$S_5$ 网络呈子群 $\langle(0,3)(1,4),(1,2)(3,4)\rangle$ 及其共轭的<strong>陪集簇</strong>。权重衰减优化出的网络结构更清晰。</p>
+<p><strong>⑥ 离群点实验</strong>（附录 A.4 + Fig. 6，p.9）：向训练集注入 $k \in \{0,10,\dots,3000\}$ 个随机标签离群点：所有实验最终仍达 100% 训练准确率；$k \le 1000$ 时数据效率几乎不受影响，$k$ 大时泛化所需数据比例区间收窄。解读：网络容量远超记忆所需，「泛化居然发生了」本身才需要解释。</p>
+<p><strong>⑦ 平坦度初证</strong>（附录 A.5 + Fig. 7，p.10）：$S_5$ 复合任务上，验证准确率与 sharpness $\varphi$（Keskar  et al. 方法）的 Spearman 相关为 <strong>−0.79548</strong>（$p&lt;0.000014$）——grok 可能只发生在更平坦的区域。原文自标为 preliminary。</p>
+<p><strong>原文未报告</strong>：无逐 step 的原始曲线数据公开（Fig. 1/4 为图）；无多架构对照（只有单一 transformer 配置）；无对抗样本/鲁棒性评估；未讨论随机种子间 grok 时刻的方差大小（仅中位数）。</p>
+<h2 id="sec-4"><span class="sec-no">§4</span>结论与局限</h2>
+<p><strong>论文的结论</strong>（§4 Discussion，p.4–5）：
+1. 小算法二元运算表上，双下降、延迟泛化、权重衰减改善等效应可以<strong>极其显著</strong>——这类数据集是研究泛化的良港；
+2. 嵌入可视化能呈现数学对象的自然结构（圆、柱面、陪集），未来或可用于理解新数学对象；
+3. 「数据越少、优化越久才能泛化」是一种用算力换小数据性能的方式，值得在其他数据集上检验。</p>
+<p><strong>条件依赖</strong>（哪些变化会推翻/改变结论）：
+- 去掉权重衰减且预算 $10^6$ 步：Fig. 1 仍 grok（说明现象不<strong>依赖</strong> wd），但后续工作（Nanda 附录 D.1）表明 wd 大幅影响 grok 的<strong>有无与快慢</strong>；
+- 数据比例高于 ~50%：训练/验证曲线趋于同步，grokking 消失（§3.1：「larger dataset sizes → curves track each other more closely」）；
+- 任务过于复杂（$x^3+xy^2+y$）：预算内不 grok；
+- 学习率出窗：不 grok。</p>
+<p><span class="badge b-amber">作者假说</span> 原文对机制只给出猜想级讨论：SGD 噪声可能导向更平坦/更简单的解（引 Jiang et al. 2019、Neelakantan et al. 2015），并明确说「希望未来工作检验哪些泛化度量能预测 grokking」——这一开放问题直接催生了后续的进度度量路线（Nanda 等）与复杂度动态路线（DeMoss 等）。</p>
+<p><strong>与双下降的区分</strong>（附录 A.3，p.9）：作者论证 grokking 的第二次损失下降<strong>不同于</strong> Nakkiran/Belkin 的双下降——双下降的第二次下降发生在插值阈值附近、随<strong>容量</strong>变化；grokking 发生在训练损失早已近零之后、随<strong>训练时长</strong>变化，且准确率没有非单调行为。</p>
+<h3 id="sec-5">自测题</h3>
+<p><strong>问</strong>：某 run 训练准确率在第 500 步达到 100%，验证准确率在第 8,000 步达到 99%（预算 10,000 步，50% 数据，wd=1）。按本文口径，这算 grokking 吗？按「泛化阈值可调」的视角呢？</p>
+<p><strong>答</strong>：按本文 Fig. 1 的 dramatic 标准（相差约 1000 倍、验证长期停在随机水平）不算典型 grokking——8,000/500=16 倍的延迟更接近「普通的缓慢学习」。这正说明 grokking 判定依赖阈值与语境：Power 用 99% 验证准确率作判据，但「延迟多久算延迟」原文没有给数值定义；本站图解 1 把阈值做成可调参数，就是为了让你亲手检验这条边界（见入门路线 §2 与「机制与实验」页）。</p>
+<h2 id="sec-6"><span class="sec-no">§5</span>论文关系</h2>
+<p><strong>明确引用</strong>（论文原文引用/被引，可在参考文献查证）：
+- 本文引用 Nakkiran et al. 2019、Belkin et al. 2018（双下降）、Zhang et al. 2016（插值与随机标签）、Jiang et al. 2019（泛化度量）、Neelakantan et al. 2015（梯度噪声，其 Fig. 已有 grok 样曲线但原文指出那是优化难度而非泛化）、Keskar et al. 2016（sharpness）。
+- 本文被 Nanda et al. 2023 直接作为研究对象（「grokking was first reported in Power et al.」）；被综述、Liu、Thilak、Varma 等几乎所有后续论文引用。</p>
+<p><strong>编辑归类</strong>（本站依据内容归纳，非原文声明）：
+- 与 <a href="../pages/glossary.html#term-catapult" class="term-link">catapult</a>（2003.02218）同属「现象与条件」专题的前身-正典序列：catapult 给出大学习率相变的机制雏形，本文给出延迟泛化的现象学；
+- Fig. 2 左的权重衰减结论是「现象与条件」专题中 wd 消融链的起点（→ Nanda 附录 D.1 → Liu 有效理论 → Song &amp; Ye 容量理论）；
+- 混合运算与「不可区分运算」的观察，预告了「模型学到了什么」专题的群表示视角（Gromov、Chughtai、Stander）。</p>
+<p><strong>为什么应当与 Nanda et al. 合读</strong>：本文定义了现象与判据，但没有打开黑盒；Nanda 等人对同一任务家族（模加）完成了机制逆向，并给出三阶段分解——合读才能把「延迟多久」升级为「延迟期间内部发生了什么」。</p>
+    
+
+    
+    <h2 id="locate"><span class="sec-no">§L</span>原文定位</h2>
+    <p class="fig-cap">页码口径说明：「文件页序」= 本地 PDF 的物理页；「印刷页码」= 论文自身页脚编号。两者不一致时以括号注明。链接指向 arXiv 原文对应页（浏览器 PDF 片段定位）。</p>
+    <div class="table-scroll locate">
+    <table class="data">
+      <thead><tr><th>结论 / 细节</th><th>位置</th><th>证据类型</th><th>原文</th></tr></thead>
+      <tbody>
+      
+      <tr>
+        <td>三阶段定义：记忆（训练损失降、测试不动）→平台（双停滞）→泛化（测试骤升）；困惑主要在平台期</td>
+        <td><span class="ref">§1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2201.02177v1#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Fig. 1 示例曲线：训练损失 1000 epoch 内近零；1000–4000 epoch 停滞；4000–8000 epoch 测试准确率收敛</td>
+        <td><span class="ref">Fig. 1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2201.02177v1#page=2">PDF 第 2 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>§4 系统梳理 11 种解释：Stumbling in the Dark、LU 机制、Slingshot、Kernel/Rich、Low Complexity、Competing Sub-Networks、Maximal Margin、Different Convergence Rates、Detour States、Good Representation、Numerical Stability（+Summary）</td>
+        <td><span class="ref">§4.1–4.12</span></td>
+        <td><span class="badge b-train">编辑归类</span></td>
+        <td><a href="https://arxiv.org/pdf/2201.02177v1#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Barak et al. 对 Stumbling in the Dark 的五项反证：无幸运初始化、无更快轨迹、收敛时间不服从幂律、多副本不加速、存在持续改善的隐藏进度</td>
+        <td><span class="ref">§4.1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2201.02177v1#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>许可：CC BY-NC-ND 4.0（据首页声明）；ACM Comput. Surv. 58(13) Art. 327, June 2026, DOI 10.1145/3814603</td>
+        <td><span class="ref">首页脚注 + ACM Reference Format</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2201.02177v1#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      </tbody>
+    </table>
+    </div>
+    
+  </div>
+
+  <aside class="toc" aria-label="本页目录">
+    <div class="toc-title">本页目录</div>
+    <a class="" href="#sec-1">§1研究问题与贡献</a>
+<a class="" href="#sec-2">§2原理与推导：实验是怎么搭的</a>
+<a class="" href="#sec-3">§3证据与复现：论文报告了什么</a>
+<a class="" href="#sec-4">§4结论与局限</a>
+<a class="l3" href="#sec-5">自测题</a>
+<a class="" href="#sec-6">§5论文关系</a>
+    
+    <div class="toc-title" style="margin-top:1.2rem">论文关系（编辑归纳）</div>
+    
+    <a href="../pages/paper-2301-05217-progress-measures-mechinterp-nanda2023.html">后续：Nanda 逆向出本文任务的机制</a>
+    
+    <a href="../pages/paper-2205-10343-effective-theory-repr-liu2022.html">后续：Liu 有效理论解释本文现象</a>
+    
+    <a href="../pages/paper-2402-15555-deep-networks-always-grok-humayun2024.html">后续：把现象推向真实数据</a>
+    
+    <a href="../pages/paper-survey-grokking-acm-computing-surveys-2026.html">综述：以本文为起点梳理全领域</a>
+    
+    
+    <div class="toc-title" style="margin-top:1.2rem">相关交互实验</div>
+    
+    <a href="../pages/figures.html#fig-curves">fig-curves</a>
+    
+  </aside>
+</div>
+
+<nav class="pager" aria-label="前后篇">
+  <a href="../pages/paper-2110-00683-atypical-phase-transitions-precursor.html"><span class="pager-dir">← 上一篇（按 arXiv 号/年份）</span>非典型相变（前身）</a>
+  <a href="../pages/paper-2205-10343-effective-theory-repr-liu2022.html" style="text-align:right"><span class="pager-dir">下一篇 →</span>Liu et al.（有效理论）</a>
+</nav>
+
+</main>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div>
+      <strong>Grokking 研究导读与机制实验室</strong><br>
+      基于本地 55 篇 PDF 资料库构建 · 资料核验日期 2026-12-24<br>
+      正文为本站原创中文讲解；论文原文版权归原作者。原 PDF 仅在本地目录保存，本站不随附分发。
+    </div>
+    <div>
+      构建与验证说明见 <a href="../README.md">website/README.md</a><br>
+      <a href="../pages/about.html">方法论与来源标注</a> ·
+      <a href="../docs/PROGRESS.md">进度日志</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

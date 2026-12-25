@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Grokking 研究导读与机制实验室{% endblock %}</title>
+<meta name="description" content="{% block description %}Grokking（延迟泛化）论文群的中文互动导读：55 篇论文索引、六条研究专题、可交互的机制图解与原文定位。{% endblock %}">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="{{ rel }}assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="{{ rel }}assets/css/site.css?v=20261224">
+<script defer src="{{ rel }}assets/vendor/katex/katex.min.js"></script>
+<script defer src="{{ rel }}assets/vendor/katex/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script defer src="{{ rel }}assets/js/site.js?v=20261224"></script>
+{% block head %}{% endblock %}
+</head>
+<body>
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="{{ rel }}index.html" aria-label="返回首页">
+      <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+        <path d="M1 8 H18 L27 23" fill="none" stroke="#C64B12" stroke-width="2.6"/>
+        <path d="M1 14 H22" fill="none" stroke="#3A6EA5" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="logo-text">Grokking 研究导读</span>
+        <span class="logo-sub">PHASE TRANSITION LAB NOTES</span>
+      </span>
+    </a>
+    <button class="btn-mini nav-toggle" aria-expanded="false" aria-controls="mainnav" onclick="
+      const n=document.getElementById('mainnav');const o=n.classList.toggle('open');
+      this.setAttribute('aria-expanded',o);">菜单</button>
+    <nav class="main" id="mainnav" aria-label="主导航">
+      <a href="{{ rel }}index.html"{% if page_kind == 'home' %} aria-current="page"{% endif %}>首页</a>
+      <a href="{{ rel }}pages/route-beginner.html"{% if page_kind == 'route-beginner' %} aria-current="page"{% endif %}>入门路线</a>
+      <a href="{{ rel }}pages/topics.html"{% if page_kind == 'topics' %} aria-current="page"{% endif %}>研究专题</a>
+      <a href="{{ rel }}pages/papers.html"{% if page_kind == 'papers' %} aria-current="page"{% endif %}>论文索引</a>
+      <a href="{{ rel }}pages/figures.html"{% if page_kind == 'figures' %} aria-current="page"{% endif %}>机制与实验</a>
+      <a href="{{ rel }}pages/timeline.html"{% if page_kind == 'timeline' %} aria-current="page"{% endif %}>时间线</a>
+      <a href="{{ rel }}pages/glossary.html"{% if page_kind == 'glossary' %} aria-current="page"{% endif %}>术语表</a>
+      <a href="{{ rel }}pages/about.html"{% if page_kind == 'about' %} aria-current="page"{% endif %}>关于与资料</a>
+    </nav>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="搜索论文 / 术语…"
+             autocomplete="off" aria-label="站内搜索"
+             data-rel="{{ rel }}">
+      <div class="search-results" id="search-results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+{% block body %}{% endblock %}
+</main>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div>
+      <strong>Grokking 研究导读与机制实验室</strong><br>
+      基于本地 55 篇 PDF 资料库构建 · 资料核验日期 2026-12-24<br>
+      正文为本站原创中文讲解；论文原文版权归原作者。原 PDF 仅在本地目录保存，本站不随附分发。
+    </div>
+    <div>
+      构建与验证说明见 <a href="{{ rel }}README.md">website/README.md</a><br>
+      <a href="{{ rel }}pages/about.html">方法论与来源标注</a> ·
+      <a href="{{ rel }}docs/PROGRESS.md">进度日志</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

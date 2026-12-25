@@ -1,0 +1,4422 @@
+
+[[p.1]]
+Published as a conference paper at ICLR 2024
+DICHOTOMY OF EARLY AND LATE PHASE IMPLICIT
+BIASES CAN PROVABLY INDUCE GROKKING
+Kaifeng Lyu∗
+Princeton University
+klyu@cs.princeton.edu
+Jikai Jin∗
+Stanford University
+jkjin@stanford.edu
+Zhiyuan Li
+Toyota Technological Institute at Chicago
+zhiyuanli@ttic.edu
+Simon S. Du
+University of Washington
+ssdu@cs.washington.edu
+Jason D. Lee
+Princeton University
+jasonlee@princeton.edu
+Wei Hu
+University of Michigan
+vvh@umich.edu
+ABSTRACT
+Recent work by Power et al. (2022) highlighted a surprising “grokking” phe-
+nomenon in learning arithmetic tasks: a neural net first “memorizes” the training
+set, resulting in perfect training accuracy but near-random test accuracy, and af-
+ter training for sufficiently longer, it suddenly transitions to perfect test accuracy.
+This paper studies the grokking phenomenon in theoretical setups and shows that
+it can be induced by a dichotomy of early and late phase implicit biases. Specif-
+ically, when training homogeneous neural nets with large initialization and small
+weight decay on both classification and regression tasks, we prove that the training
+process gets trapped at a solution corresponding to a kernel predictor for a long
+time, and then a very sharp transition to min-norm/max-margin predictors occurs,
+leading to a dramatic change in test accuracy.
+1
+INTRODUCTION
+The generalization behavior of modern over-parameterized neural nets has been puzzling: these nets
+have the capacity to overfit the training set, and yet they frequently exhibit a small gap between
+training and test performance when trained by popular gradient-based optimizers. A common view
+now is that the network architectures and training pipelines can automatically induce regularization
+effects to avoid or mitigate overfitting throughout the training trajectory.
+Recently, Power et al. (2022) discovered an even more perplexing generalization phenomenon called
+grokking: when training a neural net to learn modular arithmetic operations, it first “memorizes” the
+training set with zero training error and near-random test error, and then training for much longer
+leads to a sharp transition from no generalization to perfect generalization. See Section 2 for our re-
+production of this phenomenon. Beyond modular arithmetic, grokking has been reported in learning
+group operations (Chughtai et al., 2023), learning sparse parity (Barak et al., 2022; Bhattamishra
+et al., 2023), learning greatest common divisor (Charton, 2024), and image classification (Liu et al.,
+2023; Radhakrishnan et al., 2022).
+Different viewpoints on the mechanism of grokking have been proposed, including the slingshot
+mechanism (cyclic phase transitions) (Thilak et al., 2022), random walk among minimizers (Mil-
+lidge, 2022), slow formulation of good representations (Liu et al., 2022), the scale of initializa-
+tion (Liu et al., 2023), and the simplicity of the generalizable solution (Nanda et al., 2023; Varma
+et al., 2023). However, existing studies failed to address two crucial aspects for gaining a compre-
+hensive understanding of grokking:
+1. No prior work has rigorously proved grokking in a neural network setting.
+2. No prior work has provided a quantitative explanation as to why the transition from memoriza-
+tion to generalization is often sharp, instead of gradual.
+∗Equal Contribution
+1Code is available at https://github.com/vfleaking/grokking-dichotomy
+1
+arXiv:2311.18817v2  [cs.LG]  2 Apr 2024
+
+[[p.2]]
+Published as a conference paper at ICLR 2024
+0 100
+101
+102
+103
+104
+105
+106
+step
+50%
+60%
+70%
+80%
+90%
+100%
+accuracy
+0 100
+101
+102
+103
+104
+105
+106
+step
+0.0
+0.2
+0.4
+0.6
+loss
+0
+25
+50
+75
+100
+125
+L2 parameter norm
+train
+test
+(a) Grokking
+0 100
+101
+102
+103
+104
+105
+106
+107
+step
+50%
+60%
+70%
+80%
+90%
+100%
+accuracy
+0 100
+101
+102
+103
+104
+105
+106
+107
+step
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+loss
+0
+25
+50
+75
+100
+125
+L2 parameter norm
+train
+test
+(b) “Misgrokking”
+Figure 1: Training two-layer diagonal linear nets for linear classification can exhibit (a) grokking,
+for a dataset that can be linearly separated by a 3-sparse weight vector, or (b) “misgrokking”, for a
+dataset that can be linearly separated by a large L2-margin. See Section 3.2.3 for details.
+Our Contributions.
+In this work, we address these limitations by identifying simple yet insightful
+theoretical setups where grokking with sharp transition can be rigorously proved and its mechanism
+can be intuitively understood. Our main intuition is that optimizers may implicitly induce different
+biases in early and late phases; grokking happens if the early phase bias implies an overfitting
+solution and late phase bias implies a generalizable solution.
+More specifically, we focus on neural nets with large initialization and small weight decay. This
+is inspired by a recent work (Liu et al., 2023) showing that training with these two tricks can in-
+duce grokking on many tasks, even beyond learning modular arithmetic. Our theoretical analysis
+attributes this to the following dichotomy of early and late phase implicit biases: the large initializa-
+tion induces a very strong early phase implicit bias towards kernel predictors, but over time, it decays
+and competes with a late phase implicit bias towards min-norm/max-margin predictors induced by
+the small weight decay, resulting in a transition that turns out to be provably sharp in between.
+This implicit bias result holds for homogeneous neural nets, a broad class of neural nets that in-
+clude commonly used MLPs and CNNs with homogeneous activation. We further exemplify this
+dichotomy in sparse linear classification with diagonal linear nets and low-rank matrix completion
+with over-parameterized models, where we provide theory and experiments showing that the ker-
+nel predictor does not generalize well but the min-norm/max-margin predictors do, hence grokking
+happens (see Figures 1a and 3).
+Based on these theoretical insights, we are able to construct examples where the early phase implicit
+bias leads to a generalizable solution, and the late phase bias leads to overfitting. This gives rise to a
+new phenomenon which we call “misgrokking”: a neural net first achieves perfect training and test
+accuracies, but training for a longer time leads to a sudden big drop in test accuracy. See Figure 1b.
+Our proof of the kernel regime in the early phase is related to the Neural Tangent Kernel (NTK)
+regime studied in the literature (Jacot et al., 2018; Chizat et al., 2019). However, our result is
+qualitatively different from existing NTK analyses in that in our setting, the weight norm changes
+significantly (due to weight decay), while in the usual NTK regime, the weight changes only by a
+small amount, and so does its norm. Our proof relies on a careful analysis of the norm and direction
+of the weight, which enables us to obtain a tight bound on the time spent in the kernel regime.
+This novel result of a kernel regime in homogeneous neural nets under weight decay may be of
+independent interest. We further analyze the late phase using a gradient convergence argument,
+and it turns out that a slightly longer time suffices for convergence to the max-margin/min-norm
+predictor, thus exhibiting a sharp transition between the two phases.
+2
+
+[[p.3]]
+Published as a conference paper at ICLR 2024
+0100 101 102 103 104 105 106 107 108
+step
+0%
+20%
+40%
+60%
+80%
+100%
+accuracy
+0
+50
+100
+150
+200
+L2 parameter norm
+train
+test
+(a) He init, λ = 10−4
+0100 101 102 103 104 105 106 107 108
+step
+0%
+20%
+40%
+60%
+80%
+100%
+accuracy
+100
+101
+102
+103
+104
+L2 parameter norm
+He init x1
+He init x10
+He init x100
+train
+test
+(b) Effect of Initialization Scale
+0100 101 102 103 104 105 106 107 108
+step
+0%
+20%
+40%
+60%
+80%
+100%
+accuracy
+100
+101
+102
+103
+104
+L2 parameter norm
+= 0.0001
+= 0.0003
+= 0.001
+= 0.003
+train
+test
+(c) Effect of Weight Decay
+Figure 2: Training two-layer ReLU nets for modular addition exhibits grokking with He initializa-
+tion and weight decay. Enlarging the initialization scale or reducing the weight decay delays the
+sharp transition in test accuracy.
+Concretely, our contributions can be summarized as follows:
+1. For training homogeneous neural nets with large initialization and small weight decay on clas-
+sification and regression tasks, we prove a very sharp transition from optimal solutions of kernel
+SVM/regression to KKT solutions of global max-margin/min-norm problems associated with
+the neural net.
+2. For classification and regression tasks respectively, we provide concrete examples with diagonal
+linear nets and overparameterized matrix completion, showing either grokking or misgrokking.
+2
+MOTIVATING EXPERIMENT: GROKKING IN MODULAR ADDITION
+In this section, we provide experiments to show that the initialization scale and weight decay are
+important factors in the grokking phenomenon, in the sense that enlarging the initialization scale or
+reducing the weight decay delays the sharp transition in test accuracy.
+Grokking in Modular Addition.
+Following many previous works (Nanda et al., 2023; Gromov,
+2023), we focus on modular addition, which belongs to the modular arithmetic tasks where the
+grokking phenomenon was first observed (Power et al., 2022). The task is to learn the addition
+operation over Zp: randomly split {(a, b, c) : a + b ≡c (mod p)} into training and test sets, and
+train a neural net on the training set to predict c given input pair (a, b). The grokking phenomenon
+has been observed in learning this task under many training regimes, including training transformers
+and MLPs on cross-entropy and squared loss with various optimizers (full-batch GD, SGD, Adam,
+AdamW, etc.) (Power et al., 2022; Liu et al., 2022; Thilak et al., 2022; Gromov, 2023). For sim-
+plicity, we focus on a simple setting without involving too many confounding factors: training a
+two-layer ReLU net with full-batch GD. More specifically, we represent the input (a, b) ∈Zp × Zp
+as the concatenation of the one-hot representations of a and b, resulting in an input vector x ∈R2p,
+and then the neural net processes the input as follows:
+f(θ; x) = W2 ReLU(W1x + b1),
+(1)
+where θ = (W1, b1, W2) is the parameter vector consisting of W1 ∈Rh×2p, b1 ∈Rh, W2 ∈
+Rp×h, h is the width, and ReLU(v) stands for the ReLU activation that maps each entry vi of a
+vector v to max{vi, 0}. The neural net output f(θ; x) ∈Rp is treated as logits and is fed into the
+standard cross-entropy loss in training. We set the modulus p as 97, the training data size as 40% of
+the total number of data (p2), the width h as 1024, the learning rate as 0.002 and weight decay as
+10−4. Figure 2a successfully reproduces the grokking phenomenon: the training accuracy reaches
+100% in 106 steps while the test accuracy remains close to random guessing, but after training for
+one additional order of magnitude in the number of steps, the test accuracy suddenly jumps to 100%.
+A natural question is how this grokking phenomenon depends on the training tricks in the pipeline.
+Liu et al. (2023) showed that, empirically, using a large initialization scale and a small but non-
+zero weight decay can induce grokking on various tasks even beyond modular arithmetic, including
+image classification on MNIST and sentiment classification on IMDB. Indeed, our experiments on
+modular addition can confirm the importance of initialization scale and weight decay.
+Effect of Initialization Scale.
+To study the effect of initialization, we scale up the standard He
+initialization (He et al., 2015) by a factor of α > 0, and then run the same training procedure.
+However, the model at large initialization produces a very large random number for each training
+3
+
+[[p.4]]
+Published as a conference paper at ICLR 2024
+sample, which induces training instability. To remove this confounding factor, we set the weights
+W2 in the second layer to 0 so that the initial model output is always 0. Results in Figure 2b show
+that the sharp transition in test accuracy is delayed when α increases from 1 to 100.
+Effect of Weight Decay.
+In Figure 2c, we run experiments with different weight decay values. We
+observe that increasing weight decay makes the transition happen earlier. However, when weight
+decay surpasses a small threshold, the regularization strength can become so strong that it even
+hinders the optimization of the training loss and causes the training accuracy to collapse eventually.
+This collapse due to weight decay is also consistent with the observation in Lewkowycz and Gur-Ari
+(2020). Conversely, as weight decay decreases, the grokking phenomenon becomes more significant
+because now it takes more time for the test accuracy to exhibit the sharp transition. But the weight
+decay has to be non-zero: we will discuss in Appendix B.1 that training without weight decay leads
+to perfect generalization in the end, but the transition in test accuracy is no longer sharp.
+Explanation?
+Liu et al. (2023) built their intuition upon an empirical observation from Fort and
+Scherlis (2019): there is a narrow range of weight norm, called Goldilocks zone, where the gen-
+eralization inside the zone is better than the outside. It is argued that the weight norm can take a
+longer time to enter this Goldilocks zone when training with a larger initial weight norm or smaller
+weight decay, hence causing the delayed generalization. However, Fort and Scherlis (2019); Liu
+et al. (2023) did not provide much explanation on why such a narrow Goldilocks zone could exist
+in the first place. When talking about MLPs and CNNs with ReLU activation, which are commonly
+used in practice, this becomes even more mysterious: the output functions f(θ; x) of these neural
+nets are homogeneous to their parameters, i.e., f(cθ; x) = cLf(θ; x) for all c > 0 (Lyu and Li,
+2020; Ji and Telgarsky, 2020a; Kunin et al., 2023). As a result, it is impossible to explain the effect
+of norm just from the expressive power, since all classifiers that can be represented with a certain
+norm can also be represented by all other norms. This motivates us to dive deep into the training
+dynamics in grokking via rigorous theoretical analysis.
+3
+GROKKING WITH LARGE INITIALIZATION AND SMALL WEIGHT DECAY
+In this section, we present our theory on homogeneous neural nets with large initialization and small
+weight decay, which attributes grokking to a dichotomy of early and late phase implicit biases.
+3.1
+THEORETICAL SETUP
+We focus on training models for classification and regression. Let DX be the input distribution.
+For every input x ∼DX, let y∗(x) be the classification/regression target of x. We parameterize
+the model with θ and use f(θ; x) to denote the model output on input x. We train the model by
+optimizing an empirical loss on a dataset {(xi, yi)}n
+i=1 where the data points are drawn i.i.d. as
+xi ∼DX, yi = y∗(xi). For each i ∈[n], we write fi(θ) := f(θ; xi) for short. We assume the
+model is homogeneous with respect to its parameters θ, a common assumption in analyzing neural
+networks (Lyu and Li, 2020; Ji and Telgarsky, 2020a; Telgarsky, 2023; Woodworth et al., 2020).
+Assumption 3.1 For all x, f(θ; x) is L-homogeneous (i.e., fi(cθ) = cLfi(θ) for all c > 0) and
+C2-smooth with respect to θ.
+The two-layer net in our motivating experiment and other MLPs and CNNs with ReLU activation are
+indeed L-homogeneous. However, we also need to assume the C2-smoothness to ease the definition
+and analysis of gradient flow, which excludes the use of any non-smooth activation. This can be
+potentially addressed by defining and analyzing gradient flow via Clarke’s subdifferential (Clarke,
+1975; 2001; Lyu and Li, 2020; Ji and Telgarsky, 2020a), but we choose to make this assumption for
+simplicity. Note that our concrete examples of grokking on sparse linear classification and matrix
+completion indeed satisfy this assumption.
+As motivated in Section 2, we consider training with large initialization and small weight decay.
+Mathematically, we start training from α¯θinit, where ¯θinit ∈Rd is a fixed vector and α is a large
+factor controlling the initialization scale. We also assume a small but non-zero weight decay λ > 0.
+To study the asymptotics more conveniently, we regard λ as a function of α with order λ(α) =
+Θ(α−p) for some positive p = Θ(1).
+To avoid loss explosion at initialization, we deterministically set or randomly sample ¯θinit in a way
+that the initial output of the model is zero. This can be done by setting the last layer weights to zero
+4
+
+[[p.5]]
+Published as a conference paper at ICLR 2024
+(same as our experiments in Section 2), using the symmetrized initialization in Chizat et al. (2019),
+or using the “difference trick” in Hu et al. (2020). This zero-output initialization is also used in
+many previous studies of implicit bias (Chizat et al., 2019; Woodworth et al., 2020; Moroshko et al.,
+2020) for the sake of mathematical simplicity. We note that our analysis should be easily extended
+to random initialization with small outputs, just as in Chizat et al. (2019); Arora et al. (2019b).
+Assumption 3.2 f(¯θinit; x) = 0 for all x.
+We define the vanilla training loss as the average over the loss values of each individual sample:
+L(θ) = 1
+n
+n
+X
+i=1
+ℓ(fi(θ); yi).
+(2)
+With weight decay λ, it becomes the following regularized training loss:
+Lλ(θ) = L(θ) + λ
+2 ∥θ∥2
+2.
+(3)
+For simplicity, in this paper, we consider minimizing the loss via gradient flow dθ
+dt = −∇Lλ(θ),
+which is the continuous counterpart of gradient descent and stochastic gradient descent when the
+learning rate goes to 0. We use θ(t; θ0) to denote the parameter at time t by running gradient flow
+from θ0, and we write θ(t) when the initialization θ0 is clear from the context.
+3.2
+GROKKING IN CLASSIFICATION
+In this subsection, we study the grokking phenomenon on classification tasks. For simplicity, we
+restrict to binary classification problems, where y∗(x) ∈{−1, +1}. While in practice it is standard
+to use the logistic loss ℓ(ˆy, y) = log(1 + e−yˆy) (a.k.a. binary cross-entropy loss), we follow the
+implicit bias literature to analyze the exponential loss ℓ(ˆy; y) = e−yˆy as a simple surrogate, which
+has the same tail behavior as the logistic loss when yˆy →+∞and thus usually leads to the same
+implicit bias (Soudry et al., 2018; Nacson et al., 2019b; Lyu and Li, 2020; Chizat and Bach, 2020).
+By carefully analyzing the training dynamics, we rigorously prove that there is a sharp transition
+around 1
+λ log α. Before this point, gradient flow fits the training data perfectly while maintaining
+the parameter direction within a local region near the initial direction, which causes the classifier to
+behave like a kernel classifier based on Neural Tangent Kernel (NTK) (Jacot et al., 2018; Arora et al.,
+2019b;c). After the transition, however, the gradient flow escapes the local region and makes efforts
+to maximize the margin. Following the nomenclature in (Moroshko et al., 2020), we call the first
+regime the kernel regime and the second regime the rich regime. The key difference to the existing
+works analyzing the kernel and rich regimes (Moroshko et al., 2020; Telgarsky, 2023) is that the
+transition in our case is provably sharp, which is a crucial ingredient for the grokking phenomenon.
+3.2.1
+KERNEL REGIME
+First, we show that gradient flow gets stuck in the kernel regime over the initial period of 1−c
+λ log α,
+where the model behaves as if it were optimizing over a linearized model. More specifically, for
+all x, we define ∇f(¯θinit; x) as the NTK feature of x. As we are considering over-parameterized
+models, where the dimension of θ is larger than the number of data n, it is natural to assume that the
+NTK features of the training data are linearly separable (Ji and Telgarsky, 2020b; Telgarsky, 2023):
+Assumption 3.3 There exists h such that yi
+
+∇fi(¯θinit), h
+
+> 0 for all i ∈[n].
+Let h∗
+ntk be the unit vector so that a linear classifier with weight h∗
+ntk can attain the max L2-margin
+on the NTK features of the training data, {(∇fi(¯θinit), yi)}n
+i=1, and γntk be the corresponding L2-
+margin. That is, h∗
+ntk is the unique unit vector that points to the direction of the unique optimal
+solution to the following constrained optimization problem:
+min
+1
+2∥h∥2
+2
+s.t.
+yi
+
+∇fi(¯θinit), h
+
+≥1,
+∀i ∈[n],
+(K1)
+and γntk := mini∈[n]{yi⟨∇fi(¯θinit), h∗
+ntk⟩}.
+The following theorem states that for any c ∈(0, 1), the solution found by gradient flow at time
+1−c
+λ log α represents the same classifier as the max L2-margin linear classifier on the NTK features:
+5
+
+[[p.6]]
+Published as a conference paper at ICLR 2024
+Theorem 3.4 For any all constants c ∈(0, 1), letting T −
+c (α) := 1−c
+λ log α, it holds that
+∀x ∈Rd :
+lim
+α→+∞
+1
+Z(α)f(θ(T −
+c (α); α¯θinit); x) =
+
+∇f(¯θinit; x), h∗
+ntk
+
+,
+where Z(α) :=
+1
+γntk
+log αc
+λ is a normalizing factor.
+Key Proof Insight.
+The standard NTK-based dynamical analysis requires θ(t; α¯θinit) ≈α¯θinit,
+but the weight decay in our case can significantly change the norm, hence violating this condi-
+tion. The key ingredient of our proof is a much more careful dynamical analysis showing that
+θ(t; α¯θinit) ≈αe−λt ¯θinit, i.e., the norm of θ(t; α¯θinit) decays but the direction remains close to
+¯θinit. Then by L-homogeneity and Taylor expansion, we have
+f(θ; x) =
+αe−λtL
+f( eλt
+α θ; x) ≈
+αe−λtL 
+f(¯θinit; x) +
+D
+∇f(¯θinit; x), eλt
+α θ −¯θinit
+E
+= αLe−Lλt
+D
+∇f(¯θinit; x), eλt
+α θ −¯θinit
+E
+.
+The large scaling factor αLe−Lλt above enables fitting the dataset even when the change in direction
+eλt
+α θ −¯θinit is very small. Indeed, we show that eλt
+α θ −¯θinit ≈
+1
+γntk
+αLe−Lλt log αc
+λ h∗
+ntk at time
+1−c
+λ log α by closely tracking the dynamics, hence completing the proof. See Appendix C.2 for
+details. When αLe−Lλt is no longer a large scaling factor, namely t =
+1
+λ(log α + ω(1)), this
+analysis breaks and the dynamics enter the rich regime.
+3.2.2
+RICH REGIME
+Next, we show that continuing the gradient flow for a slightly long time to time 1+c
+λ log α, it is able to
+escape the kernel regime. More specifically, consider the following constrained optimization prob-
+lem that aims at maximizing the margin of the predictor f(θ; x) on the training data {(xi, yi)}n
+i=1:
+min
+1
+2∥θ∥2
+2
+s.t.
+yifi(θ) ≥1,
+∀i ∈[n].
+(R1)
+Then we have the following directional convergence result:
+Theorem 3.5 For all constants c > 0 and for every sequence {αk}k≥1 with αk →+∞, letting
+T +
+c (α) := 1+c
+λ log α, there exists a time sequence {tk}k≥1 such that 1
+λ log αk ≤tk ≤T +
+c (αk) and
+every limit point of
+n
+θ(tk;αk ¯θinit)
+∥θ(tk;αk ¯θinit)∥2
+: k ≥1
+o
+is along the direction of a KKT point of (R1).
+For the problem (R1), the KKT condition is a first-order necessary condition for global optimality,
+but it is not sufficient in general since fi(θ) can be highly non-convex. Nonetheless, since gradient
+flow can easily get trapped at spurious minima with only first-order information, the KKT condition
+is widely adopted as a surrogate for global optimality in theoretical analysis (Lyu and Li, 2020;
+Wang et al., 2021; Kunin et al., 2023).
+Key Proof Insight.
+The key is to use the loss convergence and norm decay bounds from the kernel
+regime as a starting point to obtain a small upper bound for the gradient ∇Lλ(θ). Then we connect
+the gradient upper bounds with KKT conditions. See Appendix C.3 for the proof.
+3.2.3
+EXAMPLE: LINEAR CLASSIFICATION WITH DIAGONAL LINEAR NETS
+Now, we exemplify how our implicit bias results imply a sharp transition in test accuracy in a
+concrete setting: training diagonal linear nets for linear classification. Let DX be a distribution
+over Rd and y∗(x) = sign(⟨w∗, x⟩) ∈{±1} be the ground-truth target for binary classification,
+where w∗∈Rd is an unknown vector. Following Moroshko et al. (2020), we consider training
+a so-called two-layer “diagonal” linear net to learn y∗. On input x ∈Rd, the model outputs the
+following function f(θ; x), where θ := (u, v) ∈Rd × Rd ≃R2d is the model parameter.
+f(θ; x) =
+d
+X
+k=1
+u2
+kxk −
+d
+X
+k=1
+v2
+kxk.
+(4)
+This model is considered a diagonal net because it can be seen as a sparsely-connected two-layer net
+with 2d hidden neurons, each of which only inputs and outputs a single scalar. More specifically,
+the input x is first expanded to an 2d-dimensional vector (x, −x). Then the k-th hidden neuron
+6
+
+[[p.7]]
+Published as a conference paper at ICLR 2024
+in the first half inputs xk and outputs ukxk, and the k-th hidden neuron in the second half inputs
+−xk and outputs vkxk. The output neuron in the second layer shares the same weights as the
+hidden neurons and takes a weighted sum over the hidden neuron outputs according to their weights:
+f(θ; x) = Pd
+k=1 uk · (uk · xk) + Pd
+k=1 vk · (vk · (−xk)). Note that the model output is always
+linear with the input. For convenience, we can write f(θ; x) = ⟨w(θ), x⟩with effective weight
+w(θ) := u⊙2 −v⊙2.
+In this setup, we can understand the early and late phase implicit biases very concretely. We start
+training from a large initialization: θ(0) = α¯θinit, where α > 0 controls the initialization scale and
+¯θinit = (1, 1). That is, uk = vk = α for all 1 ≤k ≤d at t = 0. As noted in Moroshko et al.
+(2020), the kernel feature for each data point is ∇f(¯θinit; x) = (2x, −2x), so the max L2-margin
+kernel classifier is the max L2-margin linear classifier. This leads to the following corollary:
+Corollary 3.6 (Diagonal linear nets, kernel regime) Let T −
+c (α) := 1−c
+λ log α. For all constants
+c ∈(0, 1), as α →+∞, the normalized effective weight vector
+w(θ(T −
+c (α);α ¯θinit))
+∥w(θ(T −
+c (α);α ¯θinit))∥2
+converges to
+the max L2-margin direction, namely w∗
+2 := arg maxw∈Sd−1{mini∈[n] yi⟨w, xi⟩}.
+In contrast, if we train slightly longer from T −
+c (α) to T +
+c (α), we can obtain a KKT point of (R1).
+Corollary 3.7 (Diagonal linear nets, rich regime) Let T +
+c (α) := 1+c
+λ log α. For all constants c ∈
+(0, 1), and for every sequence {αk}k≥1 with αk →+∞, there exists a time sequence {tk}k≥1
+such that 1
+λ log αk ≤tk ≤T +
+c (αk) and every limit point of
+n
+θ(tk;αk ¯θinit)
+∥θ(tk;αk ¯θinit)∥2
+: k ≥1
+o
+is along the
+direction of a KKT point of the problem min ∥u∥2
+2 + ∥v∥2
+2 s.t. yi⟨u⊙2 −v⊙2, xi⟩≥1.
+As noted in these two works, in the diagonal linear case, optimizing (R1) to the global optimum is
+equivalent to finding the max L1-margin linear classifier: min ∥w∥1 s.t. yi⟨w, xi⟩≥1, ∀i ∈[n], or
+equivalently, w∗
+1 := arg maxw∈Sd−1{mini∈[n] yi⟨w, xi⟩}. Therefore, our theory suggests a sharp
+transition at time 1
+λ log α from max L2-margin linear classifier to max L1-margin linear classifier.
+While this corollary only shows KKT conditions rather than global optimality, we believe that one
+may be able to obtain the global optimality using insights from existing analysis of training diagonal
+linear nets without weight decay (Gunasekar et al., 2018b; Moroshko et al., 2020).
+Empirical Validation: Grokking.
+As it is well known that maximizing the L1-margin can bet-
+ter encourage sparsity than maximizing the L2-margin, our theory predicts that the grokking phe-
+nomenon can be observed in training diagonal linear nets for k-sparse linear classification. To verify
+this, we specifically consider the following task: sample n data points uniformly from {±1}d for a
+very large d, and let the ground truth be a linear classifier with a k-sparse weight, where the non-zero
+coordinates are sampled uniformly from {±1}k. Applying standard generalization bounds based on
+Rademacher complexity can show that the max L2-margin linear classifier needs O(kd) to gener-
+alize, while the max L1-margin linear classifier only needs O(k2 log d). See Appendix E.2 for the
+proof. This suggests that the grokking phenomenon can be observed in this setting. In Figure 1a,
+we run experiments with n = 256, d = 105, k = 3, large initialization with initial parameter norm
+128, and small weight decay λ = 0.001. As expected, we observe the grokking phenomenon: in the
+early phase, the net fits the training set very quickly but fails to generalize; after a sharp transition in
+the late phase, the test accuracy becomes 100%.
+Empirical Validation: Misgrokking.
+From the above example, we can see that grokking can
+be induced by the mismatch between the early-phase implicit bias and data and a good match
+between the late-phase implicit bias and data.
+However, this match and mismatch can largely
+depend on data.
+Conversely, if we consider the case where the labels in the linear classifica-
+tion problem are generated by a linear classifier with a large L2-margin, the early phase implicit
+bias can make the neural net generalize easily, but the late phase implicit bias can destroy this
+good generalization since the ground-truth weight vector may not have a large L1-margin. To
+justify this, we first sample a unit-norm vector w∗, then sample a dataset from the distribution
+(x, y) ∼(z + γ
+2 sign(⟨z, w∗⟩)w∗, sign(⟨z, w∗⟩), where z ∼N(0, Id) (i.e., a Gaussian distribu-
+tion that is separated by a margin in the middle). We take γ = 25 and sample n = 32 points. Indeed,
+we observe a phenomenon which we call “misgrokking”: the neural net first fits the training set and
+achieves 100% test accuracy, and then after training for sufficiently longer, the test accuracy drops
+to nearly 50%. See Figure 1b.
+7
+
+[[p.8]]
+Published as a conference paper at ICLR 2024
+3.3
+GROKKING IN REGRESSION
+In this subsection, we study the grokking phenomenon on regression tasks with squared loss
+ℓ(ˆy, y) = (ˆy −y)2. Paralleling the classification setting, we analyze the behavior of gradient flow
+in both kernel and rich regimes, and show that there is a sharp transition around 1
+λ log α.
+3.3.1
+KERNEL REGIME
+Similar to the classification setting, we first show that gradient flow gets stuck in the kernel regime
+over the initial period of 1−c
+λ log α time. For all x, we define ∇f(¯θinit; x) as the NTK feature of x.
+For over-parameterized models, where the dimension of θ is larger than the number of data n, we
+make the following natural assumption that is also widely used in the literature (Du et al., 2019b;
+Chizat et al., 2019; Arora et al., 2019b):
+Assumption 3.8 The NTK features of training samples {∇f(¯θinit; x)}n
+i=1 are linearly independent.
+Now we let h∗
+ntk be the vector with minimum norm such that the linear predictor g 7→⟨g, h⟩
+perfectly fits {(∇fi(¯θinit), yi)}n
+i=1. That is, h∗
+ntk is the solution to the following constrained opti-
+mization problem:
+min
+1
+2∥h∥2
+2
+s.t.
+
+∇fi(¯θinit), h
+
+= yi,
+∀i ∈[n].
+(K2)
+Then we have the following result that is analogous to Theorem 3.4. See Appendix C.2 for the proof.
+Theorem 3.9 For all constants c ∈(0, 1), letting T −
+c (α) := 1−c
+λ log α, it holds that
+∀x ∈Rd :
+lim
+α→+∞
+f(θ(T −
+c (α); α¯θinit); x) =
+
+∇f(¯θinit; x), h∗
+ntk
+
+.
+3.3.2
+RICH REGIME
+Similar to the classification setting, we then show that gradient flow is able to escape the kernel
+regime at time 1+c
+λ log α. Specifically, consider the following constrained optimization problem
+that searches for the parameter with the minimum norm that can perfectly fit the training data:
+min
+1
+2∥θ∥2
+2
+s.t.
+fi(θ) = yi,
+∀i ∈[n].
+(R2)
+Then we have the following convergence result. See Appendix D.2 for the proof.
+Theorem 3.10 For any constant c > 0, letting T +
+c (α) := 1+c
+λ log α, for any sequence of {αk}k≥1
+with αk →+∞, there exists a time sequence {tk}k≥1 satisfying 1
+λ log αk ≤tk ≤T +
+c (αk), such
+that ∥θ(tk; αk ¯θinit)∥2 are uniformly bounded and that every limit point of
+
+θ(tk; αk ¯θinit) : k ≥1
+	
+is a KKT point of (R2).
+3.3.3
+EXAMPLE: OVERPARAMETERIZED MATRIX COMPLETION
+As an example, we consider the matrix completion problem of recovering a low-rank symmetric
+matrix based on partial observations of its entries. Specifically, we let X∗∈Rd×d be the ground-
+truth symmetric matrix with rank r ≪d and we observe a (random) set of entries indexed by
+Ω⊆[d] × [d]. In this setting, the input distribution DX is the uniform distribution on the finite set
+[d] × [d]. For every input x = (i, j) ∼DX, y∗(x) = ⟨Px, X∗⟩where Px = eie⊤
+j .
+Following previous works (Arora et al., 2019a; Razin and Cohen, 2020; Woodworth et al., 2020; Li
+et al., 2021), we solve the matrix completion problem using the matrix factorization approach, i.e.,
+we parameterize a matrix as W = UU ⊤−V V ⊤, where U, V ∈Rd×d, and optimize U, V so
+that W matches with the ground truth on observed entries. This can be viewed a neural net that is
+parameterized by θ = (vec(U), vec(V )) ∈R2d2
+and outputs f(θ; x) = ⟨Px, W (θ)⟩given x =
+(i, j), where W (θ) := UU ⊤−V V ⊤. It is easy to see that f(θ; x) is 2-homogeneous, satisfying
+Assumption 3.1. Given a dataset {(xi, yi)}n
+i=1, we consider using gradient flow to minimize the
+ℓ2-regularized square loss defined in (3) which can be equivalently written as
+L(θ) = 1
+n
+n
+X
+i=1
+(f(θ; xi) −yi)2 + λ
+2
+∥U∥2
+F + ∥V ∥2
+F
+
+.
+(5)
+In the kernel regime, Theorem 3.9 implies the following result for identity initialization.
+8
+
+[[p.9]]
+Published as a conference paper at ICLR 2024
+Corollary 3.11 (Matrix completion, kernel regime) Let ¯θinit := (vec(I), vec(I)). For all con-
+stants c ∈(0, 1), letting T −
+c (α) = 1−c
+λ log α, it holds for all (i, j) ∈[d] × [d] that
+lim
+α→+∞
+
+W (θ(T −
+c (α); α¯θinit))
+
+ij =
+X∗
+ij
+if (i, j) ∈Ωor (j, i) ∈Ω,
+0
+otherwise.
+In other words, in the kernel regime, while GD is able to fit the observed entries, it always fills the
+unobserved entries with 0, leading to a significant failure in recovering the matrix.
+In the rich regime, Theorem 3.10 implies that the solution transitions sharply near 1
+λ log α to a KKT
+point of the norm minimization problem. If this KKT point is globally optimal, then it is known
+that W (θ) is the minimum nuclear norm solution to the matrix completion problem: min ∥W ∥∗s.t.
+W = W ⊤, Wij = X∗
+ij, ∀(i, j) ∈Ω(Ding et al., 2022, Theorem 3.2). It is known that the minimum
+nuclear norm solution can recover the ground truth with very small errors when ˜O(d log2 d) entries
+are observed (Theorem F.5).
+Although it is not proved that this KKT point is globally optimal, the following theorem provides
+positive evidence by showing that gradient flow eventually converges global minima and recovers
+the ground truth, if the time is not limited around 1
+λ log α.
+Theorem 3.12 (Matrix completion, rich regime) Suppose that rank(X∗) = r = O(1) and
+X∗= VX∗ΣX∗V ⊤
+X∗is a SVD of X∗, where each row of VX∗has ℓ∞-norm bounded by
+p µ
+d . If the
+number of observed entries satisfies N ≳µ4d log2 d, then for any σ > 0, the gradient flow trajectory
+(θ(t))t≥0 for (5) starting from random initialization (U(0))ij, (V (0))ij
+i.i.d
+∼N(α1{i = j}, σ2)
+converges to a global minimizer θ∞of Lλ. Moreover, ∥W (θ∞) −X∗∥F ≲
+p
+λ∥X∗∥∗µ2 log d
+with probability ≥1 −d−3.
+Remark 3.13 The small random perturbation to the identity initialization (αI, αI) in the above
+theorem is needed to guarantee that gradient flow does not get stuck at saddle points and thus
+converges to global minimizers almost surely. By the continuity of the gradient flow trajectory
+w.r.t. initialization, the conclusion of Corollary 3.11 still holds if σ = σ(α) is sufficiently small.
+0 100
+101
+102
+103
+104
+105
+106
+107
+step
+0.00
+0.02
+0.04
+0.06
+0.08
+0.10
+loss
+0
+50
+100
+150
+200
+L2 parameter norm
+train
+test
+Figure 3:
+Matrix completion for the
+multiplication table exhibits grokking.
+Empirical Validation.
+We verify our theory on a sim-
+ple algorithmic task: matrix completion for the multipli-
+cation table.
+Here, the multiplication table refers to a
+matrix X∗where the (i, j)-entry is ij/d2. It is easy to
+see that this matrix is of rank-1 since X∗= uu⊤for
+u = (0, 1
+d, 2
+d, . . . , d−1
+d ). This means the late phase bias
+can complete the matrix with few observed entries; how-
+ever, the early phase bias fills every unobserved entry with
+0, leading to a large test loss. This dichotomy of implicit
+biases implies grokking. To check this, we set d = 97
+and randomly choose 5% of the entries as the training
+set. We run GD with initialization scale α = 10, learn-
+ing rate η = 0.1, weight decay 10−4. Figure 3 shows
+that grokking indeed happens: GD takes ∼101 steps to
+minimize the training loss, but the sharp transition in test loss occurs only after ∼106 steps.
+4
+CONCLUSION
+In this paper, we show that the grokking phenomenon provably occurs in several setups. Our results
+suggest that the sharp transition in test accuracy may stem from a dichotomy of implicit biases
+between the early and late training phases. While the early phase bias guides the optimizer to
+overfitting solutions, it is quickly corrected when the late phase bias takes effect.
+Some limitations of our work are as follows. First, our work only studies the training dynamics with
+large initialization and small weight decay, but these may not be the only source of the dichotomy
+of the implicit biases. We further discuss in Appendix B that the late phase implicit bias can also be
+induced by implicit margin maximization and sharpness reduction, though the transition may not be
+as sharp as the weight decay case. Also, our work focuses on understanding the cause of grokking
+but does not study how to make neural nets generalize without so much delay in time. We leave it to
+future work to explore the other sources of grokking and practical methods to eliminate grokking.
+9
+
+[[p.10]]
+Published as a conference paper at ICLR 2024
+ACKNOWLEDGMENTS
+Kaifeng Lyu is partly supported by NSF and ONR. Simon S. Du is supported by supported by NSF
+IIS 2110170, NSF DMS 2134106, NSF CCF 2212261, NSF IIS 2143493, NSF CCF 2019844, NSF
+IIS 2229881. Wei Hu is supported by Google Research Scholar Program.
+REFERENCES
+Zeyuan Allen-Zhu, Yuanzhi Li, and Zhao Song. A convergence theory for deep learning via over-
+parameterization. In Kamalika Chaudhuri and Ruslan Salakhutdinov, editors, Proceedings of
+the 36th International Conference on Machine Learning, volume 97 of Proceedings of Machine
+Learning Research, pages 242–252. PMLR, 09–15 Jun 2019. URL https://proceeding
+s.mlr.press/v97/allen-zhu19a.html.
+Sanjeev Arora, Nadav Cohen, Wei Hu, and Yuping Luo. Implicit regularization in deep matrix fac-
+torization. In H. Wallach, H. Larochelle, A. Beygelzimer, F. d'Alch´e-Buc, E. Fox, and R. Garnett,
+editors, Advances in Neural Information Processing Systems, volume 32. Curran Associates, Inc.,
+2019a. URL https://proceedings.neurips.cc/paper_files/paper/2019/
+file/c0c783b5fc0d7d808f1d14a6e9c8280d-Paper.pdf.
+Sanjeev Arora, Simon Du, Wei Hu, Zhiyuan Li, and Ruosong Wang.
+Fine-grained analysis of
+optimization and generalization for overparameterized two-layer neural networks. In Kamalika
+Chaudhuri and Ruslan Salakhutdinov, editors, Proceedings of the 36th International Conference
+on Machine Learning, volume 97 of Proceedings of Machine Learning Research, pages 322–332.
+PMLR, 09–15 Jun 2019b. URL https://proceedings.mlr.press/v97/arora19a
+.html.
+Sanjeev Arora, Simon S Du, Wei Hu, Zhiyuan Li, Russ R Salakhutdinov, and Ruosong Wang. On
+exact computation with an infinitely wide neural net. In H. Wallach, H. Larochelle, A. Beygelz-
+imer, F. d'Alch´e-Buc, E. Fox, and R. Garnett, editors, Advances in Neural Information Processing
+Systems, volume 32. Curran Associates, Inc., 2019c. URL https://proceedings.neur
+ips.cc/paper_files/paper/2019/file/dbc4d84bfcfe2284ba11beffb853a
+8c4-Paper.pdf.
+Pranjal Awasthi, Natalie Frank, and Mehryar Mohri.
+On the Rademacher complexity of linear
+hypothesis sets. arXiv preprint arXiv:2007.11045, 2020.
+Boaz Barak, Benjamin Edelman, Surbhi Goel, Sham Kakade, Eran Malach, and Cyril Zhang. Hid-
+den progress in deep learning: SGD learns parities near the computational limit. In S. Koyejo,
+S. Mohamed, A. Agarwal, D. Belgrave, K. Cho, and A. Oh, editors, Advances in Neural Informa-
+tion Processing Systems, volume 35, pages 21750–21764. Curran Associates, Inc., 2022. URL
+https://proceedings.neurips.cc/paper_files/paper/2022/file/884ba
+f65392170763b27c914087bde01-Paper-Conference.pdf.
+Satwik Bhattamishra, Arkil Patel, Varun Kanade, and Phil Blunsom. Simplicity bias in transformers
+and their ability to learn sparse boolean functions. In Proceedings of the 61st Annual Meeting of
+the Association for Computational Linguistics (Volume 1: Long Papers), pages 5767–5791, 2023.
+Guy Blanc, Neha Gupta, Gregory Valiant, and Paul Valiant. Implicit regularization for deep neural
+networks driven by an Ornstein-Uhlenbeck like process. In Jacob Abernethy and Shivani Agarwal,
+editors, Proceedings of Thirty Third Conference on Learning Theory, volume 125 of Proceedings
+of Machine Learning Research, pages 483–513. PMLR, 09–12 Jul 2020. URL https://proc
+eedings.mlr.press/v125/blanc20a.html.
+Emmanuel J Candes and Yaniv Plan. Matrix completion with noise. Proceedings of the IEEE, 98
+(6):925–936, 2010.
+Yuan Cao and Quanquan Gu. Generalization bounds of stochastic gradient descent for wide and
+deep neural networks. In H. Wallach, H. Larochelle, A. Beygelzimer, F. d'Alch´e-Buc, E. Fox,
+and R. Garnett, editors, Advances in Neural Information Processing Systems, volume 32. Curran
+Associates, Inc., 2019. URL https://proceedings.neurips.cc/paper_files/p
+aper/2019/file/cf9dc5e4e194fc21f397b4cac9cc3ae9-Paper.pdf.
+10
+
+[[p.11]]
+Published as a conference paper at ICLR 2024
+Francois Charton. Learning the greatest common divisor: explaining transformer predictions. In
+The Twelfth International Conference on Learning Representations, 2024. URL https://op
+enreview.net/forum?id=cmcD05NPKa.
+Lenaic Chizat and Francis Bach. Implicit bias of gradient descent for wide two-layer neural networks
+trained with the logistic loss. In Conference on Learning Theory, pages 1305–1338. PMLR, 2020.
+L´ena¨ıc Chizat, Edouard Oyallon, and Francis Bach. On lazy training in differentiable programming.
+In H. Wallach, H. Larochelle, A. Beygelzimer, F. d'Alch´e-Buc, E. Fox, and R. Garnett, editors,
+Advances in Neural Information Processing Systems, volume 32. Curran Associates, Inc., 2019.
+URL https://proceedings.neurips.cc/paper_files/paper/2019/file/a
+e614c557843b1df326cb29c57225459-Paper.pdf.
+Bilal Chughtai, Lawrence Chan, and Neel Nanda. A toy model of universality: Reverse engineering
+how networks learn group operations. In Andreas Krause, Emma Brunskill, Kyunghyun Cho,
+Barbara Engelhardt, Sivan Sabato, and Jonathan Scarlett, editors, Proceedings of the 40th In-
+ternational Conference on Machine Learning, volume 202 of Proceedings of Machine Learning
+Research, pages 6243–6267. PMLR, 23–29 Jul 2023. URL https://proceedings.mlr.
+press/v202/chughtai23a.html.
+Francis Clarke. Nonsmooth analysis in control theory: a survey. European Journal of Control, 7
+(2-3):145–159, 2001.
+Frank H Clarke. Generalized gradients and applications. Transactions of the American Mathemati-
+cal Society, 205:247–262, 1975.
+Alex Damian, Tengyu Ma, and Jason D Lee. Label noise SGD provably prefers flat global minimiz-
+ers. In M. Ranzato, A. Beygelzimer, Y. Dauphin, P.S. Liang, and J. Wortman Vaughan, editors,
+Advances in Neural Information Processing Systems, volume 34, pages 27449–27461. Curran
+Associates, Inc., 2021. URL https://proceedings.neurips.cc/paper_files/p
+aper/2021/file/e6af401c28c1790eaef7d55c92ab6ab6-Paper.pdf.
+Xander Davies, Lauro Langosco, and David Krueger. Unifying grokking and double descent. In
+NeurIPS ML Safety Workshop, 2022. URL https://openreview.net/forum?id=Jq
+tHMZtqWm.
+Lijun Ding, Dmitriy Drusvyatskiy, Maryam Fazel, and Zaid Harchaoui. Flat minima generalize for
+low-rank matrix recovery. arXiv preprint arXiv:2203.03756, 2022.
+Simon Du, Jason Lee, Haochuan Li, Liwei Wang, and Xiyu Zhai. Gradient descent finds global
+minima of deep neural networks. In Kamalika Chaudhuri and Ruslan Salakhutdinov, editors,
+Proceedings of the 36th International Conference on Machine Learning, volume 97 of Pro-
+ceedings of Machine Learning Research, pages 1675–1685. PMLR, 09–15 Jun 2019a.
+URL
+https://proceedings.mlr.press/v97/du19c.html.
+Simon S. Du, Xiyu Zhai, Barnabas Poczos, and Aarti Singh. Gradient descent provably optimizes
+over-parameterized neural networks. In International Conference on Learning Representations,
+2019b. URL https://openreview.net/forum?id=S1eK3i09YQ.
+Stanislav Fort and Adam Scherlis.
+The Goldilocks zone:
+Towards better understanding of
+neural network loss landscapes.
+In Proceedings of the Thirty-Third AAAI Conference on
+Artificial Intelligence and Thirty-First Innovative Applications of Artificial Intelligence Con-
+ference and Ninth AAAI Symposium on Educational Advances in Artificial Intelligence,
+AAAI’19/IAAI’19/EAAI’19. AAAI Press, 2019. ISBN 978-1-57735-809-1. doi: 10.1609/aa
+ai.v33i01.33013574. URL https://doi.org/10.1609/aaai.v33i01.33013574.
+Andrey Gromov. Grokking modular arithmetic. arXiv preprint arXiv:2301.02679, 2023.
+Xinran Gu, Kaifeng Lyu, Longbo Huang, and Sanjeev Arora. Why (and when) does local SGD gen-
+eralize better than SGD? In The Eleventh International Conference on Learning Representations,
+2023. URL https://openreview.net/forum?id=svCcui6Drl.
+11
+
+[[p.12]]
+Published as a conference paper at ICLR 2024
+Suriya Gunasekar, Blake E Woodworth, Srinadh Bhojanapalli, Behnam Neyshabur, and Nati Sre-
+bro.
+Implicit regularization in matrix factorization.
+In I. Guyon, U. Von Luxburg, S. Ben-
+gio, H. Wallach, R. Fergus, S. Vishwanathan, and R. Garnett, editors, Advances in Neural
+Information Processing Systems, volume 30. Curran Associates, Inc., 2017.
+URL https:
+//proceedings.neurips.cc/paper_files/paper/2017/file/58191d2
+a914c6dae66371c9dcdc91b41-Paper.pdf.
+Suriya Gunasekar, Jason Lee, Daniel Soudry, and Nathan Srebro. Characterizing implicit bias in
+terms of optimization geometry. In Jennifer Dy and Andreas Krause, editors, Proceedings of
+the 35th International Conference on Machine Learning, volume 80 of Proceedings of Machine
+Learning Research, pages 1832–1841. PMLR, 10–15 Jul 2018a. URL https://proceedi
+ngs.mlr.press/v80/gunasekar18a.html.
+Suriya Gunasekar, Jason D Lee, Daniel Soudry, and Nati Srebro. Implicit bias of gradient descent
+on linear convolutional networks. In S. Bengio, H. Wallach, H. Larochelle, K. Grauman, N. Cesa-
+Bianchi, and R. Garnett, editors, Advances in Neural Information Processing Systems, volume 31.
+Curran Associates, Inc., 2018b. URL https://proceedings.neurips.cc/paper_f
+iles/paper/2018/file/0e98aeeb54acf612b9eb4e48a269814c-Paper.pdf.
+Jeff Z HaoChen, Colin Wei, Jason Lee, and Tengyu Ma. Shape matters: Understanding the implicit
+bias of the noise covariance. In Conference on Learning Theory, pages 2315–2357. PMLR, 2021.
+Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun. Delving deep into rectifiers: Surpassing
+human-level performance on imagenet classification. In Proceedings of the IEEE International
+Conference on Computer Vision (ICCV), December 2015.
+Michael Y Hu, Angelica Chen, Naomi Saphra, and Kyunghyun Cho. Latent state models of training
+dynamics. Transactions on Machine Learning Research, 2023.
+Wei Hu, Zhiyuan Li, and Dingli Yu. Simple and effective regularization methods for training on
+noisily labeled data with generalization guarantee. In International Conference on Learning Rep-
+resentations, 2020. URL https://openreview.net/forum?id=Hke3gyHYwH.
+Arthur Jacot, Franck Gabriel, and Clement Hongler. Neural tangent kernel: Convergence and gen-
+eralization in neural networks. In S. Bengio, H. Wallach, H. Larochelle, K. Grauman, N. Cesa-
+Bianchi, and R. Garnett, editors, Advances in Neural Information Processing Systems, volume 31.
+Curran Associates, Inc., 2018. URL https://proceedings.neurips.cc/paper_fil
+es/paper/2018/file/5a4be1fa34e62bb8a6ec6b91d2462f5a-Paper.pdf.
+Ziwei Ji and Matus Telgarsky.
+Directional convergence and alignment in deep learning.
+In
+H. Larochelle, M. Ranzato, R. Hadsell, M.F. Balcan, and H. Lin, editors, Advances in Neural In-
+formation Processing Systems, volume 33, pages 17176–17186. Curran Associates, Inc., 2020a.
+URL https://proceedings.neurips.cc/paper_files/paper/2020/file/c
+76e4b2fa54f8506719a5c0dc14c2eb9-Paper.pdf.
+Ziwei Ji and Matus Telgarsky. Polylogarithmic width suffices for gradient descent to achieve ar-
+bitrarily small test error with shallow relu networks. In International Conference on Learning
+Representations, 2020b. URL https://openreview.net/forum?id=HygegyrYwH.
+V. Koltchinskii and D. Panchenko. Empirical Margin Distributions and Bounding the Generalization
+Error of Combined Classifiers. The Annals of Statistics, 30(1):1 – 50, 2002. doi: 10.1214/aos/10
+15362183.
+Tanishq Kumar, Blake Bordelon, Samuel J. Gershman, and Cengiz Pehlevan. Grokking as the tran-
+sition from lazy to rich training dynamics. In The Twelfth International Conference on Learning
+Representations, 2024. URL https://openreview.net/forum?id=vt5mnLVIVo.
+Daniel Kunin, Atsushi Yamamura, Chao Ma, and Surya Ganguli. The asymmetric maximum mar-
+gin bias of quasi-homogeneous neural networks. In The Eleventh International Conference on
+Learning Representations, 2023. URL https://openreview.net/forum?id=IM4xp7
+kGI5V.
+12
+
+[[p.13]]
+Published as a conference paper at ICLR 2024
+Noam Itzhak Levi, Alon Beck, and Yohai Bar-Sinai. Grokking in linear estimators – a solvable
+model that groks without understanding. In The Twelfth International Conference on Learning
+Representations, 2024. URL https://openreview.net/forum?id=GH2LYb9XV0.
+Aitor Lewkowycz and Guy Gur-Ari. On the training dynamics of deep networks with l 2 regular-
+ization. In H. Larochelle, M. Ranzato, R. Hadsell, M.F. Balcan, and H. Lin, editors, Advances in
+Neural Information Processing Systems, volume 33, pages 4790–4799. Curran Associates, Inc.,
+2020. URL https://proceedings.neurips.cc/paper_files/paper/2020/fi
+le/32fcc8cfe1fa4c77b5c58dafd36d1a98-Paper.pdf.
+Zhiyuan Li, Yuping Luo, and Kaifeng Lyu. Towards resolving the implicit bias of gradient descent
+for matrix factorization: Greedy low-rank learning. In International Conference on Learning
+Representations, 2021. URL https://openreview.net/forum?id=AHOs7Sm5H7R.
+Zhiyuan Li, Tianhao Wang, and Sanjeev Arora. What happens after SGD reaches zero loss? –a
+mathematical framework. In International Conference on Learning Representations, 2022. URL
+https://openreview.net/forum?id=siCt4xZn5Ve.
+Ziming Liu, Ouail Kitouni, Niklas S Nolte, Eric Michaud, Max Tegmark, and Mike Williams. To-
+wards understanding grokking: An effective theory of representation learning. In S. Koyejo,
+S. Mohamed, A. Agarwal, D. Belgrave, K. Cho, and A. Oh, editors, Advances in Neural Informa-
+tion Processing Systems, volume 35, pages 34651–34663. Curran Associates, Inc., 2022. URL
+https://proceedings.neurips.cc/paper_files/paper/2022/file/dfc31
+0e81992d2e4cedc09ac47eff13e-Paper-Conference.pdf.
+Ziming Liu, Eric J Michaud, and Max Tegmark. Omnigrok: Grokking beyond algorithmic data.
+In The Eleventh International Conference on Learning Representations, 2023. URL https:
+//openreview.net/forum?id=zDiHoIWa0q1.
+Kaifeng Lyu and Jian Li. Gradient descent maximizes the margin of homogeneous neural networks.
+In International Conference on Learning Representations, 2020. URL https://openrevi
+ew.net/forum?id=SJeLIgBKPS.
+Kaifeng Lyu, Zhiyuan Li, and Sanjeev Arora. Understanding the generalization benefit of nor-
+malization layers: Sharpness reduction. In S. Koyejo, S. Mohamed, A. Agarwal, D. Belgrave,
+K. Cho, and A. Oh, editors, Advances in Neural Information Processing Systems, volume 35,
+pages 34689–34708. Curran Associates, Inc., 2022. URL https://proceedings.neurip
+s.cc/paper_files/paper/2022/file/dffd1c523512e557f4e75e830904921
+3-Paper-Conference.pdf.
+William Merrill, Nikolaos Tsilivis, and Aman Shukla. A tale of two circuits: Grokking as competi-
+tion of sparse and dense subnetworks. In ICLR 2023 Workshop on Mathematical and Empirical
+Understanding of Foundation Models, 2023.
+Beren Millidge. Grokking. 2022. URL https://www.beren.io/2022-01-11-Grokkin
+g-Grokking/.
+Mehryar Mohri, Afshin Rostamizadeh, and Ameet Talwalkar. Foundations of Machine Learning.
+MIT press, 2018.
+Edward Moroshko, Blake E Woodworth, Suriya Gunasekar, Jason D Lee, Nati Srebro, and Daniel
+Soudry. Implicit bias in deep linear classification: Initialization scale vs training accuracy. In
+H. Larochelle, M. Ranzato, R. Hadsell, M.F. Balcan, and H. Lin, editors, Advances in Neural
+Information Processing Systems, volume 33, pages 22182–22193. Curran Associates, Inc., 2020.
+URL https://proceedings.neurips.cc/paper_files/paper/2020/file/f
+c2022c89b61c76bbef978f1370660bf-Paper.pdf.
+Depen Morwani, Benjamin L. Edelman, Costin-Andrei Oncescu, Rosie Zhao, and Sham M. Kakade.
+Feature emergence via margin maximization: case studies in algebraic tasks. In The Twelfth
+International Conference on Learning Representations, 2024. URL https://openreview
+.net/forum?id=i9wDX850jR.
+13
+
+[[p.14]]
+Published as a conference paper at ICLR 2024
+Mor Shpigel Nacson, Suriya Gunasekar, Jason Lee, Nathan Srebro, and Daniel Soudry. Lexico-
+graphic and depth-sensitive margins in homogeneous and non-homogeneous deep models. In
+Kamalika Chaudhuri and Ruslan Salakhutdinov, editors, Proceedings of the 36th International
+Conference on Machine Learning, volume 97 of Proceedings of Machine Learning Research,
+pages 4683–4692. PMLR, 09–15 Jun 2019a. URL https://proceedings.mlr.press/
+v97/nacson19a.html.
+Mor Shpigel Nacson, Jason Lee, Suriya Gunasekar, Pedro Henrique Pamplona Savarese, Nathan
+Srebro, and Daniel Soudry. Convergence of gradient descent on separable data. In Kamalika
+Chaudhuri and Masashi Sugiyama, editors, Proceedings of the Twenty-Second International Con-
+ference on Artificial Intelligence and Statistics, volume 89 of Proceedings of Machine Learning
+Research, pages 3420–3428. PMLR, 16–18 Apr 2019b. URL https://proceedings.ml
+r.press/v89/nacson19b.html.
+Neel Nanda, Lawrence Chan, Tom Lieberum, Jess Smith, and Jacob Steinhardt. Progress measures
+for grokking via mechanistic interpretability. In The Eleventh International Conference on Learn-
+ing Representations, 2023. URL https://openreview.net/forum?id=9XFSbDPmdW.
+Pascal Notsawo Jr, Hattie Zhou, Mohammad Pezeshki, Irina Rish, Guillaume Dumas, et al. Predict-
+ing grokking long before it happens: A look into the loss landscape of models which grok. arXiv
+preprint arXiv:2306.13253, 2023.
+Alethea Power, Yuri Burda, Harri Edwards, Igor Babuschkin, and Vedant Misra. Grokking: Gen-
+eralization beyond overfitting on small algorithmic datasets. arXiv preprint arXiv:2201.02177,
+2022.
+Adityanarayanan Radhakrishnan, Daniel Beaglehole, Parthe Pandit, and Mikhail Belkin. Mecha-
+nism of feature learning in deep fully connected networks and kernel machines that recursively
+learn features. arXiv preprint arXiv:2212.13881, 2022.
+Noam Razin and Nadav Cohen. Implicit regularization in deep learning may not be explainable by
+norms. In H. Larochelle, M. Ranzato, R. Hadsell, M.F. Balcan, and H. Lin, editors, Advances
+in Neural Information Processing Systems, volume 33, pages 21174–21187. Curran Associates,
+Inc., 2020. URL https://proceedings.neurips.cc/paper_files/paper/202
+0/file/f21e255f89e0f258accbe4e984eef486-Paper.pdf.
+Daniel Soudry, Elad Hoffer, Mor Shpigel Nacson, Suriya Gunasekar, and Nathan Srebro. The im-
+plicit bias of gradient descent on separable data. The Journal of Machine Learning Research, 19
+(1):2822–2878, 2018.
+Matus Telgarsky. Feature selection and low test error in shallow low-rotation reLU networks. In
+The Eleventh International Conference on Learning Representations, 2023. URL https://op
+enreview.net/forum?id=swEskiem99.
+Vimal Thilak, Etai Littwin, Shuangfei Zhai, Omid Saremi, Roni Paiss, and Joshua Susskind. The
+slingshot mechanism: An empirical study of adaptive optimizers and the grokking phenomenon.
+arXiv preprint arXiv:2206.04817, 2022.
+Vikrant Varma, Rohin Shah, Zachary Kenton, J´anos Kram´ar, and Ramana Kumar.
+Explaining
+grokking through circuit efficiency. arXiv preprint arXiv:2309.02390, 2023.
+Bohan Wang, Qi Meng, Wei Chen, and Tie-Yan Liu.
+The implicit bias for adaptive optimiza-
+tion algorithms on homogeneous neural networks. In Marina Meila and Tong Zhang, editors,
+Proceedings of the 38th International Conference on Machine Learning, volume 139 of Pro-
+ceedings of Machine Learning Research, pages 10849–10858. PMLR, 18–24 Jul 2021. URL
+https://proceedings.mlr.press/v139/wang21q.html.
+G Alistair Watson. Characterization of the subdifferential of some matrix norms. Linear algebra
+and its applications, 170(0):33–45, 1992.
+Kaiyue Wen, Tengyu Ma, and Zhiyuan Li. How sharpness-aware minimization minimizes sharp-
+ness?
+In The Eleventh International Conference on Learning Representations, 2023.
+URL
+https://openreview.net/forum?id=5spDgWmpY6x.
+14
+
+[[p.15]]
+Published as a conference paper at ICLR 2024
+Blake Woodworth, Suriya Gunasekar, Jason D Lee, Edward Moroshko, Pedro Savarese, Itay Golan,
+Daniel Soudry, and Nathan Srebro. Kernel and rich regimes in overparametrized models. In
+Conference on Learning Theory, pages 3635–3673. PMLR, 2020.
+Zhiwei Xu, Yutong Wang, Spencer Frei, Gal Vardi, and Wei Hu. Benign overfitting and grokking
+in reLU networks for XOR cluster data. In The Twelfth International Conference on Learning
+Representations, 2024. URL https://openreview.net/forum?id=BxHgpC6FNv.
+Difan Zou, Yuan Cao, Dongruo Zhou, and Quanquan Gu.
+Gradient descent optimizes over-
+parameterized deep ReLU networks. Machine learning, 109:467–492, 2020.
+Bojan ˇZunkoviˇc and Enej Ilievski. Grokking phase transitions in learning local rules with gradient
+descent. arXiv preprint arXiv:2210.15435, 2022.
+15
+
+[[p.16]]
+Published as a conference paper at ICLR 2024
+A
+ADDITIONAL RELATED WORKS
+Identifying Mechanisms that Cause Grokking.
+Some works attempted to identify mechanisms
+that cause grokking through experiments. Davies et al. (2022) hypothesized that both grokking and
+double descent are the result of the existence of two patterns: one pattern is faster to learn but gen-
+eralizes poorly, and the other pattern is slower to learn but generalizes well. However, it is unclear
+how these notions can be rigorously defined for general training dynamics. Similar to the work
+of Liu et al. (2023) that we discussed in Section 2, Varma et al. (2023) hypothesized that grokking
+happens when the generalizable solutions have a smaller parameter norm than the overfitting solu-
+tions, but the former takes a longer time to learn. They also demonstrated that violating a part of this
+condition indeed changes the generalization behavior from grokking to “ungrokking” and “semi-
+grokking”, two interesting phenomena they named in the paper. For training with adaptive gradient
+methods, Thilak et al. (2022) identified the Slingshot mechanism, which refers to a cyclic behavior
+of the last-layer parameter norm that empirically causes grokking. Notsawo Jr et al. (2023) also dis-
+cussed a similar relationship between the oscillations in training loss and grokking. For the task of
+learning sparse parity, Merrill et al. (2023) empirically observed that the number of active neurons
+significantly decrease as the test accuracy starts to improve. While many explanations of grokking
+may make sense intuitively, none of these works provides rigorous justification their claims with
+mathematical analysis for neural net training, while our work is grounded by theoretical analyses of
+implicit biases in the kernel and rich regimes.
+Progress Measures of Grokking.
+Efforts have been made to find progress measures that are im-
+proving smoothly and are predictive of the time to perfect generalization. Nanda et al. (2023);
+Chughtai et al. (2023); Gromov (2023) focused on the tasks of learning modular arithmetic or
+more general group operations, and attempted to reverse engineer the weights of neural nets af-
+ter grokking. It was found that the weights can exhibit special structures to make the neural net
+internally compute trigonometric functions or other representations of group elements. These works
+also made efforts to define progress measures for grokking based on this understanding of the final
+weights. In a related study, Morwani et al. (2024) derived analytical formulas for the weights of
+two-layer neural nets, assuming the margin is ultimately maximized. Hu et al. (2023) computed a
+variety of metrics throughout training and fit a Hidden Markov Model (HMM) over them to study
+the phase transition in grokking. A common issue with these works is that why progress measures
+themselves can make progress is still not well understood and requires new insights into the training
+dynamics, which is the focus of our work.
+Dynamical Analysis of Grokking.
+A few recent works were devoted to theoretically analyze the
+training dynamics in the grokking phenomenon. Liu et al. (2022) attributed the delayed generaliza-
+tion in grokking to the slow learning speed of the input embeddings. They especially analyzed the
+dynamics of the input embeddings in a related optimization problem, and showed that the eigen-
+values of the coefficient matrix in the ODE can be used to predict the convergence. However, it
+is unclear how this relates to the training dynamics of the original problem and why the neural net
+overfits the dataset before the predicted convergence time. ˇZunkoviˇc and Ilievski (2022) analyzed
+a simple linear classification problem, where the loss is the squared loss with explicit ℓ1 and ℓ2
+regularization. Assuming specific input distributions, they proved sharp transition in test accuracy
+and derived an estimate of the grokking time, which depends on the initialization and regularization
+strength. Levi et al. (2024) leveraged random matrix theory to analyze grokking in a standard linear
+regression setting, where the test accuracy can provably exhibit sharp transition if the accuracy is
+defined as the fraction of points whose regression loss is smaller than a small threshold. All these
+works are limited to linear models, while our work is able to analyze deep homogeneous neural nets.
+Concurrent Works.
+Concurrent to our work, Kumar et al. (2024) hypothesized that grokking is
+due to a transition from lazy to rich regimes, and observed that manipulating the scale parameter for
+the output and the task-model alignment between NTK and ground-truth labels can control the time
+to escape the lazy regime and the test accuracy when staying in the lazy regime. This observation
+is consistent with our work, but we provide rigorous analyses for both lazy and rich regimes with
+quantitative bounds. Xu et al. (2024) proved that training two-layer neural nets on XOR cluster data
+with noisy labels can exhibit grokking. Both their work and our work go beyond linear models, but
+their analysis does not show whether the transition in test accuracy is sharp or not, while our work
+provides quantitative bounds for the sharp transition in grokking.
+16
+
+[[p.17]]
+Published as a conference paper at ICLR 2024
+Implicit Bias.
+A line of works seek to characterize the implicit bias of optimization algorithms that
+drive them to generalizable solutions. Several forms of implicit bias have been considered, including
+equivalence to NTK (Du et al., 2019b;a; Allen-Zhu et al., 2019; Zou et al., 2020; Chizat et al., 2019;
+Arora et al., 2019b; Ji and Telgarsky, 2020b; Cao and Gu, 2019), margin maximization (Soudry
+et al., 2018; Nacson et al., 2019a; Lyu and Li, 2020; Ji and Telgarsky, 2020a), parameter norm
+minimization (Gunasekar et al., 2017; 2018a; Arora et al., 2019a) and sharpness minimization (Blanc
+et al., 2020; Damian et al., 2021; HaoChen et al., 2021; Li et al., 2022; Lyu et al., 2022; Gu et al.,
+2023). In this work, we characterize the early phase implicit bias based on NTK and late phase
+implicit bias based on margin maximization.
+17
+
+[[p.18]]
+Published as a conference paper at ICLR 2024
+0
+25
+50
+75
+100
+125
+150
+log10 (1+t)
+0%
+20%
+40%
+60%
+80%
+100%
+accuracy
+200
+400
+600
+800
+norm
+train
+test
+(a) time in log scale (shorter horizon)
+0
+100
+101
+102
+103
+104
+105
+log10 (1+t)
+0%
+20%
+40%
+60%
+80%
+100%
+accuracy
+102
+103
+104
+norm
+train
+test
+(b) time in double log scale (longer horizon)
+Figure 4: Training two-layer ReLU nets for modular addition exhibits grokking without weight
+decay, but the transition is no longer sharp: it can take exponentially longer than the time needed for
+reaching 100% training accuracy.
+B
+DISCUSSION: OTHER IMPLICIT BIASES CAN ALSO INDUCE GROKKING
+The main paper focuses on the grokking phenomenon induced by large initialization and small
+weight decay, where the transition in the implicit bias is very sharp: 1−c
+λ log α leads to the kernel
+predictor, but increasing it slightly to 1+c
+λ log α leads to a KKT solution of min-norm/max-margin
+problems associated with the neural net. In this section, we discuss two other possible sources of
+grokking: implicit margin maximization and sharpness reduction. These two sources can also cause
+the neural net to generalize eventually, but the transition in test accuracy is not as sharp as the case
+of using large initialization and small weight decay.
+B.1
+IMPLICIT MARGIN MAXIMIZATION WITHOUT WEIGHT DECAY
+One may wonder if grokking still exists if we remove the small weight decay in our setting. In Liu
+et al. (2023), it has been argued that adding a non-zero weight decay is crucial for grokking since
+the weight norm has to lie in a certain range (Goldilocks zone) to generalize.
+We note that for classification tasks, Lyu and Li (2020); Ji and Telgarsky (2020a) have shown that
+gradient descent/flow on homogeneous neural nets converges to KKT points of the margin maxi-
+mization problem (R1), even without weight decay. So it is still possible that some implicit bias
+traps the solution in early phase, such as the implicit bias to NTK Allen-Zhu et al. (2019); ?); Ji and
+Telgarsky (2020b); Cao and Gu (2019). Then after training for sufficiently long time, the margin
+maximization bias arises and leads to grokking.
+We empirically show that training two-layer neural nets without weight decay indeed leads to
+grokking, but the transition is no longer sharp. More specifically, we use the same setting as in Sec-
+tion 2 but with weight decay λ = 0. We focus on analyzing the training dynamics of full-batch
+gradient descent with learning rate so small that the trajectory is close to the gradient flow, which
+ensures that gradient noise/training instability is not a potential source of implicit regularization.
+However, directly training with a constant learning rate leads to very slow loss convergence in the
+late phase. Inspired by Lyu and Li (2020); Nacson et al. (2019b), we set the learning rate as
+η
+L(θ(t)),
+where η is a constant. The main intuition behind this is that the Hessian of L(θ) can be shown to
+be bounded by O(L(θ) · poly(∥θ∥2)), and gradient descent stays close to gradient flow when the
+learning rate is much lower than the reciprocal of the smoothness. Figure 4 plots training and test
+curves, where x-axis shows the corresponding continuous time calculated by summing the learning
+rates up to this point. It is shown that a very quick convergence in training accuracy occurs in the
+early phase, but the test accuracy improves extremely slowly in the late phase: the test accuracy
+slowly transitions from ∼0% to 100% as t increases from 10102
+to 10104
+. In contrast, Figure 2
+shows that training with weight decay leads to a sharp transition when the number of steps is ∼107.
+18
+
+[[p.19]]
+Published as a conference paper at ICLR 2024
+We note that this much longer time for grokking is not surprising, since the convergence to max-
+margin solutions is already as slow as O( log log t
+log t ) for linear logistic regression (Soudry et al., 2018).
+B.2
+SHARPNESS REDUCTION WITH LABEL NOISE
+Grokking can also be triggered by the sharpness-reduction implicit bias of optimization algorithm,
+e.g., label noise SGD (Blanc et al., 2020; Damian et al., 2021; Li et al., 2022) and 1-SAM (Wen et al.,
+2023). The high-level idea here is that the minimizers of the training loss connect as a Riemannian
+manifold due to the overparametrization in the model. Training usually contains two phases for
+algorithms which implicitly minimize the sharpness when the learning rate is small, where in the
+first phase the algorithm minimizes the training loss and finds a minimizer with poor generalization,
+while in the second phase the algorithm implicitly minimizes the sharpness along the manifold of
+the minimizers, and the model groks when the sharpness is sufficiently small. The second phase is
+typically longer than the first phase by magnitude and this causes grokking.
+As a concrete example, Li et al. (2022) shows that grokking happens when training two-layer di-
+agonal linear networks (4) by label noise SGD (6) when the learning rate is sufficiently small. We
+consider the same initialization as in Section 3.2.3, where θ(0) = α(1, 1), where α > 0 controls the
+initialization scale. Different from Section 3.2.3, we consider a ℓ2 loss, and the label is generated by
+a sparse linear ground-truth, that is, y∗(x) = x⊤w∗, where w∗is κ-sparse. We also assume data
+distribution is the isotropic Gaussian distribution N(0, I).
+θ(t + 1) = θ(t) −η∇θ(f(θ; xit) −yit + ξt)2, where ξt
+i.i.d.
+∼N(0, 1)
+(6)
+Theorem B.1 There exists C1 > 0, C2 ∈(0, 1), such that for any n, d satisfying C1κ ln d ≤n ≤
+d(1 −C2), the following holds with 1 −e−Ω(n) probability with respect to randomness of training
+data:
+1. The gradient flow starting of L from θ(0) has a limit, θGF , which achieves zero training loss.
+The expected population loss θGF is at least Ω(∥w∗∥2
+2). (Theorem 6.7)
+2. For any α ∈(1, 2) and T > 0, θ(T/ηα) converges to θGF in distribution as η →0. (Implica-
+tion of Theorem B.9)
+3. For any T > 0, θ(T/η2) converges to some ¯θ(T) in distribution as η →0 and ¯θ(T) has zero
+training loss. Moreover, the population loss of ¯θ(T) converges to 0 as T →∞. (Theorem 6.1)
+The above theorem shows that a sharp transition of the implicit biases can be seen in the log time
+scale: when log t = log T + α log 1
+η for any α ∈(1, 2), it converges to θGF ; but increasing the time
+slightly in the log scale to log t = log T + 2 log 1
+η leads to ¯θ(T), which minimizes the population
+loss to 0. However, this transition is less sharp than our main results, where we show that increasing
+the time slightly in the normal scale, from 1−c
+λ log α to 1+c
+λ log α, changes the implicit bias.
+19
+
+[[p.20]]
+Published as a conference paper at ICLR 2024
+C
+PROOFS FOR CLASSIFICATION WITH L2 REGULARIZATION
+C.1
+PRELIMINARIES
+Let FLL : [1, +∞) →[0, +∞), x 7→x log x be the linear-times-log function, and F −1
+LL
+:
+[0, +∞) →[1, +∞) be its inverse function.
+Lemma C.1 For all y > 0, F −1
+LL (y) ≥
+y
+log(y+1).
+Proof:
+Since FLL is an increasing function, it suffices to show FLL(
+y
+log(y+1)) ≤y, and this can be
+indeed proved by
+FLL
+
+y
+log(y + 1)
+
+≤
+y
+log(y + 1) log
+y
+log(y + 1) = y ·
+log
+y
+log(y+1)
+log(y + 1) ≤y,
+where the last inequality holds because
+y
+log(y+1) ≤y + 1.
+□
+Lemma C.2 For all y > 0 and β ∈(0, 1),
+F −1
+LL (βy) −1 ≥β(F −1
+LL (y) −1).
+Proof:
+By concavity of F −1
+LL , F −1
+LL (βy) ≥βF −1
+LL (y) + (1 −β)F −1
+LL (0). Rearranging the terms
+gives the desired result.
+□
+Lemma C.3 The following holds for r1, . . . , rn > 0 and L = 1
+n
+Pn
+i=1 ri:
+L log 1
+nL ≤1
+n
+n
+X
+i=1
+ri log 1
+ri
+≤L log 1
+L.
+Proof:
+For proving the first inequality, note that log 1
+ri
+≥log
+1
+nL, so
+1
+n
+n
+X
+i=1
+ri log 1
+ri
+≥1
+n
+n
+X
+i=1
+ri log 1
+nL = L log 1
+nL.
+For the other inequality, by Jensen’s inequality, we have
+1
+n
+n
+X
+i=1
+ri log 1
+ri
+= −1
+n
+n
+X
+i=1
+FLL(ri) ≤−FLL(L) = L log 1
+L,
+which completes the proof.
+□
+C.2
+KERNEL REGIME
+Now we present the proof of Theorem 3.4 for the kernel regime. We follow the notations in Sec-
+tion 3.2.1 and define h∗
+ntk as the unique unit vector along the direction of the optimal solution to (K1)
+and γntk := mini∈[n]{yi⟨∇fi(¯θinit), h∗
+ntk⟩}. The kernel regime is a training regime where the pa-
+rameter does not move very far from the initialization. Mathematically, let ϵmax > 0 be a small
+constant so that
+max
+i∈[n]
+{∥∇fi(θ) −∇fi(¯θinit)∥2 : i ∈[n]} < γntk
+2
+holds for all ∥θ −¯θinit∥2 < ϵmax, and let Tmax := inf
+n
+t ≥0 :
+ eλt
+α θ(t) −¯θinit
+
+2
+> ϵmax
+o
+be the
+time that θ(t) moves far enough to change the NTK features significantly.
+A key difference to existing analyses of the kernel regime is that our setting has weight decay, so the
+norm can change a lot even when the parameter direction has not changed much yet. Therefore, we
+normalize the parameter by multiplying a factor of eλt
+α and compare it to the initial parameter direc-
+tion. We consider θ(t) as moving too far only if ∥eλt
+α θ(t) −¯θinit∥2 is too large, which is different
+from existing analyses in that they usually consider the absolute moving distance ∥θ(t) −θ(0)∥2.
+20
+
+[[p.21]]
+Published as a conference paper at ICLR 2024
+In the following, we first derive an upper bound for the loss convergence rate, and then use it to lower
+bound the training time in the kernel regime Tmax ≥1
+λ(log α −1
+L log log A + Ω(1)). Finally, we
+establish the implicit bias towards the kernel predictor with a more careful analysis of the trajectory.
+More notations are needed for the proof. Let qi(θ) := yifi(θ) be the output margin of the neural net
+at the i-th training sample. Let ri(θ) = ℓ(fi(θ), yi) = exp(−qi(θ)) be the loss incurred at the i-th
+training sample. Let A := α2(L−1)
+λ
+, which is a factor that will appear very often in our proof. Let
+Gntk := sup{∥∇fi(θ)∥2 : ∥θ −¯θinit∥2 < ϵmax, i ∈[n]} be the maximum norm of NTK features.
+The following lemma gives an upper bound for the training loss over time.
+Lemma C.4 For all 0 ≤t ≤Tmax,
+dL
+dt ≤−γ2
+ntk
+4 α2(L−1)e−2(L−1)λtL2 + λL · L log 1
+L,
+(7)
+L(θ(t)) ≤max
+
+
+
+1
+1 +
+γ2
+ntk
+16(L−1)A(1 −e−2(L−1)λt)
+,
+e2(L−1)λt
+F −1
+LL ( γ2
+ntk
+8L A) −1
+
+
+.
+(8)
+Proof:
+By the update rule of θ, the following holds for all t > 0:
+dL
+dt =
+
+∇L(θ), dθ
+dt
+
+= −
+
+1
+n
+n
+X
+i=1
+ri∇qi(θ)
+
+2
+2
+|
+{z
+}
+=:V1
++ λL
+n
+n
+X
+i=1
+riqi
+|
+{z
+}
+=:V2
+.
+For V1, we have
+−V1 =
+
+1
+n
+n
+X
+i=1
+ri∇qi(θ)
+
+2
+2
+≥
+ 
+1
+n
+n
+X
+i=1
+ri ⟨∇qi(θ), h∗
+ntk⟩
+!2
+.
+(9)
+Note that for all t ≤Tmax,
+1
+n
+n
+X
+i=1
+ri ⟨∇qi(θ), h∗
+ntk⟩≥1
+n
+n
+X
+i=1
+ri
+
+∇qi(αe−λt ¯θinit), h∗
+ntk
+
+−∥∇fi(θ) −∇fi(αe−λt ¯θinit)∥2
+
+≥1
+n
+n
+X
+i=1
+ri · αL−1e−(L−1)λt
+
+γntk −1
+2γntk
+
+= γntk
+2 αL−1e−(L−1)λtL,
+where the second inequality is due to
+
+∇qi(¯θinit), h∗
+ntk
+
+≥γntk,
+∇fi( eλt
+α θ(t)) −∇fi(¯θinit)
+
+2
+≤
+γntk
+2
+and the (L −1)-homogeneity of ∇fi. Together with (9), we obtain the following upper bound
+for V1:
+V1 ≤−γ2
+ntk
+4 α2(L−1)e−2(L−1)λtL2.
+(10)
+For V2, by Lemma C.3 we have 1
+n
+Pn
+i=1 ri log 1
+ri
+≤L log 1
+L. So we have the following upper bound
+for V2:
+V2 ≤λL · L log 1
+L.
+(11)
+Combining this with (10) together proves (7).
+For proving (8), we first divide by L2 on both sides of (7) to get
+d
+dt
+1
+L ≥γ2
+ntk
+4 α2(L−1)e−2(L−1)λt −λL · 1
+L log 1
+L.
+(12)
+21
+
+[[p.22]]
+Published as a conference paper at ICLR 2024
+Let E := {t ∈[0, Tmax] : FLL( 1
+L) ≥
+γ2
+ntk
+8L Ae−2(L−1)λt}. For all t ∈[0, Tmax], if t ∈E, then
+by Lemma C.2,
+L(θ(t)) ≤
+1
+F −1
+LL
+ γ2
+ntk
+8L Ae−2(L−1)λt
+ ≤
+1
+1 +
+
+F −1
+LL ( γ2
+ntk
+8L A) −1
+
+e−2(L−1)λt
+≤
+1
+
+F −1
+LL ( γ2
+ntk
+8L A) −1
+
+e−2(L−1)λt
+≤
+e2(L−1)λt
+F −1
+LL ( γ2
+ntk
+8L A) −1
+.
+Otherwise, let t′ be the largest number in E ∪{0} that is smaller than t. Then
+1
+L(θ(t)) =
+1
+L(θ(t′)) +
+Z t
+t′
+d
+dτ
+1
+L dτ
+≥
+1
+L(θ(t′)) +
+Z t
+t′
+γ2
+ntk
+8 α2(L−1)e−2(L−1)λτ dτ
+=
+1
+L(θ(t′)) +
+γ2
+ntk
+16(L −1)A(e−2(L−1)λt′
+−e−2(L−1)λt).
+If t′ ∈E, then
+1
+L(θ(t)) ≥F −1
+LL
+
+γ2
+ntk
+8L Ae−2(L−1)λt′
+
+≥F −1
+LL
+
+γ2
+ntk
+8L Ae−2(L−1)λt
+
+, which contradicts
+to t /∈E. So it must hold that t′ = 0, and thus
+1
+L(θ(t)) ≥1+
+γ2
+ntk
+16(L−1)A(1−e−2(L−1)λt). Combining
+all these together proves (8).
+□
+Lemma C.5 There exists a constant ∆T such that Tmax ≥1
+λ
+log α −1
+L log log A + ∆T
+
+when α
+is sufficiently large. Furthermore, for all t ≤1
+λ
+log α −1
+L log log A + ∆T
+
+,
+
+1
+αeλtθ(t) −¯θinit
+
+2
+= O
+α−L log A
+
+· eLλt.
+Proof:
+By definition of Tmax, to prove the first claim, it suffices to show that there exists a constant
+∆T such that
+ 1
+αeλtθ(t) −¯θinit
+
+2 ≤ϵmax for all t ≤min{ 1
+λ
+log α −1
+L log log A + ∆T
+
+, Tmax}.
+When t ≤Tmax, we have the following gradient upper bound:
+∥∇L(θ(t))∥2 =
+
+1
+n
+n
+X
+i=1
+ri∇qi(θ(t))
+
+2
+≤1
+n
+n
+X
+i=1
+ri∥∇qi(θ(t))∥2
+≤1
+n
+n
+X
+i=1
+riαL−1e−(L−1)λt∥∇qi( 1
+αeλtθ(t))∥2
+≤GntkαL−1e−(L−1)λtL.
+By update rule, eλtθ(t) −α¯θinit =
+R t
+0 eλτ∇L(θ(τ))dτ. Applying the gradient upper bounds gives
+1
+α
+eλtθ(t) −α¯θinit
+
+2 ≤1
+α
+Z t
+0
+eλτ∇L(θ(τ))
+
+2 dτ
+≤1
+α
+Z t
+0
+eλτGntkαL−1e−(L−1)λτL(θ(τ)) dτ
+= GntkαL−2
+Z t
+0
+e−(L−2)λτL(θ(τ)) dτ.
+Substituting L in
+R t
+0 e−(L−2)λτL(θ(τ)) dτ with the loss upper bound in Lemma C.4, we obtain the
+following for all t ≤Tmax,
+Z t
+0
+e−(L−2)λτL(θ(τ)) dτ ≤
+Z t
+0
+max
+
+
+
+e−(L−2)λτ
+1 +
+γ2
+ntk
+16(L−1)A(1 −e−2(L−1)λτ)
+, e−(L−2)λτ · e2(L−1)λτ
+F −1
+LL ( γ2
+ntk
+8L A) −1
+
+
+dτ.
+22
+
+[[p.23]]
+Published as a conference paper at ICLR 2024
+So we have
+R t
+0 e−(L−2)λτL(θ(τ)) dτ ≤max{I1, I2}, where
+I1 :=
+Z t
+0
+dτ
+1 +
+γ2
+ntk
+16(L−1)A(1 −e−2(L−1)λτ)
+,
+I2 :=
+Z t
+0
+eLλτ
+F −1
+LL ( γ2
+ntk
+8L A) −1
+dτ.
+We can exactly compute the integrals for both I1 and I2.
+For I1, it holds for all t
+≤
+min{Tmax, O( 1
+λ log α)} that
+I1 =
+1
+2(L −1)λ
+
+1 +
+γ2
+ntk
+16(L−1)A
+ log
+
+1 +
+γ2
+ntk
+16(L −1)A
+
+e2(L−1)λt −
+γ2
+ntk
+16(L −1)A
+
+≤
+1
+2(L −1)λ
+
+1 +
+γ2
+ntk
+16(L−1)A
+ log
+
+1 +
+γ2
+ntk
+16(L −1)A
+
+poly(α) −
+γ2
+ntk
+16(L −1)A
+
+= O
+log A
+λA
+
+.
+For I2, it holds for all t ≤Tmax that
+I2 =
+eLλt −1
+Lλ ·
+
+F −1
+LL ( γ2
+ntk
+8L A) −1
+ = O
+log A
+λA
+
+· eLλt.
+Putting all these together, we have
+1
+α
+eλtθ(t) −α¯θinit
+
+2 = O
+αL−2
+·
+
+O
+log A
+λA
+
++ O
+log A
+λA
+
+· eLλt
+
+= O
+αL−2 log A
+λA
+
+· eLλt = O
+α−L log A
+
+· eLλt.
+(13)
+Therefore,
+there exists a constant C
+>
+0 such that when α is sufficiently large,
+ 1
+αeλtθ(t) −¯θinit
+
+2 ≤Cα−L log A · eLλt for all t ≤min{Tmax, O( 1
+λ log α)}. Setting ∆T :=
+1
+L log ϵmax
+C , we obtain the following bound for all t ≤min{Tmax, 1
+λ(log α −1
+L log log A + ∆T)}:
+
+1
+αeλtθ(t) −¯θinit
+
+2
+≤Cα−L log A · exp
+
+L log α −log log A + log ϵmax
+C
+
+= ϵmax,
+which implies Tmax ≥1
+λ(log α −1
+L log log A + ∆T). Combining this with (13) proves the second
+claim.
+□
+Now we turn to analyze the implicit bias.
+Let δ(t; α¯θinit) :=
+ 1
+αeλtθ(t; α¯θinit) −¯θinit
+
+and
+h(t; α¯θinit) := αLe−Lλtδ(t; α¯θinit). The following lemma shows that the output function can
+be approximated by a linear function.
+Lemma C.6 For all t ≤1
+λ
+log α −1
+L log log A + ∆T
+
+,
+qi( 1
+αeλtθ) =
+
+∇qi(¯θinit), δ
+
++ O(α−L log A) · eLλt∥δ∥2,
+(14)
+qi(θ) =
+
+∇qi(¯θinit), h
+
++ O(α−L log A) · eLλt∥h∥2.
+(15)
+Proof:
+By Lemma C.5 and Taylor expansion, we have
+qi( 1
+αeλtθ) = qi(¯θinit) +
+
+∇qi(¯θinit), δ
+
++ O(∥δ∥2
+2)
+= qi(¯θinit) +
+
+∇qi(¯θinit), δ
+
++ O(α−L log A) · eLλt∥δ∥2
+=
+
+∇qi(¯θinit), δ
+
++ O(α−L log A) · eLλt∥δ∥2,
+which proves (14). Combining this with the L-homogeneity of fi proves (15).
+□
+In the following two lemmas, we derive lower bounds for the loss convergence that will be used in
+the implicit bias analysis later.
+23
+
+[[p.24]]
+Published as a conference paper at ICLR 2024
+Lemma C.7 For all 0 ≤t ≤Tmax,
+dL
+dt ≥−G2
+ntkα2(L−1)e−2(L−1)λtL2 + λL · L log 1
+nL,
+(16)
+L(θ(t)) ≥min
+(
+n
+F −1
+LL
+ 2
+nLG2
+ntkAe−2(L−1)λt, 1
+n exp(1 −2(L −1)λ)
+)
+.
+(17)
+Proof:
+The proof is similar to that of Lemma C.4, but now we are proving lower bounds. By the
+update rule of θ, the following holds for all t > 0:
+dL
+dt =
+
+∇L(θ), dθ
+dt
+
+= −
+
+1
+n
+n
+X
+i=1
+ri∇qi(θ)
+
+2
+2
+|
+{z
+}
+=:V1
++ λL
+n
+n
+X
+i=1
+ri log 1
+ri
+|
+{z
+}
+=:V2
+.
+For V1, we can lower bound it as follows:
+V1 ≥−
+
+1
+n
+n
+X
+i=1
+ri∇qi(θ)
+
+2
+2
+≥−α2(L−1)e−2(L−1)λt
+
+1
+n
+n
+X
+i=1
+ri∇qi( 1
+αeλtθ)
+
+2
+2
+≥−α2(L−1)e−2(L−1)λtG2
+ntkL2,
+where the last inequality holds because ∥∇qi( 1
+αeλtθ)∥2 ≤∥∇qi(¯θinit)∥2 + ∥∇qi( 1
+αeλtθ) −
+∇qi(¯θinit)∥2 ≤Gntk.
+For V2, by Lemma C.3 we have 1
+n
+Pn
+i=1 ri log 1
+ri
+≥L log
+1
+nL. So V2 ≥λL · L log
+1
+nL. Combining
+the inequalities for V1 and V2 together proves (16).
+For proving (8), we first divide by L2 on both sides of (16) to get
+d
+dt
+1
+L ≤G2
+ntkα2(L−1)e−2(L−1)λt −λL · 1
+L log 1
+nL.
+(18)
+Let E := {t ∈[0, Tmax] : FLL( 1
+nL) ≤
+2
+nLG2
+ntkAe−2(L−1)λt}. It is easy to see that 0 ∈E. For all
+t ∈[0, Tmax], if t ∈E, then by Lemma C.2,
+L(θ(t)) ≥
+n
+F −1
+LL
+ 2
+nLG2
+ntkAe−2(L−1)λt.
+If no t is at the boundary of E, then we are done. Otherwise, let t > 0 be one on the boundary of E
+Then at time t,
+d
+dt
+1
+nL = −λL
+2 · 1
+nL log 1
+nL.
+So as long as 1 + log
+1
+nL(θ(t)) > 2(L −1)λ,
+d
+dtFLL( 1
+nL) = (1 + log 1
+nL) d
+dt
+1
+nL
+= −(1 + log 1
+nL) · λL
+2 · 1
+nL log 1
+nL
+= −(1 + log 1
+nL) · 2
+nLG2
+ntkAe−2(L−1)λt <
+ 2
+nLG2
+ntkAe−2(L−1)λt
+′
+,
+which means t is not actually on the boundary. So 1 + log
+1
+nL(θ(t)) ≤2(L −1)λ. Repeating this
+argument with inequalities and taking some integrals can show that every point outside E satisfies
+1 + log
+1
+nL(θ(t)) ≤2(L −1)λ.
+□
+24
+
+[[p.25]]
+Published as a conference paper at ICLR 2024
+Lemma C.8 For any constant c ∈(0, 1), letting T −
+c (α) := 1−c
+λ log α, it holds that
+d∥h∥2
+dt
+= α2(L−1)e−2(L−1)λt
+*
+1
+n
+n
+X
+i=1
+ri(θ)∇qi( 1
+αeλtθ),
+h
+∥h∥2
++
+−Lλ∥h∥2,
+(19)
+d
+dt log 1
+L ≥
+γntk + O(α−L log A) · eLλt d∥h∥2
+dt
+.
+(20)
+Proof:
+By update rule,
+dh
+dt = αLe−Lλt dδ
+dt −LλαLe−Lλtδ
+= αLe−Lλt
+ 
+eλt
+α
+1
+n
+n
+X
+i=1
+ri(θ(t))∇qi(θ(t))
+!
+−Lλh
+= α2(L−1)e−2(L−1)λt 1
+n
+n
+X
+i=1
+ri(θ(t))∇qi( 1
+αeλtθ(t)) −Lλh.
+Then we can deduce (19) from d
+dt∥h∥2 =
+D
+dh
+dt ,
+h
+∥h∥2
+E
+.
+For proving (20), first, we apply the chain rule to get
+d
+dt log 1
+L =
+1
+L(θ) ⟨−∇L(θ) −λθ, −∇L(θ)⟩=
+1
+L(θ)∥∇L(θ)∥2
+2
+|
+{z
+}
+=:V1
+−
+λ
+L(θ) ⟨θ, −∇L(θ)⟩
+|
+{z
+}
+=:V2
+.
+For V1, note that
+∥∇L(θ)∥2 =
+
+1
+n
+n
+X
+i=1
+ri(θ)∇qi(θ)
+
+2
+= αL−1e−(L−1)λt
+
+1
+n
+n
+X
+i=1
+ri(θ)∇qi( 1
+αeλtθ)
+
+2
+|
+{z
+}
+=:V3
+.
+By Lemma C.5, ∥δ(t)∥2 = O
+α−L log A
+
+· eLλt, so
+
+∇qi( 1
+αeλtθ), h∗
+ntk
+
+=
+
+∇qi(¯θinit), h∗
+ntk
+
++
+O(α−L log A) · eLλt.
+One way to give a lower bound for V3 is to consider the projection of
+1
+n
+Pn
+i=1 ri(θ)∇qi( 1
+αeλtθ) along h∗
+ntk:
+V3 ≥
+*
+1
+n
+n
+X
+i=1
+ri(θ)∇qi( 1
+αeλtθ), h∗
+ntk
++
+= 1
+n
+n
+X
+i=1
+ri(θ)
+
+∇qi(¯θinit), h∗
+ntk
+
++ O(α−L log A) · eLλt
+≥L(θ) ·
+γntk + O(α−L log A) · eLλt
+> 0.
+Another way to give a lower bound for V3 is to consider the projection of 1
+n
+Pn
+i=1 ri(θ)∇qi( 1
+αeλtθ)
+along h:
+V3 ≥
+*
+1
+n
+n
+X
+i=1
+ri(θ)∇qi( 1
+αeλtθ),
+h
+∥h∥2
++
+.
+Putting these two lower bounds together gives:
+V1 = α2(L−1)e−2(L−1)λt V 2
+3
+L(θ)
+≥
+γntk + O(α−L log A) · eLλt
+α2(L−1)e−2(L−1)λt
+*
+1
+n
+n
+X
+i=1
+ri(θ)∇qi( 1
+αeλtθ),
+h
+∥h∥2
++
+.
+25
+
+[[p.26]]
+Published as a conference paper at ICLR 2024
+For V2, by Lemma C.6, we have
+V2 =
+λ
+L(θ) · 1
+n
+n
+X
+i=1
+ri(θ) ⟨θ, ∇qi(θ)⟩
+= Lλ ·
+1
+nL(θ)
+n
+X
+i=1
+ri(θ)qi(θ)
+= Lλ ·
+1
+nL(θ)
+n
+X
+i=1
+ri(θ)
+
+∇qi(¯θinit), h
+
++ O(α−L log A) · eLλt∥h∥2
+
+≤Lλ∥h∥2(γntk + O(α−L log A) · eLλt).
+Putting the bounds for V1 and V2 together proves (20).
+□
+Now we are ready to prove the directional convergence of h(T −
+c (α); α¯θinit) to h∗
+ntk.
+Theorem C.9 For any constant c ∈(0, 1), letting T −
+c (α) := 1−c
+λ log α, it holds that
+lim
+α→+∞
+h(T −
+c (α); α¯θinit)
+1
+γntk
+log αc
+λ
+= h∗
+ntk.
+Proof:
+Integrating (20) in Lemma C.8 over t ∈[0, T −
+c (α)] gives
+log
+1
+L(θ(T −
+c (α))) ≥
+γntk + O(α−cL log A)
+
+∥h(T −
+c (α))∥2.
+By (8) in Lemma C.4 and (17) in Lemma C.7, we have
+log
+1
+L(θ(T −
+c (α))) = log(F −1
+LL (Θ(A)) −1) −2(L −1)λT −
+c (α)
+= log A −2(L −1)(1 −c) log α + O(log log A)
+= log αc
+λ + O(log log A) →+∞.
+By Lemma C.6, log
+1
+L(θ(T −
+c (α))) ≤O(∥h(T −
+c (α))∥2), so we also have ∥h(T −
+c (α))∥2 →+∞.
+Then
+γntk ≥mini∈[n]
+
+∇fi(¯θinit), h
+
+∥h∥2
+≥mini∈[n]{qi(θ)}
+∥h∥2
++ O(α−L log A) · eLλT −
+c (α)
+≥log
+ 1
+n
+Pn
+i=1 exp(−qi(θ))
+
+∥h∥2
++ O(α−cL log A)
+≥
+log
+1
+L(θ)
+∥h∥2
++ O(α−cL log A) →γntk.
+Therefore, we have mini∈[n]
+D
+∇qi(¯θinit),
+h(T −
+c (α);α ¯θinit)
+∥h(T −
+c (α);α ¯θinit)∥2
+E
+→γntk. By the uniqueness of the
+max-margin solution of (K1), it must hold that
+h(T −
+c (α);α ¯θinit)
+∥h(T −
+c (α);α ¯θinit)∥2
+→h∗
+ntk as α →+∞.
+Then, we can approximate the norm of h as
+∥h∥2 =
+log 1
+L
+γntk + o(1) = log αc
+λ + O(log log A)
+γntk + o(1)
+=
+1
+γntk
+log αc
+λ (1 + o(1)) .
+So h can be approximated by
+h = ∥h∥2
+h
+∥h∥2
+= (1 + o(1)) 1
+γntk
+log αc
+λ h∗
+ntk,
+which completes the proof.
+□
+26
+
+[[p.27]]
+Published as a conference paper at ICLR 2024
+Now we are ready to prove Theorem 3.4.
+Proof:
+For any input x, by a simple extension of Lemma C.6 to f(·; x) we have
+f(θ; x) =
+
+∇f(¯θinit; x), h
+
++ O(α−L log A) · eLλt∥h∥2.
+Normalizing by Z(α) and taking limits, we have
+f(θ; x)
+Z(α)
+=
+
+∇f(¯θinit; x),
+h
+Z(α)
+
++ O(α−L log A) · eLλt · ∥h∥2
+Z(α) →
+
+∇f(¯θinit; x), h∗
+ntk
+
+,
+which follows from Theorem C.9.
+□
+C.3
+RICH REGIME
+Now we proceed to prove Theorem 3.5 for the rich regime. First, we derive the following bound for
+the training loss at the end of the kernel regime.
+Lemma C.10 At t = 1
+λ(log α −1
+L log log A + ∆T), we have Lλ(θ(t)) = O(λ(log 1
+λ)2/L).
+Proof:
+By Lemma C.4, we can easily obtain the bound
+L(θ(t)) = O( log A
+A
+exp(2(L −1)(log α −1
+L log log A))) = O(λ(log A)−1+2/L).
+Also we have the norm bound ∥θ(t)∥2 = O(αe−λt) = O(log A)1/L since it is in the kernel regime.
+We can conclude the proof by noting that Lλ = L + ∥θ∥2
+2 and log A = O(log 1
+λ).
+□
+The loss bound then implies the following norm bound.
+Lemma C.11 If Lλ(θ(0)) = O(λ(log 1
+λ)2/L), then for all t ≥0,
+∥θ(t)∥2 = Θ((log 1
+λ)1/L).
+Proof:
+For all t ≥0, the following relationship can be deduced from the monotonicity of Lλ,
+ri(θ(t)) ≤nLλ(θ(t)), and the Lipschitzness of fi:
+Ω(log(1/λ)) ≤log
+1
+nLλ(θ(0)) ≤log
+1
+nLλ(θ(t)) ≤qi(θ(t)) ≤B0∥θ(t)∥L
+2 .
+So ∥θ(t)∥2 = Ω((log 1
+λ)1/L). Also note ∥θ(t)∥2
+2 ≤2
+λLλ(θ(t)) ≤2
+λLλ(θ(0)) = O((log 1
+λ)1/L).
+So we have the tight norm bound ∥θ(t)∥2 = Θ((log 1
+λ)1/L).
+□
+To prove Theorem 3.5, it suffices to prove the following.
+Theorem C.12 For any starting point θ0(α) satisfying Lλ(θ0(α)) = O(λ(log 1
+λ)2/L) and a time
+function T(α) = Ω( 1
+λ log 1
+λ), given any sequence {αk} with αk →+∞, there exists a sequence
+{tk}k≥1 such that tk ≤T(α), and every limit point of {
+θ(tk;θ0(αk))
+∥θ(tk;θ0(αk))∥2
+: k ≥0} is along the
+direction of a KKT point of (R1).
+Proof:
+For all α > 0, 0 ≤Lλ(θ(T(α))) = Lλ(θ0) −
+R T (α)
+0
+∥∇Lλ(θ(t))∥2
+2 dt.
+Since
+Lλ(θ0(α)) = O(λ(log A)2/L), we have the bound
+R T (α)
+0
+∥∇Lλ(θ(t))∥2
+2 dt ≤O(λ(log 1
+λ)2/L),
+which implies that there exists a time τα such that ∥∇Lλ(θ(τα))∥2
+2 ≤O(λ2(log 1
+λ)−(1−2/L)).
+Now let tk = ταk. It suffices to prove in the case where
+θ(tk;θ0(αk))
+∥θ(tk;θ0(αk))∥2
+∈Sd−1 converges; otherwise
+we can do the same prove for any convergent subsequence. Denote θ(tk; θ0(αk)) as θ(k) and
+θ(tk;θ0(αk))
+∥θ(tk;θ0(αk))∥2
+as ¯θ(k) for short. We claim that the limit ¯θ := limk→+∞¯θ(k) is along a KKT-margin
+direction of (R1).
+First, according to our choice of tk, we have
+
+1
+n
+n
+X
+i=1
+ri(θ(k))∇qi(θ(k)) −λθ(k)
+
+2
+≤O(λ(log A)−(1/2−1/L)).
+(21)
+27
+
+[[p.28]]
+Published as a conference paper at ICLR 2024
+By Lemma C.11, λ∥θ(k)∥2 = O(λ(log 1
+λ)1/L). Now we divide λ∥θ(k)∥2 on both sides of (21):
+
+n
+X
+i=1
+∥θ∥L−2
+2
+nλ
+ri(θ(k))∇qi(¯θ(k)) −¯θ(k)
+
+2
+≤O
+(log A)−(1/2−1/L)
+(log 1
+λ)1/L
+
+.
+(22)
+Let µk be a vector with coordinates µk,i := ∥θ∥L−2
+2
+nλ
+ri(θ(k)). We can show that µk,i = O(1) by
+noticing fi(¯θ(k)) =
+1
+∥θ∥L
+2
+fi(θ(k)) = Ω(1) and
+n
+X
+i=1
+µk,iyifi(¯θ(k)) ≤1 +
+
+n
+X
+i=1
+µk,iyifi(¯θ(k)) −1
+
+= 1 +
+
+* n
+X
+i=1
+µk,iyi∇fi(¯θ(k)) −¯θ(k), ¯θ(k)
++
+= 1 + O
+
+1
+log 1
+λ
+(log A)−(1/2−1/L)
+
+= O(1).
+Then, let {(αkp, tkp)}p≥1 be a subsequence of {(αk, tk)}k≥1 so that µkp ∈Rn converges. Let
+¯µ := limp→+∞µkp be the corresponding limit. We can take limit kp →+∞on both sides of (22)
+and obtain Pn
+i=1 ¯µiyi∇fi(¯θ) = ¯θ.
+Let i∗∈[n] be an index such that qi∗(¯θ) = qmin(¯θ). We can verify that ¯µi = 0 for all i ∈[n] with
+fi(¯θ) > qmin(¯θ) by noting
+µk,i
+µk,i∗
+= exp(qi∗(θ(k)) −fi(θ(k))) = exp(∥θ∥L
+2 (qi∗(¯θ) −qi(¯θ)) →0
+and ¯µ̸ = 0.
+□
+Finally, Theorem 3.5 can be proved by simply combining Lemma C.10 with Theorem C.12.
+28
+
+[[p.29]]
+Published as a conference paper at ICLR 2024
+D
+PROOFS FOR REGRESSION WITH L2 REGULARIZATION
+The analyses for the regression task are similar to those for the classification task, but the use of
+squared loss simplifies the analysis.
+We define si(θ) := fi(θ) −yi. In the regression setting, the gradients of the vanilla and regularized
+square loss can be written as
+∇L(θ) = 2
+n
+X
+i=1
+si∇fi(θ),
+(23)
+and
+∇Lλ(θ) = 2
+n
+X
+i=1
+si∇fi(θ) + λθ.
+(24)
+D.1
+KERNEL REGIME
+Now we present the proof of Theorem 3.9 for the kernel regime. Following Section 3.3.1, we define
+h∗
+ntk as the solution to (K2). Additionally, let Φ(θ) ∈RD×n be the matrix where the i-th column
+is ∇fi(θ). Let K(θ) := Φ(θ)⊤Φ(θ) be the NTK matrix at θ. Let νntk > 0 be the minimum
+eigenvalue of K(¯θinit). Let ϵmax be a small constant so that λmin(K(θ)) >
+νntk
+2
+holds for all
+∥θ −¯θinit∥2 < ϵmax. Let Tmax := inf
+n
+t ≥0 :
+ eλt
+α θ(t) −¯θinit
+
+2
+> ϵmax
+o
+, which is the time that
+θ(t) moves far enough to change the NTK features significantly.
+First, we derive an upper bound for the loss convergence.
+Lemma D.1 For all 0 ≤t ≤Tmax,
+dL
+dt ≤−νntk
+2n α2(L−1)e−2(L−1)λtL + λL
+√n∥y∥2
+√
+L,
+(25)
+L(θ(t)) ≤max
+ 1
+n∥y∥2
+2 exp
+
+−
+νntkA
+8n(L −1)
+
+1 −e−2(L−1)λt
+
+, 16nL2∥y∥2
+2λ2
+ν2
+ntkα4(L−1) e4(L−1)λt.
+
+.
+(26)
+Proof:
+By the update rule of θ, the following holds for all t > 0:
+dL
+dt =
+
+∇L(θ), dθ
+dt
+
+= −
+
+1
+n
+n
+X
+i=1
+si∇fi
+
+2
+2
+|
+{z
+}
+=:V1
+−λL
+n
+n
+X
+i=1
+sifi
+|
+{z
+}
+=:V2
+.
+For V1, we have
+−V1 =
+
+1
+n
+n
+X
+i=1
+ri∇fi(θ)
+
+2
+2
+= 1
+n2 s(θ)⊤K(θ)s(θ)
+= 1
+n2 α2(L−1)e−2(L−1)λts(θ)⊤K( eλt
+α θ)s(θ)
+≥νntk
+2n2 α2(L−1)e−2(L−1)λt∥s(θ)∥2
+2
+= νntk
+2n α2(L−1)e−2(L−1)λtL.
+For V2, we have 1
+n
+Pn
+i=1 sifi = 1
+n
+Pn
+i=1(s2
+i + siyi) ≥1
+n
+Pn
+i=1 siyi ≥−1
+√n∥y∥2
+√
+L. So V2 ≤
+λL
+√n∥y∥2
+√
+L. Combining the inequalities for V1 and V2 together proves (25).
+For proving (26), we first divide by L on both sides of (25) to get
+d
+dt log L ≤−νntk
+2n α2(L−1)e−2(L−1)λt + λL
+√n∥y∥2 ·
+1
+√
+L
+.
+29
+
+[[p.30]]
+Published as a conference paper at ICLR 2024
+Let E := {t ∈[0, Tmax] : λL
+√n∥y∥2 ·
+1
+√
+L ≥νntk
+4n α2(L−1)e−2(L−1)λt}. For all t ∈[0, Tmax], if t ∈E,
+then
+L ≤λ2L2
+n
+∥y∥2
+2 ·
+1
+ νntk
+4n α2(L−1)e−2(L−1)λt2
+= 16nL2∥y∥2
+2
+ν2
+ntk
+·
+λ2
+α4(L−1) e4(L−1)λt.
+Otherwise, let t′ be the largest number in E ∪{0} that is smaller than t. Then
+log L(θ(t)) = log L(θ(t′)) +
+Z t
+t′
+d
+dτ log L(θ(τ)) dτ
+≤log L(θ(t′)) −
+Z t
+t′
+νntk
+4n α2(L−1)e−2(L−1)λτ
+
+dτ
+≤log L(θ(t′)).
+If t′ ∈E, then L(θ(t)) ≤L(θ(t′)) ≤16nL2∥y∥2
+2
+ν2
+ntk
+·
+λ2
+α4(L−1) e4(L−1)λt′
+≤16nL2∥y∥2
+2
+ν2
+ntk
+·
+λ2
+α4(L−1) e4(L−1)λt.
+Otherwise, t′ = 0 and we have
+L(θ(t)) ≤L(θ(0)) exp
+
+−
+Z t
+0
+νntk
+4n α2(L−1)e−2(L−1)λτ
+
+dτ
+
+= 1
+n∥y∥2
+2 exp
+
+−
+νntkA
+8n(L −1)
+
+1 −e−2(L−1)λt
+
+which concludes the proof.
+□
+Now we derive a lower bound for the time that the dynamics stay in the kernel regime.
+Lemma D.2 There exists a constant ∆T such that Tmax ≥1
+λ (log α + ∆T) when α is sufficiently
+large. Furthermore, for all t ≤1
+λ (log α + ∆T),
+
+1
+αeλtθ(t) −¯θinit
+
+2
+= O
+α−L
+· eLλt.
+Proof:
+By definition of Tmax, to prove the first claim, it suffices to show that there exists a constant
+∆T such that
+ 1
+αeλtθ(t) −¯θinit
+
+2 ≤ϵmax for all t ≤min{ 1
+λ (log α + ∆T) , Tmax}.
+When t ≤Tmax, we have the following gradient upper bound:
+∥∇L(θ(t))∥2 =
+
+1
+n
+n
+X
+i=1
+si∇fi(θ(t))
+
+2
+≤1
+n∥s(θ)∥2∥Φ(θ)∥2
+=
+1
+√nαL−1e−(L−1)λt∥Φ( 1
+αe−λtθ)∥2 ·
+r
+1
+n∥s(θ)∥2
+2
+≤GntkαL−1e−(L−1)λt√
+L.
+By update rule, eλtθ(t) −α¯θinit =
+R t
+0 eλτ∇L(θ(τ))dτ. Applying the gradient upper bound gives
+1
+α
+eλtθ(t) −α¯θinit
+
+2 ≤1
+α
+Z t
+0
+eλτ∇L(θ(τ))
+
+2 dτ
+≤1
+α
+Z t
+0
+eλτGntkαL−1e−(L−1)λτp
+L(θ(τ)) dτ
+= GntkαL−2
+Z t
+0
+e−(L−2)λτp
+L(θ(τ)) dτ.
+30
+
+[[p.31]]
+Published as a conference paper at ICLR 2024
+Now we substitute L in
+R t
+0 e−(L−2)λτp
+L(θ(τ)) dτ with the loss upper bound in Lemma D.1. Then
+for all t ≤Tmax, we have
+R t
+0 e−(L−2)λτp
+L(θ(τ)) dτ ≤max{I1, I2}, where
+I1 :=
+Z t
+0
+1
+√n∥y∥2 exp
+
+−
+νntkA
+16n(L −1)
+
+1 −e−2(L−1)λτ
+
+−(L −2)λτ
+
+,
+I2 :=
+Z t
+0
+4√nL∥y∥2
+νntk
+·
+λ
+α2(L−1) eLλτdτ.
+We now bound I1 and I2. For I1, we divide the integral into two parts. Let t0 =
+1
+20(L−1)λ, for
+τ ∈[0, t0], we have 1 −e−2(L−1)λτ ≥1
+2 · 2(L −1)λτ = (L −1)λτ, so that
+Z t0
+0
+exp
+
+−
+νntkA
+16n(L −1)
+
+1 −e−2(L−1)λτ
+
+−(L −2)λτ
+
+≤
+Z t0
+0
+exp
+
+−νntkAλτ
+16n
+
+dτ = O
+ 1
+Aλ
+
+= O
+
+1
+α2(L−1)
+
+.
+On the other hand, we have
+Z t
+t0
+exp
+
+−
+νntkA
+16n(L −1)
+
+1 −e−2(L−1)λτ
+
+−(L −2)λτ
+
+≤exp (−Ω(A)) ·
+Z t
+t0
+exp (−(L −2)λτ) dτ ≤exp (−Ω(A)) · O
+λ−1
+= O
+
+1
+α2(L−1)
+
+.
+Thus, we have
+I1 = O
+
+1
+α2(L−1)
+
+.
+For I2, it holds for all t ≤Tmax that
+I2 = O
+
+1
+α2(L−1)
+
+· eLλt.
+Putting all these together, we have
+1
+α
+eλtθ(t) −α¯θinit
+
+2 = O
+αL−2
+· O
+
+1
+α2(L−1)
+
+· eLλt
+= O
+α−L
+· eLλt.
+(27)
+Therefore,
+there exists a constant C
+>
+0 such that when α is sufficiently large,
+ 1
+αeλtθ(t) −¯θinit
+
+2 ≤Cα−LeLλt for all t ≤min{Tmax, O( 1
+λ log α)}. Setting ∆T := 1
+L log ϵmax
+C ,
+we obtain the following bound for all t ≤min{Tmax, 1
+λ(log α + ∆T)}:
+
+1
+αeλtθ(t) −¯θinit
+
+2
+≤Cα−L exp
+
+L log α + log ϵmax
+C
+
+= ϵmax,
+which implies Tmax ≥1
+λ(log α + ∆T). Combining this with (13) prove the second claim.
+□
+Let δ(t; α¯θinit) :=
+ 1
+αeλtθ(t; α¯θinit) −¯θinit
+
+and h(t; α¯θinit) := αLe−Lλtδ(t; α¯θinit). In the
+following, we show via a series of lemmas that for any v that is in the orthogonal complement of Φ,
+⟨δ,v⟩
+∥δ∥2
+→0, which is a crucial property for deriving the implicit bias.
+Lemma D.3 For any vector v that lies in the orthogonal space of the column space of Φ, we have
+
+δ(T −
+c (α); α¯θinit), v
+
+= O
+α−2cL
+where T −
+c (α) := 1−c
+λ log α.
+Proof:
+By update rule,
+dδ
+dt = 1
+αeλt
+ 
+−2
+n
+X
+i=1
+si∇fi(θ(t; α¯θinit))
+!
+.
+31
+
+[[p.32]]
+Published as a conference paper at ICLR 2024
+Then we have
+d ⟨δ, v⟩
+dt
+= −2 1
+αeλt
+* n
+X
+i=1
+si∇fi(θ(t; α¯θinit)), v
++
+= −2 1
+αeλt
+* n
+X
+i=1
+si
+∇fi(θ(t; α¯θinit)) −∇fi(αe−λt ¯θinit)
+
+, v
++
+= −2αL−2e−(L−2)λt
+* n
+X
+i=1
+si
+∇fi(α−1eλtθ(t; α¯θinit)) −∇fi(¯θinit)
+
+, v
++
+where the second equation is due to our choice of v and the last equation follows from the homogene-
+ity of fi. Now, since fi is locally smooth in a neighbourhood of ¯θinit and
+ 1
+αeλtθ(t) −¯θinit
+
+2 =
+O
+α−L
+· eLλt by Lemma D.2, we have
+∥∇fi(α−1eλtθ(t; α¯θinit) −∇fi(¯θinit)∥2 = O
+α−LeLλt
+.
+Let t0 =
+1
+20(L−1)λ, then for t ∈[0, t0], we have 1 −e2(L−1)λτ ≥(L −1)λτ, so that
+d ⟨δ, v⟩
+dt
+= O
+
+α−2e2λt
+q
+L
+θ(t; α¯θinit)
+
+= O
+
+α−2e2λt max
+
+exp
+
+−νntkAλt
+16n
++ λt
+
+, α−2(L−1)λe2(L−1)λt
+
+= O
+
+max
+
+α−2 exp
+
+−νntkAλt
+32n
+
+, λα−2Le2Lλt
+
+for sufficiently large α, since A = α2(L−1)
+λ
+. On the other hand, for t ∈[t0, T −
+c (α)], the second term
+in (26) dominates the first term, so that
+d ⟨δ, v⟩
+dt
+= O
+
+α−2e2λt
+q
+L
+θ(t; α¯θinit)
+
+= O
+
+α−2e2λt · α−2(L−1)λe2(L−1)λt
+
+= O
+λα−2Le2Lλt
+.
+Hence,
+
+δ(T −
+c (α); α¯θinit), v
+
+= O
+ 
+max
+(
+α−2
+Z T −
+c (α)
+0
+exp
+
+−νntkAλt
+32n
+
+dt, λα−2L
+Z T −
+c (α)
+0
+e2Lλtdt
+)!
+= O
+
+max
+
+α−2 1
+Aλ, α−2Lα2L(1−c)
+
+= O
+α−2cL
+,
+which proves the claim.
+□
+Lemma D.4 For θ = θ(t) with t ≤1
+λ (log α + ∆T) as defined in Lemma D.2, we have
+f( 1
+αeλtθ; x) =
+
+∇f(¯θinit; x), δ
+
++ O(α−L) · eLλt∥δ∥2,
+(28)
+f(θ; x) =
+
+∇f(¯θinit; x), h
+
++ O(α−L) · eLλt∥h∥2.
+(29)
+Proof:
+By Lemma D.2 and Taylor expansion, we have
+f( 1
+αeλtθ; x) = f(¯θinit; x) +
+
+∇f(¯θinit; x), δ
+
++ O(∥δ∥2
+2)
+= f(¯θinit; x) +
+
+∇f(¯θinit; x), δ
+
++ O(α−L) · eLλt∥δ∥2
+=
+
+∇f(¯θinit; x), δ
+
++ O(α−L) · eLλt∥δ∥2,
+which proves (28). Combining this with the L-homogeneity of qi proves (29).
+□
+Lemma D.5 ∥h(T −
+c (α); α¯θinit)∥2 = Θ(1).
+32
+
+[[p.33]]
+Published as a conference paper at ICLR 2024
+Proof:
+By
+Lemma
+D.2
+we
+have
+∥δ(T −
+c (α); α¯θinit)∥2
+=
+O(e−cL),
+so
+that
+∥h(T −
+c (α); α¯θinit)∥2 = αLe−LλT −
+c ∥δ(T −
+c (α); α¯θinit)∥2 = O(1).
+On the other hand, recall that T −
+c (α) = 1−c
+λ log α, so by (26) we have
+|si| ≤
+q
+nL(θ(T −
+c (α); α¯θinit)) = O
+
+max
+n
+e−Ω(A), λα−2(L−1)c
+o
+= O
+
+α−2(L−1)c
+
+.
+Thus, for sufficiently large α, we have
+fi(θ(T −
+c (α); α¯θinit))
+ ≥1
+2yi.
+By Lemma D.4, we have that
+1
+2yi ≤∥∇fi(¯θinit)∥2∥h∥2 + O(α−cL)∥h∥2 ⇒∥h∥2 = Ω(1)
+as desired.
+□
+Corollary D.6 limα→0
+D
+δ
+∥δ∥2
+(T −
+c (α); α¯θinit), v
+E
+= 0.
+Proof:
+By the previous lemma, we have ∥δ(T −
+c (α); α¯θinit)∥2 = Ω
+
+α−LeLλT −
+c (α)
+
+= Ω(α−cL).
+On the other hand,
+
+δ(T −
+c (α); α¯θinit), v
+
+= O
+α−2cL
+by Lemma D.3. The conclusion immedi-
+ately follows.
+□
+Theorem D.7 For any constant c ∈(0, 1), letting T −
+c (α) := 1−c
+λ log α, it holds that
+∀x ∈Rd :
+lim
+α→+∞
+f(θ(T −
+c (α); α¯θinit); x) =
+
+∇f(¯θinit; x), h∗
+ntk
+
+.
+Proof:
+By Lemmas D.4 and D.5 we have
+f(θ(T −
+c (α); α¯θinit); x)
+=
+
+∇f(¯θinit; x), h(θ(T −
+c (α); α¯θinit))
+
++ O(α−L) · eLλT −
+c (α)∥h(T −
+c (α); α¯θinit)∥2
+=
+
+∇f(¯θinit; x), h(θ(T −
+c (α); α¯θinit))
+
++ O(α−cL)
+(30)
+By Lemma D.1 we have for ∀i ∈[n],
+fi(θ(T −
+c (α); α¯θinit)) −yi
+ = O(α−2(L−1)). Since yi =
+
+∇fi(¯θinit), h∗
+ntk
+
+, we have
+lim
+α→+∞
+
+∇fi(¯θinit), h(θ(T −
+c (α); α¯θinit)) −h∗
+ntk
+
+= 0.
+(31)
+By Corollary D.6 and Lemma D.5 we have that for any direction v orthogonal to the column space
+of Φ, we have limα→+∞
+
+h(θ(T −
+c (α); α¯θinit)), v
+
+= 0. Let PΦ be the projection operator onto
+the column space of Φ, then
+lim
+α→+∞
+(I −PΦ)h(θ(T −
+c (α); α¯θinit)) = 0.
+(32)
+Combined with (31), we deduce that
+lim
+α→+∞
+
+∇fi(¯θinit), PΦh(θ(T −
+c (α); α¯θinit)) −h∗
+ntk
+
+= 0.
+The above holds for all ∇fi(¯θinit), i ∈[d], which are exactly the columns of Φ. Note also that
+h∗
+ntk also lies in the column space of Φ, so we actually have limα→+∞∥PΦh(θ(T −
+c (α); α¯θinit)) −
+h∗
+ntk∥2 = 0. Hence, we can use (32) to deduce that limα→+∞∥h(θ(T −
+c (α); α¯θinit))−h∗
+ntk∥2 = 0.
+Finally, plugging this into (30) gives the desired result.
+□
+D.2
+RICH REGIME
+Now we proceed to prove Theorem 3.10 for the rich regime. First, we derive a norm bound.
+Lemma D.8 For any constant c > 0, let T +
+c (α) := 1+c
+λ log α, then we have that
+max
+1
+λ log α≤t≤T +
+c (α)
+∥θ
+t; α¯θinit
+
+∥2 = O(1).
+33
+
+[[p.34]]
+Published as a conference paper at ICLR 2024
+Proof:
+We know from Lemmas D.1 and D.2 that
+L
+
+θ
+ 1
+λ log α; α¯θinit
+
+≤max
+ 1
+n∥y∥2
+2 exp
+
+−
+νntkA
+16n(L −1)
+
+, 16nL2∥y∥2
+2λ2
+ν2
+ntk
+
+≤O(λ2).
+Moreover, by Lemma D.2 we know that ∥θ
+ 1
+λ log α; α¯θinit
+
+∥2 = O(1), so that
+Lλ
+
+θ
+ 1
+λ log α; α¯θinit
+
+= L
+
+θ
+ 1
+λ log α; α¯θinit
+
++ λ
+2
+θ
+ 1
+λ log α; α¯θinit
+
+2
+2
+= O(λ).
+Since
+
+θ
+t; α¯θinit
+	
+t≥0 is the trajectory of GF on Lλ, we know that for ∀t ≥
+1
+λ log α, we have
+Lλ
+θ
+t; α¯θinit
+
+= O(λ) as well. This implies that ∥θ
+t; α¯θinit
+
+∥2 = O(1) as desired.
+□
+Now we prove Theorem 3.10.
+Proof:
+By Lemma C.5, we know that for t = 1
+λ log α, we have ∥θ(t; α¯θinit) −¯θinit∥2 = O(1) ⇒
+∥θ(t; α¯θinit)∥2 = O(1). Since
+Lλ
+
+θ
+ 1
+λ log α; α¯θinit
+
+−Lλ
+θ
+T +
+c (α); α¯θinit
+
+=
+Z T +
+c (α)
+1
+λ log α
+∥∇Lλ(θ(t; α¯θinit))∥2
+2dt
+and 0 ≤Lλ
+θ
+T +
+c (α); α¯θinit
+
+, Lλ
+θ
+ 1
+λ log α; α¯θinit
+
+≤O(λ) by Lemma D.1, we deduce
+that there exists tα ∈
+ 1
+λ log α, T +
+c (α)
+
+such that
+∇Lλ(θ(t; α¯θinit))
+
+2 ≤O
+√
+λ c
+λ log α
+
+=
+O(λ(log 1
+λ)−1/2).
+For
+any
+sequence
+{αk}k≥1
+with
+αk
+→
++∞,
+we
+choose
+tk
+=
+tαk.
+Let
+
+θ(tik; αik
+¯θinit) : k ≥1
+	
+be any convergent subsequence of
+
+θ(tk; αk ¯θinit) : k ≥1
+	
+, then we
+have that limk→+∞∥∇Lλ
+θ(tik; α¯θinit)
+
+∥2 = 0, i.e.,
+lim
+k→+∞
+2
+n
+X
+i=1
+si∇fi(θ(tik; αik
+¯θinit)) + λθ(tik; αik
+¯θinit)
+
+2
+= 0.
+(33)
+By the choice of {ik}k≥1 we know that
+
+θ(tik; αik
+¯θinit)
+	
+k≥1 converges to a point θ∗∈Rd, so the
+above implies that
+2
+n
+X
+i=1
+si∇fi(θ∗) + λθ∗= 0,
+thus θ∗is a KKT point of (R2), as desired.
+□
+34
+
+[[p.35]]
+Published as a conference paper at ICLR 2024
+E
+GENERALIZATION ANALYSES FOR LINEAR CLASSIFICATION
+In this section, we provide supplementary generalization analyses for the linear classification ex-
+periments in Section 3.2.3. We follow the notations in Section 3.1. Let the input distribution DX,
+and the ground-truth label y∗(x) be sign(x⊤w∗) for an unknown w∗∈Rd. For a training set
+S = (x1, . . . , xn), we define yi := y∗(xi) for all i ∈[n].
+E.1
+PRELIMINARIES
+We base our generalization analyses on Rademacher complexity.
+Definition E.1 Given a family of functions F mapping from Rd to R, the empirical Rademacher
+complexity of F for a set of samples S = (x1, . . . , xn) is defined as
+ˆRS(F) = Eσ1,...,σn∼unif{±1}
+"
+sup
+f∈F
+1
+n
+n
+X
+i=1
+σif(xi)
+#
+.
+(34)
+Rademacher complexity is useful in deriving margin-based generalization bounds for classification.
+The following bound is standard in the literature Koltchinskii and Panchenko (2002); Mohri et al.
+(2018).
+Theorem E.2 (Theorem 5.8, Mohri et al. (2018)) Let F be a family of functions mapping from
+Rd →R. q > 0. For any δ > 0, with probability at least 1 −δ over the random draw of
+S = (x1, . . . , xn) ∼Dn
+X, the following bound for the test error holds for all f ∈F:
+Ex∼DX[1[y∗(x)f(x)≤0]] ≤1
+n
+n
+X
+i=1
+1[yif(xi)≤q] + 2
+q
+ˆRS(F) + 3
+r
+log(2/δ)
+2n
+.
+(35)
+Let Fp = {x 7→⟨w, x⟩: ∥w∥p ≤1} be a family of linear functions on Rd with bounded weight
+in Lp-norm. The following theorem from Awasthi et al. (2020) bounds the empirical Rademacher
+complexity of Fp.
+Theorem E.3 (Direct Corollary of Corollary 3 in Awasthi et al. (2020)) For a set of samples
+S = (x1, . . . , xn), the empirical Rademacher complexity of F1 and F2 is bounded as
+ˆRS(F1) ≤1
+n
+p
+2 log(2d) ·
+ n
+X
+i=1
+∥xi∥2
+∞
+!1/2
+,
+(36)
+ˆRS(F2) ≤1
+n
+ n
+X
+i=1
+∥xi∥2
+2
+!1/2
+.
+(37)
+E.2
+GENERALIZATION BOUNDS FOR SPARSE LINEAR CLASSIFICATION
+Let DX be the uniform distribution on unif{±1}d. Let k = O(1) be a positive odd number. We
+draw w∗as follows: randomly draw the first k coordinates from unif{±1}k, and set all the other
+coordinates to 0.
+Theorem E.4 With probability at least 1 −δ over the random draw of the training set S =
+(x1, . . . , xn), for any linear classifier f : Rd →R, x 7→⟨w, x⟩that maximizes the L1-margin
+γ1(w) := mini∈[n]
+yi⟨w,xi⟩
+∥w∥1
+on S, the following bound for the test error holds:
+Ex∼DX[1[y∗(x)f(x)≤0]] ≤4k ·
+r
+2 log(2d)
+n
++ 3
+r
+log(2/δ)
+2n
+.
+(38)
+Proof:
+It suffices to consider the case where ∥w∥1 = 1 because rescaling w does not change
+the test error. Since w ∈arg max γ1(w), γ1(w) ≥γ1(w∗) =
+1
+k. By defintion, this implies
+35
+
+[[p.36]]
+Published as a conference paper at ICLR 2024
+yif(xi) ≥1
+k. Letting q :=
+1
+2k and applying Theorem E.2, we have
+Ex∼DX[1[y∗(x)f(x)≤0]] ≤4k · ˆRS(F1) + 3
+r
+log(2/δ)
+2n
+.
+(39)
+By Theorem E.3, ˆRS(F1) ≤1
+n
+p
+2 log(2d)·√n =
+q
+2 log(2d)
+n
+. Combining this with (41) completes
+the proof.
+□
+Theorem E.5 With probability at least 1 −δ over the random draw of the training set S =
+(x1, . . . , xn), for any linear classifier f : Rd →R, x 7→⟨w, x⟩that maximizes the L2-margin
+γ2(w) := mini∈[n]
+yi⟨w,xi⟩
+∥w∥2
+on S, the following bound for the test error holds:
+Ex∼DX[1[y∗(x)f(x)≤0]] ≤4
+r
+kd
+n + 3
+r
+log(2/δ)
+2n
+.
+(40)
+Proof:
+It suffices to consider the case where ∥w∥2 = 1 because rescaling w does not change
+the test error. Since w ∈arg max γ2(w), γ2(w) ≥γ2(w∗) =
+1
+√
+k. By defintion, this implies
+yif(xi) ≥
+1
+√
+k. Letting q :=
+1
+2
+√
+k and applying Theorem E.2, we have
+Ex∼DX[1[y∗(x)f(x)≤0]] ≤4
+√
+k · ˆRS(F2) + 3
+r
+log(2/δ)
+2n
+.
+(41)
+By Theorem E.3, ˆRS(F2) ≤1
+n ·
+√
+nd =
+q
+d
+n. Combining this with (41) completes the proof.
+□
+36
+
+[[p.37]]
+Published as a conference paper at ICLR 2024
+F
+PROOFS FOR MATRIX COMPLETION
+In this section, we give the detailed proof of results in Section 3.3.3.
+Let Ω= {xk = (ik, jk) : 1 ≤k ≤n} and we have n observations Pxk = eike⊤
+jk, 1 ≤k ≤n.
+For convenience, we use Pk to denote Pxk. Define θt = (Ut, Vt), Wt = UtU ⊤
+t −VtV ⊤
+t
+and
+fi(θ) = ⟨Wt, Pi⟩, and our goal is to minimize the function (5). Since Wt is symmetric, it is more
+convenient to replace Pi with 1
+2
+Pi + P ⊤
+i
+
+. From now on, we let Pi = 1
+2
+eiie⊤
+ji + ejie⊤
+ii
+
+.
+The key step is to show that the loss L defined in (5) satisfies the following two properties:
+Property F.1 All local minima of L are global.
+Property F.2 At any saddle point (Us, Vs) of L, there is a direction (EU, EV ) such that
+vec (EU, EV )⊤∇2L(Us, Vs)vec (EU, EV ) < 0.
+Given these two properties, we can deduce that GF with random initialization can converge to global
+minimizers almost surely.
+Theorem F.3 The function L satisfies Properties F.1 and F.2.
+Proof:
+Recall that
+L(U, V ) = 1
+n
+n
+X
+i=1
+
+Pi, UU ⊤−V V ⊤
+−y∗
+i
+2
++ λ
+2 tr(UU ⊤+ V V ⊤).
+Define
+ˆL(W ) = 1
+n
+n
+X
+i=1
+(⟨Pi, W ⟩−y∗
+i )2 + λ
+2 ∥W ∥∗,
+(42)
+then we have L(U, V ) ≥ˆL
+UU ⊤−V V ⊤
+. Since ˆL is convex, W is a global minimizer of ˆL if
+and only if
+0 ∈∂∇ˆL(W ) = 2
+n
+n
+X
+i=1
+(⟨Pi, W ⟩−y∗
+i ) Pi + λ
+2 ∂∥W ∥∗.
+(43)
+Moreover, for any W ∈Rd×d it holds that
+min
+UU ⊤−V V ⊤=W
+L(U, V ) = ˆL(W ).
+(44)
+now consider some (U∗, V∗) such that
+∇L(U∗, V∗) = 0
+and
+∇2L(U∗, V∗) ⪰0.
+To prove the theorem’s statement, we only need to show that (U∗, V∗) is a global minimizer of L.
+The subsequent proof is organized into two parts:
+Claim 1. W ∗= U∗U ⊤
+∗−V∗V ⊤
+∗is a global minimizer of ˆL.
+Proof of Claim 1: We check that the condition (43) holds at W ∗. First the first order condition imply
+that
+∇UL(U∗, V∗) =
+ 
+4
+n
+n
+X
+i=1
+(⟨Pi, W ∗⟩−y∗
+i ) Pi + λI
+!
+U∗= 0.
+(45)
+Similarly,
+ 
+−4
+n
+n
+X
+i=1
+(⟨Pi, W ∗⟩−y∗
+i ) Pi + λI
+!
+V∗= 0.
+(46)
+37
+
+[[p.38]]
+Published as a conference paper at ICLR 2024
+Second, for any E ∈Rd×d we have
+∇2
+UL(U∗, V∗)
+
+E = lim
+t→0
+1
+t (∇UL(U∗+ tE, V∗) −∇UL(U∗, V∗))
+= lim
+t→0
+1
+t
+4
+n
+n
+X
+i=1
+h D
+(U∗+ tE) (U∗+ tE)⊤−V∗V ⊤
+∗, Pi
+E
+−y∗
+i
+
+Pi(U∗+ tE)
+−(⟨Pi, W ∗⟩−y∗
+i ) PiU∗
+i
++ λE
+= 4
+n
+n
+X
+i=1
+h
+(⟨Pi, W ∗⟩−y∗
+i ) PiE + 2
+D
+U∗E⊤, Pi
+E
+PiU∗
+i
++ λE.
+(47)
+where we use
+D
+U∗E⊤+ EU ⊤
+∗, Pi
+E
+= 2
+D
+U∗E⊤, Pi
+E
+since Pi is symmetric. Similarly,
+∇2
+V L(U∗, V∗)
+
+E = 4
+n
+n
+X
+i=1
+h
+−(⟨Pi, W ∗⟩−y∗
+i ) PiE + 2
+D
+V∗E⊤, Pi
+E
+PiV∗
+i
++ λE
+(48)
+and
+∇V ∇UL(U∗, V∗)E = −8
+n
+n
+X
+i=1
+D
+V∗E⊤, Pi
+E
+PiU∗
+(49)
+Let M =
+4
+n
+Pn
+i=1 (⟨Pi, W ∗⟩−y∗
+i ) Pi. Since ∇2L(U∗, V∗) ⪰0, for any EU, EV ∈Rd×d we
+have
+0 ≤
+
+EU,
+∇2
+UL(U∗, V∗)
+
+EU
+
++
+
+EV ,
+∇2
+V L(U∗, V∗)
+
+EV
+
++ 2 ⟨EU, ∇V ∇UL(U∗, V∗)EV ⟩
+= ⟨EU, (M + λI) EU⟩+ ⟨EV , (−M + λI) EV ⟩−16
+n
+n
+X
+i=1
+D
+U∗E⊤
+U, Pi
+E D
+V∗E⊤
+V , Pi
+E
++ 8
+n
+n
+X
+i=1
+D
+V∗E⊤
+V , Pi
+E2
++
+D
+U∗E⊤
+U, Pi
+E2
+.
+(50)
+We now consider two cases:
+• max {rankU∗, rankV∗} = d. We assume WLOG that rankU∗= d, then (45) immediately
+implies that M + λI = 0. Then −M + λI = 2λI and by (46) we have V∗= 0. In this
+case, W ∗is positive semi-definite, and (43) holds since I ∈∂∥W ∗∥∗by Lemma F.4.
+• max {rankU∗, rankV∗} < d. In this case, there exists non-zero vectors a, c ∈Rd such
+that U∗a = V∗c = 0. For arbitrary vectors b, d ∈Rd, we set EU = ba⊤and EV = dc⊤
+in (50), so that
+∥a∥2b⊤(M + λI) b + ∥c∥2d⊤(λI −M) d ≥0.
+Since b, d are arbitrarily chosen, the above implies that
+M + λI ⪰0,
+and
+λI −M ⪰0.
+(51)
+Since M is symmetric, there exists an orthogonal basis {fi : i ∈[d]} of Rd and corre-
+sponding eigenvalues mi, i ∈[d] such that Mfi = mifi. We partition the set [d] into
+three subsets:
+S−= {i ∈[d] : mi = −λ} ,
+S+ = {i ∈[d] : mi = λ} ,
+S0 = [d] −S−−S+.
+Since (M + λI) U∗= 0, we have U ⊤
+∗fi = 0 for all i ∈S+ ∪S0. As a result, we can
+write
+U∗U ⊤
+∗=
+X
+i,j∈S−
+aijfif ⊤
+j ,
+aij ∈R.
+Similarly, we can write
+V∗V ⊤
+∗=
+X
+i,j∈S+
+aijfif ⊤
+j ,
+aij ∈R.
+38
+
+[[p.39]]
+Published as a conference paper at ICLR 2024
+Assume WLOG that S−= [t] and S+ = {t + 1, t + 2, · · · , s}, then Hence W ∗=
+Pt
+i,j=1 aijfif ⊤
+j −Ps
+i,j=t+1 aijfif ⊤
+j . note that the matrices (aij)i,j∈S−and (aij)i,j∈S+
+are both positive semi-definite, so there exists bi ≥0, i ∈[d] and an orthogonal basis
+{gi : i ∈[d]} such that
+t
+X
+i,j=1
+aijfif ⊤
+j =
+t
+X
+i=1
+bigig⊤
+i
+and
+s
+X
+i,j=t+1
+aijfif ⊤
+j =
+s
+X
+i=t+1
+bigig⊤
+i
+(52)
+and bi = 0 and gi = fi for i > s. now let
+G1 = (gi : i ∈[d]) ,
+G2 =
+
+(−1)I{i>t}gi : i ∈[d]
+
+,
+and
+B = diag|bi| : i ∈[d],
+then both G1 and G2 are orthonormal matrices and we have W ∗= G1BG⊤
+2 . This gives a
+singular value decomposition of W ∗. By Lemma F.4 we can write down the explicit form
+of ∂∥W ∗∥∗as follows:
+∂∥W ∗∥∗=
+(X
+i∈T
+(−1)I{i>t}gig⊤
+i + E : ∥E∥≤1 and Egi = 0, ∀i ∈T
+)
+.
+Here T = {i ∈[d] : bi̸ = 0} ⊂[s]. We choose
+E = −
+ 
+λ−1M +
+X
+i∈T
+(−1)I{i>t}gig⊤
+i
+!
+= −λ−1
+ 
+−λ
+t
+X
+i=1
+fif ⊤
+i + λ
+s
+X
+i=t+1
+fif ⊤
+i +
+X
+i>s
+mifif ⊤
+i
+!
+−
+X
+i∈T
+(−1)I{i>t}gig⊤
+i
+= −λ−1
+ 
+−λ
+t
+X
+i=1
+gig⊤
+i + λ
+s
+X
+i=t+1
+gig⊤
+i +
+X
+i>s
+migig⊤
+i
+!
+−
+X
+i∈T
+(−1)I{i>t}gig⊤
+i
+=
+X
+i∈[s]−T
+(−1)I{i>t}gig⊤
+i −λ−1 X
+i>s
+migig⊤
+i
+where the third equation holds because of the definition (52) and gi = fi when i > s.
+Since by (51) we have mi ∈[−λ, λ] for all i ∈[d], the above expression of E immediately
+implies that ∥E∥≤1. Moreover, we obviously have Egi = 0 when i ∈T (since {gi} is
+orthogonal). Hence, we have 0 ∈M + λ∂∥W ∗∥.
+To summarize, we have shown that (43) always holds at W ∗. Therefore, W ∗is a global minimizer
+of ˆL which concludes the proof of Claim 1.
+Claim 2. (U∗, V∗) solves the problem
+minimize
+∥U∥2
+F + ∥V ∥2
+F
+s.t.
+UU ⊤−V V ⊤= W ∗.
+(53)
+Proof of Claim 2. We will use the notations in the proof of Claim 1 for convenience. note that
+∥U∗∥2
+F = trU∗U ⊤
+∗=
+t
+X
+i=1
+bi
+and similarly
+∥V∗∥2
+F =
+s
+X
+i=t+1
+bi.
+Thus ∥U∗∥2
+F +∥V∗∥2
+F = Ps
+i=1 bi = ∥W ∥∗. On the other hand, for any (U, V ) satisfying UU ⊤−
+V V ⊤= W ∗, we have
+∥W ∗∥∗=
+UU ⊤−V V ⊤
+∗≤
+UU ⊤
+∗+
+V V ⊤
+∗= ∥U∥2
+F + ∥V ∥2
+F .
+39
+
+[[p.40]]
+Published as a conference paper at ICLR 2024
+Hence (U∗, V∗) is a minimizer of (53), as desired.
+We can now prove that (U∗, V∗) is a global minimizer of L, which completes the proof of Theo-
+rem F.3. Indeed, for any (U, V ) we have
+L(U, V ) ≥ˆL(UU ⊤−V V ⊤) ≥ˆL(W ∗) = L(U∗, V∗).
+The last step follows from Claim 2 and (44).
+□
+Lemma F.4 (Watson, 1992, Example 2) Let A = LΣR⊤be its singular value decomposition, then
+we have
+∂∥A∥∗=
+
+LR⊤+ E : ∥E∥≤1, L⊤E = 0 and ER = 0
+	
+.
+It is well-known that under cerntain regularity conditions on the ground-truth matrix X∗, the global
+minimizer of the convex problem (42) is close to the ground-truth X∗. Here we present a version of
+this result adapted from (Candes and Plan, 2010, Theorem 7).
+Theorem F.5 Suppose that rank(X∗) = r = O(1), X∗= VX∗ΣX∗V ⊤
+X∗is (a version of) its
+SVD, and each row of VX∗has ℓ∞-norm bounded by
+p µ
+d , then if the number of observed entries
+satisfies n ≳µ4d log2 d, then we have that ∥W ∗−X∗∥F ≲
+p
+λ∥X∗∥∗µ2 log d with probability
+≥1 −d−3.
+40

@@ -1,0 +1,40 @@
+<!-- ============ 图解 2：模加法与傅里叶电路 ============ -->
+<section class="panel" id="fig-modular" aria-labelledby="fig-modular-h">
+  <div class="panel-head">
+    <span class="panel-title" id="fig-modular-h">图解 2 · 模加法与傅里叶电路</span>
+    <span class="src-tag src-original"><span class="dot"></span>原文数据（P=113 关键频率）</span>
+    <span class="src-tag src-teach"><span class="dot"></span>教学构造（其他模数/频率）</span>
+  </div>
+  <div class="panel-body">
+    <div class="ctl-row">
+      <span class="ctl"><label for="m2-P">模数 P</label><select id="m2-P">
+        <option value="113" selected>113（Nanda 主线）</option>
+        <option value="13">13</option><option value="31">31</option><option value="97">97</option>
+        <option value="custom">自定义…</option></select>
+        <input type="number" id="m2-P-custom" min="5" max="211" value="17" hidden aria-label="自定义模数"></span>
+      <span class="ctl"><label for="m2-a">输入 a</label><input type="number" id="m2-a" min="0" value="37"></span>
+      <span class="ctl"><label for="m2-b">输入 b</label><input type="number" id="m2-b" min="0" value="89"></span>
+      <span class="ctl"><label for="m2-freq">频率组</label><select id="m2-freq"></select></span>
+      <span class="ctl"><button class="btn-mini" id="m2-prev" aria-label="上一步">← 上一步</button>
+      <button class="btn-mini" id="m2-next" aria-label="下一步">下一步 →</button>
+      <button class="btn-mini" id="m2-reset">重置</button></span>
+    </div>
+    <p class="fig-cap" id="m2-stepcap" aria-live="polite"></p>
+    <div id="m2-stage" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem"></div>
+    <div class="ctl-row" style="margin-top:0.8rem">
+      <span class="ctl"><label for="m2-verify">穷举验证（当前频率组）</label>
+      <button class="btn-mini" id="m2-verify" aria-pressed="false">运行：对所有 (a,b) 检查叠加峰值是否恰在 c=(a+b) mod P</button></span>
+      <output id="m2-verify-out" aria-live="polite"></output>
+    </div>
+    <div class="ctl-row">
+      <span class="ctl"><label for="m2-ambig">单一频率歧义演示</label>
+      <button class="btn-mini" id="m2-ambig" aria-pressed="false">开启：对比单频率 vs 五频率叠加的得分曲线</button></span>
+    </div>
+    <div id="m2-ambig-stage" hidden></div>
+  </div>
+  <div class="panel-foot">
+    P=113 的五个关键频率 k∈{14, 35, 41, 42, 52} 取自 Nanda et al. 2301.05217 §4.1（Fig. 3，文件页序 p.4–5，原文数据）。
+    其余模数下的频率组合为本站教学构造（真实训练不一定选出这些频率），用于演示算法结构本身。
+    余数表、单位圆、乘积公式与得分均由浏览器实时计算，非预渲染图片。
+  </div>
+</section>

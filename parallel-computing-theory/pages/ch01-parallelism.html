@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 1 章 并行性从哪里来 · 并行计算理论与算法</title>
+<meta name="description" content="以数组求和对照串行累加和树形归约；从任务依赖 DAG 引出工作量 W、跨度 S、关键路径、平均并行度 W/S；区分并行与并发、数据并行与任务并行。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%3E%3Cpath%20d=%27M4%204L12%2012%27%20stroke=%27%231d2733%27/%3E%3Ccircle%20cx=%274%27%20cy=%274%27%20r=%272.6%27%20fill=%27%23bf3f2b%27/%3E%3Ccircle%20cx=%2712%27%20cy=%2712%27%20r=%272.6%27%20fill=%27%23177066%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/css/main.css">
+<link rel="stylesheet" href="../assets/css/viz.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark">⫴</span> 并行计算理论与算法</a>
+    <nav class="ch-nav" data-nav aria-label="章节导航"></nav>
+    <label style="font-size:0.78rem;color:var(--ink-3);white-space:nowrap;display:inline-flex;align-items:center;gap:0.3em" title="减少动态效果">
+      <input type="checkbox" id="rm-toggle"> 减少动效
+    </label>
+  </div>
+</header>
+
+<main class="wrap">
+
+<div class="chapter-head">
+  <div class="kicker">第 01 章 · WHERE PARALLELISM COMES FROM</div>
+  <h1>并行性从哪里来</h1>
+  <div class="subtitle">同一段计算，两种依赖结构——串行累加与树形归约</div>
+  <div class="ch-meta">先修：递归、渐近分析 · 本章图解：串行 vs 树形归约 · 引用见页底</div>
+</div>
+
+<div class="toc-box prose">
+  <div class="toc-title">本章目录</div>
+  <ol>
+    <li><a href="#sec-1-1">引子：1024 个数求和要几步？</a></li>
+    <li><a href="#sec-1-2">依赖图：DAG、<span class="term" data-term="关键路径">关键路径</span>、W 与 S</a></li>
+    <li><a href="#sec-1-3">图解：串行 vs 树形</a></li>
+    <li><a href="#sec-1-4">并行 ≠ 并发；<span class="term" data-term="数据并行">数据并行</span> ≠ <span class="term" data-term="任务并行">任务并行</span></a></li>
+    <li><a href="#sec-1-5">练习</a></li>
+  </ol>
+</div>
+
+<h2 id="sec-1-1"><span class="sec-no">1.1</span>引子：1024 个数求和要几步？</h2>
+<div class="prose">
+  <p>最直接的写法 everybody 都会：<code>acc = 0; for i: acc += x[i]</code>。1024 个数，1023 次加法，<b>一步一步</b>——第 i 步必须等第 i−1 步给出 acc。这是「顺序基线」：它不丢人，它是后面一切对照的锚点。</p>
+  <p>换一种写法：把 1024 个数两两配对相加，得到 512 个和；再两两配对，256 个；……；10 轮之后只剩 1 个数。每一轮内部的 512、256、…次加法<b>互不依赖</b>，可以同时做。加法总次数还是 1023——一次没少——但「轮数」从 1023 降到 10。</p>
+  <div class="callout key">
+    <span class="callout-title">本章的核心观察</span>
+    并行没有减少「工作总量」，它减少的是「依赖链长度」。<span class="term" data-term="工作量">工作量</span> W 度量总量，<span class="term" data-term="跨度">跨度</span> S 度量依赖链。两个数一分离，「加处理器有没有用」就从直觉变成了算术（第 2 章）。
+  </div>
+</div>
+
+<h2 id="sec-1-2"><span class="sec-no">1.2</span>依赖图：DAG、关键路径、W 与 S</h2>
+<div class="prose">
+  <p>把每个基本操作画成顶点、「必须先做」画成有向边，得到<b>有向无环图</b>（DAG）。无环是「可并行」的前提：有环意味着死锁或无限等待。DAG 上：</p>
+  <ul class="tight">
+    <li><b>工作量 W</b> = 顶点数（单位成本模型）——顺序执行的总时间；</li>
+    <li><b>跨度 S</b> = 最长路径（按顶点数计）——「关键路径」，无限多处理器时的时间；</li>
+    <li><b>平均并行度</b> = W/S——粗略等于能有效利用的处理器数上限。</li>
+  </ul>
+  <p>求和的例子：串行累加是一条 1023 个顶点的链（W = S = 1023，并行度 1）；树形归约是 W = 1023、S = 10 的二叉树，并行度 ≈ 102。定义的计算规则（<sup class="src" data-src="S3"><a href="sources.html#S3">[S3]</a></sup> Def 2.1）：顺序组合时 W 与 S 都相加；并行组合时 W 相加、S 取 max——「能量守恒，时间取最慢」。</p>
+  <pre class="code"><code><span class="cm">// 树形归约（伪代码；|| 表示并行）</span>
+<span class="fn">reduce</span>(x):
+  <span class="kw">if</span> |x| = 1: <span class="kw">return</span> x[0]
+  l ← <span class="fn">reduce</span>(x[0 : |x|/2])   ||   r ← <span class="fn">reduce</span>(x[|x|/2 : |x|])
+  <span class="kw">return</span> l + r            <span class="cm">// 汇合点：等两个分支都完成</span></code></pre>
+  <p>递推式：W(n) = 2W(n/2) + O(1) → Θ(n)；S(n) = S(n/2) + O(1) → Θ(log n)。第 5 章会把这套递推练成肌肉记忆。</p>
+  <p>树形归约只要求 + 满足<b>结合律</b>（加括号方式任意），<b>不要求交换律</b>——但「谁在左谁在右」必须固定为输入顺序，否则对减法、字符串连接这类运算结果就错了（第 4 章有可切换的对照实验）。</p>
+</div>
+
+<h2 id="sec-1-3"><span class="sec-no">1.3</span>图解：串行 vs 树形</h2>
+<div class="prose">
+  <p>下面的面板把两种算法放在同一段时间轴上：先逐步走顺序累加（数依赖链），再逐轮走树形归约（数轮数）。改数组长度，看轮数按 log 增长、步数按 n 增长；统计条实时给出 W、S 与平均并行度。</p>
+</div>
+<div id="viz-reduce"></div>
+
+<h2 id="sec-1-4"><span class="sec-no">1.4</span>并行 ≠ 并发；数据并行 ≠ 任务并行</h2>
+<div class="prose">
+  <p><b>并行（parallelism）</b>是「同时执行多个计算以加速」——是性能属性；<b>并发（concurrency）</b>是「一个程序同时处理多个事务」的结构属性——并发程序可以在单核上交替执行（协作式调度），并行程序必须真的同时跑在多个执行单元上。一个单核服务器可以高并发、零并行；一台 64 核机器可以零并发（一个线程跑完再跑下一个）、高并行。</p>
+  <p><b>数据并行</b>：同一操作施加到数据的不同部分（map、树形归约、扫描）——并行度来自数据切分；<b>任务并行</b>：不同操作同时进行（fork 出一个分支做 IO、另一个分支算数值）——并行度来自任务切分。两者常混合：fork–join 的每个分支内部往往又是数据并行。本站的树形归约是数据并行的原型；第 7 章的工作窃取是任务并行的调度机制。</p>
+  <table class="data">
+    <caption>同一问题的两种切法（以「统计 10⁸ 个数中每个值的频次」为例）</caption>
+    <thead><tr><th>切法</th><th>并行度来源</th><th>典型原语</th><th>风险</th></tr></thead>
+    <tbody>
+      <tr><td>数据并行</td><td>数据分块，每块独立计数</td><td>map + 局部直方图 + 归并</td><td>块间负载不均（值分布偏斜）</td></tr>
+      <tr><td>任务并行</td><td>按值域分段，每段一个任务</td><td>fork 多个计数任务</td><td>任务粒度与窃取开销（第 7 章）</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="sec-1-5"><span class="sec-no">1.5</span>练习</h2>
+
+<div class="exercise">
+  <div class="ex-head"><span class="ex-tag">练习 1-1</span>预测轮数</div>
+  <div class="ex-body">
+    <p class="ex-q">n = 8 的树形归约需要几轮？n = 1000 呢？（向上取整）</p>
+    <div class="predict"><label>我预测 n=1000 的轮数 =</label><input type="text" id="ex11" data-answer="10"><button class="btn" data-pc-check="ex11" data-answer="10" data-pc-verdict="v11">检查</button><span class="verdict" id="v11"></span></div>
+    <details><summary>提示</summary><div class="ex-reveal">每轮元素数减半（奇数时末尾轮空，仍算一轮）。2^k ≥ n 的最小 k。</div></details>
+    <details><summary>解答</summary><div class="ex-reveal">n=8：3 轮；n=1000：⌈log₂ 1000⌉ = 10 轮。顺序累加则要 999 步。用图解输入 1000 个元素验证不了（面板上限 16），但输入 16 个：4 轮 ✓。</div></details>
+  </div>
+</div>
+
+<div class="exercise">
+  <div class="ex-head"><span class="ex-tag">练习 1-2</span>平均并行度</div>
+  <div class="ex-body">
+    <p class="ex-q">n = 16 的树形归约：W、S、W/S 各是多少？给 32 个处理器有用吗？</p>
+    <div class="predict"><label>我预测 W/S =</label><input type="text" id="ex12" data-answer="3.75|15/4"><button class="btn" data-pc-check="ex12" data-answer="3.75|15/4" data-pc-verdict="v12">检查</button><span class="verdict" id="v12"></span></div>
+    <details><summary>提示</summary><div class="ex-reveal">W = n−1；S = ⌈log₂ n⌉。</div></details>
+    <details><summary>解答</summary><div class="ex-reveal">W = 15，S = 4，W/S = 3.75。32 个处理器里最多约 4 个能同时有事做——平均并行度就是「有效处理器数」的天花板。小问题的并行度天然有限：n 越小，log n 越压不低 S。</div></details>
+  </div>
+</div>
+
+<div class="exercise">
+  <div class="ex-head"><span class="ex-tag">练习 1-3</span>概念辨析</div>
+  <div class="ex-body">
+    <p class="ex-q">判断：① 单核上交替处理 1000 个网络请求；② 4 核同时算 4 个矩阵块；③ 一个线程等 IO 时另一个线程算数。哪些是并行、哪些是并发、哪些两者都是？</p>
+    <details><summary>提示</summary><div class="ex-reveal">并行的判据：同一时刻真的有两个以上执行单元在执行计算。</div></details>
+    <details><summary>解答</summary><div class="ex-reveal">① 只并发（单核交替）；② 并行（也是并发结构）；③ 并发（重叠等待与计算）但不并行——除非两个线程真的同时在两个核上算。注意③在多核上若真同时执行则兼有并行。</div></details>
+  </div>
+</div>
+
+<div class="exercise">
+  <div class="ex-head"><span class="ex-tag">练习 1-4</span>推导</div>
+  <div class="ex-body">
+    <p class="ex-q">把树形归约改成「每轮四四归并」（4 个一组求和）：W 和 S 各变成多少？平均并行度升还是降？</p>
+    <details><summary>提示</summary><div class="ex-reveal">四四归并：每个内部节点做 3 次加法；树高变为 log₄ n。</div></details>
+    <details><summary>解答</summary><div class="ex-reveal">W 不变（Θ(n)，加法总数仍 ~n）；S = 3·log₄ n = (3/2)·log₂ n——比 1·log₂ n 大！四路归并每轮多做加法、少递归一层，净效果跨度变差、并行度 W/S 下降。这说明「更宽的树」不总是更好：宽度换来的是每轮更多的工作与更长的轮内关键路径。（真实系统里四路/八路归并常见，原因是缓存与扇出约束，而非跨度最优——第 8 章。）</div></details>
+  </div>
+</div>
+
+<h2 id="sec-1-6"><span class="sec-no">1.6</span>小结</h2>
+<div class="prose">
+  <ul class="tight">
+    <li>并行性 = 依赖结构给出的自由度；DAG 是它的形状。</li>
+    <li>W 度量总量（能量），S 度量依赖链（时间下界），W/S 度量可扩展性。</li>
+    <li>树形归约：W = Θ(n)、S = Θ(log n)——把链改造成树是并行设计的第一课。</li>
+    <li>并行与并发、数据并行与任务并行是两对不同的轴。</li>
+  </ul>
+  <p>第 2 章给「轮数」加上处理器数 p 的约束：下界、上界、以及为什么有时加处理器完全无效。</p>
+</div>
+
+<div class="callout">
+  <span class="callout-title">本章引用</span>
+  <span class="src" data-src="S8"><a href="sources.html#S8">[S8]</a></span> Hillis &amp; Steele 1986（树形求和与数据并行算法的原始表述，含 Connection Machine 实测）；
+  <span class="src" data-src="S3"><a href="sources.html#S3">[S3]</a></span> 15-210《Parallelism》Def 2.1（顺序/并行组合的 W、S 计算规则）与 Ex 2.6–2.8；
+  <span class="src" data-src="S2"><a href="sources.html#S2">[S2]</a></span> Blelloch 等《Introduction to Parallel Algorithms》§1（工作量、跨度、并行度的定义动机）。
+</div>
+
+<nav class="ch-pager" aria-label="章节上下页">
+  <a href="../index.html"><span class="pager-label">返回</span>← 首页</a>
+  <a href="ch02-limits.html" style="text-align:right"><span class="pager-label">下一页</span>第 2 章 性能边界 →</a>
+</nav>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap" style="padding:0">
+    <p style="margin:0">并行计算理论与算法 · 静态站点，离线可用 · <a href="sources.html" style="color:inherit">资料来源</a> · <a href="glossary.html" style="color:inherit">术语表</a></p>
+  </div>
+</footer>
+
+<script src="../data/sources.js"></script>
+<script src="../data/glossary.js"></script>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/stepper.js"></script>
+<script src="../assets/js/viz/shared.js"></script>
+<script src="../assets/js/algorithms/reduce.js"></script>
+<script src="../assets/js/viz/reduce-viz.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  PC.vizInit.reduce(document.getElementById("viz-reduce"));
+});
+</script>
+</body>
+</html>

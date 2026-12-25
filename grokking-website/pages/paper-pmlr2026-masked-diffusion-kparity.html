@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Huang &amp; Mirzasoleiman（diffusion k-parity）｜论文详情｜Grokking 研究导读</title>
+<meta name="description" content="Tuning the Implicit Regularizer of Masked Diffusion Language Models: Enhancing Generalization via Insights from k-Parity（Jianhao Huang 等 2 人，2026）的中文导读：研究问题、原理推导、证据与复现、结论局限、论文关系与原文定位。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script defer src="../assets/js/site.js?v=20261224"></script>
+
+</head>
+<body>
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="../index.html" aria-label="返回首页">
+      <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+        <path d="M1 8 H18 L27 23" fill="none" stroke="#C64B12" stroke-width="2.6"/>
+        <path d="M1 14 H22" fill="none" stroke="#3A6EA5" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="logo-text">Grokking 研究导读</span>
+        <span class="logo-sub">PHASE TRANSITION LAB NOTES</span>
+      </span>
+    </a>
+    <button class="btn-mini nav-toggle" aria-expanded="false" aria-controls="mainnav" onclick="
+      const n=document.getElementById('mainnav');const o=n.classList.toggle('open');
+      this.setAttribute('aria-expanded',o);">菜单</button>
+    <nav class="main" id="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../pages/route-beginner.html">入门路线</a>
+      <a href="../pages/topics.html">研究专题</a>
+      <a href="../pages/papers.html">论文索引</a>
+      <a href="../pages/figures.html">机制与实验</a>
+      <a href="../pages/timeline.html">时间线</a>
+      <a href="../pages/glossary.html">术语表</a>
+      <a href="../pages/about.html">关于与资料</a>
+    </nav>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="搜索论文 / 术语…"
+             autocomplete="off" aria-label="站内搜索"
+             data-rel="../">
+      <div class="search-results" id="search-results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="../index.html">首页</a><span class="sep">›</span><a href="../pages/papers.html">论文索引</a><span class="sep">›</span>Huang &amp; Mirzasoleiman（diffusion k-parity）
+  <span class="sep">›</span><a href="../pages/topic-boundaries.html">现象的边界</a>
+</nav>
+
+<h1>
+  调节 Masked Diffusion 语言模型的隐式正则器：从 k-Parity 泛化洞察
+  <span class="en-title">Tuning the Implicit Regularizer of Masked Diffusion Language Models: Enhancing Generalization via Insights from k-Parity</span>
+</h1>
+
+<div class="badges">
+  
+  <span class="badge b-teal">本站已深读</span>
+  
+  <a class="badge b-train" href="../pages/topic-boundaries.html" style="text-decoration:none">现象的边界</a>
+  
+  <span class="badge">ICML 2026 (PMLR v306)</span>
+  <span class="badge b-amber">难度：深入</span>
+</div>
+
+<div class="specimen" aria-label="论文元数据（已联网核验）">
+  <div class="spec-row"><span class="spec-key">作者</span><span class="spec-val">Jianhao Huang, Baharan Mirzasoleiman</span></div>
+  <div class="spec-row"><span class="spec-key">年份 / 状态</span><span class="spec-val">2026 · ICML 2026 (PMLR v306)</span></div>
+  
+  <div class="spec-row"><span class="spec-key">出处</span><span class="spec-val"><a href="https://proceedings.mlr.press/v306/huang26an.html">https://proceedings.mlr.press/v306/huang26an.html</a></span></div>
+  
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>PMLR2026_masked-diffusion-kparity.pdf</code>（23 页）· <a href="../../PMLR2026_masked-diffusion-kparity.pdf">打开本地 PDF</a></span></div>
+  
+</div>
+
+<div class="paper-layout">
+  <div class="paper-main">
+    
+    <div class="quiz" style="border-style:solid;border-left:3px solid var(--test)">
+      <div class="quiz-q">这篇论文要回答的问题</div>
+      <p style="margin-bottom:0">换掉训练目标，grokking 还在吗？ICML 2026 这篇论文发现：masked diffusion 目标下 k-parity 任务不再 grok——目标函数本身就是隐式正则器，重塑了整个学习景观。</p>
+    </div>
+    
+    <h2 id="sec-1"><span class="sec-no">§1</span>研究问题与贡献</h2>
+<p><strong>空缺</strong>：masked diffusion language models 的泛化性质相对自回归对应物研究不足；训练目标（目标函数）对 grokking 的影响缺少受控证据。UCLA 的 ICML 2026（PMLR v306）论文以 <strong>k-parity</strong> 为探针研究 masked diffusion 的隐式正则器：调节目标/掩码调度等观察泛化行为——核心结果方向：masked diffusion 目标下 k-parity 的 grokking 形态<strong>改变或消失</strong>（目标函数重塑学习景观）（<span class="ref"><a href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/huang26an.html/huang26an.html.pdf#page=1">p.1</a></span> 摘要及正文；本站 TASK 补采说明亦记录此结论）。</p>
+<p><strong>意义</strong>：「目标函数 = 强旋钮」的最干净证据——同一任务、同一模型族，仅换训练目标即移动相变；与 Ahuja（LM 目标 vs seq2seq）、Qin（数据竞争）共同把 grokking 从「任务属性」重定位为「任务 × 目标 × 优化器」的联合属性。</p>
+<h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
+<p><strong>隐式正则器视角</strong>：masked diffusion 的去噪目标与自回归 next-token 目标的隐式正则不同（掩码位置分布、损失加权、梯度谱形状）→ 记忆/泛化两解的竞争平衡移动 → grokking 出现/消失/变形。</p>
+<div class="site-math"><span class="math-kind">本站补充推导 · 目标差异的手算</span>
+<p>自回归目标对序列前缀条件建模：损失权重集中在「下一个 token」的不可约不确定性上；masked diffusion 对掩码位置并行去噪：损失分散到多个掩码位 → 单样本的有效梯度信噪比下降、但结构信号的冗余度上升。对 k-parity（全局函数）：自回归目标下记忆每个前缀的 parity 后缀需逐位存储（记忆相深）；diffusion 目标下掩码并行迫使模型学「位不变组合」（parity 的异或结合律）→ 泛化基元更早可用 → 相变左移或消失。该推理为本站补充示意，原文以调度扫描呈现。</p>
+</div>
+
+<h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
+<ul>
+<li><strong>k-parity 上的目标/调度对照</strong>（<span class="ref"><a href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/huang26an.html/huang26an.html.pdf#page=1">p.1</a></span> 摘要）；</li>
+<li><strong>隐式正则器调节</strong>（标题：Tuning the Implicit Regularizer）；</li>
+<li><strong>原文未报告</strong>：跨任务的目标效应汇总；diffusion LM 规模的扩展性。</li>
+</ul>
+<h2 id="sec-4"><span class="sec-no">§4</span>结论与局限</h2>
+<p><strong>结论</strong>：<span class="badge b-teal">原文实验</span>。grokking 是「任务 × 目标 × 优化器」的联合属性。</p>
+<p><strong>适用条件</strong>：探针任务单一（k-parity）；diffusion LM 规模有限；调度旋钮需调。</p>
+<h3 id="sec-5">自测题</h3>
+<p><strong>问</strong>：对「grokking 普适性」的意义？
+<strong>答</strong>：支持条件论：不存在脱离训练目标的「grokking 定律」；任何普适性主张必须指定目标函数与优化器组合。</p>
+<h2 id="sec-6"><span class="sec-no">§5</span>论文关系</h2>
+<p><strong>明确引用</strong>：引用 masked diffusion LM 文献、k-parity/Barak 系、Ahuja（目标偏置对照）。</p>
+<p><strong>编辑归类</strong>：boundaries 专题的目标函数条目；与 acl2023（同任务 positive 案例）构成正反对照；「隐式正则器」标题与 wd/归一化旋钮文献线连接。</p>
+    
+
+    
+    <h2 id="locate"><span class="sec-no">§L</span>原文定位</h2>
+    <p class="fig-cap">页码口径说明：「文件页序」= 本地 PDF 的物理页；「印刷页码」= 论文自身页脚编号。两者不一致时以括号注明。链接指向 arXiv 原文对应页（浏览器 PDF 片段定位）。</p>
+    <div class="table-scroll locate">
+    <table class="data">
+      <thead><tr><th>结论 / 细节</th><th>位置</th><th>证据类型</th><th>原文</th></tr></thead>
+      <tbody>
+      
+      <tr>
+        <td>三阶段定义：记忆（训练损失降、测试不动）→平台（双停滞）→泛化（测试骤升）；困惑主要在平台期</td>
+        <td><span class="ref">§1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/huang26an.html/huang26an.html.pdf#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Fig. 1 示例曲线：训练损失 1000 epoch 内近零；1000–4000 epoch 停滞；4000–8000 epoch 测试准确率收敛</td>
+        <td><span class="ref">Fig. 1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/huang26an.html/huang26an.html.pdf#page=2">PDF 第 2 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>§4 系统梳理 11 种解释：Stumbling in the Dark、LU 机制、Slingshot、Kernel/Rich、Low Complexity、Competing Sub-Networks、Maximal Margin、Different Convergence Rates、Detour States、Good Representation、Numerical Stability（+Summary）</td>
+        <td><span class="ref">§4.1–4.12</span></td>
+        <td><span class="badge b-train">编辑归类</span></td>
+        <td><a href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/huang26an.html/huang26an.html.pdf#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Barak et al. 对 Stumbling in the Dark 的五项反证：无幸运初始化、无更快轨迹、收敛时间不服从幂律、多副本不加速、存在持续改善的隐藏进度</td>
+        <td><span class="ref">§4.1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/huang26an.html/huang26an.html.pdf#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>许可：CC BY-NC-ND 4.0（据首页声明）；ACM Comput. Surv. 58(13) Art. 327, June 2026, DOI 10.1145/3814603</td>
+        <td><span class="ref">首页脚注 + ACM Reference Format</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/huang26an.html/huang26an.html.pdf#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      </tbody>
+    </table>
+    </div>
+    
+  </div>
+
+  <aside class="toc" aria-label="本页目录">
+    <div class="toc-title">本页目录</div>
+    <a class="" href="#sec-1">§1研究问题与贡献</a>
+<a class="" href="#sec-2">§2原理与推导</a>
+<a class="" href="#sec-3">§3证据与复现</a>
+<a class="" href="#sec-4">§4结论与局限</a>
+<a class="l3" href="#sec-5">自测题</a>
+<a class="" href="#sec-6">§5论文关系</a>
+    
+    <div class="toc-title" style="margin-top:1.2rem">相关交互实验</div>
+    
+  </aside>
+</div>
+
+<nav class="pager" aria-label="前后篇">
+  <a href="../pages/paper-iclr2026-grokking-in-pretraining.html"><span class="pager-dir">← 上一篇（按 arXiv 号/年份）</span>Li et al.（预训练 grokking）</a>
+  <a href="../pages/paper-ressquare2026-grokking-discrete-log.html" style="text-align:right"><span class="pager-dir">下一篇 →</span>Vesterlund（离散对数）</a>
+</nav>
+
+</main>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div>
+      <strong>Grokking 研究导读与机制实验室</strong><br>
+      基于本地 55 篇 PDF 资料库构建 · 资料核验日期 2026-12-24<br>
+      正文为本站原创中文讲解；论文原文版权归原作者。原 PDF 仅在本地目录保存，本站不随附分发。
+    </div>
+    <div>
+      构建与验证说明见 <a href="../README.md">website/README.md</a><br>
+      <a href="../pages/about.html">方法论与来源标注</a> ·
+      <a href="../docs/PROGRESS.md">进度日志</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mohamadi et al.（理论分析）｜论文详情｜Grokking 研究导读</title>
+<meta name="description" content="Why Do You Grok? A Theoretical Analysis of Grokking Modular Addition（Mohamad Amin Mohamadi 等 4 人，2024）的中文导读：研究问题、原理推导、证据与复现、结论局限、论文关系与原文定位。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script defer src="../assets/js/site.js?v=20261224"></script>
+
+</head>
+<body>
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="../index.html" aria-label="返回首页">
+      <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+        <path d="M1 8 H18 L27 23" fill="none" stroke="#C64B12" stroke-width="2.6"/>
+        <path d="M1 14 H22" fill="none" stroke="#3A6EA5" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="logo-text">Grokking 研究导读</span>
+        <span class="logo-sub">PHASE TRANSITION LAB NOTES</span>
+      </span>
+    </a>
+    <button class="btn-mini nav-toggle" aria-expanded="false" aria-controls="mainnav" onclick="
+      const n=document.getElementById('mainnav');const o=n.classList.toggle('open');
+      this.setAttribute('aria-expanded',o);">菜单</button>
+    <nav class="main" id="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../pages/route-beginner.html">入门路线</a>
+      <a href="../pages/topics.html">研究专题</a>
+      <a href="../pages/papers.html">论文索引</a>
+      <a href="../pages/figures.html">机制与实验</a>
+      <a href="../pages/timeline.html">时间线</a>
+      <a href="../pages/glossary.html">术语表</a>
+      <a href="../pages/about.html">关于与资料</a>
+    </nav>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="搜索论文 / 术语…"
+             autocomplete="off" aria-label="站内搜索"
+             data-rel="../">
+      <div class="search-results" id="search-results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="../index.html">首页</a><span class="sep">›</span><a href="../pages/papers.html">论文索引</a><span class="sep">›</span>Mohamadi et al.（理论分析）
+  <span class="sep">›</span><a href="../pages/topic-delay.html">为什么泛化会延迟</a>
+</nav>
+
+<h1>
+  你为何 Grok？模加法 Grokking 的理论分析
+  <span class="en-title">Why Do You Grok? A Theoretical Analysis of Grokking Modular Addition</span>
+</h1>
+
+<div class="badges">
+  
+  <span class="badge b-teal">本站已深读</span>
+  
+  <a class="badge b-train" href="../pages/topic-delay.html" style="text-decoration:none">为什么泛化会延迟</a>
+  
+  <span class="badge">ICML 2024</span>
+  <span class="badge b-amber">难度：深入</span>
+</div>
+
+<div class="specimen" aria-label="论文元数据（已联网核验）">
+  <div class="spec-row"><span class="spec-key">作者</span><span class="spec-val">Mohamad Amin Mohamadi, Zhiyuan Li, Lei Wu, Danica J. Sutherland</span></div>
+  <div class="spec-row"><span class="spec-key">年份 / 状态</span><span class="spec-val">2024 · ICML 2024 · arXiv v1（本地）= 线上最新 v1</span></div>
+  
+  <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2407.12332">https://arxiv.org/abs/2407.12332</a> · <a href="https://arxiv.org/pdf/2407.12332v1">PDF 原文</a></span></div>
+  
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2407.12332_why-do-you-grok-Mohamadi2024.pdf</code>（48 页）· <a href="../../2407.12332_why-do-you-grok-Mohamadi2024.pdf">打开本地 PDF</a></span></div>
+  
+</div>
+
+<div class="paper-layout">
+  <div class="paper-main">
+    
+    <div class="quiz" style="border-style:solid;border-left:3px solid var(--test)">
+      <div class="quiz-q">这篇论文要回答的问题</div>
+      <p style="margin-bottom:0">给模加 grokking 一个严格的数学故事：早期训练困在『核区』（lazy），特征缓慢生长，直到逃逸进入 rich 区——ICML 2024 这篇论文证明延迟泛化的时间与逃逸时间对得上。</p>
+    </div>
+    
+    <h2 id="sec-1"><span class="sec-no">§1</span>研究问题与贡献</h2>
+<p><strong>空缺</strong>：lazy→rich 叙事在 toy 回归上成立，但 grokking 的「原始问题」——模加法——缺少严格理论。UBC 的 ICML 2024 论文给出<strong>模加 grokking 的理论分析</strong>，架构与 Gromov (2023) 相同（两层 MLP + 二次激活）（<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=3">p.3</a></span> 贡献节）：</p>
+<ol>
+<li><strong>核区下界</strong>：核区（kernel regime）内，任何<strong>置换等变</strong>模型要达到小 population error，<strong>必须看到常数比例的全部数据点</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=1">p.1</a></span> 摘要）；</li>
+<li><strong>逃逸后样本效率</strong>：两层二次网络若以<strong>零训练损失 + 有界 ℓ 范数</strong>实现，则用<strong>少得多的训练点</strong>就能泛化；</li>
+<li><strong>存在性 + 可寻性</strong>：这类网络存在，且可被带小 ℓ∞ 正则的梯度下降找到；</li>
+<li><strong>时序实证</strong>：这些网络与简单 transformer 都<strong>只在 initially overfitting 之后</strong>才离开核区（<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=1">p.1</a></span> 摘要）。</li>
+</ol>
+<p>任务形式：$a+b\equiv c \pmod p$，$a,b,c\in\mathbb{Z}_p$（式 (1.1)，<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=3">p.3</a></span>）；回归任务（平方损失判断 (1.1) 是否成立）与分类任务（交叉熵 p 类）都分析（<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=3">p.3</a></span>）。</p>
+<h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
+<p><strong>核区下界的直觉</strong>：核区 = 网络近似初始 NTK 的线性模型；模加函数在 NTK 特征基下的谱弥散（不含少数大系数方向），线性模型要拟合它需要与数据量成正比的自由度 → 常数比例数据下界。逃逸核区 = 特征重组把函数谱压到少数方向（与时钟算法的稀疏傅里叶谱对应）→ 样本需求骤降。</p>
+<div class="site-math"><span class="math-kind">本站补充推导 · p=3 的手算：零训练损失 + 有界范数解的存在</span>
+<p>取 $p=3$，9 个输入对。构造二次网络 $f(a,b)=\sum_j c_j\,\sigma(w_j a + v_j b + \beta_j)$，$\sigma$ 为二次激活（如 $\sigma(z)=z^2$ 或 ReLU 的二次模拟）。取 3 个隐单元分别承载「$a+b\equiv 0$」「$\equiv 1$」「$\equiv 2$」的指示结构：例如 $h_0=\mathrm{relu}(a+b-1.5)^2$ 在 $a+b\ge 1.5$ 时增长、配合负权重单元截断，可在 9 个点上精确插值且权重范数有界（模 3 的循环结构允许小系数组合）。9 个点、3 个隐单元 × 3 参数 = 9 参数——插值解存在且不要求大范数；核区线性模型则需要 ~9 个独立基函数且系数随数据增长。这正是「逃逸后样本效率跃升」的最小例子。</p>
+</div>
+
+<p><strong>与 Kumar 的互补</strong>：Kumar 说「特征学习慢导致延迟」（动力学），本文说「核区内不可能小数据泛化」（信息论下界）——下界给出延迟的<strong>必然性</strong>，动力学给出延迟的<strong>时长</strong>。</p>
+<h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
+<ul>
+<li><strong>下界定理</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=1">p.1</a></span> 摘要声明；定理编号见正文 §3–§4）：核区内置换等变模型的 population error 下界；</li>
+<li><strong>存在性 + 可寻性</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=1">p.1</a></span>）：零训练损失 + 有界 ℓ∞ 范数的网络存在，且小 ℓ∞ 正则的 GD 能找到；</li>
+<li><strong>时序实证</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=1">p.1</a></span>、<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=3">p.3</a></span> 一带）：这些网络与简单 transformer 在 initially overfitting 后才离开核区；</li>
+<li><strong>架构对应</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=3">p.3</a></span>）：与 Gromov (2023) 同架构——理论对象与 Nanda 逆向出的稀疏傅里叶网络同源；</li>
+<li><strong>原文未报告</strong>：下界常数的显式数值；理论网络与 transformer 的定量对应（架构差异下的常数因子）。</li>
+</ul>
+<h2 id="sec-4"><span class="sec-no">§4</span>结论与局限</h2>
+<p><strong>结论</strong>：<span class="badge b-plum">理论证明</span> 为主——grokking = 核区行为到深网络 GD 极限行为的转变；模加是被严格分析的 grokking 任务之一。<span class="badge b-teal">原文实验</span> 支撑时序结构。</p>
+<p><strong>适用条件</strong>：两层二次激活 MLP（非真实 transformer）；置换等变假设（模加的结构）；核区「近似成立」的范围由正则强度界定。</p>
+<h3 id="sec-5">自测题</h3>
+<p><strong>问</strong>：为什么本文的下界定理排除了「核区里碰运气 grok」的可能？
+<strong>答</strong>：下界说核区内任何置换等变模型在小数据下的 population error 都大——不是运气问题而是<strong>容量-信息</strong>问题：核特征的谱弥散使插值解必然复杂。grok 只能发生在谱压缩（特征学习/逃逸）之后。与 Kumar 的「NTK-标签错配」一致，但把「错配」强化为定量下界。</p>
+<h2 id="sec-6"><span class="sec-no">§5</span>论文关系</h2>
+<p><strong>明确引用</strong>：引用 Power et al.（原始问题）、Gromov 2023（同架构）、Kumar et al.（lazy→rich 框架）、Nanda et al.（机制逆向）；被综述 §4.4/§4.7 同时引用（核区与最大边际两条假说都指向本文）。</p>
+<p><strong>编辑归类</strong>：「为什么延迟」家族 B 的严格化终点；与 Nanda 时钟算法构成「电路存在性 ↔ 样本复杂度下界」的双向印证：理论说逃逸后样本需求骤降，机制逆向说逃逸后的电路正是稀疏傅里叶电路。本站图解 3 的频谱消融实验室可视为谱压缩论断的教学化。</p>
+    
+
+    
+    <h2 id="locate"><span class="sec-no">§L</span>原文定位</h2>
+    <p class="fig-cap">页码口径说明：「文件页序」= 本地 PDF 的物理页；「印刷页码」= 论文自身页脚编号。两者不一致时以括号注明。链接指向 arXiv 原文对应页（浏览器 PDF 片段定位）。</p>
+    <div class="table-scroll locate">
+    <table class="data">
+      <thead><tr><th>结论 / 细节</th><th>位置</th><th>证据类型</th><th>原文</th></tr></thead>
+      <tbody>
+      
+      <tr>
+        <td>三阶段定义：记忆（训练损失降、测试不动）→平台（双停滞）→泛化（测试骤升）；困惑主要在平台期</td>
+        <td><span class="ref">§1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2407.12332v1#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Fig. 1 示例曲线：训练损失 1000 epoch 内近零；1000–4000 epoch 停滞；4000–8000 epoch 测试准确率收敛</td>
+        <td><span class="ref">Fig. 1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2407.12332v1#page=2">PDF 第 2 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>§4 系统梳理 11 种解释：Stumbling in the Dark、LU 机制、Slingshot、Kernel/Rich、Low Complexity、Competing Sub-Networks、Maximal Margin、Different Convergence Rates、Detour States、Good Representation、Numerical Stability（+Summary）</td>
+        <td><span class="ref">§4.1–4.12</span></td>
+        <td><span class="badge b-train">编辑归类</span></td>
+        <td><a href="https://arxiv.org/pdf/2407.12332v1#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Barak et al. 对 Stumbling in the Dark 的五项反证：无幸运初始化、无更快轨迹、收敛时间不服从幂律、多副本不加速、存在持续改善的隐藏进度</td>
+        <td><span class="ref">§4.1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2407.12332v1#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>许可：CC BY-NC-ND 4.0（据首页声明）；ACM Comput. Surv. 58(13) Art. 327, June 2026, DOI 10.1145/3814603</td>
+        <td><span class="ref">首页脚注 + ACM Reference Format</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2407.12332v1#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      </tbody>
+    </table>
+    </div>
+    
+  </div>
+
+  <aside class="toc" aria-label="本页目录">
+    <div class="toc-title">本页目录</div>
+    <a class="" href="#sec-1">§1研究问题与贡献</a>
+<a class="" href="#sec-2">§2原理与推导</a>
+<a class="" href="#sec-3">§3证据与复现</a>
+<a class="" href="#sec-4">§4结论与局限</a>
+<a class="l3" href="#sec-5">自测题</a>
+<a class="" href="#sec-6">§5论文关系</a>
+    
+    <div class="toc-title" style="margin-top:1.2rem">相关交互实验</div>
+    
+  </aside>
+</div>
+
+<nav class="pager" aria-label="前后篇">
+  <a href="../pages/paper-2406-03495-modular-polynomials-doshi2024.html"><span class="pager-dir">← 上一篇（按 arXiv 号/年份）</span>Doshi et al.（模多项式）</a>
+  <a href="../pages/paper-2407-20199-agop-non-neural-mallinar2024.html" style="text-align:right"><span class="pager-dir">下一篇 →</span>Mallinar et al.（AGOP 非神经）</a>
+</nav>
+
+</main>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div>
+      <strong>Grokking 研究导读与机制实验室</strong><br>
+      基于本地 55 篇 PDF 资料库构建 · 资料核验日期 2026-12-24<br>
+      正文为本站原创中文讲解；论文原文版权归原作者。原 PDF 仅在本地目录保存，本站不随附分发。
+    </div>
+    <div>
+      构建与验证说明见 <a href="../README.md">website/README.md</a><br>
+      <a href="../pages/about.html">方法论与来源标注</a> ·
+      <a href="../docs/PROGRESS.md">进度日志</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

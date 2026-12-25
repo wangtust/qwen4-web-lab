@@ -1,0 +1,1351 @@
+{
+ "2201-02177-grokking-origin-power2022": [
+  {
+   "claim": "经典 grokking 曲线：模除 mod 97、50% 数据；训练准确率 <10³ 步近完美，~10⁵ 步前几乎无泛化证据，~10⁶ 步验证准确率才达训练水平",
+   "where": "Fig. 1（左），§1",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 1
+  },
+  {
+   "claim": "25–30% 数据附近，训练数据每减少 1%，达到 99% 验证准确率的中位步数增加 40–50%（7 个种子）",
+   "where": "§3.1.1",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 3
+  },
+  {
+   "claim": "x+y mod (p−1) 与 x·y mod p（p 素数）对网络不可区分（原根表示）；对称运算比相近的非对称运算需更少数据",
+   "where": "§3.2",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 3
+  },
+  {
+   "claim": "权重衰减使所需样本比多数其他干预少一半以上；向初始化的衰减略逊于向零；学习率需 Tuned 在约 1 个数量级窗口内",
+   "where": "§3.3 + Fig. 2 左",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 4
+  },
+  {
+   "claim": "模型：2 层 decoder-only transformer，宽 128，4 头，~4·10⁵ 非嵌入参数；AdamW lr=1e-3、wd=1、β₂=0.98、warmup 10、minibatch 512、预算 10⁵ 步；Fig.1 实验用 10⁶ 步且无 wd",
+   "where": "附录 A.1.2",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 6
+  },
+  {
+   "claim": "验证损失从 10² 升到 ~10⁵ 步才开始第二次下降（双下降的 loss 形态）",
+   "where": "Fig. 4 + 附录 A.2",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 7
+  },
+  {
+   "claim": "与双下降的区分：第二次下降发生在训练损失早已很小之后（部分实验数万 epoch），且准确率无非单调行为",
+   "where": "附录 A.3",
+   "evidence": "作者假说",
+   "badge_class": "b-amber",
+   "page": 9
+  },
+  {
+   "claim": "离群点实验：k≤1000 个随机标签离群点对数据效率影响不大；所有实验最终都达 100% 训练准确率",
+   "where": "附录 A.4 + Fig. 6",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 9
+  },
+  {
+   "claim": "sharpness 与验证准确率的 Spearman 相关 −0.79548（p<0.000014，S₅ 复合任务）——grok 可能只发生在更平坦区域（初步证据）",
+   "where": "附录 A.5 + Fig. 7",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 10
+  },
+  {
+   "claim": "t-SNE：模加输出层权重呈圆形拓扑（加 8 的『数线』）；S₅ 呈子群 ⟨(0,3)(1,4),(1,2)(3,4)⟩ 陪集簇",
+   "where": "§3.4 + Fig. 3",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 4
+  }
+ ],
+ "2301-05217-progress-measures-mechinterp-nanda2023": [
+  {
+   "claim": "主线设定：模加 mod 113、30% 数据、1 层 ReLU transformer（d=128、4 头、MLP 512、无 LayerNorm、不共享嵌入）、AdamW 全批量 lr=1e-3、λ=1、40,000 epoch；~10⁴ epoch 后泛化",
+   "where": "§3 + Fig. 2",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 3
+  },
+  {
+   "claim": "时钟算法（傅里叶乘法）：嵌入→稀疏关键频率的正余弦；三角恒等式合成 w_k(a+b)；W_L 读出 cos(w_k(a+b−c)) 并对 k 求和，在 c*=(a+b) mod P 相长干涉",
+   "where": "§3.1 + Fig. 1",
+   "evidence": "作者假说",
+   "badge_class": "b-amber",
+   "page": 3
+  },
+  {
+   "claim": "嵌入矩阵在傅里叶基下仅 6 个频率显著，其中 5 个为关键频率 k∈{14,35,41,42,52}（P=113）",
+   "where": "§4.1 + Fig. 3",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 4
+  },
+  {
+   "claim": "W_L≈Σ_k cos(w_k)u_kᵀ+sin(w_k)v_kᵀ（秩 10），残差 Frobenius 范数 <0.55%；u_kᵀMLP、v_kᵀMLP 与 cos/sin(w_k(a+b)) 的 FVE 93–98%（Table 1）；logits 用 5 项 cos(w_k(a+b−c)) 拟合解释 95% 方差，损失从 2.4·10⁻⁷ 改善到 4.7·10⁻⁸",
+   "where": "§4.2 + Table 1",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 5
+  },
+  {
+   "claim": "512 个 MLP 神经元中 433 个（84.6%）被单频率的二次多项式解释 >85% 方差",
+   "where": "§4.3 + Fig. 5",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 6
+  },
+  {
+   "claim": "消融：433 神经元替换为多项式损失仅 +3%；限制到关键频率分量损失改善 77%；挖掉全部非关键频率损失改善 70%（至 7.24·10⁻⁸）；挖掉任一关键频率损失显著上升；投影到 10 方向损失降 50%，投影到零空间损失 5.27（差于均匀）",
+   "where": "§4.4 + Fig. 6",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 7
+  },
+  {
+   "claim": "进度度量定义：restricted loss（只留常数项+关键频率 20 分量）；excluded loss（训练集上挖掉关键频率）；另用 W_E/W_L 傅里叶分量的 Gini 系数与权重平方和",
+   "where": "§5.1",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 8
+  },
+  {
+   "claim": "三阶段：记忆 0–1.4k epoch；电路形成 1.4k–9.4k（excluded loss 升、restricted loss 降、测试不动）；清理 9.4k–14k（测试损失骤降、Gini 陡升、权重范数陡降）。grok 跳变发生在清理阶段，电路早已形成",
+   "where": "§5.2 + Fig. 7",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 9
+  },
+  {
+   "claim": "λ=0 时不 grok（excluded loss 不升，电路不形成）；λ=0.3/1.0/3.0 分别约 3k/5–10k/20k epoch grok——原文文字称『wd 越大 grok 越快』，与数字方向相反，本站标注原文内部矛盾",
+   "where": "附录 D.1 + Fig. 26/27",
+   "evidence": "待核实",
+   "badge_class": "",
+   "page": 26
+  },
+  {
+   "claim": "数据比例影响：数据足够多时训练/测试损失不再分离；40–80% 数据下关键频率组合因模型而异（Table 5 区域）",
+   "where": "§5.3 + 附录 C.2",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 9
+  },
+  {
+   "claim": "单频率 cos(2kπx/P) 在 x=0 mod P 外还有接近 1 的次峰；5 个关键频率叠加才构造出显著尖锐的峰（歧义消除）",
+   "where": "附录 B + Fig. 8",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 14
+  },
+  {
+   "claim": "局限（作者自述）：分析需大量人工；进度度量特定于小网络单一任务；缺乏事前预测相变时刻的一般临界性概念",
+   "where": "§6",
+   "evidence": "作者假说",
+   "badge_class": "b-amber",
+   "page": 9
+  }
+ ],
+ "2306-17844-clock-and-pizza-zhong2023": [
+  {
+   "claim": "模加 mod 59；模型 A=1 层 ReLU transformer+常数注意力（≈MLP），模型 B=标准 1 层 transformer；两者嵌入通常都呈圆形（前两个主平面）",
+   "where": "§2 Setup + §2.1",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 2
+  },
+  {
+   "claim": "Clock 违反证据一（模型 A）：梯度对称——Clock 的 logit 含乘法、梯度一般不对称，而 A 的 ∇Ea Q=∇Eb Q；B 一般不对称",
+   "where": "§2.2 + Fig. 2",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 3
+  },
+  {
+   "claim": "Pizza 算法：E_ab=(E_a+E_b)/2；固定 c 时所有 a+b=c 的样本中点共线，形成 2p 个镜像披萨角；只需绝对值非线性；Q_pizza=|cos(w_k(a−b)/2)|·cos(w_k(a+b−c))",
+   "where": "§3.1 + Fig. 1",
+   "evidence": "作者假说",
+   "badge_class": "b-amber",
+   "page": 4
+  },
+  {
+   "claim": "Pizza 证据：模型 A 的正确 logit 强烈依赖 a−b（Clock 不依赖）；圆隔离后 A 前两主成分准确率 32.8%、前六 91.4%；B 前六主成分 100%",
+   "where": "§2.3 + §3.2–3.3 + Fig. 3/4/5",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 4
+  },
+  {
+   "claim": "圆隔离后公式拟合：Pizza 公式 FVE ~99.2–99.3% vs Clock ~75.4–75.6%（三个圆，Table 2）",
+   "where": "§3.3 + Table 2",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 6
+  },
+  {
+   "claim": "对径对失败模式：a、b 对径时 E_ab→原点无法分类；『伴随披萨』δ₁=2δ₂ (mod p) 补偿；伴随披萨 #4/#5/#6 单独准确率仅 16.7%（被陪伴的 #1/#2/#3 达 99.7%），权重衰减下被剪枝——彩票_tickets 式形成+剪枝的猜想",
+   "where": "§3.4 + 脚注 2",
+   "evidence": "作者假说",
+   "badge_class": "b-amber",
+   "page": 6
+  },
+  {
+   "claim": "判别指标：梯度对称性 sg（A=99.37%、B=33.36%）；距离无关性 q（A=0.17、B=0.85）；Pizza q∈[0,0.4]、Clock q∈[0.4,1]；冲突时以 q 为决定性",
+   "where": "§4.1 + Def. 4.1/4.2",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 7
+  },
+  {
+   "claim": "算法相图：注意力率 α 插值 M'=αM+(1−α)J；宽 128 时 α 越高越 Clock；相界随宽度近似线性上移；2–4 层类似；存在混合算法与非圆形算法（深层、低 α 更多）",
+   "where": "§4.2 + Fig. 7/11",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 8
+  },
+  {
+   "claim": "原文瑕疵：§4 开头一句把 Model A/B 与 Clock/Pizza 对应关系写反（与 §2–§3、Fig. 4/5 图注矛盾：A=Pizza、B=Clock）；本站按图注与正文证据呈现",
+   "where": "§4 首段 vs Fig. 4/5",
+   "evidence": "待核实",
+   "badge_class": "",
+   "page": 7
+  },
+  {
+   "claim": "训练细节：双向 transformer，p=59，80/20 划分（3481 对），AdamW lr=1e-3、wd=2，全批量 20,000 epoch，剔除未达 100% 验证准确率的 run；226 GPU-days (V100)",
+   "where": "附录 F.1",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 18
+  }
+ ],
+ "2402-15555-deep-networks-always-grok-humayun2024": [
+  {
+   "claim": "MNIST 主线：4 层 ReLU MLP 宽 200、1K 样本、10⁵ 步、batch 200、wd=0.01；~10⁴ 步后开始 grok 对抗样本；数据点附近 LC 双下降",
+   "where": "Fig. 2",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 2
+  },
+  {
+   "claim": "对抗样本生成：每步训练后 ℓ∞-PGD，ε∈{0.03,0.06,0.10,0.13,0.16,0.20}，α=0.0156，10 步（MNIST 100 步）；标准初始化、有无 wd 均出现延迟鲁棒性",
+   "where": "§1 + §3",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 2
+  },
+  {
+   "claim": "覆盖范围：CNN（CIFAR-10/100，5 卷积+2 全连接）、ResNet18（CIFAR-10 pre-activation 宽 16、Imagenette torchvision 标准、无 BN）、GPT（12 层 12 头，Shakespeare 字符级）",
+   "where": "§1 + Fig. 1/6/9 + 附录",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 2
+  },
+  {
+   "claim": "LC 计算：采样 1024 个训练/测试/随机点（MNIST：1000 训练+10000 测试/随机），半径 r=0.005、P=25（ResNet/Imagenette r=1e-4）；LC=数据点邻域内线性区域密度",
+   "where": "附录（实验细节）",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 17
+  },
+  {
+   "claim": "区域迁移：最终下降段大量非线性（线性区域边界）向决策边界集中、数据点附近变平滑；论文主张 grokking 总发生在区域迁移期间；动画 bit.ly/grok-splinecam",
+   "where": "Fig. 2 中/右 + §3",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 2
+  },
+  {
+   "claim": "延迟鲁棒性回应泛化-鲁棒性权衡（Tsipras 2019 一脉）：鲁棒性可延迟涌现，与泛化同类相变",
+   "where": "§1 + §3",
+   "evidence": "作者假说",
+   "badge_class": "b-amber",
+   "page": 2
+  },
+  {
+   "claim": "toy 例：仿样条 S:R²→R 回归 f(x₁,x₂)=(sin x₁+cos x₂)·1[x₁<0]，划分区域随机着色展示密度差",
+   "where": "Fig. 3",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 3
+  }
+ ],
+ "2405-15071-implicit-reasoners-wang2024": [
+  {
+   "claim": "任务构造：采样原子事实，用潜在规则演绎推断事实（公理/定理类比）；考核=补全未见推断事实；ID 用 atomic_ID 演绎、OOD 用 atomic_OOD 演绎；关键变量 φ=推断/原子事实比例",
+   "where": "§3",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 2
+  },
+  {
+   "claim": "模型：GPT-2 式 decoder-only 8 层/768 维/12 头；AdamW lr=1e-4、batch 512、wd=0.1、2000 步 warmup；~14K 步训练性能饱和（>99%），但泛化远晚于饱和",
+   "where": "§3/§4.1",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 3
+  },
+  {
+   "claim": "核心发现①：组合与比较两类隐式推理都只能靠 grokking 学会（泛化在远超拟合后突然涌现）",
+   "where": "§4",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 4
+  },
+  {
+   "claim": "核心发现②：泛化速度 ∝ φ、与数据绝对量几乎无关；wd 越大 grok 越快（附录 E.1）——修正『临界数据规模』为『临界数据分布』",
+   "where": "§4 + 附录 E.1",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 4
+  },
+  {
+   "claim": "组合电路 C_gen：下层从 (h,r₁) 取回第一跳、把桥实体 b 存入 S[5,r₁] 并延迟处理 r₂；上层取回第二跳 (b,r₂,t) 写入 S[8,r₂]。grok 前模型死记 (h,r₁,r₂)→t 整条",
+   "where": "§5（因果追踪）",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 5
+  },
+  {
+   "claim": "组合 OOD 失败根因：C_gen 没有动机把训练中未当过第二跳的原子事实存进上层；transformer 非循环设计禁止跨层记忆共享；Universal Transformer 式参数共享可改善（附录 E.2）",
+   "where": "§5 + 附录 E.2",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 7
+  },
+  {
+   "claim": "比较电路为并行结构：属性流准备标签空间存入 S[7,a]；两原子事实并行存 S[5,e₁]/S[5,e₂]；上层比较——原子事实只需存一份，任何原子事实可被查询→系统性 OOD 泛化成立",
+   "where": "§5",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 6
+  },
+  {
+   "claim": "电路效率解释（承接 Varma）：C_mem 存储量 N_mem 随 φ 快速增长；C_gen 有界（≤2×原子事实数）；φ↑→C_gen 相对效率↑",
+   "where": "§5",
+   "evidence": "作者假说",
+   "badge_class": "b-amber",
+   "page": 6
+  },
+  {
+   "claim": "GPT-4-Turbo 与 Gemini-1.5-Pro 在困难推理任务上（含检索增强）惨败；grok 后的小 transformer 接近满分",
+   "where": "§6",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 9
+  }
+ ],
+ "survey-grokking-acm-computing-surveys-2026": [
+  {
+   "claim": "三阶段定义：记忆（训练损失降、测试不动）→平台（双停滞）→泛化（测试骤升）；困惑主要在平台期",
+   "where": "§1",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 1
+  },
+  {
+   "claim": "Fig. 1 示例曲线：训练损失 1000 epoch 内近零；1000–4000 epoch 停滞；4000–8000 epoch 测试准确率收敛",
+   "where": "Fig. 1",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 2
+  },
+  {
+   "claim": "§4 系统梳理 11 种解释：Stumbling in the Dark、LU 机制、Slingshot、Kernel/Rich、Low Complexity、Competing Sub-Networks、Maximal Margin、Different Convergence Rates、Detour States、Good Representation、Numerical Stability（+Summary）",
+   "where": "§4.1–4.12",
+   "evidence": "编辑归类",
+   "badge_class": "b-train",
+   "page": 5
+  },
+  {
+   "claim": "Barak et al. 对 Stumbling in the Dark 的五项反证：无幸运初始化、无更快轨迹、收敛时间不服从幂律、多副本不加速、存在持续改善的隐藏进度",
+   "where": "§4.1",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 5
+  },
+  {
+   "claim": "许可：CC BY-NC-ND 4.0（据首页声明）；ACM Comput. Surv. 58(13) Art. 327, June 2026, DOI 10.1145/3814603",
+   "where": "首页脚注 + ACM Reference Format",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 1
+  }
+ ],
+ "2205-10343-effective-theory-repr-liu2022": [
+  {
+   "claim": "toy 设定：加法任务；i+j 与 j+i 视为同样本 → 全数据 p(p+1)/2 个不重复样本；D 与 D′ 划分 D0",
+   "where": "§2 Setup",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 2
+  },
+  {
+   "claim": "有效理论准确预测临界训练集大小（toy）",
+   "where": "§3 / 摘要",
+   "evidence": "理论证明",
+   "badge_class": "b-plum",
+   "page": 3
+  },
+  {
+   "claim": "计算资源：工作站 2× NVIDIA A6000、数天",
+   "where": "可复现性声明",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 13
+  }
+ ],
+ "2206-04817-slingshot-mechanism": [
+  {
+   "claim": "主观察：FCN + 200 个 CIFAR-10 样本 + Adam，范数平台-暴涨循环 + 损失尖峰，循环多次",
+   "where": "Fig. 1",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 1
+  },
+  {
+   "claim": "交叉熵下最后一层范数 O(t) 增长（GD；Adam 类似，Wang et al.）",
+   "where": "§2/§3 理论铺垫",
+   "evidence": "理论证明",
+   "badge_class": "b-plum",
+   "page": 2
+  },
+  {
+   "claim": "齐次网络晚期范数增长率 O(1/t(log t)^{2-2/L})（L=齐次阶数）",
+   "where": "§3 理论",
+   "evidence": "理论证明",
+   "badge_class": "b-plum",
+   "page": 3
+  },
+  {
+   "claim": "相变时特征图 rapid update（内部表征更新）",
+   "where": "§4/§5",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 5
+  }
+ ],
+ "2309-02390-circuit-efficiency-varma": [
+  {
+   "claim": "D ≫ D_crit：收敛到 100% 测试准确率",
+   "where": "§2/§3 实验",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 2
+  },
+  {
+   "claim": "D < D_crit：测试准确率 83%（semi-grokking 实例）",
+   "where": "§2/§3 实验",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 2
+  },
+  {
+   "claim": "效率定义：同等参数范数产生更大 logits / 达到给定 logit 所需范数更小",
+   "where": "§1/§2",
+   "evidence": "作者假说",
+   "badge_class": "b-amber",
+   "page": 1
+  }
+ ],
+ "2401-10463-critical-data-size-zhu2024": [
+  {
+   "claim": "1 层 decoder-only transformer、2000 样本；400 步内记住全部训练数据，各数据集大小记忆步数差异极小",
+   "where": "§3/§4 + Fig.2",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 2
+  },
+  {
+   "claim": "Definition 1（Critical Data Size）形式化定义",
+   "where": "§3",
+   "evidence": "理论证明",
+   "badge_class": "b-plum",
+   "page": 3
+  },
+  {
+   "claim": "Yelp 上两现象较弱、相变更平滑",
+   "where": "§5/§6",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 6
+  }
+ ],
+ "2310-06110-lazy-to-rich-kumar2023": [
+  {
+   "claim": "无 weight decay 的两层 MLP + vanilla GD 即 grok（反例）",
+   "where": "§2 贡献/§3",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 2
+  },
+  {
+   "claim": "标签重缩放 y→α⁻¹y 与输出重缩放都可诱导 lazy",
+   "where": "§5",
+   "evidence": "理论证明",
+   "badge_class": "b-plum",
+   "page": 5
+  },
+  {
+   "claim": "vanilla GD 也 grok → 自适应优化器非必要",
+   "where": "§3/§6",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 3
+  }
+ ],
+ "2407-12332-why-do-you-grok-mohamadi2024": [
+  {
+   "claim": "任务式 (1.1)：a+b≡c (mod p)；回归/分类两任务；架构同 Gromov (2023)",
+   "where": "§1/§2",
+   "evidence": "理论证明",
+   "badge_class": "b-plum",
+   "page": 3
+  },
+  {
+   "claim": "核区下界：置换等变模型小 population error 需常数比例数据",
+   "where": "摘要/§3-4",
+   "evidence": "理论证明",
+   "badge_class": "b-plum",
+   "page": 1
+  },
+  {
+   "claim": "零训练损失+有界 ℓ∞ 的网络存在且小 ℓ∞ 正则 GD 可找到",
+   "where": "摘要/§4-5",
+   "evidence": "理论证明",
+   "badge_class": "b-plum",
+   "page": 1
+  }
+ ],
+ "2412-09810-complexity-dynamics-demoss2024": [
+  {
+   "claim": "率失真曲线 r_θ(θ̂) 对失真界 ε 全数据集测量（6 seeds 均值）",
+   "where": "Fig. 4",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 6
+  },
+  {
+   "claim": "wd 通过限制有效量化级数 λ 控制信息容量",
+   "where": "§讨论",
+   "evidence": "作者假说",
+   "badge_class": "b-amber",
+   "page": 8
+  },
+  {
+   "claim": "未正则网络复杂度单调高企且不泛化（3 seeds 均值+标准误）",
+   "where": "Fig. 3",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 2
+  }
+ ],
+ "2405-20233-grokfast-lee2024": [
+  {
+   "claim": "更新序列的 DTFT 谱表示 U(ω)；窗宽 w 滑动平均实现",
+   "where": "§2/§3",
+   "evidence": "理论证明",
+   "badge_class": "b-plum",
+   "page": 2
+  },
+  {
+   "claim": "首个演示：x·y mod 97、50% 数据；×50.49 加速（Fig.2）",
+   "where": "§4/§5 + Fig.2",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 2
+  },
+  {
+   "claim": "无 wd 变体 ×43.84；EMA 对照讨论",
+   "where": "附录/§8",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 8
+  }
+ ],
+ "2302-03025-toy-model-universality-chughtai": [
+  {
+   "claim": "S5、50 个随机种子；单隐层 MLP 群复合任务",
+   "where": "§2/§3",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 2
+  },
+  {
+   "claim": "每群元素 n²×2 矩阵表示（正则表示维数记账）",
+   "where": "§3",
+   "evidence": "理论证明",
+   "badge_class": "b-plum",
+   "page": 3
+  },
+  {
+   "claim": "两方向解释 84.8% 方差；Table2 88.0%/99.9%；残余 12.0% 消融无影响",
+   "where": "§4/§5 + Table 2",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 5
+  }
+ ],
+ "2312-06581-group-multiplication-cosets-stander": [
+  {
+   "claim": "99.2% 线性层神经元陪集集中度超阈值；消融后下降者只降到 99%",
+   "where": "§5/§6",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 6
+  },
+  {
+   "claim": "coset concentration threshold 工具",
+   "where": "§6 + Fig.",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 7
+  },
+  {
+   "claim": "与 Chughtai 的 extensive comparison（附录 7）",
+   "where": "附录 7",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 1
+  }
+ ],
+ "2305-18741-structural-grokking-murty2023": [
+  {
+   "claim": "两数据集展示 structural grokking；种子平均准确率 80% 后仍延迟",
+   "where": "§3/§4",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 2
+  },
+  {
+   "claim": "深度倒 U 型标度",
+   "where": "摘要/§4",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 1
+  }
+ ],
+ "2408-08944-info-theoretic-progress-clauw2024": [
+  {
+   "claim": "2 层网、one-hot 拼接输入、隐层 250、lr 0.03、40% 数据；wd 0.01 vs 2.0 对照",
+   "where": "§2/§3",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 2
+  },
+  {
+   "claim": "训练分为 5 个可区分相位",
+   "where": "§3 左图",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 3
+  },
+  {
+   "claim": "早期协同峰可预测 grokking 是否发生",
+   "where": "贡献条",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 1
+  }
+ ],
+ "2501-04697-numerical-stability-prieto2025": [
+  {
+   "claim": "Softmax Collapse：过拟合+交叉熵推大 logits 沿常数缩放方向 → 浮点误差阻止 grok",
+   "where": "§1/§2",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 2
+  },
+  {
+   "claim": "⊥AdamW 与更高精度可缓解 SC、无正则下 grok",
+   "where": "§2 贡献条",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 2
+  },
+  {
+   "claim": "主结果 40/60 划分，另 60/40、70/30",
+   "where": "§3/§4",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 3
+  }
+ ],
+ "2310-03262-passuntil-hu2023": [
+  {
+   "claim": "Theorem 1：PU 分数是 P(s) 的最大似然估计",
+   "where": "§Theorem 1",
+   "evidence": "理论证明",
+   "badge_class": "b-plum",
+   "page": 5
+  },
+  {
+   "claim": "两系列 0.03B–2.4B 模型、层数 4i 构造",
+   "where": "§2/§5",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 2
+  },
+  {
+   "claim": "逐题 IPU 聚合 vs 数据集级拟合的准确性讨论",
+   "where": "§5",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 5
+  }
+ ],
+ "2410-07041-repeated-examples-charton2024": [
+  {
+   "claim": "GCD：2.5M×60 重复 → 92%；450M 单遍 → 68%；平滑重复分布 → 70%",
+   "where": "§3/§4 + Fig.2",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 2
+  },
+  {
+   "claim": "模乘 TB=6e8、5 次训练观察到涌现",
+   "where": "§5/§6",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 5
+  },
+  {
+   "claim": "与 grokking 的区分：two-set 加速学习 vs grokking 延迟学习",
+   "where": "§3/§6 讨论",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 3
+  }
+ ],
+ "2210-01117-omnigrok-liu2022": [
+  {
+   "claim": "LU 机制：训练损失 L 形/测试损失 U 形关于权重范数；失配解释数据/wd 依赖",
+   "where": "§1/§3",
+   "evidence": "作者假说",
+   "badge_class": "b-amber",
+   "page": 1
+  },
+  {
+   "claim": "双向操作：真实任务诱导 grokking、算法任务消除 grokking",
+   "where": "摘要",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 1
+  }
+ ],
+ "2311-18817-early-late-implicit-biases-lyu": [
+  {
+   "claim": "两层对角线性网：3-稀疏可分数据→grokking；大 L2 边际可分数据→misgrokking（§3.2.3）",
+   "where": "Fig.1 / §3.2.3",
+   "evidence": "理论证明",
+   "badge_class": "b-plum",
+   "page": 2
+  },
+  {
+   "claim": "定理：梯度流困于核区初始 1−c 时段后 sharp 转变；c 控制停留时长",
+   "where": "§Theorem",
+   "evidence": "理论证明",
+   "badge_class": "b-plum",
+   "page": 5
+  },
+  {
+   "claim": "模加实证：p=97、40% 数据；10⁶ 步拟合、再一量级步数测试骤跳 100%",
+   "where": "§3/§4 实验",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 3
+  }
+ ],
+ "2310-16441-linear-estimators-levi2023": [
+  {
+   "claim": "线性估计器/高斯协变量设定下 grokking 解析可求；最简单网络函数亦可 grok",
+   "where": "§1/§3",
+   "evidence": "理论证明",
+   "badge_class": "b-plum",
+   "page": 3
+  },
+  {
+   "claim": "初始化效应 = 训练动态的人为重缩放，至临界维度后准确率度量显现",
+   "where": "§2",
+   "evidence": "理论证明",
+   "badge_class": "b-plum",
+   "page": 2
+  },
+  {
+   "claim": "解析 vs 数值 excellent agreement（Fig.1）；收敛判据 L(t*)=ε/4 型",
+   "where": "§4/Fig.1 + 附录 B",
+   "evidence": "理论证明",
+   "badge_class": "b-plum",
+   "page": 5
+  }
+ ],
+ "2402-15175-circuits-competition-huang2024": [
+  {
+   "claim": "四动态面板：progression(h8,3000)/ungrokking(h32,2600)/grokking(h64,3000)/semi-grokking(h32)",
+   "where": "Fig.2",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 2
+  },
+  {
+   "claim": "更大模型需要更大临界数据集；D_crit 曲线向上弯曲",
+   "where": "§2/§3",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 2
+  },
+  {
+   "claim": "记忆电路效率与数据集大小成反比、泛化电路无关",
+   "where": "§1/§2",
+   "evidence": "作者假说",
+   "badge_class": "b-amber",
+   "page": 1
+  }
+ ],
+ "2308-09543-latent-state-models": [
+  {
+   "claim": "HMM 拟合权重统计量序列；BIC 选状态、20% 轨迹留出",
+   "where": "§2/§3",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 3
+  },
+  {
+   "claim": "detour states：系统拖慢收敛的隐状态；归一化/skip 缩小状态间隙",
+   "where": "§1/§2",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 2
+  },
+  {
+   "claim": "模加多长度路径：部分 run 绕行、部分直接泛化",
+   "where": "§5",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 5
+  }
+ ],
+ "2405-19454-deep-grokking-fan2024": [
+  {
+   "claim": "现有研究集中于浅网络（2 层 MLP）；本文系统扫描深度",
+   "where": "摘要",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 1
+  },
+  {
+   "claim": "深度非单调影响 grok 时刻/形态",
+   "where": "摘要/正文",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 1
+  }
+ ],
+ "2402-08946-sharpness-miller2024": [
+  {
+   "claim": "拟合函数形式量化 sharpness；Levi 线性闭式框架 + parity/concealment 两设定",
+   "where": "摘要",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 1
+  },
+  {
+   "claim": "concealment 策略受控诱导 parity grokking",
+   "where": "摘要",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 1
+  }
+ ],
+ "2310-13061-to-grok-or-not-doshi2023": [
+  {
+   "claim": "训练准确率从 100% 跳到 100(1−ξ)% = 泛化发生签名（拒绝腐蚀标签）",
+   "where": "§1/§4",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 1
+  },
+  {
+   "claim": "wd/dropout 迫使所有神经元学泛化表征；BatchNorm 去放大该效应",
+   "where": "摘要 (iv)",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 1
+  },
+  {
+   "claim": "两层 MLP：输入 (em⊕en)∈R^{2p}，Win∈R^{N×2p}，W∈R^{p×N}",
+   "where": "§2/§3",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 2
+  }
+ ],
+ "2306-13253-predicting-grokking-loss-landscape": [
+  {
+   "claim": "SGD 临界控制参数 = 学习率与 batch size 的比率（非 batch 单独）",
+   "where": "§2",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 2
+  },
+  {
+   "claim": "三时刻定义 t1/t2/t3（首>0%、首 100%、transition）",
+   "where": "§2",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 2
+  },
+  {
+   "claim": "Parseval 去尺度后比较早期曲线形状",
+   "where": "§4",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 4
+  }
+ ],
+ "2301-02679-grokking-modular-arithmetic-gromov": [
+  {
+   "claim": "任务类定理：f(n,m)=f1(n)+f2(m) mod p 成立；推论外层任意 F",
+   "where": "§3/§Corollary",
+   "evidence": "理论证明",
+   "badge_class": "b-plum",
+   "page": 4
+  },
+  {
+   "claim": "grokking 时间标度 n^{O(k)}；临界数据量定量预测",
+   "where": "§1/§2",
+   "evidence": "理论证明",
+   "badge_class": "b-plum",
+   "page": 2
+  },
+  {
+   "claim": "vanilla GD + MSE 无正则即 grok；解析权重被 GD/AdamW 找到",
+   "where": "摘要 (i)(iv)",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 1
+  }
+ ],
+ "2402-16726-modular-polynomials-circuits-furuta": [
+  {
+   "claim": "三假设：独特傅里叶表征/可迁移共同特征/混合相似运算促进 grokking",
+   "where": "§1 假设",
+   "evidence": "作者假说",
+   "badge_class": "b-amber",
+   "page": 1
+  },
+  {
+   "claim": "减法/多项式运算电路解剖；Strain/Stest 无重叠；1-2 层 transformer 或 MLP",
+   "where": "§1-§3",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 2
+  }
+ ],
+ "2406-03495-modular-polynomials-doshi2024": [
+  {
+   "claim": "解析解类扩展到模乘与多项项模加；训练网络 grok 时学到类似解",
+   "where": "摘要 (i)",
+   "evidence": "理论证明",
+   "badge_class": "b-plum",
+   "page": 1
+  },
+  {
+   "claim": "expert 组合构造任意模算术任务泛化的网络",
+   "where": "摘要 (ii)",
+   "evidence": "理论证明",
+   "badge_class": "b-plum",
+   "page": 1
+  },
+  {
+   "claim": "可学习性分类判据：傅里叶谱稀疏度",
+   "where": "摘要/§2",
+   "evidence": "理论证明",
+   "badge_class": "b-plum",
+   "page": 1
+  }
+ ],
+ "2504-03162-beyond-progress-measures-2025": [
+  {
+   "claim": "wd 主导优化仅导致 token uniformity（≠grok 机制）",
+   "where": "摘要",
+   "evidence": "理论分析",
+   "badge_class": "b-plum",
+   "page": 1
+  },
+  {
+   "claim": "uniformity vs grok 的 attractor 区分（损失平台 vs log p）",
+   "where": "§2/§3",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 1
+  }
+ ],
+ "2305-13673-physics-of-lm-part1-hierarchical-cfg": [
+  {
+   "claim": "隐状态精确捕获 CFG 结构；注意力 resemble 动态规划；Corollary：mimicking information flow",
+   "where": "摘要/§1",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 1
+  },
+  {
+   "claim": "NT boundary/NT end 定义（Definition 2.1）；多头线性探测验证",
+   "where": "§2/§3",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 5
+  },
+  {
+   "claim": "cfg3f 至少 4×10⁸ 不同句子；10% 扰动改善、15% 翻转可自动纠正",
+   "where": "§4/§5",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 7
+  }
+ ],
+ "2311-04163-outliers-opposing-signals": [
+  {
+   "claim": "成组离群点相反信号：ResNet-18/ViT 实证 + 两层线性网理论",
+   "where": "§1/§2-3",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 2
+  },
+  {
+   "claim": "模式跨组/种子一致：groups and order change, pattern consistent",
+   "where": "§3",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 3
+  },
+  {
+   "claim": "形式定义讨论：定义作用于表征空间、阈值难定",
+   "where": "§4",
+   "evidence": "作者假说",
+   "badge_class": "b-amber",
+   "page": 4
+  }
+ ],
+ "2404-16367-learning-syntax-without-planting-trees": [
+  {
+   "claim": "五数据集×多目标：仅 LM 目标持续层级泛化（平均 76%）",
+   "where": "§2/§5",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 2
+  },
+  {
+   "claim": "贝叶斯框架（Perfors 2011）：层级泛化 ↔ 层级语法为最简解释",
+   "where": "§1/§2",
+   "evidence": "理论证明",
+   "badge_class": "b-plum",
+   "page": 2
+  },
+  {
+   "claim": "多规则子网络共存（剪枝实验）；LM 泛化延迟 + 种子间差异",
+   "where": "§2/§5",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 6
+  }
+ ],
+ "2412-04619-sometimes-i-am-a-tree": [
+  {
+   "claim": "线性 vs 层级规则竞争；仅部分 run/种子层级胜出；跨种子 OOD 不一致",
+   "where": "§1/§3",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 2
+  },
+  {
+   "claim": "数据多样性促进层级规则；干扰名词为线性陷阱特征",
+   "where": "§1/§2",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 2
+  }
+ ],
+ "emnlp2024-semantic-training-signals-hierarchical": [
+  {
+   "claim": "形式+语义信号使层级泛化提前（仅形式训练走完整 grokking）",
+   "where": "摘要",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 1
+  },
+  {
+   "claim": "语义信号改变子网络效率排序（与竞争解释接口）",
+   "where": "§4 讨论",
+   "evidence": "作者假说",
+   "badge_class": "b-amber",
+   "page": 1
+  }
+ ],
+ "2406-02550-learning-to-grok-icl-he2024": [
+  {
+   "claim": "任务族 z=ax+by mod p、(a,b) 标签；部分预训练其余 OOD",
+   "where": "§2/§3",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 2
+  },
+  {
+   "claim": "ICL 与技能组合涌现经历 grokking 式延迟",
+   "where": "摘要",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 1
+  }
+ ],
+ "naacl2025-lm-grok-to-copy": [
+  {
+   "claim": "复制能力呈 grokking 形态；induction head 自浅入深形成",
+   "where": "摘要",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 1
+  },
+  {
+   "claim": "获得速度与 token 总量无关（电路搜索驱动 vs 数据驱动）",
+   "where": "摘要",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 1
+  }
+ ],
+ "iclr2026-grokking-in-pretraining": [
+  {
+   "claim": "近单遍预训练：记忆化完成 vs 下游起飞滞后；多基准下游",
+   "where": "摘要",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 1
+  },
+  {
+   "claim": "无测试集监控指标（label-free）",
+   "where": "标题/摘要",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 1
+  }
+ ],
+ "acl2023-simplicity-bias-sparse-boolean-parity": [
+  {
+   "claim": "sparse parity 上 robust grokking；transformer vs LSTM 语言简单变体对照",
+   "where": "摘要",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 1
+  },
+  {
+   "claim": "简单性偏置作为架构级旋钮",
+   "where": "摘要/§4",
+   "evidence": "作者假说",
+   "badge_class": "b-amber",
+   "page": 1
+  }
+ ],
+ "2310-17247-beyond-neural-networks-miller2023": [
+  {
+   "claim": "GP 分类/回归、线性回归、BNN 中均观察到 grokking",
+   "where": "摘要",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 1
+  },
+  {
+   "claim": "伪信息维度诱导 grokking（容量版两解操纵）",
+   "where": "摘要/§4",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 1
+  }
+ ],
+ "2407-20199-agop-non-neural-mallinar2024": [
+  {
+   "claim": "RFM/AGOP（非梯度、非神经）学模算术出现 grokking",
+   "where": "摘要",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 1
+  },
+  {
+   "claim": "学到 block-circulant 结构特征（循环群 DFT 对角化）",
+   "where": "摘要/§4",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 1
+  }
+ ],
+ "2411-00247-telescoping-lens-jeffares2024": [
+  {
+   "claim": "望远镜透镜：一阶近似序列的 telescoping 分解工具",
+   "where": "摘要/§2",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 1
+  },
+  {
+   "claim": "三案例（含 grokking）新洞察；gradient boosting 连接",
+   "where": "摘要/§5",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 1
+  }
+ ],
+ "2210-15435-phase-transitions-local-rules": [
+  {
+   "claim": "两可解模型：临界指数/grok 概率/时间分布解析式",
+   "where": "摘要/§2-3",
+   "evidence": "理论证明",
+   "badge_class": "b-plum",
+   "page": 1
+  },
+  {
+   "claim": "细胞自动机规则 30 数值验证临界指数",
+   "where": "摘要/§5",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 1
+  }
+ ],
+ "2003-02218-catapult-mechanism-precursor": [
+  {
+   "claim": "可解网络：小/大 lr 两相由相变分隔；预测狭窄稳定 lr 窗口",
+   "where": "摘要",
+   "evidence": "理论证明",
+   "badge_class": "b-plum",
+   "page": 1
+  },
+  {
+   "claim": "大 lr 相收敛到更平坦极小值；实验吻合",
+   "where": "摘要/§4",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 1
+  }
+ ],
+ "2110-00683-atypical-phase-transitions-precursor": [
+  {
+   "claim": "两次相变：插值点（典型尖锐解）+ 非典型宽解区域",
+   "where": "摘要",
+   "evidence": "理论证明",
+   "badge_class": "b-plum",
+   "page": 1
+  },
+  {
+   "claim": "高效算法采样非典型稀有解",
+   "where": "摘要/§5",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 1
+  }
+ ],
+ "2405-16658-ka-representation-park2024": [
+  {
+   "claim": "KA 表示加速算术 grokking；交换运算数据增强",
+   "where": "摘要",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 1
+  },
+  {
+   "claim": "边激活承载组合结构（架构侧油门）",
+   "where": "§2/§3",
+   "evidence": "作者假说",
+   "badge_class": "b-amber",
+   "page": 2
+  }
+ ],
+ "2605-09724-model-capacity-determines-grokking": [
+  {
+   "claim": "T_gen（模算术数据）与 T_mem（随机标签数据）两时间尺度竞争",
+   "where": "摘要",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 1
+  },
+  {
+   "claim": "容量- grok 定量关系；交点定义相变",
+   "where": "摘要/§4",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 1
+  }
+ ],
+ "2607-12735-representational-prior-grokking": [
+  {
+   "claim": "188 run 四轴：错误特征族先验无效（1/15 vs 0/20，p=0.43）",
+   "where": "摘要",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 1
+  },
+  {
+   "claim": "先验作用于电路特征层（companion 预测确认）",
+   "where": "摘要",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 1
+  }
+ ],
+ "pmlr2026-masked-diffusion-kparity": [
+  {
+   "claim": "masked diffusion 目标下 k-parity grokking 改变/消失",
+   "where": "摘要",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 1
+  },
+  {
+   "claim": "隐式正则器调节（目标函数=强旋钮）",
+   "where": "标题/§4",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 1
+  }
+ ],
+ "ressquare2026-grokking-discrete-log": [
+  {
+   "claim": "427k 参数两层 transformer 离散对数 grok：99.8% 测试准确率（p=113）",
+   "where": "摘要",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 1
+  },
+  {
+   "claim": "12 模型容量扫描 90k–14.4M + staged 调度；非单调区域",
+   "where": "摘要",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 1
+  }
+ ],
+ "2502-01774-statistical-phenomenon-2025": [
+  {
+   "claim": "grokking 形式化为统计现象：记忆/泛化分量此消彼长",
+   "where": "摘要",
+   "evidence": "理论证明",
+   "badge_class": "b-plum",
+   "page": 1
+  },
+  {
+   "claim": "骤降的视觉突然性来自指数截头（与度量批评同族）",
+   "where": "§3 讨论",
+   "evidence": "作者假说",
+   "badge_class": "b-amber",
+   "page": 3
+  }
+ ]
+}

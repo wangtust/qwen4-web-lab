@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nanda et al.（时钟算法）｜论文详情｜Grokking 研究导读</title>
+<meta name="description" content="Progress measures for grokking via mechanistic interpretability（Neel Nanda 等 5 人，2023）的中文导读：研究问题、原理推导、证据与复现、结论局限、论文关系与原文定位。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script defer src="../assets/js/site.js?v=20261224"></script>
+
+</head>
+<body>
+<header class="site">
+  <div class="header-inner">
+    <a class="logo" href="../index.html" aria-label="返回首页">
+      <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+        <path d="M1 8 H18 L27 23" fill="none" stroke="#C64B12" stroke-width="2.6"/>
+        <path d="M1 14 H22" fill="none" stroke="#3A6EA5" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="logo-text">Grokking 研究导读</span>
+        <span class="logo-sub">PHASE TRANSITION LAB NOTES</span>
+      </span>
+    </a>
+    <button class="btn-mini nav-toggle" aria-expanded="false" aria-controls="mainnav" onclick="
+      const n=document.getElementById('mainnav');const o=n.classList.toggle('open');
+      this.setAttribute('aria-expanded',o);">菜单</button>
+    <nav class="main" id="mainnav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../pages/route-beginner.html">入门路线</a>
+      <a href="../pages/topics.html">研究专题</a>
+      <a href="../pages/papers.html">论文索引</a>
+      <a href="../pages/figures.html">机制与实验</a>
+      <a href="../pages/timeline.html">时间线</a>
+      <a href="../pages/glossary.html">术语表</a>
+      <a href="../pages/about.html">关于与资料</a>
+    </nav>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="搜索论文 / 术语…"
+             autocomplete="off" aria-label="站内搜索"
+             data-rel="../">
+      <div class="search-results" id="search-results" role="listbox"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="../index.html">首页</a><span class="sep">›</span><a href="../pages/papers.html">论文索引</a><span class="sep">›</span>Nanda et al.（时钟算法）
+  <span class="sep">›</span><a href="../pages/topic-learns.html">模型学到了什么</a><span class="sep">/</span><a href="../pages/topic-observe.html">怎样提前观察和加速</a>
+</nav>
+
+<h1>
+  用机制可解释性为 Grokking 找到进度度量
+  <span class="en-title">Progress measures for grokking via mechanistic interpretability</span>
+</h1>
+
+<div class="badges">
+  
+  <span class="badge b-teal">本站已深读</span>
+  
+  <a class="badge b-train" href="../pages/topic-learns.html" style="text-decoration:none">模型学到了什么</a><a class="badge b-train" href="../pages/topic-observe.html" style="text-decoration:none">怎样提前观察和加速</a>
+  
+  <span class="badge">ICLR 2023</span>
+  <span class="badge b-amber">难度：进阶</span>
+</div>
+
+<div class="specimen" aria-label="论文元数据（已联网核验）">
+  <div class="spec-row"><span class="spec-key">作者</span><span class="spec-val">Neel Nanda, Lawrence Chan, Tom Lieberum, Jess Smith, Jacob Steinhardt</span></div>
+  <div class="spec-row"><span class="spec-key">年份 / 状态</span><span class="spec-val">2023 · ICLR 2023 · arXiv v3（本地）= 线上最新 v3</span></div>
+  
+  <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2301.05217">https://arxiv.org/abs/2301.05217</a> · <a href="https://arxiv.org/pdf/2301.05217v3">PDF 原文</a> · 官方代码 <a href="https://github.com/neelnanda-io/Grokking">https://github.com/neelnanda-io/Grokking</a></span></div>
+  
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2301.05217_progress-measures-mechinterp-Nanda2023.pdf</code>（35 页）· <a href="../../2301.05217_progress-measures-mechinterp-Nanda2023.pdf">打开本地 PDF</a></span></div>
+  
+</div>
+
+<div class="paper-layout">
+  <div class="paper-main">
+    
+    <div class="quiz" style="border-style:solid;border-left:3px solid var(--test)">
+      <div class="quiz-q">这篇论文要回答的问题</div>
+      <p style="margin-bottom:0">测试准确率的跳变是突然的，但网络内部的改变一定是突然的吗？Nanda 等人把模加 transformer 完全逆向出来：它用离散傅里叶基把加法变成圆上的旋转（时钟算法）。据此定义的进度度量显示——泛化电路早在跳变前几千个 epoch 就已形成。</p>
+    </div>
+    
+    <h2 id="sec-1"><span class="sec-no">§1</span>研究问题与贡献</h2>
+<p><strong>针对的空缺</strong>：Power et al. 2022 报告了 grokking，但没打开黑盒——延迟期间网络内部发生了什么？「测试准确率的跳变是突然的，那么导致跳变的内部变化是不是也突然？」Nanda 等人（ICLR 2023 Oral）用机制可解释性回答：<strong>不是</strong>。他们把模加法 transformer 完全逆向工程出来，发现泛化机制在跳变前几千个 epoch 就已形成，跳变只是最后「清理记忆」阶段的显化。</p>
+<p><strong>方法主张</strong>（§1，文件页 p.1）：涌现现象背后存在<strong>隐藏进度度量</strong>（progress measure）——先于相变平滑变化、且与相变有因果联系的量。寻找它的途径不是猜指标，而是<strong>机制逆向</strong>：把学到的行为分解成组件（电路），再基于电路定义度量。</p>
+<p><strong>四项主要结果</strong>：
+1. 完全逆向出模加 transformer 的算法——<strong>时钟算法/傅里叶乘法</strong>（§3.1、§4）；
+2. 定义两个进度度量 <strong>restricted loss</strong> 与 <strong>excluded loss</strong>，加上 Gini 系数与权重范数（§5.1）；
+3. 把训练分成<strong>记忆、电路形成、清理</strong>三阶段，证明 grok 跳变发生在清理阶段、而电路早已形成（§5.2）；
+4. 证明权重衰减是 grokking 的关键驱动：无 wd 不 grok（§5.3 + 附录 D.1）。</p>
+<h2 id="sec-2"><span class="sec-no">§2</span>原理与推导：时钟算法是怎么运作的</h2>
+<p><strong>主线设定</strong>（§3，文件页 p.3）：模加 $a+b \bmod P$，$P=113$；输入形如「a b =」，$a,b$ 为 $P$ 维 one-hot；<strong>1 层 ReLU transformer</strong>：$d_{model}=128$，4 个注意力头（$d_{head}=32$），MLP 隐层 $n=512$，<strong>无 LayerNorm</strong>、嵌入/反嵌入<strong>不共享</strong>；训练集为 $113^2$ 对的 30%；全批量 AdamW，lr $\gamma=0.001$，wd $\lambda=1$，40,000 epoch；测试在全部未用对上评估。训练约 $10^4$ epoch 后泛化（Fig. 2，5 个种子）。</p>
+<p>记号（§3 + 附录 A）：$W_E$（$d\times p$ 嵌入）、$W_{out}$（$d\times n$ MLP 输出）、$W_U$（$P\times d$ 反嵌入）、$W_L = W_U W_{out}$（$P\times n$ 神经元-对数映射）。经验上 MLP 的 skip connection 影响可忽略（附录 A.1：零消融后损失从 $2.4\times10^{-7}$ 升到 $9.12\times10^{-7}$——基线极小，可忽略但记录在案），故</p>
+<p>$$\mathrm{Logits}(a,b) \approx W_U W_{out}\,\mathrm{MLP}(a,b) = W_L\,\mathrm{MLP}(a,b).$$</p>
+<p><strong>时钟算法三步</strong>（§3.1，文件页 p.3–4）：</p>
+<p><em>第一步（嵌入→圆上的相位）</em>：嵌入矩阵把 token $a$ 映到
+$$\big(\sin(w_k a),\ \cos(w_k a)\big),\qquad w_k = \frac{2k\pi}{P},$$
+且 $W_E$ 在傅里叶基下<strong>稀疏</strong>：只有 6 个频率范数显著，其中 5 个在后续计算中被实际使用——<strong>关键频率</strong> $k\in\{14,35,41,42,52\}$（§4.1，Fig. 3）。</p>
+<p><em>第二步（三角恒等式合成旋转）</em>：
+$$\cos(w_k(a+b)) = \cos(w_k a)\cos(w_k b) - \sin(w_k a)\sin(w_k b),$$
+$$\sin(w_k(a+b)) = \sin(w_k a)\cos(w_k b) + \cos(w_k a)\sin(w_k b).$$
+网络在注意力层与 MLP 层计算这些二次型（附录 C.1.2：两个注意力头近似计算单频率的二次多项式，另两个用于放大嵌入幅值）。</p>
+<p><em>第三步（读出打分）</em>：对每个候选输出 $c$，
+$$\cos(w_k(a+b-c)) = \cos(w_k(a+b))\cos(w_k c) + \sin(w_k(a+b))\sin(w_k c) \quad (1)$$
+——这是已算出量的<strong>线性</strong>函数，由 $W_L$ 实现：$W_L$ 的第 $c$ 行含 $\cos(w_k c),\sin(w_k c)$ 分量。最后对各 $k$ 求和：余弦波在 $c^* = a+b \bmod P$ 处<strong>相长干涉</strong>（大 logit），别处相消（小 logit）。</p>
+<div class="site-math"><span class="math-kind">本站补充推导 · 为什么单一频率不够、五个频率刚好</span>
+<p>单个频率的打分函数 $f(c) = \cos\!\big(\tfrac{2k\pi}{P}(a+b-c)\big)$ 在整数格点上并非只在 $c \equiv a+b$ 处接近 1：当 $k\,(a+b-c) \bmod P$ 接近 0 或 $P$ 的任意小倍数时也有次峰。例如 $P=113$、$k=52$、$a+b-c=2$ 时 $\cos(2\pi\cdot 104/113) = \cos(2\pi\cdot 9/113) \approx 0.996$——离 1 只差 0.004。论文附录 B（Fig. 8，文件页 p.14）明确指出这一点：单频率有「接近最大值的额外峰」，需要把 5 个关键频率的余弦波**叠加**，才能让 $x=0 \bmod P$ 处的值显著高于所有其他格点。本站图解 2 把这件事做成可交互的穷举验证：对任意 (a,b) 检查叠加峰值是否恰在正确位置，并对比单频率的歧义。</p>
+</div>
+
+<p><strong>四路证据</strong>（§4，文件页 p.4–7）——这是「机制解释=逆向工程」的方法论示范：</p>
+<ol>
+<li><strong>周期性</strong>（§4.1）：$W_E$ 傅里叶谱稀疏（6 个频率）；注意力头 0 的分数以 $k=35$ 为周期、MLP 神经元 0 以 $k=42$ 为周期；logits 的二维傅里叶谱只有 20 个显著分量=5 个关键频率的正余弦乘积（Fig. 4）。</li>
+<li><strong>权重组合</strong>（§4.2）：$W_L \approx \sum_{k\in\{14,35,41,42,52\}} \cos(w_k)\,u_k^T + \sin(w_k)\,v_k^T$（近似秩 10），残差 Frobenius 范数 $&lt;0.55\%$；$u_k^T\mathrm{MLP}(a,b)$、$v_k^T\mathrm{MLP}(a,b)$ 与 $\cos(w_k(a+b))$、$\sin(w_k(a+b))$ 的成比例拟合 FVE 达 93.2–98.2%（Table 1）；用 5 项 $\sum_k \alpha_k \cos(w_k(a+b-c))$（最小二乘拟合系数）近似全部 $113^3$ 个 logits，解释 95% 方差，损失反而从 $2.4\times10^{-7}$ <strong>改善</strong>到 $4.7\times10^{-8}$。</li>
+<li><strong>神经元级</strong>（§4.3）：512 个 MLP 神经元中 <strong>433 个（84.6%）</strong>被「单一频率的二次多项式」解释 &gt;85% 方差；按频率聚类后，每簇神经元在 $W_L$ 中只连接该频率的正余弦方向（如 $k=14$ 簇的 44 个神经元，Fig. 5）。</li>
+<li><strong>消融</strong>（§4.4）：把 433 个神经元替换为其多项式近似，损失仅 +3%（$2.41\to2.48\times10^{-7}$）；进一步限制到关键频率分量，损失改善 77%（至 $5.54\times10^{-8}$）；在 logits 的傅里叶谱上，挖掉<strong>任一</strong>关键频率→损失显著上升；挖掉<strong>其余全部</strong> $113^2-40$ 个分量→损失反降 70%（至 $7.24\times10^{-8}$）；把 MLP 激活投影到那 10 个方向→损失降 50%；投影到其零空间→损失 5.27（差于均匀分布）。</li>
+</ol>
+<h2 id="sec-3"><span class="sec-no">§3</span>证据与复现：进度度量与三阶段</h2>
+<p><strong>度量定义</strong>（§5.1，文件页 p.8，逐项核实）：
+- <strong>restricted loss</strong>：对 logits 做二维 DFT（沿 $a,b$ 两个输入轴），只保留常数项 + 5 个关键频率对应的 20 个分量（$\cos/\sin(w_k(a+b))$ 相关项），其余置零，再算损失。含义：「模型只用泛化电路能做得多好」。
+- <strong>excluded loss</strong>：反过来，只挖掉关键频率分量、保留其余，在<strong>训练集</strong>上算损失。含义：「记忆成分还剩多少」。动机：记忆化解在傅里叶域<strong>弥散</strong>（挖几个方向无感），泛化解<strong>集中</strong>在关键频率（挖掉即崩）。
+- 辅助：$W_E$、$W_L$ 傅里叶分量范数的 <strong>Gini 系数</strong>（稀疏度）；权重平方和（wd 的直接读数）。</p>
+<p><strong>三阶段</strong>（§5.2 + Fig. 7，文件页 p.8–9；主线模型，epoch 为单位）：</p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>epoch</th>
+<th>excluded loss</th>
+<th>restricted loss</th>
+<th>测试损失</th>
+<th>Gini</th>
+<th>权重平方和</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>记忆</td>
+<td>0 – 1.4k</td>
+<td>↓</td>
+<td>高、平</td>
+<td>高、平</td>
+<td>平</td>
+<td>↓</td>
+</tr>
+<tr>
+<td>电路形成</td>
+<td>1.4k – 9.4k</td>
+<td><strong>↑</strong></td>
+<td><strong>↓</strong></td>
+<td>平</td>
+<td>平</td>
+<td>↓</td>
+</tr>
+<tr>
+<td>清理</td>
+<td>9.4k – 14k</td>
+<td>平</td>
+<td>↓</td>
+<td><strong>骤降</strong></td>
+<td><strong>陡升</strong></td>
+<td><strong>陡降</strong></td>
+</tr>
+</tbody>
+</table>
+<p>关键论断：<strong>grokking（测试准确率跳变）发生在清理阶段</strong>——可泛化的傅里叶电路在 $1.4k$–$9.4k$ epoch 就已形成，此后近万 epoch 里测试准确率纹丝不动，直到权重衰减把记忆成分剪掉、电路完全主导输出。「grokking 不是突然转变，而是权重中结构化机制的渐进放大、加上记忆成分的后期移除」（摘要）。</p>
+<p><strong>权重衰减的必要性</strong>（§5.3 + 附录 D.1，文件页 p.9、26）：
+- $\lambda=0$：<strong>不 grok</strong>——excluded loss 不升，说明泛化电路根本不形成（Fig. 26）；
+- 数据比例：训练数据越多，训练/测试损失越不早分离（Fig. 20：各比例记忆速度相近，小比例 grok 更晚）；
+- $\lambda \in \{0.3, 1.0, 3.0\}$：分别约 3k、5–10k、20k epoch grok（Fig. 27）。<span class="badge">待核实</span> <strong>原文此段文字与数字方向相反</strong>：文字称「wd 越小 grok 越慢、越大越快」，但所报 epoch 数是 $\lambda$ 越大越慢。本站按数字如实呈现，并标注原文内部矛盾；
+- 替代正则（dropout $p\in\{0.2,0.5,0.8\}$ 等）也能诱导 grokking（附录 D.1 续）。</p>
+<p><strong>稳健性</strong>（附录 C.2）：不同层数、维度、数据比例、素数模数下结论 broadly consistent；但<strong>关键频率组合因模型而异</strong>（如 40% 数据模型用 $\{17,43,49,55\}$、70% 用 $\{14,15,26\}$）——「时钟算法」是任务的一类解，不是一组固定权重。</p>
+<p><strong>原文未报告/局限</strong>（§6 作者自述）：分析需大量人工；进度度量特定于「小网络+单一算法任务」；缺乏事前预测相变时刻的一般临界性概念——即本文能解释 grokking 为何不突然，但不能预言它何时发生（后者由 Notsawo et al.、PassUntil 等接续）。</p>
+<h2 id="sec-4"><span class="sec-no">§4</span>结论与局限</h2>
+<p><strong>结论</strong>（逐条带依据）：
+1. 模加 transformer 实现傅里叶乘法算法（依据：§4 四路证据，均为原文实验）；
+2. restricted/excluded loss 在 grok 前平滑变化（依据：Fig. 7，原文实验）；
+3. 三阶段分解，grok 在清理期（依据：Fig. 7 各曲线拐点，原文实验+作者解读）；
+4. wd 与受限数据共同必要（依据：附录 D.1 消融，原文实验；「必要」的严格证明不在本文范围）。</p>
+<p><strong>哪些条件变化会影响结论</strong>：
+- 无 wd / 无受限数据 → 现象消失（附录 D.1）；
+- 更大模型、更多电路、真实任务 → 本文方法未验证（§6 承认；后续 Chughtai、Wang et al. 部分接续）；
+- 不同模数/数据比例 → 关键频率集合改变，但「稀疏傅里叶电路+三阶段」结构保持（附录 C.2）。</p>
+<p><strong>与 Clock &amp; Pizza 的张力</strong>：本文（及同目录 Gromov）把时钟算法当作模加的「/the」解；Zhong et al. 2306.17844 随后证明存在另一类同样完美的解（披萨算法）。合读结论应修正为：模加法至少有两族机制解，训练超参决定落入哪一族（见该页「论文关系」）。</p>
+<h3 id="sec-5">自测题</h3>
+<p><strong>问</strong>：一个训练中的模型 restricted loss 已明显下降，但测试准确率仍是随机水平。按本文框架，这可能发生在哪个阶段？为什么「测试准确率没动」不等于「还没学会」？</p>
+<p><strong>答</strong>：电路形成阶段（1.4k–9.4k epoch 的典型区间）。此时傅里叶电路已在权重中形成并逐渐放大（restricted loss 下降、excluded loss 上升），但记忆成分仍主导输出，测试行为未变。grokking 的教训正是：<strong>行为指标（测试准确率）是内部机制的滞后显化</strong>——电路先于行为存在。这也解释了为什么进度度量要在机制层面定义，而不是等准确率动了再找原因。</p>
+<h2 id="sec-6"><span class="sec-no">§5</span>论文关系</h2>
+<p><strong>明确引用</strong>（原文引用链）：
+- 前提：Power et al. 2022（现象）、Barak et al. 2022（进度度量概念+奇偶任务的隐藏进度）、Liu et al. 2022（四阶段/Goldilocks）、Thilak et al. 2022（slingshot）、Millidge 2022（随机游走猜想）；
+- 方法源头：Elhage et al. 2021（Transformer 框架记号）、Olsson et al. 2022（induction heads）、Cammarata et al. 2020（Circuits）；
+- 本文被 Zhong（Clock &amp; Pizza）、Chughtai（普适性）、Varma（电路效率）、Wang（隐式推理）、Clauw（信息论度量）、Gu（超越进度度量）等直接接续或对话。</p>
+<p><strong>编辑归类</strong>（本站归纳）：
+- 「模型学到了什么」专题的锚点：时钟算法、关键频率、傅里叶电路都在这篇论文里第一次被完整展示；
+- 「怎样提前观察和加速」专题的起点：restricted/excluded loss 是第一个基于机制逆向的进度度量，后续信息论度量（Clauw）、复杂度度量（DeMoss、Humayun）都与之对话；
+- 与 Varma 的电路效率解释互补：本文展示「电路形成早于 grok」，Varma 解释「为什么 wd 最终选择泛化电路」（清理阶段的驱动力）；
+- 官方代码 <a href="https://github.com/neelnanda-io/Grokking">https://github.com/neelnanda-io/Grokking</a>（可达，2026-12-24 核验）；交互版图形页 neelnanda.io/grokking-paper。</p>
+<p><strong>合读建议</strong>：先读本文 §3–§5 建立机制直觉，再读 Clock &amp; Pizza（同一任务的另一族解）与 Varma（清理阶段的经济学解释），最后用本站图解 2/3 亲手复算关键频率与消融逻辑。</p>
+    
+
+    
+    <h2 id="locate"><span class="sec-no">§L</span>原文定位</h2>
+    <p class="fig-cap">页码口径说明：「文件页序」= 本地 PDF 的物理页；「印刷页码」= 论文自身页脚编号。两者不一致时以括号注明。链接指向 arXiv 原文对应页（浏览器 PDF 片段定位）。</p>
+    <div class="table-scroll locate">
+    <table class="data">
+      <thead><tr><th>结论 / 细节</th><th>位置</th><th>证据类型</th><th>原文</th></tr></thead>
+      <tbody>
+      
+      <tr>
+        <td>三阶段定义：记忆（训练损失降、测试不动）→平台（双停滞）→泛化（测试骤升）；困惑主要在平台期</td>
+        <td><span class="ref">§1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2301.05217v3#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Fig. 1 示例曲线：训练损失 1000 epoch 内近零；1000–4000 epoch 停滞；4000–8000 epoch 测试准确率收敛</td>
+        <td><span class="ref">Fig. 1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2301.05217v3#page=2">PDF 第 2 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>§4 系统梳理 11 种解释：Stumbling in the Dark、LU 机制、Slingshot、Kernel/Rich、Low Complexity、Competing Sub-Networks、Maximal Margin、Different Convergence Rates、Detour States、Good Representation、Numerical Stability（+Summary）</td>
+        <td><span class="ref">§4.1–4.12</span></td>
+        <td><span class="badge b-train">编辑归类</span></td>
+        <td><a href="https://arxiv.org/pdf/2301.05217v3#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Barak et al. 对 Stumbling in the Dark 的五项反证：无幸运初始化、无更快轨迹、收敛时间不服从幂律、多副本不加速、存在持续改善的隐藏进度</td>
+        <td><span class="ref">§4.1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2301.05217v3#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>许可：CC BY-NC-ND 4.0（据首页声明）；ACM Comput. Surv. 58(13) Art. 327, June 2026, DOI 10.1145/3814603</td>
+        <td><span class="ref">首页脚注 + ACM Reference Format</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2301.05217v3#page=1">PDF 第 1 页（文件页序）</a></td>
+      </tr>
+      
+      </tbody>
+    </table>
+    </div>
+    
+  </div>
+
+  <aside class="toc" aria-label="本页目录">
+    <div class="toc-title">本页目录</div>
+    <a class="" href="#sec-1">§1研究问题与贡献</a>
+<a class="" href="#sec-2">§2原理与推导：时钟算法是怎么运作的</a>
+<a class="" href="#sec-3">§3证据与复现：进度度量与三阶段</a>
+<a class="" href="#sec-4">§4结论与局限</a>
+<a class="l3" href="#sec-5">自测题</a>
+<a class="" href="#sec-6">§5论文关系</a>
+    
+    <div class="toc-title" style="margin-top:1.2rem">论文关系（编辑归纳）</div>
+    
+    <a href="../pages/paper-2201-02177-grokking-origin-power2022.html">前提：grokking 现象由本文报告</a>
+    
+    <a href="../pages/paper-2306-17844-clock-and-pizza-zhong2023.html">对话：时钟算法不是唯一解（披萨算法）</a>
+    
+    <a href="../pages/paper-2309-02390-circuit-efficiency-varma.html">平行：电路效率解释清理阶段</a>
+    
+    <a href="../pages/paper-2302-03025-toy-model-universality-chughtai.html">平行：群运算上的逆向工程</a>
+    
+    <a href="../pages/paper-2405-15071-implicit-reasoners-wang2024.html"> downstream：把进度度量思想用于推理任务</a>
+    
+    
+    <div class="toc-title" style="margin-top:1.2rem">相关交互实验</div>
+    
+    <a href="../pages/figures.html#fig-modular">fig-modular</a>
+    
+    <a href="../pages/figures.html#fig-measures">fig-measures</a>
+    
+  </aside>
+</div>
+
+<nav class="pager" aria-label="前后篇">
+  <a href="../pages/paper-2301-02679-grokking-modular-arithmetic-gromov.html"><span class="pager-dir">← 上一篇（按 arXiv 号/年份）</span>Gromov（解析解）</a>
+  <a href="../pages/paper-2302-03025-toy-model-universality-chughtai.html" style="text-align:right"><span class="pager-dir">下一篇 →</span>Chughtai et al.（普适性）</a>
+</nav>
+
+</main>
+
+<footer class="site">
+  <div class="footer-inner">
+    <div>
+      <strong>Grokking 研究导读与机制实验室</strong><br>
+      基于本地 55 篇 PDF 资料库构建 · 资料核验日期 2026-12-24<br>
+      正文为本站原创中文讲解；论文原文版权归原作者。原 PDF 仅在本地目录保存，本站不随附分发。
+    </div>
+    <div>
+      构建与验证说明见 <a href="../README.md">website/README.md</a><br>
+      <a href="../pages/about.html">方法论与来源标注</a> ·
+      <a href="../docs/PROGRESS.md">进度日志</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

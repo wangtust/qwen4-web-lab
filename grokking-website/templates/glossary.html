@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}术语表｜Grokking 研究导读{% endblock %}
+
+{% block body %}
+<nav class="breadcrumbs" aria-label="面包屑">
+  <a href="{{ rel }}index.html">首页</a><span class="sep">›</span>术语表
+</nav>
+
+<h1>术语表</h1>
+<p class="lede">保留原英文名称。每条术语注明主要出处论文；正文中带下划虚线的术语可点击跳转到这里。</p>
+
+<div class="ctl-row">
+  <span class="ctl"><label for="gl-q">过滤</label><input type="search" id="gl-q" placeholder="中文或英文…" style="font-family:var(--sans);font-size:0.84rem;padding:0.25rem 0.5rem;border:1px solid var(--rule-strong);background:var(--paper);width:14rem"></span>
+</div>
+
+<div class="glossary" id="glossary">
+  <dl>
+  {% for g in glossary %}
+    <dt id="term-{{ g.slug }}">{{ g.term }}<span class="en">{{ g.en }}</span></dt>
+    <dd>
+      {{ g.def }}
+      {% if g.papers %}<br><span class="ref">主要出处：{% for pid in g.papers %}<a href="{{ rel }}pages/paper-{{ pid }}.html">{{ paper_by_id[pid].short_title if pid in paper_by_id else pid }}</a>{{ ", " if not loop.last }}{% endfor %}</span>{% endif %}
+    </dd>
+  {% endfor %}
+  </dl>
+</div>
+{% endblock %}
