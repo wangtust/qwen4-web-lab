@@ -1,39 +1,690 @@
 {
  "events": [
-  {"id": "e-doctrine", "year": "1947年", "sort": 1947, "title": "杜鲁门主义与马歇尔计划", "desc": "3月对希、土援助请求宣示遏制共产主义的全球逻辑；6月提出的马歇尔计划在1948–51年向西欧提供约130亿美元，稳定资本主义并锚定西欧一体化。", "eras": ["cold-war"], "topics": ["foreign"], "type": "diplomacy", "pres": 33, "src": ["lib-truman", "prim-state-milestones"]},
-  {"id": "e-nato", "year": "1949年", "sort": 1949, "title": "北约成立", "desc": "4月4日《北大西洋公约》建立集体防御同盟；同年苏联首次原子弹试验成功、中国革命胜利引发“谁丢了亚洲”辩论；1948–49年柏林封锁与空运已提前塑造遏制格局。", "eras": ["cold-war"], "topics": ["foreign"], "type": "diplomacy", "pres": 33, "src": ["prim-state-milestones"]},
-  {"id": "e-korea", "year": "1950–53年", "sort": 1950, "title": "朝鲜战争", "desc": "6月25日北军越过三八线；麦克阿瑟因主张扩大战争被杜鲁门免职（1951）；1953年7月27日停战，分界线基本延续至今；美军阵亡约3.6万，中、朝、韩军民伤亡极其惨重；战争固化美韩同盟与国内反共政治。", "eras": ["cold-war"], "topics": ["foreign"], "type": "military", "pres": 33, "src": ["prim-state-milestones", "lib-truman"]},
-  {"id": "e-mccarthy", "year": "1950–54年", "sort": 1950, "title": "麦卡锡主义", "desc": "麦卡锡参议员以“忠诚调查”席卷政府、文艺与工会；1954年陆军的听证会直播其蛮横后声势逆转，12月参议院予以谴责；“麦卡锡主义”成为滥用的反共迫害的代名词（杜鲁门政府同期亦已颁布联邦雇员忠诚计划）。", "eras": ["cold-war"], "topics": ["foreign", "movements"], "type": "political", "pres": 33, "src": ["ref-miller-index"]},
-  {"id": "e-termination", "year": "1953年", "sort": 1953, "title": "原住民“终止”政策", "desc": "1953年国会第108号共同决议启动终止部落地位、个体同化的政策；多个部落被终止（梅诺米尼最典型，1973年恢复地位）；1960–70年代被“自决”政策取代。", "eras": ["cold-war"], "topics": ["indian"], "type": "rights", "pres": 34, "src": ["sec-si-nmai"]},
-  {"id": "e-brown", "year": "1954年", "sort": 1954, "title": "布朗诉教育委员会案", "desc": "5月17日最高法院一致裁定“隔离的教育设施本质上不平等”，推翻普莱西案；1955年“以全部审慎速度”执行令与随后的“大规模抵抗”表明：判决需要数十年的政治与社会运动才能兑现。", "eras": ["cold-war"], "topics": ["race-civilrights"], "type": "rights", "pres": 34, "src": ["prim-nara-milestones"]},
-  {"id": "e-montgomery", "year": "1955–56年", "sort": 1955, "title": "蒙哥马利公共汽车抵制", "desc": "12月1日罗莎·帕克斯拒座引发381天抵制；马丁·路德·金成为非暴力直接行动的全国发言人；1956年11月最高法院裁定公共汽车隔离违宪。", "eras": ["cold-war"], "topics": ["race-civilrights", "movements"], "type": "rights", "pres": 34, "src": ["sec-si-nmah"]},
-  {"id": "e-littlerock", "year": "1957年", "sort": 1957, "title": "小石城危机", "desc": "阿肯色州长福布斯调国民警卫队阻止黑人学生入学；艾森豪威尔将警卫队联邦化并派空降师护送“小石城九人”；联邦强制执行废除隔离的先例在深南确立。", "eras": ["cold-war"], "topics": ["race-civilrights"], "type": "rights", "pres": 34, "src": ["sec-si-nmah"]},
-  {"id": "e-sputnik", "year": "1957年", "sort": 1957, "title": "斯普特尼克时刻", "desc": "10月4日苏联发射首颗人造卫星引发“导弹差距”恐慌；1958年NASA成立、《国防教育法》向科学教育倾注资源；太空竞赛成为冷战的象征性竞争。", "eras": ["cold-war"], "topics": ["foreign"], "type": "culture", "pres": 34, "src": ["lib-eisenhower"]},
-  {"id": "e-wall61", "year": "1961年", "sort": 1961, "title": "柏林墙修建", "desc": "8月13日东德开始修建柏林墙（全长约155公里）；同年4月猪湾入侵惨败、6月维也纳峰会肯尼迪对赫鲁晓夫的挫败，塑造了新政府的冷战姿态。", "eras": ["cold-war"], "topics": ["foreign"], "type": "diplomacy", "pres": 35, "src": ["lib-jfk"]},
-  {"id": "e-cuba", "year": "1962年", "sort": 1962, "title": "古巴导弹危机", "desc": "10月U-2侦察照片揭示苏联在古巴部署核导弹；海上“隔离”与秘密交易（撤导弹换不入侵承诺与土耳其导弹）化解危机——冷战最接近核战争的时刻；1963年开通热线并签署《部分禁止核试验条约》。", "eras": ["cold-war"], "topics": ["foreign"], "type": "diplomacy", "pres": 35, "src": ["lib-jfk", "prim-state-milestones"]},
-  {"id": "e-sitins", "year": "1960–61年", "sort": 1960, "title": "静坐运动与自由乘车", "desc": "2月格林斯博罗午餐柜台静坐迅速蔓延数十城；1961年自由乘车挑战州际隔离（骑行者在阿拉巴马遭袭击，肯尼迪政府派出联邦法警）；学生非暴力协调委员会（SNCC）成为直接行动的组织引擎。", "eras": ["cold-war"], "topics": ["race-civilrights", "movements"], "type": "rights", "pres": 35, "src": ["sec-si-nmah"]},
-  {"id": "e-march", "year": "1963年", "sort": 1963, "title": "华盛顿工作与自由大游行", "desc": "8月28日约25万人聚集华盛顿；金发表《我有一个梦想》；运动直接推动1964年《民权法》立法。", "eras": ["cold-war"], "topics": ["race-civilrights", "movements"], "type": "rights", "pres": 35, "src": ["lib-jfk", "sec-nps-edpu"]},
-  {"id": "e-jfk", "year": "1963年", "sort": 1963, "title": "肯尼迪遇刺", "desc": "11月22日达拉斯枪击；奥斯瓦尔德两天后被捕、又在转移中被杀；沃伦报告（1964）认定无同谋，公众对该结论的信任从未高涨；扎普鲁德影片成为美国史上被分析最多的影像。", "eras": ["cold-war"], "topics": [], "type": "political", "pres": 35, "src": ["lib-jfk"]},
-  {"id": "e-cra64", "year": "1964年", "sort": 1964, "title": "《民权法》", "desc": "7月2日约翰逊签署：公共设施非隔离化、雇佣歧视禁令（Title VII）；“南方民主党”的立场转变加速了美国政党联盟的重组；执行效果与后续争议至今是研究对象。", "eras": ["cold-war"], "topics": ["race-civilrights"], "type": "rights", "pres": 36, "src": ["lib-lbj", "prim-nara-milestones"]},
-  {"id": "e-tonkin", "year": "1964年", "sort": 1964, "title": "东京湾决议", "desc": "8月初“东京湾事件”（8月2日与4日两次，第二次事后被证实存疑）后国会授权总统“采取一切必要措施”；越美战争升级的法律基础，2000年代解密的文件显示冲突被夸大。", "eras": ["cold-war"], "topics": ["foreign"], "type": "diplomacy", "pres": 36, "src": ["lib-lbj", "prim-state-milestones"]},
-  {"id": "e-vra65", "year": "1965年", "sort": 1965, "title": "塞尔玛游行与《选举权法》", "desc": "3月7日“流血星期日”埃德蒙·佩特斯桥；8月6日法案签署：联邦登记员与预先审查机制；南方黑人登记率跃升；2013年谢尔比县案废除预先审查，选举权诉讼延续至今。", "eras": ["cold-war"], "topics": ["race-civilrights"], "type": "rights", "pres": 36, "src": ["sec-nps-edpu", "prim-nara-milestones"]},
-  {"id": "e-gs", "year": "1965年", "sort": 1965, "title": "伟大社会立法", "desc": "联邦医疗保险与医疗补助（7月）、《初等与中等教育法》、1965年移民法（废除民族配额）、阿巴拉契亚区域委员会；越战开支与城市骚乱使其在1970年前后停滞。", "eras": ["cold-war"], "topics": ["movements", "immigration", "economy"], "type": "social", "pres": 36, "src": ["lib-lbj"]},
-  {"id": "e-tet", "year": "1968年", "sort": 1968, "title": "春节攻势", "desc": "1–2月北越与越共在春节停火期间的协同攻势军事上失败，却击碎了美国公众信心（“信任差距”）；国内反战浪潮高涨，约翰逊3月宣布退出竞选。", "eras": ["cold-war"], "topics": ["foreign"], "type": "military", "pres": 36, "src": ["lib-lbj"]},
-  {"id": "e-mlk", "year": "1968年", "sort": 1968, "title": "马丁·路德·金遇刺", "desc": "4月4日孟菲斯汽车旅馆；上百城市骚乱与军部署；两个月后罗伯特·肯尼迪在洛杉矶遇刺；1983年国会设立马丁·路德·金日（里根签署，1986年首次纪念）。", "eras": ["cold-war"], "topics": ["race-civilrights"], "type": "political", "pres": 36, "src": ["sec-si-nmah"]},
-  {"id": "e-moon", "year": "1969年", "sort": 1969, "title": "阿波罗11号登月", "desc": "7月20日阿姆斯特朗与奥尔德林踏上月球（约6亿人观看直播）；太空竞赛顶点；后续登月因预算与政治转向而中止。", "eras": ["cold-war"], "topics": [], "type": "culture", "pres": 37, "src": ["lib-nixon"]},
-  {"id": "e-stonewall", "year": "1969年", "sort": 1969, "title": "石墙事件", "desc": "6月纽约格林尼治村石墙酒吧执法引发多日对抗；LGBTQ 权利从单一议题转向群众运动；6月被定为“骄傲月”。", "eras": ["cold-war"], "topics": ["movements", "race-civilrights"], "type": "rights", "pres": 37, "src": ["sec-si-nmah"]},
-  {"id": "e-kent", "year": "1970年", "sort": 1970, "title": "肯特州立大学枪击", "desc": "5月4日国民警卫队向反战抗议学生开枪，4名学生死亡；数日后杰克逊州立2名黑人学生死亡；罢课浪潮蔓延数百校园，反战舆论临界点。", "eras": ["cold-war"], "topics": ["movements"], "type": "social", "pres": 37, "src": ["lib-nixon"]},
-  {"id": "e-china72", "year": "1972年", "sort": 1972, "title": "尼克松访华", "desc": "2月《上海公报》结束二十多年隔绝；同年在莫斯科签署第一阶段限制战略武器条约（SALT I）与反弹道导弹条约；“大三角”重塑冷战格局；中美正式建交迟至1979年（卡特时期）。", "eras": ["cold-war"], "topics": ["foreign"], "type": "diplomacy", "pres": 37, "src": ["lib-nixon", "prim-state-milestones"]},
-  {"id": "e-roe", "year": "1973年", "sort": 1973, "title": "罗诉韦德案", "desc": "1月22日最高法院以隐私权为由承认堕胎权；引发持久而制度化的“反选择/支持选择”对抗与司法能动主义之争；2022年6月24日多布斯案推翻罗案，规制权返还各州。", "eras": ["cold-war"], "topics": ["movements", "race-civilrights"], "type": "rights", "pres": 37, "src": ["prim-nara-milestones"]},
-  {"id": "e-oil73", "year": "1973年", "sort": 1973, "title": "石油危机与滞胀", "desc": "10月赎罪日战争后阿拉伯产油国对支持以色列的国家禁运，油价涨约四倍；加油站排队、55英里限速、战略石油储备（1975–77建立）；“滞胀”打破战后共识。", "eras": ["cold-war"], "topics": ["economy", "foreign"], "type": "econ", "pres": 37, "src": ["lib-nixon", "prim-state-milestones"]},
-  {"id": "e-watergate", "year": "1972–74年", "sort": 1972, "title": "水门事件", "desc": "1972年6月水门大厦民主党总部被入侵；1974年“烟枪”（smoking gun）录音曝光后众议院司法委员会通过弹劾条款，8月9日尼克松辞职（美国史上唯一辞职总统）；福特次日赦免尼克松引发和解与正义之争；“水门”成为政治丑闻的代名词。", "eras": ["cold-war"], "topics": ["federalism"], "type": "political", "pres": 37, "src": ["lib-nixon", "prim-nara-milestones"]},
-  {"id": "e-vietnamend", "year": "1973–75年", "sort": 1973, "title": "越战终结", "desc": "1月巴黎协定与美军战斗部队撤出；1975年4月30日西贡陷落；越战纪念碑镌刻5.8万余个名字；“越战综合症”与军事使用争议（鲍威尔主义，Powell Doctrine）塑造此后外交辩论。", "eras": ["cold-war"], "topics": ["foreign"], "type": "military", "pres": 38, "src": ["lib-nixon", "prim-state-milestones"]},
-  {"id": "e-reagan", "year": "1980年", "sort": 1980, "title": "里根胜选与“里根革命”", "desc": "11月击败寻求连任的卡特（普选票约50.7%对41.0%）；1984年以525–13选举人票连任（对手仅获明尼苏达与哥伦比亚特区）；供给侧经济学、税改与放松管制定义时代；冷战进入终局（星球大战计划、1987年INF条约），遗产评价（不平等、快克可卡因流行、军控）分歧持续。", "eras": ["cold-war"], "topics": ["economy", "foreign"], "type": "political", "pres": 40, "src": ["lib-reagan", "ref-miller-index"]},
-  {"id": "e-irancontra", "year": "1986年", "sort": 1986, "title": "伊朗门事件", "desc": "1985–86年国安会人员秘密向伊朗售武（以撬动人质释放与地区利益）并将款项转供尼加拉瓜反政府军（contra，受博兰修正案禁止）；1986–87年曝光后特尔委员会（Tower Commission）与国会听证；里根称并不知情，责任争议持续。", "eras": ["cold-war"], "topics": ["foreign", "federalism"], "type": "political", "pres": 40, "src": ["lib-reagan"]},
-  {"id": "e-inf", "year": "1987年", "sort": 1987, "title": "INF 条约", "desc": "12月8日华盛顿—莫斯科签署：首个销毁整个类别核导弹的条约；1986年雷克雅维克峰会铺垫；美苏关系进入合作期（其他领域军备竞赛仍在继续）。", "eras": ["cold-war"], "topics": ["foreign"], "type": "diplomacy", "pres": 40, "src": ["lib-reagan"]},
-  {"id": "e-redress", "year": "1988年", "sort": 1988, "title": "日裔美国人赔偿法", "desc": "《公民自由法》（里根签署）：正式道歉并向每位幸存被关押者赔偿2万美元；赔偿运动成为历史受害者群体和解的范本；1944年最高法院在科雷马苏案（Korematsu v. United States）中对日裔关押的默许，2018年在“特朗普诉夏威夷案”（Trump v. Hawaii）判决意见中被公开否定", "eras": ["cold-war"], "topics": ["race-civilrights", "immigration"], "type": "rights", "pres": 41, "src": ["lib-reagan", "sec-si-nmah"]},
-  {"id": "e-wallfall", "year": "1989年", "sort": 1989, "title": "柏林墙倒塌", "desc": "11月9日柏林墙开放；1990年10月德国统一；1991年12月苏联解体——冷战以“西方胜利”叙事结束，但“谁赢了、为何赢”仍是学术与政治争论的战场。", "eras": ["cold-war"], "topics": ["foreign"], "type": "diplomacy", "pres": 41, "src": ["lib-ghwb-tamu", "prim-state-milestones"]},
-  {"id": "e-ada", "year": "1990年", "sort": 1990, "title": "《美国残疾人法》", "desc": "7月26日老布什签署：残疾人领域的全面民权立法（建筑、雇佣、教育）；1990年代LGBTQ 权利议程扩展（军队“不问不说”政策1993年出台、2011年终止）。", "eras": ["contemporary"], "topics": ["movements", "race-civilrights"], "type": "rights", "pres": 41, "src": ["sec-si-nmah"]},
-  {"id": "e-gulf", "year": "1991年", "sort": 1991, "title": "海湾战争", "desc": "伊拉克8月2日吞并科威特后，美国领导联合国授权联军（1991年1–2月“沙漠风暴”）将其驱逐；“新世纪秩序”话语顶点；未攻入巴格达与后续制裁、禁飞区成为争论点。", "eras": ["contemporary"], "topics": ["foreign"], "type": "military", "pres": 41, "src": ["lib-ghwb-tamu", "prim-state-milestones"]}
+  {
+   "id": "e-doctrine",
+   "year": "1947年",
+   "sort": 1947,
+   "title": "杜鲁门主义与马歇尔计划",
+   "desc": "3月对希、土援助请求宣示遏制共产主义的全球逻辑；6月提出的马歇尔计划在1948–51年向西欧提供约130亿美元，稳定资本主义并锚定西欧一体化。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [
+    "foreign"
+   ],
+   "type": "diplomacy",
+   "pres": 33,
+   "src": [
+    "lib-truman",
+    "prim-state-milestones"
+   ]
+  },
+  {
+   "id": "e-nato",
+   "year": "1949年",
+   "sort": 1949,
+   "title": "北约成立",
+   "desc": "4月4日《北大西洋公约》建立集体防御同盟；同年苏联首次原子弹试验成功、中国革命胜利引发“谁丢了亚洲”辩论；1948–49年柏林封锁与空运已提前塑造遏制格局。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [
+    "foreign"
+   ],
+   "type": "diplomacy",
+   "pres": 33,
+   "src": [
+    "prim-state-milestones"
+   ]
+  },
+  {
+   "id": "e-korea",
+   "year": "1950–53年",
+   "sort": 1950,
+   "title": "朝鲜战争",
+   "desc": "6月25日北军越过三八线；麦克阿瑟因主张扩大战争被杜鲁门免职（1951）；1953年7月27日停战，分界线基本延续至今；美军阵亡约3.6万，中、朝、韩军民伤亡极其惨重；战争固化美韩同盟与国内反共政治。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [
+    "foreign"
+   ],
+   "type": "military",
+   "pres": 33,
+   "src": [
+    "prim-state-milestones",
+    "lib-truman"
+   ]
+  },
+  {
+   "id": "e-mccarthy",
+   "year": "1950–54年",
+   "sort": 1950,
+   "title": "麦卡锡主义",
+   "desc": "麦卡锡参议员以“忠诚调查”席卷政府、文艺与工会；1954年陆军的听证会直播其蛮横后声势逆转，12月参议院予以谴责；“麦卡锡主义”成为滥用的反共迫害的代名词（杜鲁门政府同期亦已颁布联邦雇员忠诚计划）。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [
+    "foreign",
+    "movements"
+   ],
+   "type": "political",
+   "pres": 33,
+   "src": [
+    "ref-miller-index"
+   ]
+  },
+  {
+   "id": "e-termination",
+   "year": "1953年",
+   "sort": 1953,
+   "title": "原住民“终止”政策",
+   "desc": "1953年国会第108号共同决议启动终止部落地位、个体同化的政策；多个部落被终止（梅诺米尼最典型，1973年恢复地位）；1960–70年代被“自决”政策取代。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [
+    "indian"
+   ],
+   "type": "rights",
+   "pres": 34,
+   "src": [
+    "sec-si-nmai"
+   ]
+  },
+  {
+   "id": "e-brown",
+   "year": "1954年",
+   "sort": 1954,
+   "title": "布朗诉教育委员会案",
+   "desc": "5月17日最高法院一致裁定“隔离的教育设施本质上不平等”，推翻普莱西案；1955年“以全部审慎速度”执行令与随后的“大规模抵抗”表明：判决需要数十年的政治与社会运动才能兑现。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [
+    "race-civilrights"
+   ],
+   "type": "rights",
+   "pres": 34,
+   "src": [
+    "prim-nara-milestones"
+   ]
+  },
+  {
+   "id": "e-montgomery",
+   "year": "1955–56年",
+   "sort": 1955,
+   "title": "蒙哥马利公共汽车抵制",
+   "desc": "12月1日罗莎·帕克斯拒座引发381天抵制；马丁·路德·金成为非暴力直接行动的全国发言人；1956年11月最高法院裁定公共汽车隔离违宪。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [
+    "race-civilrights",
+    "movements"
+   ],
+   "type": "rights",
+   "pres": 34,
+   "src": [
+    "sec-si-nmah"
+   ]
+  },
+  {
+   "id": "e-littlerock",
+   "year": "1957年",
+   "sort": 1957,
+   "title": "小石城危机",
+   "desc": "阿肯色州长福布斯调国民警卫队阻止黑人学生入学；艾森豪威尔将警卫队联邦化并派空降师护送“小石城九人”；联邦强制执行废除隔离的先例在深南确立。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [
+    "race-civilrights"
+   ],
+   "type": "rights",
+   "pres": 34,
+   "src": [
+    "sec-si-nmah"
+   ]
+  },
+  {
+   "id": "e-sputnik",
+   "year": "1957年",
+   "sort": 1957,
+   "title": "斯普特尼克时刻",
+   "desc": "10月4日苏联发射首颗人造卫星引发“导弹差距”恐慌；1958年NASA成立、《国防教育法》向科学教育倾注资源；太空竞赛成为冷战的象征性竞争。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [
+    "foreign"
+   ],
+   "type": "culture",
+   "pres": 34,
+   "src": [
+    "lib-eisenhower"
+   ]
+  },
+  {
+   "id": "e-wall61",
+   "year": "1961年",
+   "sort": 1961,
+   "title": "柏林墙修建",
+   "desc": "8月13日东德开始修建柏林墙（全长约155公里）；同年4月猪湾入侵惨败、6月维也纳峰会肯尼迪对赫鲁晓夫的挫败，塑造了新政府的冷战姿态。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [
+    "foreign"
+   ],
+   "type": "diplomacy",
+   "pres": 35,
+   "src": [
+    "lib-jfk"
+   ]
+  },
+  {
+   "id": "e-cuba",
+   "year": "1962年",
+   "sort": 1962,
+   "title": "古巴导弹危机",
+   "desc": "10月U-2侦察照片揭示苏联在古巴部署核导弹；海上“隔离”与秘密交易（撤导弹换不入侵承诺与土耳其导弹）化解危机——冷战最接近核战争的时刻；1963年开通热线并签署《部分禁止核试验条约》。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [
+    "foreign"
+   ],
+   "type": "diplomacy",
+   "pres": 35,
+   "src": [
+    "lib-jfk",
+    "prim-state-milestones"
+   ]
+  },
+  {
+   "id": "e-sitins",
+   "year": "1960–61年",
+   "sort": 1960,
+   "title": "静坐运动与自由乘车",
+   "desc": "2月格林斯博罗午餐柜台静坐迅速蔓延数十城；1961年自由乘车挑战州际隔离（骑行者在阿拉巴马遭袭击，肯尼迪政府派出联邦法警）；学生非暴力协调委员会（SNCC）成为直接行动的组织引擎。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [
+    "race-civilrights",
+    "movements"
+   ],
+   "type": "rights",
+   "pres": 35,
+   "src": [
+    "sec-si-nmah"
+   ]
+  },
+  {
+   "id": "e-march",
+   "year": "1963年",
+   "sort": 1963,
+   "title": "华盛顿工作与自由大游行",
+   "desc": "8月28日约25万人聚集华盛顿；金发表《我有一个梦想》；运动直接推动1964年《民权法》立法。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [
+    "race-civilrights",
+    "movements"
+   ],
+   "type": "rights",
+   "pres": 35,
+   "src": [
+    "lib-jfk",
+    "sec-nps-edpu"
+   ]
+  },
+  {
+   "id": "e-jfk",
+   "year": "1963年",
+   "sort": 1963,
+   "title": "肯尼迪遇刺",
+   "desc": "11月22日达拉斯枪击；奥斯瓦尔德两天后被捕、又在转移中被杀；沃伦报告（1964）认定无同谋，公众对该结论的信任从未高涨；扎普鲁德影片成为美国史上被分析最多的影像。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [],
+   "type": "political",
+   "pres": 35,
+   "src": [
+    "lib-jfk"
+   ]
+  },
+  {
+   "id": "e-cra64",
+   "year": "1964年",
+   "sort": 1964,
+   "title": "《民权法》",
+   "desc": "7月2日约翰逊签署：公共设施非隔离化、雇佣歧视禁令（Title VII）；“南方民主党”的立场转变加速了美国政党联盟的重组；执行效果与后续争议至今是研究对象。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [
+    "race-civilrights"
+   ],
+   "type": "rights",
+   "pres": 36,
+   "src": [
+    "lib-lbj",
+    "prim-nara-milestones"
+   ]
+  },
+  {
+   "id": "e-tonkin",
+   "year": "1964年",
+   "sort": 1964,
+   "title": "东京湾决议",
+   "desc": "8月初“东京湾事件”（8月2日与4日两次，第二次事后被证实存疑）后国会授权总统“采取一切必要措施”；越美战争升级的法律基础，2000年代解密的文件显示冲突被夸大。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [
+    "foreign"
+   ],
+   "type": "diplomacy",
+   "pres": 36,
+   "src": [
+    "lib-lbj",
+    "prim-state-milestones"
+   ]
+  },
+  {
+   "id": "e-vra65",
+   "year": "1965年",
+   "sort": 1965,
+   "title": "塞尔玛游行与《选举权法》",
+   "desc": "3月7日“流血星期日”埃德蒙·佩特斯桥；8月6日法案签署：联邦登记员与预先审查机制；南方黑人登记率跃升；2013年谢尔比县案废除预先审查，选举权诉讼延续至今。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [
+    "race-civilrights"
+   ],
+   "type": "rights",
+   "pres": 36,
+   "src": [
+    "sec-nps-edpu",
+    "prim-nara-milestones"
+   ]
+  },
+  {
+   "id": "e-gs",
+   "year": "1965年",
+   "sort": 1965,
+   "title": "伟大社会立法",
+   "desc": "联邦医疗保险与医疗补助（7月）、《初等与中等教育法》、1965年移民法（废除民族配额）、阿巴拉契亚区域委员会；越战开支与城市骚乱使其在1970年前后停滞。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [
+    "movements",
+    "immigration",
+    "economy"
+   ],
+   "type": "social",
+   "pres": 36,
+   "src": [
+    "lib-lbj"
+   ]
+  },
+  {
+   "id": "e-tet",
+   "year": "1968年",
+   "sort": 1968,
+   "title": "春节攻势",
+   "desc": "1–2月北越与越共在春节停火期间的协同攻势军事上失败，却击碎了美国公众信心（“信任差距”）；国内反战浪潮高涨，约翰逊3月宣布退出竞选。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [
+    "foreign"
+   ],
+   "type": "military",
+   "pres": 36,
+   "src": [
+    "lib-lbj"
+   ]
+  },
+  {
+   "id": "e-mlk",
+   "year": "1968年",
+   "sort": 1968,
+   "title": "马丁·路德·金遇刺",
+   "desc": "4月4日孟菲斯汽车旅馆；上百城市骚乱与军部署；两个月后罗伯特·肯尼迪在洛杉矶遇刺；1983年国会设立马丁·路德·金日（里根签署，1986年首次纪念）。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [
+    "race-civilrights"
+   ],
+   "type": "political",
+   "pres": 36,
+   "src": [
+    "sec-si-nmah"
+   ]
+  },
+  {
+   "id": "e-moon",
+   "year": "1969年",
+   "sort": 1969,
+   "title": "阿波罗11号登月",
+   "desc": "7月20日阿姆斯特朗与奥尔德林踏上月球（约6亿人观看直播）；太空竞赛顶点；后续登月因预算与政治转向而中止。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [],
+   "type": "culture",
+   "pres": 37,
+   "src": [
+    "lib-nixon"
+   ]
+  },
+  {
+   "id": "e-stonewall",
+   "year": "1969年",
+   "sort": 1969,
+   "title": "石墙事件",
+   "desc": "6月纽约格林尼治村石墙酒吧执法引发多日对抗；LGBTQ 权利从单一议题转向群众运动；6月被定为“骄傲月”。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [
+    "movements",
+    "race-civilrights"
+   ],
+   "type": "rights",
+   "pres": 37,
+   "src": [
+    "sec-si-nmah"
+   ]
+  },
+  {
+   "id": "e-kent",
+   "year": "1970年",
+   "sort": 1970,
+   "title": "肯特州立大学枪击",
+   "desc": "5月4日国民警卫队向反战抗议学生开枪，4名学生死亡；数日后杰克逊州立2名黑人学生死亡；罢课浪潮蔓延数百校园，反战舆论临界点。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [
+    "movements"
+   ],
+   "type": "social",
+   "pres": 37,
+   "src": [
+    "lib-nixon"
+   ]
+  },
+  {
+   "id": "e-china72",
+   "year": "1972年",
+   "sort": 1972,
+   "title": "尼克松访华",
+   "desc": "2月《上海公报》结束二十多年隔绝；同年在莫斯科签署第一阶段限制战略武器条约（SALT I）与反弹道导弹条约；“大三角”重塑冷战格局；中美正式建交迟至1979年（卡特时期）。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [
+    "foreign"
+   ],
+   "type": "diplomacy",
+   "pres": 37,
+   "src": [
+    "lib-nixon",
+    "prim-state-milestones"
+   ]
+  },
+  {
+   "id": "e-roe",
+   "year": "1973年",
+   "sort": 1973,
+   "title": "罗诉韦德案",
+   "desc": "1月22日最高法院以隐私权为由承认堕胎权；引发持久而制度化的“反选择/支持选择”对抗与司法能动主义之争；2022年6月24日多布斯案推翻罗案，规制权返还各州。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [
+    "movements",
+    "race-civilrights"
+   ],
+   "type": "rights",
+   "pres": 37,
+   "src": [
+    "prim-nara-milestones"
+   ]
+  },
+  {
+   "id": "e-oil73",
+   "year": "1973年",
+   "sort": 1973,
+   "title": "石油危机与滞胀",
+   "desc": "10月赎罪日战争后阿拉伯产油国对支持以色列的国家禁运，油价涨约四倍；加油站排队、55英里限速、战略石油储备（1975–77建立）；“滞胀”打破战后共识。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [
+    "economy",
+    "foreign"
+   ],
+   "type": "econ",
+   "pres": 37,
+   "src": [
+    "lib-nixon",
+    "prim-state-milestones"
+   ]
+  },
+  {
+   "id": "e-watergate",
+   "year": "1972–74年",
+   "sort": 1972,
+   "title": "水门事件",
+   "desc": "1972年6月水门大厦民主党总部被入侵；1974年“烟枪”（smoking gun）录音曝光后众议院司法委员会通过弹劾条款，8月9日尼克松辞职（美国史上唯一辞职总统）；福特次日赦免尼克松引发和解与正义之争；“水门”成为政治丑闻的代名词。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [
+    "federalism"
+   ],
+   "type": "political",
+   "pres": 37,
+   "src": [
+    "lib-nixon",
+    "prim-nara-milestones"
+   ]
+  },
+  {
+   "id": "e-vietnamend",
+   "year": "1973–75年",
+   "sort": 1973,
+   "title": "越战终结",
+   "desc": "1月巴黎协定与美军战斗部队撤出；1975年4月30日西贡陷落；越战纪念碑镌刻5.8万余个名字；“越战综合症”与军事使用争议（鲍威尔主义，Powell Doctrine）塑造此后外交辩论。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [
+    "foreign"
+   ],
+   "type": "military",
+   "pres": 38,
+   "src": [
+    "lib-nixon",
+    "prim-state-milestones"
+   ]
+  },
+  {
+   "id": "e-reagan",
+   "year": "1980年",
+   "sort": 1980,
+   "title": "里根胜选与“里根革命”",
+   "desc": "11月击败寻求连任的卡特（普选票约50.7%对41.0%）；1984年以525–13选举人票连任（对手仅获明尼苏达与哥伦比亚特区）；供给侧经济学、税改与放松管制定义时代；冷战进入终局（星球大战计划、1987年INF条约），遗产评价（不平等、快克可卡因流行、军控）分歧持续。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [
+    "economy",
+    "foreign"
+   ],
+   "type": "political",
+   "pres": 40,
+   "src": [
+    "lib-reagan",
+    "ref-miller-index"
+   ]
+  },
+  {
+   "id": "e-irancontra",
+   "year": "1986年",
+   "sort": 1986,
+   "title": "伊朗门事件",
+   "desc": "1985–86年国安会人员秘密向伊朗售武（以撬动人质释放与地区利益）并将款项转供尼加拉瓜反政府军（contra，受博兰修正案禁止）；1986–87年曝光后特尔委员会（Tower Commission）与国会听证；里根称并不知情，责任争议持续。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [
+    "foreign",
+    "federalism"
+   ],
+   "type": "political",
+   "pres": 40,
+   "src": [
+    "lib-reagan"
+   ]
+  },
+  {
+   "id": "e-inf",
+   "year": "1987年",
+   "sort": 1987,
+   "title": "INF 条约",
+   "desc": "12月8日华盛顿—莫斯科签署：首个销毁整个类别核导弹的条约；1986年雷克雅维克峰会铺垫；美苏关系进入合作期（其他领域军备竞赛仍在继续）。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [
+    "foreign"
+   ],
+   "type": "diplomacy",
+   "pres": 40,
+   "src": [
+    "lib-reagan"
+   ]
+  },
+  {
+   "id": "e-redress",
+   "year": "1988年",
+   "sort": 1988,
+   "title": "日裔美国人赔偿法",
+   "desc": "《公民自由法》（里根签署）：正式道歉并向每位幸存被关押者赔偿2万美元；赔偿运动成为历史受害者群体和解的范本；1944年最高法院在科雷马苏案（Korematsu v. United States）中对日裔关押的默许，2018年在“特朗普诉夏威夷案”（Trump v. Hawaii）判决意见中被公开否定",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [
+    "race-civilrights",
+    "immigration"
+   ],
+   "type": "rights",
+   "pres": 41,
+   "src": [
+    "lib-reagan",
+    "sec-si-nmah"
+   ]
+  },
+  {
+   "id": "e-wallfall",
+   "year": "1989年",
+   "sort": 1989,
+   "title": "柏林墙倒塌",
+   "desc": "11月9日柏林墙开放；1990年10月德国统一；1991年12月苏联解体——冷战以“西方胜利”叙事结束，但“谁赢了、为何赢”仍是学术与政治争论的战场。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [
+    "foreign"
+   ],
+   "type": "diplomacy",
+   "pres": 41,
+   "src": [
+    "lib-ghwb-tamu",
+    "prim-state-milestones"
+   ]
+  },
+  {
+   "id": "e-ada",
+   "year": "1990年",
+   "sort": 1990,
+   "title": "《美国残疾人法》",
+   "desc": "7月26日老布什签署：残疾人领域的全面民权立法（建筑、雇佣、教育）；1990年代LGBTQ 权利议程扩展（军队“不问不说”政策1993年出台、2011年终止）。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [
+    "movements",
+    "race-civilrights"
+   ],
+   "type": "rights",
+   "pres": 41,
+   "src": [
+    "sec-si-nmah"
+   ]
+  },
+  {
+   "id": "e-gulf",
+   "year": "1991年",
+   "sort": 1991,
+   "title": "海湾战争",
+   "desc": "伊拉克8月2日吞并科威特后，美国领导联合国授权联军（1991年1–2月“沙漠风暴”）将其驱逐；“新世纪秩序”话语顶点；未攻入巴格达与后续制裁、禁飞区成为争论点。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [
+    "foreign"
+   ],
+   "type": "military",
+   "pres": 41,
+   "src": [
+    "lib-ghwb-tamu",
+    "prim-state-milestones"
+   ]
+  },
+  {
+   "id": "e-transistor",
+   "year": "1947年",
+   "sort": 1947,
+   "title": "晶体管发明",
+   "desc": "贝尔实验室发明晶体管；信息时代的硬件基础起步，随后进入商业与军事体系。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [],
+   "type": "culture",
+   "pres": 33,
+   "srcs": [
+    "sec-si-nmah"
+   ]
+  },
+  {
+   "id": "e-arpanet",
+   "year": "1969年",
+   "sort": 1969,
+   "title": "ARPANET 上线",
+   "desc": "阿帕网首个节点间通信（UCLA—斯坦福）；互联网雏形诞生于冷战研究计划。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [],
+   "type": "culture",
+   "pres": 37,
+   "srcs": [
+    "sec-si-nmah"
+   ]
+  }
  ]
 }

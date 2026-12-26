@@ -72,6 +72,11 @@ def render_era(era, ctx):
 
     overview = "".join(f"<p>{esc(x)}</p>" for x in era["overview"])
     src_html = source_links(era["sources"], ctx["sources"], root=root)
+    debates = era.get("debates") or []
+    debates_html = ""
+    if debates:
+        debates_html = ('<section class="psec debates"><h2>史学争议 <small>不同解释并列</small></h2><ul>'
+                        + "".join(f"<li>{esc(x)}</li>" for x in debates) + "</ul></section>")
 
     body = f"""
 <section class="era-hero" style="--c:{ERA_COLORS[era['id']]}">
@@ -86,6 +91,7 @@ def render_era(era, ctx):
   <p>{esc(era["periodization"])}</p>
 </section>
 <section class="psec"><h2>时期综述</h2>{overview}</section>
+{debates_html}
 <section class="psec">
   <h2>大事时间轴 <small>{len(evts)} 条</small></h2>
   <div class="timeline">{timeline}</div>
@@ -301,15 +307,20 @@ def render_about(ctx):
 ├── index.html            # 首页（生成的静态产物）
 ├── pages/
 │   ├── presidents/       # 45 位总统详情页（47 块牌匾索引）
-│   ├── eras/             # 11 个时期页
+│   ├── eras/             # 11 个时期页（含“史学争议”栏）
 │   ├── topics/           # 9 个专题页 + 专题总览
-│   ├── events.html       # 大事年表（172 条）
-│   ├── people.html       # 关键人物（24 位）
+│   ├── documents/        # 原始史料选读（14 篇 + 索引）
+│   ├── events.html       # 大事年表（180 条）
+│   ├── cases.html        # 宪法里程碑判例（15 案）
+│   ├── elections.html    # 总统选举谱系（60 次）
+│   ├── people.html       # 关键人物（31 位）
+│   ├── glossary.html     # 术语表（45 条）
 │   ├── sources.html      # 来源总表
 │   └── about.html        # 本页
 ├── data/                 # 数据层（JSON，可维护、可重复生成）
 │   ├── presidents-*.json # 总统（45 条目，覆盖 47 编号）
 │   ├── eras.json / topics.json / events-*.json / people.json / sources.json
+│   ├── documents.json / cases.json / elections.json / glossary.json
 │   └── search-index.json # 站内搜索索引（构建生成）
 ├── assets/css · assets/js · assets/images
 ├── scripts/              # 构建、校验、素材抓取脚本（仅标准库）

@@ -49,9 +49,10 @@ def main():
         # ---------- desktop ----------
         ctx = browser.new_context(viewport={"width": 1440, "height": 900})
         pg = ctx.new_page()
+        pg.set_default_navigation_timeout(60000)
         watch(pg, "desktop")
 
-        pg.goto(BASE + "/index.html", wait_until="networkidle")
+        pg.goto(BASE + "/index.html", wait_until="domcontentloaded")
         pg.screenshot(path=os.path.join(SHOTS, "01-home-hero.png"))
         scroll_through(pg)
         pg.screenshot(path=os.path.join(SHOTS, "02-home-full.png"), full_page=True)
@@ -76,7 +77,7 @@ def main():
                 errors.append(f"[search] unexpected landing {url}")
 
         # president page checks
-        pg.goto(BASE + "/pages/presidents/abraham-lincoln.html", wait_until="networkidle")
+        pg.goto(BASE + "/pages/presidents/abraham-lincoln.html", wait_until="domcontentloaded")
         scroll_through(pg)
         pg.screenshot(path=os.path.join(SHOTS, "04-president-lincoln.png"), full_page=True)
         terms = pg.locator(".term-table tbody tr").count()
@@ -88,7 +89,7 @@ def main():
         print("lincoln prev/next links:", nav_links)
 
         # trump page (two terms, ongoing)
-        pg.goto(BASE + "/pages/presidents/donald-trump.html", wait_until="networkidle")
+        pg.goto(BASE + "/pages/presidents/donald-trump.html", wait_until="domcontentloaded")
         pg.screenshot(path=os.path.join(SHOTS, "05-president-trump.png"))
         rows = pg.locator(".term-table tbody tr").count()
         print("trump term rows:", rows)
@@ -96,16 +97,16 @@ def main():
             errors.append("[president] trump should have 2 term rows")
 
         # era page
-        pg.goto(BASE + "/pages/eras/civil-war.html", wait_until="networkidle")
+        pg.goto(BASE + "/pages/eras/civil-war.html", wait_until="domcontentloaded")
         scroll_through(pg)
         pg.screenshot(path=os.path.join(SHOTS, "06-era-civilwar.png"), full_page=True)
 
         # topic page
-        pg.goto(BASE + "/pages/topics/federalism.html", wait_until="networkidle")
+        pg.goto(BASE + "/pages/topics/federalism.html", wait_until="domcontentloaded")
         pg.screenshot(path=os.path.join(SHOTS, "07-topic-federalism.png"))
 
         # events page + filter interaction
-        pg.goto(BASE + "/pages/events.html", wait_until="networkidle")
+        pg.goto(BASE + "/pages/events.html", wait_until="domcontentloaded")
         pg.click('.filter-bar[data-filter="ev"] .chip[data-era="cold-war"]')
         pg.wait_for_timeout(300)
         vis = pg.locator(".timeline .evt:visible").count()
@@ -125,7 +126,7 @@ def main():
         pg.fill('.filter-bar[data-filter="ev"] .filter-q', "")
 
         # presidents index + plaque filter
-        pg.goto(BASE + "/pages/presidents/index.html", wait_until="networkidle")
+        pg.goto(BASE + "/pages/presidents/index.html", wait_until="domcontentloaded")
         scroll_through(pg)
         pg.screenshot(path=os.path.join(SHOTS, "09-presidents-index.png"), full_page=True)
         pg.click('.filter-bar[data-filter="px"] .chip[data-era="contemporary"]')
@@ -139,7 +140,7 @@ def main():
         for name, path in (("10-people", "/pages/people.html"),
                            ("11-sources", "/pages/sources.html"),
                            ("12-about", "/pages/about.html")):
-            pg.goto(BASE + path, wait_until="networkidle")
+            pg.goto(BASE + path, wait_until="domcontentloaded")
             pg.screenshot(path=os.path.join(SHOTS, name + ".png"))
 
         # ---------- mobile ----------
@@ -147,8 +148,9 @@ def main():
                                    is_mobile=True, has_touch=True,
                                    user_agent="Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15")
         mp = mctx.new_page()
+        mp.set_default_navigation_timeout(60000)
         watch(mp, "mobile")
-        mp.goto(BASE + "/index.html", wait_until="networkidle")
+        mp.goto(BASE + "/index.html", wait_until="domcontentloaded")
         mp.screenshot(path=os.path.join(SHOTS, "13-mobile-home.png"))
         mp.click(".nav-toggle")
         mp.wait_for_timeout(300)
@@ -157,13 +159,13 @@ def main():
         if not nav_open:
             errors.append("[mobile] nav drawer did not open")
         mp.click(".nav-toggle")
-        mp.goto(BASE + "/pages/presidents/abraham-lincoln.html", wait_until="networkidle")
+        mp.goto(BASE + "/pages/presidents/abraham-lincoln.html", wait_until="domcontentloaded")
         mp.screenshot(path=os.path.join(SHOTS, "15-mobile-president.png"))
         # horizontal overflow check
         overflow = mp.evaluate("document.documentElement.scrollWidth > window.innerWidth + 2")
         if overflow:
             errors.append("[mobile] horizontal overflow on president page")
-        mp.goto(BASE + "/index.html", wait_until="networkidle")
+        mp.goto(BASE + "/index.html", wait_until="domcontentloaded")
         overflow2 = mp.evaluate("document.documentElement.scrollWidth > window.innerWidth + 2")
         if overflow2:
             errors.append("[mobile] horizontal overflow on homepage")

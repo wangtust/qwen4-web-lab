@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import tpl_pages_a as A
 import tpl_pages_b as B
+import tpl_pages_c as C
 from tpl_common import CUTOFF, ERA_COLORS
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -49,6 +50,10 @@ def build_ctx():
     people = load_json(os.path.join(DATA, "people.json"))["people"]
     events = load_collection("events-*.json", "events")
     presidents = load_collection("presidents-*.json", "presidents")
+    documents = load_json(os.path.join(DATA, "documents.json"))["documents"]
+    cases = load_json(os.path.join(DATA, "cases.json"))["cases"]
+    elections = load_json(os.path.join(DATA, "elections.json"))["elections"]
+    glossary = load_json(os.path.join(DATA, "glossary.json"))["terms"]
 
     events.sort(key=lambda e: (e["sort"], e["title"]))
     presidents.sort(key=lambda p: p["nos"][0])
@@ -95,13 +100,18 @@ def build_ctx():
             elif it["status"] == "skipped-license":
                 asset_summary["skipped"] += 1
     A.set_available_images(saved_map)
+    assets_by_slug = {it["slug"]: {"file": it["file"], "source_url": it.get("source_url", ""),
+                                   "license": it.get("license", "")}
+                      for it in m["items"] if it["status"] == "saved"} if os.path.exists(manifest_path) else {}
 
     return dict(
         eras=eras, topics=topics, sources=sources, people=people, events=events,
         presidents=presidents, presidents_sorted=presidents,
+        documents=documents, cases=cases, elections=elections, glossary=glossary,
         era_by_id=era_by_id, topic_by_id=topic_by_id, event_by_id=event_by_id,
         person_by_id=person_by_id, pres_by_id=pres_by_id, pres_by_no=pres_by_no,
-        stats=stats, asset_summary=asset_summary, fmt_dates=__import__("tpl_common").fmt_dates,
+        stats=stats, asset_summary=asset_summary, assets_by_slug=assets_by_slug,
+        fmt_dates=__import__("tpl_common").fmt_dates,
     )
 
 
@@ -140,6 +150,21 @@ def build_search_index(ctx):
                       "sub": f"{pp['en']} · {pp['dates']} · {pp['role']}",
                       "url": f"pages/people.html#{pp['id']}",
                       "kws": " ".join([pp["zh"], pp["en"], pp["role"], pp["blurb"]]).lower()})
+    for dc in ctx["documents"]:
+        items.append({"t": "document", "title": dc["zh"],
+                      "sub": f"{dc['en']} · {dc['year']}",
+                      "url": f"pages/documents/{dc['id']}.html",
+                      "kws": " ".join([dc["zh"], dc["en"], dc["year"], dc["summary"]]).lower()})
+    for cs in ctx["cases"]:
+        items.append({"t": "case", "title": cs["name"],
+                      "sub": f"{cs['en']} · {cs['year']}",
+                      "url": f"pages/cases.html#{cs['id']}",
+                      "kws": " ".join([cs["name"], cs["en"], str(cs["year"]),
+                                       cs["holding"], cs["controversy"]]).lower()})
+    for gl in ctx["glossary"]:
+        items.append({"t": "term", "title": gl["term"], "sub": gl["en"],
+                      "url": f"pages/glossary.html#g-{gl['term']}",
+                      "kws": " ".join([gl["term"], gl["en"], gl["def"]]).lower()})
     write(os.path.join(DATA, "search-index.json"),
           json.dumps({"cutoff": CUTOFF, "items": items}, ensure_ascii=False))
     return len(items)
@@ -166,6 +191,14 @@ def main():
     write(os.path.join(PAGES, "people.html"), B.render_people(ctx))
     write(os.path.join(PAGES, "sources.html"), B.render_sources(ctx))
     write(os.path.join(PAGES, "about.html"), B.render_about(ctx))
+    # C templates: documents / cases / elections / glossary
+    write(os.path.join(PAGES, "documents", "index.html"), C.render_documents_index(ctx))
+    for doc in ctx["documents"]:
+        write(os.path.join(PAGES, "documents", doc["id"] + ".html"), C.render_document(doc, ctx))
+    write(os.path.join(PAGES, "cases.html"), C.render_cases(ctx))
+    write(os.path.join(PAGES, "elections.html"), C.render_elections(ctx))
+    write(os.path.join(PAGES, "glossary.html"), C.render_glossary(ctx))
+    write(os.path.join(PAGES, "maps.html"), C.render_maps(ctx))
 
     n_search = build_search_index(ctx)
 

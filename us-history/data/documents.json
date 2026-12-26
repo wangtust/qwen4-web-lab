@@ -1,0 +1,439 @@
+{
+ "documents": [
+  {
+   "id": "declaration",
+   "zh": "独立宣言",
+   "en": "Declaration of Independence",
+   "year": "1776",
+   "kind": "document",
+   "origin": "大陆会议；杰斐逊等五人委员会起草",
+   "summary": "1776年7月4日大陆会议通过。序言陈述人人生而平等、造物主赋予不可转让的权利， 政府的权力经被统治者同意，并以英王罪状清单作为分离理由；它既是独立的法律文件，也是此后废奴、女权与民权运动反复援引的道德文本。",
+   "points": [
+    "“序言—罪状—宣示”的结构承袭英国议会请愿传统。",
+    "“人人生而平等”与奴隶制现实的张力，是建站的原初问题，也是后世批评的焦点。",
+    "文本同时向世界宣告十三个殖民地成为“自由的独立国家”。"
+   ],
+   "quote": "We hold these truths to be self-evident, that all men are created equal, that they are endowed by their Creator with certain unalienable Rights, that among these are Life, Liberty and the pursuit of Happiness.",
+   "srcs": [
+    "prim-nara-founding"
+   ],
+   "eras": [
+    "revolution"
+   ],
+   "pres": [
+    3
+   ],
+   "topics": [
+    "slavery-civilwar",
+    "federalism"
+   ],
+   "events": [
+    "e-independence"
+   ]
+  },
+  {
+   "id": "constitution",
+   "zh": "美利坚合众国宪法",
+   "en": "United States Constitution",
+   "year": "1787",
+   "kind": "document",
+   "origin": "费城制宪会议；麦迪逊等记录，华盛顿会议主持",
+   "summary": "1787年起草、1788年批准、1789年生效。确立联邦制与三权分立：第一条立法、第二条行政、第三条司法，相互制衡；原文未列权利（1791年以权利法案补足），并以三点规则、逃奴条款与奴隶贸易条款（至1808年）妥协奴隶制。",
+   "points": [
+    "第五条修正程序使它成为现存最长的有效成文宪法。",
+    "奴隶制妥协条款此后被南北双方分别援引，直至内战以武力裁定。",
+    "权利法案（前十大修正案）以批准条件的方式加入。"
+   ],
+   "quote": "We the People of the United States, in Order to form a more perfect Union, establish Justice, insure domestic Tranquility, provide for the common defence, promote the general Welfare, and secure the Blessings of Liberty to ourselves and our Posterity, do ordain and establish this Constitution for the United States of America.",
+   "srcs": [
+    "prim-nara-founding"
+   ],
+   "eras": [
+    "revolution",
+    "early-republic"
+   ],
+   "pres": [
+    1
+   ],
+   "topics": [
+    "federalism"
+   ],
+   "events": [
+    "e-constitution",
+    "e-ratify",
+    "e-billrights"
+   ]
+  },
+  {
+   "id": "billofrights",
+   "zh": "权利法案（前十修正案）",
+   "en": "Bill of Rights",
+   "year": "1791",
+   "kind": "document",
+   "origin": "第一届国会提出（麦迪逊主要执笔）；各州批准",
+   "summary": "获四分之三州批准。保护宗教、言论、出版、集会与请愿自由（第一），以及刑事程序权利（第四、五、六、八修正案），并以第十修正案保留权力给州与人民。",
+   "points": [
+    "第一修正案的“设立条款”与“自由行使条款”至今是诉讼不断的解释战场。",
+    "第十修正案是州权辩论的文本根源。",
+    "20世纪经第十四修正案“合并适用”，权利法案才普遍约束各州。"
+   ],
+   "quote": "Congress shall make no law respecting an establishment of religion, or prohibiting the free exercise thereof; or abridging the freedom of speech, or of the press; or the right of the people peaceably to assemble, and to petition the Government for a redress of grievances.",
+   "srcs": [
+    "prim-nara-founding"
+   ],
+   "eras": [
+    "early-republic"
+   ],
+   "pres": [
+    1
+   ],
+   "topics": [
+    "federalism"
+   ],
+   "events": [
+    "e-billrights"
+   ]
+  },
+  {
+   "id": "federalist10",
+   "zh": "《联邦党人文集》第十篇",
+   "en": "The Federalist No. 10",
+   "year": "1787",
+   "kind": "document",
+   "origin": "麦迪逊，以“普布利乌斯”笔名发表于纽约独立报",
+   "summary": "论证大共和国能控制派系之害：疆域扩展使少数派难以形成多数压迫，利益多元互相制约；与第五十一篇“野心必须用野心来牵制”、第七十篇强行政一起，构成宪法设计最有影响的解释文本。",
+   "points": [
+    "派系（faction）被定义为损害他人权利或公共利益的联合公民群体。",
+    "“共和国”与“纯粹民主”的区分是制宪设计的核心论证。",
+    "它也是政党政治最早的系统性辩护与警告并存文本。"
+   ],
+   "quote": "The latent causes of faction are thus sown in the nature of man.",
+   "srcs": [
+    "prim-loc-exhibits"
+   ],
+   "eras": [
+    "revolution"
+   ],
+   "pres": [
+    4
+   ],
+   "topics": [
+    "federalism"
+   ],
+   "events": [
+    "e-constitution"
+   ]
+  },
+  {
+   "id": "monroe",
+   "zh": "门罗咨文（门罗主义原文段）",
+   "en": "Monroe Doctrine message, 1823",
+   "year": "1823",
+   "kind": "document",
+   "origin": "门罗总统致国会第三次年度咨文；昆西·亚当斯主要起草",
+   "summary": "1823年12月2日咨文宣布：美洲两洲“今后不再被视为欧洲列强未来殖民的对象”；美国不干涉欧洲战争与既存殖民地，作为对价，欧洲不得干涉西半球新独立国家。当时美国无力单独执行，实际依赖英国海军秩序。",
+   "points": [
+    "“英国保护伞”下的宣示：外交姿态先于实力。",
+    "后世被反复重新解释：罗斯福推论、冷战西半球话语皆溯源于此。",
+    "对既存西班牙殖民地的沉默是现实主义的外交计算。"
+   ],
+   "quote": "the American continents... are henceforth not to be considered as subjects for future colonization by any European powers.",
+   "srcs": [
+    "prim-state-milestones"
+   ],
+   "eras": [
+    "early-republic"
+   ],
+   "pres": [
+    5
+   ],
+   "topics": [
+    "foreign",
+    "expansion"
+   ],
+   "events": [
+    "e-monroe"
+   ]
+  },
+  {
+   "id": "emancipation",
+   "zh": "解放宣言",
+   "en": "Emancipation Proclamation",
+   "year": "1862–63",
+   "kind": "document",
+   "origin": "林肯以总统兼总司令身份发布的战时措施",
+   "summary": "1863年1月1日生效：叛乱各州内被奴役者“现在并此后永远自由”；同时宣告黑人可入伍。它不适用于效忠联邦的边境州与联邦占领区，法律性质为战时措施，宪法性废奴由第十三修正案（1865）完成。",
+   "points": [
+    "把战争目标从“保存联邦”升级为“自由劳动与国家新生”。",
+    "约18万黑人在战争期间加入联邦军，宣言是其法律入口。",
+    "其道德权威大于即时的法律效力——这一张力是内战法律史的核心议题。"
+   ],
+   "quote": "...that all persons held as slaves within any State or designated part of a State... shall be then, thenceforward, and forever free.",
+   "srcs": [
+    "prim-nara-milestones"
+   ],
+   "eras": [
+    "civil-war"
+   ],
+   "pres": [
+    16
+   ],
+   "topics": [
+    "slavery-civilwar",
+    "race-civilrights"
+   ],
+   "events": [
+    "e-emancipation"
+   ]
+  },
+  {
+   "id": "gettysburg",
+   "zh": "葛底斯堡演说",
+   "en": "Gettysburg Address",
+   "year": "1863",
+   "kind": "speech",
+   "origin": "林肯，葛底斯堡国家公墓落成典礼",
+   "summary": "272词的演说以“八十七年前”回溯宪法，以“自由的新诞生”检验“民有、民治、民享的政府”能否永续；把内战重述为对代议制政府本身的考验。文本据多份手稿与报纸记录复原，版本间存在措辞差异。",
+   "points": [
+    "与独立宣言、宪法构成美国政治词汇的“活评注”三联。",
+    "“of the people, by the people, for the people”的排比因它成为通用公式（三词本身更早）。",
+    "现场主礼者埃弗雷特的两小时演说反而被历史遗忘——短文的力量。"
+   ],
+   "quote": "...that this nation, under God, shall have a new birth of freedom—and that government of the people, by the people, for the people, shall not perish from the earth.",
+   "srcs": [
+    "prim-nara-milestones"
+   ],
+   "eras": [
+    "civil-war"
+   ],
+   "pres": [
+    16
+   ],
+   "topics": [
+    "slavery-civilwar"
+   ],
+   "events": [
+    "e-gettysburgaddr"
+   ]
+  },
+  {
+   "id": "amendment14",
+   "zh": "第十四修正案",
+   "en": "Fourteenth Amendment",
+   "year": "1868",
+   "kind": "document",
+   "origin": "国会提出（激进派共和党主导）；各州批准",
+   "summary": "确立出生公民权；禁止各州未经正当程序剥夺任何人的生命、自由或财产， denying 任何人的平等法律保护。它推翻德雷德·斯科特案，重塑联邦—州关系，20世纪经合并与平等保护诉讼成为民权运动的宪法基石。",
+   "points": [
+    "平等保护条款是布朗案（1954）与此后反歧视诉讼的文本基础。",
+    "正当程序条款后来支撑了权利法案合并、隐私权与经济自由判例。",
+    "出生公民权条款至今是行政令诉讼的对象（2025年第二任期行政令）。"
+   ],
+   "quote": "All persons born or naturalized in the United States, and subject to the jurisdiction thereof, are citizens of the United States and of the State wherein they reside.",
+   "srcs": [
+    "prim-nara-milestones"
+   ],
+   "eras": [
+    "reconstruction"
+   ],
+   "pres": [
+    17
+   ],
+   "topics": [
+    "race-civilrights",
+    "federalism"
+   ],
+   "events": [
+    "e-14th"
+   ]
+  },
+  {
+   "id": "plessy",
+   "zh": "普莱西诉弗格森案判决要旨",
+   "en": "Plessy v. Ferguson (1896)",
+   "year": "1896",
+   "kind": "ruling",
+   "origin": "美国最高法院；布朗大法官主笔",
+   "summary": "1896年最高法院维持路易斯安那州种族隔离车厢法：只要隔离设施相同，种族隔离即不违反第十四修正案——“隔离但平等”由此获得司法背书，支配吉姆·克劳直至1954年。哈伦大法官的异议（“我们的宪法是色盲的”）后来成为衡量该判决的道德标准。",
+   "points": [
+    "法院尊重州警察权，回避了隔离的社会意义；形式平等掩盖实质剥夺。",
+    "哈伦异议被瑟古德·马歇尔在布朗案中援引，成为正统读法。",
+    "案件事实（普莱西自称八分之一黑人血统）反映时代的种族等级焦虑。"
+   ],
+   "quote": "Our Constitution is color-blind, and neither knows nor tolerates classes among citizens.",
+   "srcs": [
+    "prim-nara-milestones"
+   ],
+   "eras": [
+    "gilded-progress"
+   ],
+   "pres": [
+    24
+   ],
+   "topics": [
+    "race-civilrights"
+   ],
+   "events": [
+    "e-pleasy"
+   ]
+  },
+  {
+   "id": "brown",
+   "zh": "布朗诉教育委员会案判决要旨",
+   "en": "Brown v. Board of Education (1954)",
+   "year": "1954",
+   "kind": "ruling",
+   "origin": "美国最高法院；沃伦法院一致判决",
+   "summary": "裁定“隔离的教育设施本质上不平等”，推翻普莱西案在公共教育领域的适用；1955年补充判决要求“以全部审慎速度”废除隔离，实际执行依赖此后数十年的诉讼、立法与社会运动。",
+   "points": [
+    "法院引用现代社会科学（娃娃实验）——社会科学进入宪法裁判引发持久争论。",
+    "“以全部审慎速度”成为拖延执行与“大规模抵抗”的代名词。",
+    "一致判决的共识政治模式与其后的复活争论并存。"
+   ],
+   "quote": "Separate educational facilities are inherently unequal.",
+   "srcs": [
+    "prim-nara-milestones"
+   ],
+   "eras": [
+    "cold-war"
+   ],
+   "pres": [
+    34
+   ],
+   "topics": [
+    "race-civilrights"
+   ],
+   "events": [
+    "e-brown"
+   ]
+  },
+  {
+   "id": "eo9066",
+   "zh": "第9066号行政令",
+   "en": "Executive Order 9066",
+   "year": "1942",
+   "kind": "order",
+   "origin": "罗斯福总统；战争部长史汀生推动",
+   "summary": "1942年2月19日签署，授权军事指挥官将“任何与任何人员”逐出指定军事区；实际适用于西海岸日裔：约12万人（约三分之二为美国公民）被强制关押。最高法院1944年宫本案支持排斥措施；1988年《公民自由法》道歉赔偿；2018年特朗普诉夏威夷案意见正式否定宫本案。",
+   "points": [
+    "“军事必要 vs 公民权利”的核心负面判例与行政先例。",
+    "政府后来的道歉与赔偿成为历史不公补救的模板。",
+    "当代紧急权力与族裔 profiling 辩论反复引用它。"
+   ],
+   "quote": "any and all persons",
+   "srcs": [
+    "prim-nara-milestones",
+    "sec-si-nmah"
+   ],
+   "eras": [
+    "wars-depression"
+   ],
+   "pres": [
+    32
+   ],
+   "topics": [
+    "race-civilrights",
+    "immigration"
+   ],
+   "events": [
+    "e-9066"
+   ]
+  },
+  {
+   "id": "vra1965",
+   "zh": "《选举权法》",
+   "en": "Voting Rights Act",
+   "year": "1965",
+   "kind": "document",
+   "origin": "国会通过；约翰逊签署",
+   "summary": "1965年8月6日签署：联邦登记员进入南方登记选民，有歧视史的法域修改选举规则须联邦预先审查（preclearance）；南方黑人登记率跃升。2013年谢尔比县案废除审查公式，诉讼转入逐案执行阶段。",
+   "points": [
+    "塞尔玛“流血星期日”的电视转播直接推动立法通过。",
+    "推翻现代民权立法关键条款——文本主义革命的节点。",
+    "第二条的效果标准仍然有效，是当下选举诉讼的基础。"
+   ],
+   "quote": "...the right of citizens of the United States to vote shall not be denied or abridged by the United States or by any State on account of race, color, or previous condition of servitude.",
+   "srcs": [
+    "prim-nara-milestones",
+    "sec-nps-edpu"
+   ],
+   "eras": [
+    "cold-war"
+   ],
+   "pres": [
+    36
+   ],
+   "topics": [
+    "race-civilrights"
+   ],
+   "events": [
+    "e-vra65"
+   ]
+  },
+  {
+   "id": "roe1973",
+   "zh": "罗诉韦德案判决要旨",
+   "en": "Roe v. Wade (1973)",
+   "year": "1973",
+   "kind": "ruling",
+   "origin": "美国最高法院；布莱克门大法官主笔",
+   "summary": "裁定女性在胎儿存活期前的终止妊娠决定属于宪法隐私权范围，三阶段框架；引发数十年的“反选择/支持选择”对抗与司法能动主义之争，2022年6月被多布斯案推翻，规制权返还各州。",
+   "points": [
+    "三阶段框架与后来的“不当负担”标准（凯西案1992）是司法建构的产物。",
+    "隐私权的文本根源之争（第九/十四修正案）从未平息。",
+    "推翻后州级禁令与保护拼贴化，成为2022–2024年州政治的决定性议题。"
+   ],
+   "quote": "This right of privacy... is broad enough to encompass a woman's decision whether or not to terminate her pregnancy.",
+   "srcs": [
+    "prim-nara-milestones"
+   ],
+   "eras": [
+    "cold-war"
+   ],
+   "pres": [
+    37
+   ],
+   "topics": [
+    "movements"
+   ],
+   "events": [
+    "e-roe",
+    "e-dobbs"
+   ]
+  },
+  {
+   "id": "scotus2026",
+   "zh": "IEEPA 关税案判决要旨（Learning Resources v. Trump）",
+   "en": "Learning Resources, Inc. v. Trump (2026)",
+   "year": "2026",
+   "kind": "ruling",
+   "origin": "美国最高法院；罗伯茨首席大法官主笔",
+   "summary": "2026年2月20日以6–3裁定《国际紧急经济权力法》不授权总统征收关税，撤销“对等关税”与“贩毒关税”；政府随后援引232、301、122等其他贸易授权维持多数关税。判决重申国会第一条权力对紧急状态的边界。",
+   "points": [
+    "“非授权原则”与紧急立法边界的现代重申。",
+    "退款争议与替代关税的经济影响仍在展开——资料截止日为进行中的解释之争。",
+    "行政权与国会贸易权之争进入司法定型的下一阶段。"
+   ],
+   "quote": "IEEPA does not authorize the President to impose tariffs.",
+   "srcs": [
+    "prim-scotus-tariffs",
+    "prim-crs-tariffs",
+    "news-cnbc-tariffs"
+   ],
+   "eras": [
+    "contemporary"
+   ],
+   "pres": [
+    47
+   ],
+   "topics": [
+    "economy",
+    "foreign",
+    "federalism"
+   ],
+   "events": [
+    "e-tariffs"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,287 @@
+{
+ "cases": [
+  {
+   "id": "marbury",
+   "year": 1803,
+   "name": "马伯里诉麦迪逊案",
+   "en": "Marbury v. Madison",
+   "vote": "一致（投票比未正式记录）",
+   "holding": "确立司法审查：法院可宣告国会立法违宪无效。",
+   "controversy": "同时代批评指其为马歇尔法院无文本依据的扩权；“正确但显而易见”的判决策略被视为政治智慧。",
+   "eras": [
+    "early-republic"
+   ],
+   "pres": [
+    3
+   ],
+   "topics": [
+    "federalism"
+   ]
+  },
+  {
+   "id": "mcculloch",
+   "year": 1819,
+   "name": "麦卡洛克诉马里兰州案",
+   "en": "McCulloch v. Maryland",
+   "vote": "一致",
+   "holding": "国家银行合宪（隐含权力）；州不得课税联邦机构——“征税权包含毁灭权”。",
+   "controversy": "州权与联邦权的分水岭判决；隐含权力理论至今仍是联邦规制权论战的核心资源。",
+   "eras": [
+    "early-republic"
+   ],
+   "pres": [
+    5
+   ],
+   "topics": [
+    "federalism",
+    "economy"
+   ]
+  },
+  {
+   "id": "dredscott",
+   "year": 1857,
+   "name": "德雷德·斯科特诉桑福德案",
+   "en": "Dred Scott v. Sandford",
+   "vote": "7–2",
+   "holding": "黑人不是公民、无控诉权；密苏里妥协违宪；国会不得禁止领地奴隶制。",
+   "controversy": "Taney 意见被广泛列为法院最差判决之一；第十三、十四修正案与重建立法将其推翻。",
+   "eras": [
+    "antebellum"
+   ],
+   "pres": [
+    15
+   ],
+   "topics": [
+    "slavery-civilwar",
+    "federalism",
+    "race-civilrights"
+   ]
+  },
+  {
+   "id": "merryman",
+   "year": 1861,
+   "name": "Ex parte Merryman 案",
+   "en": "Ex parte Merryman",
+   "vote": "巡回法院（Taney 以巡回法官身份审理）",
+   "holding": "总统无权单独暂停人身保护状；暂停权属国会。",
+   "controversy": "林肯继续暂停；法院系统回避冲突；该案成为紧急权力教科书式反例。",
+   "eras": [
+    "civil-war"
+   ],
+   "pres": [
+    16
+   ],
+   "topics": [
+    "federalism"
+   ]
+  },
+  {
+   "id": "plessy",
+   "year": 1896,
+   "name": "普莱西诉弗格森案",
+   "en": "Plessy v. Ferguson",
+   "vote": "7–1",
+   "holding": "“隔离但平等”不违反第十四修正案。",
+   "controversy": "为吉姆·克劳提供司法背书；哈伦异议（宪法色盲）成为后世道德标准。",
+   "eras": [
+    "gilded-progress"
+   ],
+   "pres": [
+    24
+   ],
+   "topics": [
+    "race-civilrights"
+   ]
+  },
+  {
+   "id": "schenck",
+   "year": 1919,
+   "name": "申克诉合众国案",
+   "en": "Schenck v. United States",
+   "vote": "一致",
+   "holding": "在“明显而即刻的危险”情境下言论可罚（战时散布反征兵传单）。",
+   "controversy": "标准于1969年布兰代斯异议后被修正收紧；“观念市场”隐喻成为言论自由正统。",
+   "eras": [
+    "wars-depression"
+   ],
+   "pres": [
+    28
+   ],
+   "topics": [
+    "movements",
+    "federalism"
+   ]
+  },
+  {
+   "id": "korematsu",
+   "year": 1944,
+   "name": "科雷马苏诉合众国案",
+   "en": "Korematsu v. United States",
+   "vote": null,
+   "holding": "日裔排斥令基于军事必要而合宪。",
+   "controversy": "公民权利史核心负面判例；1988年赔偿立法与2018年特朗普诉夏威夷案意见正式否定之。",
+   "eras": [
+    "wars-depression"
+   ],
+   "pres": [
+    32
+   ],
+   "topics": [
+    "race-civilrights",
+    "immigration"
+   ]
+  },
+  {
+   "id": "miranda",
+   "year": 1966,
+   "name": "米兰达诉亚利桑那州案",
+   "en": "Miranda v. Arizona",
+   "vote": "5–4",
+   "holding": "羁留讯问前须告知沉默权与律师权（米兰达警告）。",
+   "controversy": "各州以程序化方式吸收而非废除；“米兰达权利”成为警察程序与犯罪控制之争的符号。",
+   "eras": [
+    "cold-war"
+   ],
+   "pres": [
+    36
+   ],
+   "topics": [
+    "movements",
+    "federalism"
+   ]
+  },
+  {
+   "id": "usvnixon",
+   "year": 1974,
+   "name": "美国诉尼克松案",
+   "en": "United States v. Nixon",
+   "vote": "一致（全票）",
+   "holding": "行政特权不是绝对的；总统须服从刑事大陪审团传票。",
+   "controversy": "以法律程序而非政治程序解决水门危机；此后总统对行政特权的主张更趋收窄与个案化。",
+   "eras": [
+    "cold-war"
+   ],
+   "pres": [
+    37
+   ],
+   "topics": [
+    "federalism"
+   ]
+  },
+  {
+   "id": "roe",
+   "year": 1973,
+   "name": "罗诉韦德案",
+   "en": "Roe v. Wade",
+   "vote": "7–2",
+   "holding": "胎儿存活期前的堕胎决定受宪法隐私权保护；三阶段框架。",
+   "controversy": "司法能动与反司法能动之争的轴心；2022年多布斯案推翻。",
+   "eras": [
+    "cold-war"
+   ],
+   "pres": [
+    37
+   ],
+   "topics": [
+    "movements"
+   ]
+  },
+  {
+   "id": "citizensunited",
+   "year": 2010,
+   "name": "联合公民诉联邦选举委员会案",
+   "en": "Citizens United v. FEC",
+   "vote": "5–4",
+   "holding": "企业与工会的独立选举支出受第一修正案保护。",
+   "controversy": "开启超级PAC时代；“金钱=言论”等式与竞选财务改革运动持续对抗。",
+   "eras": [
+    "contemporary"
+   ],
+   "pres": [
+    44
+   ],
+   "topics": [
+    "federalism",
+    "economy",
+    "movements"
+   ]
+  },
+  {
+   "id": "shelby",
+   "year": 2013,
+   "name": "谢尔比县诉霍尔德案",
+   "en": "Shelby County v. Holder",
+   "vote": "5–4",
+   "holding": "《选举权法》第四款的覆盖公式违宪（国会认定过时）。",
+   "controversy": "最高法院首次推翻现代民权立法的关键条款；触发州级投票法与选务清理诉讼潮。",
+   "eras": [
+    "contemporary"
+   ],
+   "pres": [
+    44
+   ],
+   "topics": [
+    "race-civilrights",
+    "federalism"
+   ]
+  },
+  {
+   "id": "obergefell",
+   "year": 2015,
+   "name": "奥贝格费尔诉霍奇斯案",
+   "en": "Obergefell v. Hodges",
+   "vote": "5–4",
+   "holding": "州禁同婚违反第十四修正案；婚姻平等全国化。",
+   "controversy": "宗教自由豁免与反歧视法的边界仍在诉讼；判决正当性讨论持续。",
+   "eras": [
+    "contemporary"
+   ],
+   "pres": [
+    44
+   ],
+   "topics": [
+    "movements",
+    "race-civilrights"
+   ]
+  },
+  {
+   "id": "dobbs",
+   "year": 2022,
+   "name": "多布斯诉杰克逊妇女健康组织案",
+   "en": "Dobbs v. Jackson Women's Health Organization",
+   "vote": null,
+   "holding": "宪法不保障堕胎权；规制权返还人民及其代表（各州）。",
+   "controversy": "州级拼贴化规制；成为2022–2024年选举与州政治的决定性议题；司法合法性争论达到顶点。",
+   "eras": [
+    "contemporary"
+   ],
+   "pres": [
+    46
+   ],
+   "topics": [
+    "movements",
+    "federalism"
+   ]
+  },
+  {
+   "id": "lr2026",
+   "year": 2026,
+   "name": "Learning Resources 诉特朗普案（IEEPA 关税案）",
+   "en": "Learning Resources, Inc. v. Trump",
+   "vote": "6–3",
+   "holding": "IEEPA 不授权总统征收关税；“对等关税”与“贩毒关税”越权。",
+   "controversy": "紧急权力与国会贸易权的现代边界；退款与替代关税影响仍在展开。",
+   "eras": [
+    "contemporary"
+   ],
+   "pres": [
+    47
+   ],
+   "topics": [
+    "economy",
+    "foreign",
+    "federalism"
+   ]
+  }
+ ]
+}

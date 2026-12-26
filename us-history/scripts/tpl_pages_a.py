@@ -163,6 +163,18 @@ def render_index(ctx):
   <div class="topic-grid">{topic_cards}</div>
 </section>
 
+<section class="section" id="deep">
+  <div class="section-head"><h2>深读与参考 <small>史料 · 判例 · 选举 · 术语</small></h2>
+  <p>四层参考页把散落在各页的线索收拢成可浏览的主线：奠基文本、里程碑判决、选举数据与概念释义。</p></div>
+  <div class="topic-grid">
+    <a class="topic-card" href="pages/documents/index.html"><h3>原始史料选读<small>Documents</small></h3><p>{len(ctx['documents'])} 篇奠基文本的中文提要、阅读要点与档案链接。</p></a>
+    <a class="topic-card" href="pages/cases.html"><h3>宪法里程碑判例<small>Cases</small></h3><p>{len(ctx['cases'])} 个重塑联邦秩序的判决：要旨、争议与关联。</p></a>
+    <a class="topic-card" href="pages/elections.html"><h3>总统选举谱系<small>Elections</small></h3><p>{len(ctx['elections'])} 次选举（1788–2024）与普选/选举人背离标记。</p></a>
+    <a class="topic-card" href="pages/glossary.html"><h3>术语表<small>Glossary</small></h3><p>{len(ctx['glossary'])} 个政治与法律概念的中文释义。</p></a>
+    <a class="topic-card" href="pages/maps.html"><h3>领土演变地图<small>Maps</small></h3><p>公有领域历史地图，逐幅标注年份与局限。</p></a>
+  </div>
+</section>
+
 <section class="section section-ink" id="about-blurb">
   <div class="section-head"><h2>我们如何编写</h2></div>
   <div class="ink-cols">

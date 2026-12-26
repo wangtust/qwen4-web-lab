@@ -945,6 +945,57 @@
    "status": "saved",
    "file": "assets/images/mount-rushmore.jpg",
    "retried": "2026-12-24"
+  },
+  {
+   "slug": "map-louisiana",
+   "kind": "map",
+   "file": "assets/images/map-louisiana.jpg",
+   "image_url": "https://upload.wikimedia.org/wikipedia/commons/a/a4/EB9_United_States_-_historical_maps_%28top%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original",
+   "license": "Public domain",
+   "file_page": "https://commons.wikimedia.org/wiki/File:EB9_United_States_-_historical_maps_(top).jpg",
+   "status": "saved",
+   "accessed": "2026-12-24",
+   "source_url": "https://commons.wikimedia.org/wiki/File%3AEB9_United_States_-_historical_maps_%28top%29.jpg"
+  },
+  {
+   "slug": "map-texas",
+   "kind": "map",
+   "status": "unresolved",
+   "accessed": "2026-12-24"
+  },
+  {
+   "slug": "map-oregon",
+   "kind": "map",
+   "status": "unresolved",
+   "accessed": "2026-12-24"
+  },
+  {
+   "slug": "map-mexican",
+   "kind": "map",
+   "file": "assets/images/map-mexican.png",
+   "image_url": "https://upload.wikimedia.org/wikipedia/commons/a/a9/Mexican_Cession_1846.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original",
+   "license": "Public domain",
+   "file_page": "https://commons.wikimedia.org/wiki/File:Mexican_Cession_1846.png",
+   "status": "saved",
+   "accessed": "2026-12-24",
+   "source_url": "https://commons.wikimedia.org/wiki/File%3AMexican_Cession_1846.png"
+  },
+  {
+   "slug": "map-alaska",
+   "kind": "map",
+   "status": "unresolved",
+   "accessed": "2026-12-24"
+  },
+  {
+   "slug": "map-growth",
+   "kind": "map",
+   "file": "assets/images/map-growth.png",
+   "image_url": "https://upload.wikimedia.org/wikipedia/commons/c/ce/U.S._territorial_acquisitions-fr.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original",
+   "license": "Public domain",
+   "file_page": "https://commons.wikimedia.org/wiki/File:U.S._territorial_acquisitions-fr.png",
+   "status": "saved",
+   "accessed": "2026-12-24",
+   "source_url": "https://commons.wikimedia.org/wiki/File%3AU.S._territorial_acquisitions-fr.png"
   }
  ]
 }

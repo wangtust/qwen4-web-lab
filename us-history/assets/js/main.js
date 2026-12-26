@@ -30,7 +30,8 @@
   var index = null;
   var lastFocus = null;
 
-  var TYPE_LABELS = { president: "总统", era: "时期", topic: "专题", event: "事件", person: "人物" };
+  var TYPE_LABELS = { president: "总统", era: "时期", topic: "专题", event: "事件", person: "人物",
+                      document: "史料", case: "判例", term: "术语" };
 
   function loadIndex() {
     if (index) return Promise.resolve(index);

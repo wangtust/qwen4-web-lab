@@ -145,6 +145,25 @@
    ]
   },
   {
+   "id": "e-911",
+   "year": "2001年",
+   "sort": 2001,
+   "title": "9·11恐怖袭击",
+   "desc": "9月11日基地组织劫持四架客机撞击世贸中心与五角大楼（2977名受害者）；10月7日发动阿富汗战争（12月推翻塔利班政权）；《爱国者法案》、国土安全部（2002）与“邪恶轴心”框架随之而来；阿富汗、伊拉克战争重塑后安全秩序并留下长期争议。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [
+    "foreign"
+   ],
+   "type": "military",
+   "pres": 43,
+   "src": [
+    "lib-bush-center",
+    "sec-si-nmah"
+   ]
+  },
+  {
    "id": "e-enron",
    "year": "2001年",
    "sort": 2001,
@@ -163,21 +182,18 @@
    ]
   },
   {
-   "id": "e-911",
-   "year": "2001年",
-   "sort": 2001,
-   "title": "9·11恐怖袭击",
-   "desc": "9月11日基地组织劫持四架客机撞击世贸中心与五角大楼（2977名受害者）；10月7日发动阿富汗战争（12月推翻塔利班政权）；《爱国者法案》、国土安全部（2002）与“邪恶轴心”框架随之而来；阿富汗、伊拉克战争重塑后安全秩序并留下长期争议。",
+   "id": "e-genome",
+   "year": "2003年",
+   "sort": 2003,
+   "title": "人类基因组计划完成",
+   "desc": "国际合作完成首份“参考”人类基因组图谱；基因组学进入临床与产业时代，伦理争论随之而来。",
    "eras": [
     "contemporary"
    ],
-   "topics": [
-    "foreign"
-   ],
-   "type": "military",
+   "topics": [],
+   "type": "culture",
    "pres": 43,
-   "src": [
-    "lib-bush-center",
+   "srcs": [
     "sec-si-nmah"
    ]
   },
@@ -344,6 +360,25 @@
    ]
   },
   {
+   "id": "e-charlottesville",
+   "year": "2017年",
+   "sort": 2017,
+   "title": "夏洛茨维尔集会暴力",
+   "desc": "8月11–12日弗吉尼亚州白人国家主义集会暴力（1名反歧视活动者被撞亡、19人受伤）；特朗普“两边都有很好的人”言论引发跨党争议；南方雕像移除之争加速。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [
+    "race-civilrights",
+    "movements"
+   ],
+   "type": "social",
+   "pres": 45,
+   "src": [
+    "sec-si-nmah"
+   ]
+  },
+  {
    "id": "e-womensmarch",
    "year": "2017年",
    "sort": 2017,
@@ -381,25 +416,6 @@
    ]
   },
   {
-   "id": "e-charlottesville",
-   "year": "2017年",
-   "sort": 2017,
-   "title": "夏洛茨维尔集会暴力",
-   "desc": "8月11–12日弗吉尼亚州白人国家主义集会暴力（1名反歧视活动者被撞亡、19人受伤）；特朗普“两边都有很好的人”言论引发跨党争议；南方雕像移除之争加速。",
-   "eras": [
-    "contemporary"
-   ],
-   "topics": [
-    "race-civilrights",
-    "movements"
-   ],
-   "type": "social",
-   "pres": 45,
-   "src": [
-    "sec-si-nmah"
-   ]
-  },
-  {
    "id": "e-familysep",
    "year": "2018年",
    "sort": 2018,
@@ -415,44 +431,6 @@
    "pres": 45,
    "src": [
     "ref-wh-actions",
-    "sec-si-nmah"
-   ]
-  },
-  {
-   "id": "e-pandemic",
-   "year": "2020年",
-   "sort": 2020,
-   "title": "新冠疫情",
-   "desc": "3月宣布国家进入紧急状态；美国累计死亡逾百万（截至2023年，CDC口径，为全球最高）；大规模财政刺激与疫苗快速获批（“曲速行动”，2020年12月）；口罩与疫苗的政治化、经济创伤与远程办公转型持续被评估。",
-   "eras": [
-    "contemporary"
-   ],
-   "topics": [
-    "economy",
-    "movements"
-   ],
-   "type": "social",
-   "pres": 45,
-   "src": [
-    "ref-cdc"
-   ]
-  },
-  {
-   "id": "e-floyd",
-   "year": "2020年",
-   "sort": 2020,
-   "title": "乔治·弗洛伊德之死与全国抗议",
-   "desc": "5月25日明尼阿波利斯非裔男子弗洛伊德被警察跪压颈部约9分钟死亡；抗议蔓延全美数百城市及全球（多项研究称之为美国史上规模最大的抗议浪潮之一）；雕像移除、警察改革与限制抗议的州立法并存。",
-   "eras": [
-    "contemporary"
-   ],
-   "topics": [
-    "race-civilrights",
-    "movements"
-   ],
-   "type": "rights",
-   "pres": 45,
-   "src": [
     "sec-si-nmah"
    ]
   },
@@ -476,6 +454,25 @@
    ]
   },
   {
+   "id": "e-floyd",
+   "year": "2020年",
+   "sort": 2020,
+   "title": "乔治·弗洛伊德之死与全国抗议",
+   "desc": "5月25日明尼阿波利斯非裔男子弗洛伊德被警察跪压颈部约9分钟死亡；抗议蔓延全美数百城市及全球（多项研究称之为美国史上规模最大的抗议浪潮之一）；雕像移除、警察改革与限制抗议的州立法并存。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [
+    "race-civilrights",
+    "movements"
+   ],
+   "type": "rights",
+   "pres": 45,
+   "src": [
+    "sec-si-nmah"
+   ]
+  },
+  {
    "id": "e-2020",
    "year": "2020年",
    "sort": 2020,
@@ -489,6 +486,25 @@
    "pres": 45,
    "src": [
     "sec-wiki-2020"
+   ]
+  },
+  {
+   "id": "e-pandemic",
+   "year": "2020年",
+   "sort": 2020,
+   "title": "新冠疫情",
+   "desc": "3月宣布国家进入紧急状态；美国累计死亡逾百万（截至2023年，CDC口径，为全球最高）；大规模财政刺激与疫苗快速获批（“曲速行动”，2020年12月）；口罩与疫苗的政治化、经济创伤与远程办公转型持续被评估。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [
+    "economy",
+    "movements"
+   ],
+   "type": "social",
+   "pres": 45,
+   "src": [
+    "ref-cdc"
    ]
   },
   {
@@ -621,6 +637,26 @@
    ]
   },
   {
+   "id": "e-doge",
+   "year": "2025年",
+   "sort": 2025,
+   "title": "DOGE 与联邦政府重组",
+   "desc": "2025年初由马斯克发挥关键作用的“政府效率部”（DOGE）推动大规模联邦裁员、买断与国际开发援助署（USAID）重组；马斯克5月离开政府；效率收益与服务中断之争、海量诉讼贯穿全年。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [
+    "federalism",
+    "economy"
+   ],
+   "type": "political",
+   "pres": 47,
+   "src": [
+    "sec-belfer",
+    "ref-wh-actions"
+   ]
+  },
+  {
    "id": "e-tariffs",
    "year": "2025–26年",
    "sort": 2025,
@@ -643,11 +679,11 @@
    ]
   },
   {
-   "id": "e-doge",
+   "id": "e-shutdown25",
    "year": "2025年",
    "sort": 2025,
-   "title": "DOGE 与联邦政府重组",
-   "desc": "2025年初由马斯克发挥关键作用的“政府效率部”（DOGE）推动大规模联邦裁员、买断与国际开发援助署（USAID）重组；马斯克5月离开政府；效率收益与服务中断之争、海量诉讼贯穿全年。",
+   "title": "创纪录政府停摆",
+   "desc": "10月1日–11月12日停摆43天，创美国史上最长纪录（此前为2018–19年35天）；争议围绕医保补贴延期与预算优先事项；11月12日特朗普签署临时拨款法案结束停摆，食品援助（SNAP）等中断的影响持续被评估。",
    "eras": [
     "contemporary"
    ],
@@ -658,8 +694,7 @@
    "type": "political",
    "pres": 47,
    "src": [
-    "sec-belfer",
-    "ref-wh-actions"
+    "news-npr-shutdown25"
    ]
   },
   {
@@ -680,25 +715,6 @@
    "src": [
     "sec-belfer",
     "sec-wiki-second-trump"
-   ]
-  },
-  {
-   "id": "e-shutdown25",
-   "year": "2025年",
-   "sort": 2025,
-   "title": "创纪录政府停摆",
-   "desc": "10月1日–11月12日停摆43天，创美国史上最长纪录（此前为2018–19年35天）；争议围绕医保补贴延期与预算优先事项；11月12日特朗普签署临时拨款法案结束停摆，食品援助（SNAP）等中断的影响持续被评估。",
-   "eras": [
-    "contemporary"
-   ],
-   "topics": [
-    "federalism",
-    "economy"
-   ],
-   "type": "political",
-   "pres": 47,
-   "src": [
-    "news-npr-shutdown25"
    ]
   },
   {
@@ -728,9 +744,9 @@
    ],
    "topics": [],
    "type": "culture",
-   "pres": 47,
-   "src": [
-    "ref-wh-admin-trump"
+   "pres": 43,
+   "srcs": [
+    "sec-si-nmah"
    ]
   }
  ]

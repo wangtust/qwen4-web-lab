@@ -1,28 +1,589 @@
 {
  "people": [
-  {"id": "benjamin-franklin", "zh": "本杰明·富兰克林", "en": "Benjamin Franklin", "dates": "1706–1790", "role": "外交家、科学家、制宪会议最年长代表", "blurb": "从印刷工到世界公民：他在巴黎争取法国同盟，是独立战争的关键外交成果；唯一在《独立宣言》、美英和约与宪法上均署名的在世者；其自传塑造了“美国梦”的原型叙事。", "eras": ["colonial", "revolution"], "topics": ["foreign", "movements"], "pres": null, "src": ["sec-si-nmah"]},
-  {"id": "thomas-paine", "zh": "托马斯·潘恩", "en": "Thomas Paine", "dates": "1737–1809", "role": "政论家，《常识》作者", "blurb": "1776年《常识》以通俗语言论证共和，销量数十万册，把“反抗”从精英辩论变为大众共识；独立战争后因激进主张遭冷遇，1809年卒于纽约，葬礼冷清。", "eras": ["revolution"], "topics": [], "pres": null, "src": ["sec-si-nmah"]},
-  {"id": "alexander-hamilton", "zh": "亚历山大·汉密尔顿", "en": "Alexander Hamilton", "dates": "1757–1804", "role": "首任财政部长、《联邦党人文集》主要作者", "blurb": "设计公共信用、国家银行与保护性关税，塑造了美国的工业化方向与强联邦传统；与杰斐逊的对决奠定两党制；1804年与伯尔的决斗中丧命。", "eras": ["early-republic"], "topics": ["economy", "federalism"], "pres": 1, "src": ["ref-miller-index"]},
-  {"id": "john-marshall", "zh": "约翰·马歇尔", "en": "John Marshall", "dates": "1755–1835", "role": "联邦最高法院第四任首席大法官（1801–1835）", "blurb": "在马伯里诉麦迪逊案确立司法审查，在麦卡洛克诉马里兰州案强化联邦权力；其判决塑造了“宪法作为法律”的司法路径，影响延续至今。", "eras": ["early-republic"], "topics": ["federalism"], "pres": null, "src": ["prim-nara-milestones"]},
-  {"id": "sacagawea", "zh": "萨卡加维亚", "en": "Sacagawea", "dates": "约1788年–约1812年或更晚（确切生卒年不详）", "role": "肖肖尼族向导，刘易斯与克拉克远征成员", "blurb": "约14岁被希达察（Hidatsa）人俘获，后成为刘易斯与克拉克远征中的翻译与向导，携幼子同行成为远征和平意图的象征；她的生平提醒人们：扩张叙事背后是被卷入的原住民女性的命运。", "eras": ["early-republic"], "topics": ["expansion", "indian"], "pres": 3, "src": ["prim-loc-exhibits"]},
-  {"id": "tecumseh", "zh": "特库姆塞", "en": "Tecumseh", "dates": "约1768–1813", "role": "肖尼族领袖，跨部落联盟倡导者", "blurb": "1810年代试图组织抵抗美国西进的泛部落联盟；1812年与英军作战、死于泰普卡努；其联盟理想成为原住民政治团结的象征，也是以原住民视角重估1812年战争的关键人物。", "eras": ["early-republic"], "topics": ["indian", "foreign"], "pres": null, "src": ["sec-si-nmai"]},
-  {"id": "sitting-bull", "zh": "坐牛", "en": "Sitting Bull", "dates": "约1831–1890", "role": "拉科塔族领袖", "blurb": "1876年小比格霍恩战役击溃卡斯特部队，随后越境加拿大；1890年在幽灵舞运动紧张中被部落警察枪杀——同年伤膝河事件标志大平原武装抵抗终结。", "eras": ["gilded-progress"], "topics": ["indian"], "pres": null, "src": ["sec-nps-trte", "sec-si-nmai"]},
-  {"id": "chief-joseph", "zh": "约瑟夫酋长", "en": "Chief Joseph", "dates": "1840–1904", "role": "内兹珀斯族领袖", "blurb": "1877年率族人跋涉约1900公里试图转迁加拿大未果，最终在蒙大拿向联邦军投降，发表“我不再战斗了”（I will fight no more forever，通行英译）演说；族人被押往保留地，他余生获准返回太平洋西北地区。", "eras": ["gilded-progress"], "topics": ["indian"], "pres": null, "src": ["sec-si-nmai"]},
-  {"id": "frederick-douglass", "zh": "弗雷德里克·道格拉斯", "en": "Frederick Douglass", "dates": "1818–1895", "role": "前奴隶、废奴主义者、演说家、作家", "blurb": "逃离马里兰种植园后成为废奴运动的声音与笔；1845年自传成为奴隶叙事文学的典范；内战后又推动第十五修正案与妇女选举权——他的一生标记了非裔公民权辩论的长度。", "eras": ["antebellum", "reconstruction"], "topics": ["slavery-civilwar", "race-civilrights"], "pres": 16, "src": ["sec-si-nmah"]},
-  {"id": "harriet-tubman", "zh": "哈丽特·塔布曼", "en": "Harriet Tubman", "dates": "约1822–1913", "role": "“地下铁路”向导、废奴主义者", "blurb": "逃离种植园后十余次返回南方，协助约70余人解放（其自述“从未丢失过一位乘客”）；内战中为联邦军担任侦察与向导；其头像被规划用于新版20美元纸币（落地时间表以财政部公告为准）。", "eras": ["antebellum", "civil-war"], "topics": ["slavery-civilwar"], "pres": null, "src": ["sec-si-nmah"]},
-  {"id": "sojourner-truth", "zh": "索杰纳·特鲁斯", "en": "Sojourner Truth", "dates": "约1797–1883", "role": "前奴隶、女权与废奴活动家", "blurb": "1851年阿克伦演说以“Ain't I a Woman?”（通行标题，原始记录存在版本差异）交叉呈现种族与性别压迫；她是黑人女性公共演讲传统的奠基人物之一。", "eras": ["antebellum"], "topics": ["slavery-civilwar", "movements"], "pres": null, "src": ["sec-si-nmah"]},
-  {"id": "susan-b-anthony", "zh": "苏珊·B·安东尼", "en": "Susan B. Anthony", "dates": "1820–1906", "role": "妇女选举权活动家", "blurb": "1872年因投票被捕并出庭（罚金未缴）；与斯塔顿的长期合作定义了第一波女权策略；其目标由1920年第十九修正案实现（她未及见证）。", "eras": ["antebellum", "wars-depression"], "topics": ["movements"], "pres": null, "src": ["sec-si-nmah"]},
-  {"id": "andrew-carnegie", "zh": "安德鲁·卡内基", "en": "Andrew Carnegie", "dates": "1835–1919", "role": "钢铁大王、慈善家", "blurb": "从苏格兰织工男孩到美国钢铁大亨；《财富的福音》（1889）为寡头辩护又开启现代慈善时代（图书馆、音乐厅、基金会）；“强盗贵族”与“慈善家”的双重形象至今是镀金时代的争论对象。", "eras": ["gilded-progress"], "topics": ["economy"], "pres": null, "src": ["sec-si-nmah"]},
-  {"id": "samuel-gompers", "zh": "塞缪尔·冈珀斯", "en": "Samuel Gompers", "dates": "1850–1924", "role": "美国劳工联合会（AFL）首任主席", "blurb": "主导AFL近四十年，主张“纯粹与工联主义”（经济行动优先于政治结党）；其路线与激进工会及后来的CIO分裂，塑造了美国劳工运动的温和底色。", "eras": ["gilded-progress"], "topics": ["movements", "economy"], "pres": null, "src": ["sec-si-nmah"]},
-  {"id": "web-du-bois", "zh": "W.E.B. 杜波依斯", "en": "W.E.B. Du Bois", "dates": "1868–1963", "role": "历史学家、社会学家、民权活动家", "blurb": "首位非裔哈佛博士；《黑人的灵魂》（1903）提出“双重意识”；发起尼亚加拉运动、参与创立NAACP并主编《危机》杂志；主张立即平等，与布克·华盛顿的渐进路线对照；晚年加入美国共产党、移居加纳。", "eras": ["gilded-progress", "cold-war"], "topics": ["race-civilrights", "movements"], "pres": null, "src": ["sec-si-nmah"]},
-  {"id": "booker-t-washington", "zh": "布克·T·华盛顿", "en": "Booker T. Washington", "dates": "1856–1915", "role": "教育家，塔斯基吉学院创立者", "blurb": "1895年亚特兰大妥协演说以暂时接受隔离换取经济机会与基础教育，与杜波依斯路线长期对立；其策略被批评为政治退让，也在暴力环境中被重新评估为现实主义。", "eras": ["gilded-progress"], "topics": ["race-civilrights"], "pres": 26, "src": ["sec-si-nmah"]},
-  {"id": "eleanor-roosevelt", "zh": "埃莉诺·罗斯福", "en": "Eleanor Roosevelt", "dates": "1884–1962", "role": "第一夫人、外交家、人权倡导者", "blurb": "重塑“第一夫人”的公共角色（记者会、民间外交）；任联合国人权委员会主席，主导《世界人权宣言》（1948）的方向；并公开支持民权与残疾人权益。", "eras": ["wars-depression", "cold-war"], "topics": ["movements", "foreign"], "pres": 32, "src": ["lib-fdr"]},
-  {"id": "thurgood-marshall", "zh": "瑟古德·马歇尔", "en": "Thurgood Marshall", "dates": "1908–1993", "role": "NAACP法律辩护基金主任；首位非裔最高法院大法官", "blurb": "以布朗案为代表的系列胜诉重构了美国宪法秩序；1967年就任最高法院大法官后主张“宪法应保护无权者”；其生涯是“法律作为变革工具”的希望与限度的缩影。", "eras": ["cold-war"], "topics": ["race-civilrights"], "pres": null, "src": ["sec-si-nmah"]},
-  {"id": "rosa-parks", "zh": "罗莎·帕克斯", "en": "Rosa Parks", "dates": "1913–2005", "role": "民权运动象征人物", "blurb": "1955年12月1日在蒙哥马利拒座引发381天抵制；她长期担任NAACP当地干事，其拒座既有个人疲惫也有组织背景，晚年多次澄清单一英雄叙事的复杂性。", "eras": ["cold-war"], "topics": ["race-civilrights"], "pres": null, "src": ["sec-si-nmah"]},
-  {"id": "martin-luther-king", "zh": "马丁·路德·金", "en": "Martin Luther King Jr.", "dates": "1929–1968", "role": "浸会牧师，民权运动领袖", "blurb": "以非暴力直接行动统合蒙哥马利抵制、静坐、塞尔玛与大游行；1963年《我有一个梦想》；1964年诺贝尔和平奖；后期转向反越战与经济正义（“超越越南”演说与“穷人运动”Poor People's Campaign）；遇刺后成为全球人权运动的通用符号。", "eras": ["cold-war"], "topics": ["race-civilrights", "movements"], "pres": 36, "src": ["sec-si-nmah", "sec-nps-edpu"]},
-  {"id": "malcolm-x", "zh": "马尔科姆X", "en": "Malcolm X", "dates": "1925–1965", "role": "伊斯兰民族组织要员，后自创组织", "blurb": "从狱中皈依伊斯兰民族组织到1964年赴麦加朝觐后转向：主张黑人自尊、自卫与人权国际化；与金的路线对照定义了民权运动的两翼；1965年在纽约被刺。", "eras": ["cold-war"], "topics": ["race-civilrights"], "pres": null, "src": ["sec-si-nmah"]},
-  {"id": "cesar-chavez", "zh": "塞萨尔·查维兹", "en": "Cesar Chavez", "dates": "1927–1993", "role": "联合农场工人组织（UFW）创立者", "blurb": "以葡萄工人联合抵制与1965年德里奥城300英里步行游行非暴力争取合同；奇卡诺运动把墨西哥裔劳工权益带入主流议程。", "eras": ["cold-war"], "topics": ["movements", "immigration", "race-civilrights"], "pres": null, "src": ["sec-si-nmah"]},
-  {"id": "betty-friedan", "zh": "贝蒂·弗里丹", "en": "Betty Friedan", "dates": "1921–2006", "role": "《女性的奥秘》作者，NOW创立者", "blurb": "1963年《女性的奥秘》以“无名性问题”命名郊区主妇的困境，开启第二波女权；1966年创立全国妇女组织（NOW）；其著作与组织定义了此后数十年的议程与内部争论。", "eras": ["cold-war"], "topics": ["movements"], "pres": null, "src": ["sec-si-nmah"]},
-  {"id": "sandra-day-oconnor", "zh": "桑德拉·戴·奥康纳", "en": "Sandra Day O'Connor", "dates": "1930–2023", "role": "首位联邦最高法院女性大法官（1981–2006）", "blurb": "里根任命的“关键摇摆票”；在布什诉戈尔案（2000）等悬案中的角色使其成为司法合法性与独立判断讨论的核心人物；晚年倡导公民教育与跨党对话。", "eras": ["contemporary"], "topics": ["federalism", "movements"], "pres": 40, "src": ["sec-si-nmah"]}
+  {
+   "id": "benjamin-franklin",
+   "zh": "本杰明·富兰克林",
+   "en": "Benjamin Franklin",
+   "dates": "1706–1790",
+   "role": "外交家、科学家、制宪会议最年长代表",
+   "blurb": "从印刷工到世界公民：他在巴黎争取法国同盟，是独立战争的关键外交成果；唯一在《独立宣言》、美英和约与宪法上均署名的在世者；其自传塑造了“美国梦”的原型叙事。",
+   "eras": [
+    "colonial",
+    "revolution"
+   ],
+   "topics": [
+    "foreign",
+    "movements"
+   ],
+   "pres": null,
+   "src": [
+    "sec-si-nmah"
+   ]
+  },
+  {
+   "id": "thomas-paine",
+   "zh": "托马斯·潘恩",
+   "en": "Thomas Paine",
+   "dates": "1737–1809",
+   "role": "政论家，《常识》作者",
+   "blurb": "1776年《常识》以通俗语言论证共和，销量数十万册，把“反抗”从精英辩论变为大众共识；独立战争后因激进主张遭冷遇，1809年卒于纽约，葬礼冷清。",
+   "eras": [
+    "revolution"
+   ],
+   "topics": [],
+   "pres": null,
+   "src": [
+    "sec-si-nmah"
+   ]
+  },
+  {
+   "id": "alexander-hamilton",
+   "zh": "亚历山大·汉密尔顿",
+   "en": "Alexander Hamilton",
+   "dates": "1757–1804",
+   "role": "首任财政部长、《联邦党人文集》主要作者",
+   "blurb": "设计公共信用、国家银行与保护性关税，塑造了美国的工业化方向与强联邦传统；与杰斐逊的对决奠定两党制；1804年与伯尔的决斗中丧命。",
+   "eras": [
+    "early-republic"
+   ],
+   "topics": [
+    "economy",
+    "federalism"
+   ],
+   "pres": 1,
+   "src": [
+    "ref-miller-index"
+   ]
+  },
+  {
+   "id": "john-marshall",
+   "zh": "约翰·马歇尔",
+   "en": "John Marshall",
+   "dates": "1755–1835",
+   "role": "联邦最高法院第四任首席大法官（1801–1835）",
+   "blurb": "在马伯里诉麦迪逊案确立司法审查，在麦卡洛克诉马里兰州案强化联邦权力；其判决塑造了“宪法作为法律”的司法路径，影响延续至今。",
+   "eras": [
+    "early-republic"
+   ],
+   "topics": [
+    "federalism"
+   ],
+   "pres": null,
+   "src": [
+    "prim-nara-milestones"
+   ]
+  },
+  {
+   "id": "sacagawea",
+   "zh": "萨卡加维亚",
+   "en": "Sacagawea",
+   "dates": "约1788年–约1812年或更晚（确切生卒年不详）",
+   "role": "肖肖尼族向导，刘易斯与克拉克远征成员",
+   "blurb": "约14岁被希达察（Hidatsa）人俘获，后成为刘易斯与克拉克远征中的翻译与向导，携幼子同行成为远征和平意图的象征；她的生平提醒人们：扩张叙事背后是被卷入的原住民女性的命运。",
+   "eras": [
+    "early-republic"
+   ],
+   "topics": [
+    "expansion",
+    "indian"
+   ],
+   "pres": 3,
+   "src": [
+    "prim-loc-exhibits"
+   ]
+  },
+  {
+   "id": "tecumseh",
+   "zh": "特库姆塞",
+   "en": "Tecumseh",
+   "dates": "约1768–1813",
+   "role": "肖尼族领袖，跨部落联盟倡导者",
+   "blurb": "1810年代试图组织抵抗美国西进的泛部落联盟；1812年与英军作战、死于泰普卡努；其联盟理想成为原住民政治团结的象征，也是以原住民视角重估1812年战争的关键人物。",
+   "eras": [
+    "early-republic"
+   ],
+   "topics": [
+    "indian",
+    "foreign"
+   ],
+   "pres": null,
+   "src": [
+    "sec-si-nmai"
+   ]
+  },
+  {
+   "id": "sitting-bull",
+   "zh": "坐牛",
+   "en": "Sitting Bull",
+   "dates": "约1831–1890",
+   "role": "拉科塔族领袖",
+   "blurb": "1876年小比格霍恩战役击溃卡斯特部队，随后越境加拿大；1890年在幽灵舞运动紧张中被部落警察枪杀——同年伤膝河事件标志大平原武装抵抗终结。",
+   "eras": [
+    "gilded-progress"
+   ],
+   "topics": [
+    "indian"
+   ],
+   "pres": null,
+   "src": [
+    "sec-nps-trte",
+    "sec-si-nmai"
+   ]
+  },
+  {
+   "id": "chief-joseph",
+   "zh": "约瑟夫酋长",
+   "en": "Chief Joseph",
+   "dates": "1840–1904",
+   "role": "内兹珀斯族领袖",
+   "blurb": "1877年率族人跋涉约1900公里试图转迁加拿大未果，最终在蒙大拿向联邦军投降，发表“我不再战斗了”（I will fight no more forever，通行英译）演说；族人被押往保留地，他余生获准返回太平洋西北地区。",
+   "eras": [
+    "gilded-progress"
+   ],
+   "topics": [
+    "indian"
+   ],
+   "pres": null,
+   "src": [
+    "sec-si-nmai"
+   ]
+  },
+  {
+   "id": "frederick-douglass",
+   "zh": "弗雷德里克·道格拉斯",
+   "en": "Frederick Douglass",
+   "dates": "1818–1895",
+   "role": "前奴隶、废奴主义者、演说家、作家",
+   "blurb": "逃离马里兰种植园后成为废奴运动的声音与笔；1845年自传成为奴隶叙事文学的典范；内战后又推动第十五修正案与妇女选举权——他的一生标记了非裔公民权辩论的长度。",
+   "eras": [
+    "antebellum",
+    "reconstruction"
+   ],
+   "topics": [
+    "slavery-civilwar",
+    "race-civilrights"
+   ],
+   "pres": 16,
+   "src": [
+    "sec-si-nmah"
+   ]
+  },
+  {
+   "id": "harriet-tubman",
+   "zh": "哈丽特·塔布曼",
+   "en": "Harriet Tubman",
+   "dates": "约1822–1913",
+   "role": "“地下铁路”向导、废奴主义者",
+   "blurb": "逃离种植园后十余次返回南方，协助约70余人解放（其自述“从未丢失过一位乘客”）；内战中为联邦军担任侦察与向导；其头像被规划用于新版20美元纸币（落地时间表以财政部公告为准）。",
+   "eras": [
+    "antebellum",
+    "civil-war"
+   ],
+   "topics": [
+    "slavery-civilwar"
+   ],
+   "pres": null,
+   "src": [
+    "sec-si-nmah"
+   ]
+  },
+  {
+   "id": "sojourner-truth",
+   "zh": "索杰纳·特鲁斯",
+   "en": "Sojourner Truth",
+   "dates": "约1797–1883",
+   "role": "前奴隶、女权与废奴活动家",
+   "blurb": "1851年阿克伦演说以“Ain't I a Woman?”（通行标题，原始记录存在版本差异）交叉呈现种族与性别压迫；她是黑人女性公共演讲传统的奠基人物之一。",
+   "eras": [
+    "antebellum"
+   ],
+   "topics": [
+    "slavery-civilwar",
+    "movements"
+   ],
+   "pres": null,
+   "src": [
+    "sec-si-nmah"
+   ]
+  },
+  {
+   "id": "susan-b-anthony",
+   "zh": "苏珊·B·安东尼",
+   "en": "Susan B. Anthony",
+   "dates": "1820–1906",
+   "role": "妇女选举权活动家",
+   "blurb": "1872年因投票被捕并出庭（罚金未缴）；与斯塔顿的长期合作定义了第一波女权策略；其目标由1920年第十九修正案实现（她未及见证）。",
+   "eras": [
+    "antebellum",
+    "wars-depression"
+   ],
+   "topics": [
+    "movements"
+   ],
+   "pres": null,
+   "src": [
+    "sec-si-nmah"
+   ]
+  },
+  {
+   "id": "andrew-carnegie",
+   "zh": "安德鲁·卡内基",
+   "en": "Andrew Carnegie",
+   "dates": "1835–1919",
+   "role": "钢铁大王、慈善家",
+   "blurb": "从苏格兰织工男孩到美国钢铁大亨；《财富的福音》（1889）为寡头辩护又开启现代慈善时代（图书馆、音乐厅、基金会）；“强盗贵族”与“慈善家”的双重形象至今是镀金时代的争论对象。",
+   "eras": [
+    "gilded-progress"
+   ],
+   "topics": [
+    "economy"
+   ],
+   "pres": null,
+   "src": [
+    "sec-si-nmah"
+   ]
+  },
+  {
+   "id": "samuel-gompers",
+   "zh": "塞缪尔·冈珀斯",
+   "en": "Samuel Gompers",
+   "dates": "1850–1924",
+   "role": "美国劳工联合会（AFL）首任主席",
+   "blurb": "主导AFL近四十年，主张“纯粹与工联主义”（经济行动优先于政治结党）；其路线与激进工会及后来的CIO分裂，塑造了美国劳工运动的温和底色。",
+   "eras": [
+    "gilded-progress"
+   ],
+   "topics": [
+    "movements",
+    "economy"
+   ],
+   "pres": null,
+   "src": [
+    "sec-si-nmah"
+   ]
+  },
+  {
+   "id": "web-du-bois",
+   "zh": "W.E.B. 杜波依斯",
+   "en": "W.E.B. Du Bois",
+   "dates": "1868–1963",
+   "role": "历史学家、社会学家、民权活动家",
+   "blurb": "首位非裔哈佛博士；《黑人的灵魂》（1903）提出“双重意识”；发起尼亚加拉运动、参与创立NAACP并主编《危机》杂志；主张立即平等，与布克·华盛顿的渐进路线对照；晚年加入美国共产党、移居加纳。",
+   "eras": [
+    "gilded-progress",
+    "cold-war"
+   ],
+   "topics": [
+    "race-civilrights",
+    "movements"
+   ],
+   "pres": null,
+   "src": [
+    "sec-si-nmah"
+   ]
+  },
+  {
+   "id": "booker-t-washington",
+   "zh": "布克·T·华盛顿",
+   "en": "Booker T. Washington",
+   "dates": "1856–1915",
+   "role": "教育家，塔斯基吉学院创立者",
+   "blurb": "1895年亚特兰大妥协演说以暂时接受隔离换取经济机会与基础教育，与杜波依斯路线长期对立；其策略被批评为政治退让，也在暴力环境中被重新评估为现实主义。",
+   "eras": [
+    "gilded-progress"
+   ],
+   "topics": [
+    "race-civilrights"
+   ],
+   "pres": 26,
+   "src": [
+    "sec-si-nmah"
+   ]
+  },
+  {
+   "id": "eleanor-roosevelt",
+   "zh": "埃莉诺·罗斯福",
+   "en": "Eleanor Roosevelt",
+   "dates": "1884–1962",
+   "role": "第一夫人、外交家、人权倡导者",
+   "blurb": "重塑“第一夫人”的公共角色（记者会、民间外交）；任联合国人权委员会主席，主导《世界人权宣言》（1948）的方向；并公开支持民权与残疾人权益。",
+   "eras": [
+    "wars-depression",
+    "cold-war"
+   ],
+   "topics": [
+    "movements",
+    "foreign"
+   ],
+   "pres": 32,
+   "src": [
+    "lib-fdr"
+   ]
+  },
+  {
+   "id": "thurgood-marshall",
+   "zh": "瑟古德·马歇尔",
+   "en": "Thurgood Marshall",
+   "dates": "1908–1993",
+   "role": "NAACP法律辩护基金主任；首位非裔最高法院大法官",
+   "blurb": "以布朗案为代表的系列胜诉重构了美国宪法秩序；1967年就任最高法院大法官后主张“宪法应保护无权者”；其生涯是“法律作为变革工具”的希望与限度的缩影。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [
+    "race-civilrights"
+   ],
+   "pres": null,
+   "src": [
+    "sec-si-nmah"
+   ]
+  },
+  {
+   "id": "rosa-parks",
+   "zh": "罗莎·帕克斯",
+   "en": "Rosa Parks",
+   "dates": "1913–2005",
+   "role": "民权运动象征人物",
+   "blurb": "1955年12月1日在蒙哥马利拒座引发381天抵制；她长期担任NAACP当地干事，其拒座既有个人疲惫也有组织背景，晚年多次澄清单一英雄叙事的复杂性。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [
+    "race-civilrights"
+   ],
+   "pres": null,
+   "src": [
+    "sec-si-nmah"
+   ]
+  },
+  {
+   "id": "martin-luther-king",
+   "zh": "马丁·路德·金",
+   "en": "Martin Luther King Jr.",
+   "dates": "1929–1968",
+   "role": "浸会牧师，民权运动领袖",
+   "blurb": "以非暴力直接行动统合蒙哥马利抵制、静坐、塞尔玛与大游行；1963年《我有一个梦想》；1964年诺贝尔和平奖；后期转向反越战与经济正义（“超越越南”演说与“穷人运动”Poor People's Campaign）；遇刺后成为全球人权运动的通用符号。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [
+    "race-civilrights",
+    "movements"
+   ],
+   "pres": 36,
+   "src": [
+    "sec-si-nmah",
+    "sec-nps-edpu"
+   ]
+  },
+  {
+   "id": "malcolm-x",
+   "zh": "马尔科姆X",
+   "en": "Malcolm X",
+   "dates": "1925–1965",
+   "role": "伊斯兰民族组织要员，后自创组织",
+   "blurb": "从狱中皈依伊斯兰民族组织到1964年赴麦加朝觐后转向：主张黑人自尊、自卫与人权国际化；与金的路线对照定义了民权运动的两翼；1965年在纽约被刺。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [
+    "race-civilrights"
+   ],
+   "pres": null,
+   "src": [
+    "sec-si-nmah"
+   ]
+  },
+  {
+   "id": "cesar-chavez",
+   "zh": "塞萨尔·查维兹",
+   "en": "Cesar Chavez",
+   "dates": "1927–1993",
+   "role": "联合农场工人组织（UFW）创立者",
+   "blurb": "以葡萄工人联合抵制与1965年德里奥城300英里步行游行非暴力争取合同；奇卡诺运动把墨西哥裔劳工权益带入主流议程。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [
+    "movements",
+    "immigration",
+    "race-civilrights"
+   ],
+   "pres": null,
+   "src": [
+    "sec-si-nmah"
+   ]
+  },
+  {
+   "id": "betty-friedan",
+   "zh": "贝蒂·弗里丹",
+   "en": "Betty Friedan",
+   "dates": "1921–2006",
+   "role": "《女性的奥秘》作者，NOW创立者",
+   "blurb": "1963年《女性的奥秘》以“无名性问题”命名郊区主妇的困境，开启第二波女权；1966年创立全国妇女组织（NOW）；其著作与组织定义了此后数十年的议程与内部争论。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [
+    "movements"
+   ],
+   "pres": null,
+   "src": [
+    "sec-si-nmah"
+   ]
+  },
+  {
+   "id": "sandra-day-oconnor",
+   "zh": "桑德拉·戴·奥康纳",
+   "en": "Sandra Day O'Connor",
+   "dates": "1930–2023",
+   "role": "首位联邦最高法院女性大法官（1981–2006）",
+   "blurb": "里根任命的“关键摇摆票”；在布什诉戈尔案（2000）等悬案中的角色使其成为司法合法性与独立判断讨论的核心人物；晚年倡导公民教育与跨党对话。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [
+    "federalism",
+    "movements"
+   ],
+   "pres": 40,
+   "src": [
+    "sec-si-nmah"
+   ]
+  },
+  {
+   "id": "john-brown",
+   "zh": "约翰·布朗",
+   "en": "John Brown",
+   "dates": "1818–1859",
+   "role": "废奴主义武装行动者",
+   "blurb": "领导“流血的堪萨斯”反奴隶制武装斗争；1859年哈珀斯费里袭击失败被处决，成为北方殉道者与南方“阴谋论”的双重象征。",
+   "eras": [
+    "antebellum"
+   ],
+   "topics": [
+    "slavery-civilwar"
+   ],
+   "pres": null,
+   "srcs": [
+    "sec-si-nmah"
+   ]
+  },
+  {
+   "id": "elizabeth-cady-stanton",
+   "zh": "伊丽莎白·卡迪·斯坦顿",
+   "en": "Elizabeth Cady Stanton",
+   "dates": "1815–1902",
+   "role": "女权活动家，《感情宣言》起草人",
+   "blurb": "与苏珊·B·安东尼共同组织塞尼卡福尔斯会议并起草《感情宣言》；后因第十四、十五修正案策略与安东尼分裂——第一波女权的内部张力。",
+   "eras": [
+    "antebellum",
+    "wars-depression"
+   ],
+   "topics": [
+    "movements"
+   ],
+   "pres": null,
+   "srcs": [
+    "sec-si-nmah"
+   ]
+  },
+  {
+   "id": "jane-addams",
+   "zh": "简·亚当斯",
+   "en": "Jane Addams",
+   "dates": "1860–1935",
+   "role": "社会工作者、赫尔馆创始人",
+   "blurb": "在芝加哥创立赫尔馆（Hull House），开创定居点运动与社会保障工作；1931年成为首位获诺贝尔和平奖的美国女性。",
+   "eras": [
+    "gilded-progress",
+    "wars-depression"
+   ],
+   "topics": [
+    "movements"
+   ],
+   "pres": null,
+   "srcs": [
+    "sec-si-nmah"
+   ]
+  },
+  {
+   "id": "eugene-v-debs",
+   "zh": "尤金·V·德布斯",
+   "en": "Eugene V. Debs",
+   "dates": "1855–1926",
+   "role": "劳工领袖、社会党候选人",
+   "blurb": "普尔曼罢工领袖、美国铁路工会创始人；因反对一战受《间谍法》定罪，1920年在狱中发表政纲并获约90万票总统选票——美国劳工激进传统的象征。",
+   "eras": [
+    "gilded-progress",
+    "wars-depression"
+   ],
+   "topics": [
+    "movements",
+    "economy"
+   ],
+   "pres": null,
+   "srcs": [
+    "sec-si-nmah"
+   ]
+  },
+  {
+   "id": "wilma-mankiller",
+   "zh": "威尔玛·曼基勒",
+   "en": "Wilma Mankiller",
+   "dates": "1945–1998",
+   "role": "切罗基民族首位女酋长",
+   "blurb": "1987年当选切罗基民族首位女性首席酋长（principal chief）；推动部落自治时期的治理与经济发展，原住民政治参与的标志人物。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [
+    "indian",
+    "movements"
+   ],
+   "pres": null,
+   "srcs": [
+    "sec-si-nmai"
+   ]
+  },
+  {
+   "id": "vine-deloria",
+   "zh": "Vine·德洛里",
+   "en": "Vine Deloria Jr.",
+   "dates": "1933–2005",
+   "role": "拉科塔族学者、作家",
+   "blurb": "以《卡斯特之死》（1969）重塑公共话语；原住民认识论与主权辩论的重要思想资源。",
+   "eras": [
+    "contemporary"
+   ],
+   "topics": [
+    "indian",
+    "movements"
+   ],
+   "pres": null,
+   "srcs": [
+    "sec-si-nmai"
+   ]
+  },
+  {
+   "id": "mary-mcleod-bethune",
+   "zh": "玛丽·麦克劳德·贝休恩",
+   "en": "Mary McLeod Bethune",
+   "dates": "1875–1955",
+   "role": "教育家、民权领袖",
+   "blurb": "创办贝休恩-库克曼学院；富兰克林·罗斯福政府任全国青年署黑人事务负责人，是“黑人第一夫人”埃莉诺·罗斯福的顾问；全国黑人妇女委员会创始人。",
+   "eras": [
+    "wars-depression",
+    "cold-war"
+   ],
+   "topics": [
+    "race-civilrights",
+    "movements"
+   ],
+   "pres": 32,
+   "srcs": [
+    "sec-si-nmah"
+   ]
+  }
  ]
 }
