@@ -67,7 +67,7 @@
       </aside>
 
       <article class="content">
-        <div class="tl-filter" role="group" aria-label="按类别筛选">
+<div class="tl-filter" role="group" aria-label="按类别筛选">
           <button class="tl-btn active" data-filter="all">全部</button>
           <button class="tl-btn" data-filter="politics">政治</button>
           <button class="tl-btn" data-filter="military">军事</button>
@@ -75,66 +75,392 @@
           <button class="tl-btn" data-filter="culture">文化</button>
           <button class="tl-btn" data-filter="science">科技</button>
         </div>
+          <button class="tl-btn tl-toggle" id="expandAll" type="button">全部展开</button>
+          <button class="tl-btn tl-toggle" id="collapseAll" type="button">全部收起</button>
+        <p class="tl-hint">点击任一条目可展开详介：背景、要点与深造之径。</p>
 
         <h2 class="tl-era" id="era1"><span class="era-name">初唐</span><span>617 — 712 · 立国 · 贞观 · 武周</span></h2>
         <div class="tl-list">
-          <div class="tl-item c-politics"><span class="tl-year">617</span><h3>晋阳起兵</h3><span class="tl-tag t-politics">政治</span><p>唐国公李渊于太原起兵，西取关中，约为隋兴亡之关键。</p></div>
-          <div class="tl-item c-politics"><span class="tl-year">618</span><h3>唐朝建立</h3><span class="tl-tag t-politics">政治</span><p>李渊受隋恭帝「禅」即位，国号唐，都长安，改元武德。</p></div>
-          <div class="tl-item c-military"><span class="tl-year">621</span><h3>虎牢之战定中原</h3><span class="tl-tag t-military">军事</span><p>李世民一战擒窦建德、迫王世充降，统一大局遂定。</p></div>
-          <div class="tl-item c-economy"><span class="tl-year">624</span><h3>均田与租庸调诏行</h3><span class="tl-tag t-economy">经济</span><p>承隋制而定型：授田、赋役与铸钱（开元通宝）之制渐立（一说土地令颁于武德七年）。</p></div>
-          <div class="tl-item c-politics"><span class="tl-year">626</span><h3>玄武门之变</h3><span class="tl-tag t-politics">政治</span><p>李世民杀建成、元吉，立为皇太子；高祖内禅，太宗即位。</p></div>
-          <div class="tl-item c-politics"><span class="tl-year">627</span><h3>贞观之治始</h3><span class="tl-tag t-politics">政治</span><p>改元贞观。纳谏任贤、轻徭薄赋，治世气象开局。</p></div>
-          <div class="tl-item c-military"><span class="tl-year">630</span><h3>灭东突厥 · 天可汗</h3><span class="tl-tag t-military">军事</span><p>李靖、李勣北破突厥，北族君长上尊号「天可汗」。</p></div>
-          <div class="tl-item c-military"><span class="tl-year">640</span><h3>平高昌 · 置安西都护府</h3><span class="tl-tag t-military">军事</span><p>高昌内附为西州；安西都护府后置治于碛西，经营西域。</p></div>
-          <div class="tl-item c-culture"><span class="tl-year">645</span><h3>玄奘还长安</h3><span class="tl-tag t-culture">文化</span><p>西行求法十余载而归，译经弘法，开宗派之基。</p></div>
-          <div class="tl-item c-culture"><span class="tl-year">646</span><h3>《大唐西域记》成书</h3><span class="tl-tag t-culture">文化</span><p>玄奘口述、辩机纂录，西域南亚之地理文献典范。</p></div>
-          <div class="tl-item c-science"><span class="tl-year">659</span><h3>《新修本草》官修</h3><span class="tl-tag t-science">科技</span><p>世界上第一部由国家颁行的药典，早欧洲同类约八百年；李淳风等奉敕注《算经十书》亦在此前后。</p></div>
-          <div class="tl-item c-military"><span class="tl-year">660</span><h3>唐罗联手灭百济</h3><span class="tl-tag t-military">军事</span><p>苏定方等渡海灭百济，白村江之战前夜。</p></div>
-          <div class="tl-item c-military"><span class="tl-year">668</span><h3>灭高句丽</h3><span class="tl-tag t-military">军事</span><p>李勣等与新罗联手灭高句丽；其后唐与新罗冲突，新罗渐并半岛大部。</p></div>
-          <div class="tl-item c-politics"><span class="tl-year">690</span><h3>武则天称帝 · 周代唐</h3><span class="tl-tag t-politics">政治</span><p>改国号周，中国史上唯一女皇帝；科举、武举皆有其开创之功。</p></div>
-          <div class="tl-item c-politics"><span class="tl-year">702</span><h3>设武举</h3><span class="tl-tag t-politics">政治</span><p>一说为武则天所创；殿试之制亦权舆于此（一说）。</p></div>
-          <div class="tl-item c-politics"><span class="tl-year">705</span><h3>神龙政变 · 唐复辟</h3><span class="tl-tag t-politics">政治</span><p>张柬之等迫武则天退位，中宗复位，唐祚复明。</p></div>
-          <div class="tl-item c-politics"><span class="tl-year">710</span><h3>唐隆政变</h3><span class="tl-tag t-politics">政治</span><p>李隆基与太平公主诛韦后党，迎睿宗复位；殇帝在位旬余而废。</p></div>
-          <div class="tl-item c-politics"><span class="tl-year">712</span><h3>玄宗即位</h3><span class="tl-tag t-politics">政治</span><p>睿宗传位太子隆基，改元先天；开元之治前夜。</p></div>
+            <details class="tl-item c-politics" id="ev-617">
+              <summary><span class="tl-year">617</span><h3>晋阳起兵</h3><span class="tl-tag t-politics">政治</span></summary>
+              <div class="tl-more">
+            <p>隋末乱政，李渊以晋阳留守之身、纳李世民之谋而起兵。唐军鼓行而西，十一月克长安，遥尊代王杨侑为帝，李渊自为大丞相、唐国公，据关中形胜。次年炀帝遇弑江都之讯至，李渊乃篡位称帝。起兵之速，在于关中可乘之虚与太原元从之素练。</p>
+            <ul class='tl-points'><li>先结突厥缓北顾之忧，得以专意西进</li><li>克长安后约法十二条，关中人心遂定</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="history.html#kaiuo">历史沿革 · 立国与统一</a></p>
+              </div>
+            </details>
+            <details class="tl-item c-politics" id="ev-618">
+              <summary><span class="tl-year">618</span><h3>唐朝建立</h3><span class="tl-tag t-politics">政治</span></summary>
+              <div class="tl-more">
+            <p>武德元年五月，李渊即皇帝位，国号唐，都长安。建国之初承隋制：三省六部居中，州县两级在外，均田、租庸调、府兵皆依隋旧而渐定型。是时东方诸雄并起，统一战争方始，唐以关中为基而东向。</p>
+            <ul class='tl-points'><li>国号源于李渊所封唐国公</li><li>定都长安：形胜、沃野与漕运之利</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="history.html#kaiuo">历史沿革 · 立国与统一</a><a href="politics.html#sansheng">政治制度 · 三省六部</a></p>
+              </div>
+            </details>
+            <details class="tl-item c-military" id="ev-621">
+              <summary><span class="tl-year">621</span><h3>虎牢之战定中原</h3><span class="tl-tag t-military">军事</span></summary>
+              <div class="tl-more">
+            <p>武德四年四月，李世民围洛阳王世充；窦建德率夏军十余万来救。世民留军围城，亲率精锐先据武牢险要，五月战于虎牢西原，擒窦建德；世充孤立，遂以洛阳降。一役擒两主，中原定，世民位望日隆。</p>
+            <ul class='tl-points'><li>围城打援、以一点控制两点的经典战例</li><li>战后开天策府，秦王府势力极盛</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="history.html#kaiuo">历史沿革 · 立国与统一</a><a href="military.html#tongyi">军事外交 · 统一战争</a></p>
+              </div>
+            </details>
+            <details class="tl-item c-economy">
+              <summary><span class="tl-year">624</span><h3>均田与租庸调诏行</h3><span class="tl-tag t-economy">经济</span></summary>
+              <div class="tl-more">
+            <p>武德七年颁均田令与租庸调法：丁男受田百亩，口分还官、世业传家；租纳粟、调纳绢布、庸以布帛代役。同年废五铢、铸开元通宝，开千年通宝钱制。田、赋、兵三者互为表里，构成唐初制度复合体。</p>
+            <ul class='tl-points'><li>口分田还官体现王土原则</li><li>开元通宝是中国货币史通宝时代之起点</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="economy.html#juntian">经济社会 · 均田与户籍</a><a href="economy.html#qianbi">经济社会 · 货币与市场</a></p>
+              </div>
+            </details>
+            <details class="tl-item c-politics" id="ev-626">
+              <summary><span class="tl-year">626</span><h3>玄武门之变</h3><span class="tl-tag t-politics">政治</span></summary>
+              <div class="tl-more">
+            <p>武德九年六月初四，李世民率府兵伏于太极宫玄武门，射杀太子建成、齐王元吉并其诸子；尉迟敬德甲而入宫宿卫，高祖被迫下令诸军听秦王处分。三日立世民为皇太子，八月初九内禅即位，改元贞观。政变以流血方式解决继承权，开唐以功夺宗之先例。</p>
+            <ul class='tl-points'><li>玄武门控北宫门，政变地理即权力地理</li><li>贞观纳谏任贤，部分是新君合法性的补偿</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="history.html#kaiuo">历史沿革 · 立国与统一</a><a href="emperors.html#kaiguo">帝王谱系 · 开国</a></p>
+              </div>
+            </details>
+            <details class="tl-item c-politics" id="ev-627">
+              <summary><span class="tl-year">627</span><h3>贞观之治始</h3><span class="tl-tag t-politics">政治</span></summary>
+              <div class="tl-more">
+            <p>贞观元年，太宗与群臣以存心公恕、清心寡欲为政本；魏征、王珪、戴胄迭进谠论，马周以布衣上书授官，房玄龄、杜如晦为相。是年关中大饥，开仓赈济、许卖口分田以贫，不耻言利；又减省徭役、并省州县。治世之基，立于此年。</p>
+            <ul class='tl-points'><li>谏臣制度化进言构成贞观政体景观</li><li>赈灾与减役并举，显示财政弹性</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="history.html#zhenguan">历史沿革 · 贞观之治</a></p>
+              </div>
+            </details>
+            <details class="tl-item c-military" id="ev-630">
+              <summary><span class="tl-year">630</span><h3>灭东突厥 · 天可汗</h3><span class="tl-tag t-military">军事</span></summary>
+              <div class="tl-more">
+            <p>贞观四年，李靖以三千骑夜袭阴山破颉利可汗，李勣等继破之白道，东突厥汗国亡。其地置羁縻府州，全其部落、顺其土俗。四月，北族君长共上太宗尊号曰天可汗，唐皇帝兼有中原皇帝与草原共主双重身份。</p>
+            <ul class='tl-points'><li>三千骑夜袭为奇袭战巅峰</li><li>天可汗体制是唐边疆制度的创造</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="military.html#tongyi">军事外交 · 统一战争与四夷</a></p>
+              </div>
+            </details>
+            <details class="tl-item c-military">
+              <summary><span class="tl-year">640</span><h3>平高昌 · 置安西都护府</h3><span class="tl-tag t-military">军事</span></summary>
+              <div class="tl-more">
+            <p>贞观十四年，侯君集率军至碛口，高昌王麹文泰已死，其子智盛立；唐军至其国，智盛降。唐以其地置西州、巡检使，后置安西都护府，初治高昌，后移治碛西，统龟兹、于阗、疏勒、碎叶四镇，丝路咽喉入唐版图。</p>
+            <ul class='tl-points'><li>高昌入唐使西域商路复通</li><li>安西四镇是唐经营西域的军政骨架</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="military.html#xiyu">军事外交 · 西域与怛罗斯</a><a href="economy.html#silu">经济社会 · 丝路与海运</a></p>
+              </div>
+            </details>
+            <details class="tl-item c-culture">
+              <summary><span class="tl-year">645</span><h3>玄奘还长安</h3><span class="tl-tag t-culture">文化</span></summary>
+              <div class="tl-more">
+            <p>贞观十九年正月，玄奘携梵经六百五十七部还长安，太宗行至洛邑相见，问以行途见闻；玄奘奏对其西行十七载、涉国百余之经历，诏于弘福寺译经。其后十九年间译经七十五部一千三百余卷，并口述《大唐西域记》。</p>
+            <ul class='tl-points'><li>归国译业是唐代国家支持的文化工程</li><li>《西域记》成为后世西域史地研究第一钥匙</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="culture.html#sanjiao">文化艺术 · 宗教与思想</a></p>
+              </div>
+            </details>
+            <details class="tl-item c-culture">
+              <summary><span class="tl-year">646</span><h3>《大唐西域记》成书</h3><span class="tl-tag t-culture">文化</span></summary>
+              <div class="tl-more">
+            <p>贞观二十年，玄奘奉诏与辩机等于洛阳台宅撰成《大唐西域记》十二卷，记其所涉一百三十八国与传闻二十八国之山川、城邦、物产、风俗、宗教。书成为研究7世纪西域南亚的第一等史料，阿旃陀、那烂陀之史地赖以为证。</p>
+            <ul class='tl-points'><li>亲历与传闻分记，史料层次清晰</li><li>近代印度考古赖此书定位遗址</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="culture.html#sanjiao">文化艺术 · 宗教与思想</a></p>
+              </div>
+            </details>
+            <details class="tl-item c-science">
+              <summary><span class="tl-year">659</span><h3>《新修本草》官修</h3><span class="tl-tag t-science">科技</span></summary>
+              <div class="tl-more">
+            <p>显庆四年，苏敬等奉敕撰《新修本草》成，奏颁天下。全书收药八百五十种，图文并载，为国家组织编修、颁行郡药之典，早欧洲官修药典约八百年。</p>
+            <ul class='tl-points'><li>国家组织编修、颁行郡县</li><li>后传日本新罗，为东亚医药之典</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="science.html#yixue">科学技术 · 医药</a></p>
+              </div>
+            </details>
+            <details class="tl-item c-military" id="ev-660">
+              <summary><span class="tl-year">660</span><h3>唐罗联手灭百济</h3><span class="tl-tag t-military">军事</span></summary>
+              <div class="tl-more">
+            <p>显庆五年，苏定方与刘仁轨等率水陆十万趋熊津江口，与新罗军联手攻百济；唐军连破其兵，拔其外廓，百济王扶余丰奔高丽。其地置熊津等五都督府，以统其众；明年刘仁轨等击退援军，白村江之战由此导火线。</p>
+            <ul class='tl-points'><li>唐首次跨海投送大规模兵力</li><li>战后唐罗矛盾浮现，白村江之战不可避免</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="military.html#tongyi">军事外交 · 统一战争与四夷</a></p>
+              </div>
+            </details>
+            <details class="tl-item c-military" id="ev-668">
+              <summary><span class="tl-year">668</span><h3>灭高句丽</h3><span class="tl-tag t-military">军事</span></summary>
+              <div class="tl-more">
+            <p>总章元年，李勣等九总管分道伐高句丽，拔平壤，俘其王高藏，高句丽亡。唐置安东都护府于平壤，以薛仁贵等统兵镇之；后新罗与唐冲突于大同江流域，渐并半岛大部，安东府内移。</p>
+            <ul class='tl-points'><li>灭高句丽是唐疆域之极盛</li><li>唐罗冲突重塑东北亚秩序</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="military.html#tongyi">军事外交 · 统一战争与四夷</a></p>
+              </div>
+            </details>
+            <details class="tl-item c-politics" id="ev-690">
+              <summary><span class="tl-year">690</span><h3>武则天称帝 · 周代唐</h3><span class="tl-tag t-politics">政治</span></summary>
+              <div class="tl-more">
+            <p>天授元年九月，武后废睿宗自立，改国号周，称圣神皇帝，都洛阳。十七年间酷吏政治与告密制度并行，徐敬业、李敬业等起兵皆被平定；而她开武举、亲策贡士、延揽狄仁杰姚崇宋璟，制度运转未因改姓而断。神龙政变后退位，崩后祔葬乾陵。</p>
+            <ul class='tl-points'><li>武周是制度连续的换旗而非换轨</li><li>无字碑传说与其功过争论并存</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="history.html#wuzhou">历史沿革 · 武周革命</a><a href="emperors.html#wuzetian">帝王谱系 · 武则天</a></p>
+              </div>
+            </details>
+            <details class="tl-item c-politics" id="ev-702">
+              <summary><span class="tl-year">702</span><h3>设武举</h3><span class="tl-tag t-politics">政治</span></summary>
+              <div class="tl-more">
+            <p>长安二年，武周置武举，考骑射、马枪、负重与兵略，及第者授官；郭子仪即其后出身武举者。殿试之制亦权舆于此朝：太后亲策贡士于殿廷，为宋以后殿试之渐。文武两途并行，武人进身之阶自此开。</p>
+            <ul class='tl-points'><li>武举与文举双轨，影响及于宋明</li><li>郭子仪出身武举，为安史乱后名将之例</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="politics.html#keju">政治制度 · 科举与铨选</a></p>
+              </div>
+            </details>
+            <details class="tl-item c-politics" id="ev-705">
+              <summary><span class="tl-year">705</span><h3>神龙政变 · 唐复辟</h3><span class="tl-tag t-politics">政治</span></summary>
+              <div class="tl-more">
+            <p>神龙元年正月，张柬之、崔玄暐、敬晖、桓彦范、袁恕己等羽林禁军入诛张易之张昌宗，迫武则天迁上阳宫，旋传位太子显（中宗），复国号唐。七月则天崩。政变以宫廷羽林之变为工具，未起大乱，显示武周后期人心已思唐。</p>
+            <ul class='tl-points'><li>五王反正而未清算武周旧臣，埋下神龙后政局反复</li><li>中宗复位后韦后与安乐公主渐预政</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="history.html#wuzhou">历史沿革 · 武周革命</a></p>
+              </div>
+            </details>
+            <details class="tl-item c-politics" id="ev-710">
+              <summary><span class="tl-year">710</span><h3>唐隆政变</h3><span class="tl-tag t-politics">政治</span></summary>
+              <div class="tl-more">
+            <p>景龙四年六月，韦后与安乐公主合谋鸩杀中宗，临淄王李隆基与太平公主合兵入禁中，诛韦后、安乐公主与诸韦，尽灭韦氏集团；迎相王旦复位是为睿宗，少帝重茂在位旬余而废为温王。李隆基以军功立皇太子，太平公主权势亦因之极盛。</p>
+            <ul class='tl-points'><li>唐隆政变是李隆基个人军事政治生涯的起点</li><li>睿宗复位后帝、后两党与太子三方角力，终于先天政变</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="emperors.html#zhongtang">帝王谱系 · 中唐</a></p>
+              </div>
+            </details>
+            <details class="tl-item c-politics" id="ev-712">
+              <summary><span class="tl-year">712</span><h3>玄宗即位</h3><span class="tl-tag t-politics">政治</span></summary>
+              <div class="tl-more">
+            <p>先天元年七月，睿宗传位太子隆基是为玄宗；改元先天。玄宗少年即多筹谋，唐隆之役实主其谋；即位之初，太平公主权倾朝野，宫省之上、宰相多出其门，玄宗隐忍待时，开元之治即在此隐忍与整旅之中酝酿。</p>
+            <ul class='tl-points'><li>睿宗朝虚尊实抑的皇权结构是先天政变的伏因</li><li>玄宗初政即面临公主集团与功臣集团的双重挤压</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="emperors.html#xuanzong">帝王谱系 · 玄宗</a></p>
+              </div>
+            </details>
         </div>
 
         <h2 class="tl-era" id="era2"><span class="era-name">盛唐</span><span>712 — 755 · 开元之治 · 天宝危机</span></h2>
         <div class="tl-list">
-          <div class="tl-item c-politics"><span class="tl-year">713</span><h3>先天政变 · 开元之治</h3><span class="tl-tag t-politics">政治</span><p>玄宗扫平太平公主势力，改元开元；姚崇、宋璟相继为相。</p></div>
-          <div class="tl-item c-science"><span class="tl-year">724</span><h3>一行测子午线</h3><span class="tl-tag t-science">科技</span><p>僧一行主持全国天文测量，世界首次实测子午线长度（一说 724—725 年间）。</p></div>
-          <div class="tl-item c-science"><span class="tl-year">727</span><h3>《大衍历》行用</h3><span class="tl-tag t-science">科技</span><p>一行等撰，创二次差内插法，为古代最精密历法之一。</p></div>
-          <div class="tl-item c-culture"><span class="tl-year">744</span><h3>李杜洛阳相会</h3><span class="tl-tag t-culture">文化</span><p>李白、杜甫游梁宋、醉眠鲁酒，唐诗双星的第一次同框。</p></div>
-          <div class="tl-item c-military"><span class="tl-year">747</span><h3>高仙芝平小勃律</h3><span class="tl-tag t-military">军事</span><p>唐军越葱岭击灭小勃律，西域声威复振。</p></div>
-          <div class="tl-item c-military"><span class="tl-year">751</span><h3>怛罗斯之战</h3><span class="tl-tag t-military">军事</span><p>高仙芝与阿拔斯（大食）军战于怛罗斯，葛逻禄反叛致败；中亚势力范围随之易手。</p></div>
-          <div class="tl-item c-culture"><span class="tl-year">754</span><h3>鉴真抵达日本</h3><span class="tl-tag t-culture">文化</span><p>六次东渡终成：高僧鉴真抵达日本，传戒律、医药、建筑与书法。</p></div>
+            <details class="tl-item c-politics" id="ev-713">
+              <summary><span class="tl-year">713</span><h3>先天政变 · 开元之治</h3><span class="tl-tag t-politics">政治</span></summary>
+              <div class="tl-more">
+            <p>先天二年七月，玄宗以羽林万骑讨太平公主党羽，公主赐死，睿宗遂称太上皇，政事一归于玄宗；十二月改元开元。姚崇、宋璟、韩休、张九龄相继为相，沙汰僧尼、检田括户、整顿吏治，开元之治以拨乱反正之姿开局。</p>
+            <ul class='tl-points'><li>先天政变终结了自玄武门以来的宫廷流血循环</li><li>姚崇十事说明书是开元改革的纲领性文献</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="emperors.html#xuanzong">帝王谱系 · 玄宗</a><a href="history.html#kaiyuan">历史沿革 · 开元盛世</a></p>
+              </div>
+            </details>
+            <details class="tl-item c-science">
+              <summary><span class="tl-year">724</span><h3>一行测子午线</h3><span class="tl-tag t-science">科技</span></summary>
+              <div class="tl-more">
+            <p>开元十二年，一行与南宫说等自铁勒、蔚州等十余处测点观测晷影与北极高度，得出子午线一度弧长，为世界历史上第一次子午线实测；测量同时校验了赤道日行与去极率。</p>
+            <ul class='tl-points'><li>测量同时检验了赤道日行与去极率</li><li>测量数据直接服务于大衍历立法</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="science.html#tianwen">科学技术 · 天文与历法</a></p>
+              </div>
+            </details>
+            <details class="tl-item c-science">
+              <summary><span class="tl-year">727</span><h3>《大衍历》行用</h3><span class="tl-tag t-science">科技</span></summary>
+              <div class="tl-more">
+            <p>开元十五年《大衍历》成而行用。历以岁差、定朔、入食限立法，创二次差内插法与盈缩升降术，推算日月五星行度为历代最密；行用百余年，后世历家莫能出其右。</p>
+            <ul class='tl-points'><li>内插法先于欧洲同类方法数百年</li><li>历议保存一行立法思想，为科技史重要文献</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="science.html#tianwen">科学技术 · 天文与历法</a></p>
+              </div>
+            </details>
+            <details class="tl-item c-culture">
+              <summary><span class="tl-year">744</span><h3>李杜洛阳相会</h3><span class="tl-tag t-culture">文化</span></summary>
+              <div class="tl-more">
+            <p>天宝三年，李白赐金放还去长安，杜甫自齐赵漫游来洛阳，二人相遇，旋与高适同游梁宋，登单父台、访古赋诗、射猎纵饮，醉眠鲁酒。李白年四十四、杜甫年三十三，盛唐诗歌两座高峰自此互相照映。</p>
+            <ul class='tl-points'><li>三人同游仅此一次，诗作各存今读</li><li>杜甫诗中 怀李白之作数篇皆忆此游</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="culture.html#shishi">文化艺术 · 唐诗四期</a></p>
+              </div>
+            </details>
+            <details class="tl-item c-military">
+              <summary><span class="tl-year">747</span><h3>高仙芝平小勃律</h3><span class="tl-tag t-military">军事</span></summary>
+              <div class="tl-more">
+            <p>天宝六年，吐蕃以公主嫁小勃律、联兵攻唐罽宾之路，安西都护府奏请讨之；高仙芝率万余骑越葱岭，破其城，小勃律王面缚请罪；唐以其地为归仁军。</p>
+            <ul class='tl-points'><li>此役之后小勃律复为唐属国</li><li>高仙芝由此名震西域</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="military.html#xiyu">军事外交 · 西域与怛罗斯</a></p>
+              </div>
+            </details>
+            <details class="tl-item c-military">
+              <summary><span class="tl-year">751</span><h3>怛罗斯之战</h3><span class="tl-tag t-military">军事</span></summary>
+              <div class="tl-more">
+            <p>天宝十年，高仙芝尽起安西之兵越葱岭，攻大食属国，与阿拔斯兵战于怛罗斯城下；相持五日，葛逻禄部阵前反叛，唐军大溃，仙芝仅以身免。此后唐势力不复西向，中亚为伊斯兰世界所新拓。</p>
+            <ul class='tl-points'><li>葛逻禄阵前反叛是唐军败之直接原因</li><li>造纸术西传说经此役，学界仍有讨论</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="military.html#xiyu">军事外交 · 西域与怛罗斯</a></p>
+              </div>
+            </details>
+            <details class="tl-item c-culture">
+              <summary><span class="tl-year">754</span><h3>鉴真抵达日本</h3><span class="tl-tag t-culture">文化</span></summary>
+              <div class="tl-more">
+            <p>天宝十三年，鉴真第六次东渡终达日本，于奈良筑坛为皇朝授戒。</p>
+            <ul class='tl-points'><li>唐招提寺金堂与鉴真坐像为日本国宝</li><li>其东渡兼具宗教、医药、建筑、书法多重传播</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="culture.html#sanjiao">文化艺术 · 宗教与思想</a></p>
+              </div>
+            </details>
         </div>
 
         <h2 class="tl-era" id="era3"><span class="era-name">中唐</span><span>755 — 820 · 安史之乱 · 元和中兴</span></h2>
         <div class="tl-list">
-          <div class="tl-item c-military"><span class="tl-year">755</span><h3>安史之乱爆发</h3><span class="tl-tag t-military">军事</span><p>安禄山、史思明反于范阳，以「讨杨国忠」为名；河北州县望风瓦解。</p></div>
-          <div class="tl-item c-politics"><span class="tl-year">756</span><h3>肃宗灵武即位</h3><span class="tl-tag t-politics">政治</span><p>玄宗奔蜀，马嵬驿变；太子亨即位灵武，尊玄宗为太上皇。</p></div>
-          <div class="tl-item c-military"><span class="tl-year">757</span><h3>收复两京</h3><span class="tl-tag t-military">军事</span><p>郭子仪、李光弼等借回鹘兵复长安、洛阳。</p></div>
-          <div class="tl-item c-military"><span class="tl-year">763</span><h3>乱平 · 吐蕃入长安</h3><span class="tl-tag t-military">军事</span><p>史朝义败亡，安史乱平；同年吐蕃一度入长安，郭子仪复城，代宗奔陕。</p></div>
-          <div class="tl-item c-economy"><span class="tl-year">780</span><h3>两税法推行</h3><span class="tl-tag t-economy">经济</span><p>用杨炎议：税依资产、夏秋两征，税基由丁口转向资产。</p></div>
-          <div class="tl-item c-politics"><span class="tl-year">783</span><h3>泾原兵变</h3><span class="tl-tag t-politics">政治</span><p>泾原兵变，德宗奔奉天；乱后猜忌功臣，以宦官典禁军。</p></div>
-          <div class="tl-item c-politics"><span class="tl-year">805</span><h3>永贞革新</h3><span class="tl-tag t-politics">政治</span><p>顺宗用王叔文、王伾，罢进奉、抑宦官；百余日而败，「二王八司马」贬谪。</p></div>
-          <div class="tl-item c-culture"><span class="tl-year">806</span><h3>《长恨歌》成篇</h3><span class="tl-tag t-culture">文化</span><p>白居易作《长恨歌》，陈鸿为作《长恨歌传》，传奇与歌行互鉴。</p></div>
-          <div class="tl-item c-military"><span class="tl-year">817</span><h3>平淮西 · 元和中兴</h3><span class="tl-tag t-military">军事</span><p>李愬雪夜入蔡州擒吴元济；河朔诸镇此后多奉朝请。</p></div>
-          <div class="tl-item c-politics"><span class="tl-year">820</span><h3>宪宗遇弑</h3><span class="tl-tag t-politics">政治</span><p>宪宗服方药失政，为宦官所弑（一说）；中兴中绝。</p></div>
+            <details class="tl-item c-military" id="ev-755">
+              <summary><span class="tl-year">755</span><h3>安史之乱爆发</h3><span class="tl-tag t-military">军事</span></summary>
+              <div class="tl-more">
+            <p>天宝十四载十一月，安禄山以忧国之危、奉密旨讨杨国忠为名，与史思明反于范阳，所过州县望风瓦解；十二月陷洛阳，称雄武皇帝，国号燕。天宝十五载正月，叛军向长安。</p>
+            <ul class='tl-points'><li>身兼三镇节度使是叛乱速起的制度根因</li><li>河北望风瓦解显示河朔人心先离</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="history.html#anshi">历史沿革 · 安史之乱</a></p>
+              </div>
+            </details>
+            <details class="tl-item c-politics" id="ev-756">
+              <summary><span class="tl-year">756</span><h3>肃宗灵武即位</h3><span class="tl-tag t-politics">政治</span></summary>
+              <div class="tl-more">
+            <p>天宝十五载六月潼关失守，玄宗出延秋门西奔入蜀；至马嵬驿，禁军粮尽而怨，杀杨国忠，又逼杀杨贵妃。太子亨北走灵武，七月即位是为肃宗，遥尊玄宗为太上皇；唐室复兴之基，实立于此。</p>
+            <ul class='tl-points'><li>马嵬驿之变是禁军情绪与政治清算的合流</li><li>灵武即位造成玄宗与肃宗的权力二元</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="history.html#anshi">历史沿革 · 安史之乱</a><a href="emperors.html#zhongtang">帝王谱系 · 中唐</a></p>
+              </div>
+            </details>
+            <details class="tl-item c-military" id="ev-757">
+              <summary><span class="tl-year">757</span><h3>收复两京</h3><span class="tl-tag t-military">军事</span></summary>
+              <div class="tl-more">
+            <p>至德二载九月，郭子仪等与回鹘叶护联军与叛军战于长安西，克之；十月复洛阳。两京之复，唐室得以重建仪卫与号令，惟叛军余众降于河朔者，旋复授以节钺。</p>
+            <ul class='tl-points'><li>借兵回鹘是肃宗朝最重要的外交决策</li><li>两京虽复而降将授钺，河朔之根未除</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="history.html#anshi">历史沿革 · 安史之乱</a></p>
+              </div>
+            </details>
+            <details class="tl-item c-military" id="ev-763">
+              <summary><span class="tl-year">763</span><h3>乱平 · 吐蕃入长安</h3><span class="tl-tag t-military">军事</span></summary>
+              <div class="tl-more">
+            <p>宝应元年，史朝义自缢，历时近八年之安史之乱平。然同年十月吐蕃乘虚入长安，代宗出奔陕州，郭子仪以朔方军复京城；吐蕃之患自此与唐相终始。</p>
+            <ul class='tl-points'><li>乱平而河朔藩镇事实存在，代宗只能承认</li><li>吐蕃入长安暴露西北防务之空洞</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="history.html#anshi">历史沿革 · 安史之乱</a><a href="military.html#tubo">军事外交 · 吐蕃兴废</a></p>
+              </div>
+            </details>
+            <details class="tl-item c-economy" id="ev-780">
+              <summary><span class="tl-year">780</span><h3>两税法推行</h3><span class="tl-tag t-economy">经济</span></summary>
+              <div class="tl-more">
+            <p>建中元年正月，德宗用杨炎议颁两税法：户无主客以见居为簿，人无丁中以贫富为差；税分夏秋两征，量出以制入，杂役并入两税。均田租庸调之名实俱亡，中国税制由以丁口为本转向以资产为本。</p>
+            <ul class='tl-points'><li>税基由丁口转向资产，是财税史大转折</li><li>量出制入开后世任意加赋之门</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="economy.html#liangshui">经济社会 · 两税法</a></p>
+              </div>
+            </details>
+            <details class="tl-item c-politics" id="ev-783">
+              <summary><span class="tl-year">783</span><h3>泾原兵变</h3><span class="tl-tag t-politics">政治</span></summary>
+              <div class="tl-more">
+            <p>建中四年十月，奉命东讨的泾原兵途经京师，因赏赐薄劣而哗变，拥朱泚入长安；德宗奔奉天，乱后猜忌宿将，始以宦官典禁军。</p>
+            <ul class='tl-points'><li>兵变直接导致德宗以宦官典禁军</li><li>泾原兵变是建中削藩失败的顶点</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="politics.html#huanguan">政治制度 · 宦官与北司</a></p>
+              </div>
+            </details>
+            <details class="tl-item c-politics" id="ev-805">
+              <summary><span class="tl-year">805</span><h3>永贞革新</h3><span class="tl-tag t-politics">政治</span></summary>
+              <div class="tl-more">
+            <p>永贞元年，顺宗即位，王叔文、王伾用事：罢进奉、抑宦官典兵、免民负贡。俱文珍等宦官与藩镇合流，逼顺宗内禅太子纯（宪宗），革新百余日而败，王叔文等八司马贬边州。</p>
+            <ul class='tl-points'><li>革新以抑宦官与方镇进奉为目标</li><li>俱文珍等逼顺宗内禅，革新百余日而败</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="history.html#zhongxing">历史沿革 · 中兴与衰亡</a></p>
+              </div>
+            </details>
+            <details class="tl-item c-culture">
+              <summary><span class="tl-year">806</span><h3>《长恨歌》成篇</h3><span class="tl-tag t-culture">文化</span></summary>
+              <div class="tl-more">
+            <p>元和元年，白居易与陈鸿、王质夫游仙游寺，话明皇贵妃事，白居易作《长恨歌》，陈鸿作《长恨歌传》。歌行与传奇互鉴，自此遂成千古绝唱。</p>
+            <ul class='tl-points'><li>歌行与传奇互鉴，是唐代文体交感的样本</li><li>《长恨歌》传唱极广，禁中亦以歌赋相授</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="culture.html#shishi">文化艺术 · 唐诗四期</a></p>
+              </div>
+            </details>
+            <details class="tl-item c-military" id="ev-817">
+              <summary><span class="tl-year">817</span><h3>平淮西 · 元和中兴</h3><span class="tl-tag t-military">军事</span></summary>
+              <div class="tl-more">
+            <p>元和十二年十月，李愬雪夜行七十余里，抵蔡州城下，擒吴元济槛送京师；淮西平，河朔诸镇恐惧，多奉朝请，元和中兴至于极致。</p>
+            <ul class='tl-points'><li>雪夜袭蔡州是奇袭战的经典战例</li><li>淮西之平是宪宗削藩的最高点</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="history.html#zhongxing">历史沿革 · 中兴与衰亡</a></p>
+              </div>
+            </details>
+            <details class="tl-item c-politics" id="ev-820">
+              <summary><span class="tl-year">820</span><h3>宪宗遇弑</h3><span class="tl-tag t-politics">政治</span></summary>
+              <div class="tl-more">
+            <p>元和十五年正月，宪宗崩于中和殿，一说为中尉陈弘志等所弑。宪宗晚年好祥瑞、服方药，政事多缺；及其死，元和之政随止，河朔再叛，唐廷再失一次中兴机会。</p>
+            <ul class='tl-points'><li>宦官弑君自宪宗始，晚唐政治之剧变</li><li>方药与神仙之交，是帝王晚年失政的常见路径</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="history.html#zhongxing">历史沿革 · 中兴与衰亡</a><a href="emperors.html#zhongtang">帝王谱系 · 中唐</a></p>
+              </div>
+            </details>
         </div>
+
         <h2 class="tl-era" id="era4"><span class="era-name">晚唐</span><span>820 — 907 · 党争 · 黄巢之乱 · 唐亡</span></h2>
         <div class="tl-list">
-          <div class="tl-item c-military"><span class="tl-year">822</span><h3>唐蕃长庆会盟</h3><span class="tl-tag t-military">军事</span><p>穆宗与吐蕃盟誓于长安，立「长庆会盟」碑（后建于逻些大昭寺前），边境暂宁。</p></div>
-          <div class="tl-item c-politics"><span class="tl-year">835</span><h3>甘露之变</h3><span class="tl-tag t-politics">政治</span><p>文宗与大臣李训、郑注等谋诛宦官，事泄；王涯、舒元舆等宰相大臣及僚佐被杀者甚众，刑赏大权尽归北司。</p></div>
-          <div class="tl-item c-politics"><span class="tl-year">845</span><h3>会昌灭佛</h3><span class="tl-tag t-politics">政治</span><p>武宗下灭佛诏：拆寺招提兰若数千所，僧尼数万人还俗；佛教遭遇空前打击。</p></div>
-          <div class="tl-item c-politics"><span class="tl-year">846</span><h3>宣宗即位 · 大中之治</h3><span class="tl-tag t-politics">政治</span><p>李忱即位，俭约明察，唐廷再显起色，史称「大中之治」。</p></div>
-          <div class="tl-item c-military"><span class="tl-year">848</span><h3>张议潮光复河西</h3><span class="tl-tag t-military">军事</span><p>张议潮聚州人逐吐蕃守将，光复沙、瓜等州；后唐置归义军（一说 851 年）。</p></div>
-          <div class="tl-item c-military"><span class="tl-year">868</span><h3>庞勋之乱</h3><span class="tl-tag t-military">军事</span><p>戍守桂州的徐卒噪兵而叛，推庞勋为首，波及东南；唐廷调发方镇弹压，耗费巨万。</p></div>
-          <div class="tl-item c-science"><span class="tl-year">868</span><h3>《金刚经》刻印</h3><span class="tl-tag t-science">科技</span><p>咸通九年刻印《金刚般若波罗蜜经》扉画与题记俱全，现存世界最早有明确纪年的雕版印刷品（藏大英图书馆）。</p></div>
-          <div class="tl-item c-military"><span class="tl-year">875</span><h3>王仙芝 · 黄巢起义</h3><span class="tl-tag t-military">军事</span><p>王仙芝、尚让等于长垣起义，黄巢等响应；唐末农民战争全面爆发。</p></div>
-          <div class="tl-item c-military"><span class="tl-year">881</span><h3>黄巢建大齐</h3><span class="tl-tag t-military">军事</span><p>黄巢军攻克长安，建立「大齐」政权；僖宗奔蜀，中和年号即用于此时（一说克城在 880 岁末）。</p></div>
-          <div class="tl-item c-military"><span class="tl-year">884</span><h3>黄巢败亡</h3><span class="tl-tag t-military">军事</span><p>黄巢败于泰山虎狼谷（一说自缢）；朱温以此役坐大，唐室名存实亡。</p></div>
-          <div class="tl-item c-politics"><span class="tl-year">907</span><h3>朱温代唐</h3><span class="tl-tag t-politics">政治</span><p>朱温迫哀帝禅位，建立后梁；近三百年的唐亡，五代十国始。</p></div>
+            <details class="tl-item c-military">
+              <summary><span class="tl-year">822</span><h3>唐蕃长庆会盟</h3><span class="tl-tag t-military">军事</span></summary>
+              <div class="tl-more">
+            <p>长庆元年唐蕃会于长安，次年复盟于逻些；长庆八年立会盟碑于大昭寺前，汉藏两体并刻。会盟之后边境暂宁，互市复通。</p>
+            <ul class='tl-points'><li>汉藏两体碑文是唐蕃和平之纪念碑</li><li>会盟后边境暂宁，互市复通</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="military.html#tubo">军事外交 · 吐蕃兴废</a></p>
+              </div>
+            </details>
+            <details class="tl-item c-politics" id="ev-835">
+              <summary><span class="tl-year">835</span><h3>甘露之变</h3><span class="tl-tag t-politics">政治</span></summary>
+              <div class="tl-more">
+            <p>大和九年十一月，文宗与李训、郑注谋以称甘露召百官入朝而诛宦官；事泄，宦官勒禁军诛宰相大臣及僚佐甚众，王涯、舒元舆等皆死，刑赏大权尽归北司。</p>
+            <ul class='tl-points'><li>谋诛宦官而反为宦官所诛，南衙再衰</li><li>自此天子左右皆宦官，唐亡之根愈深</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="politics.html#huanguan">政治制度 · 宦官与北司</a></p>
+              </div>
+            </details>
+            <details class="tl-item c-politics" id="ev-845">
+              <summary><span class="tl-year">845</span><h3>会昌灭佛</h3><span class="tl-tag t-politics">政治</span></summary>
+              <div class="tl-more">
+            <p>会昌五年，武宗下灭佛诏：并省寺院四千余所、招提兰若四万余所，僧尼还俗二十余万，寺属田园奴婢没入于官。佛教遭遇空前打击，史称会昌法难。</p>
+            <ul class='tl-points'><li>灭佛以财政与军役为动机</li><li>禅宗因不依赖寺产而受冲击较小</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="culture.html#sanjiao">文化艺术 · 宗教与思想</a></p>
+              </div>
+            </details>
+            <details class="tl-item c-politics" id="ev-846">
+              <summary><span class="tl-year">846</span><h3>宣宗即位 · 大中之治</h3><span class="tl-tag t-politics">政治</span></summary>
+              <div class="tl-more">
+            <p>会昌六年武宗崩，光王李忱即位是为宣宗。宣宗性俭约、明察吏治，矫正前政之弊，唐廷再显起色，史称大中之治；唐末史家比之贞观。</p>
+            <ul class='tl-points'><li>宣宗以明察补会昌之弊</li><li>大中之治是唐末最后一次起色</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="emperors.html#wantang">帝王谱系 · 晚唐余晖</a></p>
+              </div>
+            </details>
+            <details class="tl-item c-military">
+              <summary><span class="tl-year">848</span><h3>张议潮光复河西</h3><span class="tl-tag t-military">军事</span></summary>
+              <div class="tl-more">
+            <p>大中二年，张议潮聚沙州人起义，逐吐蕃沙州守将；其后十年间光复河西十一州，遣使间道赴长安奏捷。唐置归义军，以议潮为节度使，河西汉家制度重光。</p>
+            <ul class='tl-points'><li>河西光复是吐蕃帝国崩溃的信号</li><li>归义军体制是唐末边疆自治的特殊形态</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="military.html#xiyu">军事外交 · 西域与怛罗斯</a></p>
+              </div>
+            </details>
+            <details class="tl-item c-military" id="ev-868a">
+              <summary><span class="tl-year">868</span><h3>庞勋之乱</h3><span class="tl-tag t-military">军事</span></summary>
+              <div class="tl-more">
+            <p>咸通九年，戍守桂州的徐州兵噪变而叛，推庞勋为首，北上还乡、攻掠州县，波及东南；唐廷调发方镇弹压，耗费巨万而方镇因之愈横。</p>
+            <ul class='tl-points'><li>叛军以戍卒归乡为号召</li><li>唐廷借方镇兵平乱，藩镇愈不可制</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="history.html#wantang">历史沿革 · 衰亡</a></p>
+              </div>
+            </details>
+            <details class="tl-item c-science">
+              <summary><span class="tl-year">868</span><h3>《金刚经》刻印</h3><span class="tl-tag t-science">科技</span></summary>
+              <div class="tl-more">
+            <p>咸通九年四月十五日，王玠为二亲敬造普施《金刚般若波罗蜜经》，卷首扉画与题记俱全；此卷现存大英图书馆，是世界现存最早有明确纪年的雕版印刷品。</p>
+            <ul class='tl-points'><li>雕版印刷至唐已成熟</li><li>印刷与佛教相表里，陀罗尼与佛像印施盛行</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="science.html#yinshua">科学技术 · 雕版印刷</a></p>
+              </div>
+            </details>
+            <details class="tl-item c-military" id="ev-875">
+              <summary><span class="tl-year">875</span><h3>王仙芝 · 黄巢起义</h3><span class="tl-tag t-military">军事</span></summary>
+              <div class="tl-more">
+            <p>乾符二年，王仙芝、尚让等于长垣起义，黄巢等响；起义军转战于中原江淮之间，唐廷调发方镇弹压而兵不归用，唐之亡基由此而动。</p>
+            <ul class='tl-points'><li>起义以私盐与饥荒为土壤</li><li>唐廷借方镇兵平乱，藩镇愈不可制</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="history.html#wantang">历史沿革 · 衰亡</a></p>
+              </div>
+            </details>
+            <details class="tl-item c-military" id="ev-881">
+              <summary><span class="tl-year">881</span><h3>黄巢建大齐</h3><span class="tl-tag t-military">军事</span></summary>
+              <div class="tl-more">
+            <p>广明元年，黄巢军克洛阳、入长安，僖宗奔蜀；黄巢即皇帝位，国号大齐，改元金统。唐室衣冠焚荡略尽，长安为之一空。</p>
+            <ul class='tl-points'><li>起义军入长安是唐末政治的中心事件</li><li>大齐政权短促而冲击深远</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="history.html#wantang">历史沿革 · 衰亡</a></p>
+              </div>
+            </details>
+            <details class="tl-item c-military">
+              <summary><span class="tl-year">884</span><h3>黄巢败亡</h3><span class="tl-tag t-military">军事</span></summary>
+              <div class="tl-more">
+            <p>中和四年，黄巢为时所迫，败于泰山虎狼谷，外甥林言传首；历时十年的起义终告败亡，而朱温以此役坐大于汴州。</p>
+            <ul class='tl-points'><li>朱温借讨巢坐大于汴州</li><li>唐室权威随黄巢之乱而俱逝</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="history.html#wantang">历史沿革 · 衰亡</a></p>
+              </div>
+            </details>
+            <details class="tl-item c-politics" id="ev-907">
+              <summary><span class="tl-year">907</span><h3>朱温代唐</h3><span class="tl-tag t-politics">政治</span></summary>
+              <div class="tl-more">
+            <p>天祐四年四月，朱温迫唐哀帝禅位，改国号梁，是为后梁；哀帝被废为济阴王，次年遇害。李唐自高祖起近三百年之业至此终焉。</p>
+            <ul class='tl-points'><li>禅位形式上承汉魏故事</li><li>唐亡之后，中国进入五代十国</li></ul>
+            <p class="tl-links"><b>深造之径：</b><a href="history.html#wantang">历史沿革 · 衰亡</a></p>
+              </div>
+            </details>
         </div>
       </article>
     </div>

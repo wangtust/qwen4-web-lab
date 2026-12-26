@@ -36,7 +36,15 @@
     { id: 'time', label: '开封·格林尼治', x: 596, y: 96 },
     { id: 'calendar', label: '罗马·大都', x: 470, y: 120 },
     { id: 'bread', label: '凡尔赛·喇家', x: 150, y: 120 },
-    { id: 'rubber', label: '马瑙斯·新加坡', x: 760, y: 260 }
+    { id: 'rubber', label: '马瑙斯·新加坡', x: 760, y: 260 },
+    { id: 'beer', label: '两河·巴伐利亚', x: 430, y: 40 },
+    { id: 'banknote', label: '成都·阿姆斯特丹', x: 820, y: 48 },
+    { id: 'hanse', label: '吕贝克·卑尔根', x: 630, y: 46 },
+    { id: 'gunpowder', label: '开封·君士坦丁堡', x: 545, y: 195 },
+    { id: 'chess', label: '巴格达·瓦伦西亚', x: 455, y: 225 },
+    { id: 'compass', label: '广州·威尼斯', x: 840, y: 205 },
+    { id: 'potato', label: '安第斯·爱尔兰', x: 95, y: 378 },
+    { id: 'mali', label: '廷巴克图', x: 430, y: 330 }
   ];
 
   // 线路：from→to，label 为线路名
@@ -64,7 +72,15 @@
     { from: 'bread', to: 'salt', label: '面包与盐：主粮的两件' },
     { from: 'bread', to: 'festivals', label: '谷物与节庆：收获与新年' },
     { from: 'rubber', to: 'sugar', label: '殖民种植园：橡胶与糖' },
-    { from: 'rubber', to: 'cotton', label: '工业原料：橡胶与棉' }
+    { from: 'rubber', to: 'cotton', label: '工业原料：橡胶与棉' },
+    { from: 'beer', to: 'bread', label: '谷物的两面：啤酒与面包' },
+    { from: 'gunpowder', to: 'silk', label: '火药西行：丝路与蒙古西征' },
+    { from: 'chess', to: 'silk', label: '恰图兰卡沿丝路西行' },
+    { from: 'compass', to: 'spice', label: '磁针引路：大航海与香料之路' },
+    { from: 'potato', to: 'inca', label: '作物起源：马铃薯离开高原' },
+    { from: 'banknote', to: 'amsterdam', label: '汇兑银行与纸币' },
+    { from: 'hanse', to: 'amsterdam', label: '北欧海上商网' },
+    { from: 'mali', to: 'salt', label: '跨撒哈拉：以盐易金' }
   ];
 
   function node(id) { for (var i = 0; i < nodes.length; i++) if (nodes[i].id === id) return nodes[i]; return null; }

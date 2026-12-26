@@ -23,9 +23,17 @@ const catalog = [
   ['世界风俗','日常生活','时间：从敲钟到标准时'],
   ['世界风俗','日常生活','历法：如何决定一年的开始'],
   ['世界风俗','饮食与待客','面包：生命之粮与价格的政治'],
-  ['跨洲贸易','城市与贸易','橡胶：黑金与红橡胶']
+  ['跨洲贸易','城市与贸易','橡胶：黑金与红橡胶'],
+  ['世界风俗','饮食与待客','啤酒：从液体面包到纯净法'],
+  ['欧洲历史','战争与政治','火药：从炼丹炉到欧洲炮台'],
+  ['跨洲贸易','城市与贸易','指南针：从司南传说到罗盘出海'],
+  ['跨洲贸易','饮食与待客','马铃薯：从的的喀喀湖到爱尔兰大饥荒'],
+  ['欧洲历史','城市与贸易','纸币：从交子到金匠银行的纸上信用'],
+  ['欧洲历史','城市与贸易','鲱鱼、汉萨与北欧的海上商网'],
+  ['世界风俗','日常生活','国际象棋：从恰图兰卡到云端对弈'],
+  ['跨洲贸易','城市与贸易','黄金、盐与骆驼：曼萨·穆萨与跨撒哈拉商路']
 ]
-const ids = ["hospitality","rome","florence","amsterdam","manchester","berlin","coffee","festivals","tea","mexico","ethiopia","venice","jingdezhen","cotton","inca","spice","silk","paper","sugar","salt","chocolate","time","calendar","bread","rubber"]
+const ids = ["hospitality","rome","florence","amsterdam","manchester","berlin","coffee","festivals","tea","mexico","ethiopia","venice","jingdezhen","cotton","inca","spice","silk","paper","sugar","salt","chocolate","time","calendar","bread","rubber","beer","gunpowder","compass","potato","banknote","hanse","chess","mali"]
 const extraImages = [[0,6],[1],[2,4],[3,5,7]]
 // 新增三篇的配图：全部来自维基共享资源的开放许可照片，保留作者与协议署名
 const newChapterImages = {
@@ -95,6 +103,46 @@ const newChapterImages = {
     {file:'e14-0', caption:'印加道路（Qhapaq Ñan）旁的多边形石墙', credit:'Nina Reicer · CC BY 4.0 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Qhapaq_%C3%91an_Chinchaysuyo,_Conquista_street,_Marzo_2026_03.jpg', detail:'印加石墙不用灰浆，石块磨拼得严密无缝，地震时反而不易倾倒；道路沿线的驿站与储仓由米塔劳役维护。'},
     {file:'e14-1', caption:'基普（quipu）：主绳上垂下成束的染色副绳', credit:'Claus Ableiter · CC BY-SA 3.0 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Inca_Quipu.jpg', detail:'结绳以结型、颜色、位置与绳长构成编码；计数功能证据充分，但它能否记录语言，学界仍有争论。'},
     {file:'e14-2', caption:'冻干马铃薯 chuño，装袋待售', credit:'Eric in SF · CC BY-SA 3.0 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Chu%C3%B1o.jpg', detail:'chuño 借高原夜冻昼晒、反复踩踏脱水制成，可保存数年，是印加帝国的备荒粮与远行粮。'}
+  ],
+  beer: [
+    {file:'e25-0', caption:'魏恩海姆修道院铜版画（1690年）', credit:'Ertl/Kraus · 公有领域 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Kupferstich_-_Kloster_Weihenstephan_-_Ertl.jpg', detail:'弗赖辛附近的魏恩海姆山本笃会修道院于1040年获得酿酒售酒之权；今天的巴伐利亚国立啤酒厂自认为它的继承者，自称世界最老的仍在营运的啤酒厂。'},
+    {file:'e25-1', caption:'啤酒花球果特写', credit:'H. Zell · CC BY-SA 3.0 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Humulus_lupulus_012.jpg', detail:'啤酒花逐步取代格里特（gruit，芳香植物混合物）成为啤酒的苦味与防腐来源；与后来的制冷、纯酵母培养一起，使啤酒成为可长途运输的饮料。'},
+    {file:'e25-2', caption:'1516年巴伐利亚《纯净法》刊印文本', credit:'佚名 · 公有领域 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Reinheitsgebot.jpg', detail:'法令由威廉四世与路德维希十世在英戈尔施塔特颁布，规定啤酒只能以大麦、啤酒花与水酿造；「Reinheitsgebot」之名与「世界最古老食品法」的名号皆属后世建构。'}
+  ],
+  gunpowder: [
+    {file:'e26-0', caption:'敦煌壁画中的火枪与手雷（局部，10世纪）', credit:'佚名 · 公有领域 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:FireLanceAndGrenade10thCenturyDunhuang.jpg', detail:'这幅壁画是已知最早的「火枪」图像之一：抛射火球与管形喷火器在10世纪的战场上已经出现，火药武器随后发展为从火枪到火铳的火器系列。'},
+    {file:'e26-1', caption:'《火龙经》「冲阵火葫芦」图', credit:'佚名（《火龙经》插图） · 公有领域 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Chinese_hand_cannon_with_pellets.jpg', detail:'《火龙经》保存了大量明初火器图：「冲阵火葫芦」是发射铅弹的瓶形手铳，可见14世纪火药武器已形成为管火器系列。'},
+    {file:'e26-2', caption:'15世纪手抄本插图：城墙被火炮击破，军队从缺口突入', credit:'佚名 · 公有领域 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:15jh_castle_siege.jpg', detail:'图稿出自曾属英王爱德华四世的手抄本（今藏索恩博物馆）：城墙已被火炮打开缺口，持手炮的士兵与弓弩手提供掩护——火药武器由此终结城堡时代。'}
+  ],
+  compass: [
+    {file:'e27-0', caption:'「司南」现代复原模型（昆士兰大学物理博物馆）', credit:'维基共享资源 · CC BY-SA 3.0', url:'https://commons.wikimedia.org/wiki/File:Model_Si_Nan_of_Han_Dynasty.jpg', detail:'勺形司南是据《论衡》等文献记载的现代复原品；考古从未出土战国或汉代实物，勺、斗、车三说至今并存。'},
+    {file:'e27-1', caption:'中国航海罗盘，约1760年（格林尼治国家航海博物馆藏）', credit:'Victoria C · CC BY-SA 4.0 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Chinese_Mariner%27s_Compass_c._1760_(NAV0240),_National_Maritime_Museum.JPG', detail:'宋代起水浮磁针成为远洋船舶常规装备；罗盘经伊斯兰世界西传，与海图配合，为大航海时代准备了技术条件。'},
+    {file:'e27-2', caption:'古旧中国罗盘（河南开封拍摄）', credit:'Yug（推定） · 公有领域 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Antic_chinese_Compass.jpg', detail:'罗盘（luopan）把磁针与盘面粉向刻度整合为一器；航海罗盘与堪舆罗盘同源而分流。'}
+  ],
+  potato: [
+    {file:'e28-0', caption:'林奈收藏的马铃薯（Solanum tuberosum）图版', credit:'Linnaeus · CC0 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Naturalis_Biodiversity_Center_-_L.0939623_-_Vreugdenhil,_J._-_Solanum_tuberosum_Linnaeus_-_Artwork.jpeg', detail:'马铃薯学名 Solanum tuberosum 由林奈确立；的的喀喀湖畔驯化的块茎由此进入林奈分类体系的「户籍」，并走向全球。'},
+    {file:'e28-1', caption:'《爱尔兰农人一家发现薯种窖患疫病》（约1847年）', credit:'Daniel MacDonald · 公有领域 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:An_Irish_Peasant_Family_Discovering_the_Blight_of_their_Store_by_Daniel_MacDonald.jpg', detail:'1845年夏，欧洲马铃薯田开始腐烂；病原后被确定为致病疫霉（Phytophthora infestans）；依赖 Lumper 单一品种的爱尔兰农户最先感到寒意。'},
+    {file:'e28-2', caption:"Bridget O'Donnell 与她的孩子们（《伦敦新闻画报》1849年12月22日）", credit:'Illustrated London News · 公有领域 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Irish_potato_famine_Bridget_O%27Donnel.jpg', detail:'奥唐奈一家因欠租被逐出小屋，婴儿死于去济贫院路上；她的证词经画报刊出，成为大饥荒流传最广的一手见证之一。'}
+  ],
+  banknote: [
+    {file:'e29-0', caption:'北宋纸币印版（中国印刷博物馆藏，北京）', credit:'Popolon · CC BY-SA 4.0 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Beijing.China_printing_museum.Plate_of_Paper_money.Northern_Song_Dynasty.jpg', detail:'印版凸雕面额文字与装饰图案；交子、会子由民间私券走向官印纸币，雕版印刷是纸币得以大量流通的物质基础。'},
+    {file:'e29-1', caption:'英格兰银行首张1英镑券（1797年，英格兰银行博物馆藏）', credit:'Joyofmuseums · CC BY-SA 4.0 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:The_First_%C2%A31_note,_1797_-_Bank_of_England_Museum_-_Joy_of_Museums.jpg', detail:'1797年2月，在战争财政与黄金挤兑压力下，英格兰银行停止兑付现金（「限制发行期」），首次发行1英镑票——纸币从「持票即兑金属币」的凭证，变成不再以黄金为准备的信用工具。'},
+    {file:'e29-2', caption:'法国土地赋券（assignat）15苏（1790年代）', credit:'Gatteaux/Gérard · 公有领域 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Assignat_de_15_sols.jpg', detail:'土地赋券原以没收的教会土地为担保，发行很快失控、贬值剧烈；「货币过多追逐货物过少」自此成为各国货币思想里的标准教训。'}
+  ],
+  hanse: [
+    {file:'e30-0', caption:'吕贝克霍尔斯滕门', credit:'Günter Schnitzler · CC BY-SA 3.0 de · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Holstentor_in_L%C3%BCbeck.jpg', detail:'吕贝克有「汉萨之王」之称；双塔霍尔斯滕门（约1464—1478）是城市象征，门上刻着汉萨谚语「Concordia domi forisque」（内外和谐）。'},
+    {file:'e30-1', caption:'卑尔根汉萨码头（Bryggen，夜景）', credit:'Smtunli · CC BY-SA 4.0 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Bryggen_Hanseatic_wharf_at_night_Bergen_Norway.jpg', detail:'Bryggen 是汉萨在挪威的商站（Kontor）；德意志商人在此数百年存储转运鱼干与谷物，享有治外特权；木屋群1979年列入世界遗产。'},
+    {file:'e30-2', caption:'历史版画：阿姆斯特丹鲱鱼清理与盐渍作坊（Haringpakkerij）', credit:'佚名 · 公有领域 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Haringpakkerij_(Nu_Prins_Hendrikkade)_-_Amsterdam.PNG', detail:'鲱鱼必须捕获当日去脏盐渍才能久存远运；荷兰「加布灵」（gabling）腌法后来打破汉萨的波罗的海垄断，阿姆斯特丹成为新鲱鱼贸易中心。'}
+  ],
+  chess: [
+    {file:'e31-0', caption:'《王书》插图叶「布斯鲁格米尔赢得棋戏」（约1300—30年，大都会艺术博物馆藏）', credit:'大都会艺术博物馆 · CC0 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:%22Buzurgmihr_Masters_the_Game_of_Chess%22,_Folio_from_a_Shahnama_(Book_of_Kings)_MET_DP159353.jpg', detail:'《王书》保存象棋传入伊朗的传说：印度王送棋谜为难萨珊朝廷，维齐尔布斯鲁格米尔看破棋盘埋伏、为国解围。博物馆注明故事历史性存疑，但它恰好见证象棋「源于印度」的自我叙事。'},
+    {file:'e31-1', caption:'阿方索十世《游戏之书》fol. 0044R：西班牙的穆斯林下棋（约1283年）', credit:'Alfonso X · 公有领域 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Book_of_chess_and_dice,_page_0044R._Arab_Muslims_in_Spain.jpg', detail:'卡斯蒂利亚的阿方索十世在托莱多书坊编纂的《游戏之书》把象棋、骰子与棋桌的插图和规则汇编一体；画中穆斯林人物正是象棋经安达卢西亚进入欧洲的中间环节。'},
+    {file:'e31-2', caption:'刘易斯棋子（约1150—1200年，大英博物馆藏）', credit:'Joyofmuseums · CC BY-SA 4.0 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Lewis_Chessmen_-_British_Museum_-_Joy_of_Museums_2.jpg', detail:'海象牙与鲸齿雕成，1831年发现于苏格兰外赫布里底群岛刘易斯岛；套件中有皱眉的「狂战士」守卫棋子——欧洲中世纪象棋最有名的存世成套棋子。'}
+  ],
+  mali: [
+    {file:'e32-0', caption:'加泰罗尼亚海图中的曼萨·穆萨（1375年，法国国家图书馆藏）', credit:'Abraham Cresques（归于） · 公有领域 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Catalan_Atlas_BNF_Sheet_6_Mansa_Musa_(cropped).jpg', detail:'1375年加泰罗尼亚海图上，穆萨持金坐像，旁注大意：此王因境内黄金丰沛，是这一带最高贵、最富有的君主——欧洲对非洲君主财富的最早「肖像」。'},
+    {file:'e32-1', caption:'马里杰内大清真寺', credit:'Brittany Danisch · CC BY 2.0 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Great_Mosque_of_Djenne.jpg', detail:'现存建筑为1907年第三次重建，是全球最大的土坯（adobe）建筑；每年抹泥节全镇共同给寺墙重新抹灰，是曼丁卡建筑的活传统。'},
+    {file:'e32-2', caption:'修复师整理廷巴克图手稿（2019年）', credit:'Mark Fischer · CC BY-SA 2.0 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Timbuktu_Manuscript_(48522180467).jpg', detail:'廷巴克图家族数百年保存数十万部阿拉伯语手稿，涵盖法律、天文、医学与诗歌；2012年冲突中保护者把逾20万部偷运至巴马科——手稿是跨撒哈拉商路最珍贵的「货物」之一。'}
   ]
 }
 const drawings = ['待客的咖啡壶','罗马浴场','佛罗伦萨画师','运河与货船','木屐和纺织厂','柏林墙与纸条','也门港口','樱花下的野餐']
@@ -129,14 +177,16 @@ const archives = {
 const related = {
   cotton:['manchester','rubber'], manchester:['cotton','time'],
   jingdezhen:['tea'], tea:['jingdezhen'],
-  venice:['amsterdam'], amsterdam:['venice','spice'],
+  venice:['amsterdam','compass'], amsterdam:['venice','spice','banknote','hanse'],
   spice:['amsterdam','coffee','rubber'],
-  silk:['cotton','paper'], paper:['silk'], sugar:['spice','coffee','chocolate','rubber'],
-  salt:['sugar','bread'], chocolate:['sugar','mexico','coffee'], mexico:['chocolate'],
+  silk:['cotton','paper','gunpowder','chess'], paper:['silk','banknote'], sugar:['spice','coffee','chocolate','rubber'],
+  salt:['sugar','bread','mali','hanse'], chocolate:['sugar','mexico','coffee'], mexico:['chocolate'],
   coffee:['chocolate'],
   time:['festivals','manchester','calendar'], festivals:['time','calendar','bread'],
-  calendar:['time','festivals'], bread:['salt','festivals'],
+  calendar:['time','festivals'], bread:['salt','festivals','beer'],
   rubber:['sugar','spice','cotton'],
+  inca:['potato'], beer:['bread'], gunpowder:['silk'], compass:['venice'], potato:['inca'],
+  banknote:['amsterdam','paper'], hanse:['amsterdam','salt'], chess:['silk'], mali:['salt'],
 }
 for (const story of STORIES) {
   const i = ids.indexOf(story.id)

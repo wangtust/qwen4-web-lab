@@ -1,5 +1,5 @@
 /* sw.js —— 离线缓存：应用壳优先，章节与图片 stale-while-revalidate */
-const CACHE = 'world-culture-v4';
+const CACHE = 'world-culture-v5';
 const CORE = [
   './', './index.html', './css/style.css',
   './js/app.js', './js/catalog.js', './js/reader.js', './js/timeline.js',

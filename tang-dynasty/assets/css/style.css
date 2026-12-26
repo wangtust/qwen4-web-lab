@@ -505,6 +505,28 @@ h1, h2, h3, h4 { font-weight: 600; line-height: 1.45; letter-spacing: .04em; }
 .sikao ul { margin: 0 0 0 1.3em; }
 .sikao li { font-size: 14.5px; color: var(--ink-soft); margin-bottom: 8px; }
 
+/* ---------- 事件签（跨页锚点） ---------- */
+.ev-chip {
+  display: inline-block; margin: 2px 6px 2px 0;
+  padding: 1px 10px 2px;
+  font-size: 12.5px; letter-spacing: .04em;
+  color: var(--tang-red-deep);
+  border: 1px solid rgba(151, 32, 47, .38);
+  border-radius: 999px;
+  background: rgba(151, 32, 47, .05);
+  white-space: nowrap;
+  transition: background .2s, color .2s;
+}
+.ev-chip:hover { background: var(--tang-red); color: #f8ecd2; border-color: var(--tang-red); }
+.ev-chip::before { content: "◈ "; color: var(--gilt-deep); font-size: 10px; }
+.ev-chip:hover::before { color: #f4d99a; }
+.emp-events { margin: 6px 0 4px; }
+details.tl-item.flash { animation: evflash 2.2s ease-out; }
+@keyframes evflash {
+  0% { background: rgba(178, 138, 62, .35); box-shadow: 0 0 0 6px rgba(178, 138, 62, .25); }
+  100% { background: transparent; box-shadow: none; }
+}
+
 /* ---------- 表格 ---------- */
 .tbl-wrap { overflow-x: auto; margin: 22px 0; border: 1px solid var(--line); border-radius: var(--radius); }
 table.tbl { width: 100%; border-collapse: collapse; font-size: 14.5px; min-width: 640px; background: var(--card); }
@@ -524,6 +546,31 @@ table.tbl tbody tr:hover { background: rgba(178, 138, 62, .1); }
 table.tbl td b { color: var(--tang-red-deep); }
 
 /* ---------- 时间轴 ---------- */
+details.tl-item > summary {
+  list-style: none; cursor: pointer; display: block; outline-offset: 3px;
+}
+details.tl-item > summary::-webkit-details-marker { display: none; }
+details.tl-item > summary::after {
+  content: "＋"; float: right; color: var(--gilt-deep);
+  font-size: 14px; margin-left: 10px; transition: transform .2s;
+}
+details.tl-item[open] > summary::after { content: "－"; }
+details.tl-item > summary:hover h3 { color: var(--tang-red); }
+details.tl-item > summary:focus-visible { outline: 2px solid var(--tang-red); }
+.tl-more {
+  margin-top: 10px; padding: 14px 18px;
+  background: var(--card); border: 1px solid var(--line);
+  border-left: 3px solid var(--gilt); border-radius: var(--radius);
+}
+.tl-more p { font-size: 14.5px; color: var(--ink-soft); margin-bottom: 10px; }
+.tl-points { margin: 0 0 10px 1.3em; }
+.tl-points li { font-size: 14px; color: var(--ink-soft); margin-bottom: 5px; }
+.tl-links { margin: 0; }
+.tl-links b { color: var(--tang-red-deep); font-size: 13px; letter-spacing: .1em; margin-right: 8px; }
+.tl-links a { font-size: 13.5px; margin-right: 14px; }
+.tl-hint { font-size: 13px; color: var(--ink-soft); letter-spacing: .06em; margin: 2px 0 26px; }
+.tl-toggle { border-style: dashed; }
+
 .tl-filter { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 34px; }
 .tl-btn {
   background: var(--card); border: 1px solid var(--line-strong);

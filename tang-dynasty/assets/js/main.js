@@ -92,7 +92,7 @@
   }
 
   /* ---------- 年表筛选 ---------- */
-  const tlBtns = document.querySelectorAll(".tl-btn");
+  const tlBtns = document.querySelectorAll(".tl-btn[data-filter]");
   if (tlBtns.length) {
     tlBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -120,6 +120,36 @@
           }
         });
       });
+    });
+  }
+
+  /* ---------- 跨页锚点：打开并高亮目标事件 ---------- */
+  function openHashTarget() {
+    const h = location.hash.slice(1);
+    if (!h || !h.startsWith("ev-")) return;
+    const el = document.getElementById(h);
+    if (!el || el.tagName !== "DETAILS") return;
+    el.open = true;
+    el.scrollIntoView({ block: "center", behavior: "smooth" });
+    el.classList.remove("flash");
+    void el.offsetWidth;
+    el.classList.add("flash");
+    setTimeout(() => el.classList.remove("flash"), 2400);
+  }
+  if (document.querySelector("details.tl-item")) {
+    openHashTarget();
+    window.addEventListener("hashchange", openHashTarget);
+  }
+
+  /* ---------- 年表全部展开/收起 ---------- */
+  const expandAll = document.getElementById("expandAll");
+  const collapseAll = document.getElementById("collapseAll");
+  if (expandAll && collapseAll) {
+    expandAll.addEventListener("click", () => {
+      document.querySelectorAll("details.tl-item").forEach((d) => (d.open = true));
+    });
+    collapseAll.addEventListener("click", () => {
+      document.querySelectorAll("details.tl-item").forEach((d) => (d.open = false));
     });
   }
 

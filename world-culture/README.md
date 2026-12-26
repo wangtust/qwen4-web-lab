@@ -53,7 +53,15 @@ python3 -m http.server 8000
 │   ├── time.js         时间：从敲钟到标准时
 │   ├── calendar.js     历法：如何决定一年的开始
 │   ├── bread.js        面包：生命之粮与价格的政治
-│   └── rubber.js       橡胶：黑金与红橡胶
+│   ├── rubber.js       橡胶：黑金与红橡胶
+│   ├── beer.js         啤酒：从液体面包到纯净法
+│   ├── gunpowder.js    火药：从炼丹炉到欧洲炮台
+│   ├── compass.js      指南针：从司南传说到罗盘出海
+│   ├── potato.js       马铃薯：从的的喀喀湖到爱尔兰大饥荒
+│   ├── banknote.js     纸币：从交子到金匠银行的纸上信用
+│   ├── hanse.js        鲱鱼、汉萨与北欧的海上商网
+│   ├── chess.js        国际象棋：从恰图兰卡到云端对弈
+│   └── mali.js         黄金、盐与骆驼：曼萨·穆萨与跨撒哈拉商路
 ├── assets/             全部图片（webp/jpg）；cover.webp 为八联木刻封面，og.jpg 为社交分享图
 ├── sources/            各篇早期 markdown 源稿（仅供存档对照，站点不加载）
 └── scripts/

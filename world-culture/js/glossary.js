@@ -54,7 +54,31 @@
     { term: '干面', orig: 'itriyya', story: 'bread', def: '阿拉伯语对干面条的称呼：1154年 al-Idrisi 记录西西里 Trabia 批量生产并出口，早于马可·波罗返威尼斯一百多年。' },
     { term: '盐走私者', orig: 'faux-saunage', story: 'salt', def: '法语「私盐」：利用旧制度 gabelle 各税区差价走私盐的人；税差本身就是走私的动机。' },
     { term: '调温', orig: 'conching', story: 'chocolate', def: '以 conche 机搅拌充气巧克力浆的工序，林特1879年发明，赋予丝滑质地，是瑞士巧克力的技术根基。' },
-    { term: '闰秒', orig: 'leap second', story: 'time', def: '为协调原子时与地球自转而给 UTC 增补的秒，1972年被接受；因积累误差，计划于2035年取消。' }
+    { term: '闰秒', orig: 'leap second', story: 'time', def: '为协调原子时与地球自转而给 UTC 增补的秒，1972年被接受；因积累误差，计划于2035年取消。' },
+    { term: '纯净法', orig: 'Reinheitsgebot', story: 'beer', def: '1516年巴伐利亚啤酒法：只许以大麦、啤酒花与水酿造；「Reinheitsgebot」之名与「世界最古老食品法」的名号皆属后世建构，1487年慕尼黑法令更早。' },
+    { term: '液体面包', orig: 'liquid bread', story: 'beer', def: '啤酒营养价值的比喻；维基词典收录的最早书证在1841年。' },
+    { term: '酿洒妇人', orig: 'alewife', story: 'beer', def: '英格兰中世纪女性酿造兼卖酒者，亦称 brewster；家庭酿造长期是女性的灶台事业，「长舌妇人」是后世的漫画形象。' },
+    { term: '伏火', orig: 'fuhuo', story: 'gunpowder', def: '唐代炼丹「伏」硝石、硫黄烈性的工艺；反复伏火实验中硝、硫、炭的组合相继现身，「火药」之名由此见于记载。' },
+    { term: '回回炮', orig: 'huihui pao', story: 'gunpowder', def: '元初亦思马因与阿老瓦丁从西域带来的配重式抛石机，1273年用于襄阳之战——「西技东送」的罕见案例，与火药西传构成反向镜像。' },
+    { term: '佛朗机', orig: 'fo-lang-chi', story: 'gunpowder', def: '明代对葡萄牙耳膛炮的称呼；1523年新会西草湾缴获后朝廷钦准如式制造，火绳枪随后经同一路线传入中国。' },
+    { term: '司南', orig: 'si nan', story: 'compass', def: '《论衡》所记勺形指向器；考古从未出土实物，勺、斗、车三说并存，博物馆的勺形「司南」皆为现代复原。' },
+    { term: '指南鱼', orig: 'zhi nan yu', story: 'compass', def: '薄铁叶剪鱼、烧红北向淬冷、置水面上指南；1044年《武经总要》载其法，是用地磁场人工磁化的最早记载。' },
+    { term: '磁偏角', orig: 'magnetic declination', story: 'compass', def: '磁针所指与真南之间的夹角；沈括《梦溪笔谈》约1088年已记「常微偏东」，「哥伦布发现磁偏角」属夸大。' },
+    { term: 'Lumper', orig: 'lumper', story: 'potato', def: '饥荒前爱尔兰种植最广的马铃薯品种，1808年克莱尔郡农业调查已见记载；约三分之一人口只种这一种，极端依赖出于贫困而非口味。' },
+    { term: '爱尔兰大饥荒', orig: 'An Gorta Mór', story: 'potato', def: '爱尔兰语「大饥荒」：1845—1852年约百万人死亡、约两百万海外移居；饥荒全程爱尔兰仍在向英国出口粮食。' },
+    { term: '交子', orig: 'jiaozi', story: 'banknote', def: '北宋成都民间富户十六户（一说十余户）联保发行的存款凭证，后官办设益州交子务（公历1024年）；官交子以国家信用背书，是世界最早的纸币。' },
+    { term: '汇兑银行', orig: 'Wisselbank', story: 'banknote', def: '1609年设立的阿姆斯特丹银行，把各地杂币折成银行货币清算，使该城成为欧洲的商业结算中心。' },
+    { term: '土地赋券', orig: 'assignat', story: 'banknote', def: '法国大革命政府以没收教会土地为担保发行的债券；发行失控后剧烈贬值，成为通胀的代名词。' },
+    { term: '汉萨', orig: 'Hanse', story: 'hanse', def: '以吕贝克为核心的北欧与波罗的海城市商网；无军队、无常设行政机构，靠大会与禁运协调，称雄波罗的海与北海约五百年。' },
+    { term: '商站', orig: 'Kontor', story: 'hanse', def: '汉萨的对外商站：诺夫哥罗德、卑尔根、伦敦、布鲁日四大商站是汉萨特权的飞地，伦敦商站即 Steelyard。' },
+    { term: '伦敦商站', orig: 'Steelyard', story: 'hanse', def: '汉萨伦敦商站之名；Kingsford 判其源自中古低地德语 Stâlhof（「样本院」，挂样封印验货）而非「钢之码地」的误译。' },
+    { term: '恰图兰卡', orig: 'chaturanga', story: 'chess', def: '梵语「四肢」，本指步兵、骑兵、象兵、战车四兵种；演化为兵、马、象、车的象棋祖先在印度形成，经波斯西传。' },
+    { term: 'Shatranj', orig: 'shatranj', story: 'chess', def: '波斯—阿拉伯形式的象棋；阿拉伯征服后在伊斯兰世界兴盛，check、checkmate 与多数棋子名称出自这一层。' },
+    { term: '将死', orig: 'checkmate', story: 'chess', def: '主流词源为阿拉伯语「国王无助/束手无策」；「国王死了」是经阿拉伯世界形成的民间词源。' },
+    { term: '疯后象棋', orig: 'mad queen chess', story: 'chess', def: '约1475年在西班牙瓦伦西亚王国定型的快速象棋：后（原为只斜走一格的「谋士」）与象获得现代走法，棋局节奏完全重构，最早描写新规则的文献是寓言诗《爱之象棋》。' },
+    { term: '曼萨', orig: 'mansa', story: 'mali', def: '曼丁卡语王号，约当「国王」或「大王」；最著名持有者曼萨·穆萨一世以1324年朝觐名动伊斯兰世界。' },
+    { term: '格里奥', orig: 'griot', story: 'mali', def: '曼丁卡口头诗人与谱系专家；《松迪亚塔》史诗经格里奥口传，其与史实的边界须谨慎辨析。' },
+    { term: '廷巴克图', orig: 'Timbuktu', story: 'mali', def: '撒哈拉南缘城市，跨撒哈拉金盐商路与手稿文化的中心；家族数百年保存数十万部阿拉伯语手稿。' }
   ];
 
   window.renderGlossary = function () {
