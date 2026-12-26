@@ -1,0 +1,109 @@
+# Phyllotaxis
+
+*A field guide to the mathematics by which living things grow.*
+
+An interactive, single-page visual essay. Every picture on it is drawn live on a
+`<canvas>` from the formulas it describes — nothing is a static image. Drag a
+dial and watch a sunflower re-grow; trace the spirals your eye insists on
+seeing; grow a fractal plant from a handful of rewriting rules.
+
+Built as a small love letter to the numbers hidden in plants.
+
+---
+
+## What's inside
+
+Three observations, each with a live specimen you can manipulate:
+
+**01 · The golden angle.** Seed *n* of a sunflower head sits at angle *n·α* and
+radius *c·√n* (Vogel's model). Slide α away from the golden angle ≈ 137.508° and
+the perfect packing collapses into spokes and clumps; bring it back and the
+spirals snap into place. Real sunflowers hold this angle to about 0.001°.
+
+**02 · Counting the spirals.** Two families of curves cross every sunflower
+head, and their counts are neighbouring Fibonacci numbers. Pick two Fibonacci
+numbers and the page traces both families over the seeds so you can watch them
+cross — and see why the counts must be Fibonacci.
+
+**03 · The way of the branch.** A Lindenmayer system: an axiom plus rewriting
+rules, applied in parallel, read by a turtle that moves, turns, and remembers.
+Four grammars (tree, shrub, algae, Koch fractal), with controls for iterations,
+branch angle and a little controlled wildness — or write your own grammar and
+watch the string rewrite itself, generation by generation.
+
+**04 · Spots & stripes.** The Gray–Scott reaction–diffusion model — two
+chemicals diffusing and reacting, drawing the spots, stripes and labyrinths
+Turing described in 1952. Presets for spots, stripes, waves, holes and coral,
+plus live feed/kill sliders. It runs continuously, so the pattern is always
+becoming.
+
+**05 · Seeds in the round.** The golden angle wrapped onto a sphere — the
+fibonacci lattice behind sunflower domes, pinecones and pineapples. A drag-to-
+rotate 3D specimen with a seed-count slider.
+
+**06 · Crystals & lightning.** Diffusion-limited aggregation (Witten & Sander,
+1981): random walkers that stick where they touch, growing branching fractals
+live — the geometry of lightning, corrosion and mineral dendrites.
+
+**The finale · the garden.** The last plot is yours: click the soil and a unique
+plant grows — a branching stem crowned with a phyllotaxis bloom, seeded and
+named, plantable as many times as you like, and saveable as a PNG.
+
+An **appendix timeline** traces the idea from Bonnet (1754) to *The Algorithmic
+Beauty of Plants* (1990), and a fixed **sound** toggle turns on a small
+generative score — a synthesised pad, pentatonic plucks and a feedback delay —
+with the specimens playing as you touch them. A sticky field-guide index tracks
+your place with a reading-progress line and chapter highlighting, and the page
+prints as a clean herbarium sheet.
+
+Every specimen has a small **save** button in its corner that downloads the
+current frame as a PNG — take a grown plant or a pattern home with you.
+
+## Run it
+
+No build step, no dependencies — plain HTML, CSS and JavaScript.
+
+```sh
+# option A: just open it
+open index.html
+
+# option B: serve it (nicer for fonts & caching)
+python3 -m http.server 8000
+# → http://localhost:8000
+```
+
+Fonts (Fraunces & IBM Plex Mono) load from Google Fonts; offline it falls back
+to Georgia / system monospace and everything still works.
+
+## Files
+
+```
+index.html          the whole page & its content
+css/style.css       the design system (paper, ink, luminous "scope" windows)
+js/phyllotaxis.js   Vogel's sunflower model + spiral tracing
+js/lsystem.js       L-system rewriting + turtle renderer
+js/turing.js        Gray–Scott reaction–diffusion engine
+js/sphere.js        fibonacci lattice on a sphere, drag-to-rotate
+js/dla.js           diffusion-limited aggregation, growing fractals
+js/garden.js        the finale — plant-your-own procedural garden
+js/audio.js         Web Audio generative score (opt-in)
+js/main.js          wiring: controls, index, sound, save, reveal
+```
+
+## Notes
+
+- **No frameworks.** Canvas 2D only; each specimen is a few hundred lines.
+- **Accessible.** Semantic landmarks, labelled controls, `aria-label` on every
+  canvas, visible focus, and full `prefers-reduced-motion` support (growth and
+  rotation animations are disabled; content is never hidden without JS).
+- **Responsive** from phone to desktop.
+
+## Sources
+
+- Chasnov, J. — *The Fibonacci Numbers in a Sunflower* (LibreTexts)
+- Prusinkiewicz & Hanan — *The Algorithmic Beauty of Plants*, ch. 4 (Vogel)
+- Okabe et al. (2015) — floret placement accuracy in *Helianthus annuus*
+- Lindenmayer, A. (1968) — *Mathematical models for cellular interaction*
+- Prusinkiewicz — *L-systems: from the Theory to Visual Models of Plants*
+
+*Grown, not built.*

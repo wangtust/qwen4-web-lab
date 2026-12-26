@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phyllotaxis — a field guide to the mathematics of growth</title>
+  <meta name="description" content="An interactive field guide to the numbers hidden in living things: the golden angle, Fibonacci spirals, the branching grammar of L-systems, and Turing's reaction-diffusion patterns. Drag a slider and watch nature re-grow." />
+  <meta name="theme-color" content="#0d1b14" />
+
+  <!-- A tiny spiral, drawn as an SVG favicon -->
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230d1b14'/%3E%3Cg fill='none' stroke='%237fe0a6' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M32 32 m0 -2 a2 2 0 1 1 -2 2'/%3E%3Cpath d='M32 20 a12 12 0 1 1 -12 12'/%3E%3Cpath d='M32 12 a20 20 0 1 1 -20 20'/%3E%3C/g%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&display=swap"
+    rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ============================================================
+       STICKY FIELD-GUIDE INDEX
+       ============================================================ -->
+  <nav class="index" id="indexNav" aria-label="Field guide contents">
+    <span class="index__progress" id="indexProgress" aria-hidden="true"></span>
+    <div class="index__inner">
+      <a class="index__brand" href="#top">Phyllotaxis<span class="index__brand-no">· № 001</span></a>
+      <ol class="index__chapters">
+        <li><a href="#golden-angle" data-chapter="golden-angle"><span>01</span>angle</a></li>
+        <li><a href="#spirals" data-chapter="spirals"><span>02</span>spirals</a></li>
+        <li><a href="#branching" data-chapter="branching"><span>03</span>branch</a></li>
+        <li><a href="#patterns" data-chapter="patterns"><span>04</span>pattern</a></li>
+        <li><a href="#sphere" data-chapter="sphere"><span>05</span>round</a></li>
+        <li><a href="#growth" data-chapter="growth"><span>06</span>growth</a></li>
+        <li><a href="#garden" data-chapter="garden"><span>✦</span>garden</a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <!-- ============================================================
+       HERO — the specimen under the scope
+       ============================================================ -->
+  <header class="hero" id="top">
+    <canvas class="hero__canvas" id="heroCanvas" role="img"
+      aria-label="A sunflower head of seeds arranged in the golden angle, spiralling outward from the centre."></canvas>
+
+    <div class="hero__frame" aria-hidden="true">
+      <span class="hero__tick hero__tick--tl"></span>
+      <span class="hero__tick hero__tick--tr"></span>
+      <span class="hero__tick hero__tick--bl"></span>
+      <span class="hero__tick hero__tick--br"></span>
+    </div>
+
+    <div class="hero__readout" aria-hidden="true">
+      <span class="hero__readout-label">divergence angle</span>
+      <span class="hero__readout-value" id="heroAngle">137.508°</span>
+    </div>
+
+    <div class="hero__text">
+      <p class="hero__kicker">
+        <span class="hero__kicker-no">Field guide · № 001</span>
+        <span class="hero__kicker-rule" aria-hidden="true"></span>
+      </p>
+      <h1 class="hero__title">Phyllo&shy;taxis</h1>
+      <p class="hero__tagline">
+        Why sunflowers spiral, pinecones tighten, branches split, and leopard
+        skins spot — by rules written in numbers.
+        <em>Touch the numbers; watch nature re-grow.</em>
+      </p>
+      <a class="hero__cue" href="#golden-angle">
+        <span>Begin with the golden angle</span>
+        <svg width="14" height="20" viewBox="0 0 14 20" fill="none" aria-hidden="true">
+          <path d="M7 1v16M2 12l5 5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ============================================================
+       OBSERVATION 01 — the golden angle
+       ============================================================ -->
+    <section class="observation" id="golden-angle" aria-labelledby="ga-title">
+      <div class="observation__note">
+        <p class="observation__index"><span class="observation__index-no">01</span><span class="observation__index-word">Observation</span></p>
+        <h2 class="observation__title" id="ga-title">The golden angle</h2>
+        <p class="lede">
+          Every new seed is born at the centre of a sunflower, then rides outward as the
+          head grows. Before it leaves, the plant has already turned it through a fixed
+          angle. Choose that angle badly and the seeds pile into spokes or clumps.
+        </p>
+        <p>
+          Choose it well — and they pack perfectly, with no seed ever sitting directly
+          behind another. The well-chosen angle is the <strong>golden angle</strong>,
+          360° divided by the square of the golden ratio:
+        </p>
+        <p class="formula formula--display" aria-label="alpha equals 360 degrees over phi squared, approximately 137.508 degrees">
+          α = 360° / φ² ≈ 137.508°
+        </p>
+        <p>
+          φ ≈ 1.618 is the “most irrational” number — the one hardest to pin down with a
+          fraction. An angle built from it can never quite repeat, so the seeds keep
+          missing each other and fill the disc evenly. Drag the dial away from golden and
+          watch the order collapse; bring it back and the spirals snap into place.
+        </p>
+
+        <div class="control" role="group" aria-label="Divergence angle controls">
+          <div class="control__row">
+            <label class="control__label" for="angleSlider">Divergence angle&nbsp;α</label>
+            <output class="control__value" id="angleValue" for="angleSlider">137.508°</output>
+          </div>
+          <input class="slider" type="range" id="angleSlider"
+            min="130" max="145" step="0.001" value="137.508"
+            aria-describedby="angleHint" />
+          <div class="control__scale" aria-hidden="true">
+            <span>130°</span><span>137.5°</span><span>145°</span>
+          </div>
+          <p class="control__hint" id="angleHint">
+            <span class="control__status" id="angleStatus" data-state="golden">✦ at the golden angle</span>
+          </p>
+          <div class="presets" role="group" aria-label="Angle presets">
+            <button class="preset" type="button" data-angle="137.50776">golden · 137.508°</button>
+            <button class="preset" type="button" data-angle="137.3">137.3°</button>
+            <button class="preset" type="button" data-angle="137.6">137.6°</button>
+            <button class="preset" type="button" data-angle="140">140°</button>
+            <button class="preset preset--dice" type="button" id="randomAngle" aria-label="Pick a random angle">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="4" stroke="currentColor" stroke-width="2"/>
+                <circle cx="8.5" cy="8.5" r="1.6" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.6" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.6" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.6" fill="currentColor"/>
+              </svg>
+              random
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <figure class="observation__plate">
+        <div class="scope" data-scope>
+          <canvas id="angleCanvas" role="img"
+            aria-label="An interactive sunflower head. Changing the divergence angle redraws the seed pattern."></canvas>
+          <div class="scope__meta" aria-hidden="true">
+            <span>Vogel's model · r = c√n</span>
+            <span id="seedCount">1,400 seeds</span>
+          </div>
+        </div>
+        <figcaption class="plate-caption">
+          <span class="plate-caption__no">fig. 1</span>
+          Seed <i>n</i> sits at angle <i>n</i>·α and radius <i>c</i>√<i>n</i>. The square root
+          gives every seed the same share of space — the spiral arms are your eye doing the rest.
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ============================================================
+       OBSERVATION 02 — counting the spirals
+       ============================================================ -->
+    <section class="observation observation--flip" id="spirals" aria-labelledby="sp-title">
+      <div class="observation__note">
+        <p class="observation__index"><span class="observation__index-no">02</span><span class="observation__index-word">Observation</span></p>
+        <h2 class="observation__title" id="sp-title">Counting the spirals</h2>
+        <p class="lede">
+          Look closely at a sunflower and you'll see two families of curves crossing the head —
+          one winding left, one winding right. Count them. You'll almost always land on two
+          neighbouring numbers from the Fibonacci sequence.
+        </p>
+        <p>
+          21 and 34. Or 34 and 55. Or 55 and 89 on a giant head. This is no coincidence: the
+          fractions that best approximate the golden angle are built from Fibonacci numbers, so
+          the spirals the eye can trace come in Fibonacci pairs.
+        </p>
+
+        <ol class="fib" id="fibList" aria-label="The Fibonacci sequence">
+          <li>1</li><li>1</li><li>2</li><li>3</li><li>5</li><li>8</li>
+          <li>13</li><li>21</li><li>34</li><li>55</li><li>89</li>
+        </ol>
+        <p class="fib-note" id="fibNote">Each number is the sum of the two before it. Divide each by its
+          predecessor and the ratio slides toward φ ≈ 1.618.</p>
+
+        <div class="control" role="group" aria-label="Spiral tracing controls">
+          <div class="trace">
+            <div class="trace__family trace__family--a">
+              <span class="trace__swatch" aria-hidden="true"></span>
+              <label class="trace__label" for="spiralA">family A</label>
+              <select class="trace__select" id="spiralA">
+                <option value="13">13</option><option value="21">21</option>
+                <option value="34" selected>34</option><option value="55">55</option><option value="89">89</option>
+              </select>
+              <label class="trace__toggle"><input type="checkbox" id="showA" checked /> show</label>
+            </div>
+            <div class="trace__family trace__family--b">
+              <span class="trace__swatch" aria-hidden="true"></span>
+              <label class="trace__label" for="spiralB">family B</label>
+              <select class="trace__select" id="spiralB">
+                <option value="13">13</option><option value="21" selected>21</option>
+                <option value="34">34</option><option value="55">55</option><option value="89">89</option>
+              </select>
+              <label class="trace__toggle"><input type="checkbox" id="showB" checked /> show</label>
+            </div>
+          </div>
+          <p class="control__hint" id="spiralHint">Joining every seed to the one <i>m</i> steps later traces
+            <i>m</i> spirals. Pick two Fibonacci numbers and watch the two families cross.</p>
+        </div>
+      </div>
+
+      <figure class="observation__plate">
+        <div class="scope" data-scope>
+          <canvas id="spiralCanvas" role="img"
+            aria-label="A sunflower head with two families of traced spirals, one gold and one green, crossing each other."></canvas>
+          <div class="scope__meta" aria-hidden="true">
+            <span id="spiralMetaA">34 spirals</span>
+            <span id="spiralMetaB">21 spirals</span>
+          </div>
+        </div>
+        <figcaption class="plate-caption">
+          <span class="plate-caption__no">fig. 2</span>
+          No seed is connected to any other — the spirals are drawn by the eye, not the plant.
+          A family a little short of a full turn winds one way; a family a little past it, the other.
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ============================================================
+       OBSERVATION 03 — the way of the branch
+       ============================================================ -->
+    <section class="observation" id="branching" aria-labelledby="br-title">
+      <div class="observation__note">
+        <p class="observation__index"><span class="observation__index-no">03</span><span class="observation__index-word">Observation</span></p>
+        <h2 class="observation__title" id="br-title">The way of the branch</h2>
+        <p class="lede">
+          Growth isn't only spiral. A shoot splits in two, each half splits again, and the
+          same small rule repeats until a whole crown of leaves exists. In 1968 the biologist
+          Aristid Lindenmayer showed that this could be written as a <strong>grammar</strong>.
+        </p>
+        <p>
+          An <strong>L-system</strong> is just an axiom and a handful of rewriting rules, applied
+          over and over in parallel. A “turtle” reads the result — forward, turn, remember, return —
+          and draws. A few lines of grammar grow a full plant, and the same idea draws fractals.
+        </p>
+        <p class="grammar" id="grammarBox" aria-label="The current L-system grammar">
+          <span class="grammar__row"><span class="grammar__key">axiom</span><span class="grammar__val" id="gAxiom">X</span></span>
+          <span class="grammar__row"><span class="grammar__key">rule</span><span class="grammar__val" id="gRule">X → F[+X][−X]FX</span></span>
+          <span class="grammar__row"><span class="grammar__key">angle</span><span class="grammar__val" id="gAngle">25°</span></span>
+        </p>
+
+        <div class="control" role="group" aria-label="Branching controls">
+          <div class="presets presets--grammar" role="group" aria-label="Choose a grammar">
+            <button class="preset is-active" type="button" data-grammar="tree">tree</button>
+            <button class="preset" type="button" data-grammar="shrub">shrub</button>
+            <button class="preset" type="button" data-grammar="algae">algae</button>
+            <button class="preset" type="button" data-grammar="fractal">fractal</button>
+            <button class="preset" type="button" data-grammar="custom" id="customPreset"
+              title="Grow the grammar you write below">custom</button>
+          </div>
+          <div class="control__row">
+            <label class="control__label" for="depthSlider">Iterations</label>
+            <output class="control__value" id="depthValue" for="depthSlider">6</output>
+          </div>
+          <input class="slider" type="range" id="depthSlider" min="1" max="8" step="1" value="6" />
+          <div class="control__row">
+            <label class="control__label" for="angleBranchSlider">Branch angle</label>
+            <output class="control__value" id="branchAngleValue" for="angleBranchSlider">25°</output>
+          </div>
+          <input class="slider" type="range" id="angleBranchSlider" min="8" max="45" step="0.5" value="25" />
+          <div class="control__row">
+            <label class="control__label" for="wildSlider">Wildness</label>
+            <output class="control__value" id="wildValue" for="wildSlider">0.25</output>
+          </div>
+          <input class="slider" type="range" id="wildSlider" min="0" max="1" step="0.01" value="0.25" />
+          <div class="presets">
+            <button class="preset preset--grow" type="button" id="regrow">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              regrow
+            </button>
+          </div>
+        </div>
+
+        <div class="control control--editor" role="group" aria-labelledby="editorTitle">
+          <p class="control__row">
+            <span class="control__label" id="editorTitle">Write your own grammar</span>
+            <span class="editor__note">one rule per line</span>
+          </p>
+          <label class="editor__field">
+            <span class="editor__key">axiom</span>
+            <input class="editor__input" type="text" id="customAxiom" value="X"
+              maxlength="64" spellcheck="false" autocomplete="off" autocapitalize="off">
+          </label>
+          <label class="editor__field">
+            <span class="editor__key">rules</span>
+            <textarea class="editor__input editor__input--area" id="customRules" rows="3"
+              spellcheck="false" autocomplete="off" autocapitalize="off">X → F[+X][−X]FX
+F → FF</textarea>
+          </label>
+          <p class="editor__error" id="editorError" role="alert" hidden></p>
+          <p class="control__hint">
+            <code>F</code> draws · <code>+</code> <code>−</code> turn · <code>[</code> <code>]</code>
+            remember &amp; return — every other symbol waits for a rule. Hit <em>grow it</em>, or press
+            <kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>Enter</kbd>.
+          </p>
+          <div class="presets">
+            <button class="preset preset--grow" type="button" id="growCustom">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              grow it
+            </button>
+          </div>
+        </div>
+
+        <div class="rewrite" aria-label="Rewriting trace — the string at every generation">
+          <p class="rewrite__head">
+            <span class="rewrite__title">Rewriting trace</span>
+            <span class="rewrite__count" id="rewriteCount">—</span>
+          </p>
+          <ol class="rewrite__list" id="rewriteList"></ol>
+        </div>
+      </div>
+
+      <figure class="observation__plate">
+        <div class="scope" data-scope>
+          <canvas id="branchCanvas" role="img"
+            aria-label="A fractal plant drawn from an L-system grammar, branching recursively."></canvas>
+          <div class="scope__meta" aria-hidden="true">
+            <span id="branchMeta">Lindenmayer, 1968</span>
+            <span id="branchSegments">—</span>
+          </div>
+        </div>
+        <figcaption class="plate-caption">
+          <span class="plate-caption__no">fig. 3</span>
+          Each branch is the whole rule, shrunk. Change the angle and the plant takes on a
+          different temperament — the grammar is the same; the growth is not.
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ============================================================
+       OBSERVATION 04 — spots & stripes (reaction–diffusion)
+       ============================================================ -->
+    <section class="observation observation--flip" id="patterns" aria-labelledby="pt-title">
+      <div class="observation__note">
+        <p class="observation__index"><span class="observation__index-no">04</span><span class="observation__index-word">Observation</span></p>
+        <h2 class="observation__title" id="pt-title">Spots &amp; stripes</h2>
+        <p class="lede">
+          A plant packs and branches, but a leopard doesn't grow a spiral — it grows a
+          <em>pattern</em>. In 1952 Alan Turing showed that two chemicals creeping and
+          reacting through living tissue can, on their own, draw spots, stripes and
+          labyrinths.
+        </p>
+        <p>
+          This is the <strong>Gray–Scott</strong> model: an activator <i>V</i> that
+          feeds on itself, and an inhibitor <i>U</i> that spreads faster and restrains
+          it. Tune the feed <i>f</i> and the kill rate <i>k</i> and the chemistry slides
+          between waves, spots, stripes and coral.
+        </p>
+        <p class="formula formula--stack" aria-label="the Gray-Scott reaction-diffusion equations">
+          ∂u/∂t = D<sub>u</sub>∇²u − uv² + f(1−u)<br />
+          ∂v/t = D<sub>v</sub>∇²v + uv² − (f+k)v
+        </p>
+
+        <div class="control" role="group" aria-label="Reaction-diffusion controls">
+          <div class="presets presets--chem" role="group" aria-label="Pattern presets">
+            <button class="preset is-active" type="button" data-chem="spots">spots</button>
+            <button class="preset" type="button" data-chem="stripes">stripes</button>
+            <button class="preset" type="button" data-chem="waves">waves</button>
+            <button class="preset" type="button" data-chem="holes">holes</button>
+            <button class="preset" type="button" data-chem="coral">coral</button>
+          </div>
+          <div class="control__row">
+            <label class="control__label" for="feedSlider">feed&nbsp;f</label>
+            <output class="control__value" id="feedValue" for="feedSlider">0.0367</output>
+          </div>
+          <input class="slider" type="range" id="feedSlider" min="0.005" max="0.09" step="0.0005" value="0.0367" />
+          <div class="control__row">
+            <label class="control__label" for="killSlider">kill&nbsp;k</label>
+            <output class="control__value" id="killValue" for="killSlider">0.0649</output>
+          </div>
+          <input class="slider" type="range" id="killSlider" min="0.045" max="0.067" step="0.0002" value="0.0649" />
+          <div class="presets">
+            <button class="preset preset--grow" type="button" id="reseed">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              reseed
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <figure class="observation__plate">
+        <div class="scope" data-scope>
+          <canvas id="turingCanvas" role="img"
+            aria-label="A reaction-diffusion simulation growing luminous spots and stripes on a dark ground."></canvas>
+          <div class="scope__meta" aria-hidden="true">
+            <span>Turing, 1952 · Gray–Scott</span>
+            <span id="chemMeta">spots</span>
+          </div>
+        </div>
+        <figcaption class="plate-caption">
+          <span class="plate-caption__no">fig. 4</span>
+          Nothing here is drawn — the pattern is the solution. Change <i>f</i> and <i>k</i>
+          and watch the same two rules prefer a different life.
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ============================================================
+       OBSERVATION 05 — seeds in the round
+       ============================================================ -->
+    <section class="observation" id="sphere" aria-labelledby="se-title">
+      <div class="observation__note">
+        <p class="observation__index"><span class="observation__index-no">05</span><span class="observation__index-word">Observation</span></p>
+        <h2 class="observation__title" id="se-title">Seeds in the round</h2>
+        <p class="lede">
+          The golden angle doesn't stop at the flat disc. Wrap the same rule onto a
+          ball — turn the angle, step down a fixed height — and the seeds cover a
+          sphere evenly, with no clumps and no gaps.
+        </p>
+        <p>
+          This is the <strong>fibonacci lattice</strong>: the arrangement behind sunflower
+          domes, pinecones, pineapples and artichokes, and a trick physicists borrow to
+          scatter points uniformly on a sphere. Drag the specimen to turn it in your hand.
+        </p>
+
+        <div class="control" role="group" aria-label="Sphere controls">
+          <div class="control__row">
+            <label class="control__label" for="sphereCount">seeds</label>
+            <output class="control__value" id="sphereCountValue" for="sphereCount">1,200</output>
+          </div>
+          <input class="slider" type="range" id="sphereCount" min="200" max="3000" step="50" value="1200" />
+          <div class="presets">
+            <button class="preset is-active" type="button" id="spinToggle" aria-pressed="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              spin
+            </button>
+          </div>
+          <p class="control__hint">drag the specimen to rotate — the golden angle does the rest.</p>
+        </div>
+      </div>
+
+      <figure class="observation__plate">
+        <div class="scope" data-scope>
+          <canvas id="sphereCanvas" role="img"
+            aria-label="A rotatable sphere covered evenly in luminous seeds by the golden angle."></canvas>
+          <div class="scope__meta" aria-hidden="true">
+            <span>fibonacci lattice</span>
+            <span id="sphereMeta">1,200 seeds</span>
+          </div>
+        </div>
+        <figcaption class="plate-caption">
+          <span class="plate-caption__no">fig. 5</span>
+          The same number that fills a sunflower also packs a pinecone and a pineapple.
+          Turn it: the spirals you see are the eye's, again — but the evenness is real.
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ============================================================
+       OBSERVATION 06 — crystals & lightning (DLA)
+       ============================================================ -->
+    <section class="observation observation--flip" id="growth" aria-labelledby="dl-title">
+      <div class="observation__note">
+        <p class="observation__index"><span class="observation__index-no">06</span><span class="observation__index-word">Observation</span></p>
+        <h2 class="observation__title" id="dl-title">Crystals &amp; lightning</h2>
+        <p class="lede">
+          Not every beautiful form is designed. Drop a particle at random on the edge
+          of a disc, let it wander until it touches the growing cluster, and let it
+          stick. Repeat — and chance alone draws branching fractals.
+        </p>
+        <p>
+          This is <strong>diffusion-limited aggregation</strong>, Witten and Sander's 1981
+          model of matter accreting when diffusion is the slow step. The same randomness
+          shapes lightning, corrosion and mineral dendrites. Watch one grow, particle
+          by particle.
+        </p>
+
+        <div class="control" role="group" aria-label="Aggregation controls">
+          <div class="control__row">
+            <label class="control__label" for="dlaSpeed">growth rate</label>
+            <output class="control__value" id="dlaSpeedValue" for="dlaSpeed">6</output>
+          </div>
+          <input class="slider" type="range" id="dlaSpeed" min="1" max="14" step="1" value="6" />
+          <div class="presets">
+            <button class="preset preset--grow" type="button" id="dlaReseed">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              reseed
+            </button>
+          </div>
+          <p class="control__hint">each dot is a particle that found the cluster and stayed.</p>
+        </div>
+      </div>
+
+      <figure class="observation__plate">
+        <div class="scope" data-scope>
+          <canvas id="dlaCanvas" role="img"
+            aria-label="A diffusion-limited aggregation fractal growing branch by branch from a single seed."></canvas>
+          <div class="scope__meta" aria-hidden="true">
+            <span>Witten &amp; Sander, 1981</span>
+            <span id="dlaMeta">—</span>
+          </div>
+        </div>
+        <figcaption class="plate-caption">
+          <span class="plate-caption__no">fig. 6</span>
+          The branches screen the gaps behind them, so growth keeps running out to the
+          fringes — order arriving from disorder.
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ============================================================
+       FINALE — the garden, your turn
+       ============================================================ -->
+    <section class="observation garden-sec" id="garden" aria-labelledby="gd-title">
+      <div class="observation__note">
+        <p class="observation__index"><span class="observation__index-no">✦</span><span class="observation__index-word">Finale</span></p>
+        <h2 class="observation__title" id="gd-title">Now grow your own</h2>
+        <p class="lede">
+          You've watched the rules across six specimens. The last plot is yours. Click
+          the soil to plant a seed — every plant is grown fresh from its own randomness:
+          a branching stem, a few leaves, and a bloom that is a tiny sunflower head.
+        </p>
+        <p>
+          No two are alike, and none are drawn — each is the solution to the same few
+          rules you've been turning all afternoon. Plant a whole bed, give it a name,
+          and take it home.
+        </p>
+
+        <div class="control" role="group" aria-label="Garden controls">
+          <div class="control__row">
+            <label class="control__label" for="gardenDepth">complexity</label>
+            <output class="control__value" id="gardenDepthValue" for="gardenDepth">5</output>
+          </div>
+          <input class="slider" type="range" id="gardenDepth" min="3" max="6" step="1" value="5" />
+          <div class="control__row">
+            <label class="control__label" for="gardenPalette">palette</label>
+            <select class="trace__select" id="gardenPalette">
+              <option value="meadow">meadow</option>
+              <option value="dusk">dusk</option>
+              <option value="ember">ember</option>
+              <option value="frost">frost</option>
+            </select>
+          </div>
+          <div class="presets">
+            <button class="preset" type="button" id="plantRandom">plant a seed</button>
+            <button class="preset" type="button" id="gardenRename">rename</button>
+            <button class="preset preset--grow" type="button" id="gardenSave">save the garden</button>
+            <button class="preset" type="button" id="gardenClear">clear</button>
+          </div>
+          <p class="control__hint">click the soil to plant · <span id="gardenName">—</span></p>
+        </div>
+      </div>
+
+      <figure class="observation__plate">
+        <div class="scope" data-scope>
+          <canvas id="gardenCanvas" role="img"
+            aria-label="A garden bed where visitors plant unique procedural plants."></canvas>
+          <div class="scope__meta" aria-hidden="true">
+            <span id="gardenMetaName">—</span>
+            <span id="gardenCount">0 plants</span>
+          </div>
+        </div>
+        <figcaption class="plate-caption">
+          <span class="plate-caption__no">fig. 7</span>
+          Every bloom is a phyllotaxis head and every stem a branching rule — the whole
+          field guide, small enough to keep.
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ============================================================
+       APPENDIX — a short history
+       ============================================================ -->
+    <section class="history" id="history" aria-labelledby="his-title">
+      <div class="history__inner">
+        <p class="history__kicker">Appendix · provenance</p>
+        <h2 class="history__title" id="his-title">Two centuries of one idea</h2>
+        <ol class="timeline">
+          <li class="timeline__item"><span class="timeline__year">1754</span><div class="timeline__body"><h3>Bonnet</h3><p>Charles Bonnet's first serious account of leaf arrangement names the genetic spiral.</p></div></li>
+          <li class="timeline__item"><span class="timeline__year">1830</span><div class="timeline__body"><h3>Schimper</h3><p>Introduces the divergence angle and parastichy; notices ratios of Fibonacci terms.</p></div></li>
+          <li class="timeline__item"><span class="timeline__year">1835</span><div class="timeline__body"><h3>Braun</h3><p>Counts Fibonacci parastichies on pinecones — the golden section enters botany.</p></div></li>
+          <li class="timeline__item"><span class="timeline__year">1837</span><div class="timeline__body"><h3>Bravais &amp; Bravais</h3><p>A lattice on a cylinder; the divergence is irrational, near 137.5°.</p></div></li>
+          <li class="timeline__item"><span class="timeline__year">1868</span><div class="timeline__body"><h3>Hofmeister</h3><p>New primordia appear in the largest gap left by their predecessors.</p></div></li>
+          <li class="timeline__item"><span class="timeline__year">1907</span><div class="timeline__body"><h3>van Iterson</h3><p>Close packing of primordia on a cylinder yields the phyllotaxis phase diagram.</p></div></li>
+          <li class="timeline__item"><span class="timeline__year">1952</span><div class="timeline__body"><h3>Turing</h3><p>Two reacting, diffusing chemicals can draw spots and stripes on their own.</p></div></li>
+          <li class="timeline__item"><span class="timeline__year">1968</span><div class="timeline__body"><h3>Lindenmayer</h3><p>Growth becomes a grammar: rewriting rules read by a turtle.</p></div></li>
+          <li class="timeline__item"><span class="timeline__year">1979</span><div class="timeline__body"><h3>Vogel</h3><p>The sunflower formula — turn the golden angle, step by √n — packs the disc.</p></div></li>
+          <li class="timeline__item"><span class="timeline__year">1981</span><div class="timeline__body"><h3>Witten &amp; Sander</h3><p>Random walkers that stick make fractal aggregates: diffusion-limited aggregation.</p></div></li>
+          <li class="timeline__item"><span class="timeline__year">1990</span><div class="timeline__body"><h3>Prusinkiewicz &amp; Lindenmayer</h3><p><i>The Algorithmic Beauty of Plants</i> gathers the grammar into a book.</p></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============================================================
+       CODA
+       ============================================================ -->
+    <section class="coda" aria-label="Coda">
+      <p class="coda__line">One instinct, written six ways.</p>
+      <p class="coda__sub">
+        Pack, spiral, branch, pattern, wrap and accrete — the living world keeps
+        returning to the same handful of numbers, and keeps drawing them in light.
+      </p>
+    </section>
+
+    <!-- ============================================================
+       COLOPHON
+       ============================================================ -->
+    <footer class="colophon" id="colophon" aria-labelledby="colophon-title">
+      <div class="colophon__inner">
+        <h2 class="colophon__title" id="colophon-title">Sources &amp; methods</h2>
+        <div class="colophon__grid">
+          <div class="colophon__col">
+            <h3>On the numbers</h3>
+            <ul class="refs">
+              <li><a href="https://math.libretexts.org/Bookshelves/Applied_Mathematics/Mathematical_Biology_(Chasnov)/02%3A_Age-structured_Populations/2.03%3A_The_Fibonacci_Numbers_in_a_Sunflower" rel="noopener">Chasnov, J. — <i>The Fibonacci Numbers in a Sunflower</i> (LibreTexts, Mathematical Biology)</a></li>
+              <li><a href="https://www.algorithmicbotany.org/papers/abop/abop-ch4.pdf" rel="noopener">Prusinkiewicz &amp; Hanan — <i>The Algorithmic Beauty of Plants</i>, ch. 4: Phyllotaxis (Vogel's model)</a></li>
+              <li><a href="https://pbsociety.org.pl/journals/index.php/asbp/article/view/asbp.2015.007" rel="noopener">Okabe et&nbsp;al. (2015) — florets of <i>Helianthus annuus</i> hold the golden angle to ~0.001°</a></li>
+              <li><a href="https://www.cell.com/current-biology/fulltext/S0960-9822(17)30635-8" rel="noopener"><i>Phyllotaxis</i> — Current Biology primer (2017)</a></li>
+            </ul>
+          </div>
+          <div class="colophon__col">
+            <h3>On the grammar</h3>
+            <ul class="refs">
+              <li><a href="https://doi.org/10.1016/j.jtbi.2025.112142" rel="noopener">Lindenmayer, A. (1968) — <i>Mathematical models for cellular interaction in development</i></a></li>
+              <li><a href="https://algorithmicbotany.cpsc.ucalgary.ca/papers/sigcourse.2003/2-1-lsystems.pdf" rel="noopener">Prusinkiewicz — <i>L-systems: from the Theory to Visual Models of Plants</i></a></li>
+            </ul>
+            <h3>On the patterns</h3>
+            <ul class="refs">
+              <li><a href="https://royalsocietypublishing.org/doi/10.1098/rstb.1952.0012" rel="noopener">Turing, A. (1952) — <i>The Chemical Basis of Morphogenesis</i></a></li>
+              <li><a href="https://www.science.org/doi/10.1126/science.261.5118.189" rel="noopener">Pearson, J. (1993) — <i>Complex Patterns in a Simple System</i> (Gray–Scott)</a></li>
+            </ul>
+            <h3>Made with</h3>
+            <p class="colophon__made">Plain HTML, CSS &amp; JavaScript — no frameworks.
+              Every picture on this page is drawn live on a canvas from the formulas above.
+              Set in <i>Fraunces</i> &amp; <i>IBM Plex Mono</i>.</p>
+          </div>
+        </div>
+        <p class="colophon__sign">
+          <span class="colophon__sign-mark" aria-hidden="true">✦</span>
+          Grown, not built. <span class="colophon__year">MMXXVI</span>
+        </p>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- sound toggle (opt-in) -->
+  <button class="sound" id="soundToggle" type="button" aria-pressed="false"
+    aria-label="Turn the generative score on">
+    <svg class="sound__icon sound__icon--off" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M11 5 6 9H3v6h3l5 4V5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <svg class="sound__icon sound__icon--on" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M11 5 6 9H3v6h3l5 4V5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <span class="sound__label">sound</span>
+  </button>
+
+  <script src="js/audio.js"></script>
+  <script src="js/phyllotaxis.js"></script>
+  <script src="js/lsystem.js"></script>
+  <script src="js/turing.js"></script>
+  <script src="js/sphere.js"></script>
+  <script src="js/dla.js"></script>
+  <script src="js/garden.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
