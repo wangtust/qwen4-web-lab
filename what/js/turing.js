@@ -11,7 +11,10 @@
 (function (global) {
   "use strict";
 
-  var Du = 0.2097, Dv = 0.105, dt = 1.0;
+  // Diffusion coefficients in the canonical Gray–Scott scaling (Karl Sims'
+  // reference implementation uses the same pair with this stencil): the
+  // inhibitor u spreads about twice as fast as the activator v.
+  var Du = 1.0, Dv = 0.5, dt = 1.0;
 
   // Presets explored in the "pattern" observation. (f = feed, k = kill)
   var PRESETS = {
@@ -132,7 +135,7 @@
     if (!p) return;
     this.f = p.f; this.k = p.k;
     this.seed();
-    this.runTo(this._reduced ? 900 : 240);
+    this.runTo(this._reduced ? 900 : 400);
     this.render();
   };
   Turing.prototype.setF = function (f) { this.f = f; };

@@ -96,7 +96,8 @@
         <p>
           Choose it well — and they pack perfectly, with no seed ever sitting directly
           behind another. The well-chosen angle is the <strong>golden angle</strong>,
-          360° divided by the square of the golden ratio:
+          360° divided by the square of the golden ratio — and because φ² = φ + 1,
+          the same angle can be written with φ alone, 360°·(2 − φ):
         </p>
         <p class="formula formula--display" aria-label="alpha equals 360 degrees over phi squared, approximately 137.508 degrees">
           α = 360° / φ² ≈ 137.508°
@@ -106,6 +107,11 @@
           fraction. An angle built from it can never quite repeat, so the seeds keep
           missing each other and fill the disc evenly. Drag the dial away from golden and
           watch the order collapse; bring it back and the spirals snap into place.
+        </p>
+        <p>
+          Real sunflowers hold the angle uncannily well: on well-grown heads the divergence
+          is fixed to about one thousandth of a degree — one large head measured
+          137.507 ± 0.001° (Okabe, 2015).
         </p>
 
         <div class="control" role="group" aria-label="Divergence angle controls">
@@ -168,9 +174,18 @@
           neighbouring numbers from the Fibonacci sequence.
         </p>
         <p>
-          21 and 34. Or 34 and 55. Or 55 and 89 on a giant head. This is no coincidence: the
-          fractions that best approximate the golden angle are built from Fibonacci numbers, so
-          the spirals the eye can trace come in Fibonacci pairs.
+          21 and 34. Or 34 and 55. Or 55 and 89 on a giant head — on the largest heads
+          the counts reach 377 and 987 (Okabe, 2015). This is no coincidence: the
+          fractions that best approximate the golden angle are built from Fibonacci
+          numbers, so the spirals the eye can trace come in Fibonacci pairs.
+        </p>
+        <p>
+          The reason sits in φ's continued fraction —
+          1/φ&nbsp;=&nbsp;1/(1&nbsp;+&nbsp;1/(1&nbsp;+&nbsp;1/(1&nbsp;+&nbsp;…))) —
+          the slowest-converging of all such expansions. Every good rational guess at
+          the golden angle is therefore built from Fibonacci numbers — 5/13, 8/21,
+          13/34, 21/55… — and the spiral counts that snap into view on a real head
+          are pulled from the same sequence.
         </p>
 
         <ol class="fib" id="fibList" aria-label="The Fibonacci sequence">
@@ -352,14 +367,14 @@ F → FF</textarea>
           labyrinths.
         </p>
         <p>
-          This is the <strong>Gray–Scott</strong> model: an activator <i>V</i> that
-          feeds on itself, and an inhibitor <i>U</i> that spreads faster and restrains
+          This is the <strong>Gray–Scott</strong> model: an activator <i>v</i> that
+          feeds on itself, and an inhibitor <i>u</i> that spreads faster and restrains
           it. Tune the feed <i>f</i> and the kill rate <i>k</i> and the chemistry slides
           between waves, spots, stripes and coral.
         </p>
         <p class="formula formula--stack" aria-label="the Gray-Scott reaction-diffusion equations">
           ∂u/∂t = D<sub>u</sub>∇²u − uv² + f(1−u)<br />
-          ∂v/t = D<sub>v</sub>∇²v + uv² − (f+k)v
+          ∂v/∂t = D<sub>v</sub>∇²v + uv² − (f+k)v
         </p>
 
         <div class="control" role="group" aria-label="Reaction-diffusion controls">
@@ -425,6 +440,15 @@ F → FF</textarea>
           domes, pinecones, pineapples and artichokes, and a trick physicists borrow to
           scatter points uniformly on a sphere. Drag the specimen to turn it in your hand.
         </p>
+        <p class="formula formula--display" aria-label="theta n equals n times the golden angle; z n equals one minus two times n plus one half, over N">
+          θ<sub>n</sub> = n · 137.508°, &nbsp; z<sub>n</sub> = 1 − 2(n + ½)/N
+        </p>
+        <p>
+          Turn the golden angle, and step down by equal heights — and equal steps in
+          <i>z</i> cut equal areas on a sphere, Archimedes' own theorem — so every seed
+          claims the same patch of surface, pole to pole. The cones of a Norway spruce
+          and the rinds of pineapples pack at this same 137.5°.
+        </p>
 
         <div class="control" role="group" aria-label="Sphere controls">
           <div class="control__row">
@@ -440,14 +464,14 @@ F → FF</textarea>
               spin
             </button>
           </div>
-          <p class="control__hint">drag the specimen to rotate — the golden angle does the rest.</p>
+          <p class="control__hint">drag the specimen to rotate — or focus it and steer with the arrow keys. The golden angle does the rest.</p>
         </div>
       </div>
 
       <figure class="observation__plate">
         <div class="scope" data-scope>
-          <canvas id="sphereCanvas" role="img"
-            aria-label="A rotatable sphere covered evenly in luminous seeds by the golden angle."></canvas>
+          <canvas id="sphereCanvas" role="img" tabindex="0"
+            aria-label="A rotatable sphere covered evenly in luminous seeds by the golden angle. Drag to turn it, or focus it and steer with the arrow keys."></canvas>
           <div class="scope__meta" aria-hidden="true">
             <span>fibonacci lattice</span>
             <span id="sphereMeta">1,200 seeds</span>
@@ -475,9 +499,9 @@ F → FF</textarea>
         </p>
         <p>
           This is <strong>diffusion-limited aggregation</strong>, Witten and Sander's 1981
-          model of matter accreting when diffusion is the slow step. The same randomness
-          shapes lightning, corrosion and mineral dendrites. Watch one grow, particle
-          by particle.
+          model of matter accreting when diffusion is the slow step. Corrosion fronts,
+          electrodeposits and mineral dendrites all grow by the same rule; lightning
+          branches by a close cousin of it. Watch one grow, particle by particle.
         </p>
 
         <div class="control" role="group" aria-label="Aggregation controls">
@@ -585,7 +609,7 @@ F → FF</textarea>
         <ol class="timeline">
           <li class="timeline__item"><span class="timeline__year">1754</span><div class="timeline__body"><h3>Bonnet</h3><p>Charles Bonnet's first serious account of leaf arrangement names the genetic spiral.</p></div></li>
           <li class="timeline__item"><span class="timeline__year">1830</span><div class="timeline__body"><h3>Schimper</h3><p>Introduces the divergence angle and parastichy; notices ratios of Fibonacci terms.</p></div></li>
-          <li class="timeline__item"><span class="timeline__year">1835</span><div class="timeline__body"><h3>Braun</h3><p>Counts Fibonacci parastichies on pinecones — the golden section enters botany.</p></div></li>
+          <li class="timeline__item"><span class="timeline__year">1831</span><div class="timeline__body"><h3>Braun</h3><p>Counts Fibonacci parastichies on pinecones — the golden section enters botany.</p></div></li>
           <li class="timeline__item"><span class="timeline__year">1837</span><div class="timeline__body"><h3>Bravais &amp; Bravais</h3><p>A lattice on a cylinder; the divergence is irrational, near 137.5°.</p></div></li>
           <li class="timeline__item"><span class="timeline__year">1868</span><div class="timeline__body"><h3>Hofmeister</h3><p>New primordia appear in the largest gap left by their predecessors.</p></div></li>
           <li class="timeline__item"><span class="timeline__year">1907</span><div class="timeline__body"><h3>van Iterson</h3><p>Close packing of primordia on a cylinder yields the phyllotaxis phase diagram.</p></div></li>
@@ -620,21 +644,23 @@ F → FF</textarea>
             <h3>On the numbers</h3>
             <ul class="refs">
               <li><a href="https://math.libretexts.org/Bookshelves/Applied_Mathematics/Mathematical_Biology_(Chasnov)/02%3A_Age-structured_Populations/2.03%3A_The_Fibonacci_Numbers_in_a_Sunflower" rel="noopener">Chasnov, J. — <i>The Fibonacci Numbers in a Sunflower</i> (LibreTexts, Mathematical Biology)</a></li>
-              <li><a href="https://www.algorithmicbotany.org/papers/abop/abop-ch4.pdf" rel="noopener">Prusinkiewicz &amp; Hanan — <i>The Algorithmic Beauty of Plants</i>, ch. 4: Phyllotaxis (Vogel's model)</a></li>
-              <li><a href="https://pbsociety.org.pl/journals/index.php/asbp/article/view/asbp.2015.007" rel="noopener">Okabe et&nbsp;al. (2015) — florets of <i>Helianthus annuus</i> hold the golden angle to ~0.001°</a></li>
-              <li><a href="https://www.cell.com/current-biology/fulltext/S0960-9822(17)30635-8" rel="noopener"><i>Phyllotaxis</i> — Current Biology primer (2017)</a></li>
+              <li><a href="https://www.algorithmicbotany.org/papers/abop/abop-ch4.pdf" rel="noopener">Prusinkiewicz, Lindenmayer, Hammel &amp; Hanan (1990) — <i>The Algorithmic Beauty of Plants</i>, ch. 4: Phyllotaxis (Vogel's model)</a></li>
+              <li><a href="https://doi.org/10.5586/asbp.2015.007" rel="noopener">Okabe, T. (2015) — <i>Extraordinary accuracy in floret position of Helianthus annuus</i>: florets of the sunflower hold the golden angle to ~0.001°</a></li>
+              <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4607949/" rel="noopener">Okabe, T. (2015) — <i>Biophysical optimality of the golden angle in phyllotaxis</i> (open access; 137.5° across spruce cones, pineapples, sunflowers)</a></li>
+              <li><a href="https://doi.org/10.1016/j.cub.2017.05.069" rel="noopener">Kuhlemeier, C. (2017) — <i>Phyllotaxis</i>, Current Biology primer</a></li>
             </ul>
           </div>
           <div class="colophon__col">
             <h3>On the grammar</h3>
             <ul class="refs">
-              <li><a href="https://doi.org/10.1016/j.jtbi.2025.112142" rel="noopener">Lindenmayer, A. (1968) — <i>Mathematical models for cellular interaction in development</i></a></li>
+              <li><a href="https://doi.org/10.1016/0022-5193(68)90079-9" rel="noopener">Lindenmayer, A. (1968) — <i>Mathematical models for cellular interaction in development</i>, Parts I &amp; II</a></li>
               <li><a href="https://algorithmicbotany.cpsc.ucalgary.ca/papers/sigcourse.2003/2-1-lsystems.pdf" rel="noopener">Prusinkiewicz — <i>L-systems: from the Theory to Visual Models of Plants</i></a></li>
             </ul>
             <h3>On the patterns</h3>
             <ul class="refs">
               <li><a href="https://royalsocietypublishing.org/doi/10.1098/rstb.1952.0012" rel="noopener">Turing, A. (1952) — <i>The Chemical Basis of Morphogenesis</i></a></li>
               <li><a href="https://www.science.org/doi/10.1126/science.261.5118.189" rel="noopener">Pearson, J. (1993) — <i>Complex Patterns in a Simple System</i> (Gray–Scott)</a></li>
+              <li><a href="https://www.karlsims.com/rd.html" rel="noopener">Karl Sims — <i>Reaction–Diffusion Tutorial</i> (the Gray–Scott parameter map behind the presets)</a></li>
             </ul>
             <h3>Made with</h3>
             <p class="colophon__made">Plain HTML, CSS &amp; JavaScript — no frameworks.

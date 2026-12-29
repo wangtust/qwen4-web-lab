@@ -91,7 +91,7 @@
       self.rotY += dx * 0.006;
       self.rotX += dy * 0.006;
       self.rotX = Math.max(-1.3, Math.min(1.3, self.rotX));
-      if (self._reduced) self.render();
+      if (self._reduced || !self.autoRotate) self.render();
     });
     var up = function (e) {
       self.dragging = false;
@@ -99,9 +99,24 @@
       if (c.hasPointerCapture && c.hasPointerCapture(e.pointerId)) {
         c.releasePointerCapture(e.pointerId);
       }
+      self.render();
     };
     c.addEventListener("pointerup", up);
     c.addEventListener("pointercancel", up);
+
+    // Keyboard steering for anyone who cannot drag: focus the specimen and
+    // use the arrow keys.
+    c.addEventListener("keydown", function (e) {
+      var d = 0.09, handled = true;
+      if (e.key === "ArrowLeft") self.rotY -= d;
+      else if (e.key === "ArrowRight") self.rotY += d;
+      else if (e.key === "ArrowUp") self.rotX = Math.max(-1.3, self.rotX - d);
+      else if (e.key === "ArrowDown") self.rotX = Math.min(1.3, self.rotX + d);
+      else handled = false;
+      if (!handled) return;
+      e.preventDefault();
+      if (self._reduced || !self.autoRotate) self.render();
+    });
   };
 
   Sphere.prototype.setCount = function (n) {
@@ -112,6 +127,16 @@
   Sphere.prototype.setSpin = function (on) {
     this.autoRotate = on;
     if (on && !this._reduced) this._loop();
+  };
+
+  // Pause/resume with visibility so an off-screen specimen costs nothing.
+  Sphere.prototype.setVisible = function (visible) {
+    this._visible = visible !== false;
+    if (!this._visible) {
+      if (this._raf) { cancelAnimationFrame(this._raf); this._raf = null; }
+    } else if (!this._reduced && !this._raf) {
+      this._loop();
+    }
   };
 
   Sphere.prototype._resize = function () {
@@ -129,10 +154,15 @@
     if (this._raf) return;
     var self = this;
     var tick = function () {
+      if (self._visible === false) { self._raf = null; return; }
+      var moving = false;
       if (!self.dragging && self.autoRotate && !self._reduced) {
         self.rotY += self.spin;
-        self.render();
+        moving = true;
       }
+      // render while spinning, and also while dragging (the loop is the
+      // only renderer when spin is on)
+      if (moving || self.dragging) self.render();
       self._raf = requestAnimationFrame(tick);
     };
     this._raf = requestAnimationFrame(tick);

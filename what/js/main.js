@@ -138,12 +138,6 @@
   var fibItems = $$("#fibList li");
   var fibValues = fibItems.map(function (li) { return parseInt(li.textContent, 10); });
 
-  function litFib(value, cls) {
-    fibItems.forEach(function (li, i) {
-      li.classList.remove("is-lit", "is-lit-b");
-      if (fibValues[i] === value) li.classList.add(cls);
-    });
-  }
   function updateSpirals() {
     var a = parseInt(selA.value, 10), b = parseInt(selB.value, 10);
     spiralSystem.setSpirals({ a: a, b: b, showA: showA.checked, showB: showB.checked });
@@ -152,7 +146,7 @@
     // Light the Fibonacci strip (A is gold, B is green — match the swatches).
     fibItems.forEach(function (li) { li.classList.remove("is-lit", "is-lit-b"); });
     if (showA.checked) litFibValue(a, "is-lit-b");
-    if (showB.checked) litFibValue(b, "is-lit");
+    if (showB.checked && !(b === a && showA.checked)) litFibValue(b, "is-lit");
   }
   function litFibValue(value, cls) {
     // Light the first unlit occurrence so 34 & 21 can glow together.
@@ -402,7 +396,7 @@
   });
   $("#reseed").addEventListener("click", function () {
     turing.seed();
-    turing.runTo(reduced ? 900 : 240);
+    turing.runTo(reduced ? 900 : 400);
     turing.render();
   });
 
@@ -461,6 +455,17 @@
     spinToggle.setAttribute("aria-pressed", on ? "true" : "false");
     sphere.setSpin(on);
   });
+
+  /* --- pause the always-moving specimens while they are off screen ------- */
+  function gateVisibility(canvas, specimen) {
+    if (!("IntersectionObserver" in window)) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { specimen.setVisible(en.isIntersecting); });
+    }, { threshold: 0.02 });
+    io.observe(canvas);
+  }
+  gateVisibility(heroCanvas, hero);
+  gateVisibility(sphereCanvas, sphere);
 
   /* ======================================================================
      OBSERVATION 06 — diffusion-limited aggregation

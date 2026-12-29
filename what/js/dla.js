@@ -175,13 +175,12 @@
     if (this._raf) return;
     var self = this;
     var tick = function () {
-      if (!self.full) {
-        for (var s = 0; s < Math.max(1, Math.round(self.stepsPerFrame)); s++) {
-          for (var i = 0; i < self.walkers; i++) self._stepOne(i);
-          if (self.count >= self.maxParticles) { self.full = true; break; }
-        }
-        self.render();
+      if (self.full) { self._raf = null; return; }   // grown full — rest
+      for (var s = 0; s < Math.max(1, Math.round(self.stepsPerFrame)); s++) {
+        for (var i = 0; i < self.walkers; i++) self._stepOne(i);
+        if (self.count >= self.maxParticles) { self.full = true; break; }
       }
+      self.render();
       self._raf = requestAnimationFrame(tick);
     };
     this._raf = requestAnimationFrame(tick);
@@ -191,7 +190,12 @@
     this._raf = null;
   };
   DLA.prototype.setSpeed = function (steps) { this.stepsPerFrame = steps; };
-  DLA.prototype.reseed = function () { this.reset(); this.render(); };
+  DLA.prototype.reseed = function () {
+    this.reset();
+    if (this._reduced) this.grow(600);   // show a finished aggregate at once
+    this.render();
+    if (!this._reduced && !this._raf) this.start();
+  };
   DLA.prototype.destroy = function () {
     this.stop();
     if (this._ro) this._ro.disconnect();

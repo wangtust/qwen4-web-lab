@@ -143,6 +143,7 @@
   Phyllotaxis.prototype._loop = function () {
     var self = this;
     var tick = function () {
+      if (self._visible === false) { self._raf = null; return; }
       self.rotation += self.rotateSpeed;
       // ease parallax toward its target
       self.parallax.x += (self.parallax.tx - self.parallax.x) * 0.06;
@@ -158,6 +159,20 @@
     this.parallax.tx = nx * 14;
     this.parallax.ty = ny * 14;
     if (this._reduced) { this.parallax.x = this.parallax.tx; this.parallax.y = this.parallax.ty; }
+  };
+
+  // Pause/resume the animation loop while the canvas is off screen, so a
+  // scrolling reader is not paying for a spinning head they cannot see.
+  Phyllotaxis.prototype.setVisible = function (visible) {
+    this._visible = visible !== false;
+    if (!this._visible) {
+      if (this._raf) { cancelAnimationFrame(this._raf); this._raf = null; }
+    } else {
+      // finish any growth that was interrupted while hidden
+      if (this.progress < 1 && this._growDur) this.progress = 1;
+      this.render();
+      if (this.autoRotate && !this._reduced && !this._raf) this._loop();
+    }
   };
 
   Phyllotaxis.prototype.render = function () {

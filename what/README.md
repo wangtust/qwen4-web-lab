@@ -13,7 +13,7 @@ Built as a small love letter to the numbers hidden in plants.
 
 ## What's inside
 
-Three observations, each with a live specimen you can manipulate:
+Six observations, each with a live specimen you can manipulate:
 
 **01 · The golden angle.** Seed *n* of a sunflower head sits at angle *n·α* and
 radius *c·√n* (Vogel's model). Slide α away from the golden angle ≈ 137.508° and
@@ -101,9 +101,12 @@ js/main.js          wiring: controls, index, sound, save, reveal
 ## Sources
 
 - Chasnov, J. — *The Fibonacci Numbers in a Sunflower* (LibreTexts)
-- Prusinkiewicz & Hanan — *The Algorithmic Beauty of Plants*, ch. 4 (Vogel)
-- Okabe et al. (2015) — floret placement accuracy in *Helianthus annuus*
-- Lindenmayer, A. (1968) — *Mathematical models for cellular interaction*
+- Prusinkiewicz, Lindenmayer, Hammel & Hanan — *The Algorithmic Beauty of Plants* (1990), ch. 4: Phyllotaxis (Vogel's model)
+- Okabe, T. (2015) — *Extraordinary accuracy in floret position of Helianthus annuus* (golden angle held to ~0.001°)
+- Okabe, T. (2015) — *Biophysical optimality of the golden angle in phyllotaxis* (137.5° across species)
+- Kuhlemeier, C. (2017) — *Phyllotaxis* (Current Biology primer)
+- Lindenmayer, A. (1968) — *Mathematical models for cellular interaction in development*, Parts I & II
 - Prusinkiewicz — *L-systems: from the Theory to Visual Models of Plants*
+- Turing, A. (1952) — *The Chemical Basis of Morphogenesis*; Pearson, J. (1993) — *Complex Patterns in a Simple System*; Karl Sims — *Reaction–Diffusion Tutorial* (Gray–Scott presets)
 
 *Grown, not built.*
