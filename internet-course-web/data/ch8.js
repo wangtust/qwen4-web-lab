@@ -98,7 +98,7 @@ window.COURSE_DATA.ch8 = {
       ],
       sources: [
         { name: "BEP 3", url: "https://www.bittorrent.org/beps/bep_0003.html", note: "BT 协议规范（种子/tracker/分片/消息）" },
-        { name: "Napster 历史与版权案（MetaV v. Napster 背景）", url: "https://www.eff.org/cases/mpaa-v-napster", note: "集中式索引法律责任的判例背景（扩展阅读）" },
+        { name: "Napster 版权案档案（A&M Records, Inc. v. Napster, Inc.，第九巡回 2001）", url: "https://www.eff.org/cases/napster-cases-archive-ip-file-sharing", note: "集中式索引法律责任的判例背景（EFF 案例档案，扩展阅读）" },
       ],
       glossary: [
         { term: "种子文件", en: ".torrent", def: "含 tracker 信息与分片索引+Hash 的元数据文件。" },

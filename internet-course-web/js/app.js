@@ -65,6 +65,7 @@ CW.app = (function () {
       { href: "#/labs", label: "课堂实验", key: "labs" },
       { href: "#/glossary", label: "术语索引", key: "glossary" },
       { href: "#/search", label: "全文搜索", key: "search" },
+      { href: "#/bookmarks", label: "我的收藏" + (state.bookmarks.length ? "（" + state.bookmarks.length + "）" : ""), key: "bookmarks" },
     ];
     const cur = (current && current.view) || "";
     let html = `<div class="brand">
@@ -114,7 +115,7 @@ CW.app = (function () {
     <div class="nav-sec"><span class="nav-label">学习进度</span>
       <div style="padding:0 10px;font-size:13px;color:var(--muted)">
         已学节数 <b style="color:var(--accent-deep)">${pagesRead()}</b> / ${totalSections()}<br>
-        收藏 <b style="color:var(--accent-deep)">${state.bookmarks.length}</b> 条
+        收藏 <a href="#/bookmarks" style="color:var(--accent-deep)"><b>${state.bookmarks.length}</b> 条 →</a>
       </div>
     </div>`;
     return html;
@@ -186,6 +187,7 @@ CW.app = (function () {
     if (route.startsWith("#/case")) return "贯穿案例";
     if (route.startsWith("#/glossary")) return "术语索引";
     if (route.startsWith("#/search")) return "全文搜索";
+    if (route.startsWith("#/bookmarks")) return "我的收藏";
     return "首页";
   }
 
@@ -468,6 +470,44 @@ CW.app = (function () {
     }).join("");
   }
 
+  /* ---------- 页面：我的收藏 ---------- */
+  function pageBookmarks() {
+    const items = [];
+    state.bookmarks.forEach(key => {
+      const [cid, sid] = String(key).split("/");
+      const c = D()[cid];
+      const s = c && secById(c, sid);
+      if (s) items.push({ c, s, key }); // 数据中已不存在的收藏项不展示
+    });
+    let html = crumbs([{ label: "首页", href: "#/" }, { label: "我的收藏" }]) + `
+    <header class="page-head"><span class="ph-kicker">${items.length} 条收藏 · 仅保存在本机浏览器</span>
+      <h1 tabindex="-1">我的收藏</h1>
+      <p class="ph-tagline">收藏过的节集中在这里：点标题直达，点「移除收藏」取消。在任意节页点「☆ 收藏本节」即可加入。</p></header>`;
+    if (!items.length) {
+      html += `<div class="empty">还没有收藏。打开任意一节（如 <a href="#/ch2/s2">第 2 章 · 子网划分、VLSM 与 CIDR</a>），点「☆ 收藏本节」试试。</div>`;
+    } else {
+      const byCh = {};
+      items.forEach(it => { (byCh[it.c.num] = byCh[it.c.num] || { c: it.c, items: [] }).items.push(it); });
+      html += Object.keys(byCh).sort((a, b) => a - b).map(k => {
+        const { c, items: its } = byCh[k];
+        return `<div class="gloss-ch"><h2>第 ${c.num} 章 ${esc(c.title)}</h2><ul class="bm-list">${its.map(it => `
+          <li class="bm-item">
+            <a class="bm-title" href="#/ch${c.num}/${it.s.id}">${esc(it.s.title)}</a>
+            <span class="bm-sum">${esc(it.s.summary)}</span>
+            <button type="button" class="bm-btn bm-remove" data-bm="${esc(it.key)}" aria-label="取消收藏：${esc(it.s.title)}">☆ 移除收藏</button>
+          </li>`).join("")}</ul></div>`;
+      }).join("");
+    }
+    return { html, crumb: "我的收藏", after: () => {
+      document.querySelectorAll("[data-bm]").forEach(btn => btn.addEventListener("click", () => {
+        const i = state.bookmarks.indexOf(btn.dataset.bm);
+        if (i >= 0) state.bookmarks.splice(i, 1);
+        save();
+        render(); // 整页重渲染，同步侧栏计数
+      }));
+    } };
+  }
+
   /* ---------- 页面：搜索 ---------- */
   let searchIndex = null;
   function buildIndex() {
@@ -489,12 +529,17 @@ CW.app = (function () {
       });
       (c.quiz || []).forEach(q => push({ route: "#/ch" + c.num + "/quiz", kind: "自测", title: "自测题：" + q.question.replace(/\*\*/g, "").slice(0, 40), text: q.question + " " + (q.options || []).join(" ") }));
     });
+    // 实验也纳入索引（按所属章归组）
+    Object.values(CW.labs || {}).forEach(l => {
+      const c = chByNum(l.chapter);
+      if (c) searchIndex.push({ ch: c, route: "#/labs/" + l.id, kind: "实验", title: "实验：" + l.title, text: l.summary + " " + (l.note || "") });
+    });
     return searchIndex;
   }
   function pageSearch(q) {
     let html = crumbs([{ label: "首页", href: "#/" }, { label: "全文搜索" }]) + `
     <header class="page-head"><h1 tabindex="-1">全文搜索</h1>
-      <p class="ph-tagline">在全部章节正文、术语与自测题中查找。</p></header>
+      <p class="ph-tagline">在全部章节正文、术语、自测题与课堂实验中查找。</p></header>
     <div class="search-box"><input id="search-input" type="search" value="${esc(q || "")}" placeholder="输入关键字，如：CIDR、三次握手、PIM-SM…" aria-label="搜索关键字">
       <button class="btn btn-primary" id="search-go" type="button">搜索</button></div>
     <div id="search-results">${q ? searchBody(q) : ""}</div>`;
@@ -560,6 +605,7 @@ CW.app = (function () {
     if (!parts.length) { out = pageHome(); current = { view: "home" }; }
     else if (parts[0] === "case") { out = pageCase(); current = { view: "case" }; }
     else if (parts[0] === "glossary") { out = pageGlossary(); current = { view: "glossary" }; }
+    else if (parts[0] === "bookmarks") { out = pageBookmarks(); current = { view: "bookmarks" }; }
     else if (parts[0] === "labs") {
       if (parts[1]) { out = pageLab(parts[1]); current = { view: "labs", chNum: CW.labs[parts[1]] ? CW.labs[parts[1]].chapter : null }; }
       else { out = pageLabs(); current = { view: "labs" }; }

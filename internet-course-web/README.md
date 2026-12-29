@@ -5,20 +5,19 @@
 ## 启动方法（本地预览）
 
 ```bash
-cd course-web
+cd internet-course-web
 python3 -m http.server 8899 --bind 127.0.0.1
 # 浏览器打开 http://127.0.0.1:8899/
 ```
 
-- 当前会话中该服务已在后台运行（端口 8899，仅绑定 127.0.0.1，不发布公网）。
-- 也可用任意静态服务器（`python3 -m http.server`、`npx serve` 等）指向 `course-web/` 目录。
+- 也可用任意静态服务器（`python3 -m http.server`、`npx serve` 等）指向本项目目录。
 - **直接双击 `index.html`（file:// 协议）亦可运行**：所有脚本为经典 `<script>` 加载、无 fetch/模块依赖。
 - 学习进度、收藏、测验成绩保存在浏览器 localStorage（键 `cw.v1.state`），不上传任何数据。
 
 ## 目录结构
 
 ```
-course-web/
+internet-course-web/
 ├── index.html            # 应用外壳（hash 路由）
 ├── css/style.css         # 设计系统：深蓝墨色/浅底/青色强调，教材风格
 ├── data/                 # 内容数据（与界面分离）
@@ -31,6 +30,7 @@ course-web/
 │   └── labs/             #   五个交互实验（仅浏览器内模拟）
 │       ├── labui.js subnet.js lpm.js dijkstra.js pim.js ipv6addr.js
 ├── tools/validate.mjs    # 数据契约校验（语法/schema/链接/答案/页码/实验注册）
+├── tools/check-links.mjs # 外部来源链接可达性检查（可选联网，--offline 跳过）
 ├── notes/
 │   ├── verify.md         # 来源核对记录（RFC 状态、链接可达性、缺口）
 │   ├── content-index/    # 各章内容索引（主题-页码映射、缺口）
@@ -54,12 +54,14 @@ course-web/
 - **内容索引**：`notes/content-index/ch1–ch8.md` 齐备（主题-页码映射、空页/仅标题图页/目录过渡页分类、网站节对照与缺口审计）。
 - **动画原理图（28 幅）**：`js/animkit.js` 提供分步揭示/报文运动/曲线描边/逐步字幕/重播按钮的动画图引擎（时序图、拓扑报文、曲线、指纹环、令牌桶五类生成器 + 自定义 SVG 块）；覆盖逐层封装、分组交换、ARP、tracert/TTL、三次握手、TCP 滑动窗口、拥塞窗口、PQ/WFQ 队列调度、DNS 迭代、DHCP DORA、RIP 计数到无穷、IPv4 分片与重组、OSPF 邻接→LSDB→SPF→转发表串接、BGP 三 AS 通告/防环/改路/撤回、IGMP、PIM-SM 建树、组播 IP→MAC 多对一映射、代理发现与注册（含失败分支）、隧道封装、三角路由、令牌桶、整形 vs 监管同突发对照、WRED、路由首部改写、IPv6 主机上线时序（含失败分支）、BitTorrent 分片交换、Chord 跳转、UDP 打洞等核心机制；遵循 `prefers-reduced-motion`（直接呈现终态）。
 - **全文搜索 / 术语索引**：中文子串匹配、标题加权、摘录高亮；术语按章分组、可过滤、回链出处。
+- **收藏管理**：节页「☆ 收藏本节」一键收藏/取消；「我的收藏」页（`#/bookmarks`）按章汇总、直达与移除；侧栏实时显示条数。收藏与进度仅存本机 localStorage。
 - **无障碍**：跳转链接、可见焦点、`/` 聚焦搜索、Esc 关抽屉、aria-current/role、对比度达标、`prefers-reduced-motion` 适配。
 
 ## 校验与测试方法
 
 ```bash
 node tools/validate.mjs     # 数据契约校验（当前：0 错误 0 警告）
+node tools/check-links.mjs  # 外部来源链接可达性（联网；403/反爬记为“无法核实”，404/超时记为坏链）
 ```
 
 - Playwright（Chromium）遍历 **39 条路由**（8 章概览+节页+测验、5 实验、案例/术语/搜索/404）控制台 **0 错误**；
