@@ -48,7 +48,9 @@
           <li><a href="#ipo">IPO 与一级市场</a></li>
           <li><a href="#secondary">二级市场与交易所</a></li>
           <li><a href="#orderbook">订单与撮合</a></li>
+          <li><a href="#makers">做市商与流动性</a></li>
           <li><a href="#index">指数</a></li>
+          <li><a href="#rebalance">指数编制与再平衡</a></li>
           <li><a href="#dividend">分红与除息</a></li>
           <li><a href="#valuation">估值与总回报</a></li>
           <li><a href="#risk">波动与风险</a></li>
@@ -69,7 +71,7 @@
         <section id="ipo" class="section">
           <h2>IPO 与一级市场</h2>
           <div class="prose">
-            <p><strong>一级市场</strong>是"新证券发行"的市场：公司（承销商协助）把股票首次卖给投资者，募集的资金<strong>流入公司</strong>。IPO 是其中最重要的一环。发行价由询价与簿记建档决定，上市首日 secondary market 才开始给它连续定价。</p>
+            <p><strong>一级市场</strong>是"新证券发行"的市场：公司（承销商协助）把股票首次卖给投资者，募集的资金<strong>流入公司</strong>。IPO 是其中最重要的一环。发行价由询价与簿记建档决定，上市首日二级市场才开始给它连续定价。</p>
             <p>不同辖区的发行制度不同：美国以 SEC 注册制为主（信息披露为核心）；中国经历从审批制、核准制到注册制的演进，2023 年起全面实行注册制<sup class="fn"><a href="#fn6">[6]</a></sup>。注册制下，监管机构不对企业投资价值作判断，而是把判断权交给市场，强调信息披露。</p>
             <div class="callout note">
               <div class="co-title">一级 vs 二级</div>
@@ -103,7 +105,25 @@
           </div>
 
           <div class="prose">
-            <p>注意：一笔较大的市价买单会逐级吃掉多个卖盘档位，<strong>成交均价（VWAP）高于最优卖价</strong>，这就是<strong>价格冲击</strong>（市场冲击成本）——订单越大、盘口越薄，冲击越大。真实市场还有更复杂的订单类型与算法，但核心逻辑与此一致。</p>
+            <p>注意：一笔较大的市价买单会逐级吃掉多个卖盘档位，<strong>成交均价（VWAP）高于最优卖价</strong>，这就是<strong>价格冲击</strong>（市场冲击成本）——订单越大、盘口越薄，冲击越大。真实市场还有更复杂的订单类型与算法，但核心逻辑与此一致。至于"是谁一直挂在盘口两边、等着与你成交"，见下一节。</p>
+          </div>
+        </section>
+
+        <section id="makers" class="section">
+          <h2>做市商与流动性</h2>
+          <div class="prose">
+            <p>盘口不会天然存在——总得有人愿意"随时买、随时卖"。<strong>做市商</strong>（market maker）就是这样一类参与者：他们同时报出买单与卖单（<strong>双边报价</strong>），从买卖价差中赚取收入，代价是持有库存、承担价格波动的风险。没有做市商，你的限价单可能长时间无人对手；有了他们，"随时可卖"才从口号变成现实。</p>
+            <p>不同交易所的做市安排不同，大致可分两类：</p>
+            <ul>
+              <li><strong>指定做市商模式（NYSE）</strong>：每只上市证券由专门的<strong>指定做市商</strong>（DMM，前身为"专家"）负责。DMM 不仅要持续双边报价，还要主持开盘与收盘竞价、在供需失衡时以自有资金和股票平抑波动、按"深度指引"在流动性不足时补充挂单。据 NYSE 统计，2019 年 DMM 平均贡献了 NYSE 上市证券约 17% 的<strong>新增流动性</strong>。<sup class="fn"><a href="#fn19">[19]</a></sup><sup class="fn"><a href="#fn20">[20]</a></sup></li>
+              <li><strong>多重做市商模式（Nasdaq 等电子市场）</strong>：同一证券由多家做市商同时报价，互相竞争，投资者（经由券商）获得最优报价；做市商用自营账户完成成交。<sup class="fn"><a href="#fn21">[21]</a></sup></li>
+            </ul>
+            <p>中国 A 股长期以竞价撮合为主，近年逐步引入做市元素：2026 年 7 月 6 日起施行的新版交易规则在<strong>创业板引入做市商制度</strong>——由专业机构对部分中小市值股票持续双边报价，以减少价格波动、增强市场内在稳定性（详见<a href="china.html#rules">中国专题</a>）。<sup class="fn"><a href="#fn22">[22]</a></sup></p>
+            <div class="callout note">
+              <div class="co-title">做市商不是"护盘者"</div>
+              <p>做市商赚的是价差与库存管理的钱，不是股价上涨的钱。波动骤增时，做市商可能放宽报价甚至撤出，流动性会迅速消失——1987 年结算拥堵、2010 年闪电崩盘都显示了这一点（见<a href="events/black-monday-1987.html">卷四</a>）。"有做市商"不等于"危机时一定有流动性"。</p>
+            </div>
+            <p>回到上面的模拟器：你看到的买一/卖一挂单，在真实市场里往往就来自做市商或普通限价单；而"成交均价为何高于最优卖价"，正是做市商承担即时性风险的定价体现。</p>
           </div>
         </section>
 
@@ -120,6 +140,27 @@
             <div class="callout note">
               <div class="co-title">价格指数 vs 全收益指数</div>
               <p>常见指数（如上证综指、标普 500）是<strong>价格指数</strong>，只反映股价变动、不含分红再投资；另有<strong>全收益指数</strong>把分红再投资计入。长期看，全收益口径显著高于价格指数——这正是下一节"价格 vs 总回报"的主题。</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="rebalance" class="section">
+          <h2>指数编制与再平衡</h2>
+          <div class="prose">
+            <p>"一篮子股票"听起来简单，但<strong>怎么编</strong>差别巨大。核心是三个问题：选哪些股票、各占多少权重、多久调整一次。</p>
+            <ul>
+              <li><strong>加权方式</strong>：最古老的是<strong>价格加权</strong>（道琼斯工业指数）——股价越高的股票影响越大，与公司名称、业务无关；现代主流是<strong>市值加权</strong>（标普 500、沪深 300）——公司越大权重越高；另有<strong>等权</strong>等变体。市值加权又分"总市值"与<strong>自由流通调整</strong>：标普 500 只计入公众可交易的流通份额，剔除大股东、管理层等战略性持股（通过 IWF 因子实现），使指数更"可投资"。<sup class="fn"><a href="#fn23">[23]</a></sup></li>
+              <li><strong>样本调整</strong>：市值加权指数里公司权重随股价漂移，需要定期"再平衡"股本与成分。</li>
+            </ul>
+            <p>两大指数的再平衡节奏不同：</p>
+            <ul>
+              <li><strong>标普 500</strong>：每季度（3/6/9/12 月第三个周五收盘后）更新股本与流通因子；但<strong>成分股的进出是"按需"发生</strong>的——1995 年以来约七成剔除由并购等公司事件触发，约九成成分变动并不发生在季度再平衡日，指数委员会还会考虑行业代表性。<sup class="fn"><a href="#fn24">[24]</a></sup></li>
+              <li><strong>沪深 300</strong>：每半年审核一次（5 月、11 月下旬），调整在 6 月和 12 月第二个星期五的下一交易日生效；每次调整数量一般不超过 10%，并设<strong>缓冲区</strong>（排名前 240 位的新样本优先进入、前 360 位的老样本优先保留）以降低换手；另设 15 只备选名单用于临时调整，大市值新股有"快速进入"规则。<sup class="fn"><a href="#fn25">[25]</a></sup></li>
+            </ul>
+            <p>再平衡不只是纸面数字：跟踪指数的基金必须尽量复制指数权重，因此<strong>再平衡日往往伴随集中的调仓交易</strong>，被戏称为市场的"季度仪式"；被动资金占比越高，这一效应越受关注。<sup class="fn"><a href="#fn26">[26]</a></sup>对投资者而言，这解释了两件事：为什么"指数点位"不等于你的真实回报（见<a href="#valuation">估值与总回报</a>），以及为什么指数基金费率与跟踪误差值得仔细比较。</p>
+            <div class="callout note">
+              <div class="co-title">一个常见误解</div>
+              <p>市值加权指数"自动"偏向大公司——股价涨得越多、权重越大，下跌时同样放大。这意味着指数基金天然带有"追涨"属性：景气行业的权重会在牛市里越滚越大，回调时同样被放大。这不是缺陷，而是规则使然；担心集中度的投资者可以关注等权重或基本面加权等变体指数。</p>
             </div>
           </div>
         </section>
@@ -221,6 +262,14 @@
             <li id="fn16">中国证券登记结算. <i>证券结算服务</i>. https://www.chinaclear.cn/zdjs/zqsfw/202604/09ae99d5203446948da112012c9b8c17.shtml （查阅 2026-12-24）。A 股交收周期 T+1。</li>
             <li id="fn17">HKEX. <i>Rules of the Exchange — Chapter 5 Trading（Rule 555）</i>. https://www.hkex.com.hk/-/media/HKEX-Market/Services/Rules-and-Forms-and-Fees/Rules/SEHK/Securities/Rules/Chap_5_eng.pdf （查阅 2026-12-24）；路透社. <i>Hong Kong to launch one-day settlement in second half of 2028</i>. https://www.reuters.com/world/asia-pacific/hong-kong-launch-one-day-settlement-second-half-2028-2026-10-16 （查阅 2026-12-24）。港股 T+2，计划 2028 年内转 T+1。</li>
             <li id="fn18">上海证券交易所. <i>上交所修订发布《上海证券交易所交易规则》</i>（2026-04-24）. https://www.sse.com.cn/aboutus/mediacenter/hotandd/c/c_20260424_10816474.shtml （查阅 2026-12-24）；投资资产库（整理交易所规则）. <i>A股四个板块交易规则对照</i>. https://www.assetlibrary.net/equities/a-share-boards-trading-rules-comparison （查阅 2026-12-24）。主板 10%/创业板科创板 20%/北交所 30%，ST 自 2026-07-06 起 10%。</li>
+            <li id="fn19">NYSE. <i>Market Makers in Financial Markets: Their Role, How They Function, Why They are Important, and the NYSE DMM Difference</i>（2021-09）. https://www.nyse.com/publicdocs/nyse/NYSE_Paper_on_Market_Making_Sept_2021.pdf （查阅 2026-12-29）。注册做市商双边报价义务（距全国最优报价 8–30% 以内）；NYSE DMM 的额外职责；2019 年 DMM 平均贡献约 17% 新增流动性。</li>
+            <li id="fn20">NYSE Rule 104（SEC 备案文件 Exhibit 5）. <i>Dealings and Responsibilities of DMMs</i>. https://www.sec.gov/files/rules/sro/nyse/2019/34-87056-ex5.pdf （查阅 2026-12-29）。DMM 持续双边报价、价格连续性、深度指引与开收盘竞价职责。</li>
+            <li id="fn21">Investopedia. <i>Nasdaq Market Maker vs. NYSE Specialist: What's the Difference?</i>. https://www.investopedia.com/ask/answers/128.asp （查阅 2026-12-29）。Nasdaq 多重做市商竞争报价模式；NYSE 专家（DMM 前身）角色。</li>
+            <li id="fn22">人民网. <i>A 股交易新规 7 月 6 日起施行</i>（2026-07-06）. http://finance.people.com.cn/n1/2026/0706/c1004-40754201.html （查阅 2026-12-29）。深交所在创业板引入做市商制度；盘后固定价格交易扩围；主板 ST 涨跌幅 5%→10%。</li>
+            <li id="fn23">S&amp;P Dow Jones Indices. <i>The 500 — Investment Themes</i>. https://www.spglobal.com/spdji/en/landing/investment-themes/the-500/ （查阅 2026-12-29）；S&amp;P DJI. <i>S&amp;P U.S. Indices Methodology</i>. https://www.spglobal.com/spdji/en/documents/methodologies/methodology-sp-us-indices.pdf （查阅 2026-12-29）。标普 500 为自由流通调整市值加权；自由流通调整剔除战略性持股（IWF）。</li>
+            <li id="fn24">S&amp;P Dow Jones Indices Blog. <i>Quarterly Changes May Not Be Constant</i>（2025-06-24）. https://www.spglobal.com/spdji/en/blog/article/quarterly-changes-may-not-be-constant/ （查阅 2026-12-29）。再平衡于 3/6/9/12 月第三个周五收盘后进行；1995 年以来约 70% 剔除由公司事件（如并购）导致、约 90% 成分变动不在季度再平衡日。</li>
+            <li id="fn25">中证指数有限公司. <i>沪深 300 指数编制方案</i>（2023 年 9 月）. https://oss-ch.csindex.com.cn/static/html/csindex/public/uploads/indices/detail/files/zh_CN/000300_Index_Methodology_cn.pdf （查阅 2026-12-29）。每半年审核（5/11 月下旬），6/12 月第二个星期五的下一交易日生效；每次调整一般不超过 10%；缓冲区（前 240 新进/前 360 保留）；15 只备选名单；大市值新股快速进入。</li>
+            <li id="fn26">CME Group. <i>Navigating the S&amp;P 500 Rebalance: A Quarterly Market Ritual</i>（2025）. https://www.cmegroup.com/openmarkets/equity-index/2025/Navigating-the-S-P-500-Rebalance-A-Quarterly-Market-Ritual.html （查阅 2026-12-29）。再平衡日的集中调仓交易与市场影响。</li>
           </ol>
           <p class="small" style="margin-top:1rem">完整来源总表见<a href="sources.html">来源与引用</a>页。订单撮合与价格vs总回报均为<strong>教学模拟</strong>，使用假设数据。</p>
         </div>
@@ -235,7 +284,7 @@
       <div class="footer-col">
         <div class="footer-brand"><span class="seal" aria-hidden="true">金</span><strong>金融与股票：市场如何演进</strong></div>
         <p class="footer-disclaimer">教育性静态网站，内容基于公开来源整理，仅供学习参考，不构成投资建议。</p>
-</div>
+      </div>
       <div class="footer-col">
         <h4>本卷</h4>
         <ul>
