@@ -183,9 +183,9 @@ window.COURSE_DATA.ch8 = {
         { t: "note", kind: "tip", title: "把 NAT 接回本章主线", text: "s1 说“定位后直接建传输层连接”——在双方都在 NAT 后的现实里，这条直连往往**打不出来**：对称 NAT 基本放弃 UDP 打洞（走中继/TURN 类方案），Cone 系则可打洞直连。第 2 章 s4 的“尽力而为+私网地址”、第 7 章 s7 的 NAT 破坏端到端，在此汇合：**NAT 是 P2P 直连假设的主要破坏者**，穿透技术是工程补丁。" },
       ],
       sources: [
-        { name: "RFC 3489（STUN 原始文档）", url: "https://www.rfc-editor.org/rfc/rfc3489", note: "NAT 类型探测与打洞的原始文献（课件 pp.65–70 流程的同源思想）" },
-        { name: "RFC 4787", url: "https://www.rfc-editor.org/rfc/rfc4787", note: "NAT 行为要求（STUN 后继标准）" },
-        { name: "RFC 8489", url: "https://www.rfc-editor.org/rfc/rfc8489", note: "STUN 现行规范（取代 RFC 5389；5389 又取代 3489）" },
+        { name: "RFC 3489（STUN 原始文档）", url: "https://www.rfc-editor.org/info/rfc3489", note: "NAT 类型探测与打洞的原始文献（课件 pp.65–70 流程的同源思想）" },
+        { name: "RFC 4787", url: "https://www.rfc-editor.org/info/rfc4787", note: "NAT 行为要求（STUN 后继标准）" },
+        { name: "RFC 8489", url: "https://www.rfc-editor.org/info/rfc8489", note: "STUN 现行规范（取代 RFC 5389；5389 又取代 3489）" },
       ],
       glossary: [
         { term: "NAPT", en: "network address port translation", def: "按端口复用的 NAT；Cone 系与对称系的入站规则差异决定可达性。" },

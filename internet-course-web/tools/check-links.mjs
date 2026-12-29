@@ -3,7 +3,7 @@
          node tools/check-links.mjs --offline # 只提取并列出 URL，不发请求
    判定：2xx/3xx=OK；403/401/429/999=无法核实（反爬，人工浏览器确认为准）；
          404/410/5xx/超时=坏链（退出码 1）。
-   说明：rfc-editor.org 的 /rfc/rfcN 会 301 到 /info/rfcN/，自动重定向后计为 OK。
+   说明：站内 rfc-editor 链接已统一为 /info/rfcN 规范入口（2026-12 第 2 轮）。
          fetch 被网络策略拦截时（如仅代理放行的环境）自动回退用 curl 检查。 */
 import { readFileSync, readdirSync } from "node:fs";
 import { execFile } from "node:child_process";
@@ -30,7 +30,7 @@ for (const f of readdirSync(join(ROOT, "data")).filter(x => x.endsWith(".js"))) 
   for (const m of src.matchAll(/url:\s*"(https?:\/\/[^"]+)"/g)) add(m[1], `data/${f}`);
   // 内联语法：[文字](https://...) 与 [文字](rfcN)
   for (const m of src.matchAll(/\]\((https?:\/\/[^)\s]+)\)/g)) add(m[1], `data/${f}`);
-  for (const m of src.matchAll(/\]\(rfc(\d+)\)/gi)) add(`https://www.rfc-editor.org/rfc/rfc${m[1]}`, `data/${f}`);
+  for (const m of src.matchAll(/\]\(rfc(\d+)\)/gi)) add(`https://www.rfc-editor.org/info/rfc${m[1]}`, `data/${f}`);
 }
 const list = [...urls.keys()];
 console.log(`共提取 ${list.length} 个外部 URL（去重后），出处 ${urls.size} 组。\n`);

@@ -12,7 +12,7 @@ CW.render = (function () {
     s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, label, target) => {
       if (/^#\//.test(target)) return `<a href="${target}">${label}</a>`;
       const rfc = target.match(/^rfc(\d+)$/i);
-      if (rfc) return `<a href="https://www.rfc-editor.org/rfc/rfc${rfc[1]}" target="_blank" rel="noopener">${label}</a>`;
+      if (rfc) return `<a href="https://www.rfc-editor.org/info/rfc${rfc[1]}" target="_blank" rel="noopener">${label}</a>`;
       if (/^https?:\/\//.test(target)) return `<a href="${target}" target="_blank" rel="noopener">${label}</a>`;
       return label;
     });

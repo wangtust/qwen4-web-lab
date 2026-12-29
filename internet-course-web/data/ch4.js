@@ -44,7 +44,7 @@ window.COURSE_DATA.ch4 = {
           { a: "r2", b: "g1" }, { a: "r3", b: "g2" } ] } },
       ],
       sources: [
-        { name: "RFC 1112", url: "https://www.rfc-editor.org/rfc/rfc1112", note: "主机扩展（IGMPv1）与组播交付的基础文档" },
+        { name: "RFC 1112", url: "https://www.rfc-editor.org/info/rfc1112", note: "主机扩展（IGMPv1）与组播交付的基础文档" },
       ],
       glossary: [
         { term: "组播", en: "multicast", def: "一份数据沿分发树送达一组接收者的传输方式；复制发生在网络分叉点。" },
@@ -88,7 +88,7 @@ window.COURSE_DATA.ch4 = {
         { t: "note", kind: "tip", title: "预测并验证", text: "先预测：一台**不运行 IGMP Snooping** 的二层交换机，收到目的 MAC 为 01-00-5e-01-01-01 的帧会怎样？——无法区分 32 个组，只能按未知组播**泛洪**（或按已有表项误转发），既浪费带宽又泄密（pp.33–34 正是因此引入 Snooping）。再算：若组地址为 239.193.1.1，其低 23 位与 239.1.1.1 相同吗？——193=11000001，最高位 1 被丢弃后与 1 相同 → 仍共用同一 MAC；而 239.1.2.1 与 239.1.1.1 则不同（低 23 位不同）。" },
       ],
       sources: [
-        { name: "RFC 4607", url: "https://www.rfc-editor.org/rfc/rfc4607", note: "SSM 的 IGMPv3/MLDv2 用法（服务模型演进）" },
+        { name: "RFC 4607", url: "https://www.rfc-editor.org/info/rfc4607", note: "SSM 的 IGMPv3/MLDv2 用法（服务模型演进）" },
         { name: "IANA 组播地址登记", url: "https://www.iana.org/assignments/multicast-addresses/multicast-addresses.xhtml", note: "保留段权威登记（224.0.0.x 等）" },
       ],
       glossary: [
@@ -141,9 +141,9 @@ window.COURSE_DATA.ch4 = {
         { t: "note", kind: "myth", title: "误区：IGMP 是路由器之间的协议", text: "IGMP 只跑在**主机↔本地路由器**之间（成员管理）；路由器↔路由器建分发树靠组播路由协议（PIM 等，s4–s6）。把 IGMP 当路由协议、或把 PIM 当成员管理协议，都是本章最典型的张冠李戴。" },
       ],
       sources: [
-        { name: "RFC 1112", url: "https://www.rfc-editor.org/rfc/rfc1112", note: "IGMPv1" },
-        { name: "RFC 2236", url: "https://www.rfc-editor.org/rfc/rfc2236", note: "IGMPv2（离开机制）" },
-        { name: "RFC 9776", url: "https://www.rfc-editor.org/rfc/rfc9776", note: "IGMPv3 现行规范（2025，取代 RFC 3376、更新 RFC 2236）" },
+        { name: "RFC 1112", url: "https://www.rfc-editor.org/info/rfc1112", note: "IGMPv1" },
+        { name: "RFC 2236", url: "https://www.rfc-editor.org/info/rfc2236", note: "IGMPv2（离开机制）" },
+        { name: "RFC 9776", url: "https://www.rfc-editor.org/info/rfc9776", note: "IGMPv3 现行规范（2025，取代 RFC 3376、更新 RFC 2236）" },
       ],
       glossary: [
         { term: "普遍组查询", en: "general query", def: "发往 224.0.0.1 的查询，问“本网段有哪些组的成员”。" },
@@ -169,9 +169,9 @@ window.COURSE_DATA.ch4 = {
         { t: "note", kind: "history", title: "版本与标准的核实", text: "任务主线要求核实版本：PIM-DM 的 **RFC 3973 状态为 EXPERIMENTAL**（非标准轨）；PIM-SM 现行规范 **RFC 7761（INTERNET STANDARD，取代 RFC 4601）**；SSM 用法见 RFC 4607。IPv6 侧对应 MLDv1/v2 与 PIM-SM/SSM 的 v6 版本；同批核实：IGMPv3 原文 RFC 3376 已被 **RFC 9776**（2025-03）取代、MLDv2 原文 RFC 3810 已被 **RFC 9777** 取代（均为 INTERNET STANDARD）。详见 notes/verify.md。" },
       ],
       sources: [
-        { name: "RFC 3973", url: "https://www.rfc-editor.org/rfc/rfc3973", note: "PIM-DM（EXPERIMENTAL）" },
-        { name: "RFC 7761", url: "https://www.rfc-editor.org/rfc/rfc7761", note: "PIM-SM 现行规范" },
-        { name: "RFC 4601", url: "https://www.rfc-editor.org/rfc/rfc4601", note: "被 7761 取代的旧 PIM-SM" },
+        { name: "RFC 3973", url: "https://www.rfc-editor.org/info/rfc3973", note: "PIM-DM（EXPERIMENTAL）" },
+        { name: "RFC 7761", url: "https://www.rfc-editor.org/info/rfc7761", note: "PIM-SM 现行规范" },
+        { name: "RFC 4601", url: "https://www.rfc-editor.org/info/rfc4601", note: "被 7761 取代的旧 PIM-SM" },
       ],
       glossary: [
         { term: "RPF 检查", en: "reverse path forwarding check", def: "入接口须等于单播路由到源的出接口，否则丢弃；组播防环与去重的核心。" },
@@ -196,7 +196,7 @@ window.COURSE_DATA.ch4 = {
         { t: "note", kind: "myth", title: "误区：剪枝是接收者发的", text: "Prune 由**下游路由器**（发现自己下游无成员者）发给**上游**路由器；接收者主机只发 IGMP 报告/离开。IGMP 管成员、PIM 管树，两个平面不要混（s3 误区框的镜像）。" },
       ],
       sources: [
-        { name: "RFC 3973", url: "https://www.rfc-editor.org/rfc/rfc3973", note: "PIM-DM 全机制规范（Hello/Prune/Graft/Assert/State Refresh）" },
+        { name: "RFC 3973", url: "https://www.rfc-editor.org/info/rfc3973", note: "PIM-DM 全机制规范（Hello/Prune/Graft/Assert/State Refresh）" },
       ],
       glossary: [
         { term: "State Refresh", en: "state refresh", def: "DM 中第一跳周期刷新全网剪枝状态的消息，避免周期性断流。" },
@@ -233,9 +233,9 @@ window.COURSE_DATA.ch4 = {
         { t: "note", kind: "tip", title: "DM 与 SM 一句话对比", text: "DM：假设人人都在听，先泛滥再剪枝，适合小密集网络；SM：谁听谁 Join，经 RP 汇合，适合大稀疏网络。两者都靠 RPF 防环、都有 Assert 治重复；SM 多一个 RP 与注册/切换机制。" },
       ],
       sources: [
-        { name: "RFC 7761", url: "https://www.rfc-editor.org/rfc/rfc7761", note: "PIM-SM 现行规范（RP、Register、Switchover）" },
-        { name: "RFC 4607", url: "https://www.rfc-editor.org/rfc/rfc4607", note: "SSM 模型" },
-        { name: "RFC 9777", url: "https://www.rfc-editor.org/rfc/rfc9777", note: "MLDv2 现行规范（取代 RFC 3810）" },
+        { name: "RFC 7761", url: "https://www.rfc-editor.org/info/rfc7761", note: "PIM-SM 现行规范（RP、Register、Switchover）" },
+        { name: "RFC 4607", url: "https://www.rfc-editor.org/info/rfc4607", note: "SSM 模型" },
+        { name: "RFC 9777", url: "https://www.rfc-editor.org/info/rfc9777", note: "MLDv2 现行规范（取代 RFC 3810）" },
       ],
       glossary: [
         { term: "RP", en: "rendezvous point", def: "PIM-SM 的汇合点：接收侧 Join 与源侧 Register 在此相遇。" },

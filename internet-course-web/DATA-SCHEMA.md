@@ -33,7 +33,7 @@ window.COURSE_DATA.ch1 = {
   summary: "一句话本节导语",
   blocks: [ /* 见 3 */ ],
   sources: [                   // 1-6 条，必须可点击
-    { name: "RFC 791", url: "https://www.rfc-editor.org/rfc/rfc791",
+    { name: "RFC 791", url: "https://www.rfc-editor.org/info/rfc791",
       note: "IP 协议标准文本（1981），本节字段定义依据" }
   ],
   glossary: [                  // 0-6 条
@@ -63,7 +63,7 @@ window.COURSE_DATA.ch1 = {
 - `**加粗**` → `<strong>`
 - `` `等宽` `` → `<code>`
 - `[文字](#/ch2/s3)` → 站内深链（先修概念 → 后续应用）
-- `[RFC 791](rfc791)` → 外链 `https://www.rfc-editor.org/rfc/rfc791`（快捷写法，数字即 RFC 号）
+- `[RFC 791](rfc791)` → 外链 `https://www.rfc-editor.org/info/rfc791`（快捷写法，数字即 RFC 号；2026-12 第 2 轮起统一为 /info/ 规范入口）
 - `[文字](https://...)` → 任意外链
 - 内容分类标注：凡属**补充**（超出原课件）或**历史技术**的内容，必须用 `note kind:"extra"/"history"` 块或在文字中明确说明；原课件内容不加标注。禁止虚构出处与页码。
 

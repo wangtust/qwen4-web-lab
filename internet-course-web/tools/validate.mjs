@@ -42,7 +42,7 @@ function load(rel) {
   catch (e) { err(`运行错误 ${rel}: ${e.message}`); }
 }
 ["js/svgkit.js", "js/render.js", "js/labs/labui.js",
-  "js/labs/subnet.js", "js/labs/lpm.js", "js/labs/dijkstra.js", "js/labs/pim.js", "js/labs/ipv6addr.js",
+  "js/labs/subnet.js", "js/labs/lpm.js", "js/labs/dijkstra.js", "js/labs/pim.js", "js/labs/ipv6addr.js", "js/labs/tokenbucket.js",
   "data/course.js",
 ].forEach(load);
 const CW = sandbox.window.CW || {};

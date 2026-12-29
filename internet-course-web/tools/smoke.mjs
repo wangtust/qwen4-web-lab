@@ -1,0 +1,569 @@
+/* smoke.mjs — 零依赖冒烟测试：手写最小 DOM 桩 + node:vm 加载全站脚本，遍历路由与关键交互并断言。
+   用法：node tools/smoke.mjs        （无需 npm 依赖、无需起服务、不联网）
+   覆盖：index.html 结构解析、data/ 与 js/ 全量脚本加载、首页与全部路由类型（章/节/自测/实验/
+   术语/搜索/案例/收藏/404）、收藏全流程（添加/移除/坏键过滤/全部清空带确认/localStorage 持久化）、
+   搜索增强（标题高亮、caseStage 入索引）、术语过滤、实验嵌入与挂载、动画挂载、rfc 链接统一。
+   说明：DOM 桩只实现本项目用到的 API 子集（见下）；动画的 requestAnimationFrame 回调不执行，
+   定时器链在进程退出时自然终止（结尾显式 process.exit，不留后台）。 */
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const errors = [];          // 运行期错误（console.error / 未捕获异常）
+let confirmResult = true;   // confirm() 桩的返回值，测试可切换
+
+/* ================= 最小 DOM 桩 ================= */
+const VOID_TAGS = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"]);
+const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: "\u00a0" };
+
+function decodeEntities(s) {
+  return s.replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z]+);/g, (m, ent) => {
+    if (ent[0] === "#") {
+      const code = ent[1] === "x" || ent[1] === "X" ? parseInt(ent.slice(2), 16) : parseInt(ent.slice(1), 10);
+      return Number.isFinite(code) ? String.fromCodePoint(code) : m;
+    }
+    const key = ent.toLowerCase();
+    return key in ENTITIES ? ENTITIES[key] : m;
+  });
+}
+function escapeText(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function escapeAttr(s) { return String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;"); }
+
+class TextNode {
+  constructor(data) { this.nodeType = 3; this.data = String(data); this.parentNode = null; }
+  get textContent() { return this.data; }
+}
+
+class ClassList {
+  constructor(el) { this.el = el; }
+  _get() { return new Set((this.el.getAttribute("class") || "").split(/\s+/).filter(Boolean)); }
+  _put(set) { this.el.setAttribute("class", [...set].join(" ")); }
+  add(...cs) { const s = this._get(); cs.forEach(c => c && s.add(c)); this._put(s); }
+  remove(...cs) { const s = this._get(); cs.forEach(c => s.delete(c)); this._put(s); }
+  contains(c) { return this._get().has(c); }
+  toggle(c, force) {
+    const s = this._get(); const has = s.has(c);
+    const want = force === undefined ? !has : !!force;
+    if (want) s.add(c); else s.delete(c);
+    this._put(s); return want;
+  }
+}
+
+class StubElement {
+  constructor(doc, tag) {
+    this.nodeType = 1;
+    this.ownerDocument = doc;
+    this.localName = String(tag).toLowerCase();
+    this.tagName = this.localName.toUpperCase();
+    this.attributes = new Map();
+    this.childNodes = [];
+    this.parentNode = null;
+    this.style = {};
+    this._listeners = {};
+    this._value = null;
+    this.checked = false;
+    this.disabled = false;
+    this.classList = new ClassList(this);
+  }
+  /* --- 属性 --- */
+  getAttribute(n) { return this.attributes.has(n) ? this.attributes.get(n) : null; }
+  setAttribute(n, v) { this.attributes.set(n, String(v)); }
+  removeAttribute(n) { this.attributes.delete(n); }
+  hasAttribute(n) { return this.attributes.has(n); }
+  get id() { return this.getAttribute("id") || ""; }
+  get name() { return this.getAttribute("name") || ""; }
+  get type() { return this.getAttribute("type") || ""; }
+  get className() { return this.getAttribute("class") || ""; }
+  set className(v) { this.setAttribute("class", v); }
+  get value() { return this._value !== null ? this._value : (this.getAttribute("value") || ""); }
+  set value(v) { this._value = String(v); }
+  get dataset() {
+    const self = this;
+    return new Proxy({}, {
+      get(_t, k) {
+        if (typeof k !== "string") return undefined;
+        const a = "data-" + k.replace(/[A-Z]/g, c => "-" + c.toLowerCase());
+        const v = self.getAttribute(a);
+        return v === null ? undefined : v;
+      },
+      has(_t, k) { return typeof k === "string" && self.hasAttribute("data-" + String(k).replace(/[A-Z]/g, c => "-" + c.toLowerCase())); },
+    });
+  }
+  /* --- 树 --- */
+  get children() { return this.childNodes.filter(n => n.nodeType === 1); }
+  get firstElementChild() { return this.children[0] || null; }
+  get parentElement() { return this.parentNode && this.parentNode.nodeType === 1 ? this.parentNode : null; }
+  appendChild(c) { if (c.parentNode) c.parentNode.removeChild(c); c.parentNode = this; this.childNodes.push(c); return c; }
+  insertBefore(c, ref) {
+    if (!ref) return this.appendChild(c);
+    if (c.parentNode) c.parentNode.removeChild(c);
+    const i = this.childNodes.indexOf(ref);
+    c.parentNode = this;
+    this.childNodes.splice(i < 0 ? this.childNodes.length : i, 0, c);
+    return c;
+  }
+  removeChild(c) { const i = this.childNodes.indexOf(c); if (i >= 0) { this.childNodes.splice(i, 1); c.parentNode = null; } return c; }
+  /* --- 内容 --- */
+  get textContent() { return this.childNodes.map(n => n.nodeType === 3 ? n.data : n.textContent).join(""); }
+  set textContent(v) {
+    this.childNodes.forEach(c => { c.parentNode = null; }); this.childNodes = [];
+    if (v !== "" && v != null) this.appendChild(new TextNode(v));
+  }
+  get innerHTML() { return this.childNodes.map(serializeNode).join(""); }
+  set innerHTML(html) {
+    this.childNodes.forEach(c => { c.parentNode = null; }); this.childNodes = [];
+    parseHTML(String(html), this.ownerDocument).forEach(n => this.appendChild(n));
+  }
+  /* --- 查询 --- */
+  querySelector(sel) { return queryAll(this, sel)[0] || null; }
+  querySelectorAll(sel) { return queryAll(this, sel); }
+  matches(sel) { return matchesSelector(this, sel); }
+  closest(sel) { let n = this; while (n && n.nodeType === 1) { if (matchesSelector(n, sel)) return n; n = n.parentNode; } return null; }
+  /* --- 事件（冒泡） --- */
+  addEventListener(t, fn) { (this._listeners[t] = this._listeners[t] || []).push(fn); }
+  removeEventListener(t, fn) { const a = this._listeners[t]; if (a) { const i = a.indexOf(fn); if (i >= 0) a.splice(i, 1); } }
+  dispatchEvent(evt) {
+    evt.target = evt.target || this;
+    let node = this;
+    while (node) {
+      evt.currentTarget = node;
+      const ls = node._listeners && node._listeners[evt.type];
+      if (ls) ls.slice().forEach(fn => fn.call(node, evt));
+      if (evt._stopped || evt.bubbles === false) break;
+      node = node.parentNode;
+    }
+    return !evt.defaultPrevented;
+  }
+  /* --- 其它用到的 API --- */
+  focus() { } blur() { } select() { } scrollIntoView() { }
+  getTotalLength() { throw new Error("stub: 无几何信息"); } // animkit 以 try/catch 包裹
+  getBoundingClientRect() { return { top: 0, left: 0, right: 0, bottom: 0, width: 0, height: 0 }; }
+}
+
+function serializeNode(n) {
+  if (n.nodeType === 3) return escapeText(n.data);
+  let attrs = "";
+  for (const [k, v] of n.attributes) attrs += v === "" ? ` ${k}` : ` ${k}="${escapeAttr(v)}"`;
+  const inner = n.childNodes.map(serializeNode).join("");
+  return `<${n.localName}${attrs}>${inner}</${n.localName}>`;
+}
+
+/* ---------- HTML 解析（子集：标签/属性/文本/注释/doctype；script 内容不执行） ---------- */
+function parseHTML(html, doc) {
+  const container = new StubElement(doc, "#fragment");
+  const stack = [container];
+  const top = () => stack[stack.length - 1];
+  let i = 0;
+  const addText = (t) => { if (t) top().appendChild(new TextNode(decodeEntities(t))); };
+  while (i < html.length) {
+    const lt = html.indexOf("<", i);
+    if (lt < 0) { addText(html.slice(i)); break; }
+    if (lt > i) addText(html.slice(i, lt));
+    if (html.startsWith("<!--", lt)) { const end = html.indexOf("-->", lt); i = end < 0 ? html.length : end + 3; continue; }
+    if (html.startsWith("<!", lt)) { const end = html.indexOf(">", lt); i = end < 0 ? html.length : end + 1; continue; }
+    if (html[lt + 1] === "/") { // 闭合标签：弹到同名标签
+      const end = html.indexOf(">", lt);
+      const name = html.slice(lt + 2, end < 0 ? html.length : end).trim().toLowerCase();
+      i = end < 0 ? html.length : end + 1;
+      for (let s = stack.length - 1; s > 0; s--) { if (stack[s].localName === name) { stack.length = s; break; } }
+      continue;
+    }
+    // 开标签
+    const m = /^<([a-zA-Z][^\s/>]*)/.exec(html.slice(lt));
+    if (!m) { addText(html[lt]); i = lt + 1; continue; }
+    const tag = m[1].toLowerCase();
+    let p = lt + m[0].length;
+    const attrs = [];
+    let selfClose = false;
+    for (;;) {
+      while (p < html.length && /\s/.test(html[p])) p++;
+      if (html.startsWith("/>", p)) { selfClose = true; p += 2; break; }
+      if (html[p] === ">") { p += 1; break; }
+      if (p >= html.length) break;
+      const am = /^([^\s=/>]+)(\s*=\s*("[^"]*"|'[^']*'|[^\s">]+))?/.exec(html.slice(p));
+      if (!am) { p += 1; continue; }
+      let v = am[3];
+      if (v === undefined) v = "";
+      else if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) v = v.slice(1, -1);
+      attrs.push([am[1].toLowerCase(), decodeEntities(v)]);
+      p += am[0].length;
+    }
+    i = p;
+    const el = new StubElement(doc, tag);
+    attrs.forEach(([k, v]) => el.attributes.set(k, v));
+    top().appendChild(el);
+    if (!selfClose && !VOID_TAGS.has(tag)) stack.push(el);
+  }
+  return container.childNodes.slice();
+}
+
+/* ---------- 选择器引擎（后代组合；#id .class [attr] [attr=val] tag :not(...) :checked） ---------- */
+const selCache = new Map();
+function parseSelector(sel) {
+  if (selCache.has(sel)) return selCache.get(sel);
+  const groups = sel.trim().split(/\s+/).map(parseCompound);
+  selCache.set(sel, groups);
+  return groups;
+}
+function parseCompound(s) {
+  const c = { tag: null, hash: null, classes: [], attrs: [], nots: [], checked: false, disabled: false };
+  let i = 0;
+  const tagM = /^[a-zA-Z][\w-]*/.exec(s);
+  if (tagM) { c.tag = tagM[0].toLowerCase(); i = tagM[0].length; }
+  while (i < s.length) {
+    if (s[i] === "#") { const m = /^#([\w-]+)/.exec(s.slice(i)); if (!m) throw new Error("选择器解析失败: " + s); c.hash = m[1]; i += m[0].length; }
+    else if (s[i] === ".") { const m = /^\.([\w-]+)/.exec(s.slice(i)); if (!m) throw new Error("选择器解析失败: " + s); c.classes.push(m[1]); i += m[0].length; }
+    else if (s[i] === "[") {
+      const m = /^\[([\w-]+)(?:=([^\]]*))?\]/.exec(s.slice(i));
+      if (!m) throw new Error("选择器解析失败: " + s);
+      let op = null, val = null;
+      if (m[2] !== undefined) {
+        op = "=";
+        val = m[2];
+        if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) val = val.slice(1, -1);
+      }
+      c.attrs.push({ name: m[1], op, val });
+      i += m[0].length;
+    }
+    else if (s.startsWith(":not(", i)) { const end = s.indexOf(")", i); if (end < 0) throw new Error("选择器解析失败: " + s); c.nots.push(s.slice(i + 5, end)); i = end + 1; }
+    else if (s.startsWith(":checked", i)) { c.checked = true; i += 8; }
+    else if (s.startsWith(":disabled", i)) { c.disabled = true; i += 9; }
+    else throw new Error("选择器不支持的语法: " + s.slice(i));
+  }
+  return c;
+}
+function matchCompound(el, c) {
+  if (el.nodeType !== 1) return false;
+  if (c.tag && el.localName !== c.tag) return false;
+  if (c.hash && el.getAttribute("id") !== c.hash) return false;
+  for (const cl of c.classes) if (!el.classList.contains(cl)) return false;
+  for (const a of c.attrs) {
+    const v = el.getAttribute(a.name);
+    if (a.op === null) { if (v === null) return false; }
+    else { if (v === null || v !== a.val) return false; }
+  }
+  for (const n of c.nots) if (matchesSelector(el, n)) return false;
+  if (c.checked && !el.checked) return false;
+  if (c.disabled && !el.disabled) return false;
+  return true;
+}
+function matchesSelector(el, sel) {
+  const groups = parseSelector(sel);
+  if (!matchCompound(el, groups[groups.length - 1])) return false;
+  let gi = groups.length - 2;
+  let node = el.parentNode;
+  while (gi >= 0 && node && node.nodeType === 1) {
+    if (matchCompound(node, groups[gi])) gi--;
+    node = node.parentNode;
+  }
+  return gi < 0;
+}
+function queryAll(rootEl, sel) {
+  const out = [];
+  (function walk(n) {
+    for (const c of n.childNodes) {
+      if (c.nodeType === 1) {
+        if (matchesSelector(c, sel)) out.push(c);
+        walk(c);
+      }
+    }
+  })(rootEl);
+  return out;
+}
+
+/* ---------- document / window 环境 ---------- */
+function makeDoc() {
+  const doc = {
+    nodeType: 9,
+    _listeners: {},
+    createElement(tag) {
+      const el = new StubElement(doc, tag);
+      if (String(tag).toLowerCase() === "template") {
+        Object.defineProperty(el, "content", {
+          get() { return { childNodes: el.childNodes, firstElementChild: el.firstElementChild }; },
+          configurable: true,
+        });
+      }
+      return el;
+    },
+    createTextNode(t) { return new TextNode(t); },
+    addEventListener(t, fn) { (doc._listeners[t] = doc._listeners[t] || []).push(fn); },
+    removeEventListener() { },
+    dispatchEvent(evt) {
+      evt.target = evt.target || doc;
+      const ls = doc._listeners[evt.type];
+      if (ls) ls.slice().forEach(fn => fn.call(doc, evt));
+      return true;
+    },
+    getElementById(id) {
+      if (!doc.documentElement) return null;
+      return queryAll(doc.documentElement, "#" + id)[0] || null;
+    },
+    querySelector(sel) { return doc.documentElement ? queryAll(doc.documentElement, sel)[0] || null : null; },
+    querySelectorAll(sel) { return doc.documentElement ? queryAll(doc.documentElement, sel) : []; },
+  };
+  return doc;
+}
+
+function fire(el, type, props = {}) {
+  const evt = Object.assign({
+    type, target: el, currentTarget: el, bubbles: true, cancelable: true,
+    defaultPrevented: false, _stopped: false,
+    preventDefault() { this.defaultPrevented = true; },
+    stopPropagation() { this._stopped = true; },
+  }, props);
+  el.dispatchEvent(evt);
+  return evt;
+}
+
+/* ================= 组装环境并加载全站脚本 ================= */
+const doc = makeDoc();
+const htmlSrc = readFileSync(join(ROOT, "index.html"), "utf8");
+const fragNodes = parseHTML(htmlSrc, doc);
+const htmlEl = fragNodes.find(n => n.nodeType === 1 && n.localName === "html");
+if (!htmlEl) { console.error("✗ index.html 解析失败：未找到 <html>"); process.exit(1); }
+doc.documentElement = htmlEl;
+doc.body = queryAll(htmlEl, "body")[0] || null;
+if (!doc.body) { console.error("✗ index.html 解析失败：未找到 <body>"); process.exit(1); }
+
+function makeLocalStorage() {
+  const store = new Map();
+  return {
+    getItem: (k) => (store.has(String(k)) ? store.get(String(k)) : null),
+    setItem: (k, v) => { store.set(String(k), String(v)); },
+    removeItem: (k) => { store.delete(String(k)); },
+    clear: () => { store.clear(); },
+    get length() { return store.size; },
+  };
+}
+
+const sandbox = {
+  console: {
+    log: () => { }, // 站点脚本的 log 静默；错误才记
+    warn: () => { },
+    error: (...a) => { errors.push("console.error: " + a.map(String).join(" ")); },
+    info: () => { }, debug: () => { },
+  },
+  location: { hash: "" },
+  localStorage: makeLocalStorage(),
+  matchMedia: () => ({ matches: false, addEventListener() { }, removeEventListener() { }, addListener() { }, removeListener() { } }),
+  requestAnimationFrame: () => 0, // 不执行第二帧回调，保持同步确定性
+  cancelAnimationFrame: () => { },
+  setTimeout, clearTimeout,
+  setInterval: () => 0, clearInterval: () => { },
+  URLSearchParams,
+  CSS: { escape: (s) => String(s).replace(/[^a-zA-Z0-9_-]/g, "\\$&") },
+  confirm: () => confirmResult,
+  alert: () => { },
+  navigator: { userAgent: "smoke-stub" },
+  document: doc,
+  innerWidth: 1280,
+  scrollTo: () => { },
+};
+sandbox.window = sandbox;
+// window 级事件（hashchange 等）
+sandbox._listeners = {};
+sandbox.addEventListener = (t, fn) => { (sandbox._listeners[t] = sandbox._listeners[t] || []).push(fn); };
+sandbox.removeEventListener = (t, fn) => { const a = sandbox._listeners[t]; if (a) { const i = a.indexOf(fn); if (i >= 0) a.splice(i, 1); } };
+sandbox.dispatchEvent = (evt) => {
+  const ls = sandbox._listeners[evt.type];
+  if (ls) ls.slice().forEach(fn => fn.call(sandbox, evt));
+  return true;
+};
+const ctx = vm.createContext(sandbox);
+
+function loadScript(rel) {
+  const p = join(ROOT, rel);
+  try {
+    vm.runInContext(readFileSync(p, "utf8"), ctx, { filename: rel, timeout: 10000 });
+  } catch (e) {
+    errors.push(`脚本运行错误 ${rel}: ${e.message}`);
+    throw e;
+  }
+}
+const scriptSrcs = [...htmlSrc.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1].replace(/\?.*$/, ""));
+if (scriptSrcs.length < 15) { console.error(`✗ index.html 中只解析出 ${scriptSrcs.length} 个脚本`); process.exit(1); }
+for (const src of scriptSrcs) loadScript(src);
+
+/* 触发 DOMContentLoaded → CW.app.init() → 首屏渲染 */
+doc.dispatchEvent({ type: "DOMContentLoaded", bubbles: false, target: doc });
+
+const CW = sandbox.window.CW;
+const D = sandbox.window.COURSE_DATA;
+const $ = (s) => doc.querySelector(s);
+const go = (hash) => { sandbox.location.hash = hash; CW.app.render(); };
+
+/* ================= 断言 ================= */
+const results = [];
+function check(name, cond, extra = "") {
+  results.push({ name, ok: !!cond, extra });
+}
+
+/* 1. 首页 */
+const D0 = D;
+const nCh = D0.course.chapters.length;
+const nSec = D0.course.chapters.reduce((s, id) => s + (D0[id].sections || []).length, 0);
+const nQuiz = D0.course.chapters.reduce((s, id) => s + (D0[id].quiz || []).length, 0);
+const nLabs = Object.keys(CW.labs || {}).length;
+const homeHtml = $("#app").innerHTML;
+check("首页渲染出课程标题", $("#app .hero h1") && $("#app .hero h1").textContent.includes("Internet"));
+check(`首页统计 ${nCh} 章/${nSec} 节/${nQuiz} 题/${nLabs} 实验`,
+  homeHtml.includes(`>${nCh}</b>章`) && homeHtml.includes(`>${nSec}</b>节`) &&
+  homeHtml.includes(`${nQuiz}</b>道自测题`) && homeHtml.includes(`>${nLabs}</b>个交互实验`),
+  `实际：章=${nCh} 节=${nSec} 题=${nQuiz} 实验=${nLabs}`);
+check("侧栏含收藏入口与计数链接", $("#sidebar").innerHTML.includes('href="#/bookmarks"'));
+
+/* 2. rfc 链接统一（第 2 轮任务④） */
+check("render.js 内联 rfcN 快捷写法指向 /info/",
+  CW.render.inline("[RFC 8200](rfc8200)").includes("https://www.rfc-editor.org/info/rfc8200"));
+check("全部数据中不再存在旧路径 /rfc/rfcN",
+  !JSON.stringify(D0).includes("rfc-editor.org/rfc/rfc"));
+
+/* 3. 路由遍历 */
+const routes = [
+  ["#/ch1", "第 1 章"], ["#/ch2/s2", "子网划分"], ["#/ch2/quiz", "自测"],
+  ["#/labs", "课堂实验"], ["#/labs/subnet", "子网"], ["#/labs/tokenbucket", "令牌桶"],
+  ["#/glossary", "术语索引"], ["#/search?q=OSPF", "全文搜索"], ["#/case", "贯穿案例"],
+  ["#/bookmarks", "我的收藏"],
+];
+for (const [hash, expect] of routes) {
+  go(hash);
+  const html = $("#app").innerHTML;
+  const crumb = $("#tb-crumb").textContent;
+  check(`路由 ${hash}`, html.includes(expect) || crumb.includes(expect), `crumb=${crumb}`);
+}
+for (const hash of ["#/ch9", "#/nope", "#/ch2/s99"]) {
+  go(hash);
+  check(`路由 ${hash} → 404 页`, $("#app").innerHTML.includes("未找到"));
+}
+go("#/ch3");
+check("章页展开侧栏小节树", $("#sidebar").innerHTML.includes("sec-links"));
+check("搜索页说明提及贯穿案例", (() => { go("#/search"); const h = $("#app").innerHTML; go("#/ch1"); return h.includes("贯穿案例"); })());
+
+/* 4. 新实验：令牌桶（独立页 + 章内嵌入 + 场景仿真结果） */
+go("#/labs/tokenbucket");
+const tbHtml = $("#app").innerHTML;
+check("令牌桶实验页含 srTCM/trTCM 说明", tbHtml.includes("srTCM") && tbHtml.includes("trTCM"));
+check("令牌桶初始演算已产出（承诺速率步骤）", $("#tbk-out") && $("#tbk-out").innerHTML.includes("承诺速率"));
+const tbkText = () => $("#tbk-sim-out").textContent;
+check("默认场景（稳态+突发）应出现黄报文、不出现红", /出现黄报文/.test(tbkText()) && !/出现红报文/.test(tbkText()));
+const tbScenes = doc.querySelectorAll(".tbk-scene");
+check("场景预设按钮 4 个", tbScenes.length === 4);
+fire(tbScenes[0], "click"); // 稳态≈承诺 → 全绿
+check("场景「稳态≈承诺」全绿", /全绿/.test(tbkText()) && !/出现黄报文/.test(tbkText()));
+fire(tbScenes[2], "click"); // 稳态超承诺 → 迟早见红
+check("场景「稳态超承诺」出现红报文", /出现红报文/.test(tbkText()));
+fire(tbScenes[3], "click"); // trTCM 超 CIR 未超 PIR → 黄
+check("场景 trTCM 超 CIR 未超 PIR 出现黄报文", /出现黄报文/.test(tbkText()) && !/出现红报文/.test(tbkText()));
+check("trTCM 场景参数区已切换显示", $("#tbk-tr-params") && $("#tbk-tr-params").style.display !== "none" && $("#tbk-sr-params").style.display === "none");
+go("#/ch6/s5");
+const embed = doc.querySelector('[data-lab="tokenbucket"]');
+check("第 6 章 s5 嵌入令牌桶实验", !!embed);
+check("嵌入实验已挂载（含输出）", embed && embed.innerHTML.includes("承诺速率"));
+
+/* 5. 收藏全流程 */
+const st = CW.app.state;
+st.bookmarks.push("ch2/s2", "ch3/s4", "ch9/s1"); // 最后一个是坏键
+go("#/bookmarks");
+let bmHtml = $("#app").innerHTML;
+check("收藏页列出 ch2/s2", bmHtml.includes("子网划分、VLSM 与 CIDR"));
+check("收藏页列出 ch3/s4", bmHtml.includes("OSPF（上）"));
+check("收藏页过滤坏键 ch9/s1", !bmHtml.includes("ch9/s1") && bmHtml.includes("2 条收藏"));
+check("收藏页有逐条移除按钮", bmHtml.includes('data-bm="ch2/s2"'));
+check("收藏页有「全部清空」按钮（带计数）", bmHtml.includes('id="bm-clear-all"') && bmHtml.includes("全部清空（3）"));
+// 全部清空：先拒绝确认
+confirmResult = false;
+fire($("#bm-clear-all"), "click");
+check("清空被拒绝时收藏保留", st.bookmarks.length === 3);
+// 再确认清空
+confirmResult = true;
+fire($("#bm-clear-all"), "click");
+check("确认后全部清空", st.bookmarks.length === 0);
+check("空态提示", $("#app").innerHTML.includes("还没有收藏"));
+// 重新收藏两条并逐条移除
+st.bookmarks.push("ch2/s2", "ch5/s1");
+go("#/bookmarks");
+fire(doc.querySelector('[data-bm="ch2/s2"]'), "click");
+check("逐条移除生效", !st.bookmarks.includes("ch2/s2") && st.bookmarks.includes("ch5/s1"));
+check("移除后侧栏计数同步", $("#sidebar").innerHTML.includes("收藏 <a href"));
+
+/* 6. 节页收藏按钮 + localStorage 持久化 */
+st.bookmarks.length = 0; // 清空上一用例残留，从"未收藏"态开始
+go("#/ch5/s1");
+const bmBtn = $("#bm-btn");
+check("节页有收藏按钮", !!bmBtn);
+fire(bmBtn, "click");
+let saved = JSON.parse(sandbox.localStorage.getItem("cw.v1.state"));
+check("收藏写入 localStorage", saved.bookmarks.includes("ch5/s1"));
+check("按钮进入已收藏态", bmBtn.getAttribute("aria-pressed") === "true" && bmBtn.textContent.includes("已收藏"));
+fire(bmBtn, "click");
+saved = JSON.parse(sandbox.localStorage.getItem("cw.v1.state"));
+check("再点取消收藏", !saved.bookmarks.includes("ch5/s1"));
+
+/* 7. 搜索增强 */
+go("#/search?q=" + encodeURIComponent("三次握手"));
+let sHtml = $("#app").innerHTML;
+check("搜索「三次握手」有结果且摘要高亮", sHtml.includes("result-item") && sHtml.includes("<mark>三次握手</mark>"));
+go("#/search?q=" + encodeURIComponent("子网划分"));
+sHtml = $("#app").innerHTML;
+check("搜索结果标题高亮", sHtml.includes("<mark>子网划分</mark>"));
+go("#/search?q=" + encodeURIComponent("让路"));
+sHtml = $("#app").innerHTML;
+check("caseStage 文本入索引（搜「让路」命中第 6 章）", sHtml.includes("result-item") && sHtml.includes("让路") && sHtml.includes("QoS"));
+go("#/search?q=" + encodeURIComponent("Dijkstra"));
+sHtml = $("#app").innerHTML;
+check("搜索命中实验条目", sHtml.includes('href="#/labs/dijkstra"'));
+
+/* 8. 术语过滤 */
+go("#/glossary");
+const gInp = $("#gloss-filter");
+gInp.value = "DSCP";
+fire(gInp, "input");
+const gList = $("#gloss-list").innerHTML;
+check("术语过滤命中 DSCP", gList.includes("DSCP"));
+check("术语过滤排除无关术语", !gList.includes("抖动"));
+
+/* 9. 自测题结构 */
+go("#/ch1/quiz");
+check("测验题卡数量与数据一致", doc.querySelectorAll(".q-card").length === (D0.ch1.quiz || []).length,
+  `实际 ${doc.querySelectorAll(".q-card").length} / 数据 ${(D0.ch1.quiz || []).length}`);
+
+/* 10. 动画挂载（prefers-reduced-motion=false → 生成控制条） */
+go("#/ch7/s4");
+const figs = doc.querySelectorAll(".animfig");
+check("第 7 章 s4 有动画图", figs.length > 0);
+check("动画全部完成挂载", figs.length > 0 && figs.every(f => f.getAttribute("data-anim-mounted") === "1"));
+check("动画控制条已生成（含暂停按钮）", figs.length > 0 && !!figs[0].querySelector("[data-anim-pause]"));
+
+/* 10b. 第 2 轮新增：ch7/s7 ISATAP 补充内容 */
+go("#/ch7/s7");
+const s7Html = $("#app").innerHTML;
+check("s7 含 ISATAP 实例演算补充块", s7Html.includes("ISATAP 寻址实例演算") && s7Html.includes("0000:5EFE:C000:0282"));
+check("s7 含 6to4 实例演算段", s7Html.includes("6to4 实例演算补充") && s7Html.includes("2002:8001:0203::/48"));
+const s7figs = doc.querySelectorAll(".animfig");
+check("s7 ISATAP 时序动画已渲染并挂载（1 幅）", s7figs.length === 1 && s7figs[0].getAttribute("data-anim-mounted") === "1");
+check("s7 动画字幕机制可用（cap 元素存在）", s7figs.some(f => f.querySelector("[data-cap]")));
+
+/* 11. 其它实验可挂载 */
+for (const labId of ["subnet", "lpm", "dijkstra", "pim", "ipv6addr"]) {
+  go("#/labs/" + labId);
+  const root = $("#lab-root");
+  check(`实验 ${labId} 挂载产出内容`, root && root.innerHTML.length > 200);
+}
+
+/* ================= 报告 ================= */
+console.log("== 冒烟测试结果（零依赖 DOM 桩） ==");
+let fail = 0;
+for (const r of results) {
+  if (!r.ok) { fail++; console.log(`  ✗ ${r.name} ${r.extra}`); }
+}
+console.log(`${results.length - fail}/${results.length} 通过`);
+if (errors.length) {
+  console.log("\n== 运行期错误 ==");
+  errors.forEach(e => console.log("  " + e));
+} else {
+  console.log("运行期 0 错误（无 console.error、无未捕获异常）。");
+}
+process.exit(fail || errors.length ? 1 : 0);

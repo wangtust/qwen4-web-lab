@@ -486,6 +486,7 @@ CW.app = (function () {
     if (!items.length) {
       html += `<div class="empty">还没有收藏。打开任意一节（如 <a href="#/ch2/s2">第 2 章 · 子网划分、VLSM 与 CIDR</a>），点「☆ 收藏本节」试试。</div>`;
     } else {
+      html += `<div class="toolrow"><button type="button" class="bm-btn" id="bm-clear-all" aria-label="清空全部收藏">🗑 全部清空（${state.bookmarks.length}）</button></div>`;
       const byCh = {};
       items.forEach(it => { (byCh[it.c.num] = byCh[it.c.num] || { c: it.c, items: [] }).items.push(it); });
       html += Object.keys(byCh).sort((a, b) => a - b).map(k => {
@@ -505,6 +506,15 @@ CW.app = (function () {
         save();
         render(); // 整页重渲染，同步侧栏计数
       }));
+      const clearAll = $("#bm-clear-all");
+      if (clearAll) clearAll.addEventListener("click", () => {
+        const n = state.bookmarks.length;
+        if (!n) return;
+        if (!confirm(`确定清空全部 ${n} 条收藏？此操作不可撤销。`)) return;
+        state.bookmarks = [];
+        save();
+        render();
+      });
     } };
   }
 
@@ -515,7 +525,7 @@ CW.app = (function () {
     searchIndex = [];
     chapters().forEach(c => {
       const push = (o) => searchIndex.push(Object.assign({ ch: c }, o));
-      push({ route: "#/ch" + c.num, kind: "章", title: `第 ${c.num} 章 ${c.title}`, text: c.tagline + " " + (c.objectives || []).join(" ") });
+      push({ route: "#/ch" + c.num, kind: "章", title: `第 ${c.num} 章 ${c.title}`, text: c.tagline + " " + (c.objectives || []).join(" ") + " " + (c.caseStage ? c.caseStage.title + " " + c.caseStage.text : "") });
       (c.sections || []).forEach(s => {
         let text = s.summary + " ";
         (s.blocks || []).forEach(b => {
@@ -539,7 +549,7 @@ CW.app = (function () {
   function pageSearch(q) {
     let html = crumbs([{ label: "首页", href: "#/" }, { label: "全文搜索" }]) + `
     <header class="page-head"><h1 tabindex="-1">全文搜索</h1>
-      <p class="ph-tagline">在全部章节正文、术语、自测题与课堂实验中查找。</p></header>
+      <p class="ph-tagline">在全部章节正文、贯穿案例、术语、自测题与课堂实验中查找；命中处以高亮标出。</p></header>
     <div class="search-box"><input id="search-input" type="search" value="${esc(q || "")}" placeholder="输入关键字，如：CIDR、三次握手、PIM-SM…" aria-label="搜索关键字">
       <button class="btn btn-primary" id="search-go" type="button">搜索</button></div>
     <div id="search-results">${q ? searchBody(q) : ""}</div>`;
@@ -569,6 +579,7 @@ CW.app = (function () {
     hits.sort((a, b) => b.score - a.score || a.item.title.localeCompare(b.item.title, "zh"));
     if (!hits.length) return `<div class="empty">没有找到与「${esc(q)}」相关的内容。试试更短的关键词，或浏览 <a href="#/glossary">术语索引</a>。</div>`;
     const top = hits.slice(0, 40);
+    const markHits = (text) => esc(text).replace(new RegExp(needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), (m) => `<mark>${m}</mark>`);
     return `<div class="result-meta">找到 ${hits.length} 条结果，显示前 ${top.length} 条</div>` + top.map(hh => {
       const it = hh.item;
       const raw = it.text || "";
@@ -578,10 +589,9 @@ CW.app = (function () {
         const start = Math.max(0, p - 30);
         excerpt = (start > 0 ? "…" : "") + raw.slice(start, p + needle.length + 70) + "…";
       } else excerpt = raw.slice(0, 100);
-      const marked = esc(excerpt).replace(new RegExp(needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), (m) => `<mark>${m}</mark>`);
-      return `<div class="result-item"><div class="ri-title"><a href="${it.route}">${esc(it.title)}</a></div>
+      return `<div class="result-item"><div class="ri-title"><a href="${it.route}">${markHits(it.title)}</a></div>
         <div class="ri-crumb">${esc(it.ch.title)} · ${it.kind}${it.pages ? ` · 课件 pp.${it.pages[0]}–${it.pages[1]}` : ""}</div>
-        <div class="ri-ex">${marked}</div></div>`;
+        <div class="ri-ex">${markHits(excerpt)}</div></div>`;
     }).join("");
   }
 

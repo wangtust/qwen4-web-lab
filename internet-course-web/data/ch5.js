@@ -34,9 +34,9 @@ window.COURSE_DATA.ch5 = {
         { t: "p", text: "**为什么在网络层支持**（pp.23）：Internet 每个节点都有网络层；网络层负责把分组路由到合适位置；移动性面向整个 Internet，改变物理网络对应用应当透明——对全部应用是**全局解决方案**而非逐应用打补丁。设计要求（pp.14、26）：移动对上层协议透明；MN 换链路后仍用原 IP 通信；能与不支持移动的主机通信；不引入新的安全威胁；操作像 GSM 换手机一样简单；与路由协议兼容。" },
       ],
       sources: [
-        { name: "RFC 2131", url: "https://www.rfc-editor.org/rfc/rfc2131", note: "DHCP（pp.17 所引“移动管理不足”的对象）" },
-        { name: "RFC 2136", url: "https://www.rfc-editor.org/rfc/rfc2136", note: "动态更新（DDNS）" },
-        { name: "RFC 791", url: "https://www.rfc-editor.org/rfc/rfc791", note: "四元组与路由基础" },
+        { name: "RFC 2131", url: "https://www.rfc-editor.org/info/rfc2131", note: "DHCP（pp.17 所引“移动管理不足”的对象）" },
+        { name: "RFC 2136", url: "https://www.rfc-editor.org/info/rfc2136", note: "动态更新（DDNS）" },
+        { name: "RFC 791", url: "https://www.rfc-editor.org/info/rfc791", note: "四元组与路由基础" },
       ],
       glossary: [
         { term: "移动节点 MN", en: "mobile node", def: "可在链路间接入并保持通信的节点；拥有家乡地址与转交地址。" },
@@ -63,9 +63,9 @@ window.COURSE_DATA.ch5 = {
         { t: "note", kind: "myth", title: "辨析：代理“是主机还是路由器”？", text: "课件 pp.34 的思辨值得保留：按功能定义（转发/截获/代答），HA 与 FA 扮演**路由器**角色；但它们也可以实现在计算机上、“看上去更像主机”。移动 IP 的实体是按**角色**而非按盒子划分的——这是理解 FA 可由 MN 自己担任（pp.42、53）的关键。" },
       ],
       sources: [
-        { name: "RFC 5944", url: "https://www.rfc-editor.org/rfc/rfc5944", note: "Mobile IPv4 现行修订（取代 RFC 3344）" },
-        { name: "RFC 2002", url: "https://www.rfc-editor.org/rfc/rfc2002", note: "Mobile IP 原始协议文档（经 3220→3344→5944 链取代，现行为 RFC 5944）" },
-        { name: "RFC 2003", url: "https://www.rfc-editor.org/rfc/rfc2003", note: "IP-in-IP 封装（隧道基础）" },
+        { name: "RFC 5944", url: "https://www.rfc-editor.org/info/rfc5944", note: "Mobile IPv4 现行修订（取代 RFC 3344）" },
+        { name: "RFC 2002", url: "https://www.rfc-editor.org/info/rfc2002", note: "Mobile IP 原始协议文档（经 3220→3344→5944 链取代，现行为 RFC 5944）" },
+        { name: "RFC 2003", url: "https://www.rfc-editor.org/info/rfc2003", note: "IP-in-IP 封装（隧道基础）" },
       ],
       glossary: [
         { term: "家乡地址 HoA", en: "home address", def: "MN 的永久标识地址；家乡链路上的“名义位置”。" },
@@ -104,8 +104,8 @@ window.COURSE_DATA.ch5 = {
         { t: "note", kind: "tip", title: "预测并验证", text: "先预测：MN 回到家乡网络后**忘记注销**，会发生什么？——HA 的绑定在 lifetime 内仍指向旧 CoA，发往 HoA 的包继续被隧道“送回家乡旧地址”或丢失，直到 lifetime 过期或 MN 重新注册/注销（pp.52、56）。推论：注册必须带 lifetime 且回家乡要显式注销——这是“位置信息会过期”的必然设计。" },
       ],
       sources: [
-        { name: "RFC 5944", url: "https://www.rfc-editor.org/rfc/rfc5944", note: "代理发现与注册的现行规范（含 ICMP 承载与退避规则）" },
-        { name: "RFC 1256", url: "https://www.rfc-editor.org/rfc/rfc1256", note: "ICMP 路由器发现（通告/请求的基础）" },
+        { name: "RFC 5944", url: "https://www.rfc-editor.org/info/rfc5944", note: "代理发现与注册的现行规范（含 ICMP 承载与退避规则）" },
+        { name: "RFC 1256", url: "https://www.rfc-editor.org/info/rfc1256", note: "ICMP 路由器发现（通告/请求的基础）" },
       ],
       glossary: [
         { term: "代理通告", en: "agent advertisement", def: "HA/FA 周期广播的 ICMP 消息：宣告存在、链路前缀与能力位。" },
@@ -149,10 +149,10 @@ window.COURSE_DATA.ch5 = {
         { t: "note", kind: "extra", title: "补充：RFC 族的现状", text: "课件引用的 2002/3220/3344 链已被 **RFC 5944（2010）** 整合修订（5944 取代 3344，3344 取代 3220，3220 取代 2002）；GRE 的 RFC 1701 为信息性历史文档，现行规范是 RFC 2784（核对见 notes/verify.md）。隧道思想本身不变：**用外层报头骗过中间网络，让内层报头保持端到端语义**。IPv6 移动性（RFC 6275）则用路由头+绑定更新替代了大部分代理发现，见 [第 7 章](#/ch7) 延伸与 verify 记录。" },
       ],
       sources: [
-        { name: "RFC 2003", url: "https://www.rfc-editor.org/rfc/rfc2003", note: "IP-in-IP 封装" },
-        { name: "RFC 2004", url: "https://www.rfc-editor.org/rfc/rfc2004", note: "最小封装（Protocol 55、S 位）" },
-        { name: "RFC 2784", url: "https://www.rfc-editor.org/rfc/rfc2784", note: "GRE 现行文档" },
-        { name: "RFC 5944", url: "https://www.rfc-editor.org/rfc/rfc5944", note: "Mobile IPv4 现行修订" },
+        { name: "RFC 2003", url: "https://www.rfc-editor.org/info/rfc2003", note: "IP-in-IP 封装" },
+        { name: "RFC 2004", url: "https://www.rfc-editor.org/info/rfc2004", note: "最小封装（Protocol 55、S 位）" },
+        { name: "RFC 2784", url: "https://www.rfc-editor.org/info/rfc2784", note: "GRE 现行文档" },
+        { name: "RFC 5944", url: "https://www.rfc-editor.org/info/rfc5944", note: "Mobile IPv4 现行修订" },
       ],
       glossary: [
         { term: "IP-in-IP", en: "IP-in-IP encapsulation", def: "把一个 IP 分组整体放进另一个 IP 分组载荷的隧道封装。" },
@@ -188,8 +188,8 @@ window.COURSE_DATA.ch5 = {
         { t: "note", kind: "extra", title: "补充：Mobile IPv4 与 IPv6 的差异（任务主线要求）", text: "Mobile IPv4（RFC 5944）依赖代理发现+注册+IP-in-IP 隧道；**Mobile IPv6（RFC 6275，取代 3775）** 利用 IPv6 内建能力：MN 用**路由优化**直接收发包（绑定更新报文通知对端与家乡代理，不再强制经 HA 隧道代转）、**双向隧道**仅用于未优化路径、钩子函数在家乡代理处截获。差异根源：IPv6 有扩展首部/目的选项等内建机制，且地址配置（SLAAC）更动态。详见第 7 章过渡机制的对照。" },
       ],
       sources: [
-        { name: "RFC 5944", url: "https://www.rfc-editor.org/rfc/rfc5944", note: "Mobile IPv4 现行规范（含路由优化与封装要求）" },
-        { name: "RFC 6275", url: "https://www.rfc-editor.org/rfc/rfc6275", note: "Mobile IPv6（取代 RFC 3775）" },
+        { name: "RFC 5944", url: "https://www.rfc-editor.org/info/rfc5944", note: "Mobile IPv4 现行规范（含路由优化与封装要求）" },
+        { name: "RFC 6275", url: "https://www.rfc-editor.org/info/rfc6275", note: "Mobile IPv6（取代 RFC 3775）" },
       ],
       glossary: [
         { term: "三角路由", en: "triangular routing", def: "下行经 HA 隧道、下行直达造成的路径三角形；移动 IPv4 的固有代价。" },

@@ -1,0 +1,379 @@
+/* lab: tokenbucket — 令牌桶参数交互演算：突发容忍 vs 承诺速率；srTCM/trTCM 三色监管逐步仿真（RFC 2697/2698） */
+window.CW = window.CW || {};
+CW.labs = CW.labs || {};
+CW.labs.tokenbucket = (function () {
+  const U = CW.labui, esc = CW.render.esc;
+  const MBPS = 125000; // 1 Mbps = 125000 字节/秒（RFC 2697 §2：速率按 IP 报文字节计，含 IP 头、不含链路层头）
+
+  const fmt = (x) => {
+    if (!Number.isFinite(x)) return "—";
+    const r = Math.round(x * 10) / 10;
+    return Number.isInteger(r) ? String(r) : r.toFixed(1);
+  };
+  const fmtInt = (x) => Math.round(x).toLocaleString("zh-CN");
+  function rowStep(no, title, body) {
+    return `<div class="step-panel"><b>步骤 ${no}｜${title}</b><div style="margin-top:6px">${body}</div></div>`;
+  }
+  function numErr(msg) { return `<div class="lab-err" role="alert"><b>输入不合法：</b>${esc(msg)}</div>`; }
+  function readNum(root, id, min, max, what) {
+    const s = root.querySelector(id).value.trim();
+    if (!/^\d+(\.\d+)?$/.test(s)) return { ok: false, err: `「${what}」须为非负数（${s || "空"}）` };
+    const v = parseFloat(s);
+    if (v < min || v > max) return { ok: false, err: `「${what}」${v} 超出允许范围 ${min}–${max}` };
+    return { ok: true, v };
+  }
+
+  /* ================= Part 1：单桶突发容忍速算 ================= */
+  function renderBurst(out, r, B, E) {
+    // r,E: Mbps；B: KB（1KB=1000B，教学口径）
+    const rBps = r * MBPS, drainBps = (E - r) * MBPS;
+    const tMax = B * 1000 / drainBps; // 秒
+    let h = "";
+    h += rowStep(1, "承诺速率 = 长期通过率上限",
+      `令牌以 <b>r = ${fmt(r)} Mbps = ${fmtInt(rBps)} 字节/秒</b> 的速率落入桶中。桶深有限，所以<b>任何长时间尺度的平均通过率都不可能超过 r</b>——这就是“承诺速率”（committed rate）的含义。`);
+    h += rowStep(2, "桶满 = 瞬时突发上限",
+      `桶满时可一次性放行 <b>${fmtInt(B * 1000)} 字节</b>（= 桶深 B）。这就是突发容忍：空闲时攒下的令牌，允许在突发时一次性花掉。`);
+    h += rowStep(3, "以 E 速率突发：桶以 (E − r) 的净速率被掏空",
+      `突发速率 <b>E = ${fmt(E)} Mbps</b> > r：每秒到达 ${fmtInt(E * MBPS)} 字节，每秒只补充 ${fmtInt(rBps)} 字节令牌，桶以 <b>${fmtInt(drainBps)} 字节/秒</b> 净消耗。<br>` +
+      `可维持时间 <b>t = B ÷ (E − r) = ${fmtInt(B * 1000)} ÷ ${fmtInt(drainBps)} ≈ <span class="ok">${fmt(tMax)} 秒</span></b>；此后桶空，超出部分被丢弃（监管）或排队（整形）。`);
+    h += rowStep(4, "反向公式：要吸收多长的突发，就要多深的桶",
+      `若希望速率为 E 的突发持续 <b>T 秒</b>不被丢，需桶深 <b>B ≥ (E − r) × T</b>。例：E=${fmt(E)}、r=${fmt(r)}、T=2s → B ≥ ${fmtInt(drainBps * 2)} 字节 ≈ ${fmt(drainBps * 2 / 1000)} KB。`);
+    // 图：令牌余量随时间下降
+    const w = 640, hh = 220, x0 = 46, x1 = w - 16, y0 = 20, y1 = hh - 34;
+    const tEnd = tMax * 1.35;
+    const X = (t) => x0 + (t / tEnd) * (x1 - x0);
+    const Y = (tk) => y1 - (tk / (B * 1000)) * (y1 - y0);
+    let svg = `<svg viewBox="0 0 ${w} ${hh}" width="${w}" height="${hh}" role="img" xmlns="http://www.w3.org/2000/svg" style="max-width:100%">`;
+    svg += `<line x1="${x0}" y1="${y1}" x2="${x1}" y2="${y1}" style="stroke:var(--muted);stroke-width:1.4"/><line x1="${x0}" y1="${y1}" x2="${x0}" y2="${y0}" style="stroke:var(--muted);stroke-width:1.4"/>`;
+    svg += `<text x="${x0 - 8}" y="${y0 + 4}" text-anchor="end" style="font-size:10.5px;fill:var(--muted)">令牌</text>`;
+    svg += `<text x="${x1}" y="${y1 + 22}" text-anchor="end" style="font-size:10.5px;fill:var(--muted)">时间（秒）</text>`;
+    svg += `<polyline points="${X(0)},${Y(B * 1000)} ${X(tMax)},${Y(0)} ${X(tEnd)},${Y(0)}" style="fill:none;stroke:var(--accent);stroke-width:2.4"/>`;
+    svg += `<line x1="${X(tMax)}" y1="${y0}" x2="${X(tMax)}" y2="${y1}" style="stroke:#b42318;stroke-width:1.2;stroke-dasharray:4 4"/>`;
+    svg += `<text x="${X(tMax) + 5}" y="${y0 + 12}" style="font-size:10.5px;fill:#b42318">t ≈ ${fmt(tMax)} s 后桶空</text>`;
+    svg += `<text x="${X(tMax * 0.45)}" y="${Y(B * 1000 * 0.55)}" style="font-size:10.5px;fill:var(--accent-deep)">净消耗率 E−r = ${fmt(E - r)} Mbps</text>`;
+    svg += `<circle cx="${X(0)}" cy="${Y(B * 1000)}" r="4" style="fill:var(--accent)"/><text x="${X(0) + 8}" y="${Y(B * 1000) + 14}" style="font-size:10.5px;fill:var(--ink-strong)">桶满 ${fmtInt(B * 1000)} B 起突发</text>`;
+    svg += `</svg>`;
+    h += `<div class="fig-inner" style="margin-top:10px">${svg}</div>`;
+    out.innerHTML = h;
+  }
+
+  function renderBurstReverse(out, r, E, T) {
+    const drainBps = (E - r) * MBPS;
+    const bMin = drainBps * T;
+    out.innerHTML = `<div class="lab-out"><span class="ok">需要桶深 B ≥ ${fmtInt(bMin)} 字节 ≈ ${fmt(bMin / 1000)} KB</span>：` +
+      `速率 E=${fmt(E)} Mbps 的突发持续 ${fmt(T)} 秒，超出承诺部分 (E−r)=${fmt(E - r)} Mbps 全部要靠桶内储备吸收。<br>` +
+      `<span class="lab-note">反过来：给定桶深 B，可维持的突发时长 t = B ÷ (E − r)。桶深就是“用缓冲换突发容忍”的定价。</span></div>`;
+  }
+
+  /* ================= Part 2：srTCM / trTCM 三色仿真 ================= */
+  const COLORS = { green: { label: "绿 green", fill: "#1a7f37" }, yellow: { label: "黄 yellow", fill: "#b07d1a" }, red: { label: "红 red", fill: "#b42318" } };
+
+  function buildArrivals(S, dtMs, N, t0, K) {
+    const arr = [];
+    for (let i = 0; i < N; i++) arr.push({ t: i * dtMs, size: S });
+    for (let i = 0; i < K; i++) arr.push({ t: t0, size: S, burst: true });
+    arr.sort((a, b) => a.t - b.t);
+    return arr;
+  }
+
+  function simulate(mode, p, arr) {
+    // p: {cir,cbs,ebs} 或 {cir,cbs,pir,pbs}；单位 Mbps / 字节
+    const events = [];
+    let Tc = p.cbs, Te = mode === "sr" ? p.ebs : 0, Tp = mode === "tr" ? p.pbs : 0;
+    let tPrev = 0;
+    const refill = (dtMs) => {
+      if (dtMs <= 0) return;
+      const sec = dtMs / 1000;
+      if (mode === "sr") {
+        // RFC 2697 §3：C、E 两桶共享 CIR 补充；先补 C（至 CBS），余量补 E（至 EBS）
+        let add = p.cir * MBPS * sec;
+        const c = Math.min(add, p.cbs - Tc); Tc += c; add -= c;
+        const e = Math.min(add, p.ebs - Te); Te += e;
+      } else {
+        // RFC 2698 §3：P、C 两桶各自独立补充
+        Tc += Math.min(p.cir * MBPS * sec, p.cbs - Tc);
+        Tp += Math.min(p.pir * MBPS * sec, p.pbs - Tp);
+      }
+    };
+    for (const a of arr) {
+      refill(a.t - tPrev); tPrev = a.t;
+      const before = { Tc, Te, Tp };
+      let color;
+      if (mode === "sr") {
+        // RFC 2697 §3（color-blind）：Tc−B≥0 → 绿；否则 Te−B≥0 → 黄；否则红
+        if (Tc >= a.size) { color = "green"; Tc -= a.size; }
+        else if (Te >= a.size) { color = "yellow"; Te -= a.size; }
+        else color = "red";
+      } else {
+        // RFC 2698 §3（color-blind）：Tp−B<0 → 红；否则 Tc−B<0 → 黄（扣 Tp）；否则绿（双扣）
+        if (Tp < a.size) color = "red";
+        else if (Tc < a.size) { color = "yellow"; Tp -= a.size; }
+        else { color = "green"; Tp -= a.size; Tc -= a.size; }
+      }
+      events.push({ t: a.t, size: a.size, burst: !!a.burst, color, before, after: { Tc, Te, Tp } });
+    }
+    return events;
+  }
+
+  function actionOf(color) {
+    return { green: "通过（承诺速率内）", yellow: "通过但降优先/标记（超承诺、未超峰值）", red: "丢弃（承诺与峰值都超）" }[color];
+  }
+
+  function renderSim(out, mode, p, arr, events) {
+    const isSr = mode === "sr";
+    let h = "";
+    // 参数与算法依据
+    h += rowStep(1, isSr ? "srTCM（单速三色，RFC 2697）参数" : "trTCM（双速三色，RFC 2698）参数",
+      (isSr
+        ? `CIR = <b>${fmt(p.cir)} Mbps</b>（=${fmtInt(p.cir * MBPS)} 字节/秒，C/E 两桶共享）、承诺突发 <b>CBS = ${fmtInt(p.cbs)} B</b>、超额突发 <b>EBS = ${fmtInt(p.ebs)} B</b>。初始两桶满（Tc=CBS、Te=EBS）；color-blind 模式。`
+        : `CIR = <b>${fmt(p.cir)} Mbps</b>（CBS = ${fmtInt(p.cbs)} B）、PIR = <b>${fmt(p.pir)} Mbps</b>（PBS = ${fmtInt(p.pbs)} B）。P 桶按 PIR、C 桶按 CIR <b>各自独立</b>补充；初始两桶满；color-blind 模式。`) +
+      `<div class="lab-note" style="margin-top:6px">判定规则（RFC 原文 color-blind）：${isSr
+        ? "Tc ≥ 报文 → 绿并扣 Tc；否则 Te ≥ 报文 → 黄并扣 Te；否则红（不扣）。"
+        : "Tp < 报文 → 红；否则 Tc < 报文 → 黄（扣 Tp）；否则绿（Tp、Tc 双扣）。"}</div>`);
+
+    // 到达序列
+    const steadyBps = arr.length ? arr[0].size : 0;
+    h += rowStep(2, "输入流量",
+      `报文大小 <b>${fmtInt(steadyBps)} B</b>；稳态间隔见参数；突发 ${events.filter(e => e.burst).length ? `在 t=${fmt(arr.find(e => e.burst).t)} ms 集中到达 ${events.filter(e => e.burst).length} 个` : "无"}。令牌与报文均按<b>字节</b>计（含 IP 头、不含链路层头，RFC 2697 §2）。`);
+
+    // 逐包表（限 50 行）
+    const CAP = 50;
+    const show = events.slice(0, CAP);
+    h += `<div class="tbl-wrap" style="margin-top:10px"><table class="tbl mono"><thead><tr><th>#</th><th>到达(ms)</th><th>大小(B)</th>` +
+      (isSr ? `<th>判前 Tc</th><th>判前 Te</th>` : `<th>判前 Tp</th><th>判前 Tc</th>`) +
+      `<th>颜色</th><th>判后令牌</th><th>处置</th></tr></thead><tbody>`;
+    show.forEach((e, i) => {
+      const c = COLORS[e.color];
+      const before = isSr ? `${fmt(e.before.Tc)} / ${fmt(e.before.Te)}` : `${fmt(e.before.Tp)} / ${fmt(e.before.Tc)}`;
+      const after = isSr ? `Tc=${fmt(e.after.Tc)}　Te=${fmt(e.after.Te)}` : `Tp=${fmt(e.after.Tp)}　Tc=${fmt(e.after.Tc)}`;
+      h += `<tr${e.burst ? ' class="hl"' : ""}><td>${i + 1}${e.burst ? "★" : ""}</td><td>${fmt(e.t)}</td><td>${fmtInt(e.size)}</td><td>${before}</td><td><b style="color:${c.fill}">${e.color}</b></td><td>${after}</td><td style="font-family:var(--sans)">${actionOf(e.color)}</td></tr>`;
+    });
+    h += `</tbody></table></div>`;
+    if (events.length > CAP) h += `<div class="lab-note">报文较多，表中仅显示前 ${CAP} 条；统计按全部 ${events.length} 条计。</div>`;
+
+    // 统计与解读
+    const cnt = { green: 0, yellow: 0, red: 0 };
+    events.forEach(e => cnt[e.color]++);
+    const total = events.length || 1;
+    h += rowStep(3, "逐包判定统计",
+      `<span style="color:#1a7f37;font-weight:700">绿 ${cnt.green}</span> · <span style="color:#b07d1a;font-weight:700">黄 ${cnt.yellow}</span> · <span style="color:#b42318;font-weight:700">红 ${cnt.red}</span>（共 ${events.length} 个；绿占 ${Math.round(cnt.green / total * 100)}%）<br>` +
+      (cnt.red
+        ? `<b style="color:#b42318">出现红报文：</b>${isSr ? "同时超出 CBS 与 EBS 的容量" : "超出峰值（PIR/PBS）"}——按 RFC 2697 §5 的典型服务策略应<b>丢弃</b>；若映射到 AF PHB（RFC 2597），红色对应最高丢弃优先级。`
+        : cnt.yellow
+          ? `<b style="color:#b07d1a">出现黄报文：</b>${isSr ? "超出承诺突发 CBS，但 EBS 仍有储备" : "超出承诺 CIR、但未超峰值 PIR"}——可转发（尽力而为/降丢弃优先级），代价是突发越限时网络开始“记账”。`
+          : `<span class="ok">全绿：</span>流量完全落在承诺范围内（含初始满桶的缓冲），监管器无需惩罚——这也是“桶深 ≥ 最大报文、速率留余量”的配置意义。`));
+
+    // 图：承诺桶令牌曲线 + 到达点
+    const w = 640, hh = 250, x0 = 46, x1 = w - 16, y0 = 26, y1 = hh - 52;
+    const tEnd = Math.max(1, events.length ? events[events.length - 1].t : 0) * 1.08 + 1;
+    const maxTok = Math.max(p.cbs, ...(events.map(e => Math.max(e.before.Tc, isSr ? e.before.Te : e.before.Tp))), 1);
+    const X = (t) => x0 + (t / tEnd) * (x1 - x0);
+    const Y = (tk) => y1 - (tk / maxTok) * (y1 - y0);
+    let svg = `<svg viewBox="0 0 ${w} ${hh}" width="${w}" height="${hh}" role="img" xmlns="http://www.w3.org/2000/svg" style="max-width:100%">`;
+    svg += `<line x1="${x0}" y1="${y1}" x2="${x1}" y2="${y1}" style="stroke:var(--muted);stroke-width:1.4"/><line x1="${x0}" y1="${y1}" x2="${x0}" y2="${y0}" style="stroke:var(--muted);stroke-width:1.4"/>`;
+    svg += `<text x="${x0 - 8}" y="${y0 + 4}" text-anchor="end" style="font-size:10.5px;fill:var(--muted)">令牌(B)</text>`;
+    svg += `<text x="${x1}" y="${y1 + 24}" text-anchor="end" style="font-size:10.5px;fill:var(--muted)">时间（ms）</text>`;
+    svg += `<line x1="${x0}" y1="${Y(p.cbs)}" x2="${x1}" y2="${Y(p.cbs)}" style="stroke:var(--line);stroke-width:1.2;stroke-dasharray:4 4"/><text x="${x1 - 4}" y="${Y(p.cbs) - 5}" text-anchor="end" style="font-size:10px;fill:var(--muted)">CBS=${fmtInt(p.cbs)}</text>`;
+    // 承诺桶 C 的阶梯曲线（事件点之间令牌连续增长，用阶梯近似）
+    let pts = `${X(0)},${Y(p.cbs)}`;
+    events.forEach(e => { pts += ` ${X(e.t)},${Y(e.before.Tc)} ${X(e.t)},${Y(e.after.Tc)}`; });
+    svg += `<polyline points="${pts}" style="fill:none;stroke:var(--accent);stroke-width:2"/>`;
+    if (isSr) {
+      let ptsE = `${X(0)},${Y(p.ebs)}`;
+      events.forEach(e => { ptsE += ` ${X(e.t)},${Y(e.before.Te)} ${X(e.t)},${Y(e.after.Te)}`; });
+      svg += `<polyline points="${ptsE}" style="fill:none;stroke:#b07d1a;stroke-width:1.6;stroke-dasharray:5 4"/>`;
+      svg += `<text x="${x0 + 6}" y="${y0 + 2}" style="font-size:10.5px;fill:var(--accent-deep)">— 承诺桶 C（Tc）</text><text x="${x0 + 150}" y="${y0 + 2}" style="font-size:10.5px;fill:#b07d1a">- - 超额桶 E（Te）</text>`;
+    } else {
+      let ptsP = `${X(0)},${Y(p.pbs)}`;
+      events.forEach(e => { ptsP += ` ${X(e.t)},${Y(e.before.Tp)} ${X(e.t)},${Y(e.after.Tp)}`; });
+      svg += `<polyline points="${ptsP}" style="fill:none;stroke:#b07d1a;stroke-width:1.6;stroke-dasharray:5 4"/>`;
+      svg += `<text x="${x0 + 6}" y="${y0 + 2}" style="font-size:10.5px;fill:var(--accent-deep)">— 承诺桶 C（CIR/CBS）</text><text x="${x0 + 170}" y="${y0 + 2}" style="font-size:10.5px;fill:#b07d1a">- - 峰值桶 P（PIR/PBS）</text>`;
+    }
+    // 到达点（着色）画在轴下方一行
+    events.slice(0, 300).forEach(e => {
+      svg += `<circle cx="${X(e.t)}" cy="${y1 + 12}" r="4" style="fill:${COLORS[e.color].fill}"/>`;
+    });
+    svg += `<text x="${x0}" y="${y1 + 30}" style="font-size:10.5px;fill:var(--muted)">● 到达报文（按判定颜色）：共 ${events.length} 个${events.length > 300 ? "（图仅画前 300 个）" : ""}</text>`;
+    svg += `</svg>`;
+    h += `<div class="fig-inner" style="margin-top:10px">${svg}</div>`;
+    out.innerHTML = h;
+  }
+
+  function mount(root) {
+    root.innerHTML = `
+    <div class="lab-ui" id="tbk-ui">
+      <b style="font-size:14px;color:var(--ink-strong)">一、单桶直觉：突发容忍 vs 承诺速率</b>
+      <div class="row" style="margin-top:8px">
+        <label>承诺速率 r (Mbps) <input type="text" id="tbk-r" value="10" size="5" aria-label="承诺速率 Mbps"></label>
+        <label>桶深 B (KB) <input type="text" id="tbk-b" value="12.5" size="5" aria-label="桶深 KB"></label>
+        <label>突发速率 E (Mbps) <input type="text" id="tbk-e" value="20" size="5" aria-label="突发速率 Mbps"></label>
+        <button class="btn btn-primary" id="tbk-go" type="button">演算</button>
+        <button class="btn btn-soft" id="tbk-reset" type="button">重置</button>
+      </div>
+      <div class="row" role="group" aria-label="示例">
+        <span class="lab-note" style="margin:0">试一例：</span>
+        <button class="bm-btn tbk-pre1" data-r="10" data-b="12.5" data-e="20">10M 承诺 + 12.5KB 桶 + 20M 突发</button>
+        <button class="bm-btn tbk-pre1" data-r="100" data-b="200" data-e="155">100M 承诺 + 200KB 桶 + 155M 突发</button>
+        <button class="bm-btn tbk-pre1" data-r="2" data-b="1" data-e="10">2M 承诺 + 1KB 桶 + 10M 突发</button>
+      </div>
+      <div id="tbk-out"></div>
+      <div class="row" style="margin-top:14px">
+        <span class="lab-note" style="margin:0">反向速算（用上方 r、E）：要吸收多久的突发？</span>
+        <label>突发时长 T (s) <input type="text" id="tbk-t" value="2" size="5" aria-label="突发时长秒"></label>
+        <button class="btn btn-soft" id="tbk-rev" type="button">求所需桶深</button>
+      </div>
+      <div id="tbk-rev-out"></div>
+      <div class="lab-note">令牌桶 vs 漏桶：漏桶计量器（严格恒速输出、无储备）突发容忍为零——超出的要么排队（整形，添时延）要么丢弃；令牌桶的特色是<b>攒信誉</b>：空闲时段的令牌留给突发时段花，桶深即突发容忍度。二者常合用于“监管入向、整形出向”（本章 s5、s7）。</div>
+
+      <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+      <b style="font-size:14px;color:var(--ink-strong)">二、三色监管仿真：srTCM（RFC 2697）/ trTCM（RFC 2698）</b>
+      <div class="row" style="margin-top:8px" role="radiogroup" aria-label="监管器类型">
+        <label><input type="radio" name="tbk-mode" id="tbk-m-sr" value="sr" checked> srTCM 单速三色（CIR/CBS/EBS）</label>
+        <label><input type="radio" name="tbk-mode" id="tbk-m-tr" value="tr"> trTCM 双速三色（CIR/CBS/PIR/PBS）</label>
+      </div>
+      <div class="row" id="tbk-sr-params">
+        <label>CIR (Mbps) <input type="text" id="tbk-cir" value="1" size="5" aria-label="CIR Mbps"></label>
+        <label>CBS (B) <input type="text" id="tbk-cbs" value="2000" size="6" aria-label="CBS 字节"></label>
+        <label>EBS (B) <input type="text" id="tbk-ebs" value="10000" size="6" aria-label="EBS 字节"></label>
+      </div>
+      <div class="row" id="tbk-tr-params" style="display:none">
+        <label>CIR (Mbps) <input type="text" id="tbk-cir2" value="1" size="5" aria-label="CIR Mbps"></label>
+        <label>CBS (B) <input type="text" id="tbk-cbs2" value="2000" size="6" aria-label="CBS 字节"></label>
+        <label>PIR (Mbps) <input type="text" id="tbk-pir" value="2" size="5" aria-label="PIR Mbps"></label>
+        <label>PBS (B) <input type="text" id="tbk-pbs" value="8000" size="6" aria-label="PBS 字节"></label>
+      </div>
+      <div class="row">
+        <label>报文大小 S (B) <input type="text" id="tbk-s" value="1000" size="6" aria-label="报文大小字节"></label>
+        <label>稳态间隔 Δt (ms) <input type="text" id="tbk-dt" value="10" size="5" aria-label="稳态间隔毫秒"></label>
+        <label>稳态报文数 N <input type="text" id="tbk-n" value="40" size="5" aria-label="稳态报文数"></label>
+        <label>突发起点 t₀ (ms) <input type="text" id="tbk-t0" value="250" size="5" aria-label="突发起点毫秒"></label>
+        <label>突发报文数 K <input type="text" id="tbk-k" value="8" size="5" aria-label="突发报文数"></label>
+        <button class="btn btn-primary" id="tbk-sim" type="button">仿真</button>
+      </div>
+      <div class="row" role="group" aria-label="场景预设">
+        <span class="lab-note" style="margin:0">场景：</span>
+        <button class="bm-btn tbk-scene" data-sr="1">稳态≈承诺（全绿）</button>
+        <button class="bm-btn tbk-scene" data-sr="1" data-burst="1">稳态+小突发（见黄）</button>
+        <button class="bm-btn tbk-scene" data-sr="1" data-over="1">稳态超承诺（迟早见红）</button>
+        <button class="bm-btn tbk-scene" data-tr="1">trTCM：超 CIR 未超 PIR（见黄）</button>
+      </div>
+      <div id="tbk-sim-out"></div>
+      <div class="lab-note">依据：RFC 2697（srTCM，INFORMATIONAL）、RFC 2698（trTCM，INFORMATIONAL）——本仿真按两文 §3 的 color-blind 算法逐包演算（令牌按字节计、速率含 IP 头不含链路层头、初始桶满）；color-aware 模式需上游预着色，见原文。颜色在 AF PHB 中对应丢弃优先级（RFC 2597）。建议 CBS/EBS（PBS）≥ 最大报文尺寸（RFC 2697 §2/2698 §2）。本实验完全在浏览器内模拟。</div>
+    </div>`;
+
+    const out = root.querySelector("#tbk-out");
+    const revOut = root.querySelector("#tbk-rev-out");
+    const simOut = root.querySelector("#tbk-sim-out");
+
+    function calcBurst() {
+      const r = readNum(root, "#tbk-r", 0.001, 100000, "承诺速率 r");
+      const b = readNum(root, "#tbk-b", 0.001, 1000000, "桶深 B");
+      const e = readNum(root, "#tbk-e", 0.001, 1000000, "突发速率 E");
+      if (!r.ok || !b.ok || !e.ok) { out.innerHTML = numErr(!r.ok ? r.err : (!b.ok ? b.err : e.err)); return; }
+      if (e.v <= r.v) { out.innerHTML = numErr(`突发速率 E（${e.v}）必须大于承诺速率 r（${r.v}），否则不构成突发`); return; }
+      renderBurst(out, r.v, b.v, e.v);
+    }
+    function calcReverse() {
+      const r = readNum(root, "#tbk-r", 0.001, 100000, "承诺速率 r");
+      const e = readNum(root, "#tbk-e", 0.001, 1000000, "突发速率 E");
+      const t = readNum(root, "#tbk-t", 0.001, 10000, "突发时长 T");
+      if (!r.ok || !e.ok || !t.ok) { revOut.innerHTML = numErr(!r.ok ? r.err : (!e.ok ? e.err : t.err)); return; }
+      if (e.v <= r.v) { revOut.innerHTML = numErr(`E（${e.v}）须大于 r（${r.v}）`); return; }
+      renderBurstReverse(revOut, r.v, e.v, t.v);
+    }
+    root.querySelector("#tbk-go").addEventListener("click", calcBurst);
+    root.querySelector("#tbk-rev").addEventListener("click", calcReverse);
+    root.querySelectorAll(".tbk-pre1").forEach(btn => btn.addEventListener("click", () => {
+      root.querySelector("#tbk-r").value = btn.dataset.r;
+      root.querySelector("#tbk-b").value = btn.dataset.b;
+      root.querySelector("#tbk-e").value = btn.dataset.e;
+      calcBurst();
+      out.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }));
+    root.querySelector("#tbk-reset").addEventListener("click", () => {
+      root.querySelector("#tbk-r").value = "10";
+      root.querySelector("#tbk-b").value = "12.5";
+      root.querySelector("#tbk-e").value = "20";
+      root.querySelector("#tbk-t").value = "2";
+      out.innerHTML = ""; revOut.innerHTML = "";
+    });
+
+    function setMode(mode) {
+      root.querySelector("#tbk-sr-params").style.display = mode === "sr" ? "" : "none";
+      root.querySelector("#tbk-tr-params").style.display = mode === "tr" ? "" : "none";
+    }
+    root.querySelector("#tbk-m-sr").addEventListener("change", () => setMode("sr"));
+    root.querySelector("#tbk-m-tr").addEventListener("change", () => setMode("tr"));
+
+    function runSim() {
+      const mode = root.querySelector("#tbk-m-tr").checked ? "tr" : "sr";
+      setMode(mode);
+      const isSr = mode === "sr";
+      const ids = isSr
+        ? { cir: "#tbk-cir", cbs: "#tbk-cbs", x: "#tbk-ebs", xName: "EBS" }
+        : { cir: "#tbk-cir2", cbs: "#tbk-cbs2", pir: "#tbk-pir", pbs: "#tbk-pbs" };
+      const cir = readNum(root, ids.cir, 0.001, 100000, "CIR");
+      const cbs = readNum(root, ids.cbs, 1, 100000000, "CBS");
+      if (!cir.ok || !cbs.ok) { simOut.innerHTML = numErr(!cir.ok ? cir.err : cbs.err); return; }
+      let p = { cir: cir.v, cbs: cbs.v };
+      if (isSr) {
+        const ebs = readNum(root, "#tbk-ebs", 0, 100000000, "EBS");
+        if (!ebs.ok) { simOut.innerHTML = numErr(ebs.err); return; }
+        if (cbs.v <= 0 && ebs.v <= 0) { simOut.innerHTML = numErr("CBS 与 EBS 至少一个大于 0（RFC 2697 §2）"); return; }
+        p.ebs = ebs.v;
+      } else {
+        const pir = readNum(root, "#tbk-pir", 0.001, 100000, "PIR");
+        const pbs = readNum(root, "#tbk-pbs", 1, 100000000, "PBS");
+        if (!pir.ok || !pbs.ok) { simOut.innerHTML = numErr(!pir.ok ? pir.err : pbs.err); return; }
+        if (pir.v < cir.v) { simOut.innerHTML = numErr(`PIR（${pir.v}）必须 ≥ CIR（${cir.v}）（RFC 2698 §2）`); return; }
+        p.pir = pir.v; p.pbs = pbs.v;
+      }
+      const s = readNum(root, "#tbk-s", 1, 9000, "报文大小 S");
+      const dt = readNum(root, "#tbk-dt", 0.1, 10000, "稳态间隔 Δt");
+      const n = readNum(root, "#tbk-n", 1, 200, "稳态报文数 N");
+      const t0 = readNum(root, "#tbk-t0", 0, 100000, "突发起点 t₀");
+      const k = readNum(root, "#tbk-k", 0, 200, "突发报文数 K");
+      if (!s.ok || !dt.ok || !n.ok || !t0.ok || !k.ok) {
+        simOut.innerHTML = numErr(!s.ok ? s.err : (!dt.ok ? dt.err : (!n.ok ? n.err : (!t0.ok ? t0.err : k.err))));
+        return;
+      }
+      const arr = buildArrivals(s.v, dt.v, n.v, t0.v, k.v);
+      const events = simulate(mode, p, arr);
+      renderSim(simOut, mode, p, arr, events);
+    }
+    root.querySelector("#tbk-sim").addEventListener("click", runSim);
+
+    root.querySelectorAll(".tbk-scene").forEach(btn => btn.addEventListener("click", () => {
+      const set = (id, v) => { root.querySelector(id).value = v; };
+      if (btn.dataset.tr) {
+        root.querySelector("#tbk-m-tr").checked = true; setMode("tr");
+        set("#tbk-cir2", "1"); set("#tbk-cbs2", "2000"); set("#tbk-pir", "2"); set("#tbk-pbs", "8000");
+        set("#tbk-s", "1000"); set("#tbk-n", "60"); set("#tbk-t0", "0"); set("#tbk-k", "0");
+        // 稳态 1000B/6ms ≈ 1.33Mbps：超 CIR(1M) 未超 PIR(2M) → 初始几包绿、随后转黄
+        set("#tbk-dt", "6");
+      } else if (btn.dataset.over) {
+        root.querySelector("#tbk-m-sr").checked = true; setMode("sr");
+        set("#tbk-cir", "1"); set("#tbk-cbs", "2000"); set("#tbk-ebs", "4000");
+        set("#tbk-s", "1000"); set("#tbk-dt", "5"); set("#tbk-n", "80"); set("#tbk-t0", "0"); set("#tbk-k", "0");
+        // 1000B/5ms = 200KB/s = 1.6Mbps > CIR 1M：初始满桶撑一段，随后 Te 耗尽 → 红
+      } else if (btn.dataset.burst) {
+        root.querySelector("#tbk-m-sr").checked = true; setMode("sr");
+        set("#tbk-cir", "1"); set("#tbk-cbs", "2000"); set("#tbk-ebs", "10000");
+        set("#tbk-s", "1000"); set("#tbk-dt", "10"); set("#tbk-n", "40"); set("#tbk-t0", "250"); set("#tbk-k", "8");
+        // 稳态 1Mbps=CIR 全绿；250ms 处 8 连发：C 桶（2000B）只够 2 个，其余靠 E 桶 → 黄
+      } else {
+        root.querySelector("#tbk-m-sr").checked = true; setMode("sr");
+        set("#tbk-cir", "1"); set("#tbk-cbs", "4000"); set("#tbk-ebs", "4000");
+        set("#tbk-s", "1000"); set("#tbk-dt", "10"); set("#tbk-n", "40"); set("#tbk-t0", "0"); set("#tbk-k", "0");
+        // 1000B/10ms = 1Mbps = CIR，桶满起步 → 全绿
+      }
+      runSim();
+      simOut.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }));
+
+    calcBurst();  // 初始演示
+    runSim();      // 初始演示
+  }
+
+  return { id: "tokenbucket", title: "令牌桶参数演算", chapter: 6, summary: "单桶突发容忍 vs 承诺速率速算，以及 srTCM/trTCM（RFC 2697/2698）三色监管的逐包仿真：调 CIR/CBS/EBS（PIR/PBS）与突发流量，看绿/黄/红如何产生。", mount };
+})();

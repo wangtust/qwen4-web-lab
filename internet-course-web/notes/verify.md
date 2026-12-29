@@ -131,5 +131,18 @@
 - **随写随改**：ch3 九处全角引号误用（” 作左引号，已改 “）；ch3 s3 summary 与 ch2 s8 两处动画 label 的前导空格；ch2 s8“每项设计时器”笔误（按上下文改“每项设置生存期”，与 TTL 语义一致）；README 启动目录名（course-web → internet-course-web）与过期的“服务已在后台运行”表述。
 - **功能变更**（非内容来源事项，见 README）：新增“我的收藏”页（#/bookmarks，收藏汇总/直达/移除）；搜索索引纳入 5 个课堂实验。
 
+## 六、2026-12-30 第 2 轮优化复核（链接入口统一 + 内容补缺 + 回归测试沉淀）
+
+- **rfc-editor 链接入口统一**：data/*.js 的 111 处 `https://www.rfc-editor.org/rfc/rfcN` 与 js/render.js 内联 `rfcN` 快捷写法、tools/check-links.mjs 的提取规则，全部切换到 `https://www.rfc-editor.org/info/rfcN`（官方规范入口；第 1 轮已实测 `/info/rfcN` 直接 200，旧 `/rfc/rfcN` 仅靠 301 兜底）。DATA-SCHEMA.md 示例同步。切换后全量 `check-links` 复核见本轮报告（/info/ 入口 0 坏链）。
+- **新增事实核实（ch7 pp.125–132 补缺的依据，均取 rfc-editor 原文核对）**：
+  - RFC 5214（ISATAP，INFORMATIONAL）§6.1：ISATAP 接口标识 = Modified EUI-64（IANA OUI 00-00-5E + FE + 32 位 IPv4，网络字节序），位段 `000000ug 00000000 | 01011110 11111110 | mm…`，u 位在 IPv4 全球唯一时置 1；§7.1：接口标识末 4 字节即隧道端点 IPv4 地址（静态计算，无需解析）；§7.3：协议 41 解封装与源地址校验；§8.3.2：PRL 经手工配置/DNS FQDN/DHCPv4 厂商选项初始化；§8.3.3：RA 源地址须为内嵌 PRL 成员 IPv4 的链路本地 ISATAP 地址。ch7 s7 补充块与 ISATAP 时序动画即依此重绘（示例地址用文档段 192.0.2.x / 2001:db8::）。
+  - RFC 3056（6to4）§1.1：relay router 定义（在 6to4 地址与原住 IPv6 之间提供转接路由的 6to4 路由器）；§5.2：站点默认路由指向中继；2002::/16 与 2002:V4ADDR::/48 前缀格式（与本章自测 Q6 的 128.1.2.3 → 2002:8001:0203::/48 同例）。**注**：RFC 3056 未规定“知名中继任播地址”，故补充内容未引用任何具体任播地址值。
+  - RFC 4213（基本过渡机制，BCP）：仅覆盖双栈与配置式隧道（GRE/6in4 等），6to4/ISATAP 为独立文档；§3.2：IPv4 封装额外开销 20 字节（无选项时）——6to4 补充段的 MTU 代价表述依据。
+  - RFC 2697（srTCM）§2–§3：CIR（字节/秒，含 IP 头不含链路层头）、CBS、EBS；C/E 两桶共享 CIR 补充（先 C 后 E）、初始满桶；color-blind 判定 Tc≥B→绿 / Te≥B→黄 / 否则红；§5：红丢弃、黄尽力而为、绿低丢弃概率转发的示例策略。
+  - RFC 2698（trTCM）§2–§3：PIR≥CIR、PBS/CBS>0；P、C 两桶独立补充；color-blind 判定 Tp<B→红 / Tc<B→黄（扣 Tp）/ 否则绿（双扣）。第 6 个实验（js/labs/tokenbucket.js）的仿真严格照此实现，并经 tools/smoke.mjs 四个场景断言（全绿/黄/红/trTCM 黄）验证输出与算法一致。
+  - RFC 4861 §3.1：Hop Limit 255 使 ND 对链路外发送者的误发/伪造免疫（原文“immune to off-link senders”）——ch7 s6 原有一句自相矛盾的表述（“……最后一跳语义……准确说……”），已按原文改写。
+- **随写随改**：ch6 s3 补充块中英混杂笔误“RSVP（RFC 2205，1997） today 主要活在”→“如今主要活在”；ch7 s3“FF02::1:FFXX:XXXX  Solicited-Node”与 s5“ICMPv6  Packet Too Big”双空格。
+- **功能变更**（见 README）：① 第 6 个实验“令牌桶参数演算”（js/labs/tokenbucket.js，挂 ch6 s5 与 #/labs/tokenbucket）；② rfc 链接入口统一（见上）；③ 搜索：结果标题高亮、caseStage 入索引；④ 收藏页“全部清空”（带确认）；⑤ 新增 tools/smoke.mjs 零依赖冒烟测试（手写最小 DOM 桩 + node:vm，63 项断言，替代第 1 轮位于 /tmp/opencode/domtest/ 的 jsdom 脚本——该脚本不再需要，依赖策略定为“零依赖入库”）。
+
 
 

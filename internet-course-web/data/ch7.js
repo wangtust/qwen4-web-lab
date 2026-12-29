@@ -1,4 +1,4 @@
-/* ch7.js — 第7章 IPv6 技术（依据 第7章 IPv6技术.ppt，pp.1–148；pp.125–132 为无文字页） */
+/* ch7.js — 第7章 IPv6 技术（依据 第7章 IPv6技术.ppt，pp.1–148；pp.125–132 为无文字页，s7 已依 RFC 5214/3056/4213 补「补充」标注的实例演算与示意图） */
 window.COURSE_DATA = window.COURSE_DATA || {};
 window.COURSE_DATA.ch7 = {
   id: "ch7", num: 7,
@@ -35,8 +35,8 @@ window.COURSE_DATA.ch7 = {
         { t: "note", kind: "tip", title: "时间对照", text: "IPv6 规范演进：RFC 1883（1993 草案）→ RFC 2460（1998）→ **RFC 8200（2017，现行）**；地址架构 3513→4291；ND 2461→4861（4191 更新）；SLAAC 2462→4862；ICMPv6 2463→4443。课件多处仍按 RFC 2460 口径叙述（如 Traffic Class 未定义值），阅读时以现行 RFC 为准（核对见 notes/verify.md）。" },
       ],
       sources: [
-        { name: "RFC 8200", url: "https://www.rfc-editor.org/rfc/rfc8200", note: "IPv6 规范现行文本（取代 RFC 2460）" },
-        { name: "RFC 4291", url: "https://www.rfc-editor.org/rfc/rfc4291", note: "IPv6 地址架构（取代 RFC 3513）" },
+        { name: "RFC 8200", url: "https://www.rfc-editor.org/info/rfc8200", note: "IPv6 规范现行文本（取代 RFC 2460）" },
+        { name: "RFC 4291", url: "https://www.rfc-editor.org/info/rfc4291", note: "IPv6 地址架构（取代 RFC 3513）" },
       ],
       glossary: [
         { term: "端到端模型", en: "end-to-end principle", def: "任意端系统应可直接互达；NAT 等中间改写违背之（pp.4）。" },
@@ -52,8 +52,8 @@ window.COURSE_DATA.ch7 = {
         { t: "lab", id: "ipv6addr", note: "逐步演算压缩/展开：去前导零→找最长零段→::替换→并列取最左；含嵌入 IPv4 的混合写法与非法输入校验（依据 RFC 5952/4291）。" },
       ],
       sources: [
-        { name: "RFC 5952", url: "https://www.rfc-editor.org/rfc/rfc5952", note: "IPv6 文本表示规范（更新 RFC 4291）" },
-        { name: "RFC 4291", url: "https://www.rfc-editor.org/rfc/rfc4291", note: "地址格式与 :: 语义" },
+        { name: "RFC 5952", url: "https://www.rfc-editor.org/info/rfc5952", note: "IPv6 文本表示规范（更新 RFC 4291）" },
+        { name: "RFC 4291", url: "https://www.rfc-editor.org/info/rfc4291", note: "地址格式与 :: 语义" },
       ],
       glossary: [
         { term: "接口标识", en: "interface identifier", def: "地址低 64 位（EUI-64 或随机/隐私扩展生成），标识接口。" },
@@ -88,15 +88,15 @@ window.COURSE_DATA.ch7 = {
           { t: "③ 第 7 位置 1（U/L 位取反）", d: "首字节 00 → 02：得 EUI-64 = **02D0:F8FF:FE00:ABCD**。" },
           { t: "④ 拼装", d: "FE80::02D0:F8FF:FE00:ABCD（pp.29 例；pp.28 另给 00-0b-0a-2d-51 → 0200:0bff:fe0a:2d51）。MAC 的唯一性保证接口 ID 唯一；设备自动生成、无需人为干预（pp.26）。" },
         ] },
-        { t: "p", text: "**组播地址格式**（pp.33）：最高 8 位全 1；其后 4 位标志（flgs）、4 位**范围（scope）**、112 位组 ID。标志第 4 位=1 表示临时（非 IANA 永久分配）组地址；范围字段取值：1 节点本地、2 链路本地、5 站点本地、8 组织本地、E 全球。**特殊组播**（pp.34）：FF01::1 节点本地所有节点、FF02::1 链路本地所有节点、FF01::2 / FF02::2 / FF05::2 各级所有路由器、**FF02::1:FFXX:XXXX  Solicited-Node 组播**（前 104 位固定，后 24 位取接口 ID 低 24 位，即 MAC 低 24 位）——用于 DAD 与地址解析（s4、s6）。" },
+        { t: "p", text: "**组播地址格式**（pp.33）：最高 8 位全 1；其后 4 位标志（flgs）、4 位**范围（scope）**、112 位组 ID。标志第 4 位=1 表示临时（非 IANA 永久分配）组地址；范围字段取值：1 节点本地、2 链路本地、5 站点本地、8 组织本地、E 全球。**特殊组播**（pp.34）：FF01::1 节点本地所有节点、FF02::1 链路本地所有节点、FF01::2 / FF02::2 / FF05::2 各级所有路由器、**FF02::1:FFXX:XXXX Solicited-Node 组播**（前 104 位固定，后 24 位取接口 ID 低 24 位，即 MAC 低 24 位）——用于 DAD 与地址解析（s4、s6）。" },
         { t: "p", text: "**任播**（pp.35–36）：从**单播地址空间**分配、使用单播的任何格式；**仅用作目的地址、且仅分配给路由器**；适合 One-to-One-of-Many（“谁是网关？离我最近的我来答”）。IPv6 地址分类总结（pp.37）：单播=全球/站点本地(过时)/链路本地；组播=FF 开头；任播=与单播同空间。" },
         { t: "note", kind: "myth", title: "误区：FE80:: 链路本地地址“哪儿都能用”", text: "链路本地地址**只在同一链路**内有意义（pp.25）：路由器的 RA、主机的 RS/NS 都以它为源。跨链路通信必须用全球单播（或隧道/翻译后的地址）。把 FE80 地址写进跨网路由配置是常见事故。" },
       ],
       sources: [
-        { name: "RFC 4291", url: "https://www.rfc-editor.org/rfc/rfc4291", note: "地址类型与前缀的现行定义" },
-        { name: "RFC 3879", url: "https://www.rfc-editor.org/rfc/rfc3879", note: "废弃站点本地地址（PROPOSED STANDARD）" },
-        { name: "RFC 4193", url: "https://www.rfc-editor.org/rfc/rfc4193", note: "唯一本地地址 fc00::/7（站点本地的替代）" },
-        { name: "RFC 4291 §2（IPv4 兼容地址）", url: "https://www.rfc-editor.org/rfc/rfc4291", note: "IPv4 兼容地址已废弃的出处" },
+        { name: "RFC 4291", url: "https://www.rfc-editor.org/info/rfc4291", note: "地址类型与前缀的现行定义" },
+        { name: "RFC 3879", url: "https://www.rfc-editor.org/info/rfc3879", note: "废弃站点本地地址（PROPOSED STANDARD）" },
+        { name: "RFC 4193", url: "https://www.rfc-editor.org/info/rfc4193", note: "唯一本地地址 fc00::/7（站点本地的替代）" },
+        { name: "RFC 4291 §2（IPv4 兼容地址）", url: "https://www.rfc-editor.org/info/rfc4291", note: "IPv4 兼容地址已废弃的出处" },
       ],
       glossary: [
         { term: "EUI-64", en: "EUI-64", def: "由 48 位 MAC 插 fffe、翻转 U/L 位生成的 64 位接口标识。" },
@@ -140,10 +140,10 @@ window.COURSE_DATA.ch7 = {
         { t: "note", kind: "extra", title: "补充：隐私与随机接口 ID", text: "EUI-64 把 MAC 烧进地址，带来跟踪隐私问题；现代系统默认用**随机/隐私扩展接口 ID**（RFC 7217 等），临时地址还会定期变化。课件以 EUI-64 为主是教学口径；理解机制即可，部署认知要更新。" },
       ],
       sources: [
-        { name: "RFC 4862", url: "https://www.rfc-editor.org/rfc/rfc4862", note: "SLAAC 现行规范（取代 RFC 2462）" },
-        { name: "RFC 4861", url: "https://www.rfc-editor.org/rfc/rfc4861", note: "邻居发现（ND）现行规范（取代 RFC 2461；RFC 4191 更新）" },
-        { name: "RFC 9915", url: "https://www.rfc-editor.org/rfc/rfc9915", note: "DHCPv6 现行规范（取代 RFC 8415）" },
-        { name: "RFC 5175", url: "https://www.rfc-editor.org/rfc/rfc5175", note: "RA 标志位扩展（M/O 位语义）" },
+        { name: "RFC 4862", url: "https://www.rfc-editor.org/info/rfc4862", note: "SLAAC 现行规范（取代 RFC 2462）" },
+        { name: "RFC 4861", url: "https://www.rfc-editor.org/info/rfc4861", note: "邻居发现（ND）现行规范（取代 RFC 2461；RFC 4191 更新）" },
+        { name: "RFC 9915", url: "https://www.rfc-editor.org/info/rfc9915", note: "DHCPv6 现行规范（取代 RFC 8415）" },
+        { name: "RFC 5175", url: "https://www.rfc-editor.org/info/rfc5175", note: "RA 标志位扩展（M/O 位语义）" },
       ],
       glossary: [
         { term: "SLAAC", en: "stateless address autoconfiguration", def: "RA 下发前缀+主机自生成接口 ID 的无状态配置。" },
@@ -188,15 +188,15 @@ window.COURSE_DATA.ch7 = {
 <span data-cap="2" hidden>步骤 2：I2 收到包：目的地址改写为 I3、SL 2→1——“目的地址在中间节点被逐个改写”即源路由。</span>
 <span data-cap="3" hidden>步骤 3：I3 收到包：目的地址改写为 D、SL 1→0；D 为最终目的站，不再处理该扩展首部。</span>
 </svg>` },
-        { t: "p", text: "**ICMPv6**（pp.62）：两类报文——**差错**（目标不可达、数据包超长、超时、参数问题）与**信息**（回送请求/应答等）；ping 与 tracert 依旧可用。**PMTU 发现**（pp.63）：源发 MTU=1500 的报文，遇到 MTU=1400 的链路被路由器以 **ICMPv6  Packet Too Big（数据包超长）** 告知，源缩小报文重发，逐段探明路径最小 MTU——**IPv6 路由器不分片**，分片只由源做（分片扩展首部，pp.54、56），PMTU 发现因此比 IPv4 更关键。" },
+        { t: "p", text: "**ICMPv6**（pp.62）：两类报文——**差错**（目标不可达、数据包超长、超时、参数问题）与**信息**（回送请求/应答等）；ping 与 tracert 依旧可用。**PMTU 发现**（pp.63）：源发 MTU=1500 的报文，遇到 MTU=1400 的链路被路由器以 **ICMPv6 Packet Too Big（数据包超长）** 告知，源缩小报文重发，逐段探明路径最小 MTU——**IPv6 路由器不分片**，分片只由源做（分片扩展首部，pp.54、56），PMTU 发现因此比 IPv4 更关键。" },
         { t: "p", text: "**扩展首头的优势**（pp.64）：对照 IPv4 选项“影响路由器转发性能、很少使用”的缺点——IPv6 扩展首部在基本首部**外部**，中间路由器可以不处理（逐跳选项除外），对转发性能无负面影响，且易于通过新扩展首部做功能扩展。" },
         { t: "note", kind: "myth", title: "误区：IPv6 完全没有分片", text: "分片能力仍在，只是**位置变了**：中间路由器不分片（超出 MTU 回 Packet Too Big），**源节点**可用分片扩展首部自行分片（pp.53–56）。“IPv6 禁止分片”是错误表述；准确说法是“分片从网络核心移到了源端”。" },
       ],
       sources: [
-        { name: "RFC 8200", url: "https://www.rfc-editor.org/rfc/rfc8200", note: "基本/扩展首部与分片语义的现行规范" },
-        { name: "RFC 4443", url: "https://www.rfc-editor.org/rfc/rfc4443", note: "ICMPv6（取代 RFC 2463）" },
-        { name: "RFC 8201", url: "https://www.rfc-editor.org/rfc/rfc8201", note: "IPv6 PMTUD 现行规范（INTERNET STANDARD，取代 RFC 1981）" },
-        { name: "RFC 8200 §4.5", url: "https://www.rfc-editor.org/rfc/rfc8200", note: "分片首部与重组规则原文" },
+        { name: "RFC 8200", url: "https://www.rfc-editor.org/info/rfc8200", note: "基本/扩展首部与分片语义的现行规范" },
+        { name: "RFC 4443", url: "https://www.rfc-editor.org/info/rfc4443", note: "ICMPv6（取代 RFC 2463）" },
+        { name: "RFC 8201", url: "https://www.rfc-editor.org/info/rfc8201", note: "IPv6 PMTUD 现行规范（INTERNET STANDARD，取代 RFC 1981）" },
+        { name: "RFC 8200 §4.5", url: "https://www.rfc-editor.org/info/rfc8200", note: "分片首部与重组规则原文" },
       ],
       glossary: [
         { term: "流标签", en: "flow label", def: "20 位字段：标识需路由器特殊处理的包序列。" },
@@ -211,7 +211,7 @@ window.COURSE_DATA.ch7 = {
         { t: "p", text: "IPv6 转发的基本数据结构与 IPv4 相同：**路由表**（目的前缀→下一跳+接口）与**邻居缓存**（同链路二三层映射）；根本区别：邻居缓存**不再依赖链路层（ARP），而是用 ICMPv6 在网络层建立与维护**——即**邻居发现协议 ND**（课件 pp.66–67）。转发两种情形：源与目的**同链路**（地址解析+邻居维护）；**不同链路**（PC-路由器：路由器发现/重定向/路由；路由器-路由器：RIPng、OSPFv3、IS-IS、BGP，pp.69、83–84）。" },
         { t: "steps", items: [
           { t: "同链路解析（pp.71–78）", d: "PC1(1::1) 要发 PC2(1::2)：邻居缓存无表项 → 发**组播 NS** 到 1::2 的 **Solicited-Node 组播地址 FF02::1:FF00:2**，问“1::2 的链路地址？”（ICMP 的 Target 字段提问，并带 **Source Link-Layer Address 选项**通告自己的 MAC）→ PC2 **单播 NA** 回答（Target+Target Link-Layer Address 选项；**Solicited 标志**保证双向可达——IPv4 的 ARP 可能在单向可达时就装表，NA 的 S 位修掉这个洞）→ PC1 写入邻居缓存 <1::2, MAC2, REACHABLE>。" },
-          { t: "NS 的两个细节（pp.74）", d: "NS 的 **Hop Limit = 255** 而非 1：防止远程节点伪造 ND 报文（255 保证包不出本地链路即被路由丢弃前的“最后一跳”语义……准确说：Hop-Limit 255 使任何路由器转发后即失效，ND 报文无法跨路由）；目的地址是基于 1::2 映射的 Solicited-Node 组播——**1::2 自然属于这个组**。" },
+          { t: "NS 的两个细节（pp.74）", d: "NS 的 **Hop Limit = 255** 而非 1：ND 报文以跳限 255 发出，若被路由器转发跳限就会减值，接收方据此识别“发送方不在本链路”——RFC 4861 §3.1 原文：这让 ND 对链路外发送者的误发/伪造免疫（IPv4 里链路外节点恰恰可以发 ICMP 重定向与路由器通告，正是这个洞）。目的地址是基于 1::2 映射的 Solicited-Node 组播——**1::2 自然属于这个组**。" },
           { t: "邻居缓存状态机（pp.79–81）", d: "**INCOMPLETE**（已发 NS 未获 NA；10 s 无应答→删除）→ **REACHABLE**（默认 30 s ReachableTime）→ **STALE**（超时或收到地址不同的非请求 NA）→ 有数据要发时 **DELAY**（默认 5 s 内等 NA）→ **PROBE**（每 RetransTimer 默认 1 s 单播 NS，多次无应答→删除/Empty）。NA 标志位：**R**outer、**S**olicited、**O**verride（pp.76）。" },
           { t: "路由器发现（pp.85–90）", d: "RS（源=链路本地、目的=ALL-ROUTERS、携带源链路层地址）/ RA（目的=ALL-NODES；**Router Lifetime 非零**表示该路由器愿做默认网关；携带前缀供 SLAAC）。结果：主机获得全局地址 + 默认网关。" },
           { t: "下一跳与重定向（pp.91–94）", d: "PC 按路由查下一跳三层地址（ND 规定应**缓存查找结果**加速后续）；链路有多台路由器时：按路由管理缺省网关，或由路由器发 **ICMP 重定向** 告知更优网关/同链路目的（重定向报文：源必须是路由器地址、目的=报文源、Target=建议网关或目的地址）。" },
@@ -220,8 +220,8 @@ window.COURSE_DATA.ch7 = {
         { t: "note", kind: "extra", title: "补充：ND 取代的不止 ARP", text: "IPv4 里 ARP（地址解析）、ICMP 路由器发现、重定向、（部分）PMTU 是分散机制；IPv6 用 **ND（RFC 4861）一个协议**统一承担：路由器/前缀发现、前缀变更、地址解析（NS/NA）、下一跳确认（NUD 状态机）、重定向、（配合）DAD。学习时把 ARP 的经验“搬家”到 ND 上即可，注意 ND 基于 ICMPv6 组播且不可被路由器转发（Hop-Limit 255 / 组播范围限制）。" },
       ],
       sources: [
-        { name: "RFC 4861", url: "https://www.rfc-editor.org/rfc/rfc4861", note: "ND 现行规范：NS/NA/RS/RA/重定向与状态机" },
-        { name: "RFC 6275", url: "https://www.rfc-editor.org/rfc/rfc6275", note: "移动 IPv6（ND 之上的移动性扩展，对照第 5 章）" },
+        { name: "RFC 4861", url: "https://www.rfc-editor.org/info/rfc4861", note: "ND 现行规范：NS/NA/RS/RA/重定向与状态机" },
+        { name: "RFC 6275", url: "https://www.rfc-editor.org/info/rfc6275", note: "移动 IPv6（ND 之上的移动性扩展，对照第 5 章）" },
       ],
       glossary: [
         { term: "ND", en: "neighbor discovery", def: "基于 ICMPv6 的邻居/路由器发现与可达性确认协议族。" },
@@ -243,17 +243,20 @@ window.COURSE_DATA.ch7 = {
           ["6PE / MPLS", "BGP 交换 IPv6 可达、MPLS 隧道承载（pp.134）", "运营商孤岛互联的现实方案之一"],
           ["6over4 / Teredo / Tunnel Broker", "v4 组播模拟链路 / UDP 穿 NAT / 隧道代理构想（pp.135）", "Teredo RFC 4380（穿 NAT 历史方案）；TB 仅构想"],
         ] },
+        { t: "note", kind: "extra", title: "补充：ISATAP 寻址实例演算（pp.125–132 为连续 8 个纯图页，原图不可恢复；以下依 RFC 5214 机制重绘，示例地址均为文档地址）", text: "ISATAP 把站点的 IPv4 路由云当作一条 **NBMA 虚拟链路**，其核心是接口标识的构造（RFC 5214 §6.1，Modified EUI-64）：**IANA OUI 00-00-5E + FE + 32 位 IPv4 地址（网络字节序）**，即位段 `000000ug 00000000 | 01011110 11111110 | mm…mm`——前 16 位通常写作 0000（IPv4 非全球唯一）或 0200（u 位置 1，IPv4 全球唯一），中间恒为 **5EFE**，后 32 位就是 IPv4 本身。**演算**：主机 IPv4 = 192.0.2.130 → 十六进制 C0 00 02 82 → 接口标识 **0000:5EFE:C000:0282** → 链路本地地址 **fe80::5efe:c000:282**；ISATAP 路由器经 RA 下发在链前缀（如 2001:db8:7::/64）后，主机组装全局 ISATAP 地址 **2001:db8:7::5efe:c000:282**（= 前缀 + 接口标识，:: 压缩最长零段，RFC 5952）。隧道端点无需解析：接口标识**末 4 字节即 IPv4 地址**（§7.1 静态计算），发往该地址的 IPv6 报文一律经 IPv4 封装（协议号 41）直接送到 192.0.2.130——这条“虚拟链路”上不需要 ARP。路由器怎么找？主机维护**潜在路由器列表 PRL**（§8.3.2）：手工配置、DNS FQDN（如 isatap 路由器主机名的 A 记录 → IPv4）或 DHCPv4 厂商选项；RS 发往 PRL 成员的 ISATAP 地址，RA 的源地址必须是内嵌某 PRL 成员 IPv4 的链路本地 ISATAP 地址（§8.3.3 校验），其余邻居发现与可达性检测照用 RFC 4861。" },
+        { t: "fig", kit: "aseq", caption: "ISATAP 主机上线时序（补充示意图，依 RFC 5214 §7–§8 重绘；pp.125–132 纯图页的机制性替代）：DNS 得路由器 IPv4 → PRL → RS/RA（均经 IPv4/协议 41 封装）→ 组装全局 ISATAP 地址 → 正常 ND 通信。", params: { w: 660, rowH: 50, actors: [ { id: "H", label: "主机 192.0.2.130" }, { id: "D", label: "DNS 服务器" }, { id: "R", label: "ISATAP 路由器 192.0.2.1" } ], msgs: [ { a: "H", b: "D", label: "① 查询 isatap.example.com（A 记录）", step: 1, cap: "① PRL 初始化（RFC 5214 §8.3.2）：ISATAP 路由器主机名经 DNS 解析出 IPv4 地址；也可手工配置或经 DHCPv4 厂商选项获得。" }, { a: "D", b: "H", label: "② A 记录 → 192.0.2.1", step: 2, cap: "② 主机把 192.0.2.1 记入潜在路由器列表（PRL），并据此构造路由器的 ISATAP 地址 fe80::5efe:c000:201。" }, { a: "H", b: "R", label: "③ RS → fe80::5efe:c000:201（IPv4 封装，协议 41）", step: 3, cap: "③ RS 发往路由器的 ISATAP 链路本地地址：报文封装进 IPv4（协议 41）直接送到 192.0.2.1——隧道端点由地址静态算出，无需地址解析（§7.1）。" }, { a: "R", b: "H", label: "④ RA：在链前缀 2001:db8:7::/64（封装回送）", step: 4, cap: "④ RA 源地址须为内嵌 PRL 成员 IPv4 的链路本地 ISATAP 地址（§8.3.3 校验）；前缀信息选项供主机 SLAAC。" }, { a: "H", b: "R", label: "⑤ 组装全局地址 → DAD → 正常 ND 通信", step: 5, cap: "⑤ 主机组装 2001:db8:7::5efe:c000:282（前缀 + 0000:5efe:c000:0282），DAD 通过后与路由器按 RFC 4861 正常交互；此后所有 IPv6 报文都走 IPv4/协议 41 封装。" } ] } },
+        { t: "p", text: "**6to4 实例演算补充**（pp.125–132 亦含 6to4 部署图；依 RFC 3056/4213）：站点边缘路由器持公网 IPv4 **128.1.2.3**，自动获得 6to4 前缀 **2002:8001:0203::/48**（128=0x80、1=0x01、2=0x02、3=0x03 → 8001:0203，与本章自测 Q6 同例），站内主机使用 2002:8001:0203:1::… 等地址，**无需逐台配置**；边缘路由器的默认路由指向**中继路由器**（relay router，RFC 3056 §1.1 定义：配置为在 6to4 地址与原住 IPv6 地址之间提供转接路由的 6to4 路由器），跨域报文经 IPv4 云以协议 41 封装传输、在中继解封装后进入原住 IPv6。代价有三：**中继是单点与瓶颈**（所有流量经它转接）、**MTU 开销**（IPv4 头额外 20 字节，RFC 4213 §3.2，易触发 Packet Too Big）、**依赖第三方中继**——这正是公共中继服务大幅萎缩、新部署不推荐 6to4 的原因之一（与上表“现状”栏一致）。" },
         { t: "p", text: "**v6 与 v4 互通**（pp.136–144）：**双栈**——应用按 DNS 解析出的地址类型选 v6/v4；互通性好、实现简单，但每个 v4 节点都要升级、且不解决地址紧缺。**翻译类**：SIIT（无状态报头转换，::FFFF:0:a.b.c.d 翻译地址，pp.137）；**NAT-PT**（有状态转换服务器：静态/动态/DNS-ALG 三种，pp.138–142）——**已废弃**：RFC 2766 现为 HISTORIC，产业界不再部署（协议内转换破坏端到端与可扩展性）。其余（pp.143–144）：DSTM（4over6 隧道+临时 v4 地址池）、SOCKS64（应用层代理）、TRT（传输层中继）、BIS/BIA（栈内/API 层适配）——均为历史方案名录。" },
         { t: "p", text: "**部署剧本**（pp.146–148）：小型办公/家用——NAT 网关升级双栈、ISP 不提供 v6 时曾以 6to4 接入、重要应用全 v6 后转纯 v6 并经翻译访问 v4；企业——双栈局部升级、专线建纯 v6 链路、逐步过渡；ISP——双栈汇聚/接入、MPLS/二层 VPN、6to4 中继与 NAT-PT 兜底（历史口径）。" },
         { t: "note", kind: "history", title: "现状一句话（补充核对）", text: "今天的主流路径是**双栈 + 必要时的隧道/翻译兜底**，且趋势是纯 IPv6 + NAT44/DS-Lite 类 carrier 方案；课件中的 6to4、ISATAP、NAT-PT、Teredo 多已退出生产（各自 RFC 状态见上表与 notes/verify.md）。学习价值在于理解“孤岛—隧道—双栈—纯 v6”的演进逻辑与每类机制的代价（配置、MTU、端到端破坏）。" },
         { t: "note", kind: "tip", title: "把本章接回案例", text: "若你的网络与目标站点之间是双栈：DNS 返回 AAAA 记录→你直接走 IPv6（s5 首部、s6 ND 转发）；若中间隔着隧道：你的 v6 包被封装进 v4 公网（s7）；若对方只有 v4：翻译或应用层中继在中间兜底（s7）。第 2 章 s8 的 DNS、第 5 章的移动性（RFC 6275 用 ND 体系）都在这张地图上各有坐标。" },
       ],
       sources: [
-        { name: "RFC 4213", url: "https://www.rfc-editor.org/rfc/rfc4213", note: "基本过渡机制（手工隧道/GRE/双栈等，BCP）" },
-        { name: "RFC 3056", url: "https://www.rfc-editor.org/rfc/rfc3056", note: "6to4（PROPOSED STANDARD，历史部署为主）" },
-        { name: "RFC 5214", url: "https://www.rfc-editor.org/rfc/rfc5214", note: "ISATAP（INFORMATIONAL）" },
-        { name: "RFC 2766", url: "https://www.rfc-editor.org/rfc/rfc2766", note: "NAT-PT 架构（HISTORIC，已废弃）" },
-        { name: "RFC 2784", url: "https://www.rfc-editor.org/rfc/rfc2784", note: "GRE 现行文档" },
+        { name: "RFC 4213", url: "https://www.rfc-editor.org/info/rfc4213", note: "基本过渡机制（手工隧道/GRE/双栈等，BCP）" },
+        { name: "RFC 3056", url: "https://www.rfc-editor.org/info/rfc3056", note: "6to4（PROPOSED STANDARD，历史部署为主）" },
+        { name: "RFC 5214", url: "https://www.rfc-editor.org/info/rfc5214", note: "ISATAP（INFORMATIONAL）" },
+        { name: "RFC 2766", url: "https://www.rfc-editor.org/info/rfc2766", note: "NAT-PT 架构（HISTORIC，已废弃）" },
+        { name: "RFC 2784", url: "https://www.rfc-editor.org/info/rfc2784", note: "GRE 现行文档" },
       ],
       glossary: [
         { term: "双栈", en: "dual stack", def: "节点同时运行 v4/v6 协议栈，按目的地址类型选栈。" },

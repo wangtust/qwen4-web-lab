@@ -38,9 +38,9 @@ window.COURSE_DATA.ch1 = {
         { t: "note", kind: "myth", title: "误区：ARPANET 就是 Internet", text: "ARPANET 是**前身**：它最初运行自己的接口报文协议 NCP，1983 年才切换到 TCP/IP。“Internet”指互连的网际网（internetwork），其技术标志是 TCP/IP 而非某一张网。" },
       ],
       sources: [
-        { name: "RFC 791", url: "https://www.rfc-editor.org/rfc/rfc791", note: "IP 标准文本（1981），课件 pp.4 所称“1981 年标准化”即指此族文档" },
-        { name: "RFC 793", url: "https://www.rfc-editor.org/rfc/rfc793", note: "TCP 原始标准（现已被 RFC 9293 取代，见第 2 章）" },
-        { name: "RFC 9293", url: "https://www.rfc-editor.org/rfc/rfc9293", note: "现行 TCP 规范（2022），核实记录见 notes/verify.md" },
+        { name: "RFC 791", url: "https://www.rfc-editor.org/info/rfc791", note: "IP 标准文本（1981），课件 pp.4 所称“1981 年标准化”即指此族文档" },
+        { name: "RFC 793", url: "https://www.rfc-editor.org/info/rfc793", note: "TCP 原始标准（现已被 RFC 9293 取代，见第 2 章）" },
+        { name: "RFC 9293", url: "https://www.rfc-editor.org/info/rfc9293", note: "现行 TCP 规范（2022），核实记录见 notes/verify.md" },
       ],
       glossary: [
         { term: "ARPANET", en: "ARPANET", def: "1969 年启用的分组交换实验网，Internet 的前身；1983 年切换 TCP/IP，1990 年退役。" },
@@ -172,7 +172,7 @@ window.COURSE_DATA.ch1 = {
       ],
       sources: [
         { name: "ITU-T I.113（ATM 术语）", url: "https://www.itu.org/", note: "ATM 标准族入口（ITU 官网），课件 pp.17 所称 ANSI/ITU-T 标准出处" },
-        { name: "RFC 2475", url: "https://www.rfc-editor.org/rfc/rfc2475", note: "DiffServ 架构（INFORMATIONAL）：在尽力而为之上提供区分服务的官方思路" },
+        { name: "RFC 2475", url: "https://www.rfc-editor.org/info/rfc2475", note: "DiffServ 架构（INFORMATIONAL）：在尽力而为之上提供区分服务的官方思路" },
       ],
       glossary: [
         { term: "ATM", en: "Asynchronous Transfer Mode", def: "面向连接、53 字节定长信元的交换技术，曾被视为综合业务骨干方案。" },
@@ -197,7 +197,7 @@ window.COURSE_DATA.ch1 = {
       ],
       sources: [
         { name: "RFC 编辑器（RFC 索引）", url: "https://www.rfc-editor.org/", note: "全部 RFC 的官方入口；标准轨状态以 rfc-editor 元数据为准" },
-        { name: "IETF 关于 RFC 6410/BCP 77 的说明", url: "https://www.rfc-editor.org/rfc/rfc6410", note: "取消 Draft Standard 一级的依据" },
+        { name: "IETF 关于 RFC 6410/BCP 77 的说明", url: "https://www.rfc-editor.org/info/rfc6410", note: "取消 Draft Standard 一级的依据" },
         { name: "CNNIC 统计报告", url: "https://www.cnnic.net.cn/", note: "CNNIC 官网（统计报告入口）；第 56 次报告 PDF 见 s2 来源" },
         { name: "《中国 IPv6 发展报告（2025）》发布报道", url: "https://news.cctv.com/2025/10/29/ARTIglnoeEGkWBrDjDwnujgd251029.shtml", note: "IPv6 活跃用户 8.65 亿、71590 块/32、骨干直联点流量占比 28.25% 等数字的出处（央视网，2025-10-29）" },
       ],

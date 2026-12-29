@@ -35,7 +35,7 @@ window.COURSE_DATA.ch3 = {
         { t: "p", text: "**分层路由**的动因（pp.8）：若所有路由器都知道所有网络，路由表爆炸、交换路由信息的带宽饱和；且单位不愿泄露内部拓扑。解法是把 Internet 切成层级（pp.9 图例；今天体现为 AS 与 OSPF 区域，见 s2、s5）。" },
       ],
       sources: [
-        { name: "RFC 1812", url: "https://www.rfc-editor.org/rfc/rfc1812", note: "IPv4 路由器要求（转发/控制平面行为的规范）" },
+        { name: "RFC 1812", url: "https://www.rfc-editor.org/info/rfc1812", note: "IPv4 路由器要求（转发/控制平面行为的规范）" },
         { name: "CMU 15-441（F16）", url: "https://www.cs.cmu.edu/~prs/15-441-F16/", note: "任务指定参考课程" },
       ],
       glossary: [
@@ -69,8 +69,8 @@ window.COURSE_DATA.ch3 = {
         { t: "note", kind: "history", title: "EGP 协议 ≠ 今天的 BGP", text: "历史上真有一个叫 EGP 的协议（RFC 904，1984，边界网关协议初代），1990 年代被 BGP 取代（RFC 1771 → 现行 RFC 4271）。课件用 EGP 泛指“外部网关协议”这一角色；提到具体协议时注意区分时代。" },
       ],
       sources: [
-        { name: "RFC 4271", url: "https://www.rfc-editor.org/rfc/rfc4271", note: "BGP-4 现行规范（取代 RFC 1771）" },
-        { name: "RFC 904", url: "https://www.rfc-editor.org/rfc/rfc904", note: "历史 EGP 协议（对照用）" },
+        { name: "RFC 4271", url: "https://www.rfc-editor.org/info/rfc4271", note: "BGP-4 现行规范（取代 RFC 1771）" },
+        { name: "RFC 904", url: "https://www.rfc-editor.org/info/rfc904", note: "历史 EGP 协议（对照用）" },
       ],
       glossary: [
         { term: "自治系统", en: "autonomous system (AS)", def: "同一行政/策略域下的路由设备集合；以 AS 号区分。" },
@@ -124,8 +124,8 @@ window.COURSE_DATA.ch3 = {
         { t: "note", kind: "extra", title: "补充：为什么 RIP 不适合大型网络", text: "课件 pp.33–35 为图片页（主题：规模扩大、可靠性要求、异构化）。文字结论：15 跳上限、30 秒整表交换的开销、慢收敛与环路倾向，使 RIP 只适合小型网络；这也是 OSPF 取代它的历史原因（核实记录见 notes/verify.md：RFC 2453 为 RIPv2 现行规范，RIPv1 的 RFC 1058 已是 HISTORIC）。" },
       ],
       sources: [
-        { name: "RFC 2453", url: "https://www.rfc-editor.org/rfc/rfc2453", note: "RIPv2 现行规范（取代 RFC 1723）" },
-        { name: "RFC 1058", url: "https://www.rfc-editor.org/rfc/rfc1058", note: "RIPv1 原始文档（HISTORIC）" },
+        { name: "RFC 2453", url: "https://www.rfc-editor.org/info/rfc2453", note: "RIPv2 现行规范（取代 RFC 1723）" },
+        { name: "RFC 1058", url: "https://www.rfc-editor.org/info/rfc1058", note: "RIPv1 原始文档（HISTORIC）" },
       ],
       glossary: [
         { term: "距离向量", en: "distance vector", def: "以“到目的的距离+下一跳”为代表的分布式路由算法；周期交换整表。" },
@@ -178,8 +178,8 @@ window.COURSE_DATA.ch3 = {
         { t: "note", kind: "extra", title: "勘误：课件 pp.93–94 的 LSA 类型说法与 RFC 不符", text: "课件称存在“Group Membership LSA（Type-6）”并把 Opaque 作用域写成 9=AS、10=区域、11=链路。核实（RFC 2328/5250 体系）：OSPFv2 标准中**类型 6 未定义**（组播成员信息属 MOSPF 实验范畴）；**Opaque-LSA 的作用域恰相反：Type 9=链路、Type 10=区域、Type 11=AS**。本表按标准口径给出；课件原文作为历史材料保留在此对照。" },
       ],
       sources: [
-        { name: "RFC 2328", url: "https://www.rfc-editor.org/rfc/rfc2328", note: "OSPFv2 现行规范（取代 RFC 2178/1583 等）；LSA 类型与状态机权威出处" },
-        { name: "RFC 5250", url: "https://www.rfc-editor.org/rfc/rfc5250", note: "OSPFv2 LSA 头部扩展（Opaque 类型与泛洪作用域）" },
+        { name: "RFC 2328", url: "https://www.rfc-editor.org/info/rfc2328", note: "OSPFv2 现行规范（取代 RFC 2178/1583 等）；LSA 类型与状态机权威出处" },
+        { name: "RFC 5250", url: "https://www.rfc-editor.org/info/rfc5250", note: "OSPFv2 LSA 头部扩展（Opaque 类型与泛洪作用域）" },
       ],
       glossary: [
         { term: "LSDB", en: "link-state database", def: "全网一致的链路状态数据库；SPF 计算的输入。" },
@@ -206,8 +206,8 @@ window.COURSE_DATA.ch3 = {
         { t: "note", kind: "tip", title: "把 OSPF 记成四句话", text: "① 洪泛地图、各自计算（LSDB+SPF）；② 代价是出接口 cost 累加；③ 区域分割故障域，骨干 Area 0 是枢纽；④ 特殊区域为边缘设备做减法。RIP 的“听说路由”对比 OSPF 的“看图路由”，是两种世界观。" },
       ],
       sources: [
-        { name: "RFC 2328", url: "https://www.rfc-editor.org/rfc/rfc2328", note: "区域、SPF、Stub/NSSA 与定时器（1800/3600）的规范出处" },
-        { name: "RFC 3101", url: "https://www.rfc-editor.org/rfc/rfc3101", note: "NSSA 现行规范（取代 RFC 1587）" },
+        { name: "RFC 2328", url: "https://www.rfc-editor.org/info/rfc2328", note: "区域、SPF、Stub/NSSA 与定时器（1800/3600）的规范出处" },
+        { name: "RFC 3101", url: "https://www.rfc-editor.org/info/rfc3101", note: "NSSA 现行规范（取代 RFC 1587）" },
       ],
       glossary: [
         { term: "ABR", en: "area border router", def: "连接多区域的 OSPF 路由器；产生三类/四类 LSA。" },
@@ -261,9 +261,9 @@ window.COURSE_DATA.ch3 = {
         { t: "note", kind: "myth", title: "误区：BGP 是“内部网关协议”或 BGP 会算最短路径", text: "BGP 是**外部**网关协议（尽管 IBGP 会话跑在 AS 内部）；它是**路径矢量**协议——按属性链与政策选路，不跑 Dijkstra、不保证最短路。“BGP 选最短路”是把 IGP 的直觉错置到 BGP 上。" },
       ],
       sources: [
-        { name: "RFC 4271", url: "https://www.rfc-editor.org/rfc/rfc4271", note: "BGP-4 现行规范：消息、状态机、属性与选路算法" },
-        { name: "RFC 4271 选路算法", url: "https://www.rfc-editor.org/rfc/rfc4271#section-9.1.2", note: "Decision process 原文，对照课件 pp.118 顺序" },
-        { name: "CMU BGP 讲义（指定链接已 404）", url: "https://www.rfc-editor.org/rfc/rfc4271", note: "任务给的 CMU 11-BGP.pdf 已失效（见 notes/verify.md），改以 RFC 4271 为一手来源" },
+        { name: "RFC 4271", url: "https://www.rfc-editor.org/info/rfc4271", note: "BGP-4 现行规范：消息、状态机、属性与选路算法" },
+        { name: "RFC 4271 选路算法", url: "https://www.rfc-editor.org/info/rfc4271#section-9.1.2", note: "Decision process 原文，对照课件 pp.118 顺序" },
+        { name: "CMU BGP 讲义（指定链接已 404）", url: "https://www.rfc-editor.org/info/rfc4271", note: "任务给的 CMU 11-BGP.pdf 已失效（见 notes/verify.md），改以 RFC 4271 为一手来源" },
       ],
       glossary: [
         { term: "EBGP/IBGP", en: "external/internal BGP", def: "跨 AS / AS 内的 BGP 会话；后者需全互连或反射器破除水平分割限制。" },

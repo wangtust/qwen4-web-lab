@@ -37,9 +37,9 @@ window.COURSE_DATA.ch2 = {
         { t: "note", kind: "myth", title: "误区：127.0.0.1 是“本机专用所以能上网”", text: "发往回送地址的数据报**不会交付给主机接口**、更不出网（pp.4）。它用于本机协议栈自检与本机进程通信；ping 127.0.0.1 通只说明本机 TCP/IP 栈正常，与外部连通性无关。" },
       ],
       sources: [
-        { name: "RFC 791", url: "https://www.rfc-editor.org/rfc/rfc791", note: "IPv4 编址与数据报的原始标准" },
-        { name: "RFC 1918", url: "https://www.rfc-editor.org/rfc/rfc1918", note: "私有地址三段的规范出处" },
-        { name: "RFC 1122", url: "https://www.rfc-editor.org/rfc/rfc1122", note: "回送地址与主机要求" },
+        { name: "RFC 791", url: "https://www.rfc-editor.org/info/rfc791", note: "IPv4 编址与数据报的原始标准" },
+        { name: "RFC 1918", url: "https://www.rfc-editor.org/info/rfc1918", note: "私有地址三段的规范出处" },
+        { name: "RFC 1122", url: "https://www.rfc-editor.org/info/rfc1122", note: "回送地址与主机要求" },
       ],
       glossary: [
         { term: "网络号/主机号", en: "network/host part", def: "IP 地址的两级结构：网络号标识网段，主机号标识网内接口。" },
@@ -64,9 +64,9 @@ window.COURSE_DATA.ch2 = {
         { t: "lab", id: "subnet", note: "动手验证：/24、/26 子网的网络号/广播/可用范围，以及 /0、/31、/32 与非法输入的行为。" },
       ],
       sources: [
-        { name: "RFC 4632", url: "https://www.rfc-editor.org/rfc/rfc4632", note: "CIDR 现行规范（BCP，取代 RFC 1519）" },
-        { name: "RFC 950", url: "https://www.rfc-editor.org/rfc/rfc950", note: "IP 子网化的原始文档（1985）" },
-        { name: "RFC 3021", url: "https://www.rfc-editor.org/rfc/rfc3021", note: "/31 点对点链路用法（实验中的边界用例依据）" },
+        { name: "RFC 4632", url: "https://www.rfc-editor.org/info/rfc4632", note: "CIDR 现行规范（BCP，取代 RFC 1519）" },
+        { name: "RFC 950", url: "https://www.rfc-editor.org/info/rfc950", note: "IP 子网化的原始文档（1985）" },
+        { name: "RFC 3021", url: "https://www.rfc-editor.org/info/rfc3021", note: "/31 点对点链路用法（实验中的边界用例依据）" },
       ],
       glossary: [
         { term: "子网掩码", en: "subnet mask", def: "32 位掩码，标明地址中网络+子网部分的长度。" },
@@ -110,8 +110,8 @@ window.COURSE_DATA.ch2 = {
         { t: "note", kind: "myth", title: "误区：“不可靠”=容易丢包没法用", text: "“不可靠”是**协议不承诺**（best-effort，无确认无重传），不是“质量差”。实际丢包率通常很低；需要担保的应用把担保交给 TCP（确认、重传、排序）。把两者混为一谈，就会误以为 TCP 跑在“可靠网络”上。" },
       ],
       sources: [
-        { name: "RFC 791", url: "https://www.rfc-editor.org/rfc/rfc791", note: "数据报格式与字段定义" },
-        { name: "RFC 792", url: "https://www.rfc-editor.org/rfc/rfc792", note: "TTL 超限时回送的 ICMP 超时报文" },
+        { name: "RFC 791", url: "https://www.rfc-editor.org/info/rfc791", note: "数据报格式与字段定义" },
+        { name: "RFC 792", url: "https://www.rfc-editor.org/info/rfc792", note: "TTL 超限时回送的 ICMP 超时报文" },
       ],
       glossary: [
         { term: "TTL", en: "time to live", def: "跳数限制字段；归零即丢弃并报告源端，防止分组兜圈。" },
@@ -140,7 +140,7 @@ window.COURSE_DATA.ch2 = {
         { t: "note", kind: "extra", title: "补充：ARP 只在“本链路”有效", text: "ARP 解析的是**下一跳**的 MAC，不是目的主机的 MAC：跨网段时 IP 地址一路不变，MAC 每跳都换（路由器逐个链路重新解析）。这也是为什么子网划分决定“发给网关还是直发”。RARP（无盘站由 MAC 查 IP）是 ARP 的反向，现已无实用价值。" },
       ],
       sources: [
-        { name: "RFC 826", url: "https://www.rfc-editor.org/rfc/rfc826", note: "ARP 原始标准（1982）" },
+        { name: "RFC 826", url: "https://www.rfc-editor.org/info/rfc826", note: "ARP 原始标准（1982）" },
       ],
       glossary: [
         { term: "ARP", en: "Address Resolution Protocol", def: "同一链路内由 IP 地址解析 MAC 地址的协议；请求广播、回应单播。" },
@@ -179,9 +179,9 @@ window.COURSE_DATA.ch2 = {
         { t: "note", kind: "tip", title: "ping 与 tracert 的 ICMP 原理", text: "ping 发回显请求（类型 8）、收类型 0 应答；tracert 故意把 TTL 设小逐跳递增，每跳路由器回“超时”（类型 11），从而逐跳暴露路径——把 [第 3 章](#/ch3) 的路由表和 s3 的 TTL 字段串起来看。" },
       ],
       sources: [
-        { name: "RFC 792", url: "https://www.rfc-editor.org/rfc/rfc792", note: "ICMP 原始标准" },
-        { name: "RFC 1122", url: "https://www.rfc-editor.org/rfc/rfc1122", note: "主机对 ICMP 的实现要求" },
-        { name: "RFC 6633", url: "https://www.rfc-editor.org/rfc/rfc6633", note: "废弃 ICMP 源抑制/拥塞控制用法" },
+        { name: "RFC 792", url: "https://www.rfc-editor.org/info/rfc792", note: "ICMP 原始标准" },
+        { name: "RFC 1122", url: "https://www.rfc-editor.org/info/rfc1122", note: "主机对 ICMP 的实现要求" },
+        { name: "RFC 6633", url: "https://www.rfc-editor.org/info/rfc6633", note: "废弃 ICMP 源抑制/拥塞控制用法" },
       ],
       glossary: [
         { term: "ICMP", en: "Internet Control Message Protocol", def: "封装在 IP 里的差错报告与查询协议；ping/tracert 的基础。" },
@@ -245,10 +245,10 @@ window.COURSE_DATA.ch2 = {
         { t: "p", text: "报头其余控制位（pp.43）：URG 配合紧急指针；ACK 表示确认号有效；PSH 要求不缓存立即交付；RST 不可恢复错误重置连接；SYN 建连；FIN 释放。时间戳选项（pp.51）解决 RTT 测量与 32 位序号在高速率下耗尽的问题（并支撑 TSO/PAWS 等扩展）。" },
       ],
       sources: [
-        { name: "RFC 9293", url: "https://www.rfc-editor.org/rfc/rfc9293", note: "现行 TCP 规范（2022，取代 RFC 793）；握手/挥手/定时器以它为准" },
-        { name: "RFC 6298", url: "https://www.rfc-editor.org/rfc/rfc6298", note: "RTO 计算指南（μ=1、φ=4 出处）" },
-        { name: "RFC 3168", url: "https://www.rfc-editor.org/rfc/rfc3168", note: "ECN 与 CWR/ECN-Echo 位定义" },
-        { name: "RFC 793", url: "https://www.rfc-editor.org/rfc/rfc793", note: "TCP 原始文本（历史）" },
+        { name: "RFC 9293", url: "https://www.rfc-editor.org/info/rfc9293", note: "现行 TCP 规范（2022，取代 RFC 793）；握手/挥手/定时器以它为准" },
+        { name: "RFC 6298", url: "https://www.rfc-editor.org/info/rfc6298", note: "RTO 计算指南（μ=1、φ=4 出处）" },
+        { name: "RFC 3168", url: "https://www.rfc-editor.org/info/rfc3168", note: "ECN 与 CWR/ECN-Echo 位定义" },
+        { name: "RFC 793", url: "https://www.rfc-editor.org/info/rfc793", note: "TCP 原始文本（历史）" },
       ],
       glossary: [
         { term: "rwnd", en: "receiver window", def: "接收方申明的接收窗口，流量控制的依据。" },
@@ -271,8 +271,8 @@ window.COURSE_DATA.ch2 = {
         { t: "note", kind: "tip", title: "选型口诀", text: "要“字节流、不能丢、有序”→TCP；要“报文边界、低时延、可组播/广播、容忍丢失”→UDP。注意 UDP 保留报文边界而 TCP 是字节流——这是很多应用层协议存在的理由。" },
       ],
       sources: [
-        { name: "RFC 768", url: "https://www.rfc-editor.org/rfc/rfc768", note: "UDP 原始标准（1980）" },
-        { name: "RFC 9293", url: "https://www.rfc-editor.org/rfc/rfc9293", note: "对照：TCP 现行规范" },
+        { name: "RFC 768", url: "https://www.rfc-editor.org/info/rfc768", note: "UDP 原始标准（1980）" },
+        { name: "RFC 9293", url: "https://www.rfc-editor.org/info/rfc9293", note: "对照：TCP 现行规范" },
       ],
       glossary: [
         { term: "UDP", en: "User Datagram Protocol", def: "无连接运输层协议：8 字节首部、保留报文边界、不保证交付。" },
@@ -296,8 +296,8 @@ window.COURSE_DATA.ch2 = {
         { t: "note", kind: "myth", title: "误区：递归查询只发生在主机→本地服务器", text: "准确说法：**主机到本地服务器**这一段通常是递归；**本地服务器向外**（根/顶级/权限）是迭代。课件 pp.59–60 的两张图对比的正是这两种问法；说“DNS 全是递归”或“全是迭代”都不对。" },
       ],
       sources: [
-        { name: "RFC 1034", url: "https://www.rfc-editor.org/rfc/rfc1034", note: "DNS 概念与设施（1987）" },
-        { name: "RFC 1035", url: "https://www.rfc-editor.org/rfc/rfc1035", note: "DNS 实现与报文规格" },
+        { name: "RFC 1034", url: "https://www.rfc-editor.org/info/rfc1034", note: "DNS 概念与设施（1987）" },
+        { name: "RFC 1035", url: "https://www.rfc-editor.org/info/rfc1035", note: "DNS 实现与报文规格" },
         { name: "CMU 15-441（F16）", url: "https://www.cs.cmu.edu/~prs/15-441-F16/", note: "任务指定参考课程，含 DNS 专题讲义入口" },
       ],
       glossary: [
@@ -329,8 +329,8 @@ window.COURSE_DATA.ch2 = {
         ] },
       ],
       sources: [
-        { name: "RFC 2131", url: "https://www.rfc-editor.org/rfc/rfc2131", note: "DHCP 规范（DORA 全流程）" },
-        { name: "RFC 1542", url: "https://www.rfc-editor.org/rfc/rfc1542", note: "BOOTP/DHCP 与中继（BOOTFORWARD）" },
+        { name: "RFC 2131", url: "https://www.rfc-editor.org/info/rfc2131", note: "DHCP 规范（DORA 全流程）" },
+        { name: "RFC 1542", url: "https://www.rfc-editor.org/info/rfc1542", note: "BOOTP/DHCP 与中继（BOOTFORWARD）" },
       ],
       glossary: [
         { term: "DHCP", en: "Dynamic Host Configuration Protocol", def: "即插即用地址配置协议；DORA 四步、租约制、UDP 承载。" },
@@ -370,10 +370,10 @@ window.COURSE_DATA.ch2 = {
         { t: "note", kind: "tip", title: "把案例串起来", text: "你在浏览器打开 www.example.com：DNS 解析（s8）→ TCP 握手（s6）→ HTTP 请求经以太网帧/IP 包发出（s3、s4）→ 服务器响应；若站点用 HTTP/3 则走 QUIC/UDP（s7、s10）。返回首页再点开图片——缓存（s8 DNS TTL、s10 HTTP 缓存）决定了多少流量真的出网。" },
       ],
       sources: [
-        { name: "RFC 9110", url: "https://www.rfc-editor.org/rfc/rfc9110", note: "HTTP 语义（现行）；HTTP/3 见 RFC 9114" },
-        { name: "RFC 9114", url: "https://www.rfc-editor.org/rfc/rfc9114", note: "HTTP/3（QUIC 映射）" },
-        { name: "RFC 5321", url: "https://www.rfc-editor.org/rfc/rfc5321", note: "SMTP 现行规范" },
-        { name: "RFC 9051", url: "https://www.rfc-editor.org/rfc/rfc9051", note: "IMAP4rev2 现行规范（取代 RFC 3501）" },
+        { name: "RFC 9110", url: "https://www.rfc-editor.org/info/rfc9110", note: "HTTP 语义（现行）；HTTP/3 见 RFC 9114" },
+        { name: "RFC 9114", url: "https://www.rfc-editor.org/info/rfc9114", note: "HTTP/3（QUIC 映射）" },
+        { name: "RFC 5321", url: "https://www.rfc-editor.org/info/rfc5321", note: "SMTP 现行规范" },
+        { name: "RFC 9051", url: "https://www.rfc-editor.org/info/rfc9051", note: "IMAP4rev2 现行规范（取代 RFC 3501）" },
       ],
       glossary: [
         { term: "队头阻塞", en: "head-of-line blocking", def: "前序报文段/请求受阻导致后续已到达数据无法交付的现象；HTTP/2 消应用层、QUIC 消传输层。" },

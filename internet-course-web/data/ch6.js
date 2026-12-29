@@ -34,8 +34,8 @@ window.COURSE_DATA.ch6 = {
         { t: "note", kind: "tip", title: "指标→机制映射", text: "带宽不足→监管/整形/调度分配；时延与抖动→优先队列/低时延路径/缓冲管理；丢包→拥塞避免（RED/WRED）与丢包优先级；可用性→冗余（本章外）。pp.9 的各业务 QoS 需求表为图片页，按上述映射自行对号即可。" },
       ],
       sources: [
-        { name: "RFC 1633", url: "https://www.rfc-editor.org/rfc/rfc1633", note: "IntServ 框架总览（INFORMATIONAL）：时延/丢包等指标的框架性定义" },
-        { name: "RFC 2475", url: "https://www.rfc-editor.org/rfc/rfc2475", note: "DiffServ 架构（INFORMATIONAL）：行为聚集与 SLA 概念" },
+        { name: "RFC 1633", url: "https://www.rfc-editor.org/info/rfc1633", note: "IntServ 框架总览（INFORMATIONAL）：时延/丢包等指标的框架性定义" },
+        { name: "RFC 2475", url: "https://www.rfc-editor.org/info/rfc2475", note: "DiffServ 架构（INFORMATIONAL）：行为聚集与 SLA 概念" },
       ],
       glossary: [
         { term: "抖动", en: "jitter", def: "时延的变化量；同一流分组间时延差。" },
@@ -59,8 +59,8 @@ window.COURSE_DATA.ch6 = {
         { t: "p", text: "**尽力而为**（pp.14）是最简单的默认模型：尽最大可能发送、不保证时延可靠性、**FIFO 队列**实现、无优先概念。第 1 章 s4 已见其哲学源头；QoS 的全部技术都是在“尽力而为”之上加约束而不推翻它。" },
       ],
       sources: [
-        { name: "RFC 1633", url: "https://www.rfc-editor.org/rfc/rfc1633", note: "IntServ 架构（INFORMATIONAL）" },
-        { name: "RFC 2475", url: "https://www.rfc-editor.org/rfc/rfc2475", note: "DiffServ 架构（INFORMATIONAL）" },
+        { name: "RFC 1633", url: "https://www.rfc-editor.org/info/rfc1633", note: "IntServ 架构（INFORMATIONAL）" },
+        { name: "RFC 2475", url: "https://www.rfc-editor.org/info/rfc2475", note: "DiffServ 架构（INFORMATIONAL）" },
       ],
       glossary: [
         { term: "软状态", en: "soft state", def: "需周期刷新否则过期的状态；IntServ 预留状态的代价来源。" },
@@ -80,11 +80,11 @@ window.COURSE_DATA.ch6 = {
           ["ResvConf", "证实消息：向请求方确认预留已建立"],
         ] },
         { t: "p", text: "**RSVP 的不足**（pp.18）：要求**端到端所有设备支持**该协议；网络单元为**每个应用会话**保存状态信息，可扩展性差；周期性同相邻单元交换状态，报文开销大；**不适合大型网络**。与 pp.15 的 IntServ 软状态开销互为表里——这正是 DiffServ 取代它成为骨干主流的原因（s2 表）。" },
-        { t: "note", kind: "extra", title: "补充：RSVP 的现存生命", text: "RSVP（RFC 2205，1997） today 主要活在两个角落：运营商 MPLS-TE 的信令扩展（RSVP-TE，RFC 3209 族）与部分端到端预留场景；纯 IntServ 集成服务部署很少。学习价值在于“预留式 QoS”的思想原型与软状态代价的教训。" },
+        { t: "note", kind: "extra", title: "补充：RSVP 的现存生命", text: "RSVP（RFC 2205，1997）如今主要活在两个角落：运营商 MPLS-TE 的信令扩展（RSVP-TE，RFC 3209 族）与部分端到端预留场景；纯 IntServ 集成服务部署很少。学习价值在于“预留式 QoS”的思想原型与软状态代价的教训。" },
       ],
       sources: [
-        { name: "RFC 2205", url: "https://www.rfc-editor.org/rfc/rfc2205", note: "RSVP v1 规范" },
-        { name: "RFC 3209", url: "https://www.rfc-editor.org/rfc/rfc3209", note: "RSVP-TE（扩展用途，补充对照）" },
+        { name: "RFC 2205", url: "https://www.rfc-editor.org/info/rfc2205", note: "RSVP v1 规范" },
+        { name: "RFC 3209", url: "https://www.rfc-editor.org/info/rfc3209", note: "RSVP-TE（扩展用途，补充对照）" },
       ],
       glossary: [
         { term: "Path/Resv", en: "path/resv messages", def: "RSVP 的建路/预留消息对：正向建路径、反向留资源。" },
@@ -108,10 +108,10 @@ window.COURSE_DATA.ch6 = {
         { t: "note", kind: "history", title: "ToS 的前世", text: "RFC 791 的 ToS 字节原本编码“时延/吞吐/可靠性/成本”四个优化位+优先权；RFC 1349 把它实用化为 Precedence+TOS 标志；RFC 2474（1998）把它彻底重定义为 DS 字段（取代 1349/1455）。一个字节三次易主，读旧文档时注意年代。" },
       ],
       sources: [
-        { name: "RFC 2474", url: "https://www.rfc-editor.org/rfc/rfc2474", note: "DS 字段与 DSCP 定义（取代 RFC 1349、1455）" },
-        { name: "RFC 2597", url: "https://www.rfc-editor.org/rfc/rfc2597", note: "AF PHB" },
-        { name: "RFC 3246", url: "https://www.rfc-editor.org/rfc/rfc3246", note: "EF PHB（取代 RFC 2598）" },
-        { name: "RFC 2475", url: "https://www.rfc-editor.org/rfc/rfc2475", note: "DiffServ 架构" },
+        { name: "RFC 2474", url: "https://www.rfc-editor.org/info/rfc2474", note: "DS 字段与 DSCP 定义（取代 RFC 1349、1455）" },
+        { name: "RFC 2597", url: "https://www.rfc-editor.org/info/rfc2597", note: "AF PHB" },
+        { name: "RFC 3246", url: "https://www.rfc-editor.org/info/rfc3246", note: "EF PHB（取代 RFC 2598）" },
+        { name: "RFC 2475", url: "https://www.rfc-editor.org/info/rfc2475", note: "DiffServ 架构" },
       ],
       glossary: [
         { term: "SLA/TCA", en: "service level agreement / traffic conditioning agreement", def: "客户-运营商待遇协定与流量调整协定。" },
@@ -144,12 +144,13 @@ window.COURSE_DATA.ch6 = {
 <span data-cap="2" hidden>步骤 2：监管在**入口**测量：超过 r 的部分直接丢弃/降级——边界硬约束，保护上游不被突发打垮；代价是丢包触发 TCP 反应。</span>
 <span data-cap="3" hidden>步骤 3：整形在**出口**缓冲：突发先入队、按令牌节奏放行——输出平滑、无丢包，代价是时延与抖动（队列深度即缓冲代价）。</span>
 </svg>` },
+        { t: "lab", id: "tokenbucket", note: "把令牌桶“算”出来：前半是单桶**突发容忍 vs 承诺速率**速算（桶深=突发容忍度）；后半按 RFC 2697/2698 的 color-blind 算法逐包仿真 srTCM/trTCM——调 CIR/CBS/EBS（PIR/PBS）与突发流量，看绿/黄/红如何产生、红报文为何被丢。" },
         { t: "note", kind: "tip", title: "预测并验证", text: "先预测：同一条 TCP 流经过这两处“超限处理”，端系统反应有何不同？——监管丢包：发送端收到丢包信号（重复确认/超时）→ 快速重传/降窗，**端到端**地收敛；整形不丢包：流保持速率但经历**额外时延与抖动**，接收端缓冲需加深。推论：监管适合“入向合同执行/保护瓶颈上游”，整形适合“出向适配较慢下游”；两者常配合使用（pp.64–65 的部署位置正是入接口/出接口）。" },
         { t: "p", text: "**何时需要 QoS**（pp.60）：带宽紧张或突发不足；多业务且各自带宽/时延要求不同；**即使带宽足够**，为防异常突发也要给关键业务做保证。部署顺序见 s7。" },
       ],
       sources: [
-        { name: "RFC 2697", url: "https://www.rfc-editor.org/rfc/rfc2697", note: "单速三色令牌桶监管器（srTCM）——令牌桶模型的规范出处（补充对照）" },
-        { name: "RFC 2698", url: "https://www.rfc-editor.org/rfc/rfc2698", note: "双速三色令牌桶（trTCM）" },
+        { name: "RFC 2697", url: "https://www.rfc-editor.org/info/rfc2697", note: "单速三色令牌桶监管器（srTCM）——令牌桶模型的规范出处（补充对照）" },
+        { name: "RFC 2698", url: "https://www.rfc-editor.org/info/rfc2698", note: "双速三色令牌桶（trTCM）" },
       ],
       glossary: [
         { term: "CAR", en: "committed access rate", def: "以承诺访问速率做入向监管的技术（课件 pp.38）。" },
@@ -210,8 +211,8 @@ window.COURSE_DATA.ch6 = {
         { t: "note", kind: "tip", title: "管理 vs 避免，一句话", text: "拥塞管理=**拥塞发生后**决定谁先走谁被丢（队列+调度+丢包策略）；拥塞避免=**拥塞发生前**提前少量随机丢包发出信号（RED/WRED/ECN）。TCP 收到随机丢包会降窗——丢包在这里是“信号”而不是“损失”。ECN 则把信号直接写进 IP 头（RFC 3168，呼应第 2 章 s6）。" },
       ],
       sources: [
-        { name: "RFC 7567", url: "https://www.rfc-editor.org/rfc/rfc7567", note: "主动队列管理（AQM）现行建议（BCP，取代 RFC 2309）" },
-        { name: "RFC 3168", url: "https://www.rfc-editor.org/rfc/rfc3168", note: "ECN：显式拥塞通知，避免“用丢包当信号”" },
+        { name: "RFC 7567", url: "https://www.rfc-editor.org/info/rfc7567", note: "主动队列管理（AQM）现行建议（BCP，取代 RFC 2309）" },
+        { name: "RFC 3168", url: "https://www.rfc-editor.org/info/rfc3168", note: "ECN：显式拥塞通知，避免“用丢包当信号”" },
       ],
       glossary: [
         { term: "尾丢弃", en: "tail drop", def: "队列满即丢新到报文；引发 TCP 全局同步（pp.55）。" },
@@ -235,8 +236,8 @@ window.COURSE_DATA.ch6 = {
         { t: "note", kind: "extra", title: "补充：把本章串回案例", text: "一次网页访问旅程中：你的浏览器流被边界设备按 DSCP 标为 Default 或 AF（s4）；上行大文件上传被 CAR 限在套餐内（s5）；瓶颈口视频流走 EF/PQ 或 LLQ（s6）；WRED 让下载流在拥塞前提前丢包降速、保住通话（s6）；整条链路的 SLA 写在合同里（s4）。QoS 不是某个盒子上的开关，而是一条**链路上的约定链**。" },
       ],
       sources: [
-        { name: "RFC 2475", url: "https://www.rfc-editor.org/rfc/rfc2475", note: "架构层部署原则（边界分类、核心 PHB）" },
-        { name: "RFC 2597", url: "https://www.rfc-editor.org/rfc/rfc2597", note: "AF 的逐跳丢包优先级与部署语义" },
+        { name: "RFC 2475", url: "https://www.rfc-editor.org/info/rfc2475", note: "架构层部署原则（边界分类、核心 PHB）" },
+        { name: "RFC 2597", url: "https://www.rfc-editor.org/info/rfc2597", note: "AF 的逐跳丢包优先级与部署语义" },
       ],
       glossary: [
         { term: "802.1p", en: "IEEE 802.1p", def: "以太网帧头 PRI 位（3 位）的二层优先级标记，接入层打标的另一种载体。" },
@@ -313,5 +314,5 @@ window.COURSE_DATA.ch6 = {
       analysis: "这也是 DiffServ 成为骨干主流、RSVP 退守 TE/局部场景的原因（s2、s3）。",
       pages: [15, 18, 61] },
   ],
-  labs: [],
+  labs: ["tokenbucket"],
 };
