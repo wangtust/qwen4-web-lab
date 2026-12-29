@@ -270,5 +270,37 @@
     "page": "https://commons.wikimedia.org/wiki/File%3ALacquer_Coffin_Unearthed_from_the_2nd-century-BC_Han_Tomb_No.1_at_Mawangdui_2011-07.JPG",
     "license": "CC BY-SA 4.0",
     "artist": "猫猫的日记本"
+  },
+  {
+    "dest": "assets/images/artifacts/daoyin-tu.jpg",
+    "article": "导引图（马王堆帛书）",
+    "file": "File:Daoyin tu - chart for leading and guiding people in exercise Wellcome L0036007 (cropped).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Daoyin_tu_-_chart_for_leading_and_guiding_people_in_exercise_Wellcome_L0036007_(cropped).jpg",
+    "license": "CC BY 4.0",
+    "artist": "Wellcome Collection"
+  },
+  {
+    "dest": "assets/images/artifacts/mawangdui-silk-texts.jpg",
+    "article": "马王堆帛书",
+    "file": "File:Mawangdui_Silk_Texts_1.JPG",
+    "page": "https://commons.wikimedia.org/wiki/File:Mawangdui_Silk_Texts_1.JPG",
+    "license": "Public domain",
+    "artist": "Huangdan2060"
+  },
+  {
+    "dest": "assets/images/artifacts/xuanquanzhi-slips.jpg",
+    "article": "悬泉置汉简",
+    "file": "File:悬泉置汉简.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:悬泉置汉简.jpg",
+    "license": "Public domain",
+    "artist": "Unknown author"
+  },
+  {
+    "dest": "assets/images/portraits/lingdi.jpg",
+    "article": "汉灵帝",
+    "file": "File:汉灵帝 (cropped).png",
+    "page": "https://commons.wikimedia.org/wiki/File:汉灵帝_(cropped).png",
+    "license": "Public domain",
+    "artist": "刘锡永等"
   }
 ]
