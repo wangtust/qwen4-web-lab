@@ -23,8 +23,8 @@ open index.html
 wei-jin-northern-southern/
 ├── index.html               首页：开卷 hero、时代总览、六条学习路径、本期视觉、引文带
 ├── pages/
-│   ├── timeline.html        多轨王朝时间轴（53 件大事 × 四轨，可筛选；js/timeline.js 渲染）
-│   ├── dynasties.html       政权谱系（交互式 SVG 谱系图 + 十六国表 + 南/北朝表 + 制度志六卡）
+│   ├── timeline.html        多轨王朝时间轴（58 件大事 × 四轨，可筛选；js/timeline.js 渲染）
+│   ├── dynasties.html       政权谱系（交互式 SVG 谱系图 + 十六国表 + 南/北朝表 + 制度志七卡）
 │   ├── migration.html       迁徙路线交互图（五条路线描画动画）+ 南渡制度 + 融合证物
 │   ├── grottoes.html        佛教石窟艺术展（莫高/云冈/龙门/麦积山/炳灵寺/天梯山六馆 + 灯箱）
 │   ├── culture.html         文学·书法·科技·宗教四卷（人物卡、图版、引文）
@@ -55,6 +55,7 @@ wei-jin-northern-southern/
 ## 内容与史实说明
 
 - 年代、制度、石窟数据以正史（《宋书》《魏书》《晋书》等）与权威公开资料（ UNESCO 亚太遗培中心、新华社、高校工程史栏目等）核对，来源见 `docs/参考资料.md`。
+- 2026-12 第二轮核查修正：炳灵寺世遗年份（2014，非 2020）与第169窟"建弘元年"题记、隋灭陈兵力（五十一万八千）、《水经注》成书系年（正光年间）、后赵/冉魏/夏/西秦终局、寇谦之受箓与鸠摩罗什入关年份、太武灭佛因果等；版权表作者列改为纯文本署名。
 - 图像全部来自 Wikimedia Commons / 维基百科条目页，许可含 PD、CC0、CC BY、CC BY-SA；逐帧作者、许可、来源页见 `pages/sources.html` 版权表与 `docs/image-manifest.json`。
 - 本站为学习性重构：个别考古细节（如个别洞窟编号、铭文年份）从通行说法，若需论文级引证请以原典与研究院年报为准。
 
