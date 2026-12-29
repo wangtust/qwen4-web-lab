@@ -29,7 +29,7 @@ five-dynasties-ten-kingdoms/
 ├── pages/                  # 十一卷
 │   ├── timeline.html       # 卷一 时空演变：年代疆域图＋多轨时间轴＋继承图＋大事编年＋帝系表
 │   ├── background.html     # 卷二 唐末乱局：藩镇、宦官与神策军、黄巢、朱温
-│   ├── dynasties.html      # 卷三 五代更替：梁唐晋汉周五篇＋五德正统表
+│   ├── dynasties.html      # 卷三 五代更替：梁唐晋汉周五篇＋五德正统表＋正统之辨
 │   ├── kingdoms.html       # 卷四 十国并行：兴亡总表、十篇小传、并立关系
 │   ├── fanzhen.html        # 卷五 藩镇兵制：牙兵、禁军两司、更戍、三代兵制对照
 │   ├── south.html          # 卷六 江南春秋：水利、海贸、秘色瓷、刻经印经、词画、敦煌
@@ -43,7 +43,7 @@ five-dynasties-ten-kingdoms/
 │   ├── js/main.js          # 通用交互：导航、返回顶部、滚动浮现、锚点补偿
 │   ├── js/data.js          # 数据层：政权、年代疆域、大事、继承关系
 │   ├── js/timeline.js      # 卷一渲染：地图、多轨时间轴、继承图、编年筛选
-│   └── images/             # 九幅开放许可图像（credits.json 逐幅登记版权）
+│   └── images/             # 十二幅开放许可图像（credits.json 逐幅登记版权）
 ├── scripts/                # 图像下载与压缩脚本（可复现素材采集）
 └── docs/                   # 参考资料、工具记录、测试报告、Lighthouse 报告、截图
 ```
@@ -59,7 +59,7 @@ five-dynasties-ten-kingdoms/
 
 ## 数据与版权
 
-- 图像九幅，全部来自 Wikimedia Commons 开放许可（公有领域 / CC BY / CC BY-SA），
+- 图像十二幅，全部来自 Wikimedia Commons 开放许可（公有领域 / CC0 / CC BY / CC BY-SA），
   逐幅登记于 `pages/sources.html` 与 `assets/images/credits.json`；下载脚本见 `scripts/`。
 - 疆域图为**示意性手绘**，非精确政区边界；户口数据取《册府元龟》《中国大百科全书》等，
   仅作结构比较（见卷一/对照页注）。

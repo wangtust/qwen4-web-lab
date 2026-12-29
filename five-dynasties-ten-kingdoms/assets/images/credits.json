@@ -44,7 +44,7 @@
   "commons_title": "File:Huang-Quan-Xie-sheng-zhen-qin-tu.jpg",
   "source_page": "https://commons.wikimedia.org/wiki/File:Huang-Quan-Xie-sheng-zhen-qin-tu.jpg",
   "license": "Public domain",
-  "artist": "Huang Quan (903-965)"
+  "artist": "Huang Quan"
  },
  {
   "slug": "mogao-ext",
@@ -56,13 +56,13 @@
   "artist": "unknown artist from Early Tang Dynasty (618-704 C.E.)"
  },
  {
-  "slug": "wutai-tu",
+  "slug": "yaoshi-jingbian",
   "cat": "dunhuang",
-  "file": "assets/images/dunhuang/wutai-tu.jpg",
+  "file": "assets/images/dunhuang/yaoshi-jingbian.jpg",
   "commons_title": "File:1000pcs 璀璨敦煌系列：第61窟-藥師經變 Mogao Grottoes Cave 061 Main Chamber North Wall (51313171959).png",
   "source_page": "https://commons.wikimedia.org/wiki/File:1000pcs_%E7%92%80%E7%92%A8%E6%95%A6%E7%85%8C%E7%B3%BB%E5%88%97%EF%BC%9A%E7%AC%AC61%E7%AA%9F-%E8%97%A5%E5%B8%AB%E7%B6%93%E8%AE%8A_Mogao_Grottoes_Cave_061_Main_Chamber_North_Wall_(51313171959).png",
   "license": "CC BY 2.0",
-  "artist": "Grace Hwu from Taiwan"
+  "artist": "Grace Hwu"
  },
  {
   "slug": "song-taizu",
@@ -71,7 +71,7 @@
   "commons_title": "File:SongTaizu.jpg",
   "source_page": "https://commons.wikimedia.org/wiki/File:SongTaizu.jpg",
   "license": "Public domain",
-  "artist": "Unknown authorUnknown author"
+  "artist": "Unknown author"
  },
  {
   "slug": "zhu-wen",
@@ -80,6 +80,39 @@
   "commons_title": "File:Emperor Taizu of Later Liang Zhu Wen.jpg",
   "source_page": "https://commons.wikimedia.org/wiki/File:Emperor_Taizu_of_Later_Liang_Zhu_Wen.jpg",
   "license": "Public domain",
-  "artist": "AnonymousUnknown author"
+  "artist": "Anonymous"
+ },
+ {
+  "slug": "wutai-shan-tu",
+  "cat": "dunhuang",
+  "file": "assets/images/dunhuang/wutai-shan-tu.jpg",
+  "commons_title": "File:Mogao Cave 61, painting of Mount Wutai monasteries.jpg",
+  "source_page": "https://commons.wikimedia.org/wiki/File:Mogao%20Cave%2061,%20painting%20of%20Mount%20Wutai%20monasteries.jpg",
+  "license": "Public domain",
+  "artist": "五代画工匿名；图像采自 Patricia Ebrey, Cambridge Illustrated History of China (1999)",
+  "date": "10 世纪（归义军曹氏窟）",
+  "note": "莫高窟第 61 窟西壁《五台山图》局部：绘五台山唐代佛寺建筑"
+ },
+ {
+  "slug": "chongping-huiqi",
+  "cat": "paintings",
+  "file": "assets/images/paintings/chongping-huiqi.jpg",
+  "commons_title": "File:Zhou Wenju 重屏会棋图 Palace Museum, Illustrated Section.jpg",
+  "source_page": "https://commons.wikimedia.org/wiki/File:Zhou%20Wenju%20%E9%87%8D%E5%B1%8F%E4%BC%9A%E6%A3%8B%E5%9B%BE%20Palace%20Museum,%20Illustrated%20Section.jpg",
+  "license": "Public domain",
+  "artist": "传南唐周文矩绘；今存宋（北宋）摹本，故宫博物院藏",
+  "date": "五代南唐（传）· 北宋摹本",
+  "note": "李璟与弟景遂、景达、景逷会棋；屏风画白居易《偶眠》诗意，屏中再画山水，故曰“重屏”"
+ },
+ {
+  "slug": "diamond-sutra",
+  "cat": "artifacts",
+  "file": "assets/images/artifacts/diamond-sutra.jpg",
+  "commons_title": "File:Diamond Sutra of 868 AD - The Diamond Sutra (868), frontispiece and text - BL Or. 8210-P.2.jpg",
+  "source_page": "https://commons.wikimedia.org/wiki/File:Diamond%20Sutra%20of%20868%20AD%20-%20The%20Diamond%20Sutra%20(868),%20frontispiece%20and%20text%20-%20BL%20Or.%208210-P.2.jpg",
+  "license": "CC0",
+  "artist": "大英图书馆数字特藏（Or.8210/P.2）",
+  "date": "唐咸通九年（868）",
+  "note": "世界现存最早有明确刊印日期的雕版印刷品；卷尾题记“咸通九年四月十五日王玠为二亲敬造普施”"
  }
 ]

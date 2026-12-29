@@ -34,7 +34,7 @@ TARGETS = [
     ("dunhuang", "mogao-61", ["莫高窟第61窟", "Mogao Cave 61", "莫高窟 61"]),
     ("dunhuang", "mogao-98", ["莫高窟第98窟", "Mogao Cave 98"]),
     ("dunhuang", "mogao-ext", ["莫高窟", "Mogao Caves"]),
-    ("dunhuang", "wutai-tu", ["敦煌 五台山图", "Mogao Wutai", "五台山图"]),
+    ("dunhuang", "yaoshi-jingbian", ["Mogao Cave 61 Medicine Buddha", "第61窟 藥師經變", "Mogao Cave 061 North Wall"]),
     ("artifacts", "mise-ci", ["秘色瓷", "越窑 秘色", "Yue kiln secret color celadon"]),
     ("artifacts", "shu-shijing", ["蜀石经", "石室十三经", "Shu stone classics"]),
     ("artifacts", "baoqie-yijing", ["宝箧印经", "宝箧印陀罗尼经"]),
