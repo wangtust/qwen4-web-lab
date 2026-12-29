@@ -81,6 +81,8 @@
     this.ctx = canvas.getContext("2d");
     this.paletteName = o.palette || "meadow";
     this.depth = o.depth || 5;
+    // Divergence angle (radians) of the tiny sunflower heads in the blooms.
+    this.bloomAngle = o.bloomAngle != null ? o.bloomAngle : GA;
     this.seed = (Math.random() * 1e9) | 0;
     this.name = gardenName(this.seed);
     this.plants = [];
@@ -140,6 +142,12 @@
     return this.name;
   };
 
+  // Re-angle every bloom at once — Observation 01's dial, one scale down.
+  Garden.prototype.setBloomAngle = function (rad) {
+    this.bloomAngle = rad;
+    this.render();
+  };
+
   Garden.prototype._animate = function () {
     if (this._reduced || this._raf) return;
     var self = this;
@@ -169,7 +177,7 @@
     for (var i = 0; i < n; i++) {
       var t = i / n;
       var r = k * Math.sqrt(i);
-      var th = i * GA + b.h * 6.28;
+      var th = i * this.bloomAngle + b.h * 6.28;
       var col = mix(pal.bloom[0], pal.bloom[1], t);
       ctx.fillStyle = rgba(col, 0.9);
       ctx.beginPath();

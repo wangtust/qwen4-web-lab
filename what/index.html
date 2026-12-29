@@ -255,6 +255,15 @@
           over and over in parallel. A “turtle” reads the result — forward, turn, remember, return —
           and draws. A few lines of grammar grow a full plant, and the same idea draws fractals.
         </p>
+        <p>
+          Keep the grammar fixed and turn only the angle. At 10° side branches leave
+          the trunk almost parallel to it, and the plant tightens into a narrow, upright
+          spire — the fastigiate habit of an Italian cypress. At 40° the very same rules
+          swing outward and the crown opens into a broad, spreading vase. The syntax never
+          changed; only the angle at which each branch leaves its parent did — the
+          divergence angle of Observation 01, rewritten for branches instead of seeds.
+          A plant's temperament, it turns out, lives mostly in its angles.
+        </p>
         <p class="grammar" id="grammarBox" aria-label="The current L-system grammar">
           <span class="grammar__row"><span class="grammar__key">axiom</span><span class="grammar__val" id="gAxiom">X</span></span>
           <span class="grammar__row"><span class="grammar__key">rule</span><span class="grammar__val" id="gRule">X → F[+X][−X]FX</span></span>
@@ -572,7 +581,22 @@ F → FF</textarea>
               <option value="frost">frost</option>
             </select>
           </div>
+          <div class="control__row">
+            <label class="control__label" for="gardenBloomAngle">bloom angle&nbsp;α</label>
+            <output class="control__value" id="gardenBloomAngleValue" for="gardenBloomAngle">137.508°</output>
+          </div>
+          <input class="slider" type="range" id="gardenBloomAngle"
+            min="130" max="145" step="0.001" value="137.508"
+            aria-describedby="gardenBloomAngleHint" />
+          <div class="control__scale" aria-hidden="true">
+            <span>130°</span><span>137.5°</span><span>145°</span>
+          </div>
+          <p class="control__hint" id="gardenBloomAngleHint">
+            every bloom is a sunflower head: drag α off golden and its florets break
+            into spokes — <em>golden</em> plants them all back.
+          </p>
           <div class="presets">
+            <button class="preset" type="button" id="gardenGoldenAngle">golden · 137.508°</button>
             <button class="preset" type="button" id="plantRandom">plant a seed</button>
             <button class="preset" type="button" id="gardenRename">rename</button>
             <button class="preset preset--grow" type="button" id="gardenSave">save the garden</button>
@@ -615,9 +639,10 @@ F → FF</textarea>
           <li class="timeline__item"><span class="timeline__year">1907</span><div class="timeline__body"><h3>van Iterson</h3><p>Close packing of primordia on a cylinder yields the phyllotaxis phase diagram.</p></div></li>
           <li class="timeline__item"><span class="timeline__year">1952</span><div class="timeline__body"><h3>Turing</h3><p>Two reacting, diffusing chemicals can draw spots and stripes on their own.</p></div></li>
           <li class="timeline__item"><span class="timeline__year">1968</span><div class="timeline__body"><h3>Lindenmayer</h3><p>Growth becomes a grammar: rewriting rules read by a turtle.</p></div></li>
-          <li class="timeline__item"><span class="timeline__year">1979</span><div class="timeline__body"><h3>Vogel</h3><p>The sunflower formula — turn the golden angle, step by √n — packs the disc.</p></div></li>
+          <li class="timeline__item"><span class="timeline__year">1979</span><div class="timeline__body"><h3>Vogel</h3><p>The sunflower formula — turn the golden angle, step by √n — packs the disc. <i>A better way to construct the sunflower head</i>, Mathematical Biosciences 44:179–189.</p></div></li>
           <li class="timeline__item"><span class="timeline__year">1981</span><div class="timeline__body"><h3>Witten &amp; Sander</h3><p>Random walkers that stick make fractal aggregates: diffusion-limited aggregation.</p></div></li>
           <li class="timeline__item"><span class="timeline__year">1990</span><div class="timeline__body"><h3>Prusinkiewicz &amp; Lindenmayer</h3><p><i>The Algorithmic Beauty of Plants</i> gathers the grammar into a book.</p></div></li>
+          <li class="timeline__item"><span class="timeline__year">2016</span><div class="timeline__body"><h3>Okabe</h3><p>An invited review: apices hold the divergence angle with exquisite precision — regularity reported in the 1930s German literature — and that precision pays off when the pattern shifts on an elongating shoot. <i>The riddle of phyllotaxis</i>, Acta Soc. Bot. Pol. 85:3527.</p></div></li>
         </ol>
       </div>
     </section>
@@ -645,8 +670,10 @@ F → FF</textarea>
             <ul class="refs">
               <li><a href="https://math.libretexts.org/Bookshelves/Applied_Mathematics/Mathematical_Biology_(Chasnov)/02%3A_Age-structured_Populations/2.03%3A_The_Fibonacci_Numbers_in_a_Sunflower" rel="noopener">Chasnov, J. — <i>The Fibonacci Numbers in a Sunflower</i> (LibreTexts, Mathematical Biology)</a></li>
               <li><a href="https://www.algorithmicbotany.org/papers/abop/abop-ch4.pdf" rel="noopener">Prusinkiewicz, Lindenmayer, Hammel &amp; Hanan (1990) — <i>The Algorithmic Beauty of Plants</i>, ch. 4: Phyllotaxis (Vogel's model)</a></li>
+              <li><a href="https://doi.org/10.1016/0025-5564(79)90080-4" rel="noopener">Vogel, H. (1979) — <i>A better way to construct the sunflower head</i>: the r = c√n formula this page draws (Mathematical Biosciences 44:179–189)</a></li>
               <li><a href="https://doi.org/10.5586/asbp.2015.007" rel="noopener">Okabe, T. (2015) — <i>Extraordinary accuracy in floret position of Helianthus annuus</i>: florets of the sunflower hold the golden angle to ~0.001°</a></li>
               <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4607949/" rel="noopener">Okabe, T. (2015) — <i>Biophysical optimality of the golden angle in phyllotaxis</i> (open access; 137.5° across spruce cones, pineapples, sunflowers)</a></li>
+              <li><a href="https://doi.org/10.5586/asbp.3527" rel="noopener">Okabe, T. (2016) — <i>The riddle of phyllotaxis: exquisite control of divergence angle</i> (invited review, Acta Soc. Bot. Pol. 85:3527)</a></li>
               <li><a href="https://doi.org/10.1016/j.cub.2017.05.069" rel="noopener">Kuhlemeier, C. (2017) — <i>Phyllotaxis</i>, Current Biology primer</a></li>
             </ul>
           </div>

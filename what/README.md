@@ -46,11 +46,14 @@ rotate 3D specimen with a seed-count slider.
 live — the geometry of lightning, corrosion and mineral dendrites.
 
 **The finale · the garden.** The last plot is yours: click the soil and a unique
-plant grows — a branching stem crowned with a phyllotaxis bloom, seeded and
-named, plantable as many times as you like, and saveable as a PNG.
+plant grows — a branching stem crowned with a phyllotaxis bloom. A bloom-angle
+dial re-packs every bloom in the bed live (Observation 01's lesson, one scale
+down), and the bed is seeded, named, plantable as many times as you like, and
+saveable as a PNG.
 
-An **appendix timeline** traces the idea from Bonnet (1754) to *The Algorithmic
-Beauty of Plants* (1990), and a fixed **sound** toggle turns on a small
+An **appendix timeline** traces the idea from Bonnet (1754) through *The
+Algorithmic Beauty of Plants* (1990) to Okabe's 2016 review of the
+divergence-angle riddle, and a fixed **sound** toggle turns on a small
 generative score — a synthesised pad, pentatonic plucks and a feedback delay —
 with the specimens playing as you touch them. A sticky field-guide index tracks
 your place with a reading-progress line and chapter highlighting, and the page
@@ -102,8 +105,10 @@ js/main.js          wiring: controls, index, sound, save, reveal
 
 - Chasnov, J. — *The Fibonacci Numbers in a Sunflower* (LibreTexts)
 - Prusinkiewicz, Lindenmayer, Hammel & Hanan — *The Algorithmic Beauty of Plants* (1990), ch. 4: Phyllotaxis (Vogel's model)
+- Vogel, H. (1979) — *A better way to construct the sunflower head* (Mathematical Biosciences 44:179–189)
 - Okabe, T. (2015) — *Extraordinary accuracy in floret position of Helianthus annuus* (golden angle held to ~0.001°)
 - Okabe, T. (2015) — *Biophysical optimality of the golden angle in phyllotaxis* (137.5° across species)
+- Okabe, T. (2016) — *The riddle of phyllotaxis: exquisite control of divergence angle* (Acta Soc. Bot. Pol. 85:3527)
 - Kuhlemeier, C. (2017) — *Phyllotaxis* (Current Biology primer)
 - Lindenmayer, A. (1968) — *Mathematical models for cellular interaction in development*, Parts I & II
 - Prusinkiewicz — *L-systems: from the Theory to Visual Models of Plants*

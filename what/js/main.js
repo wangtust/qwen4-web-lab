@@ -35,7 +35,10 @@
   var heroCanvas = $("#heroCanvas");
   var isNarrow = window.innerWidth <= 900;
   var hero = new Phyllotaxis(heroCanvas, {
-    count: 1700,
+    // Narrow screens get fewer seeds: the glow pass doubles the fill cost and
+    // a phone GPU feels it first. Seed radius scales with 1/√n, so total
+    // coverage is unchanged — the head reads coarser, not emptier.
+    count: isNarrow ? 1100 : 1700,
     angleDeg: window.GOLDEN_ANGLE_DEG,
     glow: true,
     autoRotate: !reduced,
@@ -522,6 +525,21 @@
   });
   gardenPalette.addEventListener("change", function () {
     garden.paletteName = gardenPalette.value;
+  });
+
+  // The bloom dial — Observation 01's lesson at finale scale: every bloom in
+  // the bed re-packs live as α moves, and "golden" plants them all back.
+  var gardenBloomAngle = $("#gardenBloomAngle"),
+      gardenBloomAngleValue = $("#gardenBloomAngleValue");
+  bindSlider(gardenBloomAngle, function (v) {
+    garden.setBloomAngle(v * Math.PI / 180);
+    gardenBloomAngleValue.textContent = v.toFixed(3) + "°";
+  });
+  $("#gardenGoldenAngle").addEventListener("click", function () {
+    garden.setBloomAngle(GOLD * Math.PI / 180);
+    gardenBloomAngle.value = GOLD;
+    gardenBloomAngleValue.textContent = GOLD.toFixed(3) + "°";
+    paintSlider(gardenBloomAngle);
   });
 
   function plant(xn) {
