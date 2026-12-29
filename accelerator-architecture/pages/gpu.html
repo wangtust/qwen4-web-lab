@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GPU：从图形管线到通用并行计算机 · 加速器架构图谱</title>
-<meta name="description" content="GPU 专题：SIMT 执行模型、SM/Tensor Core 硬件组成、内存层次、NVLink/Infinity Fabric 互连、CUDA 与 ROCm 生态，覆盖 NVIDIA Hopper/Blackwell/Blackwell Ultra/Rubin 与 AMD CDNA 3/CDNA 4，关键规格附官方来源。">
+<meta name="description" content="GPU 专题：SIMT 执行模型、SM/Tensor Core 硬件组成、内存层次、NVLink/Infinity Fabric 互连与跨厂商 scale-up 互连谱系、CUDA 与 ROCm 生态，覆盖 NVIDIA Hopper（含 H200）/Blackwell/Blackwell Ultra/Rubin 与 AMD CDNA 3/CDNA 4，关键规格附官方来源。">
 <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -223,12 +223,16 @@
   </div>
   <p class="tnote">注：以上为不同代际产品的官方规格，纵向并列仅说明"同类单元的角色"，不构成性能对比。</p>
 
-  <h3>代际演进速览（2024–2026，官方口径）</h3>
-  <p>本页正文以 Hopper/CDNA 3 为讲解基准；其后已发布/上市的代际要点如下（完整时间线见<a href="timeline.html">近期进展时间线</a>）：</p>
+  <h3>代际演进速览（2023–2026，官方口径）</h3>
+  <p>本页正文以 Hopper/CDNA 3 为讲解基准；Hopper 的内存升级款与其后已发布/上市的代际要点如下（完整时间线见<a href="timeline.html">近期进展时间线</a>）：</p>
   <div class="table-wrap">
     <table class="spec">
       <thead><tr><th>代际</th><th>官方关键口径</th></tr></thead>
       <tbody>
+        <tr>
+          <th>H200（Hopper 内存升级款）<br><span class="mono" style="font-size:11px;color:var(--faint)">2023-11 公布 · 2024 Q2 起供货</span></th>
+          <td>与 H100 SXM 同为 GH100 die，计算口径一致（官方规格表 FP8 3,958 TFLOPS 为稀疏口径、FP64 34 TFLOPS），升级仅在内存：<span class="num">141 GB</span> HBM3e @ <span class="num">4.8 TB/s</span>（H100 SXM 为 80 GB HBM3 @3.35 TB/s）；HGX H200 与 HGX H100 硬件/软件兼容<sup><a class="src" href="#ref-12">[12]</a></sup></td>
+        </tr>
         <tr>
           <th>Blackwell Ultra<br><span class="mono" style="font-size:11px;color:var(--faint)">B300 / GB300 · 2025-03 发布</span></th>
           <td>NVFP4 稠密 <span class="num">15 PFLOPS</span>（1.5× B200）、最高 <span class="num">288 GB</span> HBM3e（12-Hi）@ 8 TB/s、最多 160 SM / 640 个第 5 代 Tensor Core、注意力加速 2× Blackwell；GB300 NVL72（72 GPU + 36 Grace）：FP4 推理 1.1 EFLOPS 稠密 / 1.4 EFLOPS 稀疏、20 TB HBM3e、130 TB/s NVLink 域；TGP 最高 1400 W<sup><a class="src" href="#ref-9">[9]</a></sup></td>
@@ -330,6 +334,37 @@
     大模型训练的通信量随规模超线性增长，<strong>互连拓扑（torus、fat-tree、超节点域）往往比单卡峰值更决定集群效率</strong>——
     这也是 TPU 用 OCS 光交换重构拓扑、NVIDIA 用 NVL72 扩大高速域的原因。
   </p>
+
+  <h3>Scale-up 互连谱系：四条"超节点"路线（跨厂商速览）</h3>
+  <p>各厂商都在把"尽可能多的加速器连成单一高带宽域"，但技术路线与口径各不相同：</p>
+  <div class="table-wrap">
+    <table class="spec">
+      <thead><tr><th>厂商 / 协议</th><th>现行口径（官方）</th><th>高速域规模</th></tr></thead>
+      <tbody>
+        <tr>
+          <th>NVIDIA NVLink + NVSwitch</th>
+          <td>NVLink 6：<span class="mono">3.6 TB/s</span>/GPU（Rubin，2026）；前代 NVLink 5 1.8 TB/s（Blackwell）、NVLink 4 900 GB/s（Hopper）<sup><a class="src" href="#ref-1">[1]</a></sup><sup><a class="src" href="#ref-4">[4]</a></sup><sup><a class="src" href="#ref-11">[11]</a></sup></td>
+          <td>NVL72 机架域：72 GPU，机架 scale-up 260 TB/s（新闻稿口径）<sup><a class="src" href="#ref-11">[11]</a></sup></td>
+        </tr>
+        <tr>
+          <th>Google ICI + OCS</th>
+          <td>Ironwood ICI 双向 <span class="mono">1.2 TB/s</span>/芯片（6×200 GB/s）；自 v4 代起以 OCS 光路交换（MEMS）互连 Pod 并可重构拓扑（ISCA 2023 论文）<sup><a class="src" href="#ref-13">[13]</a></sup></td>
+          <td>TPU7x Pod 最大 <span class="num">9,216</span> 芯片（3D torus，共享 HBM 1.77 PB）<sup><a class="src" href="#ref-13">[13]</a></sup>；架构解读见 <a href="tpu.html">TPU 专题</a></td>
+        </tr>
+        <tr>
+          <th>华为 灵衢 UnifiedBus</th>
+          <td>昇腾 950 系列互联 <span class="mono">2 TB/s</span>/芯片（2.5× 910C）；灵衢协议发布并开放 UB 2.0 规范（HC2025）<sup><a class="src" href="#ref-14">[14]</a></sup></td>
+          <td>Atlas 950 超节点最大 <span class="num">8,192</span> 卡（HC2025 口径；WAIC 2026 已展 1,024 卡真机）；见 <a href="npu.html">NPU 专题</a></td>
+        </tr>
+        <tr>
+          <th>AMD Infinity Fabric</th>
+          <td>MI300X 平台（UBB 2.0）8 卡全互连、平台合计 1.5 TB HBM3<sup><a class="src" href="#ref-3">[3]</a></sup>；MI350X 平台 8× OAM = 2.3 TB HBM3e，第 4 代 Infinity Fabric（CDNA 4 白皮书）<sup><a class="src" href="#ref-10">[10]</a></sup></td>
+          <td>OAM 8 卡平台级全互连（模组/平台口径）</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="tnote">注：四行口径不同维（每 GPU 链路带宽 / 协议与系统级指标 / 平台聚合），<strong>不可用于"谁更快"的横向排名</strong>；同一厂商不同代际之间也不可直接相除。各路线的架构语境见对应专题页（<a href="tpu.html">TPU</a> · <a href="npu.html">NPU</a> · <a href="dcu.html">DCU</a>）。</p>
 </section>
 
 <!-- ============ 7 软件生态 ============ -->
@@ -389,19 +424,22 @@
   <div class="source-box" id="src-box">
     <div class="sb-title">来源与代际说明（访问日期 2026-12-24）</div>
     <ol>
-      <li id="ref-1">NVIDIA, <i>NVIDIA Hopper Architecture In-Depth</i>（官方博客，含 H100 SXM5：132 SM、16 896 CUDA core、528 Tensor Core、50 MB L2、80 GB HBM3 @3.35 TB/s、NVLink4 900 GB/s、TDP 700 W）：<a href="https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth" target="_blank" rel="noopener">developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth</a>；白皮书入口 <a href="https://nvidia.com/hopper-architecture-whitepaper" target="_blank" rel="noopener">nvidia.com/hopper-architecture-whitepaper</a>；产品页 <a href="https://www.nvidia.com/en-us/data-center/h100/" target="_blank" rel="noopener">nvidia.com/en-us/data-center/h100</a>。</li>
+      <li id="ref-1">NVIDIA, <i>NVIDIA Hopper Architecture In-Depth</i>（官方博客，含 H100 SXM5：132 SM、16 896 CUDA core、528 Tensor Core、50 MB L2、80 GB HBM3 @3.35 TB/s、NVLink4 900 GB/s、TDP 700 W）：<a href="https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth" target="_blank" rel="noopener">developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth</a>；白皮书入口 <a href="https://web.archive.org/web/20250521193418/https://www.nvidia.com/hopper-architecture-whitepaper/" target="_blank" rel="noopener">web.archive.org 存档（原 nvidia.com/hopper-architecture-whitepaper 已 404，2026-12-30 体检）</a>；产品页 <a href="https://www.nvidia.com/en-us/data-center/h100/" target="_blank" rel="noopener">nvidia.com/en-us/data-center/h100</a>。</li>
       <li id="ref-2">AMD, <i>CDNA 3 White Paper</i>（MI300X：192 GB HBM3、峰值带宽 5.325 TB/s、8192-bit 位宽、Infinity Cache、chiplet 封装）：<a href="https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/white-papers/amd-cdna-3-white-paper.pdf" target="_blank" rel="noopener">amd.com/.../amd-cdna-3-white-paper.pdf</a>。</li>
       <li id="ref-3">AMD, <i>Instinct MI300X Platform</i> 产品页与数据表（UBB 2.0：8×MI300X、1.5 TB HBM3、第 4 代 Infinity Fabric；MI300X 2023-12 发布）：<a href="https://www.amd.com/en/products/accelerators/instinct/mi300/platform.html" target="_blank" rel="noopener">amd.com/en/products/accelerators/instinct/mi300</a>；验收指南 <a href="https://instinct.docs.amd.com/projects/system-acceptance/en/latest/gpus/mi300x.html" target="_blank" rel="noopener">instinct.docs.amd.com</a>。</li>
       <li id="ref-4">NVIDIA, <i>Blackwell Architecture</i> 官方页（B200：2080 亿晶体管、定制 TSMC 4NP、双 die；第 5 代 Tensor Core 支持 FP4/NVFP4；NVLink5 1.8 TB/s/GPU；GB200 NVL72 72-GPU 域）：<a href="https://www.nvidia.com/en-us/data-center/technologies/blackwell-architecture/" target="_blank" rel="noopener">nvidia.com/en-us/data-center/technologies/blackwell-architecture</a>。</li>
-      <li id="ref-5">NVIDIA, <i>CUDA C++ Programming Guide</i>（SIMT 架构、warp=32 线程、分支分歧与掩码执行）：<a href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/" target="_blank" rel="noopener">docs.nvidia.com/cuda/cuda-c-programming-guide</a>。</li>
+      <li id="ref-5">NVIDIA, <i>CUDA C++ Programming Guide</i>（SIMT 架构、warp=32 线程、分支分歧与掩码执行）：<a href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html" target="_blank" rel="noopener">docs.nvidia.com/cuda/cuda-c-programming-guide</a>。</li>
       <li id="ref-6">NVIDIA, <i>H100 GPU</i> 产品页与 <i>Power the Next Wave…</i> 系列官方资料（Transformer Engine FP8 最高 4× 训练加速为官方口径；GH200 NVLink-C2C 900 GB/s）：<a href="https://www.nvidia.com/en-us/data-center/h100/" target="_blank" rel="noopener">nvidia.com/en-us/data-center/h100</a>。</li>
       <li id="ref-7">AMD, <i>ROCm Documentation</i>（HIP/ROCm 开源软件栈）：<a href="https://rocm.docs.amd.com/" target="_blank" rel="noopener">rocm.docs.amd.com</a>。</li>
       <li id="ref-8">Jouppi et al., <i>In-Datacenter Performance Analysis of a Tensor Processing Unit</i>, ISCA 2017（CPU/GPU 时变优化 vs 确定性执行的讨论语境）：<a href="https://arxiv.org/abs/1704.04760" target="_blank" rel="noopener">arxiv.org/abs/1704.04760</a>。</li>
       <li id="ref-9">NVIDIA, <i>Inside NVIDIA Blackwell Ultra</i> 技术博客（2025-08）与 <i>Blackwell Ultra AI Factory Platform</i> 新闻稿（GTC 2025-03-18）（B300：NVFP4 稠密 15 PFLOPS、288 GB HBM3e @8 TB/s、最多 160 SM/640 Tensor Core；GB300 NVL72：FP4 推理 1.1/1.4 EFLOPS 稠密/稀疏、20 TB HBM3e、130 TB/s NVLink 域、TGP 最高 1400 W）：<a href="https://developer.nvidia.com/blog/inside-nvidia-blackwell-ultra-the-chip-powering-the-ai-factory-era/" target="_blank" rel="noopener">developer.nvidia.com/blog（Blackwell Ultra）</a>；<a href="https://nvidianews.nvidia.com/news/nvidia-blackwell-ultra-ai-factory-platform-paves-way-for-age-of-ai-reasoning" target="_blank" rel="noopener">nvidianews.nvidia.com</a>。</li>
       <li id="ref-10">AMD, <i>CDNA 4 Architecture White Paper</i> 与 Instinct MI350 系列官方博客/产品页（2025-06-12）（MI350X/MI355X：288 GB HBM3e @8 TB/s、256 CU/1,024 Matrix Core、MXFP4/MXFP6、1000 W 风冷 / 1400 W 液冷、平台 2.3 TB HBM3e）：<a href="https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/white-papers/amd-cdna-4-architecture-whitepaper.pdf" target="_blank" rel="noopener">CDNA 4 白皮书 PDF</a>；<a href="https://www.amd.com/en/products/accelerators/instinct/mi350/mi350x.html" target="_blank" rel="noopener">MI350X 产品页</a>。</li>
       <li id="ref-11">NVIDIA, Rubin 平台官方发布（CES 2026-01-05 新闻稿；GTC 2026-03-16 新闻稿"七芯片全面投产"）与技术博客（Rubin GPU：3360 亿晶体管、224 SM、HBM4 最高 288 GB @22 TB/s、NVFP4 50 PFLOPS 推理/35 PFLOPS 训练、NVLink 6 3.6 TB/s/GPU、PCIe Gen6；NVL72 机架 260 TB/s scale-up）：<a href="https://nvidianews.nvidia.com/news/nvidia-vera-rubin-platform" target="_blank" rel="noopener">nvidianews.nvidia.com（GTC 2026）</a>；<a href="https://developer.nvidia.com/blog/inside-nvidia-rubin-gpu-architecture-powering-the-era-of-agentic-ai/" target="_blank" rel="noopener">developer.nvidia.com/blog（Rubin GPU 架构）</a>；<a href="https://www.nvidia.com/en-us/data-center/vera-rubin-nvl72/" target="_blank" rel="noopener">Vera Rubin NVL72 产品页</a>。</li>
+      <li id="ref-12">NVIDIA, H200 官方资料（2023-11-13 SC23 公布，官方口径"自 2024 年第二季度起由系统厂商与云服务商供货"；产品页规格表：141 GB HBM3e @4.8 TB/s、FP64 34 TFLOPS、HGX H200 与 HGX H100 兼容）：<a href="https://nvidianews.nvidia.com/news/nvidia-supercharges-hopper-the-worlds-leading-ai-computing-platform" target="_blank" rel="noopener">nvidianews.nvidia.com（H200 公布新闻稿）</a>；<a href="https://www.nvidia.com/en-us/data-center/h200/" target="_blank" rel="noopener">nvidia.com/en-us/data-center/h200（产品页）</a>。</li>
+      <li id="ref-13">Google, TPU 互连资料（ICI/OCS 与 Pod 规模）：Jouppi et al., <i>TPU v4: An Optically Reconfigurable Supercomputer for Machine Learning with Hardware Support for Embeddings</i>, ISCA 2023：<a href="https://arxiv.org/abs/2304.01433" target="_blank" rel="noopener">arxiv.org/abs/2304.01433</a>；Ironwood（TPU7x）ICI 1.2 TB/s 与 Pod 9,216 芯片：<a href="https://docs.cloud.google.com/tpu/docs/tpu7x" target="_blank" rel="noopener">docs.cloud.google.com/tpu/docs/tpu7x</a>、<a href="https://blog.google/innovation-and-ai/infrastructure-and-cloud/google-cloud/ironwood-tpu-age-of-inference/" target="_blank" rel="noopener">blog.google（Ironwood 公布）</a>。</li>
+      <li id="ref-14">华为, 全联接大会 2025（HC2025）徐直军主题演讲全文（昇腾 950 系列互联 2 TB/s、灵衢 UnifiedBus 协议与 UB 2.0 开放、Atlas 950 超节点最大 8,192 卡）：<a href="https://www.huawei.com/cn/news/2025/9/hc-xu-keynote-speech" target="_blank" rel="noopener">huawei.com/cn/news/2025/9/hc-xu-keynote-speech</a>。</li>
     </ol>
-    <p style="margin:10px 0 0">PCIe 理论带宽（Gen5 ×16 单向 ~64 GB/s）为行业标准公算值；"脊点"为例行推导，非厂商标称。MI300X 的 CU 数等更细颗粒度参数请以白皮书原文为准，本站未列出的即未核实。来源 [9]–[11] 为本轮（访问日期 2026-12-29）补充；其余条目访问日期 2026-12-24。</p>
+    <p style="margin:10px 0 0">PCIe 理论带宽（Gen5 ×16 单向 ~64 GB/s）为行业标准公算值；"脊点"为例行推导，非厂商标称。MI300X 的 CU 数等更细颗粒度参数请以白皮书原文为准，本站未列出的即未核实。来源 [9]–[11] 为第 1 轮补充（访问日期 2026-12-29）；[12]–[14] 为第 2 轮补充（访问日期 2026-12-30）；其余条目访问日期 2026-12-24。</p>
   </div>
 </section>
 

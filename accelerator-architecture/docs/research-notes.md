@@ -6,9 +6,9 @@
 
 | 事实 | 适用代际 | 来源 |
 |---|---|---|
-| GH100：132 SM（SXM）、16 896 个 FP32 CUDA core、528 个第 4 代 Tensor Core、50 MB L2 | Hopper H100 (2022) | NVIDIA Hopper Architecture In-Depth（官方博客）https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth ；Hopper 白皮书入口 https://nvidia.com/hopper-architecture-whitepaper |
+| GH100：132 SM（SXM）、16 896 个 FP32 CUDA core、528 个第 4 代 Tensor Core、50 MB L2 | Hopper H100 (2022) | NVIDIA Hopper Architecture In-Depth（官方博客）https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth ；Hopper 白皮书入口 https://web.archive.org/web/20250521193418/https://www.nvidia.com/hopper-architecture-whitepaper/ （原 nvidia.com/hopper-architecture-whitepaper 已 404，2026-12-30 体检改存档） |
 | H100 SXM5：80 GB HBM3、峰值带宽 3.35 TB/s、Transformer Engine（FP8）、第 4 代 NVLink 900 GB/s、PCIe Gen5、MIG | Hopper H100 (2022) | 同上 + H100 产品页 https://www.nvidia.com/en-us/data-center/h100/ |
-| SIMT 模型：warp=32 线程、分支分歧处理 | CUDA 通用 | CUDA C++ Programming Guide https://docs.nvidia.com/cuda/cuda-c-programming-guide/ |
+| SIMT 模型：warp=32 线程、分支分歧处理 | CUDA 通用 | CUDA C++ Programming Guide https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html |
 | Blackwell：2080 亿晶体管、定制 TSMC 4NP、双 die 封装；B200 192 GB HBM3e、约 8 TB/s；第 2 代 Transformer Engine 支持 FP4/NVFP4；第 5 代 NVLink 1.8 TB/s/GPU | Blackwell B200 (2024) | https://www.nvidia.com/en-us/data-center/technologies/blackwell-architecture/ ；GB200 NVL72 https://www.nvidia.com/en-us/data-center/gb200-nvl72/ |
 
 注：B200 的 SM 数量在不同来源间存在出入（工程样品/量产口径），站点不引用未确认的 SM 数。
@@ -39,7 +39,7 @@
 | 2016/2017 年通过与 AMD 的合资公司（海光微电子、海光集成）签署《技术许可协议》获得高端处理器（x86 CPU 核及外围）相关技术许可；招股说明书披露 | 历史沿革 | 海光信息招股说明书（上交所）；券商研究报告转述（第三方，仅作背景） |
 | DCU 微架构业界普遍认为与 AMD GPGPU（Vega/CDNA 谱系）同源；海光未公开官方微架构细节 —— 站点按"业界分析、未官方确认"标注，不做断言 | 深算一号~三号 | 第三方分析（EET 等），仅背景参考 |
 | 深算四号（DCU-4G）：2026-12-15 发布；多芯粒架构；延续对主流 AI 计算生态的兼容性设计；拓展显存容量与带宽；处于客户送样及生态适配阶段；同场发布下一代互连交换芯片 HySwitch 2.0 与 DTK/DAS/DAP 软件栈升级 | 深算四号 (2026-12) | 公司公告（上交所 PDF，见上）+ 官方发布会报道（网易/澎湃等，标注为媒体转述） |
-| 软件栈：DTK（DCU Toolkit：编译器/数学库/通信库）、DAS（AI 软件栈）、DAP；兼容 ROCm/HIP 生态（"类 CUDA"迁移路线） | 现行 | 海光开发者社区 https://developer.sourcefind.cn/ （光源）；DTK 镜像 https://mirrors.hygon.com/dcu/ ；OpenCloudOS 适配文档（支持 K100_AI、BW1000，DTK 25.04.2）https://docs.opencloudos.org/OC9/ai-deployment/GPU-optimization-practice/hygon-deployment |
+| 软件栈：DTK（DCU Toolkit：编译器/数学库/通信库）、DAS（AI 软件栈）、DAP；兼容 ROCm/HIP 生态（"类 CUDA"迁移路线） | 现行 | 海光开发者社区 https://developer.sourcefind.cn/ （光源）；DTK 镜像 https://mirrors.hygon.com/dcu/ （⚠️ 2026-12-30 体检无法连通，可能限区域或已停服）；OpenCloudOS 适配文档（支持 K100_AI、BW1000，DTK 25.04.2）https://docs.opencloudos.org/OC9/ai-deployment/GPU-optimization-practice/hygon-deployment |
 | 具体型号（Z100/K100_AI/BW1000 等）与显存/算力数字：官方公开规格书有限，型号出现在 OSV/社区适配文档中；具体峰值指标多来自第三方，站点谨慎引用并标注 | — | OpenCloudOS 文档（上）；第三方测评（标注） |
 
 ## 5. NPU（代表性官方资料）
@@ -56,7 +56,7 @@
 |---|---|---|
 | BlueField-3：第三代基础设施计算平台；最多 16 个 Armv8.2+ A78 Hercules 核（一致性 mesh、8 MB L2、16 MB LLC）；400 Gb/s 以太网或 NDR 400 Gb/s InfiniBand；DPA 可编程数据路径加速器（16 核/256 线程）；PCIe Gen5 x16；较上代 10× 加速计算、16× Arm 核、4× 密码学加速 | BlueField-3 | NVIDIA BF3 数据表（中）https://images.nvidia.cn/aem-dam/zh_cn/Solutions/networking/products/data-processing-unit/bluefield-3-dpu-datasheet-zh_CN.pdf ；BF3 官方新闻稿 https://nvidianews.nvidia.com/news/nvidia-extends-data-center-infrastructure-processing-roadmap-with-bluefield-3 ；技术博客 https://developer.nvidia.com/blog/power-the-next-wave-of-applications-with-Nvidia-BlueField-3-dpus ；用户指南 https://networking-docs.nvidia.com/bf3dpu/introduction |
 | BlueField-2：8 个 64-bit Armv8 A72 核（一致性 mesh）、DDR4 控制器、RDMA 智能网卡（最高 200 Gb/s：双口 10/25/50/100 Gb/s 或单口 200 Gb/s）、嵌入式 PCIe 交换（endpoint+root complex）、DOCA SDK | BlueField-2 | BF2 数据表 https://network.nvidia.com/sites/default/files/doc-2020/pb-bluefield-2-dpu.pdf ；BF2 用户指南 https://networking-docs.nvidia.com/bluefield2vpihw/introduction |
-| DOCA：NVIDIA DPU SDK（网络/存储/安全服务 API） | BlueField 全系 | https://developer.nvidia.com/doca-sdk |
+| DOCA：NVIDIA DPU SDK（网络/存储/安全服务 API） | BlueField 全系 | https://developer.nvidia.com/doca （原 developer.nvidia.com/doca-sdk 已 404，2026-12-30 体检） |
 | Intel IPU：E2000（Mount Evans，与 Google Cloud 联合开发，200 GbE，云/企业级 SoC IPU）；路线图：Mount Evans 为首个 ASIC IPU，后续 Oak Springs Canyon | IPU E2000 及路线图 | https://www.intel.com/content/www/us/en/products/details/networking/ipu.html ；官方路线图 fact sheet https://download.intel.com/newsroom/2022/corporate/vision/Intel-IPU-Roadmap-Fact-Sheet.pdf ；E2000 技术博客 https://medium.com/intel-tech/intel-ipu-e2000-a-collaborative-achievement-with-google-cloud-eb1dda8c0177 |
 
 ## 7. 概念性参考
@@ -80,12 +80,14 @@
 | Vera Rubin NVL72：72 Rubin GPU + 36 Vera CPU；NVFP4 推理 3,600 PFLOPS（稀疏）、20.7 TB HBM4、机架 scale-up 260 TB/s（新闻稿口径；产品页规格表 NVLink 行记 216 TB/s，口径差异未采用）；官方宣称对比 Blackwell：MoE 训练 GPU 数 1/4、推理每瓦吞吐最高 10×、每 token 成本 1/10 | Vera Rubin NVL72（2026） | 同上 GTC 新闻稿与产品页 |
 | GTC 2026 平台扩展为"七芯片、五类机柜"：新增集成 Groq 3 LPU；Groq 3 LPX 推理机柜（256 LPU、128 GB 片上 SRAM、640 TB/s scale-up）；BlueField-4 STX 存储机柜（DOCA Memos，KV cache 存储，官方称推理吞吐最高 5×）；Vera CPU 机柜（256 颗 Vera CPU，88 Olympus 核/颗） | Vera Rubin 平台（2026） | GTC 新闻稿 https://nvidianews.nvidia.com/news/nvidia-vera-rubin-platform |
 | BlueField-4：800 Gb/s（2× BF3）、64× Arm Neoverse V2（Grace，6× BF3 计算）、128 GB LPDDR5X @8533 MT/s（250 GB/s）、PCIe Gen6 ×16、双 QSFP112、集成 ConnectX-9（双 die）；云网络 128K 主机（BF3 32K）、NVMe 分离 20M IOPS@4K；2025-10-28 发布，2026 随 Vera Rubin 早期上市 | BlueField-4 | 发布博客 https://blogs.nvidia.com/blog/bluefield-4-ai-factory/ ；Vera Rubin 平台技术博客（BF3/BF4 对比表）https://developer.nvidia.com/blog/inside-the-nvidia-rubin-platform-six-new-chips-one-ai-supercomputer/ ；用户指南 https://networking-docs.nvidia.com/bf4dpu/introduction |
+| Rubin 合作伙伴产品出货（2026-12-30 回访确认）：CES 口径"合作伙伴产品 2026 下半年上市"兑现——Dell 官方博客宣布首批 Vera Rubin 系统（PowerRack / PowerEdge XE9812）交付 CoreWeave；Supermicro 2026-09-23 官方宣布开始出货 Vera Rubin NVL72 机架（DCBBS + DLC-2 直液冷，宣称 Scalable Unit 1,152 GPU + 331 TB HBM4）；Nscale 2026-11-18 宣布首批 Dell XE9812（Vera Rubin NVL72）上线 | Vera Rubin（2026 H2） | Supermicro IR https://ir.supermicro.com/news/news-details/2026/Supermicro-Now-Shipping-NVIDIA-Vera-Rubin-NVL72-Racks ；Dell 博客 https://www.dell.com/en-us/blog/dell-first-to-ship-systems-built-on-nvidia-vera-rubin-platform-to-coreweave ；Nscale https://www.nscale.com/press-releases/nscale-first-nvidia-vera-rubin-nvl72-brought-up |
 
 ### 8.2 AMD（CDNA 4）
 
 | 事实 | 适用代际 | 来源 |
 |---|---|---|
 | MI350X/MI355X（CDNA 4，2025-06-12 发布）：8× 3 nm XCD + 2× 6 nm IOD、256 CU/16,384 SP/1,024 Matrix Core、1850 亿晶体管；288 GB HBM3e @8 TB/s（8192-bit）、256 MB Infinity Cache；新增 MXFP4/MXFP6（MI350X 9.2 PF、MI355X 10.1 PF）；FP8 4.6/5 PF；FP64 72.1/78.6 TF；MI350X 风冷 1000 W、MI355X 直液冷 1400 W；平台 8× OAM = 2.3 TB HBM3e | CDNA 4（2025） | CDNA 4 白皮书 https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/white-papers/amd-cdna-4-architecture-whitepaper.pdf ；产品页 https://www.amd.com/en/products/accelerators/instinct/mi350/mi350x.html （及 mi355x.html）；官方博客 https://www.amd.com/en/blogs/2025/amd-instinct-mi350-series-and-beyond-accelerating-the-future-of-ai-and-hpc.html |
+| MI350X 商用落地（2026-12-30 回访确认）：AMD 发布博客称将通过主流云服务商"广泛可用"、Dell/HPE/Supermicro 集成；DigitalOcean 2026-02-19 上线 MI350X GPU Droplets（ATL1/RIC1，合约与 Spot）；AMD Newsroom 2026-11-17 转载 Neysa（印度）MI350X 裸金属集群投入运行。未见官方统一"全面上市日"，状态以实际商用渠道为准 | MI350X（2026 商用） | DigitalOcean https://www.digitalocean.com/blog/now-available-amd-instinct-mi350x-gpus ；AMD Newsroom https://newsroom.amd.com/news/neysa-scales-ai-infrastructure-india/ |
 
 ### 8.3 Google TPU（Trillium / Ironwood）
 
@@ -109,6 +111,7 @@
 | 芯片路标（HC2025 公布）：950PR（2026Q1，Prefill/推荐）、950DT（2026Q4，Decode/训练）、960（2027Q4，HiF4）、970（2028Q4）；950 系列 FP8 1P/FP4 2P、互联 2 TB/s（2.5× 910C）、SIMD/SIMT 双编程模型、新增 FP8/MXFP8/MXFP4/HiF8；自研 HBM：HiBL 1.0（950PR）/HiZQ 2.0（950DT，144 GB/4 TB/s）；发布灵衢 UnifiedBus 协议、开放 UB 2.0 规范；Atlas 950 超节点（最大 8,192 卡、FP8 8E/FP4 16E、互联 16 PB/s、2026Q4 计划）、Atlas 960（15,488 卡、2027Q4 计划） | 昇腾路标（2025-09 公布） | 同上（华为官网演讲全文）；中新网交叉印证 https://www.chinanews.com.cn/cj/2025/09-18/10484797.shtml |
 | 2026 落地：Atlas 350 加速卡（Ascend 950PR）2026-03 上市（昇腾社区官方）；MWC 2026 Atlas 950 SuperPoD 海外发布（单柜 64 卡、最大 8,192 卡）；WAIC 2026 真机 1,024 卡（1 EFLOPS FP8/2 EFLOPS FP4、256 TB 统一内存编址、3 μs RTT）；HC2026 宣布液冷/风冷超节点提前上市（Atlas 950 液冷"业界最大规模商用超节点"、千卡 MTBF 300 小时；Atlas 850E 风冷 8–1024 卡；mxFP8 训练/mxFP4 推理官方口径） | 昇腾 950 代际（2026） | https://www.hiascend.com/activities/dynamic-news/20260320-3 ；https://www.hiascend.com/activities/dynamic-news/20260918-2 ；https://www.huawei.com/cn/news/2026/7/atlas-950-superpod ；https://www.huawei.com/cn/news/2026/3/mwc-superpod-ai |
 | 供货口径（2026-10 媒体圆桌）：950PR 先供推理、出货有限；950DT 规模供货预计 2026 底–2027 初；25.6 万卡集群部署测试中；计算架构命名 Peerium | 昇腾 950（2026-10） | 🔶 中国经济网圆桌整理（数工科技转载）https://www.digit.cn/news/huawei-ascend-950-supply-peerium-2026/ |
+| 12 月回访（2026-12-30 确认）：950DT 规模供货仍在"2026 底–2027 初"窗口、未见提前兑现的官方公告；2026-11-30 华为云灵衢昇腾 950 智算集群服务全球商用上线；950 超节点进入"规模商用阶段"（950PR 领先、体量不大）；2026 年昇腾发货量突破百万（供应伙伴大会）；路标更新：960DT 2027Q1 就绪、960PR 2027Q3、970/980 分别 2028/2029 | 昇腾 950/960（2026-12） | 🔶 上海证券报（徐直军圆桌）https://paper.cnstock.com/html/2026-12/01/content_2296042.htm ；第一财经（供应伙伴大会）https://m.yicai.com/news/103479632.html |
 
 ### 8.6 高通（端侧 NPU 更新）
 
@@ -125,10 +128,24 @@
 
 ### 8.8 本轮未采用/存疑信息（留档）
 
-- NVIDIA 产品页规格表 NVL72 "NVLink Bandwidth 216 TB/s" 与新闻稿 "260 TB/s" 口径不一致 → 本站采用新闻稿 260 TB/s 并标注出处；每 GPU 3.6 TB/s 各来源一致。
-- MI350 系列实际出货时间未见明确官方声明 → 时间线仅标"📣 发布（2025-06-12）"。
+- NVIDIA 产品页规格表 NVL72 "NVLink Bandwidth 216 TB/s" 与新闻稿 "260 TB/s" 口径不一致 → 本站采用新闻稿 260 TB/s 并标注出处；每 GPU 3.6 TB/s 各来源一致。（第 2 轮注：Supermicro 出货公告中 NVL72 的 scale-up 带宽亦记 216 TB/s，与产品页规格表一致，进一步印证两口径并存。）
+- MI350 系列实际出货时间未见明确官方声明 → 第 1 轮时间线仅标"📣 发布"；第 2 轮回访（2026-12-30）确认已商用（DigitalOcean 2026-02 上线、AMD Newsroom 2026-11 转载客户集群），状态徽章已更新为"✅ 已商用（云/OEM 渠道）"，但仍无官方统一"全面上市日"表述。
 - 昇腾 950PR 芯片级内存容量（128 GB/1.6 TB/s）与 Atlas 350 卡级参数（112 GB HBM、FP4 1.56P、600W）来自媒体转述华为材料 → 页面仅采用 HC2025 官方演讲中的芯片级口径（FP8 1P/FP4 2P、互联 2 TB/s），卡级数字不写入。
 - AWS Trainium2 具体 GA 日期未逐一核实 → 表述为"2024 年公布"（re:Invent 2025 演讲回顾口径）。
+- （第 2 轮新增）《财经》杂志 2026-12-13 报道中"昇腾 950 系列……950DT 主要用于推理，950PR 主要用于训练"与 HC2025 官方路标（950PR=Prefill/推理、950DT=Decode/训练）相反，且同文另处又称 950DT"批量上市"供推理——判断为该行文表述有误 → 不采用，仅采用上海证券报/第一财经转述的徐直军官方表态口径。
+- （第 2 轮新增）950DT 渠道传闻（SMM 2026-12-21：白名单配额、单台约 430 万元、九卡租赁约 9.6 万元/月等）与产业链调研纪要（2026-12-24）均为非官方渠道信息 → 不写入页面，仅留档；其中"Atlas 650E 八颗 950DT（96 GB）"称有华为官方资料确认，但本站未能定位到该一手资料，暂不收录。
+- （第 2 轮新增）第三方追踪站（gpuinsights.net 等）对 MI350X/MI400 状态的汇总仅作旁证，不作为页面引用来源。
+
+### 8.9 第 2 轮回访记录（2026-12-30）：四项"进行中"事项的结论
+
+| 事项 | 回访结论 | 页面处理 |
+|---|---|---|
+| 昇腾 950DT 是否规模供货 | 否。官方口径（徐直军，2026-11/12）仍为"规模供货预计 2026 年底或 2027 年初"；950 超节点整体已进入规模商用（950PR 领先）；2026 年昇腾发货量突破百万 | timeline.html 保留 2026-10 🔶 条目，新增 2026-11/12 🔶 条目 |
+| Rubin 合作伙伴产品是否上市 | 是。Dell 首批交付 CoreWeave（官方博客）；Supermicro 2026-09-23 官方宣布出货 Vera Rubin NVL72 机架；Nscale 2026-11-18 上线 | timeline.html 新增 2026-09/11 ✅ 条目 |
+| MI350 出货状态 | 已商用。DigitalOcean 2026-02-19 上线 MI350X Droplets；AMD Newsroom 2026-11-17 转载 Neysa 集群运行；无官方统一"全面上市日" | timeline.html 2025-06-12 条目徽章 📣→✅（云/OEM 渠道） |
+| 海光深算四号是否量产 | 否。官方公告 2026-051 原文："客户送样及生态适配阶段""尚未形成规模化销售收入"，上市时间未披露 | timeline.html 2026-12-15 条目补回访段与公告 PDF 链接，徽章维持 📣 |
+
+深算四号发布会补充口径（🔶 媒体转述，来源：澎湃新闻 https://www.thepaper.cn/newsDetail_forward_34697304 、科创板日报/财联社 https://www.cls.cn/detail/2563090 ）：三个版本（单路/双路/四路服务器与超节点集群场景）；相较深算三号取消双精度计算单元、大幅提升低精度性能；新增 MXFP4/NVFP4；配套 192 卡超节点（一级全互连，FP4 1.2 EFLOPS、统一编址显存 55.3 TB、聚合显存带宽 1.38 PB/s）；依托 HSL（Hygon System Link）总线与海光 CPU 一致性互联、支持 P/D 分离一体化部署。公告原文 PDF：https://static.cninfo.com.cn/finalpage/2026-12-15/1225725460.PDF（巨潮资讯网，2026-12-15）。
 
 ## 版权与署名原则
 

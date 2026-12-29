@@ -11,12 +11,15 @@
   var outEl = document.getElementById("roof-readout");
   var presetBar = document.getElementById("roof-presets");
 
-  /* 预设：数字来源见页面 widget-note（NVIDIA Hopper 白皮书口径 / AMD CDNA 3 白皮书与数据表） */
+  /* 预设：数字来源见页面 widget-note（NVIDIA Hopper 白皮书口径 / AMD CDNA 3 白皮书与数据表 /
+     NVIDIA Blackwell Ultra 技术博客 2025-08 / AMD CDNA 4 白皮书与 MI350X 产品页） */
   var presets = {
     h100fp16: { peak: 989, bw: 3.35, label: "H100 SXM5 · FP16 稠密（白皮书口径）" },
     h100fp8: { peak: 1979, bw: 3.35, label: "H100 SXM5 · FP8 稠密（白皮书口径）" },
     mi300fp16: { peak: 1307.4, bw: 5.3, label: "MI300X · FP16 矩阵（数据表口径）" },
     mi300fp8: { peak: 2614.9, bw: 5.3, label: "MI300X · FP8 矩阵（数据表口径）" },
+    b300fp4: { peak: 15000, bw: 8, label: "B300 · NVFP4 稠密（Blackwell Ultra 官方口径）" },
+    mi350fp4: { peak: 9200, bw: 8, label: "MI350X · MXFP4（CDNA 4 官方口径）" },
     custom: null
   };
 

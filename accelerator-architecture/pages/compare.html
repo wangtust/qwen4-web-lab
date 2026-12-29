@@ -405,6 +405,8 @@
         <button type="button" data-preset="h100fp8">H100 FP8</button>
         <button type="button" data-preset="mi300fp16">MI300X FP16</button>
         <button type="button" data-preset="mi300fp8">MI300X FP8</button>
+        <button type="button" data-preset="b300fp4">B300 NVFP4</button>
+        <button type="button" data-preset="mi350fp4">MI350X MXFP4</button>
         <button type="button" data-preset="custom">自定义</button>
       </div>
     </div>
@@ -423,9 +425,13 @@
       </div>
     </div>
     <p class="widget-note">
-      预设数字来源（访问日期 2026-12-24）：H100 SXM5 带宽 3.35 TB/s 与 FP16/FP8 稠密峰值出自 NVIDIA Hopper 白皮书口径；
-      MI300X 带宽 5.3 TB/s 与 FP16 1307.4 / FP8 2614.9 TFLOPS 出自 AMD CDNA 3 白皮书与 MI300X 数据表。
+      预设数字来源：H100 SXM5 带宽 3.35 TB/s 与 FP16/FP8 稠密峰值出自 NVIDIA Hopper 白皮书口径（访问日期 2026-12-24）；
+      MI300X 带宽 5.3 TB/s 与 FP16 1307.4 / FP8 2614.9 TFLOPS 出自 AMD CDNA 3 白皮书与 MI300X 数据表（同上）。
+      B300 NVFP4 稠密 15,000 TFLOPS / 8 TB/s 出自 NVIDIA Blackwell Ultra 技术博客（2025-08，访问日期 2026-12-30）；
+      MI350X MXFP4 9,200 TFLOPS / 8 TB/s 出自 AMD CDNA 4 白皮书与 MI350X 产品页（2025-06-12 发布口径，访问日期 2026-12-30）。
       <strong>本组件为教学示意模型</strong>：未建模缓存层级、稀疏加速、多卡扩展与软件效率，实际性能恒低于图中上界；不构成任何厂商跑分或采购依据。滑杆可自由假设参数做思想实验。
+      一个值得注意的现象：两档 FP4 预设的脊点（≈1,875 / 1,150 ops/byte）落在横轴范围（≤1k）之外——低精度格式的算力增长远快于带宽增长，
+      在图表所示的任何计算强度下都处于带宽受限区，这正是"内存墙"随精度降低而加剧的直观体现。
     </p>
   </div>
 </section>
