@@ -1,7 +1,7 @@
 {
  "_meta": {
   "note": "来源总登记。type: reference=权威名录/总览, primary=原始史料或档案库, secondary=机构/学术解释, news=新闻报道, court=司法文书。accessed 均为查阅日期。",
-  "cutoff": "2026-12-29"
+  "cutoff": "2026-12-30"
  },
  "sources": {
   "ref-wh-walk-of-fame": {
@@ -563,6 +563,222 @@
    "type": "news",
    "accessed": "2026-12-29",
    "note": "特朗普当选夜表示接受结果、数日后又称疑选举诚信。"
+  },
+  "sec-state-amistad": {
+   "title": "Milestones in the History of U.S. Foreign Relations：Amistad 案（1839–42）",
+   "publisher": "国务院历史事务办公室（Office of the Historian）",
+   "url": "https://history.state.gov/milestones/1830-1860/amistad",
+   "type": "secondary",
+   "accessed": "2026-12-30",
+   "note": "Amistad 案始末：53名被拐东非人夺船、美国海军截获、最高法院判决与遣返。"
+  },
+  "sec-nara-amistad": {
+   "title": "The Amistad Case（教学页）",
+   "publisher": "美国国家档案馆（NARA）",
+   "url": "https://www.archives.gov/education/lessons/amistad",
+   "type": "secondary",
+   "accessed": "2026-12-30",
+   "note": "起义（1839年7月）、拘押纽黑文、1841年3月9日判决与35名幸存者返乡；引用Story意见原文。"
+  },
+  "sec-state-texas": {
+   "title": "Milestones：Texas Annexation（1845）",
+   "publisher": "国务院历史事务办公室",
+   "url": "https://history.state.gov/milestones/1830-1860/texas-annexation",
+   "type": "secondary",
+   "accessed": "2026-12-30",
+   "note": "得克萨斯合并决议、1845年12月29日加入联邦及美墨战争根源。"
+  },
+  "sec-state-gadsden": {
+   "title": "Milestones：Gadsden Purchase（1853–54）",
+   "publisher": "国务院历史事务办公室",
+   "url": "https://history.state.gov/milestones/1830-1860/gadsden-purchase",
+   "type": "secondary",
+   "accessed": "2026-12-30",
+   "note": "1853年12月30日签约、1854年修订批准：1000万美元购29,670平方英里。"
+  },
+  "sec-si-longwalk": {
+   "title": "Bosque Redondo / The Long Walk（纳瓦霍条约1868专题）",
+   "publisher": "史密森尼美国印第安人博物馆（NMAI）",
+   "url": "https://americanindian.si.edu/nk360/navajo/bosque-redondo/bosque-redondo.cshtml",
+   "type": "secondary",
+   "accessed": "2026-12-30",
+   "note": "长行军：被拘人数（1864年冬约8,570人）、Bosque Redondo 条件与1868年条约。"
+  },
+  "news-npr-longwalk": {
+   "title": "NPR：The Navajo Nation's Own 'Trail Of Tears'（2005-06-15）",
+   "publisher": "National Public Radio",
+   "url": "https://www.npr.org/2005/06/15/4703136/the-navajo-nation-s-own-trail-of-tears",
+   "type": "news",
+   "accessed": "2026-12-30",
+   "note": "长行军死亡口径之一：约2,380人（Bosque Redondo 纪念碑语境）。"
+  },
+  "ref-bia-fr": {
+   "title": "Indian Entities Recognized by and Eligible to Receive Services from BIA（2026-01-30 名录，575部）",
+   "publisher": "美国内政部印第安事务局 / Federal Register",
+   "url": "https://www.federalregister.gov/documents/2026/01/30/2026-01899/indian-entities-recognized-by-and-eligible-to-receive-services-from-the-united-states-bureau-of",
+   "type": "reference",
+   "accessed": "2026-12-30",
+   "note": "联邦承认部落名录：2026年1月30日版575部（卢姆比族2025年12月18日获承认后新增）。"
+  },
+  "prim-nara-loupurchase": {
+   "title": "Louisiana Purchase Treaty (1803)（里程碑文献）",
+   "publisher": "美国国家档案馆（NARA）",
+   "url": "https://www.archives.gov/milestone-documents/louisiana-purchase-treaty",
+   "type": "primary",
+   "accessed": "2026-12-30",
+   "note": "828,000平方英里、1500万美元、约合每英亩4美分；1803年4月30日签署。"
+  },
+  "prim-nara-ghent": {
+   "title": "Treaty of Ghent (1814)（里程碑文献）",
+   "publisher": "美国国家档案馆（NARA）",
+   "url": "https://www.archives.gov/milestone-documents/treaty-of-ghent",
+   "type": "primary",
+   "accessed": "2026-12-30",
+   "note": "1814年12月24日签约；消息迟至1815年，新奥尔良战役（1815年1月8日）发生于签约之后。"
+  },
+  "sec-nps-wells": {
+   "title": "Ida B. Wells（人物页）",
+   "publisher": "美国国家公园管理局（NPS）",
+   "url": "https://www.nps.gov/people/idabwells.htm",
+   "type": "secondary",
+   "accessed": "2026-12-30",
+   "note": "韦尔斯生平：1862–1931，反私刑调查、NAACP 发起人、女性选举权。"
+  },
+  "sec-loc-riis": {
+   "title": "Jacob Riis: Revealing 'How the Other Half Lives'（线上展览）",
+   "publisher": "美国国会图书馆（LOC）",
+   "url": "https://www.loc.gov/exhibits/jacob-riis/biography.html",
+   "type": "secondary",
+   "accessed": "2026-12-30",
+   "note": "里斯生平（1849–1914）与摄影改革实践。"
+  },
+  "ref-brit-sinclair": {
+   "title": "Upton Sinclair（传记）",
+   "publisher": "大英百科全书（Britannica）",
+   "url": "https://www.britannica.com/biography/Upton-Sinclair",
+   "type": "reference",
+   "accessed": "2026-12-30",
+   "note": "《屠场》（1906）与1906年两部联邦立法、EPIC 运动（1934）、《龙牙》普利策奖（1943）。"
+  },
+  "sec-state-marshall": {
+   "title": "Biographies of the Secretaries of State：George Catlett Marshall",
+   "publisher": "国务院历史事务办公室",
+   "url": "https://history.state.gov/departmenthistory/people/marshall-george-catlett",
+   "type": "secondary",
+   "accessed": "2026-12-30",
+   "note": "马歇尔生平：二战参谋长、1947–49国务卿、马歇尔计划与北约。"
+  },
+  "sec-state-kennan": {
+   "title": "George Frost Kennan（人物页）及 Kennan and Containment, 1947（里程碑）",
+   "publisher": "国务院历史事务办公室",
+   "url": "https://history.state.gov/departmenthistory/people/kennan-george-frost",
+   "type": "secondary",
+   "accessed": "2026-12-30",
+   "note": "凯南生平与遏制战略：长电报（1946）、X文章（1947）、驻苏大使（1952）。"
+  },
+  "sec-brit-oppenheimer": {
+   "title": "J. Robert Oppenheimer（传记）",
+   "publisher": "大英百科全书（Britannica）",
+   "url": "https://www.britannica.com/biography/J-Robert-Oppenheimer",
+   "type": "reference",
+   "accessed": "2026-12-30",
+   "note": "奥本海默生平：洛斯阿拉莫斯（1943–45）、三位一体试验（1945-07-16）、1954年安全听证、1963年费米奖。"
+  },
+  "sec-doe-fermi": {
+   "title": "J.R. Oppenheimer, 1963（恩里科·费米奖得主页）",
+   "publisher": "美国能源部科学办公室",
+   "url": "https://science.osti.gov/fermi/Award-Laureates/1960s/oppenheimer",
+   "type": "secondary",
+   "accessed": "2026-12-30",
+   "note": "1963年费米奖授奖辞：领奖背景与平反意味。"
+  },
+  "sec-nasa-ride": {
+   "title": "Sally Ride – First American Woman in Space",
+   "publisher": "美国国家航空航天局（NASA）",
+   "url": "https://www.nasa.gov/history/sally-ride-first-american-woman-in-space",
+   "type": "secondary",
+   "accessed": "2026-12-30",
+   "note": "赖德：1978年第八组（首批含女性）、1983年6月18日STS-7、两次事故调查委员会唯一双邀者。"
+  },
+  "sec-scotus-rbg": {
+   "title": "Biographies of Associate Justices：Ruth Bader Ginsburg",
+   "publisher": "美国最高法院官网",
+   "url": "https://www.supremecourt.gov/about/biographyGinsburg.aspx",
+   "type": "secondary",
+   "accessed": "2026-12-30",
+   "note": "金斯伯格官方略历：ACLU女性权利计划、1993年就任、2020年9月18日去世。"
+  },
+  "sec-mv-farewell": {
+   "title": "Washington's Farewell Address, 1796（原始文献）",
+   "publisher": "弗农山庄（Mount Vernon）数字图书馆",
+   "url": "https://www.mountvernon.org/education/primary-source-collections/primary-source-collections/article/washington-s-farewell-address-1796",
+   "type": "primary",
+   "accessed": "2026-12-30",
+   "note": "告别演说全文；汉密尔顿参与起草（LOC 口径），1796年9月公布。"
+  },
+  "sec-nara-aoc": {
+   "title": "Articles of Confederation (1777)（里程碑文献）",
+   "publisher": "美国国家档案馆（NARA）",
+   "url": "https://www.archives.gov/milestone-documents/articles-of-confederation",
+   "type": "primary",
+   "accessed": "2026-12-30",
+   "note": "邦联条例：1777年11月15日通过、1781年3月1日生效、1789年被宪法取代。"
+  },
+  "sec-loc-fed51": {
+   "title": "Federalist Nos. 51–60（原始文献研究指南）",
+   "publisher": "美国国会图书馆（LOC）",
+   "url": "https://guides.loc.gov/federalist-papers/text-51-60",
+   "type": "primary",
+   "accessed": "2026-12-30",
+   "note": "第51篇全文（纽约packet报，1788年2月8日）；作者通说麦迪逊。"
+  },
+  "ref-crs-obbba": {
+   "title": "Tax Provisions in P.L. 119-21, the FY2025 Reconciliation Law（CRS R48611）",
+   "publisher": "美国国会研究处（CRS）",
+   "url": "https://www.congress.gov/crs-product/R48611",
+   "type": "secondary",
+   "accessed": "2026-12-30",
+   "note": "OBBBA（2025年7月4日 enacted）：债务上限+5万亿至41.1万亿、CBO十年赤字+3.4万亿等。"
+  },
+  "news-reuters-alaska25": {
+   "title": "Reuters：Trump-Putin summit yields no deal on ending war in Ukraine（2025-08-15）",
+   "publisher": "路透社",
+   "url": "https://www.reuters.com/world/europe/trump-putin-summit-yields-no-deal-ending-war-ukraine-2025-08-15",
+   "type": "news",
+   "accessed": "2026-12-30",
+   "note": "阿拉斯加特普会：无协议、红毯、近3小时会谈、“no deal until there's a deal”。"
+  },
+  "news-reuters-irandec26": {
+   "title": "Reuters：US asked Iran for direct talks, says senior Iranian official（2026-12-27）",
+   "publisher": "路透社",
+   "url": "https://www.reuters.com/world/middle-east/us-asked-iran-direct-talks-says-senior-iranian-official-2026-12-27",
+   "type": "news",
+   "accessed": "2026-12-30",
+   "note": "万斯12月初提议直接会谈；封锁4月实施、6月解除、7月重启的口径。"
+  },
+  "news-aljazeera-irandec26": {
+   "title": "Al Jazeera：As Trump again threatens Iran, what are the war's prospects in 2027?（2026-12-25）",
+   "publisher": "半岛电视台",
+   "url": "https://www.aljazeera.com/news/2026/12/25/as-trump-again-threatens-iran-what-are-the-wars-prospects-in-2027",
+   "type": "news",
+   "accessed": "2026-12-30",
+   "note": "2026年12月底僵局：低强度空袭与伊朗对海湾美军基地打击并存、海峡扫雷战。"
+  },
+  "news-almonitor-irandec26": {
+   "title": "Al-Monitor：Iran says no talks with US unless sanctions lifted, naval blockade ended（2026-12-28）",
+   "publisher": "Al-Monitor",
+   "url": "https://www.al-monitor.com/originals/2026/12/iran-says-no-talks-us-unless-sanctions-lifted-naval-blockade-ended",
+   "type": "news",
+   "accessed": "2026-12-30",
+   "note": "伊朗七条件（停火于所有战线、解除封锁与石油制裁、释放冻结资产等）与美方信息渠道。"
+  },
+  "ref-brit-land": {
+   "title": "History of U.S. Land Acquisitions（购地/割地面积与价款表）",
+   "publisher": "大英百科全书（Britannica）",
+   "url": "https://www.britannica.com/topic/History-of-US-Land-Acquisitions",
+   "type": "reference",
+   "accessed": "2026-12-30",
+   "note": "历次领土获取一览：墨西哥割让525,000平方英里/1500万美元、加兹登29,670平方英里/1000万美元、俄勒冈285,680平方英里等。"
   }
  }
 }

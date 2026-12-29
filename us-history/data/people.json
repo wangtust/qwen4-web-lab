@@ -584,6 +584,158 @@
    "src": [
     "sec-si-nmah"
    ]
+  },
+  {
+   "id": "ida-b-wells",
+   "zh": "艾达·B·韦尔斯",
+   "en": "Ida B. Wells",
+   "dates": "1862–1931",
+   "role": "记者、反私刑活动家、NAACP 发起人之一",
+   "blurb": "孟菲斯三名黑人挚友被私刑处死后，她转向调查报道，以《南方恐怖》（1892）与《红色记录》（1895）揭露私刑的体系性暴力；报馆被暴民捣毁后仍赴美英两地讲演不停，并参与创立 NAACP（1909）与芝加哥首个黑人女性选举权组织。2020年获追颁特别普利策奖。",
+   "eras": [
+    "gilded-progress"
+   ],
+   "topics": [
+    "race-civilrights",
+    "movements"
+   ],
+   "pres": null,
+   "src": [
+    "sec-nps-wells"
+   ]
+  },
+  {
+   "id": "jacob-riis",
+   "zh": "雅各布·里斯",
+   "en": "Jacob Riis",
+   "dates": "1849–1914",
+   "role": "摄影记者、社会改革家，《另一半人怎样生活》作者",
+   "blurb": "生于丹麦的移民、纽约下东区警察记者，1890年以镁光摄影出版《另一半人怎样生活》，把贫民窟实况推给中产读者，直接推动纽约公寓改革与住房立法；被视为摄影新闻与扒粪报道的先驱。",
+   "eras": [
+    "gilded-progress"
+   ],
+   "topics": [
+    "movements",
+    "immigration"
+   ],
+   "pres": null,
+   "src": [
+    "sec-loc-riis"
+   ]
+  },
+  {
+   "id": "upton-sinclair",
+   "zh": "厄普顿·辛克莱",
+   "en": "Upton Sinclair",
+   "dates": "1878–1968",
+   "role": "小说家、扒粪作家，《屠场》作者",
+   "blurb": "1906年小说《屠场》暴露芝加哥屠宰场内幕，公众愤怒推动《纯净食品与药品法》与《肉类检验法》同年通过——他自嘲“瞄准的是人心，打中的却是胃”；1934年以“加州终结贫困”（EPIC）纲领竞选州长失利，1943年以《龙牙》获普利策小说奖。",
+   "eras": [
+    "gilded-progress",
+    "wars-depression"
+   ],
+   "topics": [
+    "movements",
+    "economy"
+   ],
+   "pres": null,
+   "src": [
+    "ref-brit-sinclair"
+   ]
+  },
+  {
+   "id": "george-c-marshall",
+   "zh": "乔治·C·马歇尔",
+   "en": "George C. Marshall",
+   "dates": "1880–1959",
+   "role": "陆军参谋长（二战）、国务卿、国防部长",
+   "blurb": "二战任参谋长，把不足20万的和平军队扩建成逾800万人的战争机器；战后任国务卿提出欧洲复兴计划（“马歇尔计划”，1948–51年约130亿美元援助）并参与创建北约，1953年以该计划获诺贝尔和平奖；以“文官治军”的典范著称。",
+   "eras": [
+    "wars-depression",
+    "cold-war"
+   ],
+   "topics": [
+    "foreign"
+   ],
+   "pres": 33,
+   "src": [
+    "sec-state-marshall"
+   ]
+  },
+  {
+   "id": "george-f-kennan",
+   "zh": "乔治·F·凯南",
+   "en": "George F. Kennan",
+   "dates": "1904–2005",
+   "role": "外交官、遏制战略设计者",
+   "blurb": "1946年自莫斯科发回“长电报”、1947年以“X”笔名在《外交》季刊发表《苏联行为的根源》，奠定遏制战略——杜鲁门政府对苏政策的基本框架；后任驻苏联大使（1952），晚年公开批评越战，是冷战思想史上最富争议的人物之一。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [
+    "foreign"
+   ],
+   "pres": 33,
+   "src": [
+    "sec-state-kennan"
+   ]
+  },
+  {
+   "id": "j-robert-oppenheimer",
+   "zh": "J·罗伯特·奥本海默",
+   "en": "J. Robert Oppenheimer",
+   "dates": "1904–1967",
+   "role": "理论物理学家、洛斯阿拉莫斯实验室主任",
+   "blurb": "二战任曼哈顿计划科学总负责人，主持1945年7月 全球首次核试验（“三位一体”）；战后反对氢弹，1954年安全听证会被吊销安全许可，成为冷战时期科学家与政治纠缠的象征；1963年获恩里科·费米奖，被视为某种程度的平反。",
+   "eras": [
+    "wars-depression",
+    "cold-war"
+   ],
+   "topics": [
+    "foreign"
+   ],
+   "pres": null,
+   "src": [
+    "sec-brit-oppenheimer",
+    "sec-doe-fermi"
+   ]
+  },
+  {
+   "id": "sally-ride",
+   "zh": "萨莉·赖德",
+   "en": "Sally Ride",
+   "dates": "1951–2012",
+   "role": "宇航员、物理学家——首位进入太空的美国女性",
+   "blurb": "1978年入选 NASA 首批含女性的宇航员组，1983年6月18日作为“挑战者号”STS-7 任务专家成为首位进入太空的美国女性；退役后任加州大学圣迭戈分校教授，创立 Sally Ride Science 推动女孩理工教育；是唯一先后参与“挑战者号”与“哥伦比亚号”两起事故调查委员会的成员。",
+   "eras": [
+    "cold-war",
+    "contemporary"
+   ],
+   "topics": [],
+   "pres": null,
+   "src": [
+    "sec-nasa-ride"
+   ]
+  },
+  {
+   "id": "ruth-bader-ginsburg",
+   "zh": "露丝·巴德·金斯伯格",
+   "en": "Ruth Bader Ginsburg",
+   "dates": "1933–2020",
+   "role": "联邦最高法院联席大法官（1993–2020）",
+   "blurb": "1970年代任 ACLU 女性权利计划创拨主任，亲自出庭6案、胜5案，以性别平等诉讼重塑宪法平等保护的含义；1993年由克林顿提名进入最高法院（参院96–3确认），1996年主笔美国诉弗吉尼亚案判定弗吉尼亚军事学院不得拒收女性；2020年9月在任上去世，其空缺在同年大选前获确认，成为选举年政治争议的焦点。",
+   "eras": [
+    "cold-war",
+    "contemporary"
+   ],
+   "topics": [
+    "movements",
+    "federalism"
+   ],
+   "pres": 42,
+   "src": [
+    "sec-scotus-rbg"
+   ]
   }
  ]
 }

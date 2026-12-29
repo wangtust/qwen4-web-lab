@@ -434,6 +434,95 @@
    "events": [
     "e-tariffs"
    ]
+  },
+  {
+   "id": "farewell1796",
+   "zh": "华盛顿告别演说",
+   "en": "Washington's Farewell Address",
+   "year": "1796",
+   "kind": "speech",
+   "origin": "华盛顿卸任宣言；汉密尔顿参与起草大部分文本（国会图书馆口径），麦迪逊1792年曾起草更早版本；1796年9月公开发表",
+   "summary": "华盛顿在第二任期届满、拒争第三届时发表的宣言：劝勉国民珍惜联邦、警惕政党的“恶性影响”，主张以善意与正义对待各国、不与外国订立永久盟约、不卷入欧洲纷争；成为美国“不永久结盟”外交话语与孤立主义辩论的文本源头，也是和平移交权力的象征文本。",
+   "points": [
+    "拒绝第三届开创的两届惯例维持了一百五十余年，直到富兰克林·罗斯福（1940年代打破），1951年第22修正案将其成文化",
+    "“不永久结盟”训条被后世反复援引——从拒绝欧洲卷入到20世纪的孤立主义与单边主义争论",
+    "对政党“恶性影响”的警告与两党制的现实形成持久反讽"
+   ],
+   "quote": "Observe good faith and justice towards all nations; cultivate peace and harmony with all.",
+   "srcs": [
+    "sec-mv-farewell"
+   ],
+   "eras": [
+    "early-republic"
+   ],
+   "pres": [
+    1
+   ],
+   "topics": [
+    "federalism",
+    "foreign"
+   ],
+   "events": []
+  },
+  {
+   "id": "articles1781",
+   "zh": "邦联条例",
+   "en": "Articles of Confederation",
+   "year": "1777/1781",
+   "kind": "document",
+   "origin": "第二届大陆会议1777年11月15日通过；1781年3月1日末任批准州（马里兰）生效后成为事实宪法",
+   "summary": "美国第一部宪法：十三个主权州之间的“坚固友谊同盟”——一院制议会、每州一票、无征税权、无独立行政与司法机关，修正须全体同意。条例政府无力应对战后债务与州际争端（谢斯叛乱为其症候），1787年制宪会议以新宪法取代（1789年生效）；其任内赢得独立战争并通过《西北条例》。",
+   "points": [
+    "修正须全体一致与无征税权，使中央难以作为——直接促成1787年制宪会议",
+    "《西北条例》（1787）在条例框架下通过，确立新州准入与西北领地废奴的模板",
+    "条例失败的经验塑造了宪法的联邦制设计与第五条修正程序"
+   ],
+   "quote": "The said states hereby severally enter into a firm league of friendship with each other, for their common defence, the security of their Liberties, and their mutual and general welfare",
+   "srcs": [
+    "sec-nara-aoc"
+   ],
+   "eras": [
+    "revolution"
+   ],
+   "pres": [],
+   "topics": [
+    "federalism"
+   ],
+   "events": [
+    "e-shays",
+    "e-constitution"
+   ]
+  },
+  {
+   "id": "federalist51",
+   "zh": "《联邦党人文集》第五十一篇",
+   "en": "The Federalist No. 51",
+   "year": "1788",
+   "kind": "document",
+   "origin": "麦迪逊（以“Publius”笔名），1788年2月6日首刊于纽约《独立报》（Independent Journal），2月8日刊于《纽约Packet报》（New York Packet）",
+   "summary": "论政府内部的分权制衡：“野心必须用野心来牵制”，使各部门长官的利益与其职位的宪法权利相连；因立法权在共和政体中必然占优，须将其分为两院并以不同选举方式使之互相牵制。“如果人都是天使，就不需要政府”成为美国政治话语中最常被引用的人性—政府论断。",
+   "points": [
+    "以制度结构（而非道德说教）保障自由的现实主义设计，成为释宪的经典参照",
+    "两院制作为“立法权优越”的补救，与大妥协的制度逻辑互为表里",
+    "“对人民的依赖”与“辅助性预防”之间的张力，是宪法理论持续争论的主题"
+   ],
+   "quote": "Ambition must be made to counteract ambition. The interest of the man must be connected with the constitutional rights of the place.",
+   "srcs": [
+    "sec-loc-fed51"
+   ],
+   "eras": [
+    "revolution"
+   ],
+   "pres": [
+    4
+   ],
+   "topics": [
+    "federalism"
+   ],
+   "events": [
+    "e-constitution",
+    "e-federalist"
+   ]
   }
  ]
 }
