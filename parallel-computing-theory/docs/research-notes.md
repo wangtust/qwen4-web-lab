@@ -127,3 +127,48 @@
 
 遗留（第二轮）：S26–S36 中除 Luby86（S12，已有 PDF）外均为「检索摘录核对」级别；
 若需逐行引用其定理，请下载原文复核（链接见来源页）。
+
+## 八、第三轮审校与增补记录（2026-12-26）
+
+触发：网页实验室优化流水线第三轮（内容缺口补充 + 错误修正）。方向选择依据：
+任务书候选方向中，「互连拓扑与集合通信」「GPU/CUDA」「存储层次与局部性（部分）」「计算模型（BSP）」
+在现有章节中覆盖薄弱或缺失；「Amdahl/Gustafson 边界」「同步与一致性（部分）」已较完整，仅做增补。
+
+### 8.1 新增核实（websearch 检索 + URL 可达性实测，均于 2026-12-26）
+
+| 方向 | 核实结果 | 处理 |
+|------|---------|------|
+| BSP 模型 | 书目 CACM 33(8):103–111 多源一致（Semantic Scholar/Springer/Wikipedia）；超步三阶段、h-关系、g=「连续流量下投递一个字的时间」、超步成本 w + h·g + l、总成本 W + H·g + S·l、过分解统计负载均衡——均与 Wikipedia BSP 条目（明确引 Valiant 原文）一致；ACM 全文 403 | 第 3 章新增 3.5 节 + 练习 3-4；S37（excerpt） |
+| 集合通信 allreduce | 环形 T = 2(p−1)α + 2(p−1)/p·n·β、递归加倍 T = 2log₂p·α + 2(p−1)/p·n·β（mlsysbook.ai Vol.2 Ch.5，明确引 Thakur 2005）；带宽项 2(p−1)/p·n·β 为下界且环形达到（Patarasuk–Yuan 2009，标题即「Bandwidth optimal」，作者页 PDF 实测 200）；Thakur PDF 403 | 第 8 章新增 8.5 节 + 练习 8-5；S38（excerpt）、S39（ok） |
+| 互连拓扑 | Dragonfly：高基数路由器组充当虚拟路由器 + 全局自适应路由、时延接近理想自适应路由（ISCA 2008 摘要，Google Research PDF 实测 200）；超立方体（度 d、直径 d）与二维环面（度 4、直径 2(√p−1)）为教科书标准值，仅定性呈现 | 第 8 章 8.5 对照表；S42（ok） |
+| 内存一致性 | SC 定义原文（Lamport 1979）经 Microsoft Research PDF 检索提取逐字核对（「the result of any execution is the same as if the operations of all the processors were executed in some sequential order…」）；Adve–Gharachorloo 1996 tutorial（MIT AI Lab PDF 实测 200）提供 SC→弱模型分类框架 | 第 7 章 7.5 callout；S40（excerpt）、S41（ok） |
+| GPU/CUDA 近况 | CUDA 9 引入带掩码 _sync warp 原语与 cooperative groups，取代依赖隐式 warp-synchronous 的旧原语；Volta 及后续（独立线程调度）分歧分支中 _sync 语义正确（NVIDIA 开发者博客原文摘录核对，页面实测 200） | 第 8 章 8.5 callout；S43（ok）；并修正三机表 GPU 列对 S23 的过时归因 |
+| BSP 工程应用 | Pregel 列为 BSP 应用（Wikipedia BSP 条目 + ACM DOI 元数据；全文 403 未获取） | 第 3 章 3.5 一句；S44（excerpt） |
+
+### 8.2 错误修正
+
+1. index.html 与 README：「31 项检查」→「33 项」（第二轮已增至 33，页面数字未同步）。
+2. README：「来源数据（25 条）」→ 44 条；「36 条来源逐条记录」→ 44 条。
+3. data/glossary.js：NC 条目「多项多个处理器」→「多项式个处理器」（脱字）。
+4. 第 8 章三机表 GPU 列：「warp 级 shuffle 扫描 + 块级 + 网格级三层（S23）」——GPU Gems 3 Ch.39（2007）
+   早于 warp shuffle 指令，原表述把两代技术混为一谈；改为「分层扫描：块级 + 网格级（S23）；warp 级 shuffle 原语见 8.5（S43）」。
+
+### 8.3 结构变更
+
+- 第 3 章：新增 3.5 节（BSP），原 3.5/3.6/3.7 顺延为 3.6/3.7/3.8；目录、正文「3.5 节」引用、
+  对照表注、小结、引用块同步更新；新增练习 3-4（BSP 超步成本计算）。
+- 第 8 章：新增 8.5 节（互连拓扑与集合通信），原 8.5–8.8 顺延为 8.6–8.9；目录、小结、引用块同步更新；
+  新增练习 8-5（allreduce 环形 vs 递归加倍，数字经手算复核：12726/12612/252/138 μs）。
+- 第 7 章：7.5 新增内存一致性模型 callout（无编号变更）。
+- data/sources.js：新增 S37–S44 共 8 条（ok ×4、excerpt ×4），每条注明可达性实测与核实级别。
+- data/glossary.js：新增 11 条术语（第 3 章 3、第 7 章 2、第 8 章 6）。
+
+### 8.4 未核实项（明示）
+
+1. S37/S38/S44 原文 PDF 均 403（订阅/反爬）：书目与公式经二手来源核对，未逐行阅读原文；
+   若未来需逐行引用，应经机构获取后升级状态。
+2. S39/S41/S42 全文可达但未逐行阅读；所用结论均为多源一致的标准陈述。
+3. 超立方体/环面的对分带宽具体数值未写入正文（教科书级但本轮未从已核实来源取得），
+   仅给定性描述与标准直径/连接度。
+4. CUDA 更近的发展（如 Hopper 线程块簇、Blackwell）未写入：本轮仅核实到 CUDA 9/Volta 层级的
+   稳定事实，避免写入未能逐条核实的「近况」。

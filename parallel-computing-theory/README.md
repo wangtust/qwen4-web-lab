@@ -26,7 +26,7 @@ open index.html
 node scripts/verify.mjs
 ```
 
-31 项检查，对照顺序/朴素实现校验全部算法模块：
+33 项检查，对照顺序/朴素实现校验全部算法模块：
 
 | 类别 | 检查内容 |
 | --- | --- |
@@ -64,7 +64,7 @@ assets/js/stepper.js        图解步进框架（上一步/下一步/重置/播�
 assets/js/viz/shared.js     图解渲染原语（数组行、时间线、DAG/图 SVG）
 assets/js/viz/*.js          各图解的渲染层（12 个模块）
 assets/js/algorithms/*.js   算法逻辑层（8 个纯计算模块，浏览器/Node 双环境）
-data/sources.js             来源数据（25 条，含核实状态）
+data/sources.js             来源数据（44 条，含核实状态）
 data/glossary.js            术语与符号数据
 data/algorithms.js          首页算法索引数据
 docs/design.md              设计决策记录
@@ -96,7 +96,15 @@ preview/                    Playwright 截图（验证产物，可删）
       原文重写（底端 push/pop、顶端偷单个最旧 continuation、fast/slow clone），
       粒度练习与模拟实测数字对齐；第 5 章 Cole 1988 修正为 CREW、n 处理器；
       第 6 章 CC 教学版轮数改为实测陈述；新增来源 S26–S36；重跑自动验证与双视口 Playwright。
-- 引用核实：36 条来源逐条记录；任务书给出的 5 个入口中 2 个原链接已 404，
+- [x] 阶段 6（第三轮内容增补，2026-12-26）：第 3 章新增 3.5 节 BSP 桥接模型
+      （Valiant 1990：超步、h-关系、成本公式 W + H·g + S·l）与练习 3-4，对照表/目录/小结同步更新；
+      第 8 章新增 8.5 节互连拓扑与集合通信（allreduce 环形 vs 递归加倍的成本公式、
+      带宽最优性、超立方体/环面/Dragonfly 对照、GPU warp 级原语）与练习 8-5；
+      第 7 章 7.5 新增内存一致性模型 callout（SC / TSO / release-acquire）；
+      修正 index.html 与 README 中「31 项检查」的过时数字（实为 33 项）与术语表 NC 条目错别字；
+      新增来源 S37–S44（逐条标注核实状态）与术语 11 条；
+      重跑 verify.mjs（33/33）与内部链接/资源扫描（见 docs/verification.md 第 8 节）。
+- 引用核实：44 条来源逐条记录；任务书给出的 5 个入口中 2 个原链接已 404，
   经 Wayback 存档副本核实（见 `pages/sources.html` 与 `docs/research-notes.md`）。
 
 ## 已知遗留

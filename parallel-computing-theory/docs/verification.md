@@ -102,3 +102,29 @@ ch01-reduce / ch05-merge / ch07-steal / ch08-matmul / desktop-ch06-lists / mobil
 - 工作窃取为教学化简版；第 3/9 章无必做图解；浮点舍入以文字+练习呈现。
 - 引用核实缺口见 `docs/research-notes.md` 第五节（二手标记项）。
 - 截图为验证产物，可删除。
+
+## 8. 第三轮审校与增补（2026-12-26）
+
+### 8.1 变更清单（文件级）
+
+| 文件 | 变更 |
+| --- | --- |
+| pages/ch03-models.html | 新增 3.5 节 BSP 桥接模型（超步/h-关系/成本公式/与 PRAM 及 α-β 对照）；原 3.5–3.7 顺延为 3.6–3.8；目录、3.1 节引用、对照表注、小结、引用块同步；新增练习 3-4 |
+| pages/ch08-machine.html | 新增 8.5 节互连拓扑与集合通信（allreduce 两算法成本、带宽最优性、三拓扑对照、GPU warp 原语 callout）；原 8.5–8.8 顺延为 8.6–8.9；目录、小结、引用块、三机表 GPU 列修正；新增练习 8-5 |
+| pages/ch07-scheduling.html | 7.5 新增内存一致性模型 callout（SC/TSO/release-acquire）；引用块增 S40/S41 |
+| data/sources.js | 新增 S37–S44 共 8 条（含核实状态与可达性实测记录） |
+| data/glossary.js | 新增术语 11 条；修正 NC 条目脱字 |
+| index.html | 「31 项检查」→「33 项」 |
+| README.md | 同上数字修正；来源条数 25→44；新增阶段 6 进度记录 |
+| docs/research-notes.md | 新增第八节（第三轮研究记录） |
+| docs/verification.md | 本节 |
+
+### 8.2 复验结果
+
+- `node scripts/verify.mjs`：33/33 通过（内容变更后重跑，算法层未触及、回归确认）。
+- `node --check`：data/sources.js、data/glossary.js 语法通过（改动后）。
+- 内部链接与资源扫描：12 个页面全部 href/src（排除 data:/http/#）存在性检查，0 缺失。
+- HTML 标签平衡：ch03/ch07/ch08/index 四页改动后平衡检查通过。
+- 新增引用锚点 [S37]–[S44] 与 data-term 术语（整体同步并行/集合通信/全归约/互连拓扑/内存一致性模型/顺序一致性）
+  均在数据文件中有对应条目；sources.html 与术语表运行时渲染 44 条来源 / 72 条术语。
+- 本地服务（端口 8103，用后即停）冒烟测试：全部页面与新增锚点所在页返回 200。

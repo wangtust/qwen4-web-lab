@@ -1,7 +1,7 @@
 /* 资料来源记录（data/sources.js）
  * 用途：全站引用数据。pages/sources.html 在运行时渲染本文件。
  * 说明：
- *  - “查阅日期”均为 2026-12-24（本次建站研究日期）。
+ *  - “查阅日期”均为 2026-12-24（本次建站研究日期）；第三轮增补条目（S37–S44）为 2026-12-26。
  *  - status 字段记录链接核实结果：ok = 直接可访问；archived = 原链接已 404，
  *    经 Wayback Machine 存档副本核实内容；secondary = 原始文献未直接下载，
  *    经由可访问的二手来源（如讲义参考文献表）核对书目信息。
@@ -512,5 +512,111 @@ window.PC_SOURCES = [
       "第 7 章 7.2 与 7.6 表：fast/slow clone 转换、从队头窃取单个过程实例"
     ],
     note: "检索摘录核对了「The thief steals the procedure from the head of the victim's deque … converted to a slow clone」原文；与 MIT dspace 学位论文摘录交叉印证。"
+  },
+  {
+    id: "S37",
+    title: "A Bridging Model for Parallel Computation（Valiant，BSP 原始论文）",
+    authors: "Leslie G. Valiant",
+    venue: "Communications of the ACM 33(8):103–111 · 1990 · DOI 10.1145/79173.79181",
+    url: "https://dl.acm.org/doi/10.1145/79173.79181",
+    accessDate: "2026-12-26",
+    status: "excerpt",
+    usedFor: [
+      "第 3 章 3.5：BSP 超步（本地计算 + 批量通信 + 屏障）、h-关系、屏障参数 l；超步成本 w + h·g + l 与总成本 W + H·g + S·l",
+      "第 3 章 3.5：g 为「连续流量下投递一个字的时间」；过分解（over-decomposition）带来统计负载均衡；后续发展 BSPlib（1998）与 Multi-BSP（2011）"
+    ],
+    note: "ACM 全文需订阅（直接访问 403）。书目信息与成本公式经 Wikipedia「Bulk synchronous parallel」条目（明确引本原文）及 Springer/Semantic Scholar 等多处二手记录交叉核对，各来源一致；原文未逐行下载。"
+  },
+  {
+    id: "S38",
+    title: "Optimization of Collective Communication Operations in MPICH",
+    authors: "Rajeev Thakur, Rolf Rabenseifner, William Gropp",
+    venue: "International Journal of High Performance Computing Applications 19(1):49–66 · 2005 · DOI 10.1177/1094342005051521",
+    url: "https://web.cels.anl.gov/~thakur/papers/ijhpca-coll.pdf",
+    accessDate: "2026-12-26",
+    status: "excerpt",
+    usedFor: [
+      "第 8 章 8.5：MPI 集合通信原语；allreduce 的递归加倍/环形等算法成本与按消息大小的选型逻辑",
+      "第 8 章练习 8-5：算法选型依据"
+    ],
+    note: "作者页 PDF 直接访问 403（反爬）。书目经 DOI/Google Scholar 记录核对（2005, IJHPCA, pp.49–66）；两条成本公式经二手教材 mlsysbook.ai Vol.2 Ch.5（明确引用本文）与 S39 交叉核对；原文未逐行下载。"
+  },
+  {
+    id: "S39",
+    title: "Bandwidth Optimal All-reduce Algorithms for Clusters of Workstations",
+    authors: "Pitch Patarasuk, Xin Yuan",
+    venue: "Journal of Parallel and Distributed Computing 69(2):117–124 · 2009 · DOI 10.1016/j.jpdc.2008.09.002",
+    url: "https://www.cs.fsu.edu/~xyuan/paper/09jpdc.pdf",
+    accessDate: "2026-12-26",
+    status: "ok",
+    usedFor: [
+      "第 8 章 8.5：allreduce 带宽项 2(p−1)/p·n·β 为下界、环形算法达到该界（带宽最优）"
+    ],
+    note: "作者主页 PDF 直接可访问（2026-12-26 实测 200）。标题/摘要与书目经检索结果核对（标题本身即「Bandwidth optimal」）；带宽下界结论与 S38 及二手文献互证；全文未逐行阅读。"
+  },
+  {
+    id: "S40",
+    title: "How to Make a Multiprocessor Computer That Correctly Executes Multiprocess Programs",
+    authors: "Leslie Lamport",
+    venue: "IEEE Transactions on Computers C-28(9):690–691 · 1979 · DOI 10.1109/TC.1979.1675439",
+    url: "https://www.microsoft.com/en-us/research/publication/make-multiprocessor-computer-correctly-executes-multiprocess-programs/",
+    accessDate: "2026-12-26",
+    status: "excerpt",
+    usedFor: [
+      "第 7 章 7.5：顺序一致性（SC）定义与需求 R1/R2；「各处理器顺序性不保证整体 SC」的论证"
+    ],
+    note: "Microsoft Research 托管 PDF（直接访问 403，经检索提取全文）：SC 定义原文「the result of any execution is the same as if the operations of all the processors were executed in some sequential order…」已逐字核对；IEEE Xplore 与 ACM 记录交叉印证书目。"
+  },
+  {
+    id: "S41",
+    title: "Shared Memory Consistency Models: A Tutorial",
+    authors: "Sarita V. Adve, Kourosh Gharachorloo",
+    venue: "IEEE Computer 29(12) · 1996（同文亦为 WRL Research Report 95/7）",
+    url: "http://www.ai.mit.edu/projects/aries/papers/consistency/computer_29_12_dec1996_p66.pdf",
+    accessDate: "2026-12-26",
+    status: "ok",
+    usedFor: [
+      "第 7 章 7.5：一致性模型分类（SC 与各类弱模型）；TSO 与 release/acquire 族的定位"
+    ],
+    note: "MIT AI Lab 托管 PDF 直接可访问（2026-12-26 实测 200）。分类框架经摘要与检索摘录核对；全文未逐行阅读。"
+  },
+  {
+    id: "S42",
+    title: "Technology-Driven, Highly-Scalable Dragonfly Topology",
+    authors: "Jong Kim, William J. Dally, Steve Scott, Dennis Abts",
+    venue: "ISCA 2008（35th International Symposium on Computer Architecture）:77–88 · DOI 10.1109/ISCA.2008.19",
+    url: "https://research.google.com/pubs/archive/34926.pdf",
+    accessDate: "2026-12-26",
+    status: "ok",
+    usedFor: [
+      "第 8 章 8.5：Dragonfly 拓扑——高基数路由器组充当虚拟路由器、全局自适应路由、时延接近理想自适应路由"
+    ],
+    note: "Google Research 托管 PDF 直接可访问（2026-12-26 实测 200）。摘要与关键主张经检索摘录核对；全文未逐行阅读。"
+  },
+  {
+    id: "S43",
+    title: "Using CUDA Warp-Level Primitives（NVIDIA 开发者博客）",
+    authors: "NVIDIA Developer Blog",
+    venue: "developer.nvidia.com · CUDA 9 _sync 系列 warp 原语、cooperative groups 与 Volta 独立线程调度",
+    url: "https://developer.nvidia.com/blog/using-cuda-warp-level-primitives/",
+    accessDate: "2026-12-26",
+    status: "ok",
+    usedFor: [
+      "第 8 章 8.5：warp 级 shuffle 原语（__shfl_sync 等）；Volta 及后续 GPU 上分歧分支中 _sync 语义的正确性"
+    ],
+    note: "页面直接可访问（2026-12-26 实测 200）。正文摘录核对关键句：CUDA 9 引入带掩码的同步 warp 原语以取代依赖隐式 warp-synchronous 行为的旧原语；在 Volta 及后续 GPU 的分歧分支中正确工作。"
+  },
+  {
+    id: "S44",
+    title: "Pregel: a system for large-scale graph processing",
+    authors: "Grzegorz M. Malewicz, Matthew H. Austern, Aart J.C. Bik 等（Google）",
+    venue: "SIGMOD 2010（ACM SIGMOD International Conference on Management of Data）· DOI 10.1145/1807167.1807184",
+    url: "https://dl.acm.org/doi/10.1145/1807167.1807184",
+    accessDate: "2026-12-26",
+    status: "excerpt",
+    usedFor: [
+      "第 3 章 3.5：BSP 式「批量同步」执行在大规模图计算中的应用（与 Apache Hama/Giraph 并提）"
+    ],
+    note: "ACM 记录直接访问 403（反爬）。书目经 ACM DOI 元数据与 Wikipedia BSP 条目（将 Pregel 列为 BSP 应用）交叉核对；全文未下载。"
   }
 ];

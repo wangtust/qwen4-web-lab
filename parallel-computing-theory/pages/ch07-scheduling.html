@@ -77,6 +77,10 @@
     <li><b>死锁</b>：四个必要条件同时成立——互斥、持有并等待、不可剥夺、循环等待。破坏任一即可：固定加锁顺序（破循环等待）、超时回退（破持有并等待）、无锁设计（破互斥）。</li>
     <li><b>确定性</b>：相同输入总得相同输出。并行程序的三个不确定性来源：① 竞争裁决（原子操作的获胜者）；② 浮点归约顺序（第 4 章）；③ 调度时序影响分支（如 work-stealing 不改变结果但改变中间状态的可观测性）。需要确定性时：固定归约顺序（排序后归约 / 固定树形）、消除竞争、或记录并重放调度（replay debugging）。</li>
   </ul>
+  <div class="callout">
+    <span class="callout-title">原子操作之上还有一层：内存一致性模型</span>
+    原子操作只保证「单条操作不被撕裂」，不保证「多条操作的可见顺序」。机器按什么规则让各核的写互相可见，由<span class="term" data-term="内存一致性模型">内存一致性模型</span>（memory consistency model）规定：最强的<span class="term" data-term="顺序一致性">顺序一致性</span>（SC，Lamport 1979）要求执行结果等于「所有处理器的内存操作按某个符合各程序序的串行顺序执行」<sup class="src" data-src="S40"><a href="sources.html#S40">[S40]</a></sup>；但 SC 限制写缓冲等优化，真实机器多用更弱的模型——如 TSO（写按序可见、加载可越过写被提前的 store buffer 语义），或 release/acquire 一类把可见性边界交给程序员显式标注的模型（C++11/Java 内存模型的 acquire/release 即此思路的标准化）<sup class="src" data-src="S41"><a href="sources.html#S41">[S41]</a></sup>。对本章的含义：「数据竞争即 bug」的推理依赖一致性模型给出的可见性保证；跨模型移植并发代码（或在 GPU 上依赖隐式 warp 同步假设）之前，先核对模型——GPU 阵营自己也在 2017 年因 Volta 独立线程调度重做了 warp 级同步语义（第 8 章 8.5 节）。
+  </div>
 </div>
 
 <h2 id="sec-7-6"><span class="sec-no">7.6</span>理论保证 vs 运行时行为</h2>
@@ -152,7 +156,9 @@
   <span class="src" data-src="S20"><a href="sources.html#S20">[S20]</a></span> Awerbuch 1985（网络同步复杂度）；
   <span class="src" data-src="S3"><a href="sources.html#S3">[S3]</a></span> 15-210《Parallelism》Ex 2.3（32 核实测表）；
   <span class="src" data-src="S35"><a href="sources.html#S35">[S35]</a></span> Blumofe &amp; Leiserson《Scheduling Multithreaded Computations by Work Stealing》JACM 1998（deque 两端语义、窃取次数期望上界）；
-  <span class="src" data-src="S36"><a href="sources.html#S36">[S36]</a></span> 《The Implementation of the Cilk-5 Multithreaded Language》PLDI 1998（fast/slow clone、从队头窃取单个过程）。
+  <span class="src" data-src="S36"><a href="sources.html#S36">[S36]</a></span> 《The Implementation of the Cilk-5 Multithreaded Language》PLDI 1998（fast/slow clone、从队头窃取单个过程）；
+  <span class="src" data-src="S40"><a href="sources.html#S40">[S40]</a></span> Lamport 1979（顺序一致性 SC 的定义与需求 R1/R2；IEEE Trans. Computers C-28(9):690–691）；
+  <span class="src" data-src="S41"><a href="sources.html#S41">[S41]</a></span> Adve &amp; Gharachorloo 1996《Shared Memory Consistency Models: A Tutorial》（SC 与各类弱模型的分类、TSO 与 release/acquire 族）。
 </div>
 
 <nav class="ch-pager" aria-label="章节上下页">
