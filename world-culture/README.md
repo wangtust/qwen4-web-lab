@@ -61,7 +61,9 @@ python3 -m http.server 8000
 │   ├── banknote.js     纸币：从交子到金匠银行的纸上信用
 │   ├── hanse.js        鲱鱼、汉萨与北欧的海上商网
 │   ├── chess.js        国际象棋：从恰图兰卡到云端对弈
-│   └── mali.js         黄金、盐与骆驼：曼萨·穆萨与跨撒哈拉商路
+│   ├── mali.js         黄金、盐与骆驼：曼萨·穆萨与跨撒哈拉商路
+│   ├── indigo.js       靛蓝：从恒河染缸到苯胺工厂
+│   └── zhenghe.js      宝船：郑和七下西洋与海上丝路的鼎盛
 ├── assets/             全部图片（webp/jpg）；cover.webp 为八联木刻封面，og.jpg 为社交分享图
 ├── sources/            各篇早期 markdown 源稿（仅供存档对照，站点不加载）
 └── scripts/

@@ -31,9 +31,11 @@ const catalog = [
   ['欧洲历史','城市与贸易','纸币：从交子到金匠银行的纸上信用'],
   ['欧洲历史','城市与贸易','鲱鱼、汉萨与北欧的海上商网'],
   ['世界风俗','日常生活','国际象棋：从恰图兰卡到云端对弈'],
-  ['跨洲贸易','城市与贸易','黄金、盐与骆驼：曼萨·穆萨与跨撒哈拉商路']
+  ['跨洲贸易','城市与贸易','黄金、盐与骆驼：曼萨·穆萨与跨撒哈拉商路'],
+  ['跨洲贸易','城市与贸易','靛蓝：从恒河染缸到苯胺工厂'],
+  ['跨洲贸易','城市与贸易','宝船：郑和七下西洋与海上丝路的鼎盛']
 ]
-const ids = ["hospitality","rome","florence","amsterdam","manchester","berlin","coffee","festivals","tea","mexico","ethiopia","venice","jingdezhen","cotton","inca","spice","silk","paper","sugar","salt","chocolate","time","calendar","bread","rubber","beer","gunpowder","compass","potato","banknote","hanse","chess","mali"]
+const ids = ["hospitality","rome","florence","amsterdam","manchester","berlin","coffee","festivals","tea","mexico","ethiopia","venice","jingdezhen","cotton","inca","spice","silk","paper","sugar","salt","chocolate","time","calendar","bread","rubber","beer","gunpowder","compass","potato","banknote","hanse","chess","mali","indigo","zhenghe"]
 const extraImages = [[0,6],[1],[2,4],[3,5,7]]
 // 新增三篇的配图：全部来自维基共享资源的开放许可照片，保留作者与协议署名
 const newChapterImages = {
@@ -143,6 +145,16 @@ const newChapterImages = {
     {file:'e32-0', caption:'加泰罗尼亚海图中的曼萨·穆萨（1375年，法国国家图书馆藏）', credit:'Abraham Cresques（归于） · 公有领域 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Catalan_Atlas_BNF_Sheet_6_Mansa_Musa_(cropped).jpg', detail:'1375年加泰罗尼亚海图上，穆萨持金坐像，旁注大意：此王因境内黄金丰沛，是这一带最高贵、最富有的君主——欧洲对非洲君主财富的最早「肖像」。'},
     {file:'e32-1', caption:'马里杰内大清真寺', credit:'Brittany Danisch · CC BY 2.0 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Great_Mosque_of_Djenne.jpg', detail:'现存建筑为1907年第三次重建，是全球最大的土坯（adobe）建筑；每年抹泥节全镇共同给寺墙重新抹灰，是曼丁卡建筑的活传统。'},
     {file:'e32-2', caption:'修复师整理廷巴克图手稿（2019年）', credit:'Mark Fischer · CC BY-SA 2.0 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Timbuktu_Manuscript_(48522180467).jpg', detail:'廷巴克图家族数百年保存数十万部阿拉伯语手稿，涵盖法律、天文、医学与诗歌；2012年冲突中保护者把逾20万部偷运至巴马科——手稿是跨撒哈拉商路最珍贵的「货物」之一。'}
+  ],
+  indigo: [
+    {file:'e33-0', caption:'蓝染：织物自发酵染缸中提起（2024年）', credit:'Markmcnbowe97 · CC BY-SA 4.0 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Indigo_dyed_fabric_is_raised_from_the_dye_vat.jpg', detail:'靛蓝不溶于水，须经发酵还原成「白靛」才能上染；织物出缸接触空气，又氧化回不溶的蓝——这一步化学，两千年未变。'},
+    {file:'e33-1', caption:'印度阿拉哈巴德的靛蓝工厂：工人搅拌染缸（1877年）', credit:'Oscar Mallitte · 公有领域 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:08-Indigo-factory-(beating-the-Vats)-bw.jpg', detail:'这是1877年印度靛蓝种植与加工的影像记录：种植园经济巅峰期，恒河三角洲的靛蓝经工厂打块、装船，供往欧洲染坊——也供往1859年「蓝色兵变」后的调查卷宗。'},
+    {file:'e33-2', caption:'葛饰北斋《神奈川冲浪里》（《富岳三十六景》，约1830—1832年）', credit:'Katsushika Hokusai · 公有领域 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Great_Wave_off_Kanagawa2.jpg', detail:'画中饱和的蓝，是靛蓝与新传入的合成颜料普鲁士蓝的叠加：大都会博物馆的光谱分析证实，「蓝绘」从植物蓝走进合成蓝，就从这幅画开始被世界记住。'}
+  ],
+  zhenghe: [
+    {file:'e34-0', caption:'郑和宝船（模型，展品）', credit:'Mike Peel · CC BY-SA 4.0 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Zheng_He%27s_Treasure_Ship_1.jpg', detail:'《明史》记宝船「修四十四丈，广十八丈者六十二」，折合约130余米；现代船坞考古与造船史研究多认为实际尺度约60—75米——模型的姿态，正是这场争论的注脚。'},
+    {file:'e34-1', caption:'《郑和航海图》（茅坤图，收入《武备志》）满剌加一页', credit:'Mao Yuanyi 等 · 公有领域 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Mao_Kun_map_-_Malacca.png', detail:'原图是长约560米的卷轴，以二十四方位针位记航向、以「更数」计程，并标水深与导航地标；满剌加（马六甲）是船队出入印度洋的总锚地，图上并见射箭山、毘宋屿等地名。'},
+    {file:'e34-2', caption:'南京牛首山南麓郑和墓（衣冠冢，1985年依伊斯兰式重建）', credit:'Peter Pang · 公有领域 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Zheng_He%27s_tomb%2C_Nanjing.jpg', detail:'1433年郑和病逝于归途古里（今卡利卡特），部下携其头发、靴帽归葬于此；坟冢空葬衣冠，船队自此再未出海——「宣德化而柔远人」的远航，止于一份沉默的账目。'}
   ]
 }
 const drawings = ['待客的咖啡壶','罗马浴场','佛罗伦萨画师','运河与货船','木屐和纺织厂','柏林墙与纸条','也门港口','樱花下的野餐']
@@ -179,13 +191,13 @@ const related = {
   jingdezhen:['tea'], tea:['jingdezhen'],
   venice:['amsterdam','compass'], amsterdam:['venice','spice','banknote','hanse'],
   spice:['amsterdam','coffee','rubber'],
-  silk:['cotton','paper','gunpowder','chess'], paper:['silk','banknote'], sugar:['spice','coffee','chocolate','rubber'],
+  silk:['cotton','paper','gunpowder','chess','zhenghe'], paper:['silk','banknote'], sugar:['spice','coffee','chocolate','rubber'],
   salt:['sugar','bread','mali','hanse'], chocolate:['sugar','mexico','coffee'], mexico:['chocolate'],
-  coffee:['chocolate'],
+  coffee:['chocolate'], indigo:['cotton','sugar'], zhenghe:['silk','compass'],
   time:['festivals','manchester','calendar'], festivals:['time','calendar','bread'],
   calendar:['time','festivals'], bread:['salt','festivals','beer'],
   rubber:['sugar','spice','cotton'],
-  inca:['potato'], beer:['bread'], gunpowder:['silk'], compass:['venice'], potato:['inca'],
+  inca:['potato'], beer:['bread'], gunpowder:['silk'], compass:['venice','zhenghe'], potato:['inca'],
   banknote:['amsterdam','paper'], hanse:['amsterdam','salt'], chess:['silk'], mali:['salt'],
 }
 for (const story of STORIES) {

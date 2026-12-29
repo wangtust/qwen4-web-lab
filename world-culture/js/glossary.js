@@ -78,7 +78,17 @@
     { term: '疯后象棋', orig: 'mad queen chess', story: 'chess', def: '约1475年在西班牙瓦伦西亚王国定型的快速象棋：后（原为只斜走一格的「谋士」）与象获得现代走法，棋局节奏完全重构，最早描写新规则的文献是寓言诗《爱之象棋》。' },
     { term: '曼萨', orig: 'mansa', story: 'mali', def: '曼丁卡语王号，约当「国王」或「大王」；最著名持有者曼萨·穆萨一世以1324年朝觐名动伊斯兰世界。' },
     { term: '格里奥', orig: 'griot', story: 'mali', def: '曼丁卡口头诗人与谱系专家；《松迪亚塔》史诗经格里奥口传，其与史实的边界须谨慎辨析。' },
-    { term: '廷巴克图', orig: 'Timbuktu', story: 'mali', def: '撒哈拉南缘城市，跨撒哈拉金盐商路与手稿文化的中心；家族数百年保存数十万部阿拉伯语手稿。' }
+    { term: '廷巴克图', orig: 'Timbuktu', story: 'mali', def: '撒哈拉南缘城市，跨撒哈拉金盐商路与手稿文化的中心；家族数百年保存数十万部阿拉伯语手稿。' },
+    { term: '靛蓝', orig: 'indigo', story: 'indigo', def: '由真靛、anil、菘蓝、蓼蓝等植物制取的蓝色染料；染液须发酵还原成可溶的「白靛」（leuco-indigo）才能上染，出缸氧化后又回到不溶的蓝。' },
+    { term: '苯胺紫', orig: 'mauveine', story: 'indigo', def: '1856年珀金在试图合成奎宁失败后发现的第一个合成染料，取自锦葵花名 mauve；煤焦石染料工业由此开端。' },
+    { term: '玛雅蓝', orig: 'Maya blue', story: 'indigo', def: '玛雅人以靛蓝与凹凸棒石黏土（palygorskite）复合加热制成的颜料，耐腐蚀、不褪色，被称为先于时代的纳米复合材料。' },
+    { term: '蓝色兵变', orig: 'Nil Bidroha / Indigo Revolt', story: 'indigo', def: '1859—1860年孟加拉反靛蓝种植园的农民运动，以拒种与请愿为主，促成1860年靛蓝委员会调查，但未能根除种植业。' },
+    { term: '合成靛蓝', orig: 'synthetic indigo', story: 'indigo', def: 'BASF 1897年推出的工业合成靛蓝（Heumann-Pfleger 工艺）；此后的二十年间，世界天然靛蓝产量从约1.9万吨跌不足千吨。' },
+    { term: '宝船', orig: 'bao chuan', story: 'zhenghe', def: '郑和船队的旗舰；《明史》记其「修四十四丈，广十八丈」，现代船坞考古与造船史研究多认为实际尺度约60—75米。' },
+    { term: '针路', orig: 'zhen lu', story: 'zhenghe', def: '以罗经针位（航向）与更数（一更时航程）记录的航路；《武备志》所收《郑和航海图》即以针路记针位与更数，收入地名五百余个。' },
+    { term: '牵星板', orig: 'qian xing ban', story: 'zhenghe', def: '牵星术测星辰高度以定纬度的仪器；《郑和航海图》附五十处牵星观测，船队火长以此导航。' },
+    { term: '旧港宣慰司', orig: 'Jiu gang xuan wei si', story: 'zhenghe', def: '郑和剿灭海寇陈祖义后，明廷在巨港（旧港）设置的宣慰使司，任当地华人领袖施进卿；是中原王朝经略南海海外的行政见证。' },
+    { term: '三语碑', orig: 'Galle Trilingual Inscription', story: 'zhenghe', def: '1409年郑和船队在锡兰山伽耳所立，以汉、泰米尔、波斯文并列赞佛、毗湿奴与真主；2025年列入教科文组织《世界记忆名录》。' }
   ];
 
   window.renderGlossary = function () {

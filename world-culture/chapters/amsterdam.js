@@ -135,8 +135,8 @@ window.STORIES.push({
       "url": "https://grachten.museum/en/history/"
     },
     {
-      "name": "麻省理工开放课程《城市形态案例研究》：《历史发展》",
-      "url": "https://ocw.mit.edu/courses/4-175-case-studies-in-city-form-fall-2005/3d454445270e0ee731efa57fb5eba180_chapter1.pdf"
+      "name": "麻省理工开放课程：《城市形态案例研究》（4.175，2005年秋季）",
+      "url": "https://ocw.mit.edu/courses/4-175-case-studies-in-city-form-fall-2005/"
     },
     {
       "name": "联合国教科文组织世界遗产名录：《辛格尔运河以内的阿姆斯特丹17世纪运河环区》",
@@ -171,8 +171,8 @@ window.STORIES.push({
       "url": "https://www.amsterdam.nl/stadsarchief/1671-ashkenazi-great-synagogue-and-portuguese-synagogue"
     },
     {
-      "name": "荷兰文化遗产局：《阿姆斯特丹的葡萄牙会堂》",
-      "url": "https://english.cultureelerfgoed.nl/site/binaries/site-content/collections/documents/2013-01-01/the-portuguese-synagogue-in-amsterdam/Portuguese-synagogue_EN_LR_web.pdf"
+      "name": "维基百科：葡萄牙会堂（Portuguese Synagogue, Amsterdam）",
+      "url": "https://en.wikipedia.org/wiki/Portuguese_Synagogue_(Amsterdam)"
     },
     {
       "name": "阿姆斯特丹王宫官网：《关于王宫》",

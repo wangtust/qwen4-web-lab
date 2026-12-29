@@ -44,7 +44,9 @@
     { id: 'chess', label: '巴格达·瓦伦西亚', x: 455, y: 225 },
     { id: 'compass', label: '广州·威尼斯', x: 840, y: 205 },
     { id: 'potato', label: '安第斯·爱尔兰', x: 95, y: 378 },
-    { id: 'mali', label: '廷巴克图', x: 430, y: 330 }
+    { id: 'mali', label: '廷巴克图', x: 430, y: 330 },
+    { id: 'indigo', label: '孟加拉·路德维希港', x: 664, y: 252 },
+    { id: 'zhenghe', label: '南京·卡利卡特', x: 756, y: 228 }
   ];
 
   // 线路：from→to，label 为线路名
@@ -80,7 +82,11 @@
     { from: 'potato', to: 'inca', label: '作物起源：马铃薯离开高原' },
     { from: 'banknote', to: 'amsterdam', label: '汇兑银行与纸币' },
     { from: 'hanse', to: 'amsterdam', label: '北欧海上商网' },
-    { from: 'mali', to: 'salt', label: '跨撒哈拉：以盐易金' }
+    { from: 'mali', to: 'salt', label: '跨撒哈拉：以盐易金' },
+    { from: 'indigo', to: 'cotton', label: '靛蓝与棉布：印花布的蓝' },
+    { from: 'indigo', to: 'sugar', label: '殖民种植园：靛蓝、糖与劳动' },
+    { from: 'zhenghe', to: 'silk', label: '海上丝路：宝船与陆路互补' },
+    { from: 'compass', to: 'zhenghe', label: '针路与牵星：宝船出海' }
   ];
 
   function node(id) { for (var i = 0; i < nodes.length; i++) if (nodes[i].id === id) return nodes[i]; return null; }
