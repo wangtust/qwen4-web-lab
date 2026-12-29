@@ -27,7 +27,7 @@
   <div class="kicker">第 08 章 · COMMUNICATION &amp; MACHINE COST</div>
   <h1>通信与机器成本</h1>
   <div class="subtitle">理论步数 · 模拟时间 · 真实测量——三个不同的数字</div>
-  <div class="ch-meta">先修：第 2、3、7 章 · 本章图解：<span class="term" data-term="分块">分块</span>矩阵乘与通信 · 引用见页底</div>
+  <div class="ch-meta">先修：第 2、3、7 章 · 本章图解：<span class="term" data-term="分块">分块</span>矩阵乘与通信 · allreduce 轮次与成本曲线 · 引用见页底</div>
 </div>
 
 <div class="toc-box prose">
@@ -72,10 +72,15 @@
 <h2 id="sec-8-5"><span class="sec-no">8.5</span>互连拓扑与集合通信：点对点之上</h2>
 <div class="prose">
   <p>此前算的都是<b>点对点</b>的账：一条消息、一对处理器。分布式程序里更常见的形态是<span class="term" data-term="集合通信">集合通信</span>（collective communication）：一组进程按固定模式集体交换数据——广播（broadcast）、归约（reduce）、收集（gather）、分发（scatter）、全收集（allgather）、<span class="term" data-term="全归约">全归约</span>（allreduce）、全交换（alltoall）等。MPI 把它们做成原语，由库按消息大小与拓扑选择实现算法<sup class="src" data-src="S38"><a href="sources.html#S38">[S38]</a></sup>。数据并行训练里的梯度同步就是 allreduce：每个处理器持有一份局部结果（如梯度分片），要求所有处理器最终拿到同一份归约结果。</p>
-  <p>用 8.1 的 α-β 模型给 allreduce 计价（n = 总数据量、每处理器持 n/p；α = 每消息延迟、β = 每字节传输时间），两个经典算法<sup class="src" data-src="S38"><a href="sources.html#S38">[S38]</a></sup><sup class="src" data-src="S39"><a href="sources.html#S39">[S39]</a></sup>：</p>
+  <p>用 8.1 的 α-β 模型给 allreduce 计价（<b>n = 每个处理器持有的数据量</b>——即 MPI 的缓冲/结果大小，算法把它切成 p 块、每块 n/p 字传递；α = 每消息延迟、β = 每字传输时间），两个经典算法<sup class="src" data-src="S38"><a href="sources.html#S38">[S38]</a></sup><sup class="src" data-src="S39"><a href="sources.html#S39">[S39]</a></sup>：</p>
   <div class="formula accent">环形（ring）：T = 2(p−1)·α + 2·(p−1)/p·n·β<span class="fm-label">p 个进程成环，2(p−1) 轮、每轮传 n/p 字节；只与邻居通信</span></div>
   <div class="formula accent">递归加倍（recursive doubling / butterfly）：T = 2log₂p·α + 2·(p−1)/p·n·β<span class="fm-label">每轮与距离 2^k 的伙伴交换并合并，log₂p 轮完成；需要任意距离通信能力</span></div>
-  <p>两者<b>带宽项相同</b>——每处理器收发总量都是 2(p−1)/p·n 字节。Patarasuk–Yuan 证明这正是 allreduce 带宽项的下界，环形算法达到它，故称「带宽最优」<sup class="src" data-src="S39"><a href="sources.html#S39">[S39]</a></sup>。差别全在<b>延迟项</b>：2(p−1)α 对 2log₂p·α。选型逻辑于是清晰：小消息、α 主导 → 递归加倍赢（轮数是对数而非线性）；大消息、β 主导 → 带宽项打平，环形以「只走邻居边」取胜——不占用任意点对间的带宽、对 torus/mesh 拓扑友好、实现简单，是 HPC 集群的常用默认。注意 α-β 模型假设网络容量无限、忽略争用：递归加倍需要任意点对同时通信，在对分带宽受限的拓扑上会成为瓶颈——「模型结论要回到机器上复核」又一例<sup class="src" data-src="S38"><a href="sources.html#S38">[S38]</a></sup>。</p>
+  <p>两者<b>带宽项相同</b>——每处理器收发总量都是 2(p−1)/p·n 字节。Patarasuk–Yuan 证明这正是 allreduce 带宽项的下界，环形算法达到它，故称「带宽最优」<sup class="src" data-src="S39"><a href="sources.html#S39">[S39]</a></sup>。差别全在<b>延迟项</b>：2(p−1)α 对 2log₂p·α。选型逻辑于是清晰：小消息、α 主导 → 递归加倍赢（轮数是对数而非线性）；大消息、β 主导 → 带宽项打平，环形以「只走邻居边」取胜——不占用任意点对间的带宽、对 torus/mesh 拓扑友好、实现简单，是 HPC 集群的常用默认。注意 α-β 模型假设网络容量无限、忽略争用：递归加倍需要任意点对同时通信，在对分带宽受限的拓扑上会成为瓶颈——「模型结论要回到机器上复核」又一例<sup class="src" data-src="S38"><a href="sources.html#S38">[S38]</a></sup>。两点补充（经原文核对<sup class="src" data-src="S38"><a href="sources.html#S38">[S38]</a></sup>）：① Thakur 等的成本式还含本地归约计算项 (p−1)/p·n·γ，两算法相同，本节 α-β 模型从略；② 「递归加倍」allreduce 实为「递归减半 reduce-scatter + 递归加倍 allgather」两个阶段、各 log₂p 轮——这正是延迟项系数 2 的由来；其带宽项与环形相同，是 Thakur 等对长消息的默认选择，环形则因只走邻居边而在争用敏感的集群上更稳。</p>
+  <p>下面两个面板把公式动起来：<b>图 8-2</b> 逐轮动画——环形 2(p−1) 轮、每轮每个处理器把一块（n/p 字）发给右邻居；递归加倍 2log₂p 轮、每轮与距离 2<sup>k</sup> 的伙伴交换合并；块覆盖表跟踪「每个处理器对每块已合并了谁的贡献」。<b>图 8-3</b> 与 2.8 节加速比计算器同构：拖动 p、n、α、β，对比两条成本曲线与带宽下界（默认值即练习 8-5 的参数）。</p>
+</div>
+<div id="viz-allreduce"></div>
+<div id="viz-allreduce-cost"></div>
+<div class="prose">
   <p><span class="term" data-term="互连拓扑">互连拓扑</span>决定哪些算法「走得动」。几个经典形状的定性对照（细节见 Dragonfly 论文<sup class="src" data-src="S42"><a href="sources.html#S42">[S42]</a></sup>与互连网络教材）：</p>
   <table class="data">
     <caption>三种拓扑（p 为节点数）</caption>
@@ -160,9 +165,9 @@
 <div class="exercise">
   <div class="ex-head"><span class="ex-tag">练习 8-5</span>allreduce 账：环形 vs 递归加倍</div>
   <div class="ex-body">
-    <p class="ex-q">p = 64 个处理器，每个持有 m = 1000 字（总量 n = 64×10³ 字）；α = 1 μs/消息，β = 0.1 μs/字。(a) 环形 allreduce 要多久？(b) 递归加倍呢？(c) 若每个处理器只持 10 字，两者各是多久？这说明什么？</p>
-    <details><summary>提示</summary><div class="ex-reveal">代入 8.5 节两条公式；注意带宽项 2(p−1)/p·n·β 对两算法相同，差别只在延迟项。</div></details>
-    <details><summary>解答</summary><div class="ex-reveal">(a) 环形：2×63×1 + 2×(63/64)×64000×0.1 = 126 + 12600 = 12726 μs ≈ 12.7 ms。(b) 递归加倍：2×log₂64×1 + 12600 = 12 + 12600 = 12612 μs ≈ 12.6 ms——大消息时带宽项占 99%，公式上几乎打平；但递归加倍需要任意点对同时通信，真实拓扑上争用对分带宽，环形只走邻居边，工程上常选环形。(c) 各持 10 字（n = 640）：环形 126 + 126 = 252 μs；递归加倍 12 + 126 = 138 μs——小消息时延迟项主导，递归加倍快约 1.8 倍。结论：小消息 → 递归加倍；大消息 → 公式接近，由拓扑与争用决定（MPICH 即按消息大小在两者间切换<sup class="src" data-src="S38"><a href="sources.html#S38">[S38]</a></sup>）。</div></details>
+    <p class="ex-q">p = 64 个处理器做 allreduce，每个处理器持 n = 1000 字（缓冲/结果大小）；α = 1 μs/消息，β = 0.1 μs/字。(a) 环形 allreduce 要多久？(b) 递归加倍呢？(c) 若每个处理器只持 10 字，两者各是多久？这说明什么？(d) 若每个处理器持 10⁶ 字，两条公式「几乎打平」——为什么工程上大消息仍常选环形？</p>
+    <details><summary>提示</summary><div class="ex-reveal">代入 8.5 节两条公式；带宽项 2(p−1)/p·n·β 对两算法相同，差别只在延迟项——且延迟差 2(p−1−log₂p)α 与 n 无关，是个常数。</div></details>
+    <details><summary>解答</summary><div class="ex-reveal">(a) 环形：2×63×1 + 2×(63/64)×1000×0.1 = 126 + 196.9 ≈ 323 μs。(b) 递归加倍：2×log₂64×1 + 196.9 = 12 + 196.9 ≈ 209 μs——带宽项相同（196.9 μs），差别全在延迟项（126 vs 12），递归加倍快约 1.55 倍。(c) 各持 10 字：环形 126 + 2.0 ≈ 128 μs；递归加倍 12 + 2.0 ≈ 14 μs——小消息时延迟项主导，递归加倍快约 9 倍。(d) n = 10⁶ 字时带宽项 ≈ 197 ms，两者只差常数 114 μs（约 0.06%），公式上几乎打平；此时选型由模型外因素决定：递归加倍需要任意点对同时通信、在对分带宽受限的拓扑上争用严重，环形只走邻居边、实现简单，故大消息常选环形（MPICH 对长消息且预定义归约用 Rabenseifner 式「递归减半 RS + 递归加倍 AG」，对争用敏感集群的带宽最优实现则用环形<sup class="src" data-src="S38"><a href="sources.html#S38">[S38]</a></sup><sup class="src" data-src="S39"><a href="sources.html#S39">[S39]</a></sup>）。要点：延迟差 2(p−1−log₂p)α 不随 n 增长——模型内递归加倍恒不慢；「大消息选环形」的理由全在拓扑与争用。</div></details>
   </div>
 </div>
 
@@ -213,9 +218,12 @@
 <script src="../assets/js/viz/shared.js"></script>
 <script src="../assets/js/algorithms/matmul.js"></script>
 <script src="../assets/js/viz/matmul-viz.js"></script>
+<script src="../assets/js/viz/allreduce-viz.js"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   PC.vizInit.matmul(document.getElementById("viz-matmul"));
+  PC.vizInit.allreduce(document.getElementById("viz-allreduce"));
+  PC.vizInit.allreduceCost(document.getElementById("viz-allreduce-cost"));
 });
 </script>
 </body>

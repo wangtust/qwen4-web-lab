@@ -89,6 +89,8 @@ window.PC_GLOSSARY = {
     { zh: "模板计算", en: "stencil computation", ch: 8, def: "每个网格点按邻域加权更新（如热传导）；边界需要 halo 单元同步。" },
     { zh: "集合通信", en: "collective communication", ch: 8, def: "一组进程按固定模式集体交换数据：broadcast/reduce/gather/scatter/allgather/allreduce/alltoall 等（S38）。" },
     { zh: "全归约", en: "allreduce", ch: 8, def: "先归约各进程数据、再把结果发回所有进程；数据并行训练的梯度同步即此操作。" },
+    { zh: "归约分散", en: "reduce-scatter", ch: 8, def: "逐块归约各进程数据、每个进程得到其中一块的完整归约结果；与 allgather 组合即 allreduce（S38）。" },
+    { zh: "全收集", en: "allgather", ch: 8, def: "把每个进程的贡献收集起来分发到所有进程；与 reduce-scatter 组合即 allreduce（S38）。" },
     { zh: "递归加倍", en: "recursive doubling", ch: 8, def: "集合通信算法：每轮与距离 2^k 的伙伴交换合并，log p 轮完成 allreduce；延迟项 2log₂p·α（S38）。" },
     { zh: "环形算法", en: "ring algorithm", ch: 8, def: "集合通信算法：进程成环逐块传递，2(p−1) 轮；带宽项 2(p−1)/p·n·β 达到下界（带宽最优），只走邻居边（S39）。" },
     { zh: "互连拓扑", en: "interconnection topology", ch: 8, def: "处理器的互连形状：超立方体、环面、Dragonfly 等；决定路由方式与适配的集合通信算法（S42）。" },

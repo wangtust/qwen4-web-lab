@@ -37,7 +37,8 @@
     <li><a href="#sec-9-2">P 完全性与归约：「本质串行」的精确含义</a></li>
     <li><a href="#sec-9-3">随机化：期望界与<span class="term" data-term="期望界 / 高概率界">高概率</span>界</a></li>
     <li><a href="#sec-9-4">已知与开放：一张诚实的清单</a></li>
-    <li><a href="#sec-9-5">练习</a></li>
+    <li><a href="#sec-9-5">教学新资料：近年课程与开放问题入口</a></li>
+    <li><a href="#sec-9-6">练习</a></li>
   </ol>
 </div>
 
@@ -104,7 +105,17 @@
   <p>使用规则：表里「已知（有算法）」的结论可以依赖；「开放」的命题在任何工程决策里都<b>不能</b>当作已有保证；「二手标记」的结论引用前回溯原始文献。把这三档分清楚，是理论素养的一部分。</p>
 </div>
 
-<h2 id="sec-9-5"><span class="sec-no">9.5</span>练习</h2>
+<h2 id="sec-9-5"><span class="sec-no">9.5</span>教学新资料：近年课程与开放问题入口</h2>
+<div class="prose">
+  <p>本书引用以论文与讲义为主；若想系统跟进<b>近年开设的课程</b>或追踪<b>开放问题</b>，以下入口在 2026-12-30 核实为在线且页面标题一致（核实方式：直接访问实测 + 标题核对）。课程每年更替，「最新开课」以课程页自身为准——本小节只记录核实当日的开课情况，不做课程质量评价。</p>
+  <ul class="tight">
+    <li><b>CMU 15-852 Parallel and Concurrent Algorithms</b>（Spring 2026 开设<sup class="src" data-src="S45"><a href="sources.html#S45">[S45]</a></sup>）：课程主页与 Schedule（Week 1–14）。其阅读清单是<b>开放性问题的活索引</b>——时间表里「Reachability and Shortest Paths（Transitive closure bottleneck）」小节正对应 9.1/9.4 的传递闭包瓶颈开放问题<sup class="src" data-src="S26"><a href="sources.html#S26">[S26]</a></sup>；本书引用的 2026-02-01 讲义草稿即 [S2]，Spring 2024 版大纲与阅读清单即 [S1]。</li>
+    <li><b>CMU 15-418/15-618 Parallel Computer Architecture and Programming</b>（Spring 2026 仍在开设<sup class="src" data-src="S6"><a href="sources.html#S6">[S6]</a></sup>）：本书第 8 章的机器侧对照课程；历届讲次即第 8 章引用的 [S6]。</li>
+    <li><b>开放问题入口</b>：本书 9.4 的表（每条标核实级别、模型与年代）；15-852 阅读清单 [S1, S45]。本书明确记录的开放项：字长 O(log n) 的 PRAM 上整数排序最优 [S34]、polylog 深度构造 BFS 树 [S2]、传递闭包瓶颈 [S26]、NC = P 与 RNC = NC（9.4）。给问题贴「开放」标签前先问三件事：哪个模型？哪一年？工作高效与否？（9.1 的强调在此重申。）</li>
+  </ul>
+</div>
+
+<h2 id="sec-9-6"><span class="sec-no">9.6</span>练习</h2>
 
 <div class="exercise">
   <div class="ex-head"><span class="ex-tag">练习 9-1</span>归类</div>
@@ -142,7 +153,7 @@
   </div>
 </div>
 
-<h2 id="sec-9-6"><span class="sec-no">9.6</span>小结</h2>
+<h2 id="sec-9-7"><span class="sec-no">9.7</span>小结</h2>
 <div class="prose">
   <ul class="tight">
     <li>NC = 多项式资源 + 多对数深度；两个形容词缺一不可。</li>
@@ -173,7 +184,8 @@
   <span class="src" data-src="S31"><a href="sources.html#S31">[S31]</a></span> 哈佛 CS225 讲义 2（RNC 定义：单边错误、接受概率 ≥ 1/2、可重复放大）；
   <span class="src" data-src="S32"><a href="sources.html#S32">[S32]</a></span> Ruzzo《Limits to Parallel Computation: P-Completeness Theory》（RNC_k 误差 ≤ 1/4；P 完全性理论）；
   <span class="src" data-src="S33"><a href="sources.html#S33">[S33]</a></span> ETH Zurich《Parallel Algorithms》章节 6（RNC(k) 正确概率 ≥ 2/3 与放大；引理 6.2：CRCW(k) ⊂ EREW(k+1)；RNC = NC 开放）；
-  <span class="src" data-src="S34"><a href="sources.html#S34">[S34]</a></span> Sen 2003《On Parallel Integer Sorting》（字长 n^ε 最优 EREW 算法；§7：字长 O(log n) 的最优整数排序开放）。
+  <span class="src" data-src="S34"><a href="sources.html#S34">[S34]</a></span> Sen 2003《On Parallel Integer Sorting》（字长 n^ε 最优 EREW 算法；§7：字长 O(log n) 的最优整数排序开放）；
+  <span class="src" data-src="S45"><a href="sources.html#S45">[S45]</a></span> CMU 15-852 Spring 2026 课程主页与时间表（9.5 节入口；阅读清单为开放问题活索引）。
   另：P 完全性典范（CVP）与 NC≠P 开放为标准教科书结论，本站标记为二手（见 9.2 与资料页）。
 </div>
 

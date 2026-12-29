@@ -1,7 +1,9 @@
 /* 资料来源记录（data/sources.js）
  * 用途：全站引用数据。pages/sources.html 在运行时渲染本文件。
  * 说明：
- *  - “查阅日期”均为 2026-12-24（本次建站研究日期）；第三轮增补条目（S37–S44）为 2026-12-26。
+ *  - “查阅日期”均为 2026-12-24（本次建站研究日期）；第三轮增补条目（S37–S44）为 2026-12-26；
+ *    第四轮（2026-12-30）复核：S38 经 Wayback 快照取得全文并逐行核对（excerpt→archived），
+ *    S39 全文复核（ok）；S37（Valiant 1990）本轮再尝试获取原文未成（ACM 订阅/无开放镜像），维持 excerpt。
  *  - status 字段记录链接核实结果：ok = 直接可访问；archived = 原链接已 404，
  *    经 Wayback Machine 存档副本核实内容；secondary = 原始文献未直接下载，
  *    经由可访问的二手来源（如讲义参考文献表）核对书目信息。
@@ -101,7 +103,7 @@ window.PC_SOURCES = [
     id: "S6",
     title: "CMU 15-418/618 Parallel Computer Architecture and Programming（课程时间表）",
     authors: "Todd C. Mowry, Brian Railing 等（授课）",
-    venue: "Carnegie Mellon University · 15-418/618 · Spring 2025 与 Fall 2024/Fall 2025 学期",
+    venue: "Carnegie Mellon University · 15-418/618 · Spring 2026（2026-12-30 复核仍在开课）与 Spring 2025 / Fall 2024 / Fall 2025 学期",
     url: "https://www.cs.cmu.edu/~418/schedule.html",
     altUrls: [
       "https://www.cs.cmu.edu/afs/cs/academic/class/15418-s25/www/schedule.html",
@@ -113,7 +115,7 @@ window.PC_SOURCES = [
       "第 7 章：工作分发与调度（Work distribution and scheduling，2025-01-27 讲）",
       "第 8 章：局部性、通信与竞争（Locality, communication, and contention，2025-01-29 讲）；缓存一致性（Lecture 12/13）；GPU 与 CUDA（Lecture 4）；互连网络（Lecture 10）"
     ],
-    note: "任务书指定入口 URL 查阅日返回 404（该路径随学期切换内容；搜索索引显示其当前对应 Fall 2025 时间表，Wayback 2025-10-10 有存档）。已改用 AFS 镜像核实 Spring 2025 时间表与 Fall 2024 教学大纲，讲次名称与日期以镜像为准。"
+    note: "任务书指定入口 URL 查阅日返回 404（该路径随学期切换内容；搜索索引显示其当前对应 Fall 2025 时间表，Wayback 2025-10-10 有存档）。已改用 AFS 镜像核实 Spring 2025 时间表与 Fall 2024 教学大纲，讲次名称与日期以镜像为准。2026-12-30 复核：课程主页 https://www.cs.cmu.edu/~418 实测 200，页面标题「15-418/15-618: Parallel Computer Architecture and Programming, Spring 2026」。"
   },
   {
     id: "S7",
@@ -533,13 +535,14 @@ window.PC_SOURCES = [
     authors: "Rajeev Thakur, Rolf Rabenseifner, William Gropp",
     venue: "International Journal of High Performance Computing Applications 19(1):49–66 · 2005 · DOI 10.1177/1094342005051521",
     url: "https://web.cels.anl.gov/~thakur/papers/ijhpca-coll.pdf",
-    accessDate: "2026-12-26",
-    status: "excerpt",
+    altUrls: ["https://web.archive.org/web/20250104234052/https://web.cels.anl.gov/~thakur/papers/ijhpca-coll.pdf"],
+    accessDate: "2026-12-30",
+    status: "archived",
     usedFor: [
-      "第 8 章 8.5：MPI 集合通信原语；allreduce 的递归加倍/环形等算法成本与按消息大小的选型逻辑",
-      "第 8 章练习 8-5：算法选型依据"
+      "第 8 章 8.5：MPI 集合通信原语；allreduce 的递归加倍/环形等算法成本与按消息大小的选型逻辑（§4.1/§4.5 成本式经原文逐行核对，含本地归约项 γ 与「递归减半 RS + 递归加倍 AG」结构）",
+      "第 8 章练习 8-5：算法选型依据；n 的约定（每处理器数据量）经 §4.1 原文定义核对"
     ],
-    note: "作者页 PDF 直接访问 403（反爬）。书目经 DOI/Google Scholar 记录核对（2005, IJHPCA, pp.49–66）；两条成本公式经二手教材 mlsysbook.ai Vol.2 Ch.5（明确引用本文）与 S39 交叉核对；原文未逐行下载。"
+    note: "作者页 PDF 直接访问 403（反爬）。2026-12-26 经 DOI/Google Scholar 记录核对书目（2005, IJHPCA 19(1):49–66）；2026-12-30 经同一作者页 URL 的 Wayback Machine 快照（2025-01-04 capture，见镜像）取得全文并逐行核对相关章节：§4.1（环形 allgather T=(p−1)α+(p−1)/p·nβ；n = 每进程gather到的数据总量之约定）、§4.1.1（递归加倍 allgather；非 2 的幂 p 的补齐处理）、§4.5（Rabenseifner allreduce = 递归减半 RS + 递归加倍 AG：T = 2lg p·α + 2(p−1)/p·nβ + (p−1)/p·nγ）。本次核对同时发现并修正了本站 8.5 节与练习 8-5 对 n 约定的错误表述（n 为每处理器数据量，非系统总量；见 docs/verification.md 第 9 节）。"
   },
   {
     id: "S39",
@@ -547,12 +550,12 @@ window.PC_SOURCES = [
     authors: "Pitch Patarasuk, Xin Yuan",
     venue: "Journal of Parallel and Distributed Computing 69(2):117–124 · 2009 · DOI 10.1016/j.jpdc.2008.09.002",
     url: "https://www.cs.fsu.edu/~xyuan/paper/09jpdc.pdf",
-    accessDate: "2026-12-26",
+    accessDate: "2026-12-30",
     status: "ok",
     usedFor: [
-      "第 8 章 8.5：allreduce 带宽项 2(p−1)/p·n·β 为下界、环形算法达到该界（带宽最优）"
+      "第 8 章 8.5：allreduce 带宽项 2(p−1)/p·n·β 为下界、环形算法达到该界（带宽最优）；n = 每处理器数据量的约定经 Lemma 4/5 与 Theorem 1 原文核对"
     ],
-    note: "作者主页 PDF 直接可访问（2026-12-26 实测 200）。标题/摘要与书目经检索结果核对（标题本身即「Bandwidth optimal」）；带宽下界结论与 S38 及二手文献互证；全文未逐行阅读。"
+    note: "作者主页 PDF 直接可访问（2026-12-26 实测 200）。2026-12-30 下载全文并逐行核对相关章节：§2.1（allreduce 语义：每进程持 X 个数据项、结果为 X 项发给所有进程）、§2.2（线性模型 T(m)=m·β，忽略启动开销）、Lemma 3/4/5（下界：至少一个进程须通信 ⌈2(N−1)/N·X⌉·itsize 字节；msize = X·itsize 为每进程数据量）、Theorem 1（环形算法达到该下界、带宽最优）。与 S38 互证；本轮据此修正本站 8.5 节对 n 的约定表述。"
   },
   {
     id: "S40",
@@ -618,5 +621,18 @@ window.PC_SOURCES = [
       "第 3 章 3.5：BSP 式「批量同步」执行在大规模图计算中的应用（与 Apache Hama/Giraph 并提）"
     ],
     note: "ACM 记录直接访问 403（反爬）。书目经 ACM DOI 元数据与 Wikipedia BSP 条目（将 Pregel 列为 BSP 应用）交叉核对；全文未下载。"
+  },
+  {
+    id: "S45",
+    title: "CMU 15-852 Parallel and Concurrent Algorithms（Spring 2026 课程主页与时间表）",
+    authors: "Guy E. Blelloch（课程主页）",
+    venue: "Carnegie Mellon University · 15-852 · Spring 2026 · Course page and Schedule（Week 1–14）",
+    url: "https://www.cs.cmu.edu/~guyb/paralg",
+    accessDate: "2026-12-30",
+    status: "ok",
+    usedFor: [
+      "第 9 章 9.5：近年开设课程的入口；其时间表页的阅读清单是开放性问题的活索引（「Reachability and Shortest Paths（Transitive closure bottleneck）」小节与 9.1/9.4 的开放问题对应）"
+    ],
+    note: "2026-12-30 直接访问实测 200，页面标题「15-852: Parallel and Concurrent Algorithms (Spring 26)」。本课程 2026-02-01 讲义草稿即 S2；Spring 2024 版大纲与阅读清单即 S1。"
   }
 ];

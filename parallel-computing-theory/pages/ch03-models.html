@@ -27,7 +27,7 @@
   <div class="kicker">第 03 章 · MODELS OF COMPUTATION</div>
   <h1>计算模型：同一算法，不同的账</h1>
   <div class="subtitle"><span class="term" data-term="PRAM">PRAM</span> 家族 · <span class="term" data-term="fork–join 模型">fork–join</span> · 并行循环 · 电路</div>
-  <div class="ch-meta">先修：第 1–2 章 · 本章以对照表为主 · 引用见页底</div>
+  <div class="ch-meta">先修：第 1–2 章 · 本章以对照表为主，含 BSP 超步图解 · 引用见页底</div>
 </div>
 
 <div class="toc-box prose">
@@ -98,7 +98,9 @@
     <span class="callout-title">与 PRAM / α-β 模型的对照</span>
     对 PRAM：BSP 不改变「哪些操作可并行」，但给每次通信加了 g 的单价、每次同步加了 l——第 1 章的树形归约在 PRAM 上是 S = log n；在 BSP 上每一层通信都要付 h·g 与一次屏障。对第 8 章的 α-β 模型：α-β 按「每条消息 α + 每字节 β」计费，BSP 把一批通信压成「至多 h 个字 × g」——更粗，但足以做复杂度证明；h-关系还把负载均衡化成了纯组合问题（把问题过分解成多于物理处理器数的逻辑进程再分配，统计上即可获得良好均衡<sup class="src" data-src="S37"><a href="sources.html#S37">[S37]</a></sup>）。模型后续发展出编程库标准 BSPlib（1998）与多级扩展 Multi-BSP（Valiant 2011）<sup class="src" data-src="S37"><a href="sources.html#S37">[S37]</a></sup>。
   </div>
+  <p>图 3-1 把成本公式变成可拖动的时条：拖动 w/h/g/l/S，观察单个超步 w + h·g + l 与总成本 W + H·g + S·l 中各项的占比如何变化——默认值就是练习 3-4 的参数，可先口算再对照。</p>
 </div>
+<div id="viz-bsp"></div>
 
 <h2 id="sec-3-6"><span class="sec-no">3.6</span>对照表：成本在哪个模型下改变</h2>
 <div class="prose">
@@ -198,5 +200,13 @@
 <script src="../data/sources.js"></script>
 <script src="../data/glossary.js"></script>
 <script src="../assets/js/site.js"></script>
+<script src="../assets/js/stepper.js"></script>
+<script src="../assets/js/viz/shared.js"></script>
+<script src="../assets/js/viz/bsp-viz.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  PC.vizInit.bsp(document.getElementById("viz-bsp"));
+});
+</script>
 </body>
 </html>

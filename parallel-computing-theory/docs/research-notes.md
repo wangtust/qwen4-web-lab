@@ -172,3 +172,49 @@
    仅给定性描述与标准直径/连接度。
 4. CUDA 更近的发展（如 Hopper 线程块簇、Blackwell）未写入：本轮仅核实到 CUDA 9/Volta 层级的
    稳定事实，避免写入未能逐条核实的「近况」。
+
+## 九、第四轮审校（lab-optimizer 第 2 轮深化）记录（2026-12-30）
+
+### 9.1 allreduce 成本公式的 n 约定修正（第 1 轮内容的重大错误发现）
+
+第 1 轮 8.5 节正文写「n = 总数据量、每处理器持 n/p」，但公式 T = 2(p−1)α + 2(p−1)/p·n·β 在该约定下不成立：
+环形 allreduce 每处理器发 2(p−1) 条消息、每条 n/p 字（n 为每处理器量时带宽项才是 2(p−1)/p·n·β）。
+经原文逐行核对：
+
+- Thakur/Rabenseifner/Gropp 2005 [S38] §4.1：「If n is the total amount of data to be gathered on each
+  process, then at every step each process sends and receives n/p amount of data」——n 为每进程数据量；
+  §4.5：Rabenseifner allreduce T = 2lg p·α + 2(p−1)/p·nβ + (p−1)/p·nγ（含本地归约项 γ）。
+- Patarasuk–Yuan 2009 [S39] §2.1/§2.2、Lemma 4/5、Theorem 1：每进程持 X 项（msize = X·itsize 为每进程量），
+  下界为「至少一个进程须通信 ⌈2(N−1)/N·X⌉·itsize 字节」，环形达到（带宽最优）。
+
+结论：n = 每个处理器持有的数据量（MPI 缓冲/结果大小）。8.5 正文与练习 8-5 已修正
+（新答案 323/209/128/14 μs；延迟差 2(p−1−log₂p)α 为与 n 无关的常数）。
+S38 状态 excerpt→archived（Wayback 快照取得作者页全文，2025-01-04 capture，见 sources.js 镜像）；S39 全文复核。
+
+### 9.2 原文获取尝试
+
+- S38 Thakur 2005：作者页 403 → 同一作者页 URL 的 Wayback Machine 快照取得全文；逐行核对
+  §4.1（环形 allgather）、§4.1.1（递归加倍；非 2 的幂 p 的补齐处理）、§4.5（Rabenseifner allreduce 与 γ 项）。
+- S37 Valiant 1990：本轮再尝试未成（ACM 订阅；Wayback 无该 PDF；CiteSeerX 返回 HTML；检索未见可访问全文）。
+  维持 excerpt；公式继续以 Wikipedia/Springer/Semantic Scholar 交叉印证（与第 1 轮一致）。
+- S39 Patarasuk–Yuan：全文下载并逐行核对相关章节（§2.1/2.2、Lemma 3/4/5、Theorem 1）。
+
+### 9.3 算法结构核对（图 8-2/8-3 的实现依据）
+
+- 环形：RS p−1 轮（P_i 把块 (i−r) mod p 的部分和发 P_{i+1}，首达时并入接收方自身贡献）
+  + AG p−1 轮（P_i 转发块 (i+1−t) mod p 的完整块）。追踪构造器 28 项断言（p=2/4/8）全过：
+  RS 后 P_i 持块 (i+1) mod p 完整和；AG 后人人持全部块；每轮 p 条消息、总成本公式吻合。
+- 递归加倍 = 递归减半 RS（轮 k 交换 n/2^{k+1} 字、第 k 位为 0 的一方留低半区；RS 后 P_i 持 1 块，
+  块号为 i 的位反转置换——经断言验证）+ 递归加倍 AG（轮 k 交换全部已持有完整块并取并集）。
+
+### 9.4 教学新资料（9.5 节）核实
+
+- CMU 15-852 Spring 2026 课程页 https://www.cs.cmu.edu/~guyb/paralg（2026-12-30 实测 200；新增来源 S45）；
+- CMU 15-418/618 Spring 2026 http://www.cs.cmu.edu/~418（实测 200；S6 venue/note 更新）；
+- MIT 6.5060 Algorithm Engineering（Fall 2026，J. Shun）见于检索结果，但目录页 student.mit.edu
+  未能复现 200（实测连接失败），按「核实不了的宁可不写」未写入。
+
+### 9.5 计数与术语
+
+- 术语新增：归约分散（reduce-scatter）、全收集（allgather）（第 8 章）→ 74 条。
+- 来源 44 → 45（S45）。
