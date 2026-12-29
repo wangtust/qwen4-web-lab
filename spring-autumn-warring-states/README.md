@@ -14,14 +14,14 @@ python3 -m http.server 8799
 # 浏览器访问 http://127.0.0.1:8799/
 ```
 
-## 内容地图（十一卷）
+## 内容地图（十二卷）
 
 | 卷 | 页面 | 主题 |
 |---|---|---|
-| 首页 | `index.html` | 时代盘（前770—前221 可拖动）、十门导航、三条线索、实物与不确定性示范 |
+| 首页 | `index.html` | 时代盘（前770—前221 可拖动）、十一门导航、三条线索、实物与不确定性示范 |
 | 一 | `pages/timeline.html` | 大事编年（可筛选：时代／门类）、年代学体例 |
 | 二 | `pages/dongzhou.html` | 东周与王室的坠落：东迁、繻葛、借王名、周分裂与两亡 |
-| 三 | `pages/hegemons.html` | 春秋五霸的六种名单与霸主机制 |
+| 三 | `pages/hegemons.html` | 春秋五霸的六种名单、霸主机制与霸权战争比较（城濮·邲·桂陵·马陵） |
 | 四 | `pages/states.html` | 战国七雄卡片＋分时段疆域示意地图（前403／前300／前233） |
 | 五 | `pages/reforms.html` | 六国变法接力与比较表 |
 | 六 | `pages/diplomacy.html` | 合纵连横、帛书年代重写、外交互动事件表、远交近攻 |
@@ -29,7 +29,8 @@ python3 -m http.server 8799
 | 八 | `pages/schools.html` | 诸子十家概览、焦点比较、学派与变法对应、稷下学宫 |
 | 九 | `pages/ritual-economy.html` | 井田、初税亩、刑书刑鼎、列鼎、铁牛、刀布圜金与城市 |
 | 十 | `pages/unification.html` | 秦灭六国顺序、帝制郡县书同文度量衡、代价与秦制遗产 |
-| 十一 | `pages/sources.html` | 传世／出土文献、考古、年代学层级、存疑清单、书目 |
+| 十一 | `pages/ministers.html` | 名臣列传：管仲、晏婴、子产、乐毅、廉颇蔺相如、春申君 |
+| 十二 | `pages/sources.html` | 传世／出土文献、考古、年代学层级、存疑清单、书目 |
 
 ## 设计说明
 
@@ -52,7 +53,7 @@ python3 -m http.server 8799
 ```
 spring-autumn-warring-states/
 ├── index.html              # 首页
-├── pages/                  # 十一卷内容页
+├── pages/                  # 十二卷内容页
 ├── assets/
 │   ├── css/style.css       # 设计系统
 │   ├── js/main.js          # 交互
