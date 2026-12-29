@@ -10,6 +10,10 @@ Checks (task §6):
   6. JS files parse (node --check, if node available)
   7. search index covers all papers
   8. curves manifest files exist
+  9. no literal ** in generated HTML outside <pre>/<code> (regression guard for
+     the round-1 md_in_html fix: unparsed markdown emphasis must not reappear)
+ 10. reading-status badges on paper pages match the data (deep-list.json
+     overrides papers.json reading_status; draft = body exists but not deep)
 
 Usage: python3 website/scripts/verify.py
 Exit code 0 = all pass.
@@ -142,6 +146,46 @@ def main():
         for m in man:
             if not (W / "data" / "curves" / m["file"]).exists():
                 err(f"manifest references missing file {m['file']}")
+
+    # 9. literal ** in generated HTML (round-1 regression guard).
+    #    ** inside <pre>/<code> is legitimate content; anywhere else it means
+    #    markdown emphasis failed to parse (e.g. site-math div without markdown="1").
+    for h in htmls:
+        txt = h.read_text(encoding="utf-8")
+        prose = re.sub(r"<pre.*?</pre>", "", txt, flags=re.S)
+        prose = re.sub(r"<code.*?</code>", "", prose, flags=re.S)
+        if "**" in prose:
+            err(f"{h.name}: literal ** in generated HTML (unparsed markdown emphasis)")
+
+    # 10. reading-status badges must match the data: build.py derives the page
+    #     status from deep-list.json (override) + papers.json + content presence;
+    #     templates/paper.html renders it. A stale deep-list.json once made all
+    #     55 pages claim 本站已深读 while papers.json said pending — do not regress.
+    deep_ids = set()
+    dl = W / "data" / "deep-list.json"
+    known_ids = {p["id"] for p in papers}
+    if dl.exists():
+        for x in json.loads(dl.read_text(encoding="utf-8")):
+            if x not in known_ids:
+                err(f"deep-list.json references unknown paper id: {x}")
+            else:
+                deep_ids.add(x)
+    badge_re = re.compile(r'<div class="badges">(.*?)</div>', re.S)
+    for p in papers:
+        if p["id"] in deep_ids or p["reading_status"] == "deep":
+            expect = "本站已深读"
+        elif p["reading_status"] == "targeted":
+            expect = "关键主张已定点核对"
+        elif (W / "content" / f"paper-{p['id']}.md").exists():
+            expect = "初稿"
+        else:
+            expect = "正文撰写中"
+        page = PAGES / f"paper-{p['id']}.html"
+        if not page.exists():
+            continue  # reported by check 1
+        m = badge_re.search(page.read_text(encoding="utf-8"))
+        if not m or expect not in m.group(1):
+            err(f"{page.name}: badge mismatch (expected {expect!r})")
 
     # report
     print(f"checked {len(pdfs)} PDFs vs {len(pages)} pages; {n_checked} local links; {len(htmls)} html files")

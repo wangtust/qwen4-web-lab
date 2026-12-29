@@ -52,7 +52,7 @@
 | 竞争机制 | Qin | 有竞争→延迟；无竞争→立即学会 |
 | 隐式推理 | Wang | 组合/比较都 grok；OOD 命运分裂 |
 | ICL 涌现 | He | 技能组合涌现伴随 grokking 式延迟 |
-| LLM 预训练 | ICLR2026 | 记忆化 vs 下游起飞滞后（细节待深读） |
+| LLM 预训练 | ICLR2026 | 记忆化 vs 下游起飞滞后（本站已深读：局部异步 grokking + 路由通路监控） |
 | 复制能力 | NAACL2025 | grokking 形态；induction head 分层形成 |
 | sparse parity | Bhattamishra | robust grok；架构差异 |
 | diffusion k-parity | PMLR2026 | **不 grok**（目标函数效应） |
@@ -62,7 +62,7 @@
 ## <span class="sec-no">§4</span>反例、边界与开放问题
 
 - **最强反例**：PMLR2026——同一任务（k-parity）、换目标函数（masked diffusion）现象消失。说明 grokking 不是任务的内在属性，而是「任务×目标函数×优化器」的联合属性。
-- **预印本风险**：ResSquare 离散对数论文未经同行评审；ICLR2026 论文线上标题与本地 PDF 措辞略异（已记录）。本站对其结论降级处理。
+- **预印本风险**：ResSquare 离散对数论文未经同行评审；ICLR2026 论文线上标题与本地 PDF 措辞略异（已记录）——该文已核验为 ICLR 2026 Poster（OpenReview blfwRondjY），本站已完成全文深读，早期「结论降级处理」相应解除，但「首个」主张仍按设定定义理解（见深读页）。
 - **开放问题**：(1) 变长**输出**（seq2seq 生成）的受控 grokking 实验仍是空白（README 补采说明也指出）；(2) 预训练 grokking 与算法任务 grokking 是否同一机制（判据、指标、干预都未打通）；(3) 非神经网络 grokking 是否共享「记忆/泛化两解竞争」结构，还是纯核方法现象。
 
 ## <span class="sec-no">§5</span>深入阅读顺序

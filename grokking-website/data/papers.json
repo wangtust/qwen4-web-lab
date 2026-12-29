@@ -459,7 +459,7 @@
    "model": "transformer",
    "difficulty": 3,
    "editor_note": "从损失景观提前预测 grokking：景观几何统计量在 grok 前很久已可分",
-   "reading_status": "pending",
+   "reading_status": "deep",
    "verified": "2026-12-24",
    "title": "Predicting Grokking Long Before it Happens: A look into the loss landscape of models which grok",
    "authors": [
@@ -1695,7 +1695,7 @@
    "model": "llm",
    "difficulty": 2,
    "editor_note": "真实 LLM 预训练中的 grokking：记忆化完成 vs 下游泛化起飞的滞后；无测试集监控",
-   "reading_status": "pending",
+   "reading_status": "deep",
    "verified": "2026-12-24",
    "title": "Grokking in Pretraining? Monitor LLM's Memorization-to-Generalization Without Test",
    "authors": [

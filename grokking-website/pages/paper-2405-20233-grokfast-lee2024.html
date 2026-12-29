@@ -63,7 +63,7 @@
 
 <div class="badges">
   
-  <span class="badge b-teal">本站已深读</span>
+  <span class="badge">初稿</span>
   
   <a class="badge b-train" href="../pages/topic-observe.html" style="text-decoration:none">怎样提前观察和加速</a>
   
@@ -93,14 +93,66 @@
 <p><strong>空缺</strong>：grokking 研究多解释现象；首尔国立大学这篇论文把<strong>延迟本身</strong>当工程问题：能否加速？方法极简——把参数在训练迭代上的轨迹视作<strong>时间随机信号</strong>做谱分解：快变分量 ↔ 过拟合、慢变分量 ↔ 泛化；只放大慢变分量（几行代码）加速 grokking <strong>超过 ×50</strong>（headline ×50.49；EMA 变体 ×43.84），覆盖图像/语言/图任务（<span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=1">p.1</a></span> 摘要、Fig.1/2）。代码 github.com/ironjr/grokfast。</p>
 <p><strong>形式化</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=2">p.2</a></span>）：更新序列 $u(t)$ 的离散时间傅里叶变换 $U(\omega)$ 给出谱表示；一阶优化器 $u(g(t),t)$ 的几乎一致选择（Adam 系）落入该记号；学习率/动量等超参亦可纳入（<span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=2">p.2</a></span>）。实现含<strong>窗宽 $w$ 的滑动平均</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=3">p.3</a></span>）与指数滑动平均对照（<span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=8">p.8</a></span>）。</p>
 <p><strong>首个演示</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=4">p.4</a></span>）：Power 首次报告 grokking 的算法数据集——$x\cdot y \bmod 97$、50% 数据（<span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=2">p.2</a></span> 图题）；×50.49 加速见 Fig.2（<span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=2">p.2</a></span>）；另一设定下「快速饱和后还需 ×97.3 倍迭代」的基线对比见 <span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=4">p.4</a></span>。</p>
-<h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
+<h3 id="sec-2">实验设置速览（均核自原文）</h3>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>设定</th>
+<th>出处</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主任务</td>
+<td>$x\cdot y\bmod 97$ 模乘（Power 数据集约定），50% 数据训练</td>
+<td><span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=2">p.2</a></span> Fig.2a 图题</td>
+</tr>
+<tr>
+<td>主模型</td>
+<td>2 层 decoder-only Transformer（约 423k 参数）</td>
+<td><span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=4">p.4</a></span>、<span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=17">p.17</a></span></td>
+</tr>
+<tr>
+<td>基线延迟</td>
+<td>验证准确率饱和滞后训练准确率饱和 ×97.3 倍迭代</td>
+<td><span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=4">p.4</a></span></td>
+</tr>
+<tr>
+<td>MA 滤波（Algorithm 1）</td>
+<td>窗宽 $w=100$、增益 $\lambda=5$（网格搜索 $\lambda\in\{1,2,5,10\}$、$w\in\{2,5,10,20,50,100,200\}$）；wd=0.01</td>
+<td><span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=4">p.4</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=5">p.5</a></span></td>
+</tr>
+<tr>
+<td>EMA 滤波（Algorithm 2）</td>
+<td>$\alpha=0.98$、$\lambda=2.0$、wd=0.005（Fig.8a/8b）</td>
+<td><span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=6">p.6</a></span></td>
+</tr>
+<tr>
+<td>定量对比（Table 3）</td>
+<td>95% 验证准确率所需迭代：基线 39890 → MA 790（×50.49↓）/ EMA 910（×43.84↓）；wall-clock：5984s → 292s（×20.49↓）/ 137s（×43.79↓）；VRAM：290 → 458 / 294 MB；单步延迟：0.15 → 0.37 / 0.15 s</td>
+<td><span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=17">p.17</a></span></td>
+</tr>
+<tr>
+<td>其他任务</td>
+<td>MNIST（3 层 ReLU-MLP，$\alpha=0.8$、$\lambda=0.1$、wd=2.0，×22.0↓，最终准确率 89.8%→91.2%）；QM9（G-CNN，最小验证损失 0.00659→0.00348）；IMDb（LSTM，$\alpha=0.9$、$\lambda=1.0$、wd=0.01）</td>
+<td><span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=7">p.7</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=8">p.8</a></span>、Table 4–6</td>
+</tr>
+<tr>
+<td>硬件</td>
+<td>单卡 GTX 1080 Ti（Table 3–6 同机实测）</td>
+<td><span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=17">p.17</a></span></td>
+</tr>
+</tbody>
+</table>
+<h2 id="sec-3"><span class="sec-no">§2</span>原理与推导</h2>
 <p><strong>信号视角</strong>：记忆更新逐样本、不重复 → 参数轨迹在样本间跳动 → 高频；泛化更新跨样本平均 → 缓慢一致漂移 → 低频。GrokFast = 对梯度序列做低通增强（放大低频分量）。</p>
 <div class="site-math">
 <p><span class="math-kind">本站补充推导 · 16 点手算：谱分离</span>
 取 $t=0..15$ 的合成更新信号 $u(t) = 0.5\cos(2\pi\cdot 8 t/16) + 1.0\cdot(t/15)$：第一项是逐样本噪声（高频，$\omega=\pi$），第二项是结构漂移（低频，$\omega\approx 0$）。16 点 DFT：$|U(8)|\approx 4$（高频峰）、$|U(0)|\approx 8$（低频/直流峰）、其余 $\approx 0$。只保留 $|U(\omega)|$ 中 $\omega &lt; 2$ 的分量并乘 50 重建：重建信号 ≈ $50\times$ 漂移线——噪声被压到 $&lt;0.1$。把「重建信号」当更新方向，即 GrokFast 的极简版；×50 的加速倍数对应「结构方向的有效学习率被放大、噪声方向被抑制」的比值。</p>
 </div>
 <p><strong>与 wd/GrokFast 之外的油门区别</strong>：wd 改变解的选择压力（去哪）；GrokFast 改变路径信噪比（多快走）；无 wd 时仍加速（GROKFAST-MA ×13.57，Fig.7，<span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=5">p.5</a></span>；GROKFAST-EMA 的 wd=0 设定见 Fig.8c/8d，<span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=6">p.6</a></span>）支持独立性。</p>
-<h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
+<h2 id="sec-4"><span class="sec-no">§3</span>证据与复现</h2>
 <ul>
 <li><strong>加速倍数</strong>：×50.49 = GROKFAST-MA（滑动平均滤波，wd=0.01，Fig.2/7，<span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=2">p.2</a></span>、<span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=5">p.5</a></span>）；×43.84 = GROKFAST（EMA 低内存滤波，wd=0.005，Fig.8a/8b，<span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=6">p.6</a></span>；Table 3 亦引，<span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=17">p.17</a></span>）；无 wd 的 GROKFAST-MA 仅 ×13.57（Fig.7，<span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=5">p.5</a></span>）——wd 与谱滤波有协同效应；</li>
 <li><strong>跨任务</strong>：算法数据/图像/语言/图（<span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=1">p.1</a></span>、<span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=2">p.2</a></span>）；</li>
@@ -108,13 +160,13 @@
 <li><strong>实现成本</strong>：few lines of code 叠加在 Adam 上（<span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=1">p.1</a></span>）；</li>
 <li><strong>原文未报告</strong>：放大倍数敏感性的完整扫描汇总；窗宽 $w$ 的消融细节在附录。</li>
 </ul>
-<h2 id="sec-4"><span class="sec-no">§4</span>结论与局限</h2>
+<h2 id="sec-5"><span class="sec-no">§4</span>结论与局限</h2>
 <p><strong>结论</strong>：<span class="badge b-teal">原文实验</span>：慢梯度放大是普适油门；延迟部分源于快慢分量信噪比，可工程化改善。</p>
 <p><strong>适用条件</strong>：加速不改变「两解竞争」结构（与 Varma/Nanda 相容）；对已脱离平台期的模型无意义；窗宽/放大超参需调；谱估计需要训练中段窗口（早期估计噪声大）。</p>
-<h3 id="sec-5">自测题</h3>
+<h3 id="sec-6">自测题</h3>
 <p><strong>问</strong>：GrokFast 与「直接加大 weight decay」都能加快 grokking，机制上有何不同？
 <strong>答</strong>：wd 改变解的选择压力（偏好低范数=高效电路，Varma 框架）；GrokFast 改变优化路径信噪比（放大结构方向漂移、抑制逐样本噪声），不改变解的偏好排序。二者可叠加。无 wd 时仍加速（GROKFAST-MA ×13.57，Fig.7）支持后者独立性。</p>
-<h2 id="sec-6"><span class="sec-no">§5</span>论文关系</h2>
+<h2 id="sec-7"><span class="sec-no">§5</span>论文关系</h2>
 <p><strong>明确引用</strong>：引用 Power et al.（首个演示任务即其 $x\cdot y \bmod 97$）、Adam/AdamW 系、Huang et al. 2402.15175（参考文献互引，<span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=11">p.11</a></span>）；被后续加速工作并列讨论。</p>
 <p><strong>编辑归类</strong>：「怎样提前观察和加速」专题的<strong>干预型</strong>代表（与 Park KA 表示、DeMoss 谱熵正则、wd 调度并列）；谱分解视角为「提前观察」提供新度量候选（低频能量占比作实时进度指标——原文未做此声明，属本站编辑归类提出的延伸）。</p>
     
@@ -171,11 +223,12 @@
   <aside class="toc" aria-label="本页目录">
     <div class="toc-title">本页目录</div>
     <a class="" href="#sec-1">§1研究问题与贡献</a>
-<a class="" href="#sec-2">§2原理与推导</a>
-<a class="" href="#sec-3">§3证据与复现</a>
-<a class="" href="#sec-4">§4结论与局限</a>
-<a class="l3" href="#sec-5">自测题</a>
-<a class="" href="#sec-6">§5论文关系</a>
+<a class="l3" href="#sec-2">实验设置速览（均核自原文）</a>
+<a class="" href="#sec-3">§2原理与推导</a>
+<a class="" href="#sec-4">§3证据与复现</a>
+<a class="" href="#sec-5">§4结论与局限</a>
+<a class="l3" href="#sec-6">自测题</a>
+<a class="" href="#sec-7">§5论文关系</a>
     
     <div class="toc-title" style="margin-top:1.2rem">相关交互实验</div>
     

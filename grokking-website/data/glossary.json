@@ -259,6 +259,15 @@
   ]
  },
  {
+  "slug": "grokfast-variants",
+  "term": "GROKFAST-MA vs GROKFAST(EMA)：两种滤波变体",
+  "en": "GrokFast-MA (windowed moving average) vs GrokFast-EMA (exponential moving average)",
+  "def": "GrokFast 的两种滤波实现，引用加速数字时最易混淆。GROKFAST-MA（Algorithm 1）：对更新序列做窗宽 w 的窗口移动平均低通（增益 λ），需存 w 倍历史梯度——w=100 时 VRAM 290→458MB、单步时间 ×2.4（1080 Ti），难以用于大模型；headline ×50.49（模乘、wd=0.01，790 步 vs 基线 39890，Table 3）属此变体，无 wd 时 ×13.57。GROKFAST-EMA（Algorithm 2，官方命名「GROKFAST-EMA (GROKFAST)」）：指数移动平均 h(t)=λαᵗ(1−α)，附加内存仅一个模型大（较 MA 省约 ×50）；α=0.98、λ=2.0、wd=0.005 时 ×43.84（910 步，wall-clock ×43.79↓、单步延迟不变）。即：headline ×50.49 来自 MA 变体，而官方名为 GROKFAST 的算法是 EMA 变体（×43.84）。",
+  "papers": [
+   "2405-20233-grokfast-lee2024"
+  ]
+ },
+ {
   "slug": "passuntil",
   "term": "PassUntil（无穷分辨率评估）",
   "en": "PassUntil",
@@ -374,7 +383,7 @@
   "slug": "delayed-generalization-llm",
   "term": "预训练中的记忆化→泛化滞后",
   "en": "memorization-to-generalization lag in pretraining",
-  "def": "真实 LLM 预训练中的对应物：语言建模损失早已很低（记忆化完成），下游任务指标很久之后才起飞。ICLR 2026 论文声称首个系统研究，并提出无需测试集的监控指标；NAACL 2025 在复制能力上观察到 grokking 形态。",
+  "def": "真实 LLM 预训练中的对应物：语言建模损失早已很低（记忆化完成），下游任务指标很久之后才起飞。ICLR 2026 论文（OLMoE 7B MoE）验证其存在，但形态是局部且异步的——数据组异步记忆化、延迟随数据难度缩放；其两个 MoE 路由通路度量（样本间编辑距离、跨层一致性）与下游准确率相关 R²≈0.89–0.91，可作无测试监控（相关验证仅覆盖准确率上升段）。NAACL 2025 在复制能力上观察到 grokking 形态。",
   "papers": [
    "iclr2026-grokking-in-pretraining",
    "naacl2025-lm-grok-to-copy"

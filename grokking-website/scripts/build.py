@@ -190,6 +190,10 @@ def main():
         has_body = (CONTENT / f"paper-{p['id']}.md").exists()
         if p["id"] in deep_ids or p["reading_status"] == "deep":
             q["reading_status"] = "deep"
+        elif p["reading_status"] == "targeted":
+            # keep 定点核对 status; only deep-list/deep override or the
+            # draft/pending fallback below may change it
+            q["reading_status"] = "targeted"
         elif has_body:
             q["reading_status"] = "draft"
         else:

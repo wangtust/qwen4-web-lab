@@ -552,25 +552,39 @@
  ],
  "2405-20233-grokfast-lee2024": [
   {
-   "claim": "更新序列的 DTFT 谱表示 U(ω)；窗宽 w 滑动平均实现",
+   "claim": "更新序列的 DTFT 谱表示 U(ω)；Algorithm 1＝窗宽 w 的滑动平均 MA 滤波（h(t)=λ/w）",
    "where": "§2/§3",
    "evidence": "理论证明",
    "badge_class": "b-plum",
    "page": 2
   },
   {
-   "claim": "首个演示：x·y mod 97、50% 数据；×50.49 加速（Fig.2）",
-   "where": "§4/§5 + Fig.2",
+   "claim": "首个演示：x·y mod 97、50% 数据；×50.49 加速＝MA+wd=0.01（Fig.2a 图题/曲线）",
+   "where": "§2.2/Fig.2a",
    "evidence": "原文实验",
    "badge_class": "b-teal",
    "page": 2
   },
   {
-   "claim": "无 wd 变体 ×43.84；EMA 对照讨论",
-   "where": "附录/§8",
+   "claim": "GROKFAST-EMA（Algorithm 2，官方命名 GROKFAST-EMA (GROKFAST)）：α=0.98、λ=2.0、wd=0.005 → ×43.84；无 wd 的 MA 仅 ×13.57",
+   "where": "§3/Fig.7-8",
    "evidence": "原文实验",
    "badge_class": "b-teal",
-   "page": 8
+   "page": 6
+  },
+  {
+   "claim": "MA 成本：需存 w 倍历史梯度（w=100 → VRAM 290→458MB、单步 ×2.4）；EMA 附加内存仅模型大小（较 MA 省约 ×50）",
+   "where": "§2.4/§3",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 5
+  },
+  {
+   "claim": "Table 3：基线 39890 迭代 → MA 790（×50.49↓）/ EMA 910（×43.84↓）；wall-clock ×20.49↓ / ×43.79↓；单卡 GTX 1080 Ti 实测",
+   "where": "Table 3/附录",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 17
   }
  ],
  "2302-03025-toy-model-universality-chughtai": [
@@ -892,25 +906,67 @@
  ],
  "2306-13253-predicting-grokking-loss-landscape": [
   {
-   "claim": "SGD 临界控制参数 = 学习率与 batch size 的比率（非 batch 单独）",
-   "where": "§2",
-   "evidence": "原文实验",
-   "badge_class": "b-teal",
+   "claim": "引用：SGD 临界控制参数是 lr/batch 比率（Jastrzębski et al. 2018，非本文实验）",
+   "where": "§1",
+   "evidence": "引用前人工作",
+   "badge_class": "b-train",
    "page": 2
   },
   {
-   "claim": "三时刻定义 t1/t2/t3（首>0%、首 100%、transition）",
-   "where": "§2",
-   "evidence": "原文实验",
-   "badge_class": "b-teal",
+   "claim": "四时刻 t1–t4（训练首>0%/首100%；验证首>0%/首100%）；延迟 t4−t2 命名 grokking",
+   "where": "§2.3",
+   "evidence": "原文定义",
+   "badge_class": "b-train",
    "page": 2
   },
   {
-   "claim": "Parseval 去尺度后比较早期曲线形状",
-   "where": "§4",
+   "claim": "示例：r=0.5 训 10k 步，t2<300 步而 t4≈7k 步；不 grok 操作协议＝训 t4(r)+1k 步仍不泛化即停",
+   "where": "§2.3/§A.2",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 3
+  },
+  {
+   "claim": "幂律 t4(r)=a·r^(−γ)+b：模加 (γ,a,b)=(7.73, 1.09×10¹⁵, 1442.63)；S5 乘法 (1.18, 1.85×10⁶, 0.0)",
+   "where": "§A.3",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 11
+  },
+  {
+   "claim": "Hjorth activity=谱能量 m0=∫L²dt（Parseval）；mobility/complexity≈梯度范数/Hessian 谱信号能量（脚注 2）",
+   "where": "§3",
+   "evidence": "理论证明",
+   "badge_class": "b-plum",
+   "page": 3
+  },
+  {
+   "claim": "Fig.2/8/9：lr×wd 网格上，前 400 步谱能量热图与 10k 步验证准确率热图相似（r=0.4–0.9）；泛化最好在小 lr 小 wd",
+   "where": "§3/Fig.2,8,9",
    "evidence": "原文实验",
    "badge_class": "b-teal",
    "page": 4
+  },
+  {
+   "claim": "filter 归一化 1D 景观投影（Li et al. 2018）：S5 有两个训练损失极小点，仅一个同时极小化验证损失",
+   "where": "§4/Fig.3",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 5
+  },
+  {
+   "claim": "Hessian 轨迹无显著负曲率、slingshot 点 λmin 转负；参数方差 >98% 在前 2 个 PCA 模态；多数时间 lazy 区",
+   "where": "§4/§6/附录B",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 5
+  },
+  {
+   "claim": "记忆相＝受扰动景观，与理解相间以「坏解的受扰动谷」相隔；数据越少 SGD 推进越慢→延迟",
+   "where": "§6",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 7
   }
  ],
  "2301-02679-grokking-modular-arithmetic-gromov": [
@@ -1126,18 +1182,53 @@
  ],
  "iclr2026-grokking-in-pretraining": [
   {
-   "claim": "近单遍预训练：记忆化完成 vs 下游起飞滞后；多基准下游",
-   "where": "摘要",
-   "evidence": "原文实验",
-   "badge_class": "b-teal",
-   "page": 1
+   "claim": "记忆化判据：ℓi(θt)≤ε 且 |ℓi(θt)−ℓi(θT)|≤δ（δ=0.05；ε 逐域，累计记忆比例 20–25%）",
+   "where": "§3.1/附录B.1",
+   "evidence": "原文定义",
+   "badge_class": "b-train",
+   "page": 4
   },
   {
-   "claim": "无测试集监控指标（label-free）",
-   "where": "标题/摘要",
+   "claim": "局部异步 grokking：数据组在不同步记忆化、滞后泛化；数学/代码跃升需更多记忆化样本；延迟随难度缩放",
+   "where": "§3.2/Fig.1-2",
    "evidence": "原文实验",
    "badge_class": "b-teal",
-   "page": 1
+   "page": 5
+  },
+  {
+   "claim": "通路编辑距离：记忆化时上升、记忆完成后下降；浅层降幅最大、末层记忆后回升",
+   "where": "§4.1/Fig.4-5",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 7
+  },
+  {
+   "claim": "度量 vs 下游准确率：R²=0.9092（距离）/0.8909（一致性）；训练损失仅 0.4130、验证损失 0.3309",
+   "where": "§4.3/Fig.7/Table 1",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 9
+  },
+  {
+   "claim": "定理 4.1：超额风险方差项 ∝ 路由核有效维数 Tr(H*(H*+λI)⁻¹)；C.4 合成实验验证编辑距离与有效维数强正相关",
+   "where": "§4.4/附录C",
+   "evidence": "理论证明",
+   "badge_class": "b-plum",
+   "page": 9
+  },
+  {
+   "claim": "排除全局效应：跨域距离不降（E.4）；路由熵 vs 编辑距离 r=0.24（~6% 方差，E.5）；nanoMoE 55M 从零训练复现同结论（E.6）",
+   "where": "§5/附录E",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 10
+  },
+  {
+   "claim": "口径注意：相关分析只取下游准确率开始持续上升后的 checkpoint；度量无测试但验证依赖 LoRA+基准离线评估",
+   "where": "§4.3/附录B",
+   "evidence": "编辑归类",
+   "badge_class": "b-train",
+   "page": 9
   }
  ],
  "acl2023-simplicity-bias-sparse-boolean-parity": [

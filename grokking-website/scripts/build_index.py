@@ -214,7 +214,8 @@ NON_ARXIV = {
 # reading status: deep = 本站已全文/主体深读；targeted = 关键主张已定点核对；pending = 待深读
 READ_STATUS = {
  "2201-02177": "deep", "2301-05217": "deep", "2306-17844": "deep",
- "2402-15555": "targeted", "2405-15071": "targeted", "survey": "deep",
+ "2306-13253": "deep", "iclr2026": "deep", "survey": "deep",
+ "2402-15555": "targeted", "2405-15071": "targeted",
 }
 
 CODE_URLS = {

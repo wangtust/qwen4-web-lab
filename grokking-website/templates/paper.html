@@ -17,6 +17,7 @@
   {% if paper.is_survey %}<span class="badge b-plum">综述</span>{% endif %}
   {% if paper.reading_status == 'deep' %}<span class="badge b-teal">本站已深读</span>
   {% elif paper.reading_status == 'targeted' %}<span class="badge b-teal">关键主张已定点核对</span>
+  {% elif paper.reading_status == 'draft' %}<span class="badge">初稿</span>
   {% else %}<span class="badge">正文撰写中</span>{% endif %}
   {% for t in paper.topics %}{% if t != 'readings' %}<a class="badge b-train" href="{{ rel }}pages/topic-{{ t }}.html" style="text-decoration:none">{{ topic_titles[t] }}</a>{% endif %}{% endfor %}
   {% if 'readings' in paper.topics %}<span class="badge b-solid-test">两篇深读之一</span>{% endif %}

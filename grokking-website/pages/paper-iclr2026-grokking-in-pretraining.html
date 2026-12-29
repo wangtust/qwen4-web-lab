@@ -90,30 +90,105 @@
     </div>
     
     <h2 id="sec-1"><span class="sec-no">§1</span>研究问题与贡献</h2>
-<p><strong>空缺</strong>：grokking 研究几乎全在算法数据集的小模型多 epoch 训练；<strong>真实 LLM 预训练</strong>（近单遍、跨域大规模语料）中记忆化与下游泛化的关系未被系统研究。UMD/MBZUAI 的 ICLR 2026 论文自称<strong>首个</strong>该设定研究：LLM 何时记忆化训练数据、下游泛化何时开始改善、两者滞后（lag）意味着什么；下游覆盖数学/常识推理/代码生成等多基准（<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=1">p.1</a></span> 摘要）。并提出<strong>无测试集</strong>（label-free）的监控指标（标题承诺「without Test」）。</p>
-<p><strong>设定差异</strong>（<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=1">p.1</a></span>）：与「小模型在算法数据上数千 epoch」的既有研究不同——近单遍预训练、跨域语料、多基准下游评估；判据更间接（正落入 PassUntil/Gu 警告的度量敏感区，阅读结论须核对判据定义）。</p>
-<h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
-<p><strong>滞后 = 工业级延迟泛化</strong>：语言建模损失早已很低（记忆化完成）而下游指标长期不动 → 与算法任务的「平台期」同构；无测试监控 = 用训练侧信号（记忆度指标，如训练样本拟合速度/损失曲线形态）预测下游起飞时刻。</p>
+<p><strong>空缺</strong>：grokking 研究几乎全在「小模型 + 算法数据 + 数千 epoch」设定下进行；<strong>真实 LLM 预训练</strong>（近单遍、跨域大规模语料）中「何时记忆化、下游泛化何时起飞、两者滞后意味着什么」未被系统研究。UMD（Ziyue Li、Chenrui Fan）与 MBZUAI（Tianyi Zhou）的这篇 ICLR 2026 论文自称<strong>首个</strong>该设定的研究（<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=1">p.1</a></span> 摘要）——注意其「首个」有设定限定：作者自己承认 Lv et al. 2025（本站 NAACL2025「复制任务 grokking」条目）已在 162M 模型、40B token 的预训练式设定下研究过 grokking，但「规模、数据集与任务简单度仍远离真实场景」（<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=3">p.3</a></span>）。</p>
+<p><strong>研究对象</strong>：OLMoE——7B 参数的开源 MoE LLM，其完整预训练 checkpoint 序列公开（作者称这是研究预训练动态的稀缺资源，<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=10">p.10</a></span>）。从预训练轨迹<strong>等距抽 10 个 checkpoint</strong>（约 5k–1100k 步），记忆化用预训练语料探测、泛化用四域基准评估（<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=4">p.4</a></span>）。</p>
+<p><strong>三项贡献</strong>（<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=2">p.2</a></span>）：
+1. 首次验证 grokking 出现在真实预训练的 MoE LLM 中，但是<strong>局部且异步</strong>的：不同数据组在不同步记忆化、以不同步数泛化——不同于既有工作的「全局同步 grokking」；
+2. 用 MoE <strong>路由通路</strong>（pathway，逐层专家选择序列）的 dynamics 解释记忆→泛化转变：通路从「随机、跨层不平滑、逐样本特异」演化为「结构化、跨样本可迁移」，并给出一层 MoE 的泛化界理论联系；
+3. 提出两个<strong>只用训练数据</strong>的复杂度度量，与下游基准准确率强相关——提供「无微调、无基准评估」的近零成本泛化监控（标题承诺的「without Test」）。</p>
+<h3 id="sec-2">实验设置速览（均核自原文）</h3>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>设定</th>
+<th>出处</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模型</td>
+<td>OLMoE 7B MoE，公开预训练 checkpoint；等距 10 个（约 5k–1100k 步）</td>
+<td><span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=2">p.2</a></span>、<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=4">p.4</a></span></td>
+</tr>
+<tr>
+<td>四域</td>
+<td>数学 / 代码 / 常识推理 / 领域专用（有机化学→MMLU「大学化学」）</td>
+<td><span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=14">p.14</a></span></td>
+</tr>
+<tr>
+<td>数据</td>
+<td>每域 10k 预训练样本 + 10k 测试样本；Min-K%++ 成员推断剔除污染风险最高的前 10% 测试样本</td>
+<td><span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=4">p.4</a></span>、<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=15">p.15</a></span></td>
+</tr>
+<tr>
+<td>记忆化判据</td>
+<td>$\ell_i(\theta_t)\le\varepsilon$ 且 $\lvert\ell_i(\theta_t)-\ell_i(\theta_T)\rvert\le\delta$ 对一切 $t\ge t_i^*$；$\delta=0.05$，$\varepsilon$ 逐域调至累计记忆比例 20–25%</td>
+<td><span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=4">p.4</a></span>、<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=15">p.15</a></span></td>
+</tr>
+<tr>
+<td>泛化判据</td>
+<td>先 LoRA 轻量指令微调（rank 32、3 epoch、仅 q/k/v 投影）再跑基准；代码任务以单元测试判对错</td>
+<td><span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=4">p.4</a></span>、<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=14">p.14</a></span>–<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=15">p.15</a></span></td>
+</tr>
+<tr>
+<td>基准</td>
+<td>DARTH-Math pool、HumanEval+、commonsense QA、MMLU college chemistry</td>
+<td><span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=14">p.14</a></span></td>
+</tr>
+<tr>
+<td>训练-测试配对</td>
+<td>SentenceTransformer（all-MiniLM-L6-v2）嵌入相似度 + 匈牙利算法一对一匹配（Pretrain@p → Test@q）</td>
+<td><span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=15">p.15</a></span></td>
+</tr>
+<tr>
+<td>算力</td>
+<td>NVIDIA A100 80GB</td>
+<td><span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=14">p.14</a></span></td>
+</tr>
+</tbody>
+</table>
+<h2 id="sec-3"><span class="sec-no">§2</span>原理与推导</h2>
+<p><strong>grokking 的 LLM 重定义</strong>（§3.1，<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=4">p.4</a></span>）：预训练目标是逐 token 负对数似然 $\ell_i(\theta)$——它直接度量「对每个训练 token 的记忆程度」，据此识别记忆化样本；泛化则 $G_i=\mathrm{Eval}_i(A_{IT}(\theta,D_{IT}),D_i)$（先指令微调再评测）。<strong>grokking = $G_i$ 在 $\ell_i$ 早已收敛/平台之后才开始跃升</strong>。作者明说：既有 grokking 分析用的 test loss 在 LLM 设定下失效——它只关注 token 级匹配，而下游任务关注语义级匹配，且有的任务（如代码生成）根本没有标准答案（<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=4">p.4</a></span>）。</p>
+<p><strong>四个新挑战</strong>（§3，<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=3">p.3</a></span>）：训练-测试评估鸿沟（next-token 训练 vs 多任务基准）；异构跨域网络语料（含冗余/污染/不均衡，收敛速率不一）；泛化目标多样（不同基准/难度表现迥异）；近单遍训练（每个样本只见一次——对未见数据的「记忆化」来自插值/组合而非过拟合回放，与算法任务的 grokking 机制候选不同）。</p>
+<p><strong>局部异步 grokking</strong>（§3.2，<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=5">p.5</a></span>）：不同域的数据组在不同预训练步记忆化；泛化跟随记忆化且<strong>滞后长度因域而异</strong>——数学/代码的跃升需要比常识/领域 QA 多得多的记忆化样本量；<strong>越晚记忆化的组，滞后期越长</strong>（延迟随数据难度缩放，<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=5">p.5</a></span> Fig.2：四组 Pretrain@p→Test@q 配对全部呈现「目标平台后基准跃升」）。结论：既有文献的「全局 grokking」（同步记忆化 + 同步泛化跃升）在 LLM 预训练中<strong>不存在</strong>，存在的是局部 grokking。</p>
+<p><strong>两个通路度量</strong>（§4，<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=6">p.6</a></span>–<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=8">p.8</a></span>）：
+- <strong>通路距离</strong>（跨样本）：输入 $x_i$ 的通路 $s_i$ = 逐层选中专家索引串（按路由权重排序、累计权重超阈值 0.7 为止，<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=6">p.6</a></span>–<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=7">p.7</a></span>）；用 <strong>Levenshtein 编辑距离</strong> $D_{\text{path}}$ 度量两条通路的对齐代价，监控样本间平均成对距离。轨迹：预训练早期多数输入走几乎相同的路（距离低）→ 记忆化期间路径<strong>分化</strong>（距离上升）→ 记忆化完成后语义相关样本<strong>收敛</strong>到共享路由（距离下降）；
+- <strong>通路一致性</strong>（单样本）：把路由器的权重行向量当专家嵌入 $v_\ell^k=W_\ell[k]$，输入的路由嵌入 $e_\ell^{(i)}=\sum_k g_\ell^{(i,k)}v_\ell^k$；一致性 = 相邻层嵌入余弦相似度的归一化均值（$C_i$ 越低越平滑，<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=8">p.8</a></span>）。损失收敛后一致性<strong>继续改善</strong>（跨层过渡越来越平滑）。</p>
 <div class="site-math">
-<p><span class="math-kind">本站补充推导 · 记忆度代理的可手算形式</span>
-设训练集第 $i$ 样本的损失序列 $\ell_i(t)$。记忆度代理 $M(t) = \frac{1}{N}\sum_i \mathbb{1}[\ell_i(t) &lt; \epsilon]$（拟合比例）。预训练中 $M(t)$ 先饱和（记忆化完成），下游基准准确率 $A(t)$ 滞后；定义 lag $= t_{A}^{\uparrow} - t_{M}^{sat}$。无测试监控的目标：用 $M(t)$ 与损失曲线二阶形态（如 $\ell_i$ 分布的偏度）回归预测 $t_A^{\uparrow}$——与 Notsawo 2306.13253 的早期曲线预测同族，但设定换成真实预训练。</p>
+<p><span class="math-kind">本站补充推导 · 编辑距离为什么能当「记忆→泛化」的代理</span>
+把每条通路看作样本在「专家路由空间」里的坐标。预训练早期大家挤在同一条路由上（距离低但没有信息量——还没开始个性化记忆）；记忆化 = 给每个样本分配越来特异的路由（距离上升，对应「逐样本死记」）；记忆完成后模型发现<strong>跨样本可共享的结构</strong>，语义相近的样本改走相似路由（距离回落）。编辑距离因此是一条「先升后降」的 U 型曲线，<strong>下降段</strong>恰是「更聪明的记忆」——用可迁移结构编码数据。这与论文 Fig.4 的二次拟合趋势一致。注意：这是作者的解释框架（"smarter memorization"），论文未给出该解释的可证伪检验。</p>
 </div>
-<h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
-<ul>
-<li><strong>近单遍预训练动态 + 滞后测量</strong>（<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=1">p.1</a></span> 摘要）；</li>
-<li><strong>无测试监控指标</strong>（<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=1">p.1</a></span> 标题/摘要）；</li>
-<li><strong>多基准下游</strong>（<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=1">p.1</a></span>）；</li>
-<li><strong>评审状态</strong>：ICLR 2026 Poster（OpenReview blfwRondjY，2026-12-24 核验）；线上标题措辞与本地 PDF 首页略异（「Grokking in LLM Pretraining?」vs「Grokking in Pretraining?」），本站索引已注明。</li>
-</ul>
-<h2 id="sec-4"><span class="sec-no">§4</span>结论与局限</h2>
-<p><strong>结论</strong>：<span class="badge b-teal">原文实验</span>。真实预训练存在记忆化→泛化滞后；可无测试监控。</p>
-<p><strong>适用条件</strong>：单遍设定与多 epoch 算法任务的 grokking 非同一现象（数据重复结构不同）；「首个」主张依赖其设定定义；判据间接性（度量敏感）。</p>
-<h3 id="sec-5">自测题</h3>
-<p><strong>问</strong>：它能否直接套用模加 grokking 的理论？
-<strong>答</strong>：不能直接：数据分布/重复/规模均不同；理论只能作为机制候选（如两解竞争、核区逃逸在预训练中的对应形态是开放问题）。</p>
-<h2 id="sec-6"><span class="sec-no">§5</span>论文关系</h2>
-<p><strong>明确引用</strong>：引用 Power、Zhu（LM 侧临界规模）、Nanda（进度度量传统）。</p>
-<p><strong>编辑归类</strong>：boundaries 专题预训练条目的主文献；与 NAACL2025（技能分解）、Zhu（数据规模轴）构成 LM 三部曲；无测试监控与本站 observe 专题的「是否用测试标签」核查表直接对应。</p>
+<div class="site-math">
+<p><span class="math-kind">本站补充推导 · 泛化界里的「有效维数坍缩」怎么读</span>
+定理 4.1（<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=9">p.9</a></span>，NTK 区、路由器冻结、$K$ 专家）：超额风险 ≤ 偏差项 $C_1\lambda^2/n\cdot y^\top(H^*+\lambda I)^{-2}y$ + 方差项 $C_2\sigma^2\mathrm{Tr}(H^*(H^*+\lambda I)^{-1})/n$ + 噪声项 $\sigma^2\log(1/\delta)/n$，其中 $H^*_{ij}=\Theta_{\text{route}}(x_i,x_j)$ 是路由核 Gram 矩阵。方差项正比于<strong>有效维数</strong> $d_{\text{eff}}=\mathrm{Tr}(H^*(H^*+\lambda I)^{-1})$——路由越结构化，核谱越集中、$d_{\text{eff}}$ 越小，方差项越紧，于是「损失平台不动、泛化却在改善」有了理论容身之处。附录 C.4（<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=17">p.17</a></span>–<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=18">p.18</a></span>）在合成数据（16 专家一层 MoE、高斯簇、200 样本、冻结随机路由）上验证编辑距离与 $d_{\text{eff}}$ 强正相关。<strong>本站提示</strong>：理论是一层 MoE + 冻结路由器 + 合成数据的产物，与 7B OLMoE 之间是类比桥，不是定量保证。</p>
+</div>
+<h2 id="sec-4"><span class="sec-no">§3</span>证据与复现</h2>
+<p><strong>局部 grokking 证据</strong>：Fig.1（四域记忆化样本数 × 基准性能：异步记忆化 + 滞后跃升，<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=5">p.5</a></span>）；Fig.2（数学域四组配对的「平台后跃升」，延迟随难度缩放，<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=5">p.5</a></span>）。</p>
+<p><strong>度量有效性证据</strong>（核心数字，<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=8">p.8</a></span>–<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=9">p.9</a></span>）：
+- Fig.7 回归：通路的两个度量对下游测试准确率的 $R^2$ = <strong>0.9092</strong>（距离）/ <strong>0.8909</strong>（一致性）；对照：训练损失 $R^2$=0.4130、训练损失滑动平均 0.6291、验证损失 0.3309；
+- Table 1 跨四域 Pearson/Spearman：通路距离 <strong>−0.93～−0.98</strong>（泛化越好、路径越相似），通路一致性 <strong>+0.92～+0.99</strong>；训练损失相关<strong>方向不稳</strong>（数学 −0.04/−0.21、常识 +0.64/+0.41），验证损失甚至跨域变号（常识 −0.58/−0.46、领域专用 +0.55/+0.87 一类）；
+- 口径注意：相关分析只取「域级准确率开始持续上升之后」的 checkpoint（<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=9">p.9</a></span>）——即度量在<strong>上升段内</strong>被验证，未覆盖此前的随机准确率阶段。</p>
+<p><strong>稳健性/排除实验</strong>（附录 E，<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=18">p.18</a></span>–<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=22">p.22</a></span>）：路由权重阈值 0.5–0.8 趋势不变（E.1）；LoRA rank 32→64 相关几乎不变（E.2）；$\varepsilon$ 1.5–2.0、$\delta$ 固定 0.05 趋势不变（E.3）；<strong>跨域</strong>通路距离不规则波动、无下降趋势→现象是域内/组内局部的（E.4）；路由熵与编辑距离相关仅 $r=0.24$（约 6% 方差）→不是全局负载均衡效应（E.5）；<strong>nanoMoE 复现</strong>：55M 参数 MoE 从零训练（OpenWebText 约 25B token），记忆化后同样的「距离降、一致性升」+ 强相关（E.6）。</p>
+<p><strong>原文未报告/局限</strong>：
+- 「无测试」指<strong>度量本身</strong>只算在已记忆化的训练样本上；但其可信度证据来自与 LoRA 微调 + 基准结果的离线相关——监控回路仍需要一次下游评估来校准；
+- 相关无置信区间/种子数报告；「度量追踪泛化」是相关性，因果方向（路由重组<strong>导致</strong>泛化，还是二者同因）未建立；
+- 真实模型只有一个（OLMoE）；nanoMoE 是 55M 级复现；理论是一层 MoE + 合成数据；
+- 度量是 <strong>MoE 特异</strong>的：稠密模型的对应物（「虚拟通路」）被列为未来工作（<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=10">p.10</a></span>）；
+- 「首个」主张依赖设定定义（作者自认 Lv et al. 2025 为近邻先行工作）。</p>
+<h2 id="sec-5"><span class="sec-no">§4</span>结论与局限</h2>
+<p><strong>结论</strong>：<span class="badge b-teal">原文实验</span>。
+1. 真实 LLM 预训练中 grokking 存在，但形态是<strong>局部、异步</strong>的：按数据组记忆化、按组滞后泛化，延迟随数据难度缩放；
+2. 损失平台期之后，MoE 路由通路持续重组（样本间距离下降、跨层一致性上升），与下游泛化强相关（$R^2\approx0.89$–$0.91$），远强于训练/验证损失类指标；
+3. 理论上（一层 MoE、NTK 区）结构化路由→有效维数坍缩→泛化界收紧，与实证编辑距离-有效维数相关吻合；
+4. 两个度量构成「无测试、无微调、近零成本」的预训练泛化监控候选。</p>
+<p><strong>适用条件</strong>：结论目前限于 MoE 架构（路由可观测是前提）；OLMoE 单模型 + nanoMoE 小模型复现；「smarter memorization」是作者的解释性框架；度量与泛化的因果方向未建立。</p>
+<h3 id="sec-6">自测题</h3>
+<p><strong>问</strong>：训练损失早就收敛了，为什么还说「泛化在改善」？度量无测试，可信吗？
+<strong>答</strong>：训练损失度量的是「对训练 token 的拟合」，它在平台期后不再携带信息；而下游泛化取决于「内部计算如何组织」——路由重组在损失收敛后仍在进行（Fig.4/6）。可信度要分开看：两个度量本身确实不用测试数据，但「它们能追踪泛化」这一结论是靠与下游基准的离线相关验证的，且只验证了准确率上升段——上线实时监控前仍需一轮下游校准。</p>
+<h2 id="sec-7"><span class="sec-no">§5</span>论文关系</h2>
+<p><strong>明确引用</strong>（均回原文核实）：Power et al. 2022（grokking 起源）、Nanda et al. 2023（进度度量/机制可解释性）、Liu et al. 2022a（有效理论：结构化表征）、Wang et al. 2024（隐式推理 grokking）、Merrill et al. 2023（子网络稀疏）、Humayun et al. 2024（CNN 决策边界平滑）、<strong>Notsawo et al. 2023（早期损失振荡预测 grokking——本文相关工作明确点名）</strong>、Lv et al. 2025（复制任务，先行工作）、DeMoss et al. 2024、Prieto et al. 2025、Fan et al. 2024、Tan &amp; Huang 2024；方法侧：OLMoE（Muennighoff et al. 2024）、Min-K%++（Zhang et al. 2024）、LoRA（Hu et al. 2022）、匈牙利算法（Kuhn 1955）、SentenceTransformer（Reimers &amp; Gurevych 2019）。</p>
+<p><strong>编辑归类</strong>：boundaries 专题「预训练」条目的主文献；与 NAACL2025（复制技能的 grokking）、Zhu 2401.10463（LM 临界数据规模）构成 LM 三部曲；observe 专题「是否用测试标签」核查表：本文度量=训练侧（不用测试标签），但验证依赖下游基准。与 Notsawo（本站已深读）对照：同属「提前监控/预测」路线——Notsawo 在算法任务侧谱分解<strong>损失曲线</strong>，本文在预训练侧解析 <strong>MoE 路由结构</strong>；一个给「会不会 grok」的早期信号，一个给「泛化进行到哪」的连续读数。</p>
     
 
     
@@ -168,11 +243,12 @@
   <aside class="toc" aria-label="本页目录">
     <div class="toc-title">本页目录</div>
     <a class="" href="#sec-1">§1研究问题与贡献</a>
-<a class="" href="#sec-2">§2原理与推导</a>
-<a class="" href="#sec-3">§3证据与复现</a>
-<a class="" href="#sec-4">§4结论与局限</a>
-<a class="l3" href="#sec-5">自测题</a>
-<a class="" href="#sec-6">§5论文关系</a>
+<a class="l3" href="#sec-2">实验设置速览（均核自原文）</a>
+<a class="" href="#sec-3">§2原理与推导</a>
+<a class="" href="#sec-4">§3证据与复现</a>
+<a class="" href="#sec-5">§4结论与局限</a>
+<a class="l3" href="#sec-6">自测题</a>
+<a class="" href="#sec-7">§5论文关系</a>
     
     <div class="toc-title" style="margin-top:1.2rem">相关交互实验</div>
     

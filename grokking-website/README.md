@@ -53,8 +53,13 @@ python3 website/scripts/verify.py        # 自动核对（见下）
 
 ## 验证
 
-- `python3 scripts/verify.py`：PDF↔详情页一一对应、重复记录、缺失字段、本地断链、数学占位符残留、空白页、JS 语法（node --check）、搜索索引覆盖、复现 manifest 完整性。
-- 浏览器验证（Playwright）：桌面/移动视口、键盘操作、搜索、筛选、图解交互、控制台错误——记录见 `docs/PLAYWRIGHT.md`。
+- `python3 scripts/verify.py`：PDF↔详情页一一对应、重复记录、缺失字段、本地断链、数学占位符残留、空白页、JS 语法（node --check）、搜索索引覆盖、复现 manifest 完整性、HTML 字面 `**` 残留（回归保险）、阅读状态徽章↔数据一致性（deep-list.json 覆盖 papers.json 的推导与页面徽章一致）。
+- 浏览器验证（Playwright）：桌面/移动视口、键盘操作、搜索、筛选、图解交互、控制台错误——文字记录见 `docs/PROGRESS.md`（截图未随本站分发）。
+
+## 阅读状态与深读进度
+
+- **2026-12-24（建站）**：55/55 详情页有实质正文——6 篇深读（Power、Nanda、Clock&Pizza、Humayun、Wang、ACM 综述；其中 Humayun/Wang 为「关键主张定点核对」）+ 49 篇初稿（基于原文摘要/导言/结论快读）；locate.json 原有 177 条原文定位；跨论文对照表 55 行（仅已核实条目）；手算示例以「本站补充推导」标注。当时 deep-list.json 把全部 55 篇列为深读，页面徽章因此过宽（全部显示「本站已深读」）——与 PROGRESS.md「徽章如实区分」的记载不符，已于下一轮修正。
+- **2026-12-30（优化第 2 轮）**：deep-list.json 收窄为实际深读的 6 篇，徽章恢复如实（深读 6 / 定点核对 2 / 初稿 47；verify.py 新增「徽章↔数据一致性」回归检查）；**2 篇经全文深读升级**——Notsawo 2306.13253（损失景观预测；初稿的三处引用错误与一处捏造协议已径正，见其深读页）与 ICLR2026（LLM 预训练监控，含实验设置速览）；GrokFast 页补实验设置速览并径正 locate 表「无 wd 变体 ×43.84」的张冠李戴（×43.84 属 EMA 变体 wd=0.005，无 wd 的 MA 为 ×13.57）；locate.json 增至 190 条；术语表增至 41 条（新增「GROKFAST-MA vs GROKFAST(EMA)」区分）；verify.py 新增「HTML 无字面 **」回归检查。
 
 ## 目录
 
@@ -75,10 +80,6 @@ website/
   extracted/            55 篇全文提取（[[p.N]] 页码标记；工作资料，保留）
   docs/                 PROGRESS.md、arxiv-verify.json、local-stamps.json、repro 日志、archive/
 ```
-
-## 第二轮深读（2026-12-24）
-
-55/55 详情页已升级为深读页（deep-list.json 驱动状态徽章）；locate.json 177 条原文定位（页码+章节/图表号）；跨论文对照表 55 行（仅已核实条目）；手算示例以「本站补充推导」标注。验证：`verify.py` 全过 + Playwright 桌面/移动验收（0 控制台错误、无溢出、定位表与 KaTeX 渲染正常）。
 
 ## 数据与版权
 
