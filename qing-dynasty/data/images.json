@@ -371,9 +371,9 @@
   {
     "local": "assets/images/architecture/tiantan-qiannian.jpg",
     "commons_title": "File:Temple of Heaven 20160323_01.jpg",
-    "license": "?",
-    "artist": "",
-    "desc_url": "",
+    "license": "CC BY-SA 4.0",
+    "artist": "Shujianyang",
+    "desc_url": "https://commons.wikimedia.org/wiki/File%3ATemple_of_Heaven_20160323_01.jpg",
     "download_width": 1400,
     "bytes": 265341
   },
@@ -637,5 +637,68 @@
     "desc_url": "https://commons.wikimedia.org/wiki/File%3APeonies_by_Yun_Shouping.jpg",
     "download_width": 1000,
     "bytes": 122368
+  },
+  {
+    "local": "assets/images/figures/zeng-jize.jpg",
+    "commons_title": "File:Zeng Jize.jpg",
+    "license": "Public domain",
+    "artist": "Charles-Lucien Huard",
+    "desc_url": "https://commons.wikimedia.org/wiki/File%3AZeng_Jize.jpg",
+    "download_width": 700,
+    "bytes": 450479
+  },
+  {
+    "local": "assets/images/figures/wu-tingfang.jpg",
+    "commons_title": "File:Wu Tingfang by Gutekunst 1902 (cropped).jpg",
+    "license": "Public domain",
+    "artist": "Frederick Gutekunst",
+    "desc_url": "https://commons.wikimedia.org/wiki/File%3AWu_Tingfang_by_Gutekunst_1902_%28cropped%29.jpg",
+    "download_width": 700,
+    "bytes": 146286
+  },
+  {
+    "local": "assets/images/figures/tang-shaoyi.jpg",
+    "commons_title": "File:Tang Shaoyi.jpg",
+    "license": "Public domain",
+    "artist": "Unknown authorUnknown author",
+    "desc_url": "https://commons.wikimedia.org/wiki/File%3ATang_Shaoyi.jpg",
+    "download_width": 600,
+    "bytes": 63984
+  },
+  {
+    "local": "assets/images/figures/sheng-xuanhuai.jpg",
+    "commons_title": "File:SXH001.jpg",
+    "license": "Public domain",
+    "artist": "Unknown authorUnknown author",
+    "desc_url": "https://commons.wikimedia.org/wiki/File%3ASXH001.jpg",
+    "download_width": 700,
+    "bytes": 185759
+  },
+  {
+    "local": "assets/images/architecture/wenlan-ge.jpg",
+    "commons_title": "File:Hangzhou Wenlan Pavilion 20161002.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Tyg728",
+    "desc_url": "https://commons.wikimedia.org/wiki/File%3AHangzhou_Wenlan_Pavilion_20161002.jpg",
+    "download_width": 1200,
+    "bytes": 445393
+  },
+  {
+    "local": "assets/images/architecture/qianqing-gong.jpg",
+    "commons_title": "File:Palace of Heavenly Purity (20220218132818).jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "N509FZ",
+    "desc_url": "https://commons.wikimedia.org/wiki/File%3APalace_of_Heavenly_Purity_%2820220218132818%29.jpg",
+    "download_width": 1400,
+    "bytes": 737955
+  },
+  {
+    "local": "assets/images/history/cornwallis-nanking.jpg",
+    "commons_title": "File:HMS Cornwallis and Squadron in Nanking.jpg",
+    "license": "Public domain",
+    "artist": "Rundle Burges Watson",
+    "desc_url": "https://commons.wikimedia.org/wiki/File%3AHMS_Cornwallis_and_Squadron_in_Nanking.jpg",
+    "download_width": 1200,
+    "bytes": 320895
   }
 ]

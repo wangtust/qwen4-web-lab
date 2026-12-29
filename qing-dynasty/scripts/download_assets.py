@@ -52,6 +52,11 @@ TARGETS = [
     ("File:Xu Shou.jpg", "assets/images/figures/xu-shou.jpg", 700),
     ("File:1918年詹天佑.jpg", "assets/images/figures/zhan-tianyou.jpg", 600),
     ("File:Gu yanwu.jpg", "assets/images/figures/gu-yanwu.jpg", 700),
+    # ---- 晚清使臣与新政人物（第 2 轮新增）----
+    ("File:Zeng Jize.jpg", "assets/images/figures/zeng-jize.jpg", 700),
+    ("File:Wu Tingfang by Gutekunst 1902 (cropped).jpg", "assets/images/figures/wu-tingfang.jpg", 700),
+    ("File:Tang Shaoyi.jpg", "assets/images/figures/tang-shaoyi.jpg", 600),
+    ("File:SXH001.jpg", "assets/images/figures/sheng-xuanhuai.jpg", 700),
     # ---- 绘画 ----
     ("File:Prosperous Suzhou.jpg", "assets/images/paintings/gusu-fanhua-tu.jpg", 3600),
     ("File:乾隆大阅图.jpg", "assets/images/paintings/qianlong-dayue.jpg", 1400),
@@ -69,11 +74,14 @@ TARGETS = [
     ("File:Mukden Palace drone view 5 (cropped & rotated).jpg", "assets/images/architecture/mukden-palace.jpg", 1600),
     ("File:颐和园万寿山佛香阁.jpg", "assets/images/architecture/foxiangge.jpg", 1400),
     ("File:Eastern Qing Tombs.jpg", "assets/images/architecture/qing-dongling.jpg", 1400),
+    ("File:Hangzhou Wenlan Pavilion 20161002.jpg", "assets/images/architecture/wenlan-ge.jpg", 1200),
+    ("File:Palace of Heavenly Purity (20220218132818).jpg", "assets/images/architecture/qianqing-gong.jpg", 1400),
     # ---- 文物 ----
     ("File:金瓯永固杯 故宫珍宝馆.jpg", "assets/images/artifacts/jinou-bei.jpg", 1000),
     ("File:Qing Dynasty-2000 wen-1859.jpg", "assets/images/artifacts/coin-1859.jpg", 700),
     # ---- 历史照片与事件 ----
     ("File:The Signing of the Treaty of Nanking.jpg", "assets/images/history/tiaoyue-nanking.jpg", 1600),
+    ("File:HMS Cornwallis and Squadron in Nanking.jpg", "assets/images/history/cornwallis-nanking.jpg", 1200),
     ("File:《辛丑条约》签字时的情景.jpg", "assets/images/history/xinchou-tiaoyue.jpg", 900),
     ("File:Beijing 1900.jpg", "assets/images/history/beijing-1900.jpg", 1400),
     ("File:Port Arthur Massacre.jpg", "assets/images/history/lushun.jpg", 700),
