@@ -52,8 +52,8 @@ NAV = """
       <li><button aria-haspopup="true">文明</button>
         <ul class="dropdown">
           <li><a href="culture.html">文化艺文</a></li>
-    "science.html": ("科学技术 · 格物穷理与天工开物 —— 大明 · 日月山河",
-        "明代科技：李时珍《本草纲目》、宋应星《天工开物》、徐光启《农政全书》、《永乐大典》与西学东渐。",
+          <li><a href="science.html">科学技术</a></li>
+          <li><a href="architecture.html">建筑营造</a></li>
           <li><a href="society.html">社会生活</a></li>
         </ul>
       </li>
@@ -105,6 +105,11 @@ FOOTER = """
         <li><a href="diplomacy.html">对外交流</a></li>
         <li><a href="world.html">放眼世界</a></li>
       </ul>
+      <h4 style="margin-top:22px">主要参考</h4>
+      <ul>
+        <li><a href="https://zh.wikipedia.org/wiki/%E6%98%8E%E6%9C%9D" target="_blank" rel="noopener">《明史》及正史文献</a></li>
+        <li><a href="https://www.ncha.gov.cn/" target="_blank" rel="noopener">国家文物局 · 长城测绘数据</a></li>
+      </ul>
     </div>
   </div>
   <div class="footer-bottom">
@@ -150,8 +155,11 @@ PAGES = {
         "明代文化：程朱理学与阳明心学、三大奇书与话文小说、昆曲传奇、吴门浙派绘画、文徵明董其昌书法。",
         "celadon", "文", ("economy.html", "经济社会"), ("science.html", "科学技术")),
     "science.html": ("科学技术 · 格物穷理与天工开物 —— 大明 · 日月山河",
-        "明代科技：李时珍《本草纲目》、宋应星《天工开物》、徐光启《农政全书》、宋应星? 不——《olympiad? 不——宋应星? ——《? ——《? ——《? ——《天工开物? ——《? ——《? ——《? ——《? ——《? ——",
+        "明代科技：李时珍《本草纲目》、宋应星《天工开物》、徐光启《农政全书》、《永乐大典》与西学东渐。",
         "", "技", ("culture.html", "文化艺文"), ("architecture.html", "建筑营造")),
+    "history.html": ("历史概览 · 王朝兴亡十段 —— 大明 · 日月山河",
+        "明朝二百七十六年十段历史：洪武开基、靖难之役、永乐盛世、仁宣之治、土木之变、弘治中兴、正德嘉靖、隆万中兴、泰昌天启、崇祯亡国。",
+        "indigo", "史", ("../index.html", "返回首页"), ("emperors.html", "帝王谱系 · 十六帝")),
     "architecture.html": ("建筑营造 · 紫禁城与万里长墙 —— 大明 · 日月山河",
         "明代建筑：紫禁城、明长城、明孝陵与十三陵、天坛地坛、无梁殿、江南园林与北京四合院。",
         "gold", "筑", ("science.html", "科学技术"), ("society.html", "社会生活")),
