@@ -52,6 +52,7 @@
   </div>
 
   <section class="section wrap">
+    <span id="oracle" aria-hidden="true"></span><span id="bronze" aria-hidden="true"></span>
     <div class="tabs" data-tabs>
       <div class="tab-bar" role="tablist" aria-label="展厅选择">
         <button class="tab-btn" id="tab-oracle" role="tab" aria-controls="panel-oracle" aria-selected="true" type="button">甲骨文字展</button>
@@ -382,8 +383,8 @@
       body: "鸮（猫头鹰）造型的酒器，口沿下内壁铸「妇好」二字。妇好为武丁配偶，甲骨卜辞二百五十余片见她征伐、生育、疾病；此墓是殷墟唯一未被盗掘、可与甲骨文精准对应的王室墓。鸮在商代或被奉为军神、祥鸟（一说），器用与信仰的关系仍待论证。",
       ev: ["shiwu"] },
     { name: "虎食人卣", era: "商晚期", img: "../assets/images/artifacts/hu-shi-ren-you.jpg",
-      meta: "同类型共两件", dig: "湖南宁乡与安化交界沩山一带传出（发掘经过不详）", where: "这件藏法国巴黎赛努奇博物馆；另一件藏日本京都泉屋博古馆",
-      body: "猛虎抱持人形——「虎噬」「神兽护持」「巫师通天」诸说并立，无一可证。商人的宇宙观藏在纹样里，而纹样拒绝解说。近年CT等科技分析提示两件可能出自长江流域同一作坊、时代或早于殷墟（一说）。此器是商代青铜雕塑与南方交流研究的明星。",
+      meta: "同类型共两件（泉屋件通高35.7厘米、赛努奇件35.2厘米）；或称「虎乳人卣」「乳虎卣」", dig: "传出湖南宁乡与安化交界沩山一带（发掘经过不详；赛努奇博物馆官网明言「考古背景无从得知」，一般认为出自沩山脚下）", where: "泉屋博古馆件：清宗室盛昱旧藏，罗振玉《俑庐日札》即著录此卣，1903年住友春翠购藏；赛努奇件：原藏德国商人Worch，一战期间法国政府没收拍卖，1920年入藏",
+      body: "猛虎抱持人形——「虎噬」「神兽护持」「巫师通天」诸说并立，另有「虎哺人」说（人虎相拥、其人面无惧色），无一可证。商人的宇宙观藏在纹样里，而纹样拒绝解说。两件形制纹饰基本一致（李学勤1987年比对）；近年CT等科技分析认为两件出自同（组）铸工之手、同时铸造于长江流域青铜作坊，时代或早于殷墟（苏荣誉、段西洋2023，一说）。此器是商代青铜雕塑与南方交流研究的明星。",
       ev: ["shiwu", "tuiduan"] },
     { name: "利簋", era: "西周早期（武王／成王说并存）", img: "../assets/images/artifacts/li-gui.jpg",
       meta: "高28厘米 · 铭文4行30余字", dig: "1976年陕西临潼零口出土", where: "中国国家博物馆藏",
@@ -463,6 +464,15 @@
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); show(); }
     });
   });
+
+  /* 锚点支持：#oracle / #bronze 直达对应展厅 */
+  (function () {
+    var h = location.hash;
+    if (h === "#bronze" || h === "#oracle") {
+      var btn = document.getElementById(h === "#bronze" ? "tab-bronze" : "tab-oracle");
+      if (btn) { btn.click(); }
+    }
+  })();
 })();
 </script>
 </body>
