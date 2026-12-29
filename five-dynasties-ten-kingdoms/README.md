@@ -26,7 +26,7 @@ five-dynasties-ten-kingdoms/
 ├── index.html              # 首页：导论、十门导航、户口速览、图像精选
 ├── favicon.ico
 ├── README.md               # 本文件
-├── pages/                  # 十二卷
+├── pages/                  # 十一卷
 │   ├── timeline.html       # 卷一 时空演变：年代疆域图＋多轨时间轴＋继承图＋大事编年＋帝系表
 │   ├── background.html     # 卷二 唐末乱局：藩镇、宦官与神策军、黄巢、朱温
 │   ├── dynasties.html      # 卷三 五代更替：梁唐晋汉周五篇＋五德正统表
