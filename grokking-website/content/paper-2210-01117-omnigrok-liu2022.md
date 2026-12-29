@@ -8,8 +8,8 @@
 
 **LU 失配**：算法数据集的景观使两损失分离极端（grokking 戏剧性）；真实数据的噪声与冗余使分离变弱（grokking 弱）。「戏剧性」因此是**数据特权的属性**而非神经网络的普适命运（[[p.1]] 摘要末句归因）。
 
-<div class="site-math"><span class="math-kind">本站补充推导 · 失配度的手算指标</span>
-<p>定义失配度 $M = \max_N L_{train}(N) - \min_N L_{train}(N)$ 与 $\min_N L_{test}(N)$ 所在范数位置之差。算法数据：记忆解在极高范数、$L_{train}\to 0$；泛化解在 Goldilocks 范数、$L_{test}$ 低 → 两损失的最优范数位置分离大 → $M$ 大、平台长。真实数据：标签噪声使 $L_{test}$ 的下界抬高且 Goldilocks 区变浅 → 两最优位置靠拢 → $M$ 小、平台短或不显。预测：$M$ 与观察到的 grok 延迟正相关——可用景观扫描直接验证（原文以定性景观图呈现，$M$ 的显式定义属本站补充）。</p>
+<div class="site-math" markdown="1"><span class="math-kind">本站补充推导 · 失配度的手算指标</span>
+定义失配度 $M = \max_N L_{train}(N) - \min_N L_{train}(N)$ 与 $\min_N L_{test}(N)$ 所在范数位置之差。算法数据：记忆解在极高范数、$L_{train}\to 0$；泛化解在 Goldilocks 范数、$L_{test}$ 低 → 两损失的最优范数位置分离大 → $M$ 大、平台长。真实数据：标签噪声使 $L_{test}$ 的下界抬高且 Goldilocks 区变浅 → 两最优位置靠拢 → $M$ 小、平台短或不显。预测：$M$ 与观察到的 grok 延迟正相关——可用景观扫描直接验证（原文以定性景观图呈现，$M$ 的显式定义属本站补充）。
 </div>
 
 **双向操作**：诱导（改变初始化尺度/wd 使轨迹进入 Goldilocks 区）与消除（反向操作）是 LU 机制的因果检验，比纯观察性强一档。

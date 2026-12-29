@@ -77,7 +77,7 @@
   
   <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2407.20199">https://arxiv.org/abs/2407.20199</a> · <a href="https://arxiv.org/pdf/2407.20199v3">PDF 原文</a></span></div>
   
-  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2407.20199_agop-non-neural-Mallinar2024.pdf</code>（27 页）· <a href="../../2407.20199_agop-non-neural-Mallinar2024.pdf">打开本地 PDF</a></span></div>
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2407.20199_agop-non-neural-Mallinar2024.pdf</code>（27 页） · 本站未随附 PDF，请通过上方原文链接获取</span></div>
   
 </div>
 
@@ -94,10 +94,10 @@
 <p><strong>意义</strong>：与 Miller-17247 互补——Miller 覆盖 GP/BNN/线性（贝叶斯/核方法侧），Mallinar 覆盖<strong>迭代特征学习算法</strong>（非梯度、非神经）；两者合起来把「grokking = 两解竞争的优化路径属性」的立场推到梯度下降之外。</p>
 <h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
 <p><strong>AGOP 迭代</strong>：RFM 用平均梯度外积 $A = \mathbb{E}[\nabla_w \ell \nabla_w \ell^\top]$ 的迭代特征向量重加权输入特征——放大与任务标签协方差大的方向。模加的循环结构（平移等变）使 block-circulant 基成为高效基；迭代过程先拟合后结构化 = 延迟。</p>
-<div class="site-math"><span class="math-kind">本站补充推导 · block-circulant 的手算</span>
-<p>$p=4$ 的模加表是 $4\times4$ 循环矩阵族：行向量 = 上一行右移一位。AGOP 在随机特征上的期望外积对循环群卷积算子是**循环对角化**的（DFT 对角化循环矩阵）→ 迭代特征向量收敛到 DFT 基（特征标）——与 Gromov/Nanda 的傅里叶电路同基，但通过**非梯度迭代**到达。这证明稀疏傅里叶结构是任务的信息属性，任何高效特征学习算法都会发现它。</p>
+<div class="site-math">
+<p><span class="math-kind">本站补充推导 · block-circulant 的手算</span>
+$p=4$ 的模加表是 $4\times4$ 循环矩阵族：行向量 = 上一行右移一位。AGOP 在随机特征上的期望外积对循环群卷积算子是<strong>循环对角化</strong>的（DFT 对角化循环矩阵）→ 迭代特征向量收敛到 DFT 基（特征标）——与 Gromov/Nanda 的傅里叶电路同基，但通过<strong>非梯度迭代</strong>到达。这证明稀疏傅里叶结构是任务的信息属性，任何高效特征学习算法都会发现它。</p>
 </div>
-
 <h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
 <ul>
 <li><strong>RFM/AGOP 上的 grokking</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2407.20199v3#page=1">p.1</a></span> 摘要）；</li>

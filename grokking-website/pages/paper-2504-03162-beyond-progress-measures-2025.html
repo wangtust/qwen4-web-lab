@@ -77,7 +77,7 @@
   
   <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2504.03162">https://arxiv.org/abs/2504.03162</a> · <a href="https://arxiv.org/pdf/2504.03162v2">PDF 原文</a></span></div>
   
-  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2504.03162_beyond-progress-measures-2025.pdf</code>（26 页）· <a href="../../2504.03162_beyond-progress-measures-2025.pdf">打开本地 PDF</a></span></div>
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2504.03162_beyond-progress-measures-2025.pdf</code>（26 页） · 本站未随附 PDF，请通过上方原文链接获取</span></div>
   
 </div>
 
@@ -94,10 +94,10 @@
 <p><strong>含义</strong>：wd 主导期的梯度流把权重压向低范数解；若任务谱弥散，低范数极限 = 均匀输出（无信息）——故「wd 主导」≠「grok 前夜」，而是<strong>另一种平凡 attractor</strong>。这把「wd 必要性」叙事细化：wd 提供的是<strong>逃离记忆相的力</strong>，但逃离后的去向由任务谱决定；token uniformity 是去路之一而非 grok。</p>
 <h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
 <p><strong>两 attractor 的区分</strong>：wd 主导动力学 $ \dot\theta \approx -\lambda\theta + $（小梯度项）的解轨迹趋向 $\theta\to 0$ 方向；若同时任务信号（损失梯度）足够结构化，轨迹进入谱压缩通道（grok）；若信号弱，轨迹进入 uniformity 通道（输出均匀、损失 $=\log p$）。</p>
-<div class="site-math"><span class="math-kind">本站补充推导 · uniformity 的手算签名</span>
-<p>$p=5$ 任务，输出 logits $z_c$。uniformity attractor 上 $z_c \approx \bar z$ 对所有 $c$ → softmax 均匀 → 交叉熵 $=\log 5 \approx 1.61$。grok attractor 上 $z_{c^*} \gg z_{c\ne c^*}$ → 损失 $\to 0$。判据：观察 wd 主导期的损失平台值——若平台 $\approx \log p$ 且 logits 方差 $\to 0$，则为 uniformity 而非 grok 前夜；若平台损失低且 logits 方差保持/增长，则为记忆相正常形态。该判据可手算验证（本站图解 3 的构造实验即两 attractor 的离散版）。</p>
+<div class="site-math">
+<p><span class="math-kind">本站补充推导 · uniformity 的手算签名</span>
+$p=5$ 任务，输出 logits $z_c$。uniformity attractor 上 $z_c \approx \bar z$ 对所有 $c$ → softmax 均匀 → 交叉熵 $=\log 5 \approx 1.61$。grok attractor 上 $z_{c^*} \gg z_{c\ne c^*}$ → 损失 $\to 0$。判据：观察 wd 主导期的损失平台值——若平台 $\approx \log p$ 且 logits 方差 $\to 0$，则为 uniformity 而非 grok 前夜；若平台损失低且 logits 方差保持/增长，则为记忆相正常形态。该判据可手算验证（本站图解 3 的构造实验即两 attractor 的离散版）。</p>
 </div>
-
 <h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
 <ul>
 <li><strong>wd 主导动态的解析/数值分析</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2504.03162v2#page=1">p.1</a></span> 摘要及正文）；</li>

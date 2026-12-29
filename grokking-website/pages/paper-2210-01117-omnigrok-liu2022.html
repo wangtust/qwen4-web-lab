@@ -77,7 +77,7 @@
   
   <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2210.01117">https://arxiv.org/abs/2210.01117</a> · <a href="https://arxiv.org/pdf/2210.01117v2">PDF 原文</a></span></div>
   
-  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2210.01117_omnigrok-Liu2022.pdf</code>（16 页）· <a href="../../2210.01117_omnigrok-Liu2022.pdf">打开本地 PDF</a></span></div>
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2210.01117_omnigrok-Liu2022.pdf</code>（16 页） · 本站未随附 PDF，请通过上方原文链接获取</span></div>
   
 </div>
 
@@ -94,10 +94,10 @@
 <p><strong>与 Goldilocks 叙事的关系</strong>：LU 机制是 Liu 前作（2205.10343）Goldilocks zone 叙事在非算法数据上的扩展版：高范数区多记忆解、低范数区（Goldilocks）才有泛化解；初始化/wd 决定轨迹何时进入。</p>
 <h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
 <p><strong>LU 失配</strong>：算法数据集的景观使两损失分离极端（grokking 戏剧性）；真实数据的噪声与冗余使分离变弱（grokking 弱）。「戏剧性」因此是<strong>数据特权的属性</strong>而非神经网络的普适命运（<span class="ref"><a href="https://arxiv.org/pdf/2210.01117v2#page=1">p.1</a></span> 摘要末句归因）。</p>
-<div class="site-math"><span class="math-kind">本站补充推导 · 失配度的手算指标</span>
-<p>定义失配度 $M = \max_N L_{train}(N) - \min_N L_{train}(N)$ 与 $\min_N L_{test}(N)$ 所在范数位置之差。算法数据：记忆解在极高范数、$L_{train}\to 0$；泛化解在 Goldilocks 范数、$L_{test}$ 低 → 两损失的最优范数位置分离大 → $M$ 大、平台长。真实数据：标签噪声使 $L_{test}$ 的下界抬高且 Goldilocks 区变浅 → 两最优位置靠拢 → $M$ 小、平台短或不显。预测：$M$ 与观察到的 grok 延迟正相关——可用景观扫描直接验证（原文以定性景观图呈现，$M$ 的显式定义属本站补充）。</p>
+<div class="site-math">
+<p><span class="math-kind">本站补充推导 · 失配度的手算指标</span>
+定义失配度 $M = \max_N L_{train}(N) - \min_N L_{train}(N)$ 与 $\min_N L_{test}(N)$ 所在范数位置之差。算法数据：记忆解在极高范数、$L_{train}\to 0$；泛化解在 Goldilocks 范数、$L_{test}$ 低 → 两损失的最优范数位置分离大 → $M$ 大、平台长。真实数据：标签噪声使 $L_{test}$ 的下界抬高且 Goldilocks 区变浅 → 两最优位置靠拢 → $M$ 小、平台短或不显。预测：$M$ 与观察到的 grok 延迟正相关——可用景观扫描直接验证（原文以定性景观图呈现，$M$ 的显式定义属本站补充）。</p>
 </div>
-
 <p><strong>双向操作</strong>：诱导（改变初始化尺度/wd 使轨迹进入 Goldilocks 区）与消除（反向操作）是 LU 机制的因果检验，比纯观察性强一档。</p>
 <h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
 <ul>

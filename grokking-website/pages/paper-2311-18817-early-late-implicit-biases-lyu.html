@@ -77,7 +77,7 @@
   
   <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2311.18817">https://arxiv.org/abs/2311.18817</a> · <a href="https://arxiv.org/pdf/2311.18817v2">PDF 原文</a></span></div>
   
-  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2311.18817_early-late-implicit-biases-Lyu.pdf</code>（40 页）· <a href="../../2311.18817_early-late-implicit-biases-Lyu.pdf">打开本地 PDF</a></span></div>
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2311.18817_early-late-implicit-biases-Lyu.pdf</code>（40 页） · 本站未随附 PDF，请通过上方原文链接获取</span></div>
   
 </div>
 
@@ -96,10 +96,10 @@
 <p><strong>实证锚点</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2311.18817v2#page=3">p.3</a></span>）：模加任务 $p=97$、40% 训练数据：$10^6$ 步内训练准确率 100% 而测试近随机；再一个数量级步数后测试骤跳到 100%——与 Power 的原始曲线同构。</p>
 <h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
 <p><strong>两相位吸引力</strong>：早相位梯度流沿 NTK 方向（核回归解 = 记忆倾向）；晚相位核方向饱和后，次高曲率方向（大边际/最小范数）接管。技术假设：网络 $L$-齐次 + $C^2$ 光滑（为定义 Hessian 谱，<span class="ref"><a href="https://arxiv.org/pdf/2311.18817v2#page=4">p.4</a></span>）；大初始化使方向变化显著（wd 相对小），而通常 NTK 区权重变化仅 $O(\cdot)$ 微小（<span class="ref"><a href="https://arxiv.org/pdf/2311.18817v2#page=2">p.2</a></span>）。</p>
-<div class="site-math"><span class="math-kind">本站补充推导 · 转变时刻的 $c$ 控制</span>
-<p>设核方向特征值 $\lambda_1$、边际方向 $\lambda_2 &lt; \lambda_1$。梯度流在核方向的残差按 $e^{-\lambda_1 t}$ 衰减；当残差降到初始的 $c$ 比例时（$t_c = \ln(1/c)/\lambda_1$），边际方向分量 $e^{-\lambda_2 t}$ 已增长到相对主导——交叉点即「sharp 转变」。$c$ 越小（允许核相停留更久）→ $t_c$ 越大但转变越「干净」（两分量分离越好）。这解释了「大初始化+小 wd」为何制造 sharp 转变：wd 小 → 核相不被打断；初始化大 → 方向自由度充足、边际相可表达稀疏/大边际解。</p>
+<div class="site-math">
+<p><span class="math-kind">本站补充推导 · 转变时刻的 $c$ 控制</span>
+设核方向特征值 $\lambda_1$、边际方向 $\lambda_2 &lt; \lambda_1$。梯度流在核方向的残差按 $e^{-\lambda_1 t}$ 衰减；当残差降到初始的 $c$ 比例时（$t_c = \ln(1/c)/\lambda_1$），边际方向分量 $e^{-\lambda_2 t}$ 已增长到相对主导——交叉点即「sharp 转变」。$c$ 越小（允许核相停留更久）→ $t_c$ 越大但转变越「干净」（两分量分离越好）。这解释了「大初始化+小 wd」为何制造 sharp 转变：wd 小 → 核相不被打断；初始化大 → 方向自由度充足、边际相可表达稀疏/大边际解。</p>
 </div>
-
 <p><strong>misgrokking 的含义</strong>：当数据的「好解」是大 L2 边际向量而非稀疏向量时，晚相位偏好错误方向 → 泛化反而变差——隐式偏好二分框架的<strong>预测性反例</strong>，比纯解释性理论更强。</p>
 <h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
 <ul>

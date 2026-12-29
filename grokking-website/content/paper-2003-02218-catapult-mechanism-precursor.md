@@ -8,8 +8,8 @@
 
 **catapult 机制**：大学习率下梯度流偏离 NTK（lazy）区——特征被推动、极小值更平坦；「catapult」指参数被甩过势垒进入新相。稳定窗口预测：$\eta$ 超过某阈值后训练发散或进入混沌，窗口宽度随网络规模/数据变化可解析。
 
-<div class="site-math"><span class="math-kind">本站补充推导 · 稳定窗口的量纲手算</span>
-<p>梯度下降在曲率 $\kappa$ 方向的稳定条件 $\eta \kappa < 2$。训练初期 $\kappa \approx \kappa_0$（初始化 Hessian 顶特征值）；若学习率把参数甩向曲率更低区域（平坦极小值），有效 $\kappa$ 下降 → 允许更大 $\eta$ → 正反馈直到损失面几何稳定。窗口上界由「甩出后曲率不回升」条件决定；下界由 NTK 区失效条件决定。本站复现实验中 lr=1e-3 发散、lr=1e-4 稳定的观察（docs/repro-*.log）正是窗口下侧行为的实例（示意，非原文测量）。</p>
+<div class="site-math" markdown="1"><span class="math-kind">本站补充推导 · 稳定窗口的量纲手算</span>
+梯度下降在曲率 $\kappa$ 方向的稳定条件 $\eta \kappa < 2$。训练初期 $\kappa \approx \kappa_0$（初始化 Hessian 顶特征值）；若学习率把参数甩向曲率更低区域（平坦极小值），有效 $\kappa$ 下降 → 允许更大 $\eta$ → 正反馈直到损失面几何稳定。窗口上界由「甩出后曲率不回升」条件决定；下界由 NTK 区失效条件决定。本站复现实验中 lr=1e-3 发散、lr=1e-4 稳定的观察（docs/repro-*.log）正是窗口下侧行为的实例（示意，非原文测量）。
 </div>
 
 ## <span class="sec-no">§3</span>证据与复现

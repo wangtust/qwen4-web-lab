@@ -77,7 +77,7 @@
   
   <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2310.03262">https://arxiv.org/abs/2310.03262</a> · <a href="https://arxiv.org/pdf/2310.03262v3">PDF 原文</a></span></div>
   
-  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2310.03262_passuntil-Hu2023.pdf</code>（21 页）· <a href="../../2310.03262_passuntil-Hu2023.pdf">打开本地 PDF</a></span></div>
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2310.03262_passuntil-Hu2023.pdf</code>（21 页） · 本站未随附 PDF，请通过上方原文链接获取</span></div>
   
 </div>
 
@@ -95,10 +95,10 @@
 <p><strong>规模</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2310.03262v3#page=2">p.2</a></span>、<span class="ref"><a href="https://arxiv.org/pdf/2310.03262v3#page=6">p.6</a></span>）：两系列模型 0.03B–2.4B、两种数据混合；第 $i$ 个模型层数 $4i$ 的 scaling 构造（<span class="ref"><a href="https://arxiv.org/pdf/2310.03262v3#page=6">p.6</a></span>）。</p>
 <h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
 <p><strong>分辨率论证</strong>：accuracy 是阈值 100% 的阶跃函数；能力渐进获得时，阶跃评估把最后阶段的积累「压缩」成瞬间跳变。PU 等价于对通过阈值做无穷细分并积分 → 连续曲线。</p>
-<div class="site-math"><span class="math-kind">本站补充推导 · 阶跃如何放大突然性</span>
-<p>设某能力在规模 $s$ 上的潜在进度 $p(s)=1-e^{-s/s_0}$（平滑）。accuracy 判据 = $\mathbb{1}[p(s) \ge 1-\delta]$ 的近似：只要单题通过率跨过「全对」阈，聚合 accuracy 就从 ~0 跳到 ~1。取 $s_0=1$：$p(3)=0.95$、$p(6)=0.9975$——潜在进度早已 95%+，但阶跃判据在 $p$ 跨过 $1-\delta$（如 $\delta=0.01$，即 $s\approx4.6$）前报告 0。grokking 的「突然」若建立在阶跃判据上，会系统性高估跳变的陡度；PU 连续曲线下同一数据呈现为缓升。</p>
+<div class="site-math">
+<p><span class="math-kind">本站补充推导 · 阶跃如何放大突然性</span>
+设某能力在规模 $s$ 上的潜在进度 $p(s)=1-e^{-s/s_0}$（平滑）。accuracy 判据 = $\mathbb{1}[p(s) \ge 1-\delta]$ 的近似：只要单题通过率跨过「全对」阈，聚合 accuracy 就从 ~0 跳到 ~1。取 $s_0=1$：$p(3)=0.95$、$p(6)=0.9975$——潜在进度早已 95%+，但阶跃判据在 $p$ 跨过 $1-\delta$（如 $\delta=0.01$，即 $s\approx4.6$）前报告 0。grokking 的「突然」若建立在阶跃判据上，会系统性高估跳变的陡度；PU 连续曲线下同一数据呈现为缓升。</p>
 </div>
-
 <p><strong>多电路假说</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2310.03262v3#page=1">p.1</a></span>）：加速涌现可能由「multiple circuits hypothesis」负责——多条电路以不同速度叠加，单条看是渐进、聚合看像跳变；这与 grokking 的记忆/泛化两解叙事同族。</p>
 <h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
 <ul>

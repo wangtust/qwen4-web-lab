@@ -77,7 +77,7 @@
   
   <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2305.18741">https://arxiv.org/abs/2305.18741</a> · <a href="https://arxiv.org/pdf/2305.18741v1">PDF 原文</a></span></div>
   
-  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2305.18741_structural-grokking-Murty2023.pdf</code>（8 页）· <a href="../../2305.18741_structural-grokking-Murty2023.pdf">打开本地 PDF</a></span></div>
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2305.18741_structural-grokking-Murty2023.pdf</code>（8 页） · 本站未随附 PDF，请通过上方原文链接获取</span></div>
   
 </div>
 
@@ -95,10 +95,10 @@
 <p><strong>数据集构造</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2305.18741v1#page=1">p.1</a></span> Fig.1）：语言建模具数据集（问句形成/时态屈折类），构造使域内与结构新颖子集可分离。</p>
 <h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
 <p><strong>现象结构</strong>：域内（训练分布长度/结构）准确率先饱和；层级泛化（更长/更嵌套结构）在长平台后跃升——grokking 的「变长版」。</p>
-<div class="site-math"><span class="math-kind">本站补充推导 · 倒 U 的容量-优化手算</span>
-<p>设层级规则需要组合深度 $k$（嵌套层数）。浅模型（$d &lt; k$ 的有效组合层）表达力不足：无论训多久都无法组装深度 $k$ 规则 → 泛化 plateau 在低值。深模型（$d \gg k$）：过参数化使优化轨迹在早期被无关特征占用、且注意力难以维持栈式结构 → 组合形成慢甚至失败。中等深度 $d \approx k$：组合层刚好够、优化噪声最小 → 泛化最早。toy 计数：深度 $d$ 的模型可表达嵌套模式数 $\sim (d choose k)$ 量级，样本覆盖需求在 $d\approx k$ 时最小——倒 U 的两侧分别由表达力与优化难度主导。</p>
+<div class="site-math">
+<p><span class="math-kind">本站补充推导 · 倒 U 的容量-优化手算</span>
+设层级规则需要组合深度 $k$（嵌套层数）。浅模型（$d &lt; k$ 的有效组合层）表达力不足：无论训多久都无法组装深度 $k$ 规则 → 泛化 plateau 在低值。深模型（$d \gg k$）：过参数化使优化轨迹在早期被无关特征占用、且注意力难以维持栈式结构 → 组合形成慢甚至失败。中等深度 $d \approx k$：组合层刚好够、优化噪声最小 → 泛化最早。toy 计数：深度 $d$ 的模型可表达嵌套模式数 $\sim (d choose k)$ 量级，样本覆盖需求在 $d\approx k$ 时最小——倒 U 的两侧分别由表达力与优化难度主导。</p>
 </div>
-
 <h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
 <ul>
 <li><strong>多数据集 structural grokking</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2305.18741v1#page=1">p.1</a></span> 摘要、<span class="ref"><a href="https://arxiv.org/pdf/2305.18741v1#page=2">p.2</a></span>：两数据集、种子级统计）；</li>

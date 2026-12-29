@@ -8,8 +8,8 @@
 
 **滞后 = 工业级延迟泛化**：语言建模损失早已很低（记忆化完成）而下游指标长期不动 → 与算法任务的「平台期」同构；无测试监控 = 用训练侧信号（记忆度指标，如训练样本拟合速度/损失曲线形态）预测下游起飞时刻。
 
-<div class="site-math"><span class="math-kind">本站补充推导 · 记忆度代理的可手算形式</span>
-<p>设训练集第 $i$ 样本的损失序列 $\ell_i(t)$。记忆度代理 $M(t) = \frac{1}{N}\sum_i \mathbb{1}[\ell_i(t) < \epsilon]$（拟合比例）。预训练中 $M(t)$ 先饱和（记忆化完成），下游基准准确率 $A(t)$ 滞后；定义 lag $= t_{A}^{\uparrow} - t_{M}^{sat}$。无测试监控的目标：用 $M(t)$ 与损失曲线二阶形态（如 $\ell_i$ 分布的偏度）回归预测 $t_A^{\uparrow}$——与 Notsawo 2306.13253 的早期曲线预测同族，但设定换成真实预训练。</p>
+<div class="site-math" markdown="1"><span class="math-kind">本站补充推导 · 记忆度代理的可手算形式</span>
+设训练集第 $i$ 样本的损失序列 $\ell_i(t)$。记忆度代理 $M(t) = \frac{1}{N}\sum_i \mathbb{1}[\ell_i(t) < \epsilon]$（拟合比例）。预训练中 $M(t)$ 先饱和（记忆化完成），下游基准准确率 $A(t)$ 滞后；定义 lag $= t_{A}^{\uparrow} - t_{M}^{sat}$。无测试监控的目标：用 $M(t)$ 与损失曲线二阶形态（如 $\ell_i$ 分布的偏度）回归预测 $t_A^{\uparrow}$——与 Notsawo 2306.13253 的早期曲线预测同族，但设定换成真实预训练。
 </div>
 
 ## <span class="sec-no">§3</span>证据与复现

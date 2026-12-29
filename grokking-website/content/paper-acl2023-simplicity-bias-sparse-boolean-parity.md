@@ -8,8 +8,8 @@
 
 **简单性偏置**：归纳偏置使模型先学简单函数（低阶交互）；稀疏目标函数恰在「简单函数可近似」的区域 → 先记忆后简单解跃升 = grokking。架构差异（transformer vs LSTM）改变偏置的「简单函数族」定义 → 泛化排序翻转。
 
-<div class="site-math"><span class="math-kind">本站补充推导 · 稀疏度的手算判据</span>
-<p>$n$ 位 sparse parity：输出 = 某 $k$ 位的异或。$k=1$（单变量）：最简单函数，立即学会、无 grok；$k=n/2$：需全部 $n$ 个变量的交互，谱弥散 → 记忆相主导。grokking 时刻应随 $k$ 增大右移（简单函数族先覆盖小 $k$）——与 Doshi-03495 的谱稀疏度判据、Power 的失败案例同判据轴。原文未报告 $k$-扫描曲线（未报告部分），该预测可检验。</p>
+<div class="site-math" markdown="1"><span class="math-kind">本站补充推导 · 稀疏度的手算判据</span>
+$n$ 位 sparse parity：输出 = 某 $k$ 位的异或。$k=1$（单变量）：最简单函数，立即学会、无 grok；$k=n/2$：需全部 $n$ 个变量的交互，谱弥散 → 记忆相主导。grokking 时刻应随 $k$ 增大右移（简单函数族先覆盖小 $k$）——与 Doshi-03495 的谱稀疏度判据、Power 的失败案例同判据轴。原文未报告 $k$-扫描曲线（未报告部分），该预测可检验。
 </div>
 
 ## <span class="sec-no">§3</span>证据与复现

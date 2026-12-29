@@ -77,7 +77,7 @@
   
   <div class="spec-row"><span class="spec-key">出处</span><span class="spec-val"><a href="https://aclanthology.org/2024.emnlp-main.235/">https://aclanthology.org/2024.emnlp-main.235/</a></span></div>
   
-  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>EMNLP2024_semantic-training-signals-hierarchical.pdf</code>（15 页）· <a href="../../EMNLP2024_semantic-training-signals-hierarchical.pdf">打开本地 PDF</a></span></div>
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>EMNLP2024_semantic-training-signals-hierarchical.pdf</code>（15 页） · 本站未随附 PDF，请通过上方原文链接获取</span></div>
   
 </div>
 
@@ -94,10 +94,10 @@
 <p><strong>与竞争解释的接口</strong>：语义信号提供额外任务约束，压缩「层级规则」的假设空间 → 层级子网络更早胜出/形成——与 Qin 的竞争解释兼容：语义信号改变子网络效率排序（层级解的「描述长度优势」被语义一致性加强）。</p>
 <h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
 <p><strong>信号构成即旋钮</strong>：形式信号（树标注/结构特征）教「结构形状」；语义信号（意义标注）教「结构为何」——两者联合使层级规则在早期即携带预测优势（语义一致性让层级解在训练损失上也更早占优），平台期缩短。</p>
-<div class="site-math"><span class="math-kind">本站补充推导 · 「提前」的量纲读法</span>
-<p>把 grokking 时刻 $t^*$ 看作两子网络效率差 $\Delta E$ 的函数：$t^* \propto 1/\Delta E$（效率差越大切换越早）。语义信号通过 (a) 降低层级解的训练损失残差、(b) 提高线性解的不可约损失，双向增大 $\Delta E$ → $t^*$ 左移。预测：语义信号强度（标注比例/一致性）与 $t^*$ 左移幅度应单调——可扫描验证（原文未报告标度律，属未报告部分）。</p>
+<div class="site-math">
+<p><span class="math-kind">本站补充推导 · 「提前」的量纲读法</span>
+把 grokking 时刻 $t^*$ 看作两子网络效率差 $\Delta E$ 的函数：$t^* \propto 1/\Delta E$（效率差越大切换越早）。语义信号通过 (a) 降低层级解的训练损失残差、(b) 提高线性解的不可约损失，双向增大 $\Delta E$ → $t^*$ 左移。预测：语义信号强度（标注比例/一致性）与 $t^*$ 左移幅度应单调——可扫描验证（原文未报告标度律，属未报告部分）。</p>
 </div>
-
 <h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
 <ul>
 <li><strong>形式 vs 形式+语义对照训练</strong>（<span class="ref"><a href="https://aclanthology.org/2024.emnlp-main.235.pdf#page=1">p.1</a></span> 摘要及正文）；</li>

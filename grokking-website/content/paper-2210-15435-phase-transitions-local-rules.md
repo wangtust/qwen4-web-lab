@@ -8,8 +8,8 @@
 
 **局域性 → 相变**：teacher 只依赖输入的局域窗口 → 学生模型的谱结构在临界点重组 → 相变。临界指数刻画 grokking 时刻分布的尾部/标度。
 
-<div class="site-math"><span class="math-kind">本站补充推导 · 临界指数的读法</span>
-<p>设 grokking 时间分布 $P(t_G > t) \sim t^{-\alpha}$（幂律尾）或 $P(\text{grok}) \sim (D - D_c)^{\beta}$（临界行为）。解析模型给出 $\alpha,\beta$ 的闭式；数值验证（规则 30）显示实测分布落在解析预测的标度区。模加/transformer 设定下若也存在幂律尾或临界指数，则「相变」读法可扩展；目前只有可解模型内有严格证据（未报告部分：真实任务上的指数测量）。</p>
+<div class="site-math" markdown="1"><span class="math-kind">本站补充推导 · 临界指数的读法</span>
+设 grokking 时间分布 $P(t_G > t) \sim t^{-\alpha}$（幂律尾）或 $P(\text{grok}) \sim (D - D_c)^{\beta}$（临界行为）。解析模型给出 $\alpha,\beta$ 的闭式；数值验证（规则 30）显示实测分布落在解析预测的标度区。模加/transformer 设定下若也存在幂律尾或临界指数，则「相变」读法可扩展；目前只有可解模型内有严格证据（未报告部分：真实任务上的指数测量）。
 </div>
 
 ## <span class="sec-no">§3</span>证据与复现

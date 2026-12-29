@@ -53,7 +53,9 @@ def restore_math(html, store):
 
 def md_to_html(text):
     text, store = protect_math(text)
-    html = md.markdown(text, extensions=["tables", "fenced_code", "sane_lists"])
+    # md_in_html: process markdown inside <div class="site-math" markdown="1">
+    # blocks (otherwise **bold** etc. inside raw-HTML blocks stays literal).
+    html = md.markdown(text, extensions=["tables", "fenced_code", "sane_lists", "md_in_html"])
     return restore_math(html, store)
 
 
@@ -177,7 +179,11 @@ def main():
         q["topics_main"] = [t for t in p["topics"] if t != "readings"]
         q["topic_names"] = [topic_titles.get(t, t) for t in q["topics_main"]]
         q["url_pdf"] = pdf_url(p)
-        q["local_pdf"] = "../../" + quote(p["file"])
+        # Local PDFs live at the website root's parent in the original repo layout
+        # (<repo>/<file>.pdf). Standalone copies ship without them: omit the link
+        # instead of emitting a broken one.
+        _local_pdf = W.parent / p["file"]
+        q["local_pdf"] = "../../" + quote(p["file"]) if _local_pdf.exists() else None
         q["locate_rows"] = locate.get(p["id"], [])
         _dl = DATA / "deep-list.json"
         deep_ids = set(json.loads(_dl.read_text(encoding="utf-8"))) if _dl.exists() else set()

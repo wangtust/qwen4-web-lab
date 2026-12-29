@@ -77,7 +77,7 @@
   
   <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2402.15555">https://arxiv.org/abs/2402.15555</a> · <a href="https://arxiv.org/pdf/2402.15555v2">PDF 原文</a></span></div>
   
-  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2402.15555_deep-networks-always-grok-Humayun2024.pdf</code>（24 页）· <a href="../../2402.15555_deep-networks-always-grok-Humayun2024.pdf">打开本地 PDF</a></span></div>
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2402.15555_deep-networks-always-grok-Humayun2024.pdf</code>（24 页） · 本站未随附 PDF，请通过上方原文链接获取</span></div>
   
 </div>
 
@@ -99,10 +99,10 @@
 <h2 id="sec-2"><span class="sec-no">§2</span>原理与推导：LC 与区域迁移在量什么</h2>
 <p><strong>样条视角</strong>：ReLU DNN 是连续分段线性函数（仿样条）：输入空间被超曲面（神经元平面 $\{x: w^\top x + b = 0\}$）划分成线性区域；区域边界即「非线性」所在。LC 就是数据点邻域内这些区域边界的<strong>密度</strong>——局部非线性的代理量。</p>
 <p><strong>LC 的估计</strong>（概念重述；原文以超平面 arrangement 的区域计数表达，见其式 (5)，<span class="ref"><a href="https://arxiv.org/pdf/2402.15555v2#page=5">p.5</a></span>）：在采样点 $x$ 的半径 $r$ 邻域内统计线性区域数（或区域边界穿越数），归一化后作为 LC(x)。附录实现：每实验采样 1024 个训练/测试/随机点（MNIST 用 1000 训练 + 10000 测试/随机），$r=0.005$、探测参数 $P=25$；ResNet18/Imagenette 用 $r=10^{-4}$（<span class="ref"><a href="https://arxiv.org/pdf/2402.15555v2#page=6">p.6</a></span>）。<strong>关键性质</strong>：计算 LC 不需要标签与损失——它是纯几何量，因此是「任务无关」的进度度量候选。</p>
-<div class="site-math"><span class="math-kind">本站补充推导 · 一维例子：看 LC 怎么随训练变</span>
-<p>取一维 ReLU 网络 $f(x)=\sum_{j=1}^{J} a_j\,\mathrm{relu}(w_j x + b_j)$。它的线性区域边界就是各折点 $-b_j/w_j$；在邻域 $[x_0-r, x_0+r]$ 内，LC 正比于落入的折点数 $|\{j: -b_j/w_j \in [x_0-r,x_0+r]\}|$。训练早期折点散布全轴（LC 高）；若训练把折点推离训练点、只保留决策边界附近的折点，则训练点邻域 LC 下降而边界邻域 LC 上升——这正是原文「双下降 + 区域迁移」的一维镜像。读者可用本站图解 5 在二维上实时计算区域划分验证这一直觉。</p>
+<div class="site-math">
+<p><span class="math-kind">本站补充推导 · 一维例子：看 LC 怎么随训练变</span>
+取一维 ReLU 网络 $f(x)=\sum_{j=1}^{J} a_j\,\mathrm{relu}(w_j x + b_j)$。它的线性区域边界就是各折点 $-b_j/w_j$；在邻域 $[x_0-r, x_0+r]$ 内，LC 正比于落入的折点数 $|\{j: -b_j/w_j \in [x_0-r,x_0+r]\}|$。训练早期折点散布全轴（LC 高）；若训练把折点推离训练点、只保留决策边界附近的折点，则训练点邻域 LC 下降而边界邻域 LC 上升——这正是原文「双下降 + 区域迁移」的一维镜像。读者可用本站图解 5 在二维上实时计算区域划分验证这一直觉。</p>
 </div>
-
 <p><strong>区域迁移（Region Migration）</strong>：LC 在数据点附近呈双下降（两次下降夹一次上升，三个训练阶段）；最终下降段中，解析计算的输入空间划分可视化显示大量非线性（黑色折线）向决策边界（红线）集中（Fig. 2 中/右，<span class="ref"><a href="https://arxiv.org/pdf/2402.15555v2#page=2">p.2</a></span>）。整段训练的动画见原文 bit.ly/grok-splinecam。</p>
 <p><strong>延迟鲁棒性的逻辑</strong>：对抗样本（PGD 生成的最坏扰动点）落在训练点之间的「空隙」里。若测试集上已泛化而对对抗样本仍不鲁棒，说明模型在数据点附近已经「学会规则」，但规则边界附近的划分还不够鲁棒——而 LC/区域迁移显示这部分非线性正是最后才被组织好的。于是「grokking 在测试集上看不见」可以被解释为：<strong>grokking 的对象换了</strong>（从测试集换成对抗样本集）。</p>
 <h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>

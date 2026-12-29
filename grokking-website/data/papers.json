@@ -1151,7 +1151,7 @@
    "task": "modular-mul",
    "model": "transformer",
    "difficulty": 2,
-   "editor_note": "GrokFast：放大慢梯度（正交投影到记忆子空间之外）加速 grokking 43.84×",
+   "editor_note": "GrokFast：把参数轨迹视作时间随机信号做谱分解、放大慢变（泛化）分量：模乘加速 ×50.49（GROKFAST-MA；EMA 变体 ×43.84）",
    "reading_status": "pending",
    "verified": "2026-12-24",
    "title": "Grokfast: Accelerated Grokking by Amplifying Slow Gradients",

@@ -77,7 +77,7 @@
   
   <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2412.04619">https://arxiv.org/abs/2412.04619</a> · <a href="https://arxiv.org/pdf/2412.04619v4">PDF 原文</a></span></div>
   
-  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2412.04619_sometimes-i-am-a-tree.pdf</code>（19 页）· <a href="../../2412.04619_sometimes-i-am-a-tree.pdf">打开本地 PDF</a></span></div>
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2412.04619_sometimes-i-am-a-tree.pdf</code>（19 页） · 本站未随附 PDF，请通过上方原文链接获取</span></div>
   
 </div>
 
@@ -94,10 +94,10 @@
 <p><strong>竞争解释</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2412.04619v4#page=2">p.2</a></span>）：<strong>线性 vs 层级两个子规则竞争</strong>；「the two rules compete, and only runs that…」——只有部分 run/种子让层级规则胜出；跨种子 OOD 准确率常不一致（<span class="ref"><a href="https://arxiv.org/pdf/2412.04619v4#page=1">p.1</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2412.04619v4#page=2">p.2</a></span>）。<strong>数据多样性促进</strong>层级规则胜出（<span class="ref"><a href="https://arxiv.org/pdf/2412.04619v4#page=2">p.2</a></span> Fig.1：「diversity promotes…」）；干扰名词（distractor noun 出现在介词短语中，<span class="ref"><a href="https://arxiv.org/pdf/2412.04619v4#page=1">p.1</a></span>）是线性规则的「陷阱特征」。</p>
 <h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
 <p><strong>竞争机制</strong>：训练数据同时含「可线性解释」与「需层级规则」的子集时，线性捷径先收敛（快、低描述长度局部最优），层级规则后习得（慢）→ 表现为延迟；无竞争（数据只含一种结构可解释）时立即学会。</p>
-<div class="site-math"><span class="math-kind">本站补充推导 · 竞争时手算</span>
-<p>设线性规则拟合训练损失速率 $r_L$、层级规则 $r_H$，且 $r_L &gt; r_H$（捷径更快）。最终谁主导取决于**残余损失的渐近阶**：若数据中「仅层级可解释」子集占比 $\pi$，线性规则的不可约损失 $\ge \pi \cdot \delta$（$\delta$=层级独有模式损失），层级规则渐近损失 0。训练足够长 → 层级胜出，时刻 $\approx \frac{1}{r_L - r_H}\ln(\cdot)$ 量级（两指数衰减之差）→ 数据越「复杂」（$\pi$ 大、$\delta$ 大）平台越长但越必然层级；$\pi \to 0$（简单数据）→ 线性即终态、无延迟。这给出可检验标度：平台时长应随数据复杂度单调增——与 <span class="ref"><a href="https://arxiv.org/pdf/2412.04619v4#page=1">p.1</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2412.04619v4#page=2">p.2</a></span> 的观察一致。</p>
+<div class="site-math">
+<p><span class="math-kind">本站补充推导 · 竞争时手算</span>
+设线性规则拟合训练损失速率 $r_L$、层级规则 $r_H$，且 $r_L &gt; r_H$（捷径更快）。最终谁主导取决于<strong>残余损失的渐近阶</strong>：若数据中「仅层级可解释」子集占比 $\pi$，线性规则的不可约损失 $\ge \pi \cdot \delta$（$\delta$=层级独有模式损失），层级规则渐近损失 0。训练足够长 → 层级胜出，时刻 $\approx \frac{1}{r_L - r_H}\ln(\cdot)$ 量级（两指数衰减之差）→ 数据越「复杂」（$\pi$ 大、$\delta$ 大）平台越长但越必然层级；$\pi \to 0$（简单数据）→ 线性即终态、无延迟。这给出可检验标度：平台时长应随数据复杂度单调增——与 <span class="ref"><a href="https://arxiv.org/pdf/2412.04619v4#page=1">p.1</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2412.04619v4#page=2">p.2</a></span> 的观察一致。</p>
 </div>
-
 <h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
 <ul>
 <li><strong>两任务 × 数据复杂度扫描</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2412.04619v4#page=1">p.1</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2412.04619v4#page=3">p.3</a></span>）；</li>

@@ -77,7 +77,7 @@
   
   <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2210.15435">https://arxiv.org/abs/2210.15435</a> · <a href="https://arxiv.org/pdf/2210.15435v1">PDF 原文</a></span></div>
   
-  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2210.15435_phase-transitions-local-rules.pdf</code>（41 页）· <a href="../../2210.15435_phase-transitions-local-rules.pdf">打开本地 PDF</a></span></div>
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2210.15435_phase-transitions-local-rules.pdf</code>（41 页） · 本站未随附 PDF，请通过上方原文链接获取</span></div>
   
 </div>
 
@@ -94,10 +94,10 @@
 <p><strong>地位</strong>：本站「相变」隐喻在此有<strong>字面意义</strong>的唯一原始文献（临界指数可解析）；模加任务的相变读法是否同义，取决于其 teacher 结构是否局域——模加（群卷积结构）具备局域性，支持相变读法。</p>
 <h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
 <p><strong>局域性 → 相变</strong>：teacher 只依赖输入的局域窗口 → 学生模型的谱结构在临界点重组 → 相变。临界指数刻画 grokking 时刻分布的尾部/标度。</p>
-<div class="site-math"><span class="math-kind">本站补充推导 · 临界指数的读法</span>
-<p>设 grokking 时间分布 $P(t_G &gt; t) \sim t^{-\alpha}$（幂律尾）或 $P(\text{grok}) \sim (D - D_c)^{\beta}$（临界行为）。解析模型给出 $\alpha,\beta$ 的闭式；数值验证（规则 30）显示实测分布落在解析预测的标度区。模加/transformer 设定下若也存在幂律尾或临界指数，则「相变」读法可扩展；目前只有可解模型内有严格证据（未报告部分：真实任务上的指数测量）。</p>
+<div class="site-math">
+<p><span class="math-kind">本站补充推导 · 临界指数的读法</span>
+设 grokking 时间分布 $P(t_G &gt; t) \sim t^{-\alpha}$（幂律尾）或 $P(\text{grok}) \sim (D - D_c)^{\beta}$（临界行为）。解析模型给出 $\alpha,\beta$ 的闭式；数值验证（规则 30）显示实测分布落在解析预测的标度区。模加/transformer 设定下若也存在幂律尾或临界指数，则「相变」读法可扩展；目前只有可解模型内有严格证据（未报告部分：真实任务上的指数测量）。</p>
 </div>
-
 <h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
 <ul>
 <li><strong>两可解模型解析</strong>（临界指数/概率/时间分布闭式，<span class="ref"><a href="https://arxiv.org/pdf/2210.15435v1#page=1">p.1</a></span> 摘要）；</li>

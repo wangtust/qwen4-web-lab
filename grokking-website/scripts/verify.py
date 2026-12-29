@@ -22,8 +22,11 @@ import sys
 from pathlib import Path
 from urllib.parse import unquote
 
-ROOT = Path(__file__).resolve().parents[2]
-W = ROOT / "website"
+# scripts/ lives inside the website dir in both layouts:
+#   original repo: <repo>/website/scripts/  -> PDFs expected at <repo>/
+#   standalone:    <lab>/grokking-website/scripts/ -> site dir is the root; PDFs optional
+W = Path(__file__).resolve().parents[1]
+ROOT = W.parent
 PAGES = W / "pages"
 errors, warnings = [], []
 
@@ -37,24 +40,26 @@ def main():
     papers = papers_data["papers"]
 
     # 1. PDF <-> page correspondence
+    #    PDFs live at the website root's parent (original repo layout). Standalone
+    #    copies ship without them: fall back to papers.json as the source of truth.
     pdfs = sorted(p.name for p in ROOT.glob("*.pdf"))
     pages = sorted(p.name for p in PAGES.glob("paper-*.html"))
-    pdf_ids = set()
-    for p in papers:
-        pdf_ids.add(p["file"])
-    missing_pages = [f for f in pdfs if f"paper-{Path(f).stem.lower()}" not in
-                     " ".join(pages)]
     # map file->page properly
     def slug_of(name):
         s = Path(name).stem.lower()
         return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
-    expect = {f"paper-{slug_of(f)}.html" for f in pdfs}
+    if pdfs:
+        expect = {f"paper-{slug_of(f)}.html" for f in pdfs}
+    else:
+        expect = {f"paper-{slug_of(p['file'])}.html" for p in papers}
+        warn("no PDFs found at the website root; page<->index correspondence "
+             "checked against papers.json instead")
     got = set(pages)
     for e in sorted(expect - got):
         err(f"missing page: {e}")
     for g in sorted(got - expect):
         err(f"orphan page (no PDF): {g}")
-    if len(pdfs) != 55:
+    if pdfs and len(pdfs) != 55:
         warn(f"PDF count is {len(pdfs)}, expected 55")
     if len(papers) != 55:
         err(f"papers.json count {len(papers)} != 55")
@@ -72,7 +77,7 @@ def main():
                 err(f"{p['id']}: missing field {field}")
         if not p.get("topics"):
             err(f"{p['id']}: no topics")
-        if p["file"] not in pdfs:
+        if pdfs and p["file"] not in pdfs:
             err(f"{p['id']}: file {p['file']} not in directory listing")
 
     # 3. local link check across generated html

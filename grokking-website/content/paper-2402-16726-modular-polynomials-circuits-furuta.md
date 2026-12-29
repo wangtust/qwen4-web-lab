@@ -8,8 +8,8 @@
 
 **减法电路的不对称性**：$a-b$ 的谱支撑与 $a+b$ 共轭对称（$w_{P-k}$ 与 $w_k$ 角色交换）→ 电路应呈不对称/共轭结构；模乘经原根映射到模加（群同构）→ 电路可迁移。假设 (2) 的检验方式：把运算 A 的 grokked 模型成分移到运算 B 的模型上（或冻结部分成分训练 B），看性能保持度——迁移矩阵即共同特征的度量。
 
-<div class="site-math"><span class="math-kind">本站补充推导 · 减法的共轭读法</span>
-<p>$\cos(w_k(a-b)) = \cos(w_k a)\cos(w_k b) + \sin(w_k a)\sin(w_k b)$——与加法的区别仅符号：加法是「减号连接」$-\sin\sin$、减法是「加号连接」$+\sin\sin$。故减法电路 = 加法电路把某一层符号翻转；若网络在加法上学到 $\{ \cos,\sin \}$ 对，减法只需学一个符号配置 → 迁移成本低（支持假设 (2)）。混合训练（假设 (3)）相当于让两符号配置共享 $\cos/\sin$ 基 → 基的学习被两份数据 amortize → grok 提前。</p>
+<div class="site-math" markdown="1"><span class="math-kind">本站补充推导 · 减法的共轭读法</span>
+$\cos(w_k(a-b)) = \cos(w_k a)\cos(w_k b) + \sin(w_k a)\sin(w_k b)$——与加法的区别仅符号：加法是「减号连接」$-\sin\sin$、减法是「加号连接」$+\sin\sin$。故减法电路 = 加法电路把某一层符号翻转；若网络在加法上学到 $\{ \cos,\sin \}$ 对，减法只需学一个符号配置 → 迁移成本低（支持假设 (2)）。混合训练（假设 (3)）相当于让两符号配置共享 $\cos/\sin$ 基 → 基的学习被两份数据 amortize → grok 提前。
 </div>
 
 ## <span class="sec-no">§3</span>证据与复现

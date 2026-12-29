@@ -77,7 +77,7 @@
   
   <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2310.13061">https://arxiv.org/abs/2310.13061</a> · <a href="https://arxiv.org/pdf/2310.13061v2">PDF 原文</a></span></div>
   
-  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2310.13061_to-grok-or-not-Doshi2023.pdf</code>（29 页）· <a href="../../2310.13061_to-grok-or-not-Doshi2023.pdf">打开本地 PDF</a></span></div>
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2310.13061_to-grok-or-not-Doshi2023.pdf</code>（29 页） · 本站未随附 PDF，请通过上方原文链接获取</span></div>
   
 </div>
 
@@ -99,10 +99,10 @@
 <p><strong>架构</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2310.13061v2#page=2">p.2</a></span>）：两层 MLP；输入为左右嵌入拼接 $(e_m \oplus e_n)\in\mathbb{R}^{2p}$；$W_{in}\in\mathbb{R}^{N\times 2p}$、$W\in\mathbb{R}^{p\times N}$；任务表述为分类（<span class="ref"><a href="https://arxiv.org/pdf/2310.13061v2#page=2">p.2</a></span>）。泛化表征的定性理解沿用 Nanda et al. 2023 / Liu et al.（<span class="ref"><a href="https://arxiv.org/pdf/2310.13061v2#page=2">p.2</a></span>）。</p>
 <h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
 <p><strong>噪声即额外记忆样本</strong>：腐蚀标签要求网络为同一 $(a,b)$ 存两个矛盾答案 → 记忆容量需求增加；wd 压力下高范数的「噪声成分」先被剪枝 → 泛化成分存活。ξ 跨过临界值时发生「grok or not」相变。</p>
-<div class="site-math"><span class="math-kind">本站补充推导 · 100(1−ξ)% 签名的手算</span>
-<p>训练集大小 $N$，其中腐蚀样本 $\xi N$ 个。网络若完全学到真规则：对 $(1-\xi)N$ 个干净样本预测正确、对 $\xi N$ 个腐蚀样本预测「真值」而非「标注值」→ 训练准确率 $=(1-\xi)N/N = 100(1-\xi)\%$。若网络选择记忆：全部 $N$ 个标注都对 → 100% 训练准确率、但测试（未腐蚀）准确率崩。故「训练准确率从 100% **下降**到 $100(1-\xi)\%$」是**泛化发生**的签名——训练准确率下降反而变好，这是噪声设定下最干净的判据反转（<span class="ref"><a href="https://arxiv.org/pdf/2310.13061v2#page=1">p.1</a></span>）。ξ 的读取：由跳变终值直接估出腐蚀比例。</p>
+<div class="site-math">
+<p><span class="math-kind">本站补充推导 · 100(1−ξ)% 签名的手算</span>
+训练集大小 $N$，其中腐蚀样本 $\xi N$ 个。网络若完全学到真规则：对 $(1-\xi)N$ 个干净样本预测正确、对 $\xi N$ 个腐蚀样本预测「真值」而非「标注值」→ 训练准确率 $=(1-\xi)N/N = 100(1-\xi)\%$。若网络选择记忆：全部 $N$ 个标注都对 → 100% 训练准确率、但测试（未腐蚀）准确率崩。故「训练准确率从 100% <strong>下降</strong>到 $100(1-\xi)\%$」是<strong>泛化发生</strong>的签名——训练准确率下降反而变好，这是噪声设定下最干净的判据反转（<span class="ref"><a href="https://arxiv.org/pdf/2310.13061v2#page=1">p.1</a></span>）。ξ 的读取：由跳变终值直接估出腐蚀比例。</p>
 </div>
-
 <p><strong>正则的机制分层</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2310.13061v2#page=1">p.1</a></span>）：wd/dropout 作用于<strong>所有神经元</strong>的表征形成（迫使每神经元学泛化基）；BatchNorm 的去放大效应提示「归一化改变表征放大力」是另一条独立旋钮——与 Hu（归一化消除 detour 态）呼应。</p>
 <h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
 <ul>

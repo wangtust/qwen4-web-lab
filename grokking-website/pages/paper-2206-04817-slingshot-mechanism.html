@@ -77,7 +77,7 @@
   
   <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2206.04817">https://arxiv.org/abs/2206.04817</a> · <a href="https://arxiv.org/pdf/2206.04817v2">PDF 原文</a></span></div>
   
-  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2206.04817_slingshot-mechanism.pdf</code>（35 页）· <a href="../../2206.04817_slingshot-mechanism.pdf">打开本地 PDF</a></span></div>
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2206.04817_slingshot-mechanism.pdf</code>（35 页） · 本站未随附 PDF，请通过上方原文链接获取</span></div>
   
 </div>
 
@@ -95,10 +95,10 @@
 <p><strong>与 grokking 的关联</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=1">p.1</a></span>、结论 <span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=9">p.9</a></span>）：无显式正则时，grokking「almost exclusively」发生在 slingshot onset；无 slingshot 的 run 不 grok。</p>
 <h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
 <p><strong>失稳-再稳定叙事</strong>：logits $=w^\top h$ 持续被推大 → $|w|$ 增长 → 曲率 $\kappa$ 上升 → 有效步长 $\eta g/(1-\eta\kappa)$ 发散 → 甩进新区域（尖峰）→ 新区域重新平衡（平台）。</p>
-<div class="site-math"><span class="math-kind">本站补充推导 · 一维手算：尖峰何时出现</span>
-<p>取单参数损失 $L(w)=\frac{1}{2}(w-w^*)^2$ 加一个随 $|w|$ 增大的曲率项 $\frac{c}{2}w^2$（模拟 logits 尺度增长）：Hessian $H=1+c w^2 \cdot 0 + \dots$ 简化为 $H = 1 + \alpha |w|$。梯度下降步长 $\eta$ 稳定的条件 $\eta H &lt; 2$。设 $\eta=0.1$、$\alpha=0.5$：$|w|=3$ 时 $H=2.5$、$\eta H=0.25&lt;2$ 稳定；若 $|w|$ 被交叉熵推到 $|w|=38$，$H=20$、$\eta H=2$ 临界 → 再推一点就失稳甩出。这解释了「平台-暴涨-平台」循环的周期来源：甩出后 $|w|$ 重置变小、曲率回落、重新积累。</p>
+<div class="site-math">
+<p><span class="math-kind">本站补充推导 · 一维手算：尖峰何时出现</span>
+取单参数损失 $L(w)=\frac{1}{2}(w-w^*)^2$ 加一个随 $|w|$ 增大的曲率项 $\frac{c}{2}w^2$（模拟 logits 尺度增长）：Hessian $H=1+c w^2 \cdot 0 + \dots$ 简化为 $H = 1 + \alpha |w|$。梯度下降步长 $\eta$ 稳定的条件 $\eta H &lt; 2$。设 $\eta=0.1$、$\alpha=0.5$：$|w|=3$ 时 $H=2.5$、$\eta H=0.25&lt;2$ 稳定；若 $|w|$ 被交叉熵推到 $|w|=38$，$H=20$、$\eta H=2$ 临界 → 再推一点就失稳甩出。这解释了「平台-暴涨-平台」循环的周期来源：甩出后 $|w|$ 重置变小、曲率回落、重新积累。</p>
 </div>
-
 <p><strong>与 wd 解释的关系</strong>：作者指出 slingshot 与 wd 都阻止范数无界增长——前者隐式（失稳跳变）、后者显式；有 wd 时 slingshot 消失（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=9">p.9</a></span> 一带讨论），但泛化跳变仍可发生（与 Nanda 清理阶段对照读）。</p>
 <h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
 <ul>

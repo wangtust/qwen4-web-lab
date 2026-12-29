@@ -77,7 +77,7 @@
   
   <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2310.17247">https://arxiv.org/abs/2310.17247</a> · <a href="https://arxiv.org/pdf/2310.17247v2">PDF 原文</a></span></div>
   
-  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2310.17247_beyond-neural-networks-Miller2023.pdf</code>（37 页）· <a href="../../2310.17247_beyond-neural-networks-Miller2023.pdf">打开本地 PDF</a></span></div>
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2310.17247_beyond-neural-networks-Miller2023.pdf</code>（37 页） · 本站未随附 PDF，请通过上方原文链接获取</span></div>
   
 </div>
 
@@ -94,10 +94,10 @@
 <p><strong>含义</strong>：现象层（延迟泛化）比实现层（神经电路）更基本——只要存在「快而低效」与「慢而高效」两类解的搜索过程，延迟就可出现；「电路」语言是神经网络特定的实现描述。</p>
 <h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
 <p><strong>伪维度诱导</strong>：加入无用维度提供「可记忆但无用」的容量 → 模型先消耗容量记忆伪维度（平台期），再转向真实结构 → 延迟泛化。这是「记忆/泛化竞争」的<strong>容量版操纵</strong>：不改优化器只改数据维度构成即可诱导/消除。</p>
-<div class="site-math"><span class="math-kind">本站补充推导 · GP 视角的两解手算</span>
-<p>GP 回归的后验均值 = 核加权和；记忆解 = 用窄核（高频率分量）插值训练点（核范数大、泛化差）；泛化解 = 用与任务匹配的核（如周期核对模加）平滑外推（核范数小、泛化好）。GP 的「选择」由边际似然/超参优化完成——无梯度下降、无电路，但两解竞争与效率排序同构 → grokking 形态复现。这证明「两解竞争」是**贝叶斯模型选择**层面的现象，神经电路只是其一种参数化实现。</p>
+<div class="site-math">
+<p><span class="math-kind">本站补充推导 · GP 视角的两解手算</span>
+GP 回归的后验均值 = 核加权和；记忆解 = 用窄核（高频率分量）插值训练点（核范数大、泛化差）；泛化解 = 用与任务匹配的核（如周期核对模加）平滑外推（核范数小、泛化好）。GP 的「选择」由边际似然/超参优化完成——无梯度下降、无电路，但两解竞争与效率排序同构 → grokking 形态复现。这证明「两解竞争」是<strong>贝叶斯模型选择</strong>层面的现象，神经电路只是其一种参数化实现。</p>
 </div>
-
 <h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
 <ul>
 <li><strong>GP/BNN/线性回归上的 grokking</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2310.17247v2#page=1">p.1</a></span> 摘要）；</li>

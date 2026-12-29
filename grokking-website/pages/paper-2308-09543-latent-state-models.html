@@ -77,7 +77,7 @@
   
   <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2308.09543">https://arxiv.org/abs/2308.09543</a> · <a href="https://arxiv.org/pdf/2308.09543v3">PDF 原文</a></span></div>
   
-  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2308.09543_latent-state-models.pdf</code>（28 页）· <a href="../../2308.09543_latent-state-models.pdf">打开本地 PDF</a></span></div>
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2308.09543_latent-state-models.pdf</code>（28 页） · 本站未随附 PDF，请通过上方原文链接获取</span></div>
   
 </div>
 
@@ -95,10 +95,10 @@
 <p><strong>模加/稀疏奇偶上的发现</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2308.09543v3#page=5">p.5</a></span>）：模加训练映射存在<strong>多条不同长度的路径</strong>——部分 run 走短路径直接泛化、部分 run 经 detour 态绕行（<span class="ref"><a href="https://arxiv.org/pdf/2308.09543v3#page=5">p.5</a></span>：「several paths of different lengths: some training runs take the…」）。</p>
 <h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
 <p><strong>HMM 视角</strong>：观测 = 权重统计量序列；潜状态 = 训练体制（记忆/平台/泛化/detour）。转移概率编码「体制切换的风险」；detour 态 = 进入后延迟增加的吸收倾向态。</p>
-<div class="site-math"><span class="math-kind">本站补充推导 · detour 态的可检验签名</span>
-<p>设两状态链：主链 $M\to G$（记忆→泛化，转移率 $p_{MG}$）与 detour 支链 $M\to D\to G$（$D$ 滞留时间长）。若 detour 解释延迟，则条件于「最终泛化的 run」，其权重统计量序列在 $M$ 态停留时间应呈**双峰**（短路径 run vs 绕行 run）；且归一化层（消除 $D$ 态）应使停留时间分布塌回单峰。<span class="ref"><a href="https://arxiv.org/pdf/2308.09543v3#page=2">p.2</a></span>/<span class="ref"><a href="https://arxiv.org/pdf/2308.09543v3#page=5">p.5</a></span> 的「归一化缩小间隙」「多长度路径」与此签名一致。本站补充：可用图解 1 的数据表状态列做同型检验（对复现曲线的逐 step 状态标注）。</p>
+<div class="site-math">
+<p><span class="math-kind">本站补充推导 · detour 态的可检验签名</span>
+设两状态链：主链 $M\to G$（记忆→泛化，转移率 $p_{MG}$）与 detour 支链 $M\to D\to G$（$D$ 滞留时间长）。若 detour 解释延迟，则条件于「最终泛化的 run」，其权重统计量序列在 $M$ 态停留时间应呈<strong>双峰</strong>（短路径 run vs 绕行 run）；且归一化层（消除 $D$ 态）应使停留时间分布塌回单峰。<span class="ref"><a href="https://arxiv.org/pdf/2308.09543v3#page=2">p.2</a></span>/<span class="ref"><a href="https://arxiv.org/pdf/2308.09543v3#page=5">p.5</a></span> 的「归一化缩小间隙」「多长度路径」与此签名一致。本站补充：可用图解 1 的数据表状态列做同型检验（对复现曲线的逐 step 状态标注）。</p>
 </div>
-
 <p><strong>与机制叙事的关系</strong>：HMM 是描述性模型（非机制模型）；「detour 导致延迟」的因果性由干预（LayerNorm/BatchNorm/skip）部分支持（<span class="ref"><a href="https://arxiv.org/pdf/2308.09543v3#page=2">p.2</a></span>）。</p>
 <h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
 <ul>

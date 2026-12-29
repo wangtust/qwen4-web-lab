@@ -77,10 +77,10 @@
 <p><strong>① 什么算「拟合完成」？</strong> 常用口径：训练准确率首次 ≥99%（Power 的 Fig. 1 用此口径描述训练曲线），或训练损失 &lt; ε。Power 报告训练达 99% 只需 $10^3$–$10^4$ 步——所以「拟合」通常发生得很早。</p>
 <p><strong>② 什么算「泛化发生」？</strong> Power 用<strong>验证准确率首次 ≥99%</strong>；Fig. 1 的经典案例里这个时刻在 $\sim10^6$ 步，比拟合晚约 1000 倍。也有人用测试损失骤降、或准确率跃升斜率。</p>
 <p><strong>③ 停滞期多长才算「延迟」？</strong> ——<strong>原文没有给数值定义</strong>。这是判据上最大的自由参数。Power 的措辞是「validation accuracy starts increasing beyond chance level <strong>only after</strong> 1000 times more optimization steps」（§3.1）。</p>
-<div class="site-math"><span class="math-kind">本站补充 · 阈值如何改变结论（可在下方图解 1 亲手验证）</span>
-<p>把「泛化阈值」从 0.99 调到 0.5：某些 run 的测试准确率会从随机水平（1/P）缓慢爬坡，0.5 阈值下「泛化时刻」提前几个数量级，grokking 看起来就不那么「突然」；调到 0.999 则可能整个观察窗内都不触发——**同一个 run，结论完全不同**。这不是吹毛求疵：PassUntil（2310.03262）证明离散指标本身就是涌现跳变的放大器之一；Humayun（2402.15555）则反过来利用这一点——测试集上看不到 grokking 时，换一组样本（对抗样本）看，跳变就在那里。**判据是观察者的选择，不是被测系统的属性**。</p>
+<div class="site-math">
+<p><span class="math-kind">本站补充 · 阈值如何改变结论（可在下方图解 1 亲手验证）</span>
+把「泛化阈值」从 0.99 调到 0.5：某些 run 的测试准确率会从随机水平（1/P）缓慢爬坡，0.5 阈值下「泛化时刻」提前几个数量级，grokking 看起来就不那么「突然」；调到 0.999 则可能整个观察窗内都不触发——<strong>同一个 run，结论完全不同</strong>。这不是吹毛求疵：PassUntil（2310.03262）证明离散指标本身就是涌现跳变的放大器之一；Humayun（2402.15555）则反过来利用这一点——测试集上看不到 grokking 时，换一组样本（对抗样本）看，跳变就在那里。<strong>判据是观察者的选择，不是被测系统的属性</strong>。</p>
 </div>
-
 <h2 id="sec-3"><span class="sec-no">§3</span>三种「测试集很久不动」的区分</h2>
 <table>
 <thead>

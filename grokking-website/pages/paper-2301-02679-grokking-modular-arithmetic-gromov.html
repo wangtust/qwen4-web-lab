@@ -77,7 +77,7 @@
   
   <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2301.02679">https://arxiv.org/abs/2301.02679</a> · <a href="https://arxiv.org/pdf/2301.02679v1">PDF 原文</a></span></div>
   
-  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2301.02679_grokking-modular-arithmetic-Gromov.pdf</code>（16 页）· <a href="../../2301.02679_grokking-modular-arithmetic-Gromov.pdf">打开本地 PDF</a></span></div>
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2301.02679_grokking-modular-arithmetic-Gromov.pdf</code>（16 页） · 本站未随附 PDF，请通过上方原文链接获取</span></div>
   
 </div>
 
@@ -95,10 +95,10 @@
 <p><strong>量化预测</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2301.02679v1#page=2">p.2</a></span>）：模型导出临界数据量等定量预测；grokking 时间随 $n,k$ 的标度为 $n^{O(k)}$（<span class="ref"><a href="https://arxiv.org/pdf/2301.02679v1#page=2">p.2</a></span>）。</p>
 <h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
 <p><strong>解析权重构造</strong>：权重由离散傅里叶/特征标结构直接写出；相位 $\phi^{(1)}$ 等分量承载频率信息（<span class="ref"><a href="https://arxiv.org/pdf/2301.02679v1#page=5">p.5</a></span>：$k_n$ 为 $N\times 2p$、相位 $\phi^{(1)}_{\cdot}$ 结构）；训练动力学被压缩为少数特征分量从初始小值放大到解析值的过程。权重 (6)–(7) 对其它激活（含 ReLU）亦有效，但 100% 准确率条件变化（<span class="ref"><a href="https://arxiv.org/pdf/2301.02679v1#page=6">p.6</a></span>）。</p>
-<div class="site-math"><span class="math-kind">本站补充推导 · p=5 的解析权重手算</span>
-<p>任务 $f(a,b)=a+b \bmod 5$。取特征 $\omega = e^{2\pi i/5}$。构造 $W_{out}[c] \propto \sum_{a} \omega^{-c a}$ 型行向量：logit $= \sum_a \omega^{a} \cdot \omega^{-c a}$ 在 $c=a+b$ 时相位对齐（相长干涉）、其余相位散开（相消）。实数化后 $\cos/\sin$ 对即 Nanda 的傅里叶电路分量。验证：$c=3$ 时 $\sum_{a=0}^{4}\omega^{3a}\omega^{-3a}=5$（最大）；$c=0$ 时 $\sum_a \omega^{3a} = 0$（相消）——解析权重的「打分矩阵」即 DFT 矩阵本身，grokking = 网络权重收敛到该矩阵的行空间。</p>
+<div class="site-math">
+<p><span class="math-kind">本站补充推导 · p=5 的解析权重手算</span>
+任务 $f(a,b)=a+b \bmod 5$。取特征 $\omega = e^{2\pi i/5}$。构造 $W_{out}[c] \propto \sum_{a} \omega^{-c a}$ 型行向量：logit $= \sum_a \omega^{a} \cdot \omega^{-c a}$ 在 $c=a+b$ 时相位对齐（相长干涉）、其余相位散开（相消）。实数化后 $\cos/\sin$ 对即 Nanda 的傅里叶电路分量。验证：$c=3$ 时 $\sum_{a=0}^{4}\omega^{3a}\omega^{-3a}=5$（最大）；$c=0$ 时 $\sum_a \omega^{3a} = 0$（相消）——解析权重的「打分矩阵」即 DFT 矩阵本身，grokking = 网络权重收敛到该矩阵的行空间。</p>
 </div>
-
 <p><strong>无正则也 grok 的含义</strong>：与 Kumar 反例同向、与 Nanda「λ=0 不 grok」相反——差异在架构/损失（Gromov 用 MSE+两层 FC；Nanda 用 transformer+交叉熵）。提示「正则必要性」是设定依赖而非普适。</p>
 <h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
 <ul>

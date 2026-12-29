@@ -77,7 +77,7 @@
   
   <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2405.19454">https://arxiv.org/abs/2405.19454</a> · <a href="https://arxiv.org/pdf/2405.19454v1">PDF 原文</a></span></div>
   
-  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2405.19454_deep-grokking-Fan2024.pdf</code>（8 页）· <a href="../../2405.19454_deep-grokking-Fan2024.pdf">打开本地 PDF</a></span></div>
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2405.19454_deep-grokking-Fan2024.pdf</code>（8 页） · 本站未随附 PDF，请通过上方原文链接获取</span></div>
   
 </div>
 
@@ -94,10 +94,10 @@
 <p><strong>贡献</strong>：(1) 深度-宽度-数据比例的对照扫描；(2) 深度对 grok 时刻的非单调效应；(3) 与浅网络经典设定的桥接（同一任务族上比较深度层）。</p>
 <h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
 <p><strong>两电路的深度标度</strong>：记忆电路容量随深度超线性增长（更多复合自由度）；泛化电路的「组装路径」也随深度变长（组合层数增加）→ 两时间尺度 $T_{mem}(d)$、$T_{gen}(d)$ 同向增长但速率不同 → 交点（grok 与否/何时）随深度非单调。</p>
-<div class="site-math"><span class="math-kind">本站补充推导 · 倒 U 的最小模型</span>
-<p>设 $T_{mem}(d) = m_0 \rho^d$（$\rho&gt;1$：记忆随深度变易）而 $T_{gen}(d) = g_0 (d/k)^{\alpha} e^{\beta d}$ 在 $d&lt;k$（组合层不足）时爆炸、$d&gt;k$ 后缓增。观察窗 $T_{obs}$ 内可见 grok 的条件 $T_{mem}+T_{post} &lt; T_{obs}$：$d$ 太小 → $T_{gen}$ 发散（不可 grok）；$d$ 太大 → $T_{mem}$ 与 $T_{gen}$ 同爆但记忆先完成、平台过长超出观察窗（「不可见」grok）。中等深度两侧各有一种失败 → 倒 U。此为本站补充示意模型，非原文闭式。</p>
+<div class="site-math">
+<p><span class="math-kind">本站补充推导 · 倒 U 的最小模型</span>
+设 $T_{mem}(d) = m_0 \rho^d$（$\rho&gt;1$：记忆随深度变易）而 $T_{gen}(d) = g_0 (d/k)^{\alpha} e^{\beta d}$ 在 $d&lt;k$（组合层不足）时爆炸、$d&gt;k$ 后缓增。观察窗 $T_{obs}$ 内可见 grok 的条件 $T_{mem}+T_{post} &lt; T_{obs}$：$d$ 太小 → $T_{gen}$ 发散（不可 grok）；$d$ 太大 → $T_{mem}$ 与 $T_{gen}$ 同爆但记忆先完成、平台过长超出观察窗（「不可见」grok）。中等深度两侧各有一种失败 → 倒 U。此为本站补充示意模型，非原文闭式。</p>
 </div>
-
 <h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
 <ul>
 <li><strong>深度扫描对照</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2405.19454v1#page=1">p.1</a></span> 摘要及正文图）；</li>

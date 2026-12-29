@@ -77,7 +77,7 @@
   
   <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2306.17844">https://arxiv.org/abs/2306.17844</a> · <a href="https://arxiv.org/pdf/2306.17844v2">PDF 原文</a> · 官方代码 <a href="https://github.com/fjzzq2002/pizza">https://github.com/fjzzq2002/pizza</a></span></div>
   
-  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2306.17844_clock-and-pizza-Zhong2023.pdf</code>（28 页）· <a href="../../2306.17844_clock-and-pizza-Zhong2023.pdf">打开本地 PDF</a></span></div>
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2306.17844_clock-and-pizza-Zhong2023.pdf</code>（28 页） · 本站未随附 PDF，请通过上方原文链接获取</span></div>
   
 </div>
 
@@ -110,10 +110,10 @@ $$H_{ab} = \big|\cos(w_k(a-b)/2)\big|\cdot\big(\cos(w_k(a+b)),\ \sin(w_k(a+b))\b
 再与 $U_c=(\cos(w_kc),\sin(w_kc))$ 点积：
 $$Q^{abc}_{\text{Pizza}} = \big|\cos(w_k(a-b)/2)\big|\cdot\cos(w_k(a+b-c)).$$
 - <strong>与 Clock 的唯一结构差异</strong>：多一个因子 $|\cos(w_k(a-b)/2)|$。所需非线性从「乘法」降为「<strong>绝对值</strong>」——ReLU 天然就能做。</p>
-<div class="site-math"><span class="math-kind">本站补充推导 · 为什么 Pizza 的 logit 依赖 a−b，Clock 不依赖</span>
-<p>令 $s=a+b$、$d=a-b$。Clock 的正确 logit（$c=s$）恒为 $\cos(0)=1$，与 $d$ 无关；Pizza 的正确 logit 为 $|\cos(w_k d/2)|$，随 $d$ 振荡：$d$ 使 $w_kd/2$ 接近 $\pi/2$ 的奇数倍时 logit 趋近 0（难分类），接近 $0$ 或 $\pi$ 的倍数时趋近 1。几何原因：$d$ 越大（两点在圆上越「对径」），中点 $E_{ab}$ 的模长越小、越接近原点，「落在哪个披萨角」越不确定——这正是 §3.4 对径对失败模式的代数来源。预测：正确 logit 的方差中由 $d$ 解释的比例（=距离无关性 q 的补）在 Pizza 模型上显著更高。原文实测 q(A)=0.17、q(B)=0.85，与推导一致。</p>
+<div class="site-math">
+<p><span class="math-kind">本站补充推导 · 为什么 Pizza 的 logit 依赖 a−b，Clock 不依赖</span>
+令 $s=a+b$、$d=a-b$。Clock 的正确 logit（$c=s$）恒为 $\cos(0)=1$，与 $d$ 无关；Pizza 的正确 logit 为 $|\cos(w_k d/2)|$，随 $d$ 振荡：$d$ 使 $w_kd/2$ 接近 $\pi/2$ 的奇数倍时 logit 趋近 0（难分类），接近 $0$ 或 $\pi$ 的倍数时趋近 1。几何原因：$d$ 越大（两点在圆上越「对径」），中点 $E_{ab}$ 的模长越小、越接近原点，「落在哪个披萨角」越不确定——这正是 §3.4 对径对失败模式的代数来源。预测：正确 logit 的方差中由 $d$ 解释的比例（=距离无关性 q 的补）在 Pizza 模型上显著更高。原文实测 q(A)=0.17、q(B)=0.85，与推导一致。</p>
 </div>
-
 <p><strong>判别指标</strong>（§4.1，Def. 4.1/4.2，文件页 p.7）：
 - <strong>梯度对称性</strong> $\mathrm{sg} = \frac{1}{|S|}\sum_{(a,b,c)\in S}\mathrm{sim}\big(\partial Q^{abc}/\partial E_a,\ \partial Q^{abc}/\partial E_b\big)\in[-1,1]$（$S$ 取 $\mathbb{Z}_p^3$ 的 100 个随机三元组）。Clock 的 logit 含乘法→梯度一般<strong>不对称</strong>；Pizza 关于 $a,b$ 交换对称→梯度<strong>对称</strong>。实测：模型 A 99.37%、模型 B 33.36%。
 - <strong>距离无关性</strong> $\mathrm{q} = \dfrac{\frac{1}{p}\sum_{d}\mathrm{std}(L_{i,i+d})_i}{\mathrm{std}(L_{i,j})_{i,j}}\in[0,1]$，其中 $L_{i,j}=Q^{i+j}_{i,j}$ 是正确 logit 矩阵。q 低=正确 logit 强烈依赖 $a-b$（Pizza 特征）；q 高=不依赖（Clock 特征）。实测：A=0.17、B=0.85。典型范围：Pizza q∈[0,0.4]，Clock q∈[0.4,1]。

@@ -77,7 +77,7 @@
   
   <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2405.16658">https://arxiv.org/abs/2405.16658</a> · <a href="https://arxiv.org/pdf/2405.16658v1">PDF 原文</a></span></div>
   
-  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2405.16658_KA-representation-Park2024.pdf</code>（26 页）· <a href="../../2405.16658_KA-representation-Park2024.pdf">打开本地 PDF</a></span></div>
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2405.16658_KA-representation-Park2024.pdf</code>（26 页） · 本站未随附 PDF，请通过上方原文链接获取</span></div>
   
 </div>
 
@@ -94,10 +94,10 @@
 <p><strong>与同族方法的区别</strong>：wd/GrokFast 改变选择压力/路径信噪比；KA 改变<strong>解空间几何</strong>——算术运算的组合结构先验被架构承载（边激活函数 = 可学的二元组合基）。</p>
 <h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
 <p><strong>KA 表示</strong>：$f(x) = \sum_{q=1}^{2n+1} \Phi_q\left(\sum_{p=1}^{n} \phi_{qp}(x_p)\right)$——外函数 $\Phi_q$ 放在<strong>边</strong>上而非神经节点上；算术运算（加/乘模）的组合结构可直接由边激活承载 → 泛化电路更早形成。</p>
-<div class="site-math"><span class="math-kind">本站补充推导 · 交换运算的数据增强手算</span>
-<p>交换二元运算（$a\circ b = b\circ a$，如模加/模乘）满足 $f(a,b)=f(b,a)$。数据增强 = 把 $(a,b)$ 与 $(b,a)$ 都加入训练集 → 等价于对对称化算子 $\mathcal{S}f = (f(a,b)+f(b,a))/2$ 投影。记忆电路若只学非对称部分会被增强抵消；泛化电路（对称基）不受影响 → 增强提高泛化/记忆效率比 → grok 提前。这是「数据构成旋钮」的对称性特化（与 Charton 重复、Doshi 噪声同族但作用于对称群）。</p>
+<div class="site-math">
+<p><span class="math-kind">本站补充推导 · 交换运算的数据增强手算</span>
+交换二元运算（$a\circ b = b\circ a$，如模加/模乘）满足 $f(a,b)=f(b,a)$。数据增强 = 把 $(a,b)$ 与 $(b,a)$ 都加入训练集 → 等价于对对称化算子 $\mathcal{S}f = (f(a,b)+f(b,a))/2$ 投影。记忆电路若只学非对称部分会被增强抵消；泛化电路（对称基）不受影响 → 增强提高泛化/记忆效率比 → grok 提前。这是「数据构成旋钮」的对称性特化（与 Charton 重复、Doshi 噪声同族但作用于对称群）。</p>
 </div>
-
 <h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
 <ul>
 <li><strong>算术二元运算上的加速对照</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2405.16658v1#page=1">p.1</a></span> 摘要及正文图）；</li>

@@ -77,7 +77,7 @@
   
   <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2110.00683">https://arxiv.org/abs/2110.00683</a> · <a href="https://arxiv.org/pdf/2110.00683v2">PDF 原文</a></span></div>
   
-  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2110.00683_atypical-phase-transitions-precursor.pdf</code>（29 页）· <a href="../../2110.00683_atypical-phase-transitions-precursor.pdf">打开本地 PDF</a></span></div>
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2110.00683_atypical-phase-transitions-precursor.pdf</code>（29 页） · 本站未随附 PDF，请通过上方原文链接获取</span></div>
   
 </div>
 
@@ -94,10 +94,10 @@
 <p><strong>与 grokking 谱系的关系</strong>：「好解存在但难采样」的统计物理版本——与 Barak「隐藏进度」呼应；grokking 语境下可解读为：记忆解 = 典型尖锐解，泛化解 = 非典型宽解；延迟 = 离开典型区域进入宽区域的时间。</p>
 <h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
 <p><strong>非典型相变</strong>：典型解指数多但坏；好解稀少但区域宽——优化器的「幸运」在于采样到宽的好解区域。综述 §4.1「stumbling in the dark」假说的五项反证（无幸运初始化等）限定其适用范围：采样到的「幸运」不是初始化运气，而是算法-几何匹配。</p>
-<div class="site-math"><span class="math-kind">本站补充推导 · 两相变的序参量手算</span>
-<p>序参量候选：解集合的「熵密度」$s(\alpha)$（$\alpha$=每参数约束数）。第一相变（$\alpha_c$ 插值点）：$s$ 从零跳正（解存在）但典型解能量高（尖锐极小值）；第二相变（$\alpha_c' &gt; \alpha_c$）：出现能量低的**宽盆地**分支（$s$ 的第二分支）。采样算法（GD）的轨迹权重 ∝ 盆地宽度 × 吸引域 → 偏向第二分支。grokking 读法：$\alpha$ 随训练有效推进（拟合+正则），第二分支显现时刻 = grok 时刻；$\alpha_c'$ 对数据量/wd 的依赖解释条件敏感性。</p>
+<div class="site-math">
+<p><span class="math-kind">本站补充推导 · 两相变的序参量手算</span>
+序参量候选：解集合的「熵密度」$s(\alpha)$（$\alpha$=每参数约束数）。第一相变（$\alpha_c$ 插值点）：$s$ 从零跳正（解存在）但典型解能量高（尖锐极小值）；第二相变（$\alpha_c' &gt; \alpha_c$）：出现能量低的<strong>宽盆地</strong>分支（$s$ 的第二分支）。采样算法（GD）的轨迹权重 ∝ 盆地宽度 × 吸引域 → 偏向第二分支。grokking 读法：$\alpha$ 随训练有效推进（拟合+正则），第二分支显现时刻 = grok 时刻；$\alpha_c'$ 对数据量/wd 的依赖解释条件敏感性。</p>
 </div>
-
 <h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
 <ul>
 <li><strong>解析（无序系统）+ 数值采样实验</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2110.00683v2#page=1">p.1</a></span> 摘要）；</li>

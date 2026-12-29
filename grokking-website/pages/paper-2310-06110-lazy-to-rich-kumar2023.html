@@ -77,7 +77,7 @@
   
   <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2310.06110">https://arxiv.org/abs/2310.06110</a> · <a href="https://arxiv.org/pdf/2310.06110v3">PDF 原文</a></span></div>
   
-  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2310.06110_lazy-to-rich-Kumar2023.pdf</code>（26 页）· <a href="../../2310.06110_lazy-to-rich-Kumar2023.pdf">打开本地 PDF</a></span></div>
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2310.06110_lazy-to-rich-Kumar2023.pdf</code>（26 页） · 本站未随附 PDF，请通过上方原文链接获取</span></div>
   
 </div>
 
@@ -96,10 +96,10 @@
 <h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
 <p><strong>lazy/rich 的操作性定义</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2310.06110v3#page=2">p.2</a></span> 脚注 1）：lazy = 输出 $f$ 可移动很大而 $\nabla_w f$ 近似不变（不改变内部特征）；rich = 特征显著变化。$\alpha$ 大 → 输出尺度大 → 相对梯度小 → 更 lazy。</p>
 <p><strong>vanilla GD 也 grok 的含义</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2310.06110v3#page=3">p.3</a></span>）：「We find grokking with vanilla gradient descent, so this cannot be the cause of grokking in the general case」——自适应优化器与 wd 都<strong>非必要</strong>；它们只是放大/加速现象（附录 13：wd 迫使 NTK 改变、离开 lazy 区；附录 14：动量/Adam 的作用仍 poorly understood）。</p>
-<div class="site-math"><span class="math-kind">本站补充推导 · 两分量手算：平台期长度</span>
-<p>把测试损失拆成核解分量与特征解分量：$L_{test}(t) \approx a e^{-\lambda_k t} + b e^{-\lambda_r t}$，$\lambda_k \gg \lambda_r$（核解快、特征解慢）。若任务函数在初始 NTK 顶部特征上投影小（错配），则 $a$ 大：早期 $L_{test}$ 被核解压低到平台 $a e^{-\lambda_k t}\big|_{t=t_1}$ 后几乎不动（$\lambda_k$ 已衰减完），直到 $b e^{-\lambda_r t}$ 接管才下降。平台时长 $\approx \frac{1}{\lambda_r}\ln(b/a)$。$\alpha$ 增大 → $\lambda_r$ 减小（特征学习变慢）→ 平台变长：这给出可检验标度「平台时长随 α 单调增」，与原文 §6 的 α 扫描方向一致。</p>
+<div class="site-math">
+<p><span class="math-kind">本站补充推导 · 两分量手算：平台期长度</span>
+把测试损失拆成核解分量与特征解分量：$L_{test}(t) \approx a e^{-\lambda_k t} + b e^{-\lambda_r t}$，$\lambda_k \gg \lambda_r$（核解快、特征解慢）。若任务函数在初始 NTK 顶部特征上投影小（错配），则 $a$ 大：早期 $L_{test}$ 被核解压低到平台 $a e^{-\lambda_k t}\big|_{t=t_1}$ 后几乎不动（$\lambda_k$ 已衰减完），直到 $b e^{-\lambda_r t}$ 接管才下降。平台时长 $\approx \frac{1}{\lambda_r}\ln(b/a)$。$\alpha$ 增大 → $\lambda_r$ 减小（特征学习变慢）→ 平台变长：这给出可检验标度「平台时长随 α 单调增」，与原文 §6 的 α 扫描方向一致。</p>
 </div>
-
 <h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
 <ul>
 <li><strong>无正则 grok 反例</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2310.06110v3#page=2">p.2</a></span>）：两层 MLP + 多项式回归 + vanilla GD；</li>

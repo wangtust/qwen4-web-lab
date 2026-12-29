@@ -32,7 +32,7 @@
   {% else %}
   <div class="spec-row"><span class="spec-key">出处</span><span class="spec-val"><a href="{{ paper.url }}">{{ paper.url }}</a>{% if paper.doi %} · DOI <a href="https://doi.org/{{ paper.doi }}">{{ paper.doi }}</a>{% endif %}{% if paper.code %} · 代码 <a href="{{ paper.code }}">{{ paper.code }}</a>{% endif %}</span></div>
   {% endif %}
-  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>{{ paper.file }}</code>（{{ paper.pages }} 页）· <a href="{{ paper.local_pdf }}">打开本地 PDF</a></span></div>
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>{{ paper.file }}</code>（{{ paper.pages }} 页）{% if paper.local_pdf %} · <a href="{{ paper.local_pdf }}">打开本地 PDF</a>{% else %} · 本站未随附 PDF，请通过上方原文链接获取{% endif %}</span></div>
   {% if paper.source_note %}<div class="spec-row"><span class="spec-key">版本备注</span><span class="spec-val">{{ paper.source_note }}</span></div>{% endif %}
 </div>
 

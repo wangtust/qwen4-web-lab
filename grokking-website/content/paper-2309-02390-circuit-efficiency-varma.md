@@ -8,8 +8,8 @@
 
 **效率排序**：设达到训练损失 $\ell^*$ 所需范数 $N_{mem}(D)=c_1 D$（逐样本存储）、$N_{gen}(D)=c_2$（结构压缩，与 $D$ 无关）。wd 的选择压力 ∝ 范数差。$D < D_{crit}=c_2/c_1$ 时记忆解范数更小 → wd 偏向记忆；$D > D_{crit}$ 时泛化解范数更小 → wd 偏向泛化 = grokking。
 
-<div class="site-math"><span class="math-kind">本站补充推导 · 手算 $D_{crit}$ 与两条曲线</span>
-<p>取示意常数 $c_1=0.02$、$c_2=1.0$（非论文测量）：$D_{crit}=50$。$D=30$：$N_{mem}=0.6 < N_{gen}=1.0$ → wd 偏向记忆（不 grok 或晚）；$D=80$：$N_{mem}=1.6 > 1.0$ → 偏向泛化。注意方向与 Power 的观察（数据少→grok 更晚而非不发生）相容：$D$ 略大于 $D_{crit}$ 时两解效率接近 → 切换慢 → 延迟长；$D$ 在 $D_{crit}$ 附近 → semi-grokking（效率差小 → 泛化解只能部分胜出，对应 [[p.2]] 的 83% 实例）；$D \ll D_{crit}$ 且任务含可记忆子集 → ungrokking 的可能路径（记忆解重新占优）。</p>
+<div class="site-math" markdown="1"><span class="math-kind">本站补充推导 · 手算 $D_{crit}$ 与两条曲线</span>
+取示意常数 $c_1=0.02$、$c_2=1.0$（非论文测量）：$D_{crit}=50$。$D=30$：$N_{mem}=0.6 < N_{gen}=1.0$ → wd 偏向记忆（不 grok 或晚）；$D=80$：$N_{mem}=1.6 > 1.0$ → 偏向泛化。注意方向与 Power 的观察（数据少→grok 更晚而非不发生）相容：$D$ 略大于 $D_{crit}$ 时两解效率接近 → 切换慢 → 延迟长；$D$ 在 $D_{crit}$ 附近 → semi-grokking（效率差小 → 泛化解只能部分胜出，对应 [[p.2]] 的 83% 实例）；$D \ll D_{crit}$ 且任务含可记忆子集 → ungrokking 的可能路径（记忆解重新占优）。
 </div>
 
 **ungrokking/semi-grokking 作为因果检验**：训练中途改变 $D$ 或 wd 可使已 grok 网络回退/半 grok——效率排序可翻转是两解竞争框架的直接后果；单一解框架难以解释「已学会又忘掉」。

@@ -77,7 +77,7 @@
   
   <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2311.04163">https://arxiv.org/abs/2311.04163</a> · <a href="https://arxiv.org/pdf/2311.04163v1">PDF 原文</a></span></div>
   
-  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2311.04163_outliers-opposing-signals.pdf</code>（54 页）· <a href="../../2311.04163_outliers-opposing-signals.pdf">打开本地 PDF</a></span></div>
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2311.04163_outliers-opposing-signals.pdf</code>（54 页） · 本站未随附 PDF，请通过上方原文链接获取</span></div>
   
 </div>
 
@@ -95,10 +95,10 @@
 <p><strong>模式一致性</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2311.04163v1#page=3">p.3</a></span>）：「precise groups and their order of appearance change, the pattern occurs consistently」——交替行为跨组/跨种子一致。</p>
 <h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
 <p><strong>交替悬置机制</strong>：相反信号对的梯度互相抵消 → 网络在这些方向「悬置」；其余方向的简单结构（simplicity bias）先行习得；悬置解除/翻转时发生 sharp 转变——与 grokking 的「记忆平台后跳变」形态同族。形式定义讨论（<span class="ref"><a href="https://arxiv.org/pdf/2311.04163v1#page=4">p.4</a></span>）：定义作用于<strong>表征空间</strong>而非输入空间（标签与特征联合），故阈值难定（<span class="ref"><a href="https://arxiv.org/pdf/2311.04163v1#page=4">p.4</a></span>：「difficult to define a clear threshold」）。</p>
-<div class="site-math"><span class="math-kind">本站补充推导 · 相反信号对的悬置手算</span>
-<p>设两样本梯度 $g_1 = +f\, u$、$g_2 = -f\, u$（同一方向 $u$、幅值 $f$ 大、符号相反）。平均梯度在该方向分量为 0 → 网络不学 $u$ 方向（悬置）；但**二阶效应**（Hessian 在 $u$ 方向因两样本而曲率翻倍）使 $u$ 方向成为高曲率谷：优化器沿谷壁滑动（<span class="ref"><a href="https://arxiv.org/pdf/2311.04163v1#page=7">p.7</a></span> 右：valley sharpens、iterates diverge）。grokking 语境读法：悬置方向 = 「记忆特征」被相反信号冻结，结构特征（低曲率方向）先学 → 平台期；冻结解除 = 跳变。与 Barak 隐藏进度、slingshot 失稳并列第三种「平台成因」。</p>
+<div class="site-math">
+<p><span class="math-kind">本站补充推导 · 相反信号对的悬置手算</span>
+设两样本梯度 $g_1 = +f\, u$、$g_2 = -f\, u$（同一方向 $u$、幅值 $f$ 大、符号相反）。平均梯度在该方向分量为 0 → 网络不学 $u$ 方向（悬置）；但<strong>二阶效应</strong>（Hessian 在 $u$ 方向因两样本而曲率翻倍）使 $u$ 方向成为高曲率谷：优化器沿谷壁滑动（<span class="ref"><a href="https://arxiv.org/pdf/2311.04163v1#page=7">p.7</a></span> 右：valley sharpens、iterates diverge）。grokking 语境读法：悬置方向 = 「记忆特征」被相反信号冻结，结构特征（低曲率方向）先学 → 平台期；冻结解除 = 跳变。与 Barak 隐藏进度、slingshot 失稳并列第三种「平台成因」。</p>
 </div>
-
 <h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
 <ul>
 <li><strong>ResNet-18/ViT 实证</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2311.04163v1#page=2">p.2</a></span> Fig.1、<span class="ref"><a href="https://arxiv.org/pdf/2311.04163v1#page=3">p.3</a></span>）；</li>

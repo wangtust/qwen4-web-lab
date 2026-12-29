@@ -77,7 +77,7 @@
   
   <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2301.05217">https://arxiv.org/abs/2301.05217</a> · <a href="https://arxiv.org/pdf/2301.05217v3">PDF 原文</a> · 官方代码 <a href="https://github.com/neelnanda-io/Grokking">https://github.com/neelnanda-io/Grokking</a></span></div>
   
-  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2301.05217_progress-measures-mechinterp-Nanda2023.pdf</code>（35 页）· <a href="../../2301.05217_progress-measures-mechinterp-Nanda2023.pdf">打开本地 PDF</a></span></div>
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2301.05217_progress-measures-mechinterp-Nanda2023.pdf</code>（35 页） · 本站未随附 PDF，请通过上方原文链接获取</span></div>
   
 </div>
 
@@ -112,10 +112,10 @@ $$\sin(w_k(a+b)) = \sin(w_k a)\cos(w_k b) + \cos(w_k a)\sin(w_k b).$$
 <p><em>第三步（读出打分）</em>：对每个候选输出 $c$，
 $$\cos(w_k(a+b-c)) = \cos(w_k(a+b))\cos(w_k c) + \sin(w_k(a+b))\sin(w_k c) \quad (1)$$
 ——这是已算出量的<strong>线性</strong>函数，由 $W_L$ 实现：$W_L$ 的第 $c$ 行含 $\cos(w_k c),\sin(w_k c)$ 分量。最后对各 $k$ 求和：余弦波在 $c^* = a+b \bmod P$ 处<strong>相长干涉</strong>（大 logit），别处相消（小 logit）。</p>
-<div class="site-math"><span class="math-kind">本站补充推导 · 为什么单一频率不够、五个频率刚好</span>
-<p>单个频率的打分函数 $f(c) = \cos\!\big(\tfrac{2k\pi}{P}(a+b-c)\big)$ 在整数格点上并非只在 $c \equiv a+b$ 处接近 1：当 $k\,(a+b-c) \bmod P$ 接近 0 或 $P$ 的任意小倍数时也有次峰。例如 $P=113$、$k=52$、$a+b-c=2$ 时 $\cos(2\pi\cdot 104/113) = \cos(2\pi\cdot 9/113) \approx 0.996$——离 1 只差 0.004。论文附录 B（Fig. 8，文件页 p.14）明确指出这一点：单频率有「接近最大值的额外峰」，需要把 5 个关键频率的余弦波**叠加**，才能让 $x=0 \bmod P$ 处的值显著高于所有其他格点。本站图解 2 把这件事做成可交互的穷举验证：对任意 (a,b) 检查叠加峰值是否恰在正确位置，并对比单频率的歧义。</p>
+<div class="site-math">
+<p><span class="math-kind">本站补充推导 · 为什么单一频率不够、五个频率刚好</span>
+单个频率的打分函数 $f(c) = \cos\!\big(\tfrac{2k\pi}{P}(a+b-c)\big)$ 在整数格点上并非只在 $c \equiv a+b$ 处接近 1：当 $k\,(a+b-c) \bmod P$ 接近 0 或 $P$ 的任意小倍数时也有次峰。例如 $P=113$、$k=52$、$a+b-c=2$ 时 $\cos(2\pi\cdot 104/113) = \cos(2\pi\cdot 9/113) \approx 0.996$——离 1 只差 0.004。论文附录 B（Fig. 8，文件页 p.14）明确指出这一点：单频率有「接近最大值的额外峰」，需要把 5 个关键频率的余弦波<strong>叠加</strong>，才能让 $x=0 \bmod P$ 处的值显著高于所有其他格点。本站图解 2 把这件事做成可交互的穷举验证：对任意 (a,b) 检查叠加峰值是否恰在正确位置，并对比单频率的歧义。</p>
 </div>
-
 <p><strong>四路证据</strong>（§4，文件页 p.4–7）——这是「机制解释=逆向工程」的方法论示范：</p>
 <ol>
 <li><strong>周期性</strong>（§4.1）：$W_E$ 傅里叶谱稀疏（6 个频率）；注意力头 0 的分数以 $k=35$ 为周期、MLP 神经元 0 以 $k=42$ 为周期；logits 的二维傅里叶谱只有 20 个显著分量=5 个关键频率的正余弦乘积（Fig. 4）。</li>

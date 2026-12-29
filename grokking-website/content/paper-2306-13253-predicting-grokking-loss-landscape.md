@@ -12,8 +12,8 @@
 
 **景观几何预测**：早期学习曲线的形状（下降速率、曲率）携带损失面内在几何信息；用 Parseval 定理去除尺度因子后比较曲线形状（[[p.4]]：「To remove this scaling … parseval's theorem」），使不同 lr/batch 配置可比（[[p.3]]–[[p.4]]）。
 
-<div class="site-math"><span class="math-kind">本站补充推导 · 比率参数的量纲读法</span>
-<p>SGD 的单步位移 ≈ $\eta \cdot g$（$\eta$=lr）；每 epoch 的位移累积 ≈ $\eta \cdot (N/b) \cdot g$（$N$=数据量、$b$=batch）。故「每 epoch 有效步长」$\propto \eta/b$——预测器以 $\eta/b$ 为横轴归一化早期曲线后，grok 时刻 $t_3$ 落在同一曲线上（塌缩）。这给出可检验协议：固定 $\eta/b$、变动 $\eta$ 与 $b$，早期曲线应重合；若不重合，说明存在比率外的第二参数（如 wd）。原文以 lr/batch 比率为临界参数（[[p.2]]）与该量纲论证同向。</p>
+<div class="site-math" markdown="1"><span class="math-kind">本站补充推导 · 比率参数的量纲读法</span>
+SGD 的单步位移 ≈ $\eta \cdot g$（$\eta$=lr）；每 epoch 的位移累积 ≈ $\eta \cdot (N/b) \cdot g$（$N$=数据量、$b$=batch）。故「每 epoch 有效步长」$\propto \eta/b$——预测器以 $\eta/b$ 为横轴归一化早期曲线后，grok 时刻 $t_3$ 落在同一曲线上（塌缩）。这给出可检验协议：固定 $\eta/b$、变动 $\eta$ 与 $b$，早期曲线应重合；若不重合，说明存在比率外的第二参数（如 wd）。原文以 lr/batch 比率为临界参数（[[p.2]]）与该量纲论证同向。
 </div>
 
 **>98% 观察**（[[p.5]]）：「more than 98% of the to-…」（总方差/总能量的占比陈述，原文 §5）——早期信号已承载绝大部分可预测信息。

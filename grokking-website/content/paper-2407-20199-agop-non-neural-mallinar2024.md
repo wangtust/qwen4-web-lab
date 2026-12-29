@@ -8,8 +8,8 @@
 
 **AGOP 迭代**：RFM 用平均梯度外积 $A = \mathbb{E}[\nabla_w \ell \nabla_w \ell^\top]$ 的迭代特征向量重加权输入特征——放大与任务标签协方差大的方向。模加的循环结构（平移等变）使 block-circulant 基成为高效基；迭代过程先拟合后结构化 = 延迟。
 
-<div class="site-math"><span class="math-kind">本站补充推导 · block-circulant 的手算</span>
-<p>$p=4$ 的模加表是 $4\times4$ 循环矩阵族：行向量 = 上一行右移一位。AGOP 在随机特征上的期望外积对循环群卷积算子是**循环对角化**的（DFT 对角化循环矩阵）→ 迭代特征向量收敛到 DFT 基（特征标）——与 Gromov/Nanda 的傅里叶电路同基，但通过**非梯度迭代**到达。这证明稀疏傅里叶结构是任务的信息属性，任何高效特征学习算法都会发现它。</p>
+<div class="site-math" markdown="1"><span class="math-kind">本站补充推导 · block-circulant 的手算</span>
+$p=4$ 的模加表是 $4\times4$ 循环矩阵族：行向量 = 上一行右移一位。AGOP 在随机特征上的期望外积对循环群卷积算子是**循环对角化**的（DFT 对角化循环矩阵）→ 迭代特征向量收敛到 DFT 基（特征标）——与 Gromov/Nanda 的傅里叶电路同基，但通过**非梯度迭代**到达。这证明稀疏傅里叶结构是任务的信息属性，任何高效特征学习算法都会发现它。
 </div>
 
 ## <span class="sec-no">§3</span>证据与复现

@@ -10,8 +10,8 @@
 
 **谱速率机制**：训练/泛化损失的动态由训练数据协方差与泛化数据协方差的谱决定；延迟 = 两谱方向上收敛速率差。权重初始化的效应 = 对训练动态的**人为重缩放**，直到某临界维度后准确率度量才显现差异（[[p.2]]：「The effect of different weight initializations is to generate an artificial rescaling of the training dynamics… up to a critical dimension after which the measure of accuracy…」）。
 
-<div class="site-math"><span class="math-kind">本站补充推导 · 两速率手算：平台从哪来</span>
-<p>设训练损失含两个谱方向：快方向 $e^{-\lambda_f t}$（$\lambda_f=1$）与慢方向 $e^{-\lambda_s t}$（$\lambda_s=0.05$）。训练损失 $L_{train}\approx e^{-t}$ 在 $t=10$ 已 $<10^{-4}$（拟合完成）；泛化损失 $L_{test}\approx e^{-0.05 t}$ 要到 $t\approx 60$ 才同量级——$t\in[10,60]$ 就是平台期，长度 $\approx \ln(a/b)/(\lambda_f\lambda_s/(\lambda_f-\lambda_s))$ 量级。若准确率阈值 $\epsilon$ 定得高（如 95%），「跳变时刻」$t^*$ 由慢方向的 $\epsilon$-穿越决定——与快方向无关：**跳变的突然性是阈值 × 慢速率的产物**，不需要任何「理解」叙事。这正是本文 artifact 论的解析骨架。</p>
+<div class="site-math" markdown="1"><span class="math-kind">本站补充推导 · 两速率手算：平台从哪来</span>
+设训练损失含两个谱方向：快方向 $e^{-\lambda_f t}$（$\lambda_f=1$）与慢方向 $e^{-\lambda_s t}$（$\lambda_s=0.05$）。训练损失 $L_{train}\approx e^{-t}$ 在 $t=10$ 已 $<10^{-4}$（拟合完成）；泛化损失 $L_{test}\approx e^{-0.05 t}$ 要到 $t\approx 60$ 才同量级——$t\in[10,60]$ 就是平台期，长度 $\approx \ln(a/b)/(\lambda_f\lambda_s/(\lambda_f-\lambda_s))$ 量级。若准确率阈值 $\epsilon$ 定得高（如 95%），「跳变时刻」$t^*$ 由慢方向的 $\epsilon$-穿越决定——与快方向无关：**跳变的突然性是阈值 × 慢速率的产物**，不需要任何「理解」叙事。这正是本文 artifact 论的解析骨架。
 </div>
 
 **N 缩放**（[[p.4]]）：训练损失不满足而泛化损失满足某种 $N$ scaling——两损失对样本量的依赖不同，是延迟随数据规模变化的来源。

@@ -27,8 +27,8 @@ $$H_{ab} = \big|\cos(w_k(a-b)/2)\big|\cdot\big(\cos(w_k(a+b)),\ \sin(w_k(a+b))\b
 $$Q^{abc}_{\text{Pizza}} = \big|\cos(w_k(a-b)/2)\big|\cdot\cos(w_k(a+b-c)).$$
 - **与 Clock 的唯一结构差异**：多一个因子 $|\cos(w_k(a-b)/2)|$。所需非线性从「乘法」降为「**绝对值**」——ReLU 天然就能做。
 
-<div class="site-math"><span class="math-kind">本站补充推导 · 为什么 Pizza 的 logit 依赖 a−b，Clock 不依赖</span>
-<p>令 $s=a+b$、$d=a-b$。Clock 的正确 logit（$c=s$）恒为 $\cos(0)=1$，与 $d$ 无关；Pizza 的正确 logit 为 $|\cos(w_k d/2)|$，随 $d$ 振荡：$d$ 使 $w_kd/2$ 接近 $\pi/2$ 的奇数倍时 logit 趋近 0（难分类），接近 $0$ 或 $\pi$ 的倍数时趋近 1。几何原因：$d$ 越大（两点在圆上越「对径」），中点 $E_{ab}$ 的模长越小、越接近原点，「落在哪个披萨角」越不确定——这正是 §3.4 对径对失败模式的代数来源。预测：正确 logit 的方差中由 $d$ 解释的比例（=距离无关性 q 的补）在 Pizza 模型上显著更高。原文实测 q(A)=0.17、q(B)=0.85，与推导一致。</p>
+<div class="site-math" markdown="1"><span class="math-kind">本站补充推导 · 为什么 Pizza 的 logit 依赖 a−b，Clock 不依赖</span>
+令 $s=a+b$、$d=a-b$。Clock 的正确 logit（$c=s$）恒为 $\cos(0)=1$，与 $d$ 无关；Pizza 的正确 logit 为 $|\cos(w_k d/2)|$，随 $d$ 振荡：$d$ 使 $w_kd/2$ 接近 $\pi/2$ 的奇数倍时 logit 趋近 0（难分类），接近 $0$ 或 $\pi$ 的倍数时趋近 1。几何原因：$d$ 越大（两点在圆上越「对径」），中点 $E_{ab}$ 的模长越小、越接近原点，「落在哪个披萨角」越不确定——这正是 §3.4 对径对失败模式的代数来源。预测：正确 logit 的方差中由 $d$ 解释的比例（=距离无关性 q 的补）在 Pizza 模型上显著更高。原文实测 q(A)=0.17、q(B)=0.85，与推导一致。
 </div>
 
 **判别指标**（§4.1，Def. 4.1/4.2，文件页 p.7）：

@@ -8,8 +8,8 @@
 
 **两 attractor 的区分**：wd 主导动力学 $ \dot\theta \approx -\lambda\theta + $（小梯度项）的解轨迹趋向 $\theta\to 0$ 方向；若同时任务信号（损失梯度）足够结构化，轨迹进入谱压缩通道（grok）；若信号弱，轨迹进入 uniformity 通道（输出均匀、损失 $=\log p$）。
 
-<div class="site-math"><span class="math-kind">本站补充推导 · uniformity 的手算签名</span>
-<p>$p=5$ 任务，输出 logits $z_c$。uniformity attractor 上 $z_c \approx \bar z$ 对所有 $c$ → softmax 均匀 → 交叉熵 $=\log 5 \approx 1.61$。grok attractor 上 $z_{c^*} \gg z_{c\ne c^*}$ → 损失 $\to 0$。判据：观察 wd 主导期的损失平台值——若平台 $\approx \log p$ 且 logits 方差 $\to 0$，则为 uniformity 而非 grok 前夜；若平台损失低且 logits 方差保持/增长，则为记忆相正常形态。该判据可手算验证（本站图解 3 的构造实验即两 attractor 的离散版）。</p>
+<div class="site-math" markdown="1"><span class="math-kind">本站补充推导 · uniformity 的手算签名</span>
+$p=5$ 任务，输出 logits $z_c$。uniformity attractor 上 $z_c \approx \bar z$ 对所有 $c$ → softmax 均匀 → 交叉熵 $=\log 5 \approx 1.61$。grok attractor 上 $z_{c^*} \gg z_{c\ne c^*}$ → 损失 $\to 0$。判据：观察 wd 主导期的损失平台值——若平台 $\approx \log p$ 且 logits 方差 $\to 0$，则为 uniformity 而非 grok 前夜；若平台损失低且 logits 方差保持/增长，则为记忆相正常形态。该判据可手算验证（本站图解 3 的构造实验即两 attractor 的离散版）。
 </div>
 
 ## <span class="sec-no">§3</span>证据与复现

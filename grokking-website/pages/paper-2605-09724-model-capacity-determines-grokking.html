@@ -77,7 +77,7 @@
   
   <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2605.09724">https://arxiv.org/abs/2605.09724</a> · <a href="https://arxiv.org/pdf/2605.09724v3">PDF 原文</a></span></div>
   
-  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2605.09724_model-capacity-determines-grokking.pdf</code>（53 页）· <a href="../../2605.09724_model-capacity-determines-grokking.pdf">打开本地 PDF</a></span></div>
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2605.09724_model-capacity-determines-grokking.pdf</code>（53 页） · 本站未随附 PDF，请通过上方原文链接获取</span></div>
   
 </div>
 
@@ -94,10 +94,10 @@
 <p><strong>方法亮点</strong>：随机标签数据集测记忆化 = 干净操纵——同架构同优化器、仅标签结构不同 → $T_{mem}$ 是容量的纯函数候选；本站复现实验（wd 扫描下的拟合时刻）可视为 $T_{mem}$ 的单点测量。</p>
 <h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
 <p><strong>交点定律</strong>：容量扫描下 $T_{mem}(N)$ 与 $T_{gen}(N)$ 相交处 = grok 时刻/有无的相变点；两时间的定义数据集不同使测量可分离。与 Zhu 2401.10463 构成<strong>对偶</strong>：Zhu 固定容量扫数据轴（$D_{crit}$ 右移随模型增大），本文固定数据扫容量轴——两轴交点共同定义相变面。</p>
-<div class="site-math"><span class="math-kind">本站补充推导 · 交点定律的手算</span>
-<p>设 $T_{mem}(N) = t_0 N^{-\mu}$（记忆随容量变快）、$T_{gen}(N) = t_1 N^{\nu}$（泛化随容量变慢，结构组装成本上升）。交点 $N^*$：$t_0 N^{-\mu} = t_1 N^{\nu}$ → $N^* = (t_0/t_1)^{1/(\mu+\nu)}$。$N &lt; N^*$：记忆先完成、泛化在观察窗外 → 「不 grok」；$N &gt; N^*$：grok 可见。本站复现中 P=31（约 40k 参数级）60k–200k 步未 grok 而训练拟合——对应 $N &lt; N^*$ 区域的行为（示意，非原文测量）。</p>
+<div class="site-math">
+<p><span class="math-kind">本站补充推导 · 交点定律的手算</span>
+设 $T_{mem}(N) = t_0 N^{-\mu}$（记忆随容量变快）、$T_{gen}(N) = t_1 N^{\nu}$（泛化随容量变慢，结构组装成本上升）。交点 $N^*$：$t_0 N^{-\mu} = t_1 N^{\nu}$ → $N^* = (t_0/t_1)^{1/(\mu+\nu)}$。$N &lt; N^*$：记忆先完成、泛化在观察窗外 → 「不 grok」；$N &gt; N^*$：grok 可见。本站复现中 P=31（约 40k 参数级）60k–200k 步未 grok 而训练拟合——对应 $N &lt; N^*$ 区域的行为（示意，非原文测量）。</p>
 </div>
-
 <h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
 <ul>
 <li><strong>容量扫描 + 两时间尺度测量</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2605.09724v3#page=1">p.1</a></span> 摘要）；</li>

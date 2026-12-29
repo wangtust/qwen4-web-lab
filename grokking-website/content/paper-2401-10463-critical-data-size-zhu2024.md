@@ -10,8 +10,8 @@
 
 **定义**（Definition 1，[[p.3]]）：对给定数据分布 $\mathcal{D}$、模型 $M$、收敛测试误差，临界数据大小是使泛化开始的最小数据量——把「grokking 配置」形式化为相变判据。
 
-<div class="site-math"><span class="math-kind">本站补充推导 · 记忆步数与泛化步数的分离量</span>
-<p>设记忆所需步数 $T_{mem}(D) \approx \kappa D / b$（$\kappa$ 为每样本所需 epoch 数、$b$ 为 batch 大小），与 $D$ 线性；泛化所需步数 $T_{gen}(D)$ 在 $D<D_{crit}$ 时发散、$D>D_{crit}$ 时缓变。观察窗 $T_{obs}$ 内「可见 grokking」的条件：$T_{mem} + T_{post}(D) < T_{obs}$ 且 $D>D_{crit}$。代入 [[p.2]] 的数字：2000 样本、400 步记忆完 → 若 $b=512$ 则约 $400\times512/2000 \approx 102$ 个样本-pass/epoch 当量（示意换算）；泛化若需 $10^4$ 步量级，则分离比 ~25×——与算法数据集上 1000× 的分离相比小两个数量级，这正是「真实 LM 上 grokking 更弱」的步数预算解释。</p>
+<div class="site-math" markdown="1"><span class="math-kind">本站补充推导 · 记忆步数与泛化步数的分离量</span>
+设记忆所需步数 $T_{mem}(D) \approx \kappa D / b$（$\kappa$ 为每样本所需 epoch 数、$b$ 为 batch 大小），与 $D$ 线性；泛化所需步数 $T_{gen}(D)$ 在 $D<D_{crit}$ 时发散、$D>D_{crit}$ 时缓变。观察窗 $T_{obs}$ 内「可见 grokking」的条件：$T_{mem} + T_{post}(D) < T_{obs}$ 且 $D>D_{crit}$。代入 [[p.2]] 的数字：2000 样本、400 步记忆完 → 若 $b=512$ 则约 $400\times512/2000 \approx 102$ 个样本-pass/epoch 当量（示意换算）；泛化若需 $10^4$ 步量级，则分离比 ~25×——与算法数据集上 1000× 的分离相比小两个数量级，这正是「真实 LM 上 grokking 更弱」的步数预算解释。
 </div>
 
 **与 Song & Ye 2026 的对偶**：本文固定容量扫数据轴（$D_{crit}$ 右移随模型增大）；Song & Ye 固定数据扫容量轴（$T_{mem}/T_{gen}$ 交点）。两轴交点共同定义相变面。

@@ -77,7 +77,7 @@
   
   <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2412.09810">https://arxiv.org/abs/2412.09810</a> · <a href="https://arxiv.org/pdf/2412.09810v2">PDF 原文</a></span></div>
   
-  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2412.09810_complexity-dynamics-DeMoss2024.pdf</code>（19 页）· <a href="../../2412.09810_complexity-dynamics-DeMoss2024.pdf">打开本地 PDF</a></span></div>
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2412.09810_complexity-dynamics-DeMoss2024.pdf</code>（19 页） · 本站未随附 PDF，请通过上方原文链接获取</span></div>
   
 </div>
 
@@ -94,10 +94,10 @@
 <p><strong>三项贡献</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2412.09810v2#page=4">p.4</a></span>）：(1) 理论框架：网络复杂度 ↔ Kolmogorov 复杂度（经有损压缩），显式连接泛化界；(2) <strong>复杂度相变</strong>实证：正则化网络在记忆期复杂度<strong>上升</strong>、发现泛化模式时<strong>下降</strong>；未正则网络被困高复杂度记忆相、从不泛化（<span class="ref"><a href="https://arxiv.org/pdf/2412.09810v2#page=2">p.2</a></span> Fig.3：3 seeds 均值 + 标准误阴影）；(3) 基于<strong>谱熵</strong>的正则：惩罚可微的有效维数度量。率失真曲线 $r_\theta(\hat\theta)$ 对失真界 $\epsilon$ 在全部数据集上测量（<span class="ref"><a href="https://arxiv.org/pdf/2412.09810v2#page=6">p.6</a></span> Fig.4，6 seeds 均值）；压缩率比 naïve 方法好 30–40×（<span class="ref"><a href="https://arxiv.org/pdf/2412.09810v2#page=1">p.1</a></span> 摘要）。</p>
 <h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
 <p><strong>粗粒化</strong>：借鉴 Aaronson et al. (2014)——先对状态适当粗粒化再测复杂度。实现：对参数/激活做率失真最优量化，最小码率 $R$ = 复杂度代理。有效量化级数受正则控制：「weight decay 通过限制 $\lambda$（或其 proxy 如 $L_p$ 范数）控制信息容量」（<span class="ref"><a href="https://arxiv.org/pdf/2412.09810v2#page=8">p.8</a></span>）——这把「wd 必要性」翻译为「wd 限制码率、使低复杂度解可采样」。</p>
-<div class="site-math"><span class="math-kind">本站补充推导 · 复杂度升-降的手算例子</span>
-<p>设网络 4 个权重，失真界 $\epsilon$ 固定。记忆期：4 个权重各自携带独立样本信息 → 4 个不同量化值 → 码率 $R = \log_2(4^4) = 8$ bits（$\epsilon=0$）。泛化期：权重坍缩到两个等价类（如 $\pm$ 模式）→ 2 个量化值 → $R = \log_2(2^4) = 4$ bits，若结构进一步对称化（4 个值只区分 2 种位置模式）可低至 2 bits。率失真曲线 thus 先升（记忆写入独立比特）后降（结构压缩）——与 <span class="ref"><a href="https://arxiv.org/pdf/2412.09810v2#page=2">p.2</a></span>/<span class="ref"><a href="https://arxiv.org/pdf/2412.09810v2#page=6">p.6</a></span> 的 rise-then-fall 形态同构。Shannon 下界（<span class="ref"><a href="https://arxiv.org/pdf/2412.09810v2#page=2">p.2</a></span>、<span class="ref"><a href="https://arxiv.org/pdf/2412.09810v2#page=6">p.6</a></span>）说明码率不可能低于信源熵：复杂度下降的极限由任务结构的真实熵决定。</p>
+<div class="site-math">
+<p><span class="math-kind">本站补充推导 · 复杂度升-降的手算例子</span>
+设网络 4 个权重，失真界 $\epsilon$ 固定。记忆期：4 个权重各自携带独立样本信息 → 4 个不同量化值 → 码率 $R = \log_2(4^4) = 8$ bits（$\epsilon=0$）。泛化期：权重坍缩到两个等价类（如 $\pm$ 模式）→ 2 个量化值 → $R = \log_2(2^4) = 4$ bits，若结构进一步对称化（4 个值只区分 2 种位置模式）可低至 2 bits。率失真曲线 thus 先升（记忆写入独立比特）后降（结构压缩）——与 <span class="ref"><a href="https://arxiv.org/pdf/2412.09810v2#page=2">p.2</a></span>/<span class="ref"><a href="https://arxiv.org/pdf/2412.09810v2#page=6">p.6</a></span> 的 rise-then-fall 形态同构。Shannon 下界（<span class="ref"><a href="https://arxiv.org/pdf/2412.09810v2#page=2">p.2</a></span>、<span class="ref"><a href="https://arxiv.org/pdf/2412.09810v2#page=6">p.6</a></span>）说明码率不可能低于信源熵：复杂度下降的极限由任务结构的真实熵决定。</p>
 </div>
-
 <h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
 <ul>
 <li><strong>复杂度相变曲线</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2412.09810v2#page=2">p.2</a></span> Fig.3、<span class="ref"><a href="https://arxiv.org/pdf/2412.09810v2#page=6">p.6</a></span> Fig.4）：正则化网络先升后降、与测试骤降对齐；未正则单调高企不泛化；seeds 均值 + 标准误（3 seeds / 6 seeds 分图注明）；</li>

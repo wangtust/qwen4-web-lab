@@ -77,7 +77,7 @@
   
   <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2201.02177">https://arxiv.org/abs/2201.02177</a> · <a href="https://arxiv.org/pdf/2201.02177v1">PDF 原文</a> · 官方代码 <a href="https://github.com/openai/grok">https://github.com/openai/grok</a></span></div>
   
-  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2201.02177_grokking-origin-POWER2022.pdf</code>（10 页）· <a href="../../2201.02177_grokking-origin-POWER2022.pdf">打开本地 PDF</a></span></div>
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2201.02177_grokking-origin-POWER2022.pdf</code>（10 页） · 本站未随附 PDF，请通过上方原文链接获取</span></div>
   
 </div>
 
@@ -112,10 +112,10 @@
 <li>Fig. 1 的经典曲线刻意用 <strong>Adam 无权重衰减</strong>、预算 $10^6$ 步——为了展示泛化可以来得多晚；</li>
 <li>每组 3 个随机种子（数据效率曲线用 7 个）。</li>
 </ul>
-<div class="site-math"><span class="math-kind">本站补充推导 · 为什么符号表是「可控实验平台」</span>
-<p>模除 $a/b \bmod 97$ 共有 $97\times 96=9312$ 个方程（$b\neq 0$）。训练集取 50% 时约 4656 个方程，模型非嵌入参数约 $4\times10^5$——参数约为样本量的 86 倍，插值（背下全部训练对）绰绰有余。这正是现象尖锐的原因：**记忆在容量上毫无压力，泛化却迟迟不来**，于是「记忆完成」与「泛化开始」之间的间隔可以被干净地测量。若换用自然数据，样本与参数的比例、标签噪声、任务歧义都会把这个间隔淹没。</p>
+<div class="site-math">
+<p><span class="math-kind">本站补充推导 · 为什么符号表是「可控实验平台」</span>
+模除 $a/b \bmod 97$ 共有 $97\times 96=9312$ 个方程（$b\neq 0$）。训练集取 50% 时约 4656 个方程，模型非嵌入参数约 $4\times10^5$——参数约为样本量的 86 倍，插值（背下全部训练对）绰绰有余。这正是现象尖锐的原因：<strong>记忆在容量上毫无压力，泛化却迟迟不来</strong>，于是「记忆完成」与「泛化开始」之间的间隔可以被干净地测量。若换用自然数据，样本与参数的比例、标签噪声、任务歧义都会把这个间隔淹没。</p>
 </div>
-
 <p><strong>一个容易忽略的史实</strong>（TASK-SURVEY 亦指出）：Fig. 1 那条被无数文章引用的 grokking 曲线，任务其实是<strong>模 97 除法</strong>，不是模加法。模加法成为主流是后来 Nanda 等人的选择（因为它有解析解、可穷举验证）。</p>
 <h2 id="sec-3"><span class="sec-no">§3</span>证据与复现：论文报告了什么</h2>
 <p>以下均为<span class="badge b-teal">原文实验</span>，位置见每条末尾的页码 chip；页码为本地 PDF 文件页序（与印刷页码一致）。</p>

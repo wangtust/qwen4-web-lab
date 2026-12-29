@@ -77,7 +77,7 @@
   
   <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2401.10463">https://arxiv.org/abs/2401.10463</a> · <a href="https://arxiv.org/pdf/2401.10463v3">PDF 原文</a> · 官方代码 <a href="https://github.com/Xuekai-Zhu/Critical-Data-Size">https://github.com/Xuekai-Zhu/Critical-Data-Size</a></span></div>
   
-  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2401.10463_critical-data-size-Zhu2024.pdf</code>（18 页）· <a href="../../2401.10463_critical-data-size-Zhu2024.pdf">打开本地 PDF</a></span></div>
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2401.10463_critical-data-size-Zhu2024.pdf</code>（18 页） · 本站未随附 PDF，请通过上方原文链接获取</span></div>
   
 </div>
 
@@ -95,10 +95,10 @@
 <p><strong>两个视角</strong>：sample-wise grokking（单模型内数据量扫描）与 model-wise grokking（跨模型规模）；后者显示 <strong>$D_{crit}$ 随模型规模增大</strong>——更大的模型需要更多数据（<span class="ref"><a href="https://arxiv.org/pdf/2401.10463v3#page=1">p.1</a></span>、<span class="ref"><a href="https://arxiv.org/pdf/2401.10463v3#page=6">p.6</a></span>）。指令调优案例研究支持发现（<span class="ref"><a href="https://arxiv.org/pdf/2401.10463v3#page=9">p.9</a></span>）。</p>
 <h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
 <p><strong>定义</strong>（Definition 1，<span class="ref"><a href="https://arxiv.org/pdf/2401.10463v3#page=3">p.3</a></span>）：对给定数据分布 $\mathcal{D}$、模型 $M$、收敛测试误差，临界数据大小是使泛化开始的最小数据量——把「grokking 配置」形式化为相变判据。</p>
-<div class="site-math"><span class="math-kind">本站补充推导 · 记忆步数与泛化步数的分离量</span>
-<p>设记忆所需步数 $T_{mem}(D) \approx \kappa D / b$（$\kappa$ 为每样本所需 epoch 数、$b$ 为 batch 大小），与 $D$ 线性；泛化所需步数 $T_{gen}(D)$ 在 $D&lt;D_{crit}$ 时发散、$D&gt;D_{crit}$ 时缓变。观察窗 $T_{obs}$ 内「可见 grokking」的条件：$T_{mem} + T_{post}(D) &lt; T_{obs}$ 且 $D&gt;D_{crit}$。代入 <span class="ref"><a href="https://arxiv.org/pdf/2401.10463v3#page=2">p.2</a></span> 的数字：2000 样本、400 步记忆完 → 若 $b=512$ 则约 $400\times512/2000 \approx 102$ 个样本-pass/epoch 当量（示意换算）；泛化若需 $10^4$ 步量级，则分离比 ~25×——与算法数据集上 1000× 的分离相比小两个数量级，这正是「真实 LM 上 grokking 更弱」的步数预算解释。</p>
+<div class="site-math">
+<p><span class="math-kind">本站补充推导 · 记忆步数与泛化步数的分离量</span>
+设记忆所需步数 $T_{mem}(D) \approx \kappa D / b$（$\kappa$ 为每样本所需 epoch 数、$b$ 为 batch 大小），与 $D$ 线性；泛化所需步数 $T_{gen}(D)$ 在 $D&lt;D_{crit}$ 时发散、$D&gt;D_{crit}$ 时缓变。观察窗 $T_{obs}$ 内「可见 grokking」的条件：$T_{mem} + T_{post}(D) &lt; T_{obs}$ 且 $D&gt;D_{crit}$。代入 <span class="ref"><a href="https://arxiv.org/pdf/2401.10463v3#page=2">p.2</a></span> 的数字：2000 样本、400 步记忆完 → 若 $b=512$ 则约 $400\times512/2000 \approx 102$ 个样本-pass/epoch 当量（示意换算）；泛化若需 $10^4$ 步量级，则分离比 ~25×——与算法数据集上 1000× 的分离相比小两个数量级，这正是「真实 LM 上 grokking 更弱」的步数预算解释。</p>
 </div>
-
 <p><strong>与 Song &amp; Ye 2026 的对偶</strong>：本文固定容量扫数据轴（$D_{crit}$ 右移随模型增大）；Song &amp; Ye 固定数据扫容量轴（$T_{mem}/T_{gen}$ 交点）。两轴交点共同定义相变面。</p>
 <h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
 <ul>

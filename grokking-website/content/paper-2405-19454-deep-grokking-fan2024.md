@@ -8,8 +8,8 @@
 
 **两电路的深度标度**：记忆电路容量随深度超线性增长（更多复合自由度）；泛化电路的「组装路径」也随深度变长（组合层数增加）→ 两时间尺度 $T_{mem}(d)$、$T_{gen}(d)$ 同向增长但速率不同 → 交点（grok 与否/何时）随深度非单调。
 
-<div class="site-math"><span class="math-kind">本站补充推导 · 倒 U 的最小模型</span>
-<p>设 $T_{mem}(d) = m_0 \rho^d$（$\rho>1$：记忆随深度变易）而 $T_{gen}(d) = g_0 (d/k)^{\alpha} e^{\beta d}$ 在 $d<k$（组合层不足）时爆炸、$d>k$ 后缓增。观察窗 $T_{obs}$ 内可见 grok 的条件 $T_{mem}+T_{post} < T_{obs}$：$d$ 太小 → $T_{gen}$ 发散（不可 grok）；$d$ 太大 → $T_{mem}$ 与 $T_{gen}$ 同爆但记忆先完成、平台过长超出观察窗（「不可见」grok）。中等深度两侧各有一种失败 → 倒 U。此为本站补充示意模型，非原文闭式。</p>
+<div class="site-math" markdown="1"><span class="math-kind">本站补充推导 · 倒 U 的最小模型</span>
+设 $T_{mem}(d) = m_0 \rho^d$（$\rho>1$：记忆随深度变易）而 $T_{gen}(d) = g_0 (d/k)^{\alpha} e^{\beta d}$ 在 $d<k$（组合层不足）时爆炸、$d>k$ 后缓增。观察窗 $T_{obs}$ 内可见 grok 的条件 $T_{mem}+T_{post} < T_{obs}$：$d$ 太小 → $T_{gen}$ 发散（不可 grok）；$d$ 太大 → $T_{mem}$ 与 $T_{gen}$ 同爆但记忆先完成、平台过长超出观察窗（「不可见」grok）。中等深度两侧各有一种失败 → 倒 U。此为本站补充示意模型，非原文闭式。
 </div>
 
 ## <span class="sec-no">§3</span>证据与复现

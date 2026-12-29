@@ -77,7 +77,7 @@
   
   <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2407.12332">https://arxiv.org/abs/2407.12332</a> · <a href="https://arxiv.org/pdf/2407.12332v1">PDF 原文</a></span></div>
   
-  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2407.12332_why-do-you-grok-Mohamadi2024.pdf</code>（48 页）· <a href="../../2407.12332_why-do-you-grok-Mohamadi2024.pdf">打开本地 PDF</a></span></div>
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2407.12332_why-do-you-grok-Mohamadi2024.pdf</code>（48 页） · 本站未随附 PDF，请通过上方原文链接获取</span></div>
   
 </div>
 
@@ -100,10 +100,10 @@
 <p>任务形式：$a+b\equiv c \pmod p$，$a,b,c\in\mathbb{Z}_p$（式 (1.1)，<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=3">p.3</a></span>）；回归任务（平方损失判断 (1.1) 是否成立）与分类任务（交叉熵 p 类）都分析（<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=3">p.3</a></span>）。</p>
 <h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
 <p><strong>核区下界的直觉</strong>：核区 = 网络近似初始 NTK 的线性模型；模加函数在 NTK 特征基下的谱弥散（不含少数大系数方向），线性模型要拟合它需要与数据量成正比的自由度 → 常数比例数据下界。逃逸核区 = 特征重组把函数谱压到少数方向（与时钟算法的稀疏傅里叶谱对应）→ 样本需求骤降。</p>
-<div class="site-math"><span class="math-kind">本站补充推导 · p=3 的手算：零训练损失 + 有界范数解的存在</span>
-<p>取 $p=3$，9 个输入对。构造二次网络 $f(a,b)=\sum_j c_j\,\sigma(w_j a + v_j b + \beta_j)$，$\sigma$ 为二次激活（如 $\sigma(z)=z^2$ 或 ReLU 的二次模拟）。取 3 个隐单元分别承载「$a+b\equiv 0$」「$\equiv 1$」「$\equiv 2$」的指示结构：例如 $h_0=\mathrm{relu}(a+b-1.5)^2$ 在 $a+b\ge 1.5$ 时增长、配合负权重单元截断，可在 9 个点上精确插值且权重范数有界（模 3 的循环结构允许小系数组合）。9 个点、3 个隐单元 × 3 参数 = 9 参数——插值解存在且不要求大范数；核区线性模型则需要 ~9 个独立基函数且系数随数据增长。这正是「逃逸后样本效率跃升」的最小例子。</p>
+<div class="site-math">
+<p><span class="math-kind">本站补充推导 · p=3 的手算：零训练损失 + 有界范数解的存在</span>
+取 $p=3$，9 个输入对。构造二次网络 $f(a,b)=\sum_j c_j\,\sigma(w_j a + v_j b + \beta_j)$，$\sigma$ 为二次激活（如 $\sigma(z)=z^2$ 或 ReLU 的二次模拟）。取 3 个隐单元分别承载「$a+b\equiv 0$」「$\equiv 1$」「$\equiv 2$」的指示结构：例如 $h_0=\mathrm{relu}(a+b-1.5)^2$ 在 $a+b\ge 1.5$ 时增长、配合负权重单元截断，可在 9 个点上精确插值且权重范数有界（模 3 的循环结构允许小系数组合）。9 个点、3 个隐单元 × 3 参数 = 9 参数——插值解存在且不要求大范数；核区线性模型则需要 ~9 个独立基函数且系数随数据增长。这正是「逃逸后样本效率跃升」的最小例子。</p>
 </div>
-
 <p><strong>与 Kumar 的互补</strong>：Kumar 说「特征学习慢导致延迟」（动力学），本文说「核区内不可能小数据泛化」（信息论下界）——下界给出延迟的<strong>必然性</strong>，动力学给出延迟的<strong>时长</strong>。</p>
 <h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
 <ul>

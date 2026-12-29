@@ -77,7 +77,7 @@
   
   <div class="spec-row"><span class="spec-key">出处</span><span class="spec-val"><a href="https://openreview.net/forum?id=blfwRondjY">https://openreview.net/forum?id=blfwRondjY</a></span></div>
   
-  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>ICLR2026_grokking-in-pretraining.pdf</code>（23 页）· <a href="../../ICLR2026_grokking-in-pretraining.pdf">打开本地 PDF</a></span></div>
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>ICLR2026_grokking-in-pretraining.pdf</code>（23 页） · 本站未随附 PDF，请通过上方原文链接获取</span></div>
   <div class="spec-row"><span class="spec-key">版本备注</span><span class="spec-val">OpenReview 线上标题作 “Grokking in LLM Pretraining? Monitor Memorization-to-Generalization without Test”，与本地 PDF 首页措辞略异</span></div>
 </div>
 
@@ -94,10 +94,10 @@
 <p><strong>设定差异</strong>（<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=1">p.1</a></span>）：与「小模型在算法数据上数千 epoch」的既有研究不同——近单遍预训练、跨域语料、多基准下游评估；判据更间接（正落入 PassUntil/Gu 警告的度量敏感区，阅读结论须核对判据定义）。</p>
 <h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
 <p><strong>滞后 = 工业级延迟泛化</strong>：语言建模损失早已很低（记忆化完成）而下游指标长期不动 → 与算法任务的「平台期」同构；无测试监控 = 用训练侧信号（记忆度指标，如训练样本拟合速度/损失曲线形态）预测下游起飞时刻。</p>
-<div class="site-math"><span class="math-kind">本站补充推导 · 记忆度代理的可手算形式</span>
-<p>设训练集第 $i$ 样本的损失序列 $\ell_i(t)$。记忆度代理 $M(t) = \frac{1}{N}\sum_i \mathbb{1}[\ell_i(t) &lt; \epsilon]$（拟合比例）。预训练中 $M(t)$ 先饱和（记忆化完成），下游基准准确率 $A(t)$ 滞后；定义 lag $= t_{A}^{\uparrow} - t_{M}^{sat}$。无测试监控的目标：用 $M(t)$ 与损失曲线二阶形态（如 $\ell_i$ 分布的偏度）回归预测 $t_A^{\uparrow}$——与 Notsawo 2306.13253 的早期曲线预测同族，但设定换成真实预训练。</p>
+<div class="site-math">
+<p><span class="math-kind">本站补充推导 · 记忆度代理的可手算形式</span>
+设训练集第 $i$ 样本的损失序列 $\ell_i(t)$。记忆度代理 $M(t) = \frac{1}{N}\sum_i \mathbb{1}[\ell_i(t) &lt; \epsilon]$（拟合比例）。预训练中 $M(t)$ 先饱和（记忆化完成），下游基准准确率 $A(t)$ 滞后；定义 lag $= t_{A}^{\uparrow} - t_{M}^{sat}$。无测试监控的目标：用 $M(t)$ 与损失曲线二阶形态（如 $\ell_i$ 分布的偏度）回归预测 $t_A^{\uparrow}$——与 Notsawo 2306.13253 的早期曲线预测同族，但设定换成真实预训练。</p>
 </div>
-
 <h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
 <ul>
 <li><strong>近单遍预训练动态 + 滞后测量</strong>（<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=1">p.1</a></span> 摘要）；</li>

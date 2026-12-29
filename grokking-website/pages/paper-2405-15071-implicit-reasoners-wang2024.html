@@ -77,7 +77,7 @@
   
   <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2405.15071">https://arxiv.org/abs/2405.15071</a> · <a href="https://arxiv.org/pdf/2405.15071v3">PDF 原文</a> · 官方代码 <a href="https://github.com/OSU-NLP-Group/GrokkedTransformer">https://github.com/OSU-NLP-Group/GrokkedTransformer</a></span></div>
   
-  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2405.15071_implicit-reasoners-Wang2024.pdf</code>（22 页）· <a href="../../2405.15071_implicit-reasoners-Wang2024.pdf">打开本地 PDF</a></span></div>
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2405.15071_implicit-reasoners-Wang2024.pdf</code>（22 页） · 本站未随附 PDF，请通过上方原文链接获取</span></div>
   
 </div>
 
@@ -110,10 +110,10 @@ C_gen 的存储 N_gen <strong>有界</strong>（≤ 2×原子事实总数），�
 <p><strong>φ 定律的电路效率解释</strong>（承接 Varma 2309.02390，<span class="ref"><a href="https://arxiv.org/pdf/2405.15071v3#page=6">p.6</a></span>）：φ↑ → C_gen 相对 C_mem 越「高效」（存储增长慢）→ 优化隐式偏置 + weight decay 推动模型从 C_mem 转向 C_gen。这同时解释「数据量不影响 grok 速度」（不改变相对效率）与「wd 越大 grok 越快」。</p>
 <p><strong>为什么组合 OOD 失败</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2405.15071v3#page=7">p.7</a></span>）：C_gen 没有动机把「训练中从未当过第二跳」的原子事实存进上层 → OOD 原子事实在上层被查询第二跳时<strong>根本不在场</strong>。根因：transformer <strong>非循环设计禁止跨层记忆共享</strong>。药方：跨层记忆共享（记忆增强、显式循环、Universal Transformer 式参数共享——附录 E.2 证实后者能改善组合 OOD，<span class="ref"><a href="https://arxiv.org/pdf/2405.15071v3#page=20">p.20</a></span>）。这机制化解释了「LLM 只会第一跳推理、不会第二跳」的既有观察。</p>
 <p><strong>为什么比较 OOD 成功</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2405.15071v3#page=6">p.6</a></span>）：比较的泛化电路是<strong>并行</strong>结构——一条独立流从属性 a 准备标签空间 {a&lt;,a=,a&gt;} 存入 S[7,a]；下层（0–5 层）<strong>并行</strong>取回两个原子事实，v₁、v₂ 分别存 S[5,e₁]、S[5,e₂]；上层（5–8 层）比较 v₁,v₂ 并从 S[7,a] 取标签。关键差异：两事实并行检索 → 原子事实<strong>只需存下层一份</strong> → 任何原子事实都可被查询 → 系统性泛化成立。</p>
-<div class="site-math"><span class="math-kind">本站补充推导 · 为什么「存一份」与「存副本」决定 OOD</span>
-<p>设原子事实集合 A，推断事实集合 I（|I|=φ|A|）。C_mem 需存 A∪I 全部 → N_mem = |A|(1+φ)。C_gen 的下层存 A（每事实一份），上层只存「曾作为第二跳出现」的原子事实副本，上限 2|A| → N_gen ≤ 2|A|，与 φ 无关。OOD 查询需要「任意原子事实都能作为第一跳或第二跳被检索」：并行检索结构（比较）天然满足（下层全量在场）；串行两跳结构（组合）的第二跳查询只命中上层副本 → 未当过第二跳的事实缺席。因此 OOD 成功率 ≈ f(副本覆盖率)，而副本覆盖率由训练分布中「该事实当过第二跳」的频率决定——OOD 事实恰好是训练时没当过第二跳的那批，故失败是结构性的，不是数据量问题。</p>
+<div class="site-math">
+<p><span class="math-kind">本站补充推导 · 为什么「存一份」与「存副本」决定 OOD</span>
+设原子事实集合 A，推断事实集合 I（|I|=φ|A|）。C_mem 需存 A∪I 全部 → N_mem = |A|(1+φ)。C_gen 的下层存 A（每事实一份），上层只存「曾作为第二跳出现」的原子事实副本，上限 2|A| → N_gen ≤ 2|A|，与 φ 无关。OOD 查询需要「任意原子事实都能作为第一跳或第二跳被检索」：并行检索结构（比较）天然满足（下层全量在场）；串行两跳结构（组合）的第二跳查询只命中上层副本 → 未当过第二跳的事实缺席。因此 OOD 成功率 ≈ f(副本覆盖率)，而副本覆盖率由训练分布中「该事实当过第二跳」的频率决定——OOD 事实恰好是训练时没当过第二跳的那批，故失败是结构性的，不是数据量问题。</p>
 </div>
-
 <h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
 <ul>
 <li><strong>grokking 显化</strong>：两类任务上，ID/OOD 泛化均在训练饱和（&gt;99%）后很久才跃升；训练步数远超饱和点（<span class="ref"><a href="https://arxiv.org/pdf/2405.15071v3#page=4">p.4</a></span>）。</li>

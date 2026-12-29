@@ -10,8 +10,8 @@
 
 **有效理论的构造思路**：把 decoder-only 网络的训练动态约化为仅依赖嵌入表征 $E$ 的有效损失 $\mathcal{L}_{eff}(E)$；其梯度流镜像真实训练动态（作者实证，[[p.3]]–[[p.5]] 一带的相变图）。临界数据量 $D_{crit}$ = 使 $\mathcal{L}_{eff}$ 存在结构化极小点的最少样本数；$D \to D_{crit}^+$ 时 grok 时间发散（对应 Q2/A2）。
 
-<div class="site-math"><span class="math-kind">本站补充推导 · Goldilocks zone 的手算例子</span>
-<p>把测试损失写成权重范数 $N$ 的 U 形（示意参数，非论文测量）：$L_{test}(N) = 0.05(N-1.2)^2 + 0.02$，训练损失 $L_{train}(N) = e^{-3N} + 0.01$。训练动态沿 $N$ 从大值（记忆解）向小值移动：$N=3$ 时 $L_{train}\approx 4.6\times10^{-4}$（已拟合）而 $L_{test}=0.082$（差）；$N=1.2$ 时 $L_{test}=0.02$（Goldilocks 底）。若 wd 力为 $-\lambda N$、记忆拉力为 $+c$，平衡点 $N^* = c/\lambda$：调 $c/\lambda \approx 1.2$ 才能停谷底——这解释了为何「初始化尺度与 wd 的比值」比二者绝对值更关键，也解释了初始化缩放诱导 grokking 的现象（Liu 后续工作正式化）。</p>
+<div class="site-math" markdown="1"><span class="math-kind">本站补充推导 · Goldilocks zone 的手算例子</span>
+把测试损失写成权重范数 $N$ 的 U 形（示意参数，非论文测量）：$L_{test}(N) = 0.05(N-1.2)^2 + 0.02$，训练损失 $L_{train}(N) = e^{-3N} + 0.01$。训练动态沿 $N$ 从大值（记忆解）向小值移动：$N=3$ 时 $L_{train}\approx 4.6\times10^{-4}$（已拟合）而 $L_{test}=0.082$（差）；$N=1.2$ 时 $L_{test}=0.02$（Goldilocks 底）。若 wd 力为 $-\lambda N$、记忆拉力为 $+c$，平衡点 $N^* = c/\lambda$：调 $c/\lambda \approx 1.2$ 才能停谷底——这解释了为何「初始化尺度与 wd 的比值」比二者绝对值更关键，也解释了初始化缩放诱导 grokking 的现象（Liu 后续工作正式化）。
 </div>
 
 **与 Kumar/Mohamadi 的区别**：本文的驱动力是**范数几何**（ Goldilocks），Kumar 是**特征学习速率**（α 旋钮），Mohamadi 是**核区谱下界 + 逃逸**；三者对「wd 是否必要」一致回答：非必要、但常加速。

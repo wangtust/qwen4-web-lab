@@ -77,7 +77,7 @@
   
   <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2408.08944">https://arxiv.org/abs/2408.08944</a> · <a href="https://arxiv.org/pdf/2408.08944v1">PDF 原文</a></span></div>
   
-  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2408.08944_info-theoretic-progress-Clauw2024.pdf</code>（8 页）· <a href="../../2408.08944_info-theoretic-progress-Clauw2024.pdf">打开本地 PDF</a></span></div>
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2408.08944_info-theoretic-progress-Clauw2024.pdf</code>（8 页） · 本站未随附 PDF，请通过上方原文链接获取</span></div>
   
 </div>
 
@@ -95,10 +95,10 @@
 <p><strong>关键结果</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2408.08944v1#page=1">p.1</a></span>、<span class="ref"><a href="https://arxiv.org/pdf/2408.08944v1#page=3">p.3</a></span>）：训练可被分为 <strong>5 个可区分相位</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2408.08944v1#page=3">p.3</a></span> 左图）；<strong>协同的早期峰可预测 grokking 是否发生</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2408.08944v1#page=1">p.1</a></span> 贡献条）；低 wd 导致不同的（发散且延迟的）涌现相位（<span class="ref"><a href="https://arxiv.org/pdf/2408.08944v1#page=1">p.1</a></span>「low weight decay value results in an… additional divergent and delayed emergence phase」）。</p>
 <h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
 <p><strong>协同 vs 冗余</strong>：对神经元激活子集 $S$，高阶互信息 $I(S;Y)$ 超出单神经元贡献的部分 = 协同（集体编码）；各子集共享的信息 = 冗余。记忆期以冗余编码为主（每神经元对特定样本负责）；泛化期协同结构出现（神经元群体共同承载任务变量）。</p>
-<div class="site-math"><span class="math-kind">本站补充推导 · 为什么协同度量能 anticipates 相变</span>
-<p>设 $I_{syn}(t)$ 为协同互信息时间序列。记忆期 $I_{syn}$ 低而平；电路形成期少数神经元开始协同（缓升）；清理期协同占主导（跃升）。若 $I_{syn}$ 跃升先于测试准确率跃升，则为进度度量——与 Nanda restricted loss「先于行为」同构，但**不需要先验知道关键频率**（互信息从激活数据自动算出）。<span class="ref"><a href="https://arxiv.org/pdf/2408.08944v1#page=1">p.1</a></span> 的「早期峰预测」即此用法的实证：峰的出现时刻/幅度与最终是否 grok 相关。</p>
+<div class="site-math">
+<p><span class="math-kind">本站补充推导 · 为什么协同度量能 anticipates 相变</span>
+设 $I_{syn}(t)$ 为协同互信息时间序列。记忆期 $I_{syn}$ 低而平；电路形成期少数神经元开始协同（缓升）；清理期协同占主导（跃升）。若 $I_{syn}$ 跃升先于测试准确率跃升，则为进度度量——与 Nanda restricted loss「先于行为」同构，但<strong>不需要先验知道关键频率</strong>（互信息从激活数据自动算出）。<span class="ref"><a href="https://arxiv.org/pdf/2408.08944v1#page=1">p.1</a></span> 的「早期峰预测」即此用法的实证：峰的出现时刻/幅度与最终是否 grok 相关。</p>
 </div>
-
 <h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
 <ul>
 <li><strong>5 相位分类</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2408.08944v1#page=3">p.3</a></span>）；<strong>早期协同峰预测 grokking</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2408.08944v1#page=1">p.1</a></span>）；</li>

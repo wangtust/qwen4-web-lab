@@ -10,8 +10,8 @@
 
 **动态规划式注意力**：CFG 解析的经典算法是 CKY 动态规划（子树分数递推）；论文的注意力模式对应「把子结构分数聚合到父节点」——每层注意力执行一步聚合，层数 ≈ 递归深度展开。
 
-<div class="site-math"><span class="math-kind">本站补充推导 · 一层注意力 ≈ 一步 CKY 的手算</span>
-<p>设文法规则 $A \to B\ C$。CKY 递推：$\mathrm{score}(A, i, j) = \max_{i<k<j} \mathrm{score}(B,i,k) + \mathrm{score}(C,k,j)$。一步注意力在位置 $j$ 聚合「键位置 $k$ 的子树分数」：$\mathrm{attn}(j) = \sum_k \alpha_{jk}\, v_k$，其中 $\alpha_{jk}$ 由查询（父节点类型）与键（子节点类型/位置）匹配决定——匹配项即合法 $k$ 分割点。层间堆叠 = 递归深度 $d$ 的 CKY 表对角线展开。局部歧义句（[[p.3]]：RB JJ / JJ PP 蕴含父节点 ADJP）要求注意力用**远端**键携带栈信息——解释为何隐状态必须承载 NT boundary 标记。</p>
+<div class="site-math" markdown="1"><span class="math-kind">本站补充推导 · 一层注意力 ≈ 一步 CKY 的手算</span>
+设文法规则 $A \to B\ C$。CKY 递推：$\mathrm{score}(A, i, j) = \max_{i<k<j} \mathrm{score}(B,i,k) + \mathrm{score}(C,k,j)$。一步注意力在位置 $j$ 聚合「键位置 $k$ 的子树分数」：$\mathrm{attn}(j) = \sum_k \alpha_{jk}\, v_k$，其中 $\alpha_{jk}$ 由查询（父节点类型）与键（子节点类型/位置）匹配决定——匹配项即合法 $k$ 分割点。层间堆叠 = 递归深度 $d$ 的 CKY 表对角线展开。局部歧义句（[[p.3]]：RB JJ / JJ PP 蕴含父节点 ADJP）要求注意力用**远端**键携带栈信息——解释为何隐状态必须承载 NT boundary 标记。
 </div>
 
 **扰动实验**（[[p.4]]）：训练数据加 10% 扰动显著改善结构学习；15% 随机翻转的损坏前缀可被自动纠正（[[p.3]]）——结构归纳偏置对噪声鲁棒。

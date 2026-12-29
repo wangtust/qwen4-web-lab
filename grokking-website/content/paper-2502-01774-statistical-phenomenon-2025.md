@@ -8,8 +8,8 @@
 
 **分解框架**：测试损失 ≈ $f$(记忆分量, 泛化分量, 噪声)；两分量以不同速率/时点下降 → 观察到的「平台 + 骤降」。
 
-<div class="site-math"><span class="math-kind">本站补充推导 · 分解的手算形态</span>
-<p>设 $L_{test}(t) = a\,e^{-\lambda_m t} + b\,e^{-\lambda_g t}$，$\lambda_m \gg \lambda_g$（记忆分量快、泛化分量慢）。$t < t_1 = \ln(a/b)/\lambda_g$ 量级时 $L_{test} \approx a e^{-\lambda_m t}$ 已很低？——不：记忆分量压低的是**训练**损失；测试损失中泛化分量 $b e^{-\lambda_g t}$ 主导下降时刻。平台期 = 记忆分量衰减完、泛化分量尚未接管的中段；骤降 = 泛化分量指数穿越阈值。关键洞察：**「骤降」的视觉突然性来自指数函数在对数坐标下的线性段被截头**——与 PassUntil 的分辨率批评同族。该分解为本站补充示意，原文以实证分解呈现。</p>
+<div class="site-math" markdown="1"><span class="math-kind">本站补充推导 · 分解的手算形态</span>
+设 $L_{test}(t) = a\,e^{-\lambda_m t} + b\,e^{-\lambda_g t}$，$\lambda_m \gg \lambda_g$（记忆分量快、泛化分量慢）。$t < t_1 = \ln(a/b)/\lambda_g$ 量级时 $L_{test} \approx a e^{-\lambda_m t}$ 已很低？——不：记忆分量压低的是**训练**损失；测试损失中泛化分量 $b e^{-\lambda_g t}$ 主导下降时刻。平台期 = 记忆分量衰减完、泛化分量尚未接管的中段；骤降 = 泛化分量指数穿越阈值。关键洞察：**「骤降」的视觉突然性来自指数函数在对数坐标下的线性段被截头**——与 PassUntil 的分辨率批评同族。该分解为本站补充示意，原文以实证分解呈现。
 </div>
 
 ## <span class="sec-no">§3</span>证据与复现

@@ -16,6 +16,8 @@ python3 -m http.server 8080
 
 只浏览网站本身（不需要本地 PDF 链接）时，也可直接在 `website/` 内起服务：`python3 -m http.server 8081`，访问 `http://localhost:8081/`。
 
+> **独立目录布局**：本站也可作为独立仓库目录（如 `grokking-website/`，PDF 不随附）运行。此时 `build.py` 检测到上级目录无对应 PDF，会自动把论文页的「打开本地 PDF」降级为「本站未随附 PDF，请通过上方原文链接获取」，不产生死链；`verify.py`/`build_index.py` 亦自动适配（以 `scripts/` 的上级目录为站点根，PDF 对应关系改以 `data/papers.json` 为基准并给出警告）。两种布局下 `build.py`/`verify.py` 均可直接运行。
+
 ## 构建（可重复）
 
 ```bash
@@ -39,7 +41,7 @@ python3 website/scripts/verify.py        # 自动核对（见下）
 - 固定小节：`## §1 研究问题与贡献`、`## §2 原理与推导`、`## §3 证据与复现`、`## §4 结论与局限`（含「自测题」）、`## §5 论文关系`；
 - 证据类型用徽章标注：`<span class="badge b-teal">原文实验</span>`（teal）/`b-plum` 理论证明/`b-amber` 作者假说/`b-train` 本站推导或复现/`badge`（无色彩类）待核实；
 - 原文定位用 `[[p.4]]` 或 `[[p.4|§3.1 Fig.2]]`（build.py 自动转成链接 chip，指向 arXiv PDF 对应页）；
-- 数学用 `\( … \)` 与 `$$ … $$`（KaTeX 渲染）；本站补充推导包在 `<div class="site-math">` 中并注明；
+- 数学用 `\( … \)` 与 `$$ … $$`（KaTeX 渲染）；本站补充推导包在 `<div class="site-math" markdown="1">` 中并注明（`markdown="1"` 属性必加：site-math 是块级 HTML，缺了它框内的 `**强调**` 等行内 markdown 不会被解析）；
 - 区分「明确引用」（论文原文引用关系）与「编辑归类」（本站归纳），不混用；
 - 无法核实的细节写「待核实」并保留缺口，禁止依据文件名/摘要补造。
 

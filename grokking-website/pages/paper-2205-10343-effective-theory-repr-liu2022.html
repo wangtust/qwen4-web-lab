@@ -77,7 +77,7 @@
   
   <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2205.10343">https://arxiv.org/abs/2205.10343</a> · <a href="https://arxiv.org/pdf/2205.10343v2">PDF 原文</a></span></div>
   
-  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2205.10343_effective-theory-repr-Liu2022.pdf</code>（29 页）· <a href="../../2205.10343_effective-theory-repr-Liu2022.pdf">打开本地 PDF</a></span></div>
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2205.10343_effective-theory-repr-Liu2022.pdf</code>（29 页） · 本站未随附 PDF，请通过上方原文链接获取</span></div>
   
 </div>
 
@@ -95,10 +95,10 @@
 <p><strong>四相相图</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2205.10343v2#page=1">p.1</a></span>、结论 <span class="ref"><a href="https://arxiv.org/pdf/2205.10343v2#page=10">p.10</a></span>）：comprehension / grokking / memorization / confusion 四相，由 decoder 容量与学习速度（lr、wd）决定；表征学习只发生在记忆与困惑之间的 <strong>Goldilocks zone</strong>；transformer 上 grokking 相更贴近记忆相 → 表现为延迟泛化。有效理论能<strong>准确预测临界训练集大小</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2205.10343v2#page=3">p.3</a></span>）；推导中取小阈值 $\delta$ 容忍数值误差（<span class="ref"><a href="https://arxiv.org/pdf/2205.10343v2#page=3">p.3</a></span>）；「permissible」指与 100% 训练准确率一致的解（<span class="ref"><a href="https://arxiv.org/pdf/2205.10343v2#page=4">p.4</a></span>）。</p>
 <h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
 <p><strong>有效理论的构造思路</strong>：把 decoder-only 网络的训练动态约化为仅依赖嵌入表征 $E$ 的有效损失 $\mathcal{L}_{eff}(E)$；其梯度流镜像真实训练动态（作者实证，<span class="ref"><a href="https://arxiv.org/pdf/2205.10343v2#page=3">p.3</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2205.10343v2#page=5">p.5</a></span> 一带的相变图）。临界数据量 $D_{crit}$ = 使 $\mathcal{L}_{eff}$ 存在结构化极小点的最少样本数；$D \to D_{crit}^+$ 时 grok 时间发散（对应 Q2/A2）。</p>
-<div class="site-math"><span class="math-kind">本站补充推导 · Goldilocks zone 的手算例子</span>
-<p>把测试损失写成权重范数 $N$ 的 U 形（示意参数，非论文测量）：$L_{test}(N) = 0.05(N-1.2)^2 + 0.02$，训练损失 $L_{train}(N) = e^{-3N} + 0.01$。训练动态沿 $N$ 从大值（记忆解）向小值移动：$N=3$ 时 $L_{train}\approx 4.6\times10^{-4}$（已拟合）而 $L_{test}=0.082$（差）；$N=1.2$ 时 $L_{test}=0.02$（Goldilocks 底）。若 wd 力为 $-\lambda N$、记忆拉力为 $+c$，平衡点 $N^* = c/\lambda$：调 $c/\lambda \approx 1.2$ 才能停谷底——这解释了为何「初始化尺度与 wd 的比值」比二者绝对值更关键，也解释了初始化缩放诱导 grokking 的现象（Liu 后续工作正式化）。</p>
+<div class="site-math">
+<p><span class="math-kind">本站补充推导 · Goldilocks zone 的手算例子</span>
+把测试损失写成权重范数 $N$ 的 U 形（示意参数，非论文测量）：$L_{test}(N) = 0.05(N-1.2)^2 + 0.02$，训练损失 $L_{train}(N) = e^{-3N} + 0.01$。训练动态沿 $N$ 从大值（记忆解）向小值移动：$N=3$ 时 $L_{train}\approx 4.6\times10^{-4}$（已拟合）而 $L_{test}=0.082$（差）；$N=1.2$ 时 $L_{test}=0.02$（Goldilocks 底）。若 wd 力为 $-\lambda N$、记忆拉力为 $+c$，平衡点 $N^* = c/\lambda$：调 $c/\lambda \approx 1.2$ 才能停谷底——这解释了为何「初始化尺度与 wd 的比值」比二者绝对值更关键，也解释了初始化缩放诱导 grokking 的现象（Liu 后续工作正式化）。</p>
 </div>
-
 <p><strong>与 Kumar/Mohamadi 的区别</strong>：本文的驱动力是<strong>范数几何</strong>（ Goldilocks），Kumar 是<strong>特征学习速率</strong>（α 旋钮），Mohamadi 是<strong>核区谱下界 + 逃逸</strong>；三者对「wd 是否必要」一致回答：非必要、但常加速。</p>
 <h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
 <ul>

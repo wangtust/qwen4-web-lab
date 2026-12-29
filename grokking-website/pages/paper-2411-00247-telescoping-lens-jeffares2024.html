@@ -77,7 +77,7 @@
   
   <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2411.00247">https://arxiv.org/abs/2411.00247</a> · <a href="https://arxiv.org/pdf/2411.00247v1">PDF 原文</a></span></div>
   
-  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2411.00247_telescoping-lens-Jeffares2024.pdf</code>（29 页）· <a href="../../2411.00247_telescoping-lens-Jeffares2024.pdf">打开本地 PDF</a></span></div>
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2411.00247_telescoping-lens-Jeffares2024.pdf</code>（29 页） · 本站未随附 PDF，请通过上方原文链接获取</span></div>
   
 </div>
 
@@ -94,10 +94,10 @@
 <p><strong>贡献</strong>：(1) 望远镜分解工具（把轨迹拆成逐阶段一阶贡献）；(2) 三案例研究（含 grokking）的新洞察；(3) 与 gradient boosting 视角的连接（标题「Grokking, Gradient Boosting &amp; Beyond」）。</p>
 <h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
 <p><strong>望远镜分解</strong>：最终函数 $f = f_0 + \sum_{s} (f_{s} - f_{s-1})$，其中 $f_s$ 是第 $s$ 阶段（或第 $s$ 层/步）的近似——逐段测量贡献，定位 grokking 前后哪一段贡献突变。与 Hu 的 HMM 互补：HMM 离散化状态序列，望远镜线性化贡献序列。</p>
-<div class="site-math"><span class="math-kind">本站补充推导 · boosting 视角的 grokking</span>
-<p>梯度提升 = 逐轮拟合残差：前几轮拟合「平均模式」（简单结构），后几轮拟合残差（逐样本噪声）→ 天然的两阶段 = 记忆/泛化竞争的 boosting 版。grokking 形态对应：前段残差损失快速下降（简单结构习得）、测试指标不动；后段残差被结构化解吸收 → 测试跃升。望远镜透镜可把「哪一轮开始结构解接管」读出来——这是 boosting 模型上 grokking 的可测量定义。</p>
+<div class="site-math">
+<p><span class="math-kind">本站补充推导 · boosting 视角的 grokking</span>
+梯度提升 = 逐轮拟合残差：前几轮拟合「平均模式」（简单结构），后几轮拟合残差（逐样本噪声）→ 天然的两阶段 = 记忆/泛化竞争的 boosting 版。grokking 形态对应：前段残差损失快速下降（简单结构习得）、测试指标不动；后段残差被结构化解吸收 → 测试跃升。望远镜透镜可把「哪一轮开始结构解接管」读出来——这是 boosting 模型上 grokking 的可测量定义。</p>
 </div>
-
 <h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
 <ul>
 <li><strong>三案例研究（含 grokking）</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2411.00247v1#page=1">p.1</a></span> 摘要及正文）；</li>

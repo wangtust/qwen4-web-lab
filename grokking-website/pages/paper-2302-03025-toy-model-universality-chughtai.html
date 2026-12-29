@@ -77,7 +77,7 @@
   
   <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2302.03025">https://arxiv.org/abs/2302.03025</a> · <a href="https://arxiv.org/pdf/2302.03025v2">PDF 原文</a></span></div>
   
-  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2302.03025_toy-model-universality-Chughtai.pdf</code>（25 页）· <a href="../../2302.03025_toy-model-universality-Chughtai.pdf">打开本地 PDF</a></span></div>
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2302.03025_toy-model-universality-Chughtai.pdf</code>（25 页） · 本站未随附 PDF，请通过上方原文链接获取</span></div>
   
 </div>
 
@@ -94,10 +94,10 @@
 <p><strong>设定</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2302.03025v2#page=2">p.2</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2302.03025v2#page=3">p.3</a></span>）：置换群 $S_5$（阶 5）、<strong>50 个随机种子</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2302.03025v2#page=2">p.2</a></span>）；任务=预测群复合 $(a,b)\mapsto a\cdot b$，$a,b\in G$（<span class="ref"><a href="https://arxiv.org/pdf/2302.03025v2#page=3">p.3</a></span>）；模型=单隐层 MLP（Fig.1 的算法图，<span class="ref"><a href="https://arxiv.org/pdf/2302.03025v2#page=1">p.1</a></span>）。</p>
 <h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
 <p><strong>表示论算法</strong>：群 $G$ 的正则表示分解为不约表示直和；复合在对角化基下变成逐块运算。每个群元素对应 $n\times 2$ 矩阵表示（<span class="ref"><a href="https://arxiv.org/pdf/2302.03025v2#page=3">p.3</a></span>：「$n^2\times 2$ matrices, one for each group element」为正则表示维数记账）。时钟算法（循环群）是特征标基特例。</p>
-<div class="site-math"><span class="math-kind">本站补充推导 · S₅ 表示维数手算</span>
-<p>$S_5$ 有 7 个共轭类 → 7 个不约表示，维数 $1,1,4,4,5,5,6$。验证正则表示维数：$1^2+1^2+4^2+4^2+5^2+5^2+6^2 = 1+1+16+16+25+25+36 = 120 = |S_5|$ ✓。网络若学到「按不约表示分解」的电路，其隐层维度至少需要承载这些块——这解释了为何 $S_5$ 任务的 grokked 网络隐层出现与维数 4/5/6 块对应的特征簇；消融实验（<span class="ref"><a href="https://arxiv.org/pdf/2302.03025v2#page=5">p.5</a></span>）：两个方向解释 84.8% 方差、Table 2 中 88.0% 方差、99.9% 神经元方差被解释，残余 12.0% 消融不影响性能——正是「块结构 + 冗余」的量化证据。</p>
+<div class="site-math">
+<p><span class="math-kind">本站补充推导 · S₅ 表示维数手算</span>
+$S_5$ 有 7 个共轭类 → 7 个不约表示，维数 $1,1,4,4,5,5,6$。验证正则表示维数：$1^2+1^2+4^2+4^2+5^2+5^2+6^2 = 1+1+16+16+25+25+36 = 120 = |S_5|$ ✓。网络若学到「按不约表示分解」的电路，其隐层维度至少需要承载这些块——这解释了为何 $S_5$ 任务的 grokked 网络隐层出现与维数 4/5/6 块对应的特征簇；消融实验（<span class="ref"><a href="https://arxiv.org/pdf/2302.03025v2#page=5">p.5</a></span>）：两个方向解释 84.8% 方差、Table 2 中 88.0% 方差、99.9% 神经元方差被解释，残余 12.0% 消融不影响性能——正是「块结构 + 冗余」的量化证据。</p>
 </div>
-
 <h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
 <ul>
 <li><strong>一致性 + 消融确认</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2302.03025v2#page=1">p.1</a></span> 摘要；<span class="ref"><a href="https://arxiv.org/pdf/2302.03025v2#page=5">p.5</a></span> 的 84.8%/88.0%/99.9% FVE 与残余消融）；</li>

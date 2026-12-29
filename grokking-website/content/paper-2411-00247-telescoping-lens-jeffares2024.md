@@ -8,8 +8,8 @@
 
 **望远镜分解**：最终函数 $f = f_0 + \sum_{s} (f_{s} - f_{s-1})$，其中 $f_s$ 是第 $s$ 阶段（或第 $s$ 层/步）的近似——逐段测量贡献，定位 grokking 前后哪一段贡献突变。与 Hu 的 HMM 互补：HMM 离散化状态序列，望远镜线性化贡献序列。
 
-<div class="site-math"><span class="math-kind">本站补充推导 · boosting 视角的 grokking</span>
-<p>梯度提升 = 逐轮拟合残差：前几轮拟合「平均模式」（简单结构），后几轮拟合残差（逐样本噪声）→ 天然的两阶段 = 记忆/泛化竞争的 boosting 版。grokking 形态对应：前段残差损失快速下降（简单结构习得）、测试指标不动；后段残差被结构化解吸收 → 测试跃升。望远镜透镜可把「哪一轮开始结构解接管」读出来——这是 boosting 模型上 grokking 的可测量定义。</p>
+<div class="site-math" markdown="1"><span class="math-kind">本站补充推导 · boosting 视角的 grokking</span>
+梯度提升 = 逐轮拟合残差：前几轮拟合「平均模式」（简单结构），后几轮拟合残差（逐样本噪声）→ 天然的两阶段 = 记忆/泛化竞争的 boosting 版。grokking 形态对应：前段残差损失快速下降（简单结构习得）、测试指标不动；后段残差被结构化解吸收 → 测试跃升。望远镜透镜可把「哪一轮开始结构解接管」读出来——这是 boosting 模型上 grokking 的可测量定义。
 </div>
 
 ## <span class="sec-no">§3</span>证据与复现

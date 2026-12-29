@@ -6,8 +6,8 @@
 
 ## <span class="sec-no">§2</span>原理与推导
 
-**sharpness 量化**：拟合曲线（如 logistic/erf 型）的跃升斜率与宽度参数构成 sharpness 标量；跨设定比较「突然性」。<div class="site-math"><span class="math-kind">本站补充推导 · 拟合形式即判据自由度</span>
-<p>同一组 (step, accuracy) 数据用 logistic 拟合得斜率 $s_1$、用 erf 拟合得 $s_2$、用指数饱和得 $s_3$——三者排序可能不同。稳健做法：报告多形式拟合的 sharpness **区间**，并附拟合优度（$R^2$）；单点 sharpness 应视为区间内的一个抽样。这与 PassUntil 的「度量敏感」批评同族：sharpness 本身也是判据的一种。</p>
+**sharpness 量化**：拟合曲线（如 logistic/erf 型）的跃升斜率与宽度参数构成 sharpness 标量；跨设定比较「突然性」。<div class="site-math" markdown="1"><span class="math-kind">本站补充推导 · 拟合形式即判据自由度</span>
+同一组 (step, accuracy) 数据用 logistic 拟合得斜率 $s_1$、用 erf 拟合得 $s_2$、用指数饱和得 $s_3$——三者排序可能不同。稳健做法：报告多形式拟合的 sharpness **区间**，并附拟合优度（$R^2$）；单点 sharpness 应视为区间内的一个抽样。这与 PassUntil 的「度量敏感」批评同族：sharpness 本身也是判据的一种。
 </div>
 
 **与 Levi 框架的对接**（[[p.1]]）：线性设定下解析式给出理论 sharpness（速率差 × 阈值），拟合值应与之一致——作为测量技术的校验。

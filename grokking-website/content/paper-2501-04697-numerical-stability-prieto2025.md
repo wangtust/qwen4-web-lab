@@ -10,8 +10,8 @@
 
 **SC 的数值机制**：logits $z_c$ 被推到大值时 $\exp(z_c)$ 溢出/下溢；Softmax 的分母被最大项主导，其余项的梯度信息在浮点下丢失 → 梯度「失明」→ 记忆成分无法被修剪 → grok 被阻止。
 
-<div class="site-math"><span class="math-kind">本站补充推导 · 溢出的手算边界</span>
-<p>float32 的最大正规格约 $3.4\times10^{38}$，$\exp$ 在argument $> \approx 88.7$ 时溢出。若 logits 差 $\Delta = z_{max}-z_{second}$ 达到 $\approx 88$，则 $\exp(-\Delta)$ 下溢为 0：Softmax 给次大类的概率恰为 0、其梯度通道死亡。交叉熵在训练集全对后仍推 $z_{max}$ 增大（压低损失），$\Delta$ 单调增 → 迟早跨阈。wd 的作用在此读法下是**限制 $\Delta$ 的增长速率**；⊥AdamW 则把「沿缩放方向的步长」显式约束在数值安全区内。</p>
+<div class="site-math" markdown="1"><span class="math-kind">本站补充推导 · 溢出的手算边界</span>
+float32 的最大正规格约 $3.4\times10^{38}$，$\exp$ 在argument $> \approx 88.7$ 时溢出。若 logits 差 $\Delta = z_{max}-z_{second}$ 达到 $\approx 88$，则 $\exp(-\Delta)$ 下溢为 0：Softmax 给次大类的概率恰为 0、其梯度通道死亡。交叉熵在训练集全对后仍推 $z_{max}$ 增大（压低损失），$\Delta$ 单调增 → 迟早跨阈。wd 的作用在此读法下是**限制 $\Delta$ 的增长速率**；⊥AdamW 则把「沿缩放方向的步长」显式约束在数值安全区内。
 </div>
 
 ## <span class="sec-no">§3</span>证据与复现

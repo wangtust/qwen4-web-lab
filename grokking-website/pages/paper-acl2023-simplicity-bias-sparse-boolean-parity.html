@@ -77,7 +77,7 @@
   
   <div class="spec-row"><span class="spec-key">出处</span><span class="spec-val"><a href="https://aclanthology.org/2023.acl-long.317/">https://aclanthology.org/2023.acl-long.317/</a></span></div>
   
-  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>ACL2023_simplicity-bias-sparse-boolean-parity.pdf</code>（25 页）· <a href="../../ACL2023_simplicity-bias-sparse-boolean-parity.pdf">打开本地 PDF</a></span></div>
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>ACL2023_simplicity-bias-sparse-boolean-parity.pdf</code>（25 页） · 本站未随附 PDF，请通过上方原文链接获取</span></div>
   
 </div>
 
@@ -94,10 +94,10 @@
 <p><strong>谱系源头</strong>：sparse parity 是 Barak et al.「隐藏进度」的原始任务——本站 observe 专题的谱系源头在此类任务上第一次与 grokking 显式连接（grokking = 隐藏进度的显化时刻）。</p>
 <h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
 <p><strong>简单性偏置</strong>：归纳偏置使模型先学简单函数（低阶交互）；稀疏目标函数恰在「简单函数可近似」的区域 → 先记忆后简单解跃升 = grokking。架构差异（transformer vs LSTM）改变偏置的「简单函数族」定义 → 泛化排序翻转。</p>
-<div class="site-math"><span class="math-kind">本站补充推导 · 稀疏度的手算判据</span>
-<p>$n$ 位 sparse parity：输出 = 某 $k$ 位的异或。$k=1$（单变量）：最简单函数，立即学会、无 grok；$k=n/2$：需全部 $n$ 个变量的交互，谱弥散 → 记忆相主导。grokking 时刻应随 $k$ 增大右移（简单函数族先覆盖小 $k$）——与 Doshi-03495 的谱稀疏度判据、Power 的失败案例同判据轴。原文未报告 $k$-扫描曲线（未报告部分），该预测可检验。</p>
+<div class="site-math">
+<p><span class="math-kind">本站补充推导 · 稀疏度的手算判据</span>
+$n$ 位 sparse parity：输出 = 某 $k$ 位的异或。$k=1$（单变量）：最简单函数，立即学会、无 grok；$k=n/2$：需全部 $n$ 个变量的交互，谱弥散 → 记忆相主导。grokking 时刻应随 $k$ 增大右移（简单函数族先覆盖小 $k$）——与 Doshi-03495 的谱稀疏度判据、Power 的失败案例同判据轴。原文未报告 $k$-扫描曲线（未报告部分），该预测可检验。</p>
 </div>
-
 <h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
 <ul>
 <li><strong>sparse parity 上的 grokking 曲线</strong>（<span class="ref"><a href="https://aclanthology.org/2023.acl-long.317.pdf#page=1">p.1</a></span> 摘要及正文）；</li>

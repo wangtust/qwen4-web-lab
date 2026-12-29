@@ -77,7 +77,7 @@
   
   <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2410.07041">https://arxiv.org/abs/2410.07041</a> · <a href="https://arxiv.org/pdf/2410.07041v1">PDF 原文</a></span></div>
   
-  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2410.07041_repeated-examples-Charton2024.pdf</code>（20 页）· <a href="../../2410.07041_repeated-examples-Charton2024.pdf">打开本地 PDF</a></span></div>
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2410.07041_repeated-examples-Charton2024.pdf</code>（20 页） · 本站未随附 PDF，请通过上方原文链接获取</span></div>
   
 </div>
 
@@ -94,10 +94,10 @@
 <p><strong>关键数字</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2410.07041v1#page=2">p.2</a></span>）：GCD 任务上，2.5M 样本重复 60 次 → 准确率 <strong>92%</strong>；450M 单遍样本 → <strong>68%</strong>；重复分布平滑化 → 70%（<span class="ref"><a href="https://arxiv.org/pdf/2410.07041v1#page=2">p.2</a></span>）。模乘上 TB=6 亿 token、5 次训练观察到<strong>涌现</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2410.07041v1#page=5">p.5</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2410.07041v1#page=6">p.6</a></span>）。消融显示 two-set 训练不能靠 ~ 简单改进提升（<span class="ref"><a href="https://arxiv.org/pdf/2410.07041v1#page=2">p.2</a></span>）。现实对照：GPT 类模型训练 100 epochs、数据集迭代 2–3 次（<span class="ref"><a href="https://arxiv.org/pdf/2410.07041v1#page=1">p.1</a></span>）——重复在工业实践中已是常态，本文把它变成受控变量。</p>
 <h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
 <p><strong>重复的两种效应</strong>：(1) 提高单样本梯度贡献次数 ≈ 对这些样本放大学习率/权重；(2) 小集合重复加深记忆相。作者观察到重复同时<strong>加速泛化</strong>——与「记忆加深应延迟泛化」的朴素直觉相反，提示重复改变了两电路的效率排序或优化路径（如重复样本的电路成分范数更大、在 wd 下更难被剪枝，从而「锚定」结构？）。</p>
-<div class="site-math"><span class="math-kind">本站补充推导 · 重复 k 次的权重空间读法</span>
-<p>样本 $(x,y)$ 重复 $k$ 次等价于其损失权重乘 $k$。在 wd $\lambda$ 下，该样本对应的电路成分要存活需满足「损失收益 > $\lambda\cdot$范数成本」；权重 $k$ 放大了收益侧 → 高重复样本的成分更难被剪枝。two-set 训练 = 保留一小块高权重「锚点」（少数重复样本）+ 低权重覆盖其余 → 锚点成分在清理期存活并承载结构、其余容量释放给泛化成分。这给出可检验预测：two-set 的锚点比例存在最优值（过大=记忆主导、过小=无锚点）——与 <span class="ref"><a href="https://arxiv.org/pdf/2410.07041v1#page=2">p.2</a></span> 的消融方向一致。</p>
+<div class="site-math">
+<p><span class="math-kind">本站补充推导 · 重复 k 次的权重空间读法</span>
+样本 $(x,y)$ 重复 $k$ 次等价于其损失权重乘 $k$。在 wd $\lambda$ 下，该样本对应的电路成分要存活需满足「损失收益 &gt; $\lambda\cdot$范数成本」；权重 $k$ 放大了收益侧 → 高重复样本的成分更难被剪枝。two-set 训练 = 保留一小块高权重「锚点」（少数重复样本）+ 低权重覆盖其余 → 锚点成分在清理期存活并承载结构、其余容量释放给泛化成分。这给出可检验预测：two-set 的锚点比例存在最优值（过大=记忆主导、过小=无锚点）——与 <span class="ref"><a href="https://arxiv.org/pdf/2410.07041v1#page=2">p.2</a></span> 的消融方向一致。</p>
 </div>
-
 <p><strong>与 grokking 的关系</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2410.07041v1#page=3">p.3</a></span>）：作者明确区分——grokking 中「delayed learning occurs」，而 two-set 训练观察到的是加速学习；但两者共享「记忆/泛化 interplay」的结构（<span class="ref"><a href="https://arxiv.org/pdf/2410.07041v1#page=3">p.3</a></span>：「somewhat akin to what we observe in two-set training」）。</p>
 <h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
 <ul>

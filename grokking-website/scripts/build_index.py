@@ -10,8 +10,11 @@ import json
 import re
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-W = ROOT / "website"
+# scripts/ lives inside the website dir in both layouts:
+#   original repo: <repo>/website/scripts/  -> W = <repo>/website, PDFs at <repo>/
+#   standalone:    <lab>/grokking-website/scripts/ -> W = the site dir itself
+W = Path(__file__).resolve().parents[1]
+ROOT = W.parent
 DOCS = W / "docs"
 
 # ---- editorial table --------------------------------------------------------
@@ -85,7 +88,7 @@ T = {
  "2405-19454": dict(topics=["phenomena"], task="modular+vision", model="mlp+resnet", diff=2,
     note="Deep grokking：深度/宽度对泛化时刻的影响"),
  "2405-20233": dict(topics=["observe"], task="modular-mul", model="transformer", diff=2,
-    note="GrokFast：放大慢梯度（正交投影到记忆子空间之外）加速 grokking 43.84×"),
+    note="GrokFast：把参数轨迹视作时间随机信号做谱分解、放大慢变（泛化）分量：模乘加速 ×50.49（GROKFAST-MA；EMA 变体 ×43.84）"),
  "2406-02550": dict(topics=["boundaries"], task="modular-linear-family", model="transformer", diff=3,
     note="上下文学习与技能组合的涌现：部分任务预训练、其余 OOD 测试"),
  "2406-03495": dict(topics=["learns"], task="modular-polynomials", model="transformer+theory", diff=3,

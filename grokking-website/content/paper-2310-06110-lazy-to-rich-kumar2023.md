@@ -12,8 +12,8 @@
 
 **vanilla GD 也 grok 的含义**（[[p.3]]）：「We find grokking with vanilla gradient descent, so this cannot be the cause of grokking in the general case」——自适应优化器与 wd 都**非必要**；它们只是放大/加速现象（附录 13：wd 迫使 NTK 改变、离开 lazy 区；附录 14：动量/Adam 的作用仍 poorly understood）。
 
-<div class="site-math"><span class="math-kind">本站补充推导 · 两分量手算：平台期长度</span>
-<p>把测试损失拆成核解分量与特征解分量：$L_{test}(t) \approx a e^{-\lambda_k t} + b e^{-\lambda_r t}$，$\lambda_k \gg \lambda_r$（核解快、特征解慢）。若任务函数在初始 NTK 顶部特征上投影小（错配），则 $a$ 大：早期 $L_{test}$ 被核解压低到平台 $a e^{-\lambda_k t}\big|_{t=t_1}$ 后几乎不动（$\lambda_k$ 已衰减完），直到 $b e^{-\lambda_r t}$ 接管才下降。平台时长 $\approx \frac{1}{\lambda_r}\ln(b/a)$。$\alpha$ 增大 → $\lambda_r$ 减小（特征学习变慢）→ 平台变长：这给出可检验标度「平台时长随 α 单调增」，与原文 §6 的 α 扫描方向一致。</p>
+<div class="site-math" markdown="1"><span class="math-kind">本站补充推导 · 两分量手算：平台期长度</span>
+把测试损失拆成核解分量与特征解分量：$L_{test}(t) \approx a e^{-\lambda_k t} + b e^{-\lambda_r t}$，$\lambda_k \gg \lambda_r$（核解快、特征解慢）。若任务函数在初始 NTK 顶部特征上投影小（错配），则 $a$ 大：早期 $L_{test}$ 被核解压低到平台 $a e^{-\lambda_k t}\big|_{t=t_1}$ 后几乎不动（$\lambda_k$ 已衰减完），直到 $b e^{-\lambda_r t}$ 接管才下降。平台时长 $\approx \frac{1}{\lambda_r}\ln(b/a)$。$\alpha$ 增大 → $\lambda_r$ 减小（特征学习变慢）→ 平台变长：这给出可检验标度「平台时长随 α 单调增」，与原文 §6 的 α 扫描方向一致。
 </div>
 
 ## <span class="sec-no">§3</span>证据与复现

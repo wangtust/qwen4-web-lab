@@ -77,7 +77,7 @@
   
   <div class="spec-row"><span class="spec-key">arXiv</span><span class="spec-val"><a href="https://arxiv.org/abs/2003.02218">https://arxiv.org/abs/2003.02218</a> · <a href="https://arxiv.org/pdf/2003.02218v1">PDF 原文</a></span></div>
   
-  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2003.02218_catapult-mechanism-precursor.pdf</code>（25 页）· <a href="../../2003.02218_catapult-mechanism-precursor.pdf">打开本地 PDF</a></span></div>
+  <div class="spec-row"><span class="spec-key">本地文件</span><span class="spec-val"><code>2003.02218_catapult-mechanism-precursor.pdf</code>（25 页） · 本站未随附 PDF，请通过上方原文链接获取</span></div>
   
 </div>
 
@@ -94,10 +94,10 @@
 <p><strong>与 grokking 谱系的关系</strong>：作者未使用「grokking」一词，但「相变 + 平坦极小值 + 稳定窗口」的叙事直接预示了后续 grokking 研究的三个主题（相变隐喻、wd/平坦度、超参窗口——Power 的 lr 窗口观察可在此框架下理解）。</p>
 <h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
 <p><strong>catapult 机制</strong>：大学习率下梯度流偏离 NTK（lazy）区——特征被推动、极小值更平坦；「catapult」指参数被甩过势垒进入新相。稳定窗口预测：$\eta$ 超过某阈值后训练发散或进入混沌，窗口宽度随网络规模/数据变化可解析。</p>
-<div class="site-math"><span class="math-kind">本站补充推导 · 稳定窗口的量纲手算</span>
-<p>梯度下降在曲率 $\kappa$ 方向的稳定条件 $\eta \kappa &lt; 2$。训练初期 $\kappa \approx \kappa_0$（初始化 Hessian 顶特征值）；若学习率把参数甩向曲率更低区域（平坦极小值），有效 $\kappa$ 下降 → 允许更大 $\eta$ → 正反馈直到损失面几何稳定。窗口上界由「甩出后曲率不回升」条件决定；下界由 NTK 区失效条件决定。本站复现实验中 lr=1e-3 发散、lr=1e-4 稳定的观察（docs/repro-*.log）正是窗口下侧行为的实例（示意，非原文测量）。</p>
+<div class="site-math">
+<p><span class="math-kind">本站补充推导 · 稳定窗口的量纲手算</span>
+梯度下降在曲率 $\kappa$ 方向的稳定条件 $\eta \kappa &lt; 2$。训练初期 $\kappa \approx \kappa_0$（初始化 Hessian 顶特征值）；若学习率把参数甩向曲率更低区域（平坦极小值），有效 $\kappa$ 下降 → 允许更大 $\eta$ → 正反馈直到损失面几何稳定。窗口上界由「甩出后曲率不回升」条件决定；下界由 NTK 区失效条件决定。本站复现实验中 lr=1e-3 发散、lr=1e-4 稳定的观察（docs/repro-*.log）正是窗口下侧行为的实例（示意，非原文测量）。</p>
 </div>
-
 <h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
 <ul>
 <li><strong>可解模型预测 + 实际深度网络验证</strong>（MNIST/CIFAR 式设定，<span class="ref"><a href="https://arxiv.org/pdf/2003.02218v1#page=1">p.1</a></span> 摘要）；</li>

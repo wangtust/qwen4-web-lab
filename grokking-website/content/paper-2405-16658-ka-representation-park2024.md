@@ -8,8 +8,8 @@
 
 **KA 表示**：$f(x) = \sum_{q=1}^{2n+1} \Phi_q\left(\sum_{p=1}^{n} \phi_{qp}(x_p)\right)$——外函数 $\Phi_q$ 放在**边**上而非神经节点上；算术运算（加/乘模）的组合结构可直接由边激活承载 → 泛化电路更早形成。
 
-<div class="site-math"><span class="math-kind">本站补充推导 · 交换运算的数据增强手算</span>
-<p>交换二元运算（$a\circ b = b\circ a$，如模加/模乘）满足 $f(a,b)=f(b,a)$。数据增强 = 把 $(a,b)$ 与 $(b,a)$ 都加入训练集 → 等价于对对称化算子 $\mathcal{S}f = (f(a,b)+f(b,a))/2$ 投影。记忆电路若只学非对称部分会被增强抵消；泛化电路（对称基）不受影响 → 增强提高泛化/记忆效率比 → grok 提前。这是「数据构成旋钮」的对称性特化（与 Charton 重复、Doshi 噪声同族但作用于对称群）。</p>
+<div class="site-math" markdown="1"><span class="math-kind">本站补充推导 · 交换运算的数据增强手算</span>
+交换二元运算（$a\circ b = b\circ a$，如模加/模乘）满足 $f(a,b)=f(b,a)$。数据增强 = 把 $(a,b)$ 与 $(b,a)$ 都加入训练集 → 等价于对对称化算子 $\mathcal{S}f = (f(a,b)+f(b,a))/2$ 投影。记忆电路若只学非对称部分会被增强抵消；泛化电路（对称基）不受影响 → 增强提高泛化/记忆效率比 → grok 提前。这是「数据构成旋钮」的对称性特化（与 Charton 重复、Doshi 噪声同族但作用于对称群）。
 </div>
 
 ## <span class="sec-no">§3</span>证据与复现

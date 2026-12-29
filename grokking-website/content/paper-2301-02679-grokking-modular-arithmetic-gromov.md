@@ -10,8 +10,8 @@
 
 **解析权重构造**：权重由离散傅里叶/特征标结构直接写出；相位 $\phi^{(1)}$ 等分量承载频率信息（[[p.5]]：$k_n$ 为 $N\times 2p$、相位 $\phi^{(1)}_{\cdot}$ 结构）；训练动力学被压缩为少数特征分量从初始小值放大到解析值的过程。权重 (6)–(7) 对其它激活（含 ReLU）亦有效，但 100% 准确率条件变化（[[p.6]]）。
 
-<div class="site-math"><span class="math-kind">本站补充推导 · p=5 的解析权重手算</span>
-<p>任务 $f(a,b)=a+b \bmod 5$。取特征 $\omega = e^{2\pi i/5}$。构造 $W_{out}[c] \propto \sum_{a} \omega^{-c a}$ 型行向量：logit $= \sum_a \omega^{a} \cdot \omega^{-c a}$ 在 $c=a+b$ 时相位对齐（相长干涉）、其余相位散开（相消）。实数化后 $\cos/\sin$ 对即 Nanda 的傅里叶电路分量。验证：$c=3$ 时 $\sum_{a=0}^{4}\omega^{3a}\omega^{-3a}=5$（最大）；$c=0$ 时 $\sum_a \omega^{3a} = 0$（相消）——解析权重的「打分矩阵」即 DFT 矩阵本身，grokking = 网络权重收敛到该矩阵的行空间。</p>
+<div class="site-math" markdown="1"><span class="math-kind">本站补充推导 · p=5 的解析权重手算</span>
+任务 $f(a,b)=a+b \bmod 5$。取特征 $\omega = e^{2\pi i/5}$。构造 $W_{out}[c] \propto \sum_{a} \omega^{-c a}$ 型行向量：logit $= \sum_a \omega^{a} \cdot \omega^{-c a}$ 在 $c=a+b$ 时相位对齐（相长干涉）、其余相位散开（相消）。实数化后 $\cos/\sin$ 对即 Nanda 的傅里叶电路分量。验证：$c=3$ 时 $\sum_{a=0}^{4}\omega^{3a}\omega^{-3a}=5$（最大）；$c=0$ 时 $\sum_a \omega^{3a} = 0$（相消）——解析权重的「打分矩阵」即 DFT 矩阵本身，grokking = 网络权重收敛到该矩阵的行空间。
 </div>
 
 **无正则也 grok 的含义**：与 Kumar 反例同向、与 Nanda「λ=0 不 grok」相反——差异在架构/损失（Gromov 用 MSE+两层 FC；Nanda 用 transformer+交叉熵）。提示「正则必要性」是设定依赖而非普适。
