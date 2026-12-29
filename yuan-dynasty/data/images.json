@@ -340,5 +340,23 @@
   "license": "CC BY-SA 3.0",
   "credit": "Own work",
   "bytes": 233473
+ },
+ "assets/images/science/yinshan_zhengyao.png": {
+  "source": "commons",
+  "file_page": "https://commons.wikimedia.org/wiki/File:YSZY_1.png",
+  "original_title": "File:YSZY 1.png",
+  "artist": "Unknown author",
+  "license": "Public domain",
+  "credit": "Yinshan zhengyao illustration (animal and its medicinal properties), circa 1456 edition; reproduced via Buell & Anderson, A Soup for the Qan (Brill, 2010)",
+  "bytes": 245405
+ },
+ "assets/images/docs/pipaji.jpg": {
+  "source": "commons",
+  "file_page": "https://commons.wikimedia.org/wiki/File:Ancient_Chinese_instrumentalists.jpg",
+  "original_title": "File:Ancient Chinese instrumentalists.jpg",
+  "artist": "Unknown author",
+  "license": "Public domain",
+  "credit": "Engraving 'Shi nu yan yue tu' from a Ming edition of Pipa ji (Li Zhuowu ping ben, 1573-1619), circa 1600",
+  "bytes": 1493806
  }
 }
