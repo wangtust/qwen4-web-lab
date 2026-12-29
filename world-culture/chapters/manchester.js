@@ -97,7 +97,7 @@ window.STORIES.push({
     {"name": "科学工业博物馆博客：《工业革命中的小木屐与童贫》", "url": "https://blog.scienceandindustrymuseum.org.uk/clogs-child-poverty/"},
     {"name": "About Manchester：《历史木屐回到曼彻斯特》", "url": "https://aboutmanchester.co.uk/historic-clogs-return-to-manchester"},
     {"name": "英国议会：《1833年工厂法》", "url": "https://www.parliament.uk/about/living-heritage/transformingsociety/livinglearning/19thcentury/overview/factoryact/"},
-    {"name": "英国国家档案馆：《1833年工厂法》教学资料", "url": "https://www.nationalarchives.gov.uk/education/resources/1833-factory-act"},
+    {"name": "英国国家档案馆：《1833年工厂法》教学资料（原链接已下架，改用 Internet Archive 2026-09-21 快照）", "url": "https://web.archive.org/web/20260921062956/https://www.nationalarchives.gov.uk/education/resources/1833-factory-act/"},
     {"name": "职业安全与健康史：《前进两步，后退一步——英国职业安全卫生法简史（1802—2014）》", "url": "https://www.historyofosh.org.uk/brief/"},
     {"name": "Historic England：《查特街传教站（原查特街贫民学校兼职业女工之家）》登录记录", "url": "https://historicengland.org.uk/listing/the-list/list-entry/1461979"},
     {"name": "曼彻斯特历史网：《查特街贫民学校与职业女工之家》", "url": "https://manchesterhistory.net/manchester/tours/tour16/area16page7.html"},

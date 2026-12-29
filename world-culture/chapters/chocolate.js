@@ -104,7 +104,7 @@ window.STORIES.push({
     {"name": "RSC：The Science of Chocolate · 历史章", "url": "https://books.rsc.org/books/monograph/775/chapter/505713/The-History-of-Chocolate"},
     {"name": "维基百科：巧克力（Chocolate）", "url": "https://en.wikipedia.org/wiki/Chocolate"},
     {"name": "维基百科：可可树（Theobroma cacao）", "url": "https://en.wikipedia.org/wiki/Theobroma_cacao"},
-    {"name": "Hershey 社区档案：Milton S. Hershey", "url": "https://hersheyarchives.org/encyclopedia/milton-snavely-1857-1945/"},
+    {"name": "Hershey 社区档案：Milton Snavely Hershey, 1857-1945", "url": "https://hersheyarchives.org/encyclopedia/hershey-milton-snavely-1857-1945/"},
     {"name": "NORC：西非可可农儿童劳动评估", "url": "https://www.norc.org/research/projects/assessing-child-labor-in-west-africa-cocoa-farming.html"},
     {"name": "美国劳工部：可可供应链劳动滥用评估", "url": "https://www.dol.gov/sites/dolgov/files/ILAB/Cocoa%20SC%20Report_508compliant.pdf"},
     {"name": "维基百科：吉百利（Cadbury）", "url": "https://en.wikipedia.org/wiki/Cadbury"}

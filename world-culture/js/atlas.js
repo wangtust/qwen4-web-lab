@@ -46,7 +46,8 @@
     { id: 'potato', label: '安第斯·爱尔兰', x: 95, y: 378 },
     { id: 'mali', label: '廷巴克图', x: 430, y: 330 },
     { id: 'indigo', label: '孟加拉·路德维希港', x: 664, y: 252 },
-    { id: 'zhenghe', label: '南京·卡利卡特', x: 756, y: 228 }
+    { id: 'zhenghe', label: '南京·卡利卡特', x: 756, y: 228 },
+    { id: 'horse', label: '长安·大都', x: 768, y: 192 }
   ];
 
   // 线路：from→to，label 为线路名
@@ -86,7 +87,9 @@
     { from: 'indigo', to: 'cotton', label: '靛蓝与棉布：印花布的蓝' },
     { from: 'indigo', to: 'sugar', label: '殖民种植园：靛蓝、糖与劳动' },
     { from: 'zhenghe', to: 'silk', label: '海上丝路：宝船与陆路互补' },
-    { from: 'compass', to: 'zhenghe', label: '针路与牵星：宝船出海' }
+    { from: 'compass', to: 'zhenghe', label: '针路与牵星：宝船出海' },
+    { from: 'horse', to: 'silk', label: '天马入关：草原路丝路' },
+    { from: 'horse', to: 'gunpowder', label: '骑兵与火药西行' }
   ];
 
   function node(id) { for (var i = 0; i < nodes.length; i++) if (nodes[i].id === id) return nodes[i]; return null; }

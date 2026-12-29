@@ -88,7 +88,13 @@
     { term: '针路', orig: 'zhen lu', story: 'zhenghe', def: '以罗经针位（航向）与更数（一更时航程）记录的航路；《武备志》所收《郑和航海图》即以针路记针位与更数，收入地名五百余个。' },
     { term: '牵星板', orig: 'qian xing ban', story: 'zhenghe', def: '牵星术测星辰高度以定纬度的仪器；《郑和航海图》附五十处牵星观测，船队火长以此导航。' },
     { term: '旧港宣慰司', orig: 'Jiu gang xuan wei si', story: 'zhenghe', def: '郑和剿灭海寇陈祖义后，明廷在巨港（旧港）设置的宣慰使司，任当地华人领袖施进卿；是中原王朝经略南海海外的行政见证。' },
-    { term: '三语碑', orig: 'Galle Trilingual Inscription', story: 'zhenghe', def: '1409年郑和船队在锡兰山伽耳所立，以汉、泰米尔、波斯文并列赞佛、毗湿奴与真主；2025年列入教科文组织《世界记忆名录》。' }
+    { term: '三语碑', orig: 'Galle Trilingual Inscription', story: 'zhenghe', def: '1409年郑和船队在锡兰山伽耳所立，以汉、泰米尔、波斯文并列赞佛、毗湿奴与真主；2025年列入教科文组织《世界记忆名录》。' },
+    { term: '海禁', orig: 'haijin', story: 'zhenghe', def: '明禁民间私出海通番：最早明文诏令为洪武四年（1371）「仍禁濒海民不得私出海」；所禁者「民之私出海」，朝廷下西洋不在禁例；「片板不许下海」系后世夸大，内海采捕与邻省贩籴本自许行；隆庆元年（1567）部分开海，准贩东西二洋。' },
+    { term: '朝贡', orig: 'tributary system', story: 'zhenghe', def: '属国以「贡」名义来庭，朝廷以「厚往薄来」酬答；明代「贡舶与市舶一事」，朝贡贸易是海禁之下唯一合法的海外贸易，勘合制度验证贡船真伪。' },
+    { term: '宝船厂', orig: 'Baochuan chang', story: 'zhenghe', def: '南京为官造郑和宝船的造船厂；2003—2004 年南京宝船厂遗址考古出土造船坞池，宝船尺度之争由此再启。' },
+    { term: '站赤', orig: 'jam / jamci', story: 'horse', def: '蒙古语「驿传」音译；《元史·兵志》：「元制站赤者，驿传之译名也」；全国设站近一千四百处，有马站、牛站、车站乃至狗站；使臣凭铺马圣旨与金、银字圆符换马取食。' },
+    { term: '茶马司', orig: 'Chama si', story: 'horse', def: '宋管理茶马交易的机构；元丰四年（1081）茶场司与买马司合并为都大提举茶马司；名山茶专用易马，岁买马额号称「国马之源」。' },
+    { term: '保马法', orig: 'Bao ma fa', story: 'horse', def: '北宋马政：保甲户许养马，官给马或给钱并免赋役，马死则按价赔偿；初衷「隐兵于农」，执行沦为摊派扰民，元祐年间废止。' }
   ];
 
   window.renderGlossary = function () {

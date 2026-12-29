@@ -33,9 +33,10 @@ const catalog = [
   ['世界风俗','日常生活','国际象棋：从恰图兰卡到云端对弈'],
   ['跨洲贸易','城市与贸易','黄金、盐与骆驼：曼萨·穆萨与跨撒哈拉商路'],
   ['跨洲贸易','城市与贸易','靛蓝：从恒河染缸到苯胺工厂'],
-  ['跨洲贸易','城市与贸易','宝船：郑和七下西洋与海上丝路的鼎盛']
+  ['跨洲贸易','城市与贸易','宝船：郑和七下西洋与海上丝路的鼎盛'],
+  ['跨洲贸易','战争与政治','马：从草原到火药时代']
 ]
-const ids = ["hospitality","rome","florence","amsterdam","manchester","berlin","coffee","festivals","tea","mexico","ethiopia","venice","jingdezhen","cotton","inca","spice","silk","paper","sugar","salt","chocolate","time","calendar","bread","rubber","beer","gunpowder","compass","potato","banknote","hanse","chess","mali","indigo","zhenghe"]
+const ids = ["hospitality","rome","florence","amsterdam","manchester","berlin","coffee","festivals","tea","mexico","ethiopia","venice","jingdezhen","cotton","inca","spice","silk","paper","sugar","salt","chocolate","time","calendar","bread","rubber","beer","gunpowder","compass","potato","banknote","hanse","chess","mali","indigo","zhenghe","horse"]
 const extraImages = [[0,6],[1],[2,4],[3,5,7]]
 // 新增三篇的配图：全部来自维基共享资源的开放许可照片，保留作者与协议署名
 const newChapterImages = {
@@ -155,6 +156,12 @@ const newChapterImages = {
     {file:'e34-0', caption:'郑和宝船（模型，展品）', credit:'Mike Peel · CC BY-SA 4.0 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Zheng_He%27s_Treasure_Ship_1.jpg', detail:'《明史》记宝船「修四十四丈，广十八丈者六十二」，折合约130余米；现代船坞考古与造船史研究多认为实际尺度约60—75米——模型的姿态，正是这场争论的注脚。'},
     {file:'e34-1', caption:'《郑和航海图》（茅坤图，收入《武备志》）满剌加一页', credit:'Mao Yuanyi 等 · 公有领域 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Mao_Kun_map_-_Malacca.png', detail:'原图是长约560米的卷轴，以二十四方位针位记航向、以「更数」计程，并标水深与导航地标；满剌加（马六甲）是船队出入印度洋的总锚地，图上并见射箭山、毘宋屿等地名。'},
     {file:'e34-2', caption:'南京牛首山南麓郑和墓（衣冠冢，1985年依伊斯兰式重建）', credit:'Peter Pang · 公有领域 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Zheng_He%27s_tomb%2C_Nanjing.jpg', detail:'1433年郑和病逝于归途古里（今卡利卡特），部下携其头发、靴帽归葬于此；坟冢空葬衣冠，船队自此再未出海——「宣德化而柔远人」的远航，止于一份沉默的账目。'}
+  ],
+  horse: [
+    {file:'e35-0', caption:'商代车马坑：车舆朽痕、青铜车器与马骨架原位保存（殷墟，安阳）', credit:'Gary Todd · CC0 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Shang_Chariot_from_Yinxu_(Anyang)_02.jpg', detail:'木质车舆的朽痕与随葬青铜器、马骨在坑中原位保存；殷墟车马坑是中国迄今所见最早的畜力车实物标本，其结构与南乌拉尔、鲁查申的战车几乎相同——「西来说」的依据正在这类细节里。'},
+    {file:'e35-1', caption:'铜奔马（马踏飞燕，东汉，1969年武威雷台汉墓出土，甘肃省博物馆藏）', credit:'G41rn8 · CC BY-SA 4.0 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Gansu_Museum_2007_257.jpg', detail:'三足腾空、一蹄踏于飞鸟之上：汉人对「天马」的想象凝成一只青铜蹄——武帝苦求大宛马而不得的神速，两百年后在河西的青铜里完成。'},
+    {file:'e35-2', caption:'飒露紫浮雕（昭陵六骏之一，贞观十年636年，宾夕法尼亚大学博物馆藏）', credit:'SnowFire · CC BY 4.0 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Emperor_Taizong_Horse_Relief_Saluzi.jpg', detail:'六骏中唯一有人像的一块：丘行恭俯身为中箭的坐骑拔箭。1914年它被盗卖海外，世纪之隔仍立在费城，望着关中平原。'},
+    {file:'e35-3', caption:'波兰枪骑兵与 wz.35 反坦克枪（1938年华沙军训照片）', credit:'波兰陆军部 · 公有领域 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Polski_u%C5%82an_z_karabinem_przeciwpancernym_UR.jpg', detail:'「长矛冲坦克」神话里的骑兵，背上背的是反坦克枪：1939年的波兰骑兵是现代化部队，长矛与坦克的悲壮画面是战后宣传的摆拍。'}
   ]
 }
 const drawings = ['待客的咖啡壶','罗马浴场','佛罗伦萨画师','运河与货船','木屐和纺织厂','柏林墙与纸条','也门港口','樱花下的野餐']
@@ -191,13 +198,13 @@ const related = {
   jingdezhen:['tea'], tea:['jingdezhen'],
   venice:['amsterdam','compass'], amsterdam:['venice','spice','banknote','hanse'],
   spice:['amsterdam','coffee','rubber'],
-  silk:['cotton','paper','gunpowder','chess','zhenghe'], paper:['silk','banknote'], sugar:['spice','coffee','chocolate','rubber'],
+  silk:['cotton','paper','gunpowder','chess','zhenghe','horse'], paper:['silk','banknote'], sugar:['spice','coffee','chocolate','rubber'],
   salt:['sugar','bread','mali','hanse'], chocolate:['sugar','mexico','coffee'], mexico:['chocolate'],
-  coffee:['chocolate'], indigo:['cotton','sugar'], zhenghe:['silk','compass'],
+  coffee:['chocolate'], indigo:['cotton','sugar'], zhenghe:['silk','compass'], horse:['silk','gunpowder'],
   time:['festivals','manchester','calendar'], festivals:['time','calendar','bread'],
   calendar:['time','festivals'], bread:['salt','festivals','beer'],
   rubber:['sugar','spice','cotton'],
-  inca:['potato'], beer:['bread'], gunpowder:['silk'], compass:['venice','zhenghe'], potato:['inca'],
+  inca:['potato'], beer:['bread'], gunpowder:['silk','horse'], compass:['venice','zhenghe'], potato:['inca'],
   banknote:['amsterdam','paper'], hanse:['amsterdam','salt'], chess:['silk'], mali:['salt'],
 }
 for (const story of STORIES) {
