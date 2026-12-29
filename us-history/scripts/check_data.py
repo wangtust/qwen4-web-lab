@@ -88,6 +88,39 @@ def main():
     check_ids(people, "id", person_ids, "person")
     check_ids(presidents, "id", pres_ids, "president")
 
+    # --- duplicate JSON keys (python silently keeps the last; a dup key = data bug) ---
+    def _dup_hook(pairs):
+        seen = set()
+        d = {}
+        for k, v in pairs:
+            if k in seen:
+                _dup_hook.dups.append(k)
+            seen.add(k)
+            d[k] = v
+        return d
+    _dup_hook.dups = []
+    for f in sorted(glob.glob(os.path.join(DATA, "*.json"))):
+        _dup_hook.dups = []
+        try:
+            json.load(open(f, encoding="utf-8"), object_pairs_hook=_dup_hook)
+        except Exception:  # noqa: BLE001
+            continue
+        if _dup_hook.dups:
+            errors.append(f"{os.path.basename(f)}: duplicate JSON key(s) {_dup_hook.dups} "
+                          f"(silently overwritten on load)")
+
+    # --- source-key schema: events & people use "src"; a stray "srcs" is silently dropped ---
+    for e in events:
+        if "srcs" in e:
+            errors.append(f"event {e.get('id')}: uses 'srcs' (template reads 'src') — rename to 'src'")
+        if not e.get("src"):
+            errors.append(f"event {e.get('id')}: missing/empty 'src'")
+    for p in people:
+        if "srcs" in p:
+            errors.append(f"person {p.get('id')}: uses 'srcs' (template reads 'src') — rename to 'src'")
+        if not p.get("src"):
+            errors.append(f"person {p.get('id')}: missing/empty 'src'")
+
     # --- president coverage ---
     seen_nos = {}
     for p in presidents:

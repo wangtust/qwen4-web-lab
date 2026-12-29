@@ -537,6 +537,26 @@ a:hover { color: var(--navy); }
 .thread-year { font-family: var(--serif); font-weight: 700; color: var(--navy); min-width: 6.5em; font-size: 0.9rem; }
 .thread li span:last-child { font-size: 0.92rem; color: var(--ink-soft); }
 
+/* ---------- data charts (topic pages) ---------- */
+.chart-grid { max-width: var(--maxw); margin: 0 auto; padding: 0.4rem 0 0.6rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.1rem; }
+.chart-card { margin: 0; background: var(--paper); border: 1px solid var(--rule); border-top: 3px solid var(--brass); padding: 1rem 1.1rem 0.9rem; }
+.chart-card figcaption { margin-bottom: 0.7rem; }
+.chart-card figcaption strong { display: block; font-family: var(--serif); font-size: 1rem; color: var(--navy); }
+.chart-card figcaption small { display: block; margin-top: 0.15rem; font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+.chart { display: flex; flex-direction: column; gap: 0.32rem; }
+.chart-row { display: flex; align-items: center; gap: 0.55rem; }
+.chart-label { flex: 0 0 3.2em; font-family: var(--serif); font-weight: 700; font-size: 0.8rem; color: var(--navy); text-align: right; }
+.chart-track { flex: 1 1 auto; height: 0.85rem; background: var(--paper-2); border: 1px solid var(--rule); position: relative; overflow: hidden; }
+.chart-fill { display: block; height: 100%; width: var(--w, 0%); background: linear-gradient(90deg, var(--navy-soft), var(--navy)); border-right: 2px solid var(--brass); }
+.chart-value { flex: 0 0 auto; min-width: 3.6em; font-size: 0.8rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.chart-src { margin: 0.6rem 0 0; font-size: 0.75rem; color: var(--muted); }
+.chart-src a { color: var(--muted); }
+.facts-table th { width: 34%; vertical-align: top; font-weight: 500; }
+@media (max-width: 560px) {
+  .chart-grid { grid-template-columns: 1fr; }
+  .chart-label { flex-basis: 2.9em; }
+}
+
 /* ---------- people ---------- */
 .person-grid { max-width: var(--maxw); margin: 0 auto; padding: 1rem 1.2rem 2.5rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem; }
 .person-card { background: var(--paper); border: 1px solid var(--rule); border-top: 3px solid var(--navy); padding: 1rem 1.1rem; }

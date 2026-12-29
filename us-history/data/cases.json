@@ -38,6 +38,24 @@
    ]
   },
   {
+   "id": "gibbons1824",
+   "year": 1824,
+   "name": "吉本斯诉奥格登案",
+   "en": "Gibbons v. Ogden",
+   "vote": "一致（6–0，一员未参与）",
+   "holding": "贸易条款授予国会规制州际贸易（含蒸汽船航运）的权力；与联邦法律冲突的州专营特许无效。",
+   "controversy": "联邦贸易权的宽界定于此案成为此后规制国家的宪法资源；其与州权的边界至今仍是诉讼与论战主题。",
+   "eras": [
+    "early-republic"
+   ],
+   "pres": [
+    4
+   ],
+   "topics": [
+    "federalism"
+   ]
+  },
+  {
    "id": "dredscott",
    "year": 1857,
    "name": "德雷德·斯科特诉桑福德案",
@@ -132,6 +150,43 @@
    ]
   },
   {
+   "id": "brown1954",
+   "year": 1954,
+   "name": "布朗诉教育委员会案",
+   "en": "Brown v. Board of Education",
+   "vote": "一致（9–0）",
+   "holding": "公共教育中的种族隔离违反第十四修正案平等保护条款；“隔离但平等”在公共教育领域没有立足之地。",
+   "controversy": "执行依赖1955年“以全部审慎速度”补充判决与数十年诉讼、立法和社会运动；小石城等南方抵制考验判决权威。",
+   "eras": [
+    "cold-war"
+   ],
+   "pres": [
+    35
+   ],
+   "topics": [
+    "race-civilrights",
+    "federalism"
+   ]
+  },
+  {
+   "id": "gideon1963",
+   "year": 1963,
+   "name": "吉迪恩诉温赖特案",
+   "en": "Gideon v. Wainwright",
+   "vote": "一致（9–0）",
+   "holding": "第六修正案律师权经第十四修正案约束各州；重罪被告无力自费请律师时，州须为其指定辩护人。",
+   "controversy": "推翻贝茨诉布雷迪（1942）的“特殊情形”标准；与米兰达案（1966）并称为沃伦法院刑事程序改革的支柱。",
+   "eras": [
+    "cold-war"
+   ],
+   "pres": [
+    35
+   ],
+   "topics": [
+    "federalism"
+   ]
+  },
+  {
    "id": "miranda",
    "year": 1966,
    "name": "米兰达诉亚利桑那州案",
@@ -147,6 +202,42 @@
    ],
    "topics": [
     "movements",
+    "federalism"
+   ]
+  },
+  {
+   "id": "loving1967",
+   "year": 1967,
+   "name": "洛夫诉弗吉尼亚案",
+   "en": "Loving v. Virginia",
+   "vote": "一致（9–0）",
+   "holding": "州禁跨种族婚姻违反平等保护条款；婚姻自主权存在于个人，不得由国家侵犯。",
+   "controversy": "弗吉尼亚以“法律对两种族同等适用”答辩被驳回；各州反异族通婚法经本案一律归无效。",
+   "eras": [
+    "cold-war"
+   ],
+   "pres": [
+    36
+   ],
+   "topics": [
+    "race-civilrights"
+   ]
+  },
+  {
+   "id": "nytimes1971",
+   "year": 1971,
+   "name": "纽约时报诉合众国案（Pentagon Papers）",
+   "en": "New York Times Co. v. United States",
+   "vote": "6–3",
+   "holding": "政府未能承担证明事先限制（prior restraint）正当的沉重举证责任；出版自由阻挡行政分支的禁发令。",
+   "controversy": "新闻自由与国家安全机密的边界；判决确立对“事先限制”的沉重违宪推定，但六人多数未形成单一多数意见，审查标准此后仍在诉讼中争议。",
+   "eras": [
+    "cold-war"
+   ],
+   "pres": [
+    37
+   ],
+   "topics": [
     "federalism"
    ]
   },

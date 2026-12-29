@@ -133,7 +133,7 @@ def render_index(ctx):
 
 <section class="section" id="presidents">
   <div class="section-head">
-    <h2>总统速览 <small>47 块牌匾 · 45 位人物</small></h2>
+    <h2>总统速览 <small>47 块牌匾 · {len(presidents)} 位人物</small></h2>
     <p>白宫官方计数为“45 位总统、47 块牌匾”：克利夫兰（第22、24任）与特朗普（第45、47任）各有两个不连续任期。点击任一块牌匾进入对应任期。</p>
   </div>
   <div class="mini-strip" role="list" aria-label="总统牌匾速览">{strip}</div>
@@ -152,13 +152,13 @@ def render_index(ctx):
 </section>
 
 <section class="section" id="eras">
-  <div class="section-head"><h2>历史分期 <small>11 个时期</small></h2>
+  <div class="section-head"><h2>历史分期 <small>{len(eras)} 个时期</small></h2>
   <p>分期是分析工具而非自然切割：本站为每个时期给出分期依据与重叠说明，主题线索（奴隶制、公民权利、移民等）常跨越时期边界。</p></div>
   <div class="era-grid">{era_cards}</div>
 </section>
 
 <section class="section" id="topics">
-  <div class="section-head"><h2>专题 <small>9 条主题线索</small></h2>
+  <div class="section-head"><h2>专题 <small>{len(topics)} 条主题线索</small></h2>
   <p>每个专题以里程碑时间线串起跨时期的主题演变，并链接相关时期、总统、人物与事件。</p></div>
   <div class="topic-grid">{topic_cards}</div>
 </section>

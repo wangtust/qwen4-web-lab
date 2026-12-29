@@ -1,7 +1,7 @@
 {
  "_meta": {
   "note": "来源总登记。type: reference=权威名录/总览, primary=原始史料或档案库, secondary=机构/学术解释, news=新闻报道, court=司法文书。accessed 均为查阅日期。",
-  "cutoff": "2026-12-24"
+  "cutoff": "2026-12-29"
  },
  "sources": {
   "ref-wh-walk-of-fame": {
@@ -411,6 +411,158 @@
    "type": "news",
    "accessed": "2026-12-24",
    "note": "卡特卒日与国葬安排；用于第39任条目。"
+  },
+  "sec-ev-1662": {
+   "title": "Encyclopedia Virginia：“Negro womens children to serve according to the condition of the mother”（1662）原文与按语",
+   "publisher": "Encyclopedia Virginia",
+   "url": "https://encyclopediavirginia.org/primary-documents/negro-womens-children-to-serve-according-to-the-condition-of-the-mother-1662",
+   "type": "primary",
+   "accessed": "2026-12-29",
+   "note": "弗吉尼亚1662年“身份随母”法案原文（据 Hening《弗吉尼亚法规汇编》）。"
+  },
+  "sec-ev-colonial": {
+   "title": "Encyclopedia Virginia：Colonial Virginia（劳动力转型与1705年奴隶法典）",
+   "publisher": "Encyclopedia Virginia",
+   "url": "https://encyclopediavirginia.org/entries/colonial-virginia",
+   "type": "secondary",
+   "accessed": "2026-12-29",
+   "note": "弗吉尼亚从契约仆役到奴隶劳动的转型；1705年《仆役与奴隶法》。"
+  },
+  "sec-ev-bacon": {
+   "title": "Encyclopedia Virginia：Bacon's Rebellion (1676–1677)",
+   "publisher": "Encyclopedia Virginia",
+   "url": "https://encyclopediavirginia.org/entries/bacons-rebellion-1676-1677/",
+   "type": "secondary",
+   "accessed": "2026-12-29",
+   "note": "培根叛乱的起因、经过与后果；奴隶制种族化的转折。"
+  },
+  "sec-senate-revels": {
+   "title": "美国参议院：首位非裔参议员（Hiram Revels）",
+   "publisher": "U.S. Senate（Senate Art & History）",
+   "url": "https://www.senate.gov/artandhistory/senate-stories/First-African-American-Senator.htm",
+   "type": "secondary",
+   "accessed": "2026-12-29",
+   "note": "罗兹维斯1870年1月由密西西比州议会选出、2月25日宣誓就任。"
+  },
+  "sec-senate-impeachment": {
+   "title": "美国参议院：1868年约翰逊总统弹劾审判",
+   "publisher": "U.S. Senate",
+   "url": "https://www.senate.gov/about/powers-procedures/impeachment/impeachment-johnson.htm",
+   "type": "secondary",
+   "accessed": "2026-12-29",
+   "note": "众议院1868年2月24日弹劾表决（126–47）；参议院5月16/26日开释（35–19，差一票未达三分之二）。"
+  },
+  "sec-frb-panics": {
+   "title": "Federal Reserve History：Banking Panics of the Gilded Age",
+   "publisher": "Federal Reserve History",
+   "url": "https://www.federalreservehistory.org/essays/banking-panics-of-the-gilded-age",
+   "type": "secondary",
+   "accessed": "2026-12-29",
+   "note": "Jay Cooke & Co. 1873年9月18日倒闭与1873–79年“长萧条”。"
+  },
+  "ref-nara-elections": {
+   "title": "National Archives：Electoral College Results（历年选举人票）",
+   "publisher": "U.S. National Archives and Records Administration",
+   "url": "https://www.archives.gov/electoral-college",
+   "type": "reference",
+   "accessed": "2026-12-29",
+   "note": "历年选举人票权威计数，用于选举数据交叉核对。"
+  },
+  "ref-bls-unemp": {
+   "title": "BLS：历年年均失业率（1929年至今）与方法说明",
+   "publisher": "U.S. Bureau of Labor Statistics",
+   "url": "https://www.bls.gov/cps/prev_yrs.htm",
+   "type": "reference",
+   "accessed": "2026-12-29",
+   "note": "年均失业率序列；1929–39年为BLS追溯估计（CPS始于1940年）。"
+  },
+  "sec-stlfed-depression": {
+   "title": "St. Louis Fed：How Bad Was the Great Depression?（GDP、失业与银行倒闭）",
+   "publisher": "Federal Reserve Bank of St. Louis",
+   "url": "https://www.stlouisfed.org/the-great-depression/curriculum/economic-episodes-in-american-history-part-3",
+   "type": "secondary",
+   "accessed": "2026-12-29",
+   "note": "1929–33年实际GDP降约29%；1930–33年约7000家银行倒闭。"
+  },
+  "ref-crs-casualties": {
+   "title": "CRS：American War and Military Operations Casualties: Lists and Statistics（RL32492）",
+   "publisher": "Congressional Research Service",
+   "url": "https://www.congress.gov/crs-product/RL32492",
+   "type": "reference",
+   "accessed": "2026-12-29",
+   "note": "各战争美军死亡统计（DoD口径；二战405,399人、1611万人服役）。"
+  },
+  "sec-si-airandspace": {
+   "title": "Smithsonian国家航空航天博物馆：Supplying a City by Air: The Berlin Airlift",
+   "publisher": "Smithsonian National Air and Space Museum",
+   "url": "https://airandspace.si.edu/stories/editorial/supplying-city-air-berlin-airlift",
+   "type": "secondary",
+   "accessed": "2026-12-29",
+   "note": "柏林空运1948年6月26日–1949年9月30日；逾230万吨物资；封锁1949年5月12日解除。"
+  },
+  "prim-nara-444": {
+   "title": "National Archives：444 Days — Iran Hostage Crisis, 1979–1981 档案选",
+   "publisher": "U.S. National Archives and Records Administration",
+   "url": "https://www.archives.gov/research/foreign-policy/iran-hostage-crisis",
+   "type": "primary",
+   "accessed": "2026-12-29",
+   "note": "危机年表：1979年11月4日–1981年1月20日；52名人质；1980年4月营救行动失败。"
+  },
+  "sec-pnas-cwdeaths": {
+   "title": "PNAS (2024)：New estimates of US Civil War mortality from full-census records",
+   "publisher": "Proceedings of the National Academy of Sciences",
+   "url": "https://www.pnas.org/doi/full/10.1073/pnas.2414919121",
+   "type": "secondary",
+   "accessed": "2026-12-29",
+   "note": "基于完整普查的内战死亡估计69.8万；此前样本估计高至约75万。"
+  },
+  "sec-loc-homestead": {
+   "title": "Library of Congress：1892 Homestead Strike（This Month in Business History）",
+   "publisher": "Library of Congress",
+   "url": "https://guides.loc.gov/this-month-in-business-history/july/1892-homestead-strike",
+   "type": "secondary",
+   "accessed": "2026-12-29",
+   "note": "1892年7月6日平克顿冲突、7月12日州民兵进驻与国会听证年表。"
+  },
+  "sec-nps-pullman": {
+   "title": "National Park Service：Pullman National Historical Park — The Strike of 1894",
+   "publisher": "National Park Service",
+   "url": "https://www.nps.gov/pull/learn/historyculture/the-strike-of-1894.htm",
+   "type": "secondary",
+   "accessed": "2026-12-29",
+   "note": "普尔曼罢工起因、联邦禁令与调军。"
+  },
+  "ref-crs-iranwar": {
+   "title": "CRS：U.S. Conflict with Iran（R48887）",
+   "publisher": "Congressional Research Service",
+   "url": "https://www.congress.gov/crs-product/R48887",
+   "type": "secondary",
+   "accessed": "2026-12-29",
+   "note": "2026年美以与伊朗冲突 phases：“Epic Fury”行动、霍尔木兹危机、封锁与谈判。"
+  },
+  "news-ap-iranwar-timeline": {
+   "title": "AP：A timeline of the Iran war and talks aimed at ending it",
+   "publisher": "Associated Press",
+   "url": "https://apnews.com/article/iran-us-timeline-trump-hormuz-war-ceasefire-04da58cbae991183f8b52ef5bf615963",
+   "type": "news",
+   "accessed": "2026-12-29",
+   "note": "2026年2月28日起战争与谈判年表。"
+  },
+  "news-cnbc-hormuz26": {
+   "title": "CNBC：Trump says U.S. has 'total control' of Hormuz as Iran sets terms for talks（2026-12-28）",
+   "publisher": "CNBC",
+   "url": "https://www.cnbc.com/2026/12/29/us-trump-iran-war-oil.html",
+   "type": "news",
+   "accessed": "2026-12-29",
+   "note": "2026年12月底状态：海军封锁持续、无严肃谈判、海峡通行受阻。"
+  },
+  "news-bbc-midterm-integrity": {
+   "title": "BBC：Trump questions midterm elections integrity after previously accepting results（2026-11-09）",
+   "publisher": "BBC News",
+   "url": "https://www.bbc.co.uk/news/articles/ck79p9350zp9o",
+   "type": "news",
+   "accessed": "2026-12-29",
+   "note": "特朗普当选夜表示接受结果、数日后又称疑选举诚信。"
   }
  }
 }

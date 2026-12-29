@@ -465,7 +465,7 @@
     "slavery-civilwar"
    ],
    "pres": null,
-   "srcs": [
+   "src": [
     "sec-si-nmah"
    ]
   },
@@ -484,7 +484,7 @@
     "movements"
    ],
    "pres": null,
-   "srcs": [
+   "src": [
     "sec-si-nmah"
    ]
   },
@@ -503,7 +503,7 @@
     "movements"
    ],
    "pres": null,
-   "srcs": [
+   "src": [
     "sec-si-nmah"
    ]
   },
@@ -523,7 +523,7 @@
     "economy"
    ],
    "pres": null,
-   "srcs": [
+   "src": [
     "sec-si-nmah"
    ]
   },
@@ -542,7 +542,7 @@
     "movements"
    ],
    "pres": null,
-   "srcs": [
+   "src": [
     "sec-si-nmai"
    ]
   },
@@ -561,7 +561,7 @@
     "movements"
    ],
    "pres": null,
-   "srcs": [
+   "src": [
     "sec-si-nmai"
    ]
   },
@@ -581,7 +581,7 @@
     "movements"
    ],
    "pres": 32,
-   "srcs": [
+   "src": [
     "sec-si-nmah"
    ]
   }

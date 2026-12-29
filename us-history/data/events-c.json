@@ -666,7 +666,7 @@
    "topics": [],
    "type": "culture",
    "pres": 33,
-   "srcs": [
+   "src": [
     "sec-si-nmah"
    ]
   },
@@ -682,8 +682,80 @@
    "topics": [],
    "type": "culture",
    "pres": 37,
-   "srcs": [
+   "src": [
     "sec-si-nmah"
+   ]
+  },
+  {
+   "id": "e-berlinairlift",
+   "year": "1948–49年",
+   "sort": 1948,
+   "title": "柏林空运",
+   "desc": "苏联1948年6月24日封锁西柏林地面交通，美英以飞机维持城市供给约15个月：约27.8万架次、230万吨物资；1949年5月苏联解除封锁，空运坚持到9月底。柏林空运成为西方供应意志与联盟团结的象征。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [
+    "foreign"
+   ],
+   "type": "military",
+   "pres": 33,
+   "src": [
+    "sec-si-airandspace"
+   ]
+  },
+  {
+   "id": "e-china1979",
+   "year": "1979年1月",
+   "sort": 1979,
+   "title": "中美建交",
+   "desc": "1978年12月15日两国宣布建交协议，1979年1月1日生效：美国承认中华人民共和国政府为中方唯一合法政府，邓小平副总理旋即访美；美国宣布终止美台共同防御条约（次年生效），并以《与台湾关系法》（1979年）确立非官方关系框架。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [
+    "foreign"
+   ],
+   "type": "diplomacy",
+   "pres": 39,
+   "src": [
+    "prim-state-milestones"
+   ]
+  },
+  {
+   "id": "e-hostage",
+   "year": "1979–81年",
+   "sort": 1979,
+   "title": "伊朗人质危机",
+   "desc": "1979年11月4日伊朗学生占领美国驻德黑兰使馆，52名人质被扣444天；1980年4月美军营救行动因机械故障失败（两机相撞致8名美军丧生）；1981年1月19日《阿尔及尔协定》签署，人质在里根就职数分钟后获释。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [
+    "foreign"
+   ],
+   "type": "diplomacy",
+   "pres": 39,
+   "src": [
+    "prim-nara-444"
+   ]
+  },
+  {
+   "id": "e-ussr",
+   "year": "1991年12月",
+   "sort": 1991,
+   "title": "苏联解体",
+   "desc": "12月25日戈尔巴乔夫辞职、苏联国旗从克里姆林宫降下，次日最高苏维埃承认苏联作为国家与国际法主体中止存在；15个加盟共和国各自独立（多数组成独联体），冷战以苏联解体告终，美国成为唯一超级大国。",
+   "eras": [
+    "cold-war"
+   ],
+   "topics": [
+    "foreign"
+   ],
+   "type": "political",
+   "pres": 41,
+   "src": [
+    "prim-state-milestones"
    ]
   }
  ]

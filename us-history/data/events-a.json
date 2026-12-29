@@ -391,6 +391,62 @@
    ]
   },
   {
+   "id": "e-annapolis",
+   "year": "1786年",
+   "sort": 1786,
+   "title": "安纳波利斯会议与制宪之议",
+   "desc": "仅五州与会的安纳波利斯贸易会议无果而终，但会议报告呼吁全体州次年集会修订《邦联条例》；国会1787年2月照此召集费城会议——代表们最终选择制定新宪法而非修补条例。",
+   "eras": [
+    "revolution"
+   ],
+   "topics": [
+    "federalism"
+   ],
+   "type": "political",
+   "pres": null,
+   "src": [
+    "prim-loc-exhibits"
+   ]
+  },
+  {
+   "id": "e-greatcompromise",
+   "year": "1787年7月",
+   "sort": 1787,
+   "title": "大妥协：国会两院制",
+   "desc": "康涅狄格代表谢尔曼与埃尔沃斯的方案以五州对四州（马萨诸塞分裂）通过：众议院按人口比例、参议院每州平等、财税案首提于众议院——大小州之争以制度设计收场；会议同时以“三点规则”与奴隶贸易条款（至1808年）对奴隶制作出妥协。",
+   "eras": [
+    "revolution"
+   ],
+   "topics": [
+    "federalism",
+    "slavery-civilwar"
+   ],
+   "type": "political",
+   "pres": null,
+   "src": [
+    "prim-nara-founding",
+    "prim-loc-exhibits"
+   ]
+  },
+  {
+   "id": "e-federalist",
+   "year": "1787–88年",
+   "sort": 1787,
+   "title": "《联邦党人文集》发表",
+   "desc": "汉密尔顿、麦迪逊与杰伊以“Publius”笔名在纽约报刊发表85篇论文辩论新宪法（一般认为汉51篇、麦29篇、杰5篇，少数篇目作者存疑）；第十篇论派系、五十一篇论制衡，成为释宪的经典参照。",
+   "eras": [
+    "revolution"
+   ],
+   "topics": [
+    "federalism"
+   ],
+   "type": "political",
+   "pres": null,
+   "src": [
+    "prim-loc-exhibits"
+   ]
+  },
+  {
    "id": "e-billrights",
    "year": "1791年",
    "sort": 1791,
@@ -1105,7 +1161,7 @@
    "topics": [],
    "type": "social",
    "pres": null,
-   "srcs": [
+   "src": [
     "sec-si-nmai"
    ]
   },
@@ -1121,17 +1177,55 @@
    "topics": [],
    "type": "social",
    "pres": null,
-   "srcs": [
+   "src": [
     "sec-si-nmai"
    ]
   },
   {
-   "id": "e-slavecodes",
+   "id": "e-vacodes",
    "year": "1662/1705年",
    "sort": 1662,
    "title": "弗吉尼亚奴隶法典化",
-   "desc": "1662年“身份随母”与1705年奴隶法典把种族与世袭奴隶制系统绑定，早期美国的奴隶法典提供模板。伯克利；平叛后种植园主转向种族化奴隶劳动——奴隶制种族化的重要转折。蒙卡尔姆于魁北克城下；新法兰西命运已定，为1763年巴黎和局埋下伏笔。海勒姆·罗兹维斯就任参议员",
-   "desc": "密西西比州人罗兹维斯就任联邦参议员，成为首位非裔美国参议员；同年黑人众议员进入国会——重建政治实验的顶点之一。",
+   "desc": "1662年12月法案确立奴隶身份依母系世袭（“身份随母”，推翻身份随父的普通法惯例）；1705年《仆役与奴隶法》把种族奴隶制全面编入法典——北美奴隶制的法律定型，成为南方各州的模板。",
+   "eras": [
+    "colonial"
+   ],
+   "topics": [
+    "slavery-civilwar",
+    "race-civilrights"
+   ],
+   "type": "political",
+   "pres": null,
+   "src": [
+    "sec-ev-1662",
+    "sec-ev-colonial"
+   ]
+  },
+  {
+   "id": "e-bacon",
+   "year": "1676–77年",
+   "sort": 1676,
+   "title": "培根叛乱",
+   "desc": "边疆种植园主、契约仆役与黑人联合反抗总督伯克利的印第安政策与寡头统治，一度攻占詹姆斯敦；叛乱1677年初被镇压，但此后种植园主加速以非洲奴隶劳动取代白人契约仆役，并以白人种族团结弥合内部分歧——奴隶制种族化的关键转折。",
+   "eras": [
+    "colonial"
+   ],
+   "topics": [
+    "slavery-civilwar",
+    "movements"
+   ],
+   "type": "social",
+   "pres": null,
+   "src": [
+    "sec-ev-bacon"
+   ]
+  },
+  {
+   "id": "e-revels",
+   "year": "1870年",
+   "sort": 1870,
+   "title": "首位非裔参议员罗兹维斯就任",
+   "desc": "北卡罗来纳州出生的黑人牧师罗兹维斯经密西西比州议会选举进入联邦参议院，1870年2月25日宣誓，成为美国会首位非裔议员；同年12月南卡罗来纳州的雷尼就任首位非裔众议员——重建时期非裔人参政的顶点；随重建终结与隔离体制确立，非裔议员在联邦国会长期缺席。",
    "eras": [
     "reconstruction"
    ],
@@ -1140,8 +1234,9 @@
    ],
    "type": "political",
    "pres": 18,
-   "srcs": [
-    "prim-nara-milestones"
+   "src": [
+    "sec-senate-revels",
+    "ref-congress-gov"
    ]
   },
   {
@@ -1158,7 +1253,7 @@
    ],
    "type": "rights",
    "pres": 23,
-   "srcs": [
+   "src": [
     "prim-nara-milestones"
    ]
   },
@@ -1177,7 +1272,7 @@
    ],
    "type": "econ",
    "pres": null,
-   "srcs": [
+   "src": [
     "sec-si-nmah"
    ]
   }

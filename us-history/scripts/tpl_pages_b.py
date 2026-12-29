@@ -78,6 +78,15 @@ def render_era(era, ctx):
         debates_html = ('<section class="psec debates"><h2>史学争议 <small>不同解释并列</small></h2><ul>'
                         + "".join(f"<li>{esc(x)}</li>" for x in debates) + "</ul></section>")
 
+    facts = era.get("facts") or []
+    facts_html = ""
+    if facts:
+        rows = "".join(f"<tr><th scope=\"row\">{esc(f['label'])}</th><td>{esc(f['value'])}</td></tr>"
+                       for f in facts)
+        facts_html = ('<section class="psec"><h2>本时期数据一览 <small>关键数字速查</small></h2>'
+                      '<div class="table-wrap"><table class="about-table facts-table">'
+                      f"<tbody>{rows}</tbody></table></div></section>")
+
     body = f"""
 <section class="era-hero" style="--c:{ERA_COLORS[era['id']]}">
   <p class="era-hero-kicker">历史分期 · {esc(era["en"])}</p>
@@ -91,6 +100,7 @@ def render_era(era, ctx):
   <p>{esc(era["periodization"])}</p>
 </section>
 <section class="psec"><h2>时期综述</h2>{overview}</section>
+{facts_html}
 {debates_html}
 <section class="psec">
   <h2>大事时间轴 <small>{len(evts)} 条</small></h2>
@@ -131,6 +141,32 @@ def render_topic(topic, ctx):
     timeline = "".join(_event_item(e, ctx, root) for e in evts)
     src_html = source_links(topic["sources"], ctx["sources"], root=root)
 
+    charts_html = ""
+    charts = topic.get("charts") or []
+    if charts:
+        blocks = []
+        for ch in charts:
+            vals = [b["value"] for b in ch["bars"]]
+            vmax = max(vals) if vals else 1
+            bars = "".join(
+                f'<div class="chart-row"><span class="chart-label">{esc(b["label"])}</span>'
+                f'<span class="chart-track"><span class="chart-fill" '
+                f'style="--w:{max(b["value"] / vmax * 100, 1.5):.1f}%"></span></span>'
+                f'<span class="chart-value">{esc(b.get("display", b["value"]))}</span></div>'
+                for b in ch["bars"])
+            ch_srcs = "".join(
+                f'<a href="{esc(ctx["sources"][sid]["url"])}" rel="noopener" target="_blank">'
+                f'{esc(ctx["sources"][sid]["title"])}</a>'
+                for sid in ch.get("srcs", []) if sid in ctx["sources"])
+            blocks.append(
+                f'<figure class="chart-card"><figcaption><strong>{esc(ch["title"])}</strong>'
+                f'<small>{esc(ch.get("note", ""))}</small></figcaption>'
+                f'<div class="chart" role="img" aria-label="{esc(ch["title"])}">{bars}</div>'
+                + (f'<p class="chart-src">数据来源：{ch_srcs}</p>' if ch_srcs else "")
+                + "</figure>")
+        charts_html = ('<section class="psec"><h2>数据图表 <small>关键统计速览</small></h2>'
+                       f'<div class="chart-grid">{"".join(blocks)}</div></section>')
+
     body = f"""
 <section class="topic-hero">
   <p class="era-hero-kicker">专题 · {esc(topic["en"])}</p>
@@ -138,6 +174,7 @@ def render_topic(topic, ctx):
   <p class="era-hero-summary">{esc(topic["summary"])}</p>
 </section>
 <section class="psec"><h2>专题综述</h2>{overview}</section>
+{charts_html}
 <section class="psec">
   <h2>里程碑线索 <small>{len(topic["thread"])} 个节点</small></h2>
   <ol class="thread">{thread}</ol>
@@ -247,7 +284,7 @@ def render_people(ctx):
 """
     return page("关键人物", body, root=root, active_nav="pages/people.html",
                 breadcrumbs=[("首页", "index.html"), ("人物", None)],
-                desc="美国史关键人物索引：24 位非总统人物，附时代与主题标签及来源。")
+                desc=f"美国史关键人物索引：{len(ctx['people'])} 位非总统人物，附时代与主题标签及来源。")
 
 
 def render_sources(ctx):
@@ -306,19 +343,19 @@ def render_about(ctx):
 <pre class="code-block">us-history/
 ├── index.html            # 首页（生成的静态产物）
 ├── pages/
-│   ├── presidents/       # 45 位总统详情页（47 块牌匾索引）
-│   ├── eras/             # 11 个时期页（含“史学争议”栏）
-│   ├── topics/           # 9 个专题页 + 专题总览
-│   ├── documents/        # 原始史料选读（14 篇 + 索引）
-│   ├── events.html       # 大事年表（180 条）
-│   ├── cases.html        # 宪法里程碑判例（15 案）
-│   ├── elections.html    # 总统选举谱系（60 次）
-│   ├── people.html       # 关键人物（31 位）
-│   ├── glossary.html     # 术语表（45 条）
+│   ├── presidents/       # {len(ctx["presidents"])} 位总统详情页（47 块牌匾索引）
+│   ├── eras/             # {len(eras)} 个时期页（含“史学争议”栏与“本时期数据一览”）
+│   ├── topics/           # {len(ctx["topics"])} 个专题页 + 专题总览（含数据图表）
+│   ├── documents/        # 原始史料选读（{len(ctx["documents"])} 篇 + 索引）
+│   ├── events.html       # 大事年表（{len(ctx["events"])} 条）
+│   ├── cases.html        # 宪法里程碑判例（{len(ctx["cases"])} 案）
+│   ├── elections.html    # 总统选举谱系（{len(ctx["elections"])} 次）
+│   ├── people.html       # 关键人物（{len(ctx["people"])} 位）
+│   ├── glossary.html     # 术语表（{len(ctx["glossary"])} 条）
 │   ├── sources.html      # 来源总表
 │   └── about.html        # 本页
 ├── data/                 # 数据层（JSON，可维护、可重复生成）
-│   ├── presidents-*.json # 总统（45 条目，覆盖 47 编号）
+│   ├── presidents-*.json # 总统（{len(ctx["presidents"])} 条目，覆盖 47 编号）
 │   ├── eras.json / topics.json / events-*.json / people.json / sources.json
 │   ├── documents.json / cases.json / elections.json / glossary.json
 │   └── search-index.json # 站内搜索索引（构建生成）
