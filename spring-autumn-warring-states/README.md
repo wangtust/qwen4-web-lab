@@ -56,7 +56,7 @@ spring-autumn-warring-states/
 ├── assets/
 │   ├── css/style.css       # 设计系统
 │   ├── js/main.js          # 交互
-│   └── images/             # 开放许可图像（10 幅，版权见 docs/CREDITS.md）
+│   └── images/             # 开放许可图像（11 幅，版权见 docs/CREDITS.md）
 ├── scripts/                # 素材检索/下载/噪声检查脚本（可复现）
 ├── docs/                   # CREDITS / REFERENCES / TOOLLOG / TESTS / 截图
 └── README.md
