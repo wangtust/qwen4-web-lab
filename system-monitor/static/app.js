@@ -2,7 +2,11 @@
 "use strict";
 
 const POLL_MS = 2000;
-const HISTORY = 90;              // 保留的采样点数(默认 2s 间隔下约 3 分钟)
+const HISTORY_MS = 5 * 60 * 1000; // 历史窗口按时间(5 分钟),与采样间隔无关
+
+// 启用 --token 时页面 URL 会带 ?token=...,API 请求需原样携带
+const TOKEN = new URLSearchParams(location.search).get("token") || "";
+const API_URL = "/api/stats" + (TOKEN ? "?token=" + encodeURIComponent(TOKEN) : "");
 const COLORS = {
   cpu: "#38bdf8",
   mem: "#a78bfa",
@@ -22,10 +26,13 @@ const history = {
   mem: [],
   disk: { read: [], write: [] },
   net: { rx: [], tx: [] },
+  netPer: {},                    // 按网卡历史: { 网卡名: { rx: [], tx: [] } }
   gpu: [],                       // gpu: 每卡一个数组
 };
 let gpuCardsBuilt = 0;
 let partKey = "";                // 分区列表的指纹,变化时才重建 DOM
+let nicKey = "";                 // 网卡集合的指纹,变化时才重建下拉框
+let nicSel = "";                 // 当前选中的网卡,"" = 聚合
 let lastData = null;
 
 /* ---------------- 工具 ---------------- */
@@ -60,9 +67,9 @@ function setupCanvas(canvas) {
   return { ctx, w, h };
 }
 
-function pushHist(arr, v) {
-  arr.push(v);
-  if (arr.length > HISTORY) arr.shift();
+function pushHist(arr, v, t = Date.now()) {
+  arr.push({ t, v });
+  while (arr.length && arr[0].t < t - HISTORY_MS) arr.shift();  // 按时间窗口裁剪
 }
 
 /* ---------------- 折线图 ---------------- */
@@ -85,7 +92,7 @@ function drawLineChart(canvas, series, opts = {}) {
   let yMax = opts.yMax;
   if (yMax == null) {  // 自动量程:取数据峰值向上取整(速率类图表用)
     let peak = 0;
-    for (const s of series) for (const v of s.data || []) if (v > peak) peak = v;
+    for (const s of series) for (const p of s.data || []) if (p.v > peak) peak = p.v;
     yMax = niceCeil(peak);
   }
   const fmtY = opts.yFormat || ((v) => String(Math.round(v)));
@@ -107,28 +114,31 @@ function drawLineChart(canvas, series, opts = {}) {
     ctx.fillText(fmtY(yMax - (yMax * i) / steps), padL - 5, y);
   }
 
+  // 时间轴:右端为"现在",左端为 HISTORY_MS 前;数据点按时间戳定位
+  const t0 = Date.now() - HISTORY_MS;
+  const xAt = (t) => padL + iw * Math.min(1, Math.max(0, (t - t0) / HISTORY_MS));
+
   // 数据系列
   for (const s of series) {
     const data = s.data;
-    if (!data || data.length < 2) continue;
+    if (!data || !data.length) continue;
     const n = data.length;
-    const xAt = (i) => padL + (iw * i) / (HISTORY - 1);
     const yAt = (v) => padT + ih - (Math.min(v, yMax) / yMax) * ih;
 
     if (s.fill) {
       ctx.beginPath();
-      ctx.moveTo(xAt(0), yAt(data[0]));
-      for (let i = 1; i < n; i++) ctx.lineTo(xAt(i), yAt(data[i]));
-      ctx.lineTo(xAt(n - 1), padT + ih);
-      ctx.lineTo(xAt(0), padT + ih);
+      ctx.moveTo(xAt(data[0].t), yAt(data[0].v));
+      for (let i = 1; i < n; i++) ctx.lineTo(xAt(data[i].t), yAt(data[i].v));
+      ctx.lineTo(xAt(data[n - 1].t), padT + ih);
+      ctx.lineTo(xAt(data[0].t), padT + ih);
       ctx.closePath();
       ctx.fillStyle = s.fill;
       ctx.fill();
     }
 
     ctx.beginPath();
-    ctx.moveTo(xAt(0), yAt(data[0]));
-    for (let i = 1; i < n; i++) ctx.lineTo(xAt(i), yAt(data[i]));
+    ctx.moveTo(xAt(data[0].t), yAt(data[0].v));
+    for (let i = 1; i < n; i++) ctx.lineTo(xAt(data[i].t), yAt(data[i].v));
     ctx.strokeStyle = s.color;
     ctx.lineWidth = 1.8;
     ctx.lineJoin = "round";
@@ -136,7 +146,7 @@ function drawLineChart(canvas, series, opts = {}) {
 
     // 最新值圆点
     ctx.beginPath();
-    ctx.arc(xAt(n - 1), yAt(data[n - 1]), 2.6, 0, Math.PI * 2);
+    ctx.arc(xAt(data[n - 1].t), yAt(data[n - 1].v), 2.6, 0, Math.PI * 2);
     ctx.fillStyle = s.color;
     ctx.fill();
   }
@@ -249,6 +259,20 @@ function renderPartitions(parts) {
   });
 }
 
+/* ---------------- 网卡下拉 ---------------- */
+
+function renderNicOptions(nics) {
+  const key = nics.map((x) => x.name).join(",");
+  if (key === nicKey) return;   // 集合未变就不动下拉框,避免打断用户选择
+  nicKey = key;
+  const sel = $("netNicSel");
+  sel.innerHTML =
+    `<option value="">全部网卡(聚合)</option>` +
+    nics.map((x) => `<option value="${x.name}">${x.name}</option>`).join("");
+  if (nicSel && !nics.some((x) => x.name === nicSel)) nicSel = "";  // 网卡消失时退回聚合
+  sel.value = nicSel;
+}
+
 /* ---------------- GPU 卡片 ---------------- */
 
 function buildGpuCards(devices) {
@@ -324,11 +348,18 @@ function ingest(data) {
   // 只负责"收数据 + 记历史",可安全重复调用
   lastData = data;
   const { cpu, mem, gpu } = data;
-  pushHist(history.cpu, cpu.percent);
-  pushHist(history.mem, mem.percent);
+  const t = Date.now();
+  pushHist(history.cpu, cpu.percent, t);
+  pushHist(history.mem, mem.percent, t);
   if (data.net) {
-    pushHist(history.net.rx, data.net.rx_bps ?? 0);
-    pushHist(history.net.tx, data.net.tx_bps ?? 0);
+    pushHist(history.net.rx, data.net.rx_bps ?? 0, t);
+    pushHist(history.net.tx, data.net.tx_bps ?? 0, t);
+    for (const nic of data.net.pernic || []) {  // 按网卡历史,供下拉切换
+      let h = history.netPer[nic.name];
+      if (!h) h = history.netPer[nic.name] = { rx: [], tx: [] };
+      pushHist(h.rx, nic.rx_bps ?? 0, t);
+      pushHist(h.tx, nic.tx_bps ?? 0, t);
+    }
   }
   if (data.disk) {
     pushHist(history.disk.read, data.disk.read_bps ?? 0);
@@ -391,15 +422,19 @@ function refresh() {
     ], { yFormat: fmtBytes, padL: 46 });
   }
 
-  // 网络
+  // 网络(聚合口径,或下拉框选中的网卡)
   if (data.net) {
-    $("netRx").textContent = fmtBytes(data.net.rx_bps) + "/s";
-    $("netTx").textContent = fmtBytes(data.net.tx_bps) + "/s";
+    const nics = data.net.pernic || [];
+    renderNicOptions(nics);
+    const nic = nics.find((x) => x.name === nicSel);
+    const nh = nic ? history.netPer[nic.name] : null;
+    $("netRx").textContent = fmtBytes(nic ? nic.rx_bps : data.net.rx_bps) + "/s";
+    $("netTx").textContent = fmtBytes(nic ? nic.tx_bps : data.net.tx_bps) + "/s";
     $("netTotals").textContent =
-      `${fmtBytes(data.net.rx_total)} / ${fmtBytes(data.net.tx_total)}`;
+      `${fmtBytes(nic ? nic.rx_total : data.net.rx_total)} / ${fmtBytes(nic ? nic.tx_total : data.net.tx_total)}`;
     drawLineChart($("netChart"), [
-      { data: history.net.rx, color: "#38bdf8" },
-      { data: history.net.tx, color: "#f472b6" },
+      { data: nh ? nh.rx : history.net.rx, color: "#38bdf8" },
+      { data: nh ? nh.tx : history.net.tx, color: "#f472b6" },
     ], { yFormat: fmtBytes, padL: 46 });
   }
 
@@ -449,7 +484,7 @@ let pollTimer = null;
 
 async function poll() {
   try {
-    const res = await fetch("/api/stats", { cache: "no-store" });
+    const res = await fetch(API_URL, { cache: "no-store" });
     if (!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
     ingest(data);
@@ -470,6 +505,7 @@ async function poll() {
 }
 
 window.addEventListener("resize", refresh);
+$("netNicSel").addEventListener("change", (e) => { nicSel = e.target.value; refresh(); });
 
 poll();
 pollTimer = setInterval(poll, pollMs);

@@ -5,13 +5,14 @@
 GPU 数据通过 rocm-smi(或 hy-smi)采集;其余指标使用 psutil。
 
 用法:
-    python3 server.py [--host 0.0.0.0] [--port 8084] [--interval 2]
+    python3 server.py [--host 0.0.0.0] [--port 8084] [--interval 2] [--token SECRET]
 
 依赖: Python 3.8+ 与 psutil(其余均为标准库)。
 """
 from __future__ import annotations
 
 import argparse
+import hmac
 import json
 import os
 import re
@@ -23,6 +24,7 @@ import threading
 import time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
 import psutil
 
@@ -31,6 +33,7 @@ STATIC_DIR = ROOT / "static"
 
 LOCK = threading.Lock()
 STATE: dict = {}
+TOKEN: str | None = None  # 访问令牌(--token);None 表示不启用鉴权
 
 
 # --------------------------------------------------------------------------
@@ -224,10 +227,11 @@ def sampler_loop(interval: float) -> None:
 _PHYS_DISK_RE = re.compile(r"^(?:sd[a-z]+|hd[a-z]+|vd[a-z]+|xvd[a-z]+|nvme\d+n\d+|mmcblk\d+)$")
 
 _PREV_IO: dict = {"ts": 0.0, "rd": None, "wr": None, "rx": None, "tx": None}
+_PREV_NET: dict[str, dict] = {}  # 每网卡上次计数器 {rx, tx},供按网卡速率差分
 
 
 def sample_io() -> dict:
-    """采集分区用量、磁盘 I/O 与网络 I/O。
+    """采集分区用量、磁盘 I/O 与网络 I/O(聚合 + 按网卡)。
 
     速率(字节/秒)由相邻两次快照差分得到;首次调用或间隔过短时返回 0。
     """
@@ -284,6 +288,32 @@ def sample_io() -> dict:
     except Exception:
         pass
 
+    # 按网卡明细:差分方式与聚合同,计数器重置(负差值)按 0 处理
+    per_cur = {}
+    try:
+        per_cur = psutil.net_io_counters(pernic=True) or {}
+    except Exception:
+        pass
+    pernic: list[dict] = []
+    for name in sorted(per_cur):
+        c = per_cur[name]
+        prev = _PREV_NET.get(name)
+        if prev and dt >= 0.5:
+            rx_r = round(max(0, c.bytes_recv - prev["rx"]) / dt, 1)
+            tx_r = round(max(0, c.bytes_sent - prev["tx"]) / dt, 1)
+        else:
+            rx_r = tx_r = 0.0
+        pernic.append({
+            "name": name,
+            "rx_bps": rx_r,
+            "tx_bps": tx_r,
+            "rx_total": c.bytes_recv,
+            "tx_total": c.bytes_sent,
+        })
+        _PREV_NET[name] = {"rx": c.bytes_recv, "tx": c.bytes_sent}
+    for gone in set(_PREV_NET) - set(per_cur):  # 清理已消失网卡的记录
+        del _PREV_NET[gone]
+
     _PREV_IO.update(
         ts=now,
         rd=rd,
@@ -303,6 +333,7 @@ def sample_io() -> dict:
             "tx_bps": rate(net_counters.bytes_sent if net_counters else None, old["tx"]),
             "rx_total": net_counters.bytes_recv if net_counters else 0,
             "tx_total": net_counters.bytes_sent if net_counters else 0,
+            "pernic": pernic,
         },
     }
 
@@ -317,6 +348,13 @@ class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(STATIC_DIR), **kwargs)
 
+    def _auth_ok(self) -> bool:
+        """启用 --token 时要求 ?token=<值> 匹配;未启用则直接放行。"""
+        if not TOKEN:
+            return True
+        got = parse_qs(urlparse(self.path).query).get("token", [""])[0]
+        return hmac.compare_digest(got, TOKEN)
+
     def _api_body(self) -> bytes | None:
         with LOCK:
             snap = STATE
@@ -325,10 +363,14 @@ class Handler(SimpleHTTPRequestHandler):
         return json.dumps(snap, ensure_ascii=False).encode("utf-8")
 
     def do_GET(self):
+        if not self._auth_ok():
+            # send_error 的 message 会进入状态行,只能用 latin-1 字符
+            self.send_error(401, "Unauthorized: missing or invalid token")
+            return
         if self.path.split("?", 1)[0] == "/api/stats":
             body = self._api_body()
             if body is None:
-                self.send_error(503, "服务启动中")
+                self.send_error(503, "Server is starting")  # 状态行须为 latin-1
                 return
             self.send_response(200)
             self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -340,6 +382,9 @@ class Handler(SimpleHTTPRequestHandler):
         super().do_GET()
 
     def do_HEAD(self):
+        if not self._auth_ok():
+            self.send_error(401, "Unauthorized: missing or invalid token")
+            return
         if self.path.split("?", 1)[0] == "/api/stats":
             body = self._api_body()
             self.send_response(200 if body is not None else 503)
@@ -359,10 +404,13 @@ def main() -> None:
     parser.add_argument("--host", default="0.0.0.0")
     parser.add_argument("--port", type=int, default=8084)
     parser.add_argument("--interval", type=float, default=2.0, help="采样间隔(秒)")
+    parser.add_argument("--token", default=None,
+                        help="访问令牌:启用后所有请求需携带 ?token=<值>(默认关闭)")
     args = parser.parse_args()
     args.interval = max(0.5, args.interval)
 
-    global STATE
+    global STATE, TOKEN
+    TOKEN = args.token
     STATE = build_snapshot(
         {"available": False, "error": "采集中…", "devices": []},
         sample_io(),
@@ -387,6 +435,8 @@ def main() -> None:
     if args.host == "0.0.0.0":
         print("[system-monitor] 提示: 已监听所有网卡,局域网内可见系统信息;"
               " 如需仅本机访问请加 --host 127.0.0.1")
+    if TOKEN:
+        print(f"[system-monitor] 提示: 已启用访问令牌,浏览器访问需带 ?token={TOKEN}")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

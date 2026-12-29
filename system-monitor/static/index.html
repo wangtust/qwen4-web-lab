@@ -90,7 +90,10 @@
         <div class="kpi"><span class="kpi-num" id="netTotals">--</span><span class="kpi-label">累计接收 / 发送</span></div>
       </div>
     </div>
-    <div class="subhead"><span>实时带宽(字节/秒)</span>
+    <div class="subhead"><span>实时带宽(字节/秒)
+      <select id="netNicSel" class="nic-sel" title="切换网卡,默认为聚合口径">
+        <option value="">全部网卡(聚合)</option>
+      </select></span>
       <span class="legend-inline"><i class="sw" style="background:#38bdf8"></i>接收<i class="sw" style="background:#f472b6"></i>发送</span>
     </div>
     <div class="chart-wrap"><canvas id="netChart"></canvas></div>
