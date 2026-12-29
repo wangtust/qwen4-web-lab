@@ -10,7 +10,8 @@
 | 加速器架构图谱 | DCU、GPU、TPU、NPU、DPU 的架构、数据流和应用 | [项目说明](./accelerator-architecture/) · [网页](./accelerator-architecture/index.html) |
 | 美国史鉴 | 历史分期、重大事件与总统任期 | [项目说明](./us-history/) · [网页](./us-history/index.html) |
 | 金融与股票 | 股票市场机制、金融演进、重大事件与教学模拟 | [项目说明](./finance-stock-history/) · [网页](./finance-stock-history/index.html) |
-| 半导体产业史 | 晶体管至先进封装的技术演进、代表企业与产业链 | OpenCode 开发中 |
+| 半导体产业史 | 晶体管至先进封装的技术演进、代表企业与产业链 | [项目说明](./semiconductor-industry/) |
+| 系统监控 | 系统资源实时监控：CPU/内存/GPU/磁盘/网络仪表盘（Python + psutil，原生 Canvas） | [项目说明](./system-monitor/README.md) |
 
 ## 各项目 Token 用量
 
