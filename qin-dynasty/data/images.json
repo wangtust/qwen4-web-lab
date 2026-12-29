@@ -154,5 +154,53 @@
   "slug": "yishan",
   "file": "assets/images/stone/yishan.jpg",
   "bytes": 345682
+ },
+ {
+  "title": "File:2011 Photo of Qin Stone Armor Pit.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/2011_Photo_of_Qin_Stone_Armor_Pit.jpg/1920px-2011_Photo_of_Qin_Stone_Armor_Pit.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0",
+  "artist": "Gary Todd",
+  "desc": "Museum at Qin Shihuang Mausoleum, Lintong, 2011. Complete indexed photo collection at www.WorldHistoryPics.com.",
+  "page": "https://commons.wikimedia.org/wiki/File%3A2011_Photo_of_Qin_Stone_Armor_Pit.jpg",
+  "category": "stone",
+  "slug": "shijia",
+  "file": "assets/images/stone/shijia.jpg",
+  "bytes": 1150898
+ },
+ {
+  "title": "File:Qin Stone Helmet.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Qin_Stone_Helmet.jpg/1920px-Qin_Stone_Helmet.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0",
+  "artist": "Gary Lee Todd, Ph.D.",
+  "desc": "Museum at Qin Shihuang Mausoleum, Lintong, 2011. Complete indexed photo collection at www.WorldHistoryPics.com.",
+  "page": "https://commons.wikimedia.org/wiki/File%3AQin_Stone_Helmet.jpg",
+  "category": "stone",
+  "slug": "shizhou",
+  "file": "assets/images/stone/shizhou.jpg",
+  "bytes": 537841
+ },
+ {
+  "title": "File:Qin Terracotta Acrobat (9897907493).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Qin_Terracotta_Acrobat_%289897907493%29.jpg/1920px-Qin_Terracotta_Acrobat_%289897907493%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0",
+  "artist": "Gary Todd from Xinzheng, China",
+  "desc": "Museum at Qin Shihuang Mausoleum, Lintong, 2011. Complete indexed photo collection at WorldHistoryPics.com. Reference: Metropolitan Museum of Art",
+  "page": "https://commons.wikimedia.org/wiki/File%3AQin_Terracotta_Acrobat_%289897907493%29.jpg",
+  "category": "terracotta",
+  "slug": "acrobat",
+  "file": "assets/images/terracotta/acrobat.jpg",
+  "bytes": 778885
+ },
+ {
+  "title": "File:Liye Qing Slips, multiplication table.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Liye_Qing_Slips%2C_multiplication_table.jpg/1920px-Liye_Qing_Slips%2C_multiplication_table.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 4.0",
+  "artist": "Ddayzzz",
+  "desc": "​一片里耶秦简，可能记载着九九乘法表",
+  "page": "https://commons.wikimedia.org/wiki/File%3ALiye_Qing_Slips%2C_multiplication_table.jpg",
+  "category": "bamboo",
+  "slug": "jiujiu",
+  "file": "assets/images/bamboo/jiujiu.jpg",
+  "bytes": 1328729
  }
 ]

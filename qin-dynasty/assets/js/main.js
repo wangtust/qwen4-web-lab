@@ -146,6 +146,14 @@
     });
   }
 
+  /* ---------- 时间轴时代跳转：先恢复「全部」筛选，确保目标条目可见 ---------- */
+  document.querySelectorAll(".tl-jump a[href^='#']").forEach(function (a) {
+    a.addEventListener("click", function () {
+      var allBtn = document.querySelector('.timeline-filter button[data-filter="all"]');
+      if (allBtn && allBtn.getAttribute("aria-pressed") !== "true") allBtn.click();
+    });
+  });
+
   /* ---------- 六国统一互动地图 ---------- */
   var mapRoot = document.querySelector("[data-map]");
   if (mapRoot) initMap(mapRoot);

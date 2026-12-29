@@ -24,18 +24,18 @@ qin-dynasty/
 ├── pages/
 │   ├── rise.html         壹 · 秦国崛起（非子受邑→襄公建国→穆公霸西戎→献公初县→孝公求贤）
 │   ├── reform.html       贰 · 商鞅变法（徙木立信、两次变法、手风琴条文、二十等军功爵表、方升图版）
-│   ├── unification.html  叁 · 六国统一 ★互动SVG地图：前230—前221逐年播放/点击诸国
-│   ├── emperor.html      肆 · 秦始皇（帝号、水德、刻石、焚书坑儒、沙丘之变诸说）
-│   ├── system.html       伍 · 郡县制度 ★三公九卿组织图＋郡县金字塔＋分封对照＋三十六郡表
+│   ├── unification.html  叁 · 六国统一 ★互动SVG地图：前230—前221逐年播放/点击诸国；长平坑杀数「诸说并陈」卡片
+│   ├── emperor.html      肆 · 秦始皇（帝号、水德、刻石、焚书坑儒与坑儒对象诸说、沙丘之变诸说）
+│   ├── system.html       伍 · 郡县制度 ★三公九卿组织图＋秦—汉九卿对照选项卡＋郡县金字塔＋分封对照＋三十六郡表
 │   ├── standards.html    陆 · 文字度量衡 ★秦制换算器（长度/容量/重量）
 │   ├── infrastructure.html 柒 · 道路水利（驰道直道、灵渠、郑国渠、都江堰、长城）
-│   ├── terracotta.html   捌 · 兵马俑（三坑、跪射俑、绿面俑、铜车马、物勒工名）
+│   ├── terracotta.html   捌 · 兵马俑（三坑、跪射俑、绿面俑、石铠甲坑与百戏俑、乐府钟、铜车马、物勒工名）
 │   ├── uprising.html     玖 · 秦末起义（沙丘之后、大泽乡、张楚、巨鹿、白马素车）
-│   └── archaeology.html  拾 · 考古时间轴 ★可筛选双证据时间轴＋对读案例＋秦故地要览
+│   └── archaeology.html  拾 · 考古时间轴 ★可筛选双证据时间轴＋按时代跳转＋对读案例＋秦故地要览
 ├── assets/
 │   ├── css/style.css     设计系统（令牌、组件、响应式、reduced-motion）
-│   ├── js/main.js        交互（导航/手风琴/选项卡/地图/换算器/时间轴筛选/入场动画）
-│   └── images/           13 张开放许可图（Commons，见 SOURCES.md）
+│   ├── js/main.js        交互（导航/手风琴/选项卡/地图/换算器/时间轴筛选与跳转/入场动画）
+│   └── images/           17 张开放许可图（Commons，见 SOURCES.md）
 ├── data/images.json      图片元数据（来源页、作者、许可、字节）
 ├── docs/                 截图（shots/）与 Lighthouse 报告（lh-*.json）
 ├── scripts/              开发工具（研究/下载/瑕疵扫描，不参与站点运行）

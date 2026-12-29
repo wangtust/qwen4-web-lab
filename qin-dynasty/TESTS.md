@@ -67,7 +67,9 @@
 ## 6. 已知限制
 
 - 秦长城无开放许可照片（搜索仅得 PDF/非开放文件），以引证呈现。
-- 里耶秦简配图为"里耶秦简博物馆"外观（实物简牍开放许可图未见）。
+- 里耶秦简配图：博物馆外观 +「九九表」简（均 CC BY 4.0，Ddayzzz）。Commons 图页对「九九表」简注「可能记载着
+  九九乘法表」；该简为乘法口诀表实物一事，已据新华社每日电讯等权威报道核实（见 SOURCES.md 第五节），
+  图注措辞不受影响。错金银乐府钟、四角坪遗址仍无开放许可图片，前者以引证呈现（terracotta.html）。
 - 互动地图为教学示意（页面显式标注），非精确历史底图。
 - headless Lighthouse 的 FCP 在个别轮次出现环境性 stall；已用对照实验与真实浏览器指标澄清，终轮双端满分。
 
@@ -100,3 +102,42 @@
   里耶简条目扩写，「秦故地要览」增四角坪行。
 - terracotta.html 增绿面跪射俑（1999）、《本纪》陵墓营建引文；standards.html 增方升「重泉/临」流转；
   infrastructure.html 灵渠增史禄、三大水利工程、2018世界灌溉工程遗产。
+
+## 8. 第三轮优化自检（2026-12，优化专员 · 流水线第 2 轮）
+
+**环境**：本环境无 Chromium/Playwright（缺 libnspr4），未做浏览器实测；以下为静态校验 + HTTP 自检。
+
+**静态检查（全部通过）**
+- `python3 scripts/scan_defects.py`：ALL-CLEAN（0 条标记；本轮编辑中曾误入 3 处英文残词，均已即时清除）。
+- 11 页标签平衡自检（自定义脚本，含隐式闭合容差）：全部 OK。
+- 内链/锚点校验：全部 href/src 落盘存在；新锚点 id（shaqiu、shaqiu-zhi-hou、tuzishan、tl-chu、
+  tl-tongyi、tl-wan、tl-shaqiu、tl-fajue）均存在，跨页锚点（emperor.html#shaqiu 等）可解析。
+- `node --check assets/js/main.js`：通过；`python3 -m py_compile scripts/fetch_images2.py`：通过。
+- HTTP 自检：`python3 -m http.server 8103` 临时起服，11 页 + CSS/JS + 新增 4 图 + 激活 2 图全部 200；用后已停服。
+
+**图像增补（4 张新图，许可逐张登记 SOURCES.md 第三节）**
+- `scripts/fetch_images2.py`（新增）：import 复用 fetch_images.py 的 api/info_of/许可过滤
+  （Public domain/CC0/CC BY/CC BY-SA、宽≥600），只追加不覆盖 data/images.json 既有 13 条。
+- 新增：stone/shijia.jpg（CC0，Gary Todd）、stone/shizhou.jpg（CC0，Gary Lee Todd）、
+  terracotta/acrobat.jpg（CC0，Gary Todd）、bamboo/jiujiu.jpg（CC BY 4.0，Ddayzzz）；images.json 13→17 条。
+- 同时激活两张此前未上页面的既有图：bamboo/liye.jpg、bamboo/shuihudi.jpg。
+- 本环境无 ImageMagick：保留 Commons 1920px 缩略图（单张 0.5—1.3MB），未做二次压缩。
+
+**互动与结构**
+- system.html：新增「秦—汉九卿名称对照 / 改称沿革」选项卡（复用 data-tabs 与既有 JS，无新交互代码）。
+- archaeology.html：新增「按时代跳转」锚点 4 枚 + .tl-jump 样式（本轮唯一新增 CSS）+
+  .tl-item scroll-margin-top 防顶栏遮挡；main.js 增 8 行：点跳转锚点先恢复「全部」筛选，确保目标可见。
+- 卡片组复用既有 .card/.accent/.note/.grid.c2 组件：unification.html 长平坑杀数 4 卡、
+  emperor.html 坑儒对象 4 卡；无新组件。
+- 交叉链接闭环：emperor.html#shaqiu ↔ uprising.html#shaqiu-zhi-hou ↔ archaeology.html#tuzishan
+  （沙丘条目、兔子山条目、悬案注、考古回声注四处互链）。
+
+**内容新增（来源见 SOURCES.md 第六节）**
+- system.html 九卿对照表 9 行（奉常→太常…治粟内史→大司农），改称系年逐条照录《汉书·百官公卿表》；
+  治粟内史改称《史记》《汉书》差一年之处注明从《表》。
+- terracotta.html 新增「三、三坑之外：俑坑家族的『新成员』」节（K9801/K9901/K0006），原三/四/五节顺延为四/五/六；
+  青铜节末增错金银乐府钟段（1976年飤官遗址出土、订正《汉书·礼乐志》、1986被盗1998追回）。
+- unification.html「长平坑杀数」诸说并陈 4 卡 + 本文立场段；emperor.html「坑儒对象」诸说并陈 4 卡 + 读法注。
+- **径正**：emperor.html 原「后世学者（如钱穆、余英时）各有辩难」——二人对坑儒对象的具体论断未能核实
+  （钱穆可考之疑在长平数字），已改为只列核实过的学者（顾颉刚、李开元、辛德勇、朱彝尊等）。
+- archaeology.html 兔子山条目扩写（增「秦二世元年文告」木牍与沙丘悬案互链）；沙丘条目增两卷互链。
