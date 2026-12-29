@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TPU：脉动阵列与光互连超算 · 加速器架构图谱</title>
-<meta name="description" content="TPU 专题：Google 张量处理器的脉动阵列 MXU、软件管理内存、确定性执行、ICI/OCS 光互连 3D torus 超算与 JAX/XLA 生态，覆盖 TPU v1 论文到现行 Cloud TPU 文档口径。">
+<meta name="description" content="TPU 专题：Google 张量处理器的脉动阵列 MXU、软件管理内存、确定性执行、ICI/OCS 光互连 3D torus 超算与 JAX/XLA 生态，覆盖 v1/v4 论文、Trillium（v6e）与 Ironwood（TPU7x）现行代际。">
 <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -49,6 +49,7 @@
       <div class="nav-group-title">横向与选型</div>
       <a class="nav-link" href="compare.html"><span class="nav-dot"></span>横向对比</a>
       <a class="nav-link" href="workloads.html"><span class="nav-dot"></span>负载与选型</a>
+      <a class="nav-link" href="timeline.html"><span class="nav-dot"></span>近期进展时间线</a>
     </div>
     <div class="nav-group">
       <div class="nav-group-title">资源</div>
@@ -74,7 +75,7 @@
   </p>
   <div class="head-meta">
     <span>Google 产品名（亦被泛化为"张量处理器"类别）</span>
-    <span>代际口径：v1（2015 部署 / 2017 论文）→ v4（ISCA 2023）→ 现行 v5e/v5p/v6e/TPU7x</span>
+    <span>代际口径：v1（2015 部署 / 2017 论文）→ v4（ISCA 2023）→ v5e/v5p → v6e/Trillium（GA 2024-12）→ TPU7x/Ironwood（GA 2025-11）</span>
     <span class="mono">仅经 Google Cloud 提供</span>
   </div>
 </header>
@@ -137,6 +138,19 @@
     <li><strong>向量单元</strong>：激活函数、softmax 等非矩阵通用计算。</li>
     <li><strong>标量单元</strong>：控制流、地址计算等"维护操作"——对应 v1 的 CISC 控制器角色<sup><a class="src" href="#ref-1">[1]</a></sup><sup><a class="src" href="#ref-3">[3]</a></sup>。</li>
     <li><strong>SparseCore</strong>：v4 引入的数据流处理器，专攻推荐模型的大嵌入表（embedding）稀疏访问；v5p/TPU7x 每芯片 4 个、v6e 每芯片 2 个。论文称其以约 5% 的面积/功耗换来嵌入类模型 5–7× 加速<sup><a class="src" href="#ref-2">[2]</a></sup><sup><a class="src" href="#ref-3">[3]</a></sup>。</li>
+  </ul>
+
+  <h3>最新一代：TPU7x（Ironwood，GA 2025-11）</h3>
+  <p>
+    Ironwood 是 Google 第七代 TPU，2025 年 4 月发布时定位为"首款面向推理时代（age of inference）的 TPU"，
+    现行文档口径为支持大规模训练与推理。芯片级官方数字（Cloud 文档与官方博客口径）：
+  </p>
+  <ul>
+    <li><strong>双芯粒架构</strong>：每芯片 2 个芯粒（chiplet），各集成 1 个 TensorCore + 2 个 SparseCore + 96 GiB HBM；芯粒间 D2D 互连带宽为 1D ICI 链路的 6×——取代此前 v4/v5p 的 MegaCore（双 TensorCore 统一内存）组织<sup><a class="src" href="#ref-6">[6]</a></sup>。</li>
+    <li><strong>峰值算力</strong>：BF16 <span class="num">2,307</span> TFLOPS / FP8 <span class="num">4,614</span> TFLOPS（每芯片）<sup><a class="src" href="#ref-5">[5]</a></sup><sup><a class="src" href="#ref-6">[6]</a></sup>。</li>
+    <li><strong>内存</strong>：192 GiB HBM3e（8 栈）@ <span class="num">7.37 TB/s</span>——容量为 Trillium 的 6×、带宽 4.5×（官方对比口径）<sup><a class="src" href="#ref-5">[5]</a></sup><sup><a class="src" href="#ref-6">[6]</a></sup>。</li>
+    <li><strong>互连与规模</strong>：ICI 双向 1.2 TB/s（6 条链路 × 200 GB/s）；Pod 最大 <span class="num">9,216</span> 芯片（144 个 4×4×4 cube，3D torus），FP8 总算力 42.5 EFLOPS、共享 HBM 1.77 PB；perf/W 为 Trillium 的 2×<sup><a class="src" href="#ref-5">[5]</a></sup><sup><a class="src" href="#ref-6">[6]</a></sup>。</li>
+    <li><strong>软件</strong>：JAX 与 PyTorch 均支持（TensorFlow 不支持）；Pathways 运行时支持跨 Pod 组合数十万芯片<sup><a class="src" href="#ref-5">[5]</a></sup><sup><a class="src" href="#ref-6">[6]</a></sup>。</li>
   </ul>
 
   <div class="figure" aria-label="TPU 芯片概念框图">
@@ -274,7 +288,7 @@
   <div class="mem-hier" data-accent="tpu">
     <div class="mem-tier t1"><span class="mt-name">PE 寄存器/部分和</span><span class="mt-desc">脉动阵列内部，数据"路过即算"</span><span class="mt-num">每 PE 一个累加器</span></div>
     <div class="mem-tier t2"><span class="mt-name">片上 SRAM / 统一缓冲</span><span class="mt-desc">v1：28 MiB，软件管理，无硬件缓存</span><span class="mt-num">28 MiB（v1 论文口径）<sup><a class="src" href="#ref-1">[1]</a></sup></span></div>
-    <div class="mem-tier t3"><span class="mt-name">HBM</span><span class="mt-desc">现行芯片的权重/激活主存；容量随代际增长</span><span class="mt-num">官方文档未在本页列数，见版本页</span></div>
+    <div class="mem-tier t3"><span class="mt-name">HBM</span><span class="mt-desc">现行芯片的权重/激活主存；容量随代际增长</span><span class="mt-num">v5p 95 GiB · v6e 32 GiB · TPU7x 192 GiB（Cloud 文档口径）<sup><a class="src" href="#ref-6">[6]</a></sup></span></div>
     <div class="mem-tier t4"><span class="mt-name">邻芯 HBM（经 ICI）</span><span class="mt-desc">芯片间直接访存/通信，构成 torus 上的分布式内存</span><span class="mt-num">ICI（cube 内铜缆）<sup><a class="src" href="#ref-3">[3]</a></sup></span></div>
     <div class="mem-tier t4" style="margin-left:16%"><span class="mt-name">跨 Slice/Pod 网络</span><span class="mt-desc">Multislice 经数据中心网络（DCN）扩展</span><span class="mt-num">DCN / OCS 光路<sup><a class="src" href="#ref-2">[2]</a></sup></span></div>
   </div>
@@ -290,7 +304,7 @@
   <ul>
     <li><strong>ICI（芯片间互连）</strong>：cube 内 64 芯片（4×4×4）用铜缆直接互连，构成 3D 环面（torus）的基本单元；每个 4×4×4 cube 含 16 个物理主机、每主机 4 芯片<sup><a class="src" href="#ref-3">[3]</a></sup>。</li>
     <li><strong>OCS（光路交换）</strong>：cube 之间经 MEMS 光路交换动态拼接，可把多个 cube 连成更大的 3D torus，甚至按任务重构拓扑、绕过故障。v4 论文称 OCS 及光学器件占系统成本 &lt;5%、功耗 &lt;3%，比 InfiniBand 方案更便宜、更低功耗、更快<sup><a class="src" href="#ref-2">[2]</a></sup>。</li>
-    <li><strong>规模</strong>：TPU v4 Pod 达 4096 芯片，整体性能约为上一代规模系统的 10×（论文口径）<sup><a class="src" href="#ref-2">[2]</a></sup>；2D 拓扑的 v5e/v6e 最大 16×16=256 芯片 Pod<sup><a class="src" href="#ref-3">[3]</a></sup>。</li>
+    <li><strong>规模</strong>：TPU v4 Pod 达 4096 芯片，整体性能约为上一代规模系统的 10×（论文口径）<sup><a class="src" href="#ref-2">[2]</a></sup>；2D 拓扑的 v5e/v6e 最大 16×16=256 芯片 Pod<sup><a class="src" href="#ref-3">[3]</a></sup>；TPU7x（Ironwood）Pod 最大 9,216 芯片（144 cube），FP8 峰值 42.5 EFLOPS（官方发布口径）<sup><a class="src" href="#ref-5">[5]</a></sup>。</li>
     <li><strong>拓扑感知</strong>：3D 拓扑维度须为 4 的倍数（cube 对齐）；MoE/大嵌入等 all-to-all 密集负载宜选均衡拓扑（如 8×16×16），流水线并行可对齐长轴（如 4×8×64）<sup><a class="src" href="#ref-3">[3]</a></sup>。</li>
   </ul>
 
@@ -340,6 +354,7 @@
         <tr><th>数据中心 NN 推理（v1 时代）</th><td>确定性执行保尾延迟；92 TOPS INT8 吞吐；能效比同期 CPU/GPU 高一个量级（论文口径）</td><td>v1 论文（2015–2017 部署）</td></tr>
         <tr><th>大模型训练（v4 起）</th><td>4096 芯片 Pod + 3D torus/OCS；bf16 训练、FP32 累加；论文报告较 v3 性能 2.1×、性能/瓦 2.7×</td><td>v4 论文（ISCA 2023）</td></tr>
         <tr><th>推荐/广告嵌入模型</th><td>SparseCore 数据流处理器专攻大嵌入表 gather/scatter，5–7× 加速（论文口径）</td><td>v4 论文 + Cloud 文档</td></tr>
+        <tr><th>大规模推理 / 思考模型服务（TPU7x）</th><td>为"推理时代"设计的一代：9,216 芯片 Pod、FP8 原生支持、1.77 PB 共享 HBM；官方称较 v5p 峰值 10×、较 Trillium 单芯片性能 4×+（训练与推理）</td><td>Ironwood 官方博客（2025）+ TPU7x 文档</td></tr>
         <tr><th>云上多租户 ML 平台</th><td>按 slice 弹性供给、拓扑可选、ICI 弹性（resiliency）绕过光路故障</td><td>Cloud TPU 文档</td></tr>
       </tbody>
     </table>
@@ -367,8 +382,10 @@
       <li id="ref-2">Jouppi et al., <i>TPU v4: An Optically Reconfigurable Supercomputer for Machine Learning with Hardware Support for Embeddings</i>, ISCA 2023（OCS &lt;5% 成本/&lt;3% 功耗、SparseCore 5–7×、4096 芯片 Pod、较 v3 2.1×/2.7×）：<a href="https://arxiv.org/abs/2304.01433" target="_blank" rel="noopener">arxiv.org/abs/2304.01433</a>。</li>
       <li id="ref-3">Google Cloud, <i>TPU architecture（系统架构文档）</i>（MXU 尺寸与数据类型、TensorCore 组成、SparseCore 数量、Pod/Slice/ICI/cube/OCS、2D/3D 拓扑规则、TPU VM、Multislice）：<a href="https://cloud.google.com/tpu/docs/system-architecture" target="_blank" rel="noopener">cloud.google.com/tpu/docs/system-architecture</a>。</li>
       <li id="ref-4">Google Cloud, <i>Cloud TPU 产品页</i>（版本谱系入口：v3/v4/v5e/v5p/v6e/TPU7x 等）：<a href="https://cloud.google.com/tpu" target="_blank" rel="noopener">cloud.google.com/tpu</a>。</li>
+      <li id="ref-5">Google, <i>Ironwood: The first Google TPU for the age of inference</i> 官方博客（2025-04-09，Cloud Next '25）与 <i>Ironwood TPUs ... General Availability</i>（2025-11-06）（42.5 EFLOPS Pod、4,614 TFLOPS FP8、192 GB/7.37 TB/s HBM、1.2 TB/s ICI、perf/W 2× Trillium、1.77 PB 共享 HBM、Pathways）：<a href="https://blog.google/innovation-and-ai/infrastructure-and-cloud/google-cloud/ironwood-tpu-age-of-inference/" target="_blank" rel="noopener">blog.google</a>；<a href="https://cloud.google.com/blog/products/compute/ironwood-tpus-and-new-axion-based-vms-for-your-ai-workloads" target="_blank" rel="noopener">cloud.google.com/blog</a>。</li>
+      <li id="ref-6">Google Cloud, <i>TPU7x (Ironwood) 官方文档</i> 与 <i>Understand TPUs</i>（双芯粒组成、2 TensorCore/4 SparseCore、BF16 2,307 / FP8 4,614 TFLOPS、192 GiB @7,380 GB/s、ICI 1,200 GB/s、Pod 9,216=144 cube、3D torus、JAX/PyTorch 支持；v5p/v6e 对照表）：<a href="https://docs.cloud.google.com/tpu/docs/tpu7x" target="_blank" rel="noopener">docs.cloud.google.com/tpu/docs/tpu7x</a>；<a href="https://docs.cloud.google.com/docs/compute-area/tpus" target="_blank" rel="noopener">Understand TPUs</a>。</li>
     </ol>
-    <p style="margin:10px 0 0">论文中的性能对比均为作者在其负载与口径下的自述结论，已逐处标注；本站不做跨厂商性能横比。</p>
+    <p style="margin:10px 0 0">论文中的性能对比均为作者在其负载与口径下的自述结论，已逐处标注；本站不做跨厂商性能横比。来源 [5][6] 为本轮（访问日期 2026-12-29）补充；其余条目访问日期 2026-12-24。</p>
   </div>
 </section>
 

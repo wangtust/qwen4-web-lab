@@ -66,6 +66,70 @@
 - DSA（领域专用体系结构）："A New Golden Age for Computer Architecture"（Hennessy & Patterson, ACM Queue 2019）概念背景。
 - 冯·诺依曼瓶颈：Google Cloud TPU 文档对 CPU/GPU/TPU 数据流的科普口径（已引用其页面）。
 
+## 8. 2024–2026 补充调研（第二轮优化，访问日期 2026-12-29）
+
+> 本轮重点：为"近期进展时间线"页（pages/timeline.html）与各专题页的代际更新收集可核实事实。
+> 分级原则同前：✅ 官方一手；🔶 媒体/会议转述；路线图条目一律标注"计划"。
+
+### 8.1 NVIDIA（GPU / DPU）
+
+| 事实 | 适用代际 | 来源 |
+|---|---|---|
+| Blackwell Ultra（B300/GB300）：NVFP4 稠密 15 PFLOPS（1.5× B200）、最高 288 GB HBM3e（12-Hi）@8 TB/s、最多 160 SM/640 个 5th Tensor Core、注意力加速 2× Blackwell；GB300 NVL72：FP4 推理 1.1 EF 稠密/1.4 EF 稀疏、20 TB HBM3e、130 TB/s NVLink 域、TGP 最高 1400 W | Blackwell Ultra（2025-03-18 GTC 发布） | NVIDIA 技术博客 Inside Blackwell Ultra（2025-08）https://developer.nvidia.com/blog/inside-nvidia-blackwell-ultra-the-chip-powering-the-ai-factory-era/ ；新闻稿 https://nvidianews.nvidia.com/news/nvidia-blackwell-ultra-ai-factory-platform-paves-way-for-age-of-ai-reasoning |
+| Rubin：3360 亿晶体管（全芯片）、2 计算 die（NV-HBI）、224 SM、896 Tensor Core；HBM4 最高 288 GB @最高 22 TB/s（约 2.8× Blackwell）；NVFP4 推理 50 PFLOPS（稀疏）/训练 35 PFLOPS（稠密）；3rd Transformer Engine；NVLink 6 3.6 TB/s/GPU；PCIe Gen6 ×16；2026-01-05 CES 发布、2026-03-16 GTC 宣布全面投产、合作伙伴产品 2026 下半年上市 | Rubin（2026） | CES 新闻稿 https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Kicks-Off-the-Next-Generation-of-AI-With-Rubin--Six-New-Chips-One-Incredible-AI-Supercomputer/ ；GTC 新闻稿 https://nvidianews.nvidia.com/news/nvidia-vera-rubin-platform ；技术博客 https://developer.nvidia.com/blog/inside-nvidia-rubin-gpu-architecture-powering-the-era-of-agentic-ai/ ；产品页 https://www.nvidia.com/en-us/data-center/vera-rubin-nvl72/ |
+| Vera Rubin NVL72：72 Rubin GPU + 36 Vera CPU；NVFP4 推理 3,600 PFLOPS（稀疏）、20.7 TB HBM4、机架 scale-up 260 TB/s（新闻稿口径；产品页规格表 NVLink 行记 216 TB/s，口径差异未采用）；官方宣称对比 Blackwell：MoE 训练 GPU 数 1/4、推理每瓦吞吐最高 10×、每 token 成本 1/10 | Vera Rubin NVL72（2026） | 同上 GTC 新闻稿与产品页 |
+| GTC 2026 平台扩展为"七芯片、五类机柜"：新增集成 Groq 3 LPU；Groq 3 LPX 推理机柜（256 LPU、128 GB 片上 SRAM、640 TB/s scale-up）；BlueField-4 STX 存储机柜（DOCA Memos，KV cache 存储，官方称推理吞吐最高 5×）；Vera CPU 机柜（256 颗 Vera CPU，88 Olympus 核/颗） | Vera Rubin 平台（2026） | GTC 新闻稿 https://nvidianews.nvidia.com/news/nvidia-vera-rubin-platform |
+| BlueField-4：800 Gb/s（2× BF3）、64× Arm Neoverse V2（Grace，6× BF3 计算）、128 GB LPDDR5X @8533 MT/s（250 GB/s）、PCIe Gen6 ×16、双 QSFP112、集成 ConnectX-9（双 die）；云网络 128K 主机（BF3 32K）、NVMe 分离 20M IOPS@4K；2025-10-28 发布，2026 随 Vera Rubin 早期上市 | BlueField-4 | 发布博客 https://blogs.nvidia.com/blog/bluefield-4-ai-factory/ ；Vera Rubin 平台技术博客（BF3/BF4 对比表）https://developer.nvidia.com/blog/inside-the-nvidia-rubin-platform-six-new-chips-one-ai-supercomputer/ ；用户指南 https://networking-docs.nvidia.com/bf4dpu/introduction |
+
+### 8.2 AMD（CDNA 4）
+
+| 事实 | 适用代际 | 来源 |
+|---|---|---|
+| MI350X/MI355X（CDNA 4，2025-06-12 发布）：8× 3 nm XCD + 2× 6 nm IOD、256 CU/16,384 SP/1,024 Matrix Core、1850 亿晶体管；288 GB HBM3e @8 TB/s（8192-bit）、256 MB Infinity Cache；新增 MXFP4/MXFP6（MI350X 9.2 PF、MI355X 10.1 PF）；FP8 4.6/5 PF；FP64 72.1/78.6 TF；MI350X 风冷 1000 W、MI355X 直液冷 1400 W；平台 8× OAM = 2.3 TB HBM3e | CDNA 4（2025） | CDNA 4 白皮书 https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/white-papers/amd-cdna-4-architecture-whitepaper.pdf ；产品页 https://www.amd.com/en/products/accelerators/instinct/mi350/mi350x.html （及 mi355x.html）；官方博客 https://www.amd.com/en/blogs/2025/amd-instinct-mi350-series-and-beyond-accelerating-the-future-of-ai-and-hpc.html |
+
+### 8.3 Google TPU（Trillium / Ironwood）
+
+| 事实 | 适用代际 | 来源 |
+|---|---|---|
+| Trillium（v6e）：2024-05 公布、2024-12-11 GA；较 v5e 峰值算力 4.7×、HBM 容量/带宽与 ICI 翻倍、能效 +67%；单 Pod 256 芯片；10 万芯片/Jupiter fabric（13 Pb/s 对分带宽） | v6e（2024） | https://cloud.google.com/blog/products/compute/introducing-trillium-6th-gen-tpus ；https://cloud.google.com/blog/products/compute/trillium-tpu-is-ga |
+| Ironwood（TPU7x，第 7 代）：2025-04-09 公布（定位"首款面向推理时代"）、2025-11 GA；单芯片 BF16 2,307 / FP8 4,614 TFLOPS；192 GiB HBM3e（8 栈）@7.37 TB/s（容量 6×/带宽 4.5× Trillium）；ICI 双向 1.2 TB/s（6×200 GB/s）；双芯粒（每芯粒 1 TensorCore+2 SparseCore+96 GiB，D2D 为 1D ICI 的 6×）；Pod 最大 9,216 芯片（144 cube，3D torus）、FP8 42.5 EFLOPS、共享 HBM 1.77 PB；perf/W 2× Trillium；较 v5p 峰值 10×、较 v6e 单芯片 4×+；JAX/PyTorch 支持（无 TensorFlow）；Pathways | TPU7x（GA 2025-11） | https://blog.google/innovation-and-ai/infrastructure-and-cloud/google-cloud/ironwood-tpu-age-of-inference/ ；https://cloud.google.com/blog/products/compute/ironwood-tpus-and-new-axion-based-vms-for-your-ai-workloads ；文档 https://docs.cloud.google.com/tpu/docs/tpu7x 与 https://docs.cloud.google.com/docs/compute-area/tpus |
+
+### 8.4 AWS（云端自研 AI 芯片，站点参照系）
+
+| 事实 | 适用代际 | 来源 |
+|---|---|---|
+| Trainium3：2025-12-02 GA（re:Invent）；AWS 首颗 3 nm；单芯片 FP8（MXFP8）2.52 PFLOPS、144 GB HBM3e @4.9 TB/s（1.5×/1.7× Trainium2）、新增 MXFP4；Trn3 UltraServer 144 芯片（362 FP8 PFLOPs、20.7 TB HBM3e、706 TB/s）；NeuronSwitch-v1（芯片间带宽 2× Trn2）；整机柜较 Trn2 UltraServer 计算 4.4×/能效 4×/内存带宽 ~3.9×；EC2 UltraClusters 3.0 可扩展数十万芯片 | Trainium3（GA 2025-12） | https://aws.amazon.com/about-aws/whats-new/2025/12/amazon-ec2-trn3-ultraservers/ ；https://press.aboutamazon.com/2025/12/trainium3-ultraservers-now-available-enabling-customers-to-train-and-deploy-ai-models-faster-at-lower-cost |
+| Project Rainier：50 万+ 颗 Trainium2 集群（印第安纳）；Trn2 UltraServer 64 芯片、NeuronLink 互连；Anthropic 等在 Trainium2 上训练 | Trainium2（2024–2025） | AWS re:Invent 2025 官方演讲回顾（AIM201 专场）；同上 Trainium3 公告中的表述 |
+
+### 8.5 华为昇腾（NPU 案例更新）
+
+| 事实 | 适用代际 | 来源 |
+|---|---|---|
+| Atlas 900 超节点：2025-03 上市，384× Ascend 910C、最大 300 PFLOPS；截至 2025-09 部署 300+ 套、服务 20+ 客户；CloudMatrix384 为华为云实例 | Atlas 900（2025） | 徐直军 HC2025 主题演讲（华为官网）https://www.huawei.com/cn/news/2025/9/hc-xu-keynote-speech |
+| 芯片路标（HC2025 公布）：950PR（2026Q1，Prefill/推荐）、950DT（2026Q4，Decode/训练）、960（2027Q4，HiF4）、970（2028Q4）；950 系列 FP8 1P/FP4 2P、互联 2 TB/s（2.5× 910C）、SIMD/SIMT 双编程模型、新增 FP8/MXFP8/MXFP4/HiF8；自研 HBM：HiBL 1.0（950PR）/HiZQ 2.0（950DT，144 GB/4 TB/s）；发布灵衢 UnifiedBus 协议、开放 UB 2.0 规范；Atlas 950 超节点（最大 8,192 卡、FP8 8E/FP4 16E、互联 16 PB/s、2026Q4 计划）、Atlas 960（15,488 卡、2027Q4 计划） | 昇腾路标（2025-09 公布） | 同上（华为官网演讲全文）；中新网交叉印证 https://www.chinanews.com.cn/cj/2025/09-18/10484797.shtml |
+| 2026 落地：Atlas 350 加速卡（Ascend 950PR）2026-03 上市（昇腾社区官方）；MWC 2026 Atlas 950 SuperPoD 海外发布（单柜 64 卡、最大 8,192 卡）；WAIC 2026 真机 1,024 卡（1 EFLOPS FP8/2 EFLOPS FP4、256 TB 统一内存编址、3 μs RTT）；HC2026 宣布液冷/风冷超节点提前上市（Atlas 950 液冷"业界最大规模商用超节点"、千卡 MTBF 300 小时；Atlas 850E 风冷 8–1024 卡；mxFP8 训练/mxFP4 推理官方口径） | 昇腾 950 代际（2026） | https://www.hiascend.com/activities/dynamic-news/20260320-3 ；https://www.hiascend.com/activities/dynamic-news/20260918-2 ；https://www.huawei.com/cn/news/2026/7/atlas-950-superpod ；https://www.huawei.com/cn/news/2026/3/mwc-superpod-ai |
+| 供货口径（2026-10 媒体圆桌）：950PR 先供推理、出货有限；950DT 规模供货预计 2026 底–2027 初；25.6 万卡集群部署测试中；计算架构命名 Peerium | 昇腾 950（2026-10） | 🔶 中国经济网圆桌整理（数工科技转载）https://www.digit.cn/news/huawei-ascend-950-supply-peerium-2026/ |
+
+### 8.6 高通（端侧 NPU 更新）
+
+| 事实 | 适用产品 | 来源 |
+|---|---|---|
+| Snapdragon X2 Elite / X2 Elite Extreme：2025-09-24 发布；Hexagon NPU 80 TOPS（INT8，较 X Elite 的 45 TOPS +78%）、"全球最快笔记本 NPU"（厂商标称）、64-bit NPU 架构、Sensing Hub 双 Micro NPU；第 3 代 Oryon CPU（最多 18 核）；设备 2026 上半年上市 | 骁龙 X2 Elite 系列 | https://www.qualcomm.com/news/releases/2025/09/new-snapdragon-x2-elite-extreme-and-snapdragon-x2-elite-are-the- |
+
+### 8.7 Intel IPU（更新）
+
+| 事实 | 适用代际 | 来源 |
+|---|---|---|
+| E2200（Mount Morgan）：Intel ARK 官方口径"2200 系列 IPU 适配器（最高 400GbE）"、TDP 85 W、上市 Q1'26、状态 Announced；Hot Chips 2025 会议披露架构：24× Neoverse N2、TSMC N5、PCIe Gen5 ×32 内置交换、P4 可编程 | E2200（2026Q1 上市口径） | ✅ Intel ARK https://www.intel.com/content/www/us/en/ark/products/series/246031/intel-infrastructure-processing-unit-e2200.html ；🔶 会议报道 https://www.servethehome.com/intel-ipu-e2200-400g-dpu-at-hot-chips-2025/ 、https://chipsandcheese.com/p/intels-e2200-mount-morgan-ipu-at |
+| 2022 路线图中的 800G IPU（2025/26 窗口）：截至 2026-12 未见命名 SKU 的官方出货确认，本站不写入确定性表述 | — | 第三方路线图梳理（仅背景，不引用） |
+
+### 8.8 本轮未采用/存疑信息（留档）
+
+- NVIDIA 产品页规格表 NVL72 "NVLink Bandwidth 216 TB/s" 与新闻稿 "260 TB/s" 口径不一致 → 本站采用新闻稿 260 TB/s 并标注出处；每 GPU 3.6 TB/s 各来源一致。
+- MI350 系列实际出货时间未见明确官方声明 → 时间线仅标"📣 发布（2025-06-12）"。
+- 昇腾 950PR 芯片级内存容量（128 GB/1.6 TB/s）与 Atlas 350 卡级参数（112 GB HBM、FP4 1.56P、600W）来自媒体转述华为材料 → 页面仅采用 HC2025 官方演讲中的芯片级口径（FP8 1P/FP4 2P、互联 2 TB/s），卡级数字不写入。
+- AWS Trainium2 具体 GA 日期未逐一核实 → 表述为"2024 年公布"（re:Invent 2025 演讲回顾口径）。
+
 ## 版权与署名原则
 
 - 站内所有示意图均为原创绘制（SVG/Canvas），不复制厂商架构图。

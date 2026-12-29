@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GPU：从图形管线到通用并行计算机 · 加速器架构图谱</title>
-<meta name="description" content="GPU 专题：SIMT 执行模型、SM/Tensor Core 硬件组成、内存层次、NVLink/Infinity Fabric 互连、CUDA 与 ROCm 生态，覆盖 NVIDIA Hopper/Blackwell 与 AMD CDNA 3，关键规格附官方来源。">
+<meta name="description" content="GPU 专题：SIMT 执行模型、SM/Tensor Core 硬件组成、内存层次、NVLink/Infinity Fabric 互连、CUDA 与 ROCm 生态，覆盖 NVIDIA Hopper/Blackwell/Blackwell Ultra/Rubin 与 AMD CDNA 3/CDNA 4，关键规格附官方来源。">
 <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -49,6 +49,7 @@
       <div class="nav-group-title">横向与选型</div>
       <a class="nav-link" href="compare.html"><span class="nav-dot"></span>横向对比</a>
       <a class="nav-link" href="workloads.html"><span class="nav-dot"></span>负载与选型</a>
+      <a class="nav-link" href="timeline.html"><span class="nav-dot"></span>近期进展时间线</a>
     </div>
     <div class="nav-group">
       <div class="nav-group-title">资源</div>
@@ -69,13 +70,14 @@
   <h1>GPU：从图形管线到通用并行计算机</h1>
   <p class="lede">
     GPU（Graphics Processing Unit）最初为像素着色而生，如今是"吞吐量导向"的大规模并行处理器的代名词。
-    本页以 NVIDIA 数据中心 GPU（Hopper H100 / Blackwell B200）与 AMD Instinct（CDNA 3 MI300X）为官方口径案例，
+    本页以 NVIDIA 数据中心 GPU（Hopper H100 → Blackwell/Blackwell Ultra → Rubin）与
+    AMD Instinct（CDNA 3 MI300X → CDNA 4 MI350 系列）为官方口径案例，
     讲解 SIMT 执行模型、Tensor Core、内存层次与 CUDA/ROCm 生态。
   </p>
   <div class="head-meta">
     <span>类别名（非单一厂商产品）</span>
     <span>代表实现：NVIDIA · AMD ·（海光 DCU 属 GPGPU 路线，见其专题）</span>
-    <span class="mono">规格代际：Hopper 2022 / Blackwell 2024 / CDNA 3 2023</span>
+    <span class="mono">规格代际：Hopper 2022 / Blackwell 2024 / Blackwell Ultra 2025 / CDNA 3 2023 / CDNA 4 2025 / Rubin 2026</span>
   </div>
 </header>
 
@@ -113,7 +115,7 @@
   <ul>
     <li><strong>吞吐优先于单线程延迟</strong>：单个线程可能慢，但几千个线程同时推进，整体样本/秒极高。</li>
     <li><strong>用并行掩盖延迟（TLP）</strong>：warp 级切换零开销——一个 warp 等内存时，调度器立即发射另一个就绪 warp。</li>
-    <li><strong>控制逻辑minimal</strong>：顺序流、静态调度为主，晶体管尽量留给计算与访存。</li>
+    <li><strong>控制逻辑极简</strong>：顺序流、静态调度为主，晶体管尽量留给计算与访存。</li>
     <li><strong>能效与面积效率</strong>：每 mm²、每瓦特塞进更多 MAC；这也是 Tensor Core、低精度数据类型出现的动力。</li>
   </ul>
   <p>
@@ -220,6 +222,29 @@
     </table>
   </div>
   <p class="tnote">注：以上为不同代际产品的官方规格，纵向并列仅说明"同类单元的角色"，不构成性能对比。</p>
+
+  <h3>代际演进速览（2024–2026，官方口径）</h3>
+  <p>本页正文以 Hopper/CDNA 3 为讲解基准；其后已发布/上市的代际要点如下（完整时间线见<a href="timeline.html">近期进展时间线</a>）：</p>
+  <div class="table-wrap">
+    <table class="spec">
+      <thead><tr><th>代际</th><th>官方关键口径</th></tr></thead>
+      <tbody>
+        <tr>
+          <th>Blackwell Ultra<br><span class="mono" style="font-size:11px;color:var(--faint)">B300 / GB300 · 2025-03 发布</span></th>
+          <td>NVFP4 稠密 <span class="num">15 PFLOPS</span>（1.5× B200）、最高 <span class="num">288 GB</span> HBM3e（12-Hi）@ 8 TB/s、最多 160 SM / 640 个第 5 代 Tensor Core、注意力加速 2× Blackwell；GB300 NVL72（72 GPU + 36 Grace）：FP4 推理 1.1 EFLOPS 稠密 / 1.4 EFLOPS 稀疏、20 TB HBM3e、130 TB/s NVLink 域；TGP 最高 1400 W<sup><a class="src" href="#ref-9">[9]</a></sup></td>
+        </tr>
+        <tr>
+          <th>CDNA 4<br><span class="mono" style="font-size:11px;color:var(--faint)">MI350X / MI355X · 2025-06 发布</span></th>
+          <td><span class="num">288 GB</span> HBM3e @ 8 TB/s（8192-bit）、256 CU / 1,024 Matrix Core / 1850 亿晶体管、256 MB Infinity Cache；新增 MXFP4/MXFP6 微缩放格式（MI350X MXFP4 9.2 PFLOPS、MI355X 10.1 PFLOPS）；MI350X 风冷 1000 W / MI355X 直液冷 1400 W；平台 8× OAM = 2.3 TB HBM3e<sup><a class="src" href="#ref-10">[10]</a></sup></td>
+        </tr>
+        <tr>
+          <th>Rubin（Vera Rubin 平台）<br><span class="mono" style="font-size:11px;color:var(--faint)">2026-01 发布 · 2026-03 全面投产</span></th>
+          <td><span class="num">3360 亿</span>晶体管（全芯片）、2 计算 die（NV-HBI 互连）、224 SM / 896 Tensor Core；HBM4 最高 <span class="num">288 GB</span> @ 最高 22 TB/s（约 2.8× Blackwell）；NVFP4 推理 50 PFLOPS（稀疏）/ 训练 35 PFLOPS（稠密）；第 3 代 Transformer Engine（硬件加速自适应压缩）；NVLink 6 每 GPU 3.6 TB/s、PCIe Gen6；合作伙伴产品 2026 下半年上市<sup><a class="src" href="#ref-11">[11]</a></sup></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="tnote">注：各行数字属不同代际与不同口径（稠密/稀疏、芯片级/系统级），仅用于建立"演进方向"认知：显存容量与带宽↑、低精度格式下探（FP8→FP4→MXFP）、scale-up 互连域扩大。不构成横向性能比较。</p>
 </section>
 
 <!-- ============ 4 计算与数据流 ============ -->
@@ -280,7 +305,7 @@
     <div class="mem-tier t1"><span class="mt-name">寄存器堆</span><span class="mt-desc">每线程私有，编译器分配，零等待访问</span><span class="mt-num">每 SM 256 KB 级</span></div>
     <div class="mem-tier t2"><span class="mt-name">L1 / 共享内存</span><span class="mt-desc">SM 内软件可管理暂存（shared memory）+ L1 缓存分区</span><span class="mt-num">最高 ~228 KB/SM（可配置）<sup><a class="src" href="#ref-1">[1]</a></sup></span></div>
     <div class="mem-tier t3"><span class="mt-name">L2 缓存</span><span class="mt-desc">全芯片共享，硬件管理；跨 SM 数据复用枢纽</span><span class="mt-num">50 MB（H100）<sup><a class="src" href="#ref-1">[1]</a></sup></span></div>
-    <div class="mem-tier t4"><span class="mt-name">HBM 显存</span><span class="mt-desc">3D 堆叠 DRAM，权重/激活值主战场</span><span class="mt-num">80 GB @ 3.35 TB/s（H100 SXM5）· 192 GB @ 5.3 TB/s（MI300X）<sup><a class="src" href="#ref-1">[1]</a></sup><sup><a class="src" href="#ref-2">[2]</a></sup></span></div>
+    <div class="mem-tier t4"><span class="mt-name">HBM 显存</span><span class="mt-desc">3D 堆叠 DRAM，权重/激活值主战场</span><span class="mt-num">80 GB @ 3.35 TB/s（H100 SXM5）· 192 GB @ 5.3 TB/s（MI300X）· 288 GB @ 8 TB/s（B300 / MI350X）<sup><a class="src" href="#ref-1">[1]</a></sup><sup><a class="src" href="#ref-2">[2]</a></sup><sup><a class="src" href="#ref-9">[9]</a></sup><sup><a class="src" href="#ref-10">[10]</a></sup></span></div>
     <div class="mem-tier t4" style="margin-left:16%"><span class="mt-name">主机内存</span><span class="mt-desc">经 PCIe Gen5（或 GH200 的 NVLink-C2C 900 GB/s）</span><span class="mt-num">PCIe5 ×16 理论 ~64 GB/s 单向</span></div>
   </div>
   <div class="callout">
@@ -297,8 +322,8 @@
 <section class="doc-section" id="interconnect">
   <div class="sec-head"><span class="sec-no">06</span><h2>互连：从卡内到超节点</h2></div>
   <ul>
-    <li><strong>卡间/机内（scale-up）</strong>：NVIDIA NVLink 4 提供 <span class="mono">900 GB/s</span>/GPU（H100），NVLink 5 提升至 <span class="mono">1.8 TB/s</span>/GPU（Blackwell），经 NVSwitch 可把 72 GPU 连成单一高带宽域（GB200 NVL72 口径）<sup><a class="src" href="#ref-1">[1]</a></sup><sup><a class="src" href="#ref-4">[4]</a></sup>；AMD 用 Infinity Fabric，MI300X 平台（UBB 2.0）以 8 卡全互连、平台合计 1.5 TB HBM3<sup><a class="src" href="#ref-3">[3]</a></sup>。</li>
-    <li><strong>主机互联</strong>：PCIe Gen5 ×16（双向约 128 GB/s 理论值）；GH200 等超级芯片用 NVLink-C2C 把 CPU-GPU 拉到 900 GB/s 级一致性互联<sup><a class="src" href="#ref-6">[6]</a></sup>。</li>
+    <li><strong>卡间/机内（scale-up）</strong>：NVIDIA NVLink 4 提供 <span class="mono">900 GB/s</span>/GPU（H100），NVLink 5 提升至 <span class="mono">1.8 TB/s</span>/GPU（Blackwell），经 NVSwitch 可把 72 GPU 连成单一高带宽域（GB200 NVL72 口径）；NVLink 6 进一步到 <span class="mono">3.6 TB/s</span>/GPU（Rubin，2026 发布口径，NVL72 机架 scale-up 带宽 260 TB/s）<sup><a class="src" href="#ref-1">[1]</a></sup><sup><a class="src" href="#ref-4">[4]</a></sup><sup><a class="src" href="#ref-11">[11]</a></sup>；AMD 用 Infinity Fabric，MI300X 平台（UBB 2.0）以 8 卡全互连、平台合计 1.5 TB HBM3<sup><a class="src" href="#ref-3">[3]</a></sup>。</li>
+    <li><strong>主机互联</strong>：PCIe Gen5 ×16（双向约 128 GB/s 理论值）；GH200 等超级芯片用 NVLink-C2C 把 CPU-GPU 拉到 900 GB/s 级一致性互联<sup><a class="src" href="#ref-6">[6]</a></sup>；Rubin 一代为 PCIe Gen6 ×16（256 GB/s）与 NVLink-C2C 1.8 TB/s<sup><a class="src" href="#ref-11">[11]</a></sup>。</li>
     <li><strong>机间（scale-out）</strong>：InfiniBand（NDR 400 Gb/s）或以太网（含 RoCE），承担多节点 all-reduce；这一层正是 DPU/SuperNIC 的卸载对象（见 <a href="dpu.html">DPU 专题</a>）。</li>
   </ul>
   <p>
@@ -372,8 +397,11 @@
       <li id="ref-6">NVIDIA, <i>H100 GPU</i> 产品页与 <i>Power the Next Wave…</i> 系列官方资料（Transformer Engine FP8 最高 4× 训练加速为官方口径；GH200 NVLink-C2C 900 GB/s）：<a href="https://www.nvidia.com/en-us/data-center/h100/" target="_blank" rel="noopener">nvidia.com/en-us/data-center/h100</a>。</li>
       <li id="ref-7">AMD, <i>ROCm Documentation</i>（HIP/ROCm 开源软件栈）：<a href="https://rocm.docs.amd.com/" target="_blank" rel="noopener">rocm.docs.amd.com</a>。</li>
       <li id="ref-8">Jouppi et al., <i>In-Datacenter Performance Analysis of a Tensor Processing Unit</i>, ISCA 2017（CPU/GPU 时变优化 vs 确定性执行的讨论语境）：<a href="https://arxiv.org/abs/1704.04760" target="_blank" rel="noopener">arxiv.org/abs/1704.04760</a>。</li>
+      <li id="ref-9">NVIDIA, <i>Inside NVIDIA Blackwell Ultra</i> 技术博客（2025-08）与 <i>Blackwell Ultra AI Factory Platform</i> 新闻稿（GTC 2025-03-18）（B300：NVFP4 稠密 15 PFLOPS、288 GB HBM3e @8 TB/s、最多 160 SM/640 Tensor Core；GB300 NVL72：FP4 推理 1.1/1.4 EFLOPS 稠密/稀疏、20 TB HBM3e、130 TB/s NVLink 域、TGP 最高 1400 W）：<a href="https://developer.nvidia.com/blog/inside-nvidia-blackwell-ultra-the-chip-powering-the-ai-factory-era/" target="_blank" rel="noopener">developer.nvidia.com/blog（Blackwell Ultra）</a>；<a href="https://nvidianews.nvidia.com/news/nvidia-blackwell-ultra-ai-factory-platform-paves-way-for-age-of-ai-reasoning" target="_blank" rel="noopener">nvidianews.nvidia.com</a>。</li>
+      <li id="ref-10">AMD, <i>CDNA 4 Architecture White Paper</i> 与 Instinct MI350 系列官方博客/产品页（2025-06-12）（MI350X/MI355X：288 GB HBM3e @8 TB/s、256 CU/1,024 Matrix Core、MXFP4/MXFP6、1000 W 风冷 / 1400 W 液冷、平台 2.3 TB HBM3e）：<a href="https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/white-papers/amd-cdna-4-architecture-whitepaper.pdf" target="_blank" rel="noopener">CDNA 4 白皮书 PDF</a>；<a href="https://www.amd.com/en/products/accelerators/instinct/mi350/mi350x.html" target="_blank" rel="noopener">MI350X 产品页</a>。</li>
+      <li id="ref-11">NVIDIA, Rubin 平台官方发布（CES 2026-01-05 新闻稿；GTC 2026-03-16 新闻稿"七芯片全面投产"）与技术博客（Rubin GPU：3360 亿晶体管、224 SM、HBM4 最高 288 GB @22 TB/s、NVFP4 50 PFLOPS 推理/35 PFLOPS 训练、NVLink 6 3.6 TB/s/GPU、PCIe Gen6；NVL72 机架 260 TB/s scale-up）：<a href="https://nvidianews.nvidia.com/news/nvidia-vera-rubin-platform" target="_blank" rel="noopener">nvidianews.nvidia.com（GTC 2026）</a>；<a href="https://developer.nvidia.com/blog/inside-nvidia-rubin-gpu-architecture-powering-the-era-of-agentic-ai/" target="_blank" rel="noopener">developer.nvidia.com/blog（Rubin GPU 架构）</a>；<a href="https://www.nvidia.com/en-us/data-center/vera-rubin-nvl72/" target="_blank" rel="noopener">Vera Rubin NVL72 产品页</a>。</li>
     </ol>
-    <p style="margin:10px 0 0">PCIe 理论带宽（Gen5 ×16 单向 ~64 GB/s）为行业标准公算值；"脊点"为例行推导，非厂商标称。MI300X 的 CU 数等更细颗粒度参数请以白皮书原文为准，本站未列出的即未核实。</p>
+    <p style="margin:10px 0 0">PCIe 理论带宽（Gen5 ×16 单向 ~64 GB/s）为行业标准公算值；"脊点"为例行推导，非厂商标称。MI300X 的 CU 数等更细颗粒度参数请以白皮书原文为准，本站未列出的即未核实。来源 [9]–[11] 为本轮（访问日期 2026-12-29）补充；其余条目访问日期 2026-12-24。</p>
   </div>
 </section>
 

@@ -49,6 +49,7 @@
       <div class="nav-group-title">横向与选型</div>
       <a class="nav-link active" href="compare.html" aria-current="page"><span class="nav-dot"></span>横向对比</a>
       <a class="nav-link" href="workloads.html"><span class="nav-dot"></span>负载与选型</a>
+      <a class="nav-link" href="timeline.html"><span class="nav-dot"></span>近期进展时间线</a>
     </div>
     <div class="nav-group">
       <div class="nav-group-title">资源</div>
@@ -184,7 +185,7 @@
         <tr data-group="mem">
           <th>带宽量级（官方口径）</th>
           <td>未公开</td>
-          <td><span class="num">3.35 TB/s</span>（H100 SXM5）· <span class="num">5.3 TB/s</span>（MI300X）· <span class="num">~8 TB/s</span>（B200 发布口径）</td>
+          <td><span class="num">3.35 TB/s</span>（H100 SXM5）· <span class="num">5.3 TB/s</span>（MI300X）· <span class="num">~8 TB/s</span>（B200 发布口径）· <span class="num">8 TB/s</span>（B300 / MI350X）· 最高 <span class="num">22 TB/s</span>（Rubin，HBM4，发布口径）</td>
           <td>芯片级数字未在本文引用页列出（见 Cloud 文档版本页）</td>
           <td>未统一公开（依 SoC 平台）</td>
           <td>网络侧 <span class="num">200/400 Gb/s</span>；内存带宽非其 KPI</td>
@@ -201,10 +202,10 @@
         <tr data-group="net">
           <th>标志性互连</th>
           <td>HySwitch 系列交换芯片、超节点方案（发布会口径）</td>
-          <td>NVLink 4/5 + NVSwitch（NVL72 域）；Infinity Fabric（AMD UBB 8 卡）</td>
+          <td>NVLink 4/5/6 + NVSwitch（NVL72 域）；Infinity Fabric（AMD UBB 8 卡）</td>
           <td>ICI（cube 内铜缆）+ OCS 光路交换（cube 间），3D torus，v4 Pod 4096 芯片</td>
           <td>SoC 内总线/NoC 为主；板级 PCIe/USB（Edge TPU）</td>
-          <td>以太网/InfiniBand 端口 + PCIe Gen5 ×16 对主机</td>
+          <td>以太网/InfiniBand 端口（BF3 400G / BF4 800G）+ PCIe Gen5/Gen6 对主机</td>
         </tr>
         <tr data-group="net">
           <th>扩展单元</th>
@@ -293,11 +294,32 @@
           <td>NVIDIA Blackwell 架构官方页</td>
         </tr>
         <tr>
+          <th>NVIDIA B300（Blackwell Ultra）<br><span class="mono" style="font-size:11px;color:var(--faint)">2025-03 发布</span></th>
+          <td>NVFP4 稠密 <span class="num">15 PFLOPS</span>（1.5× B200）· 最多 160 SM / 640 个 5th Tensor Core · 注意力加速 2× Blackwell</td>
+          <td>最高 <span class="num">288 GB</span> HBM3e（12-Hi）· <span class="num">8 TB/s</span></td>
+          <td>NVLink5 1.8 TB/s · PCIe Gen6 · TGP 最高 <span class="num">1400 W</span>；GB300 NVL72：FP4 推理 1.1 EF 稠密 / 1.4 EF 稀疏 · 20 TB HBM3e · 130 TB/s NVLink 域</td>
+          <td>NVIDIA Blackwell Ultra 技术博客/新闻稿（2025）</td>
+        </tr>
+        <tr>
+          <th>NVIDIA Rubin GPU<br><span class="mono" style="font-size:11px;color:var(--faint)">2026-01 发布 · 2026-03 全面投产</span></th>
+          <td><span class="num">3360 亿</span>晶体管（全芯片）· 2 计算 die（NV-HBI）· 224 SM / 896 Tensor Core · NVFP4 推理 <span class="num">50 PFLOPS</span>（稀疏）/ 训练 35 PFLOPS（稠密）· 3rd Transformer Engine</td>
+          <td>HBM4 最高 <span class="num">288 GB</span> · 最高 <span class="num">22 TB/s</span>（约 2.8× Blackwell）</td>
+          <td>NVLink6 <span class="num">3.6 TB/s</span>/GPU · NVLink-C2C 1.8 TB/s · PCIe Gen6 ×16；Vera Rubin NVL72 机架 scale-up 260 TB/s；合作伙伴产品 2026 下半年上市</td>
+          <td>NVIDIA Rubin 平台新闻稿/技术博客（CES 2026、GTC 2026）</td>
+        </tr>
+        <tr>
           <th>AMD MI300X<br><span class="mono" style="font-size:11px;color:var(--faint)">CDNA 3 · 2023-12</span></th>
           <td>8× XCD（5 nm）+ 4× IOD（6 nm）chiplet 全互连 · FP8 矩阵峰值 <span class="num">2614.9 TFLOPS</span>（稠密口径）</td>
           <td><span class="num">192 GB</span> HBM3 · <span class="num">5.3 TB/s</span>（白皮书 5.325）· 8192-bit · Infinity Cache</td>
           <td>UBB 2.0 平台 8 卡 · 第 4 代 Infinity Fabric · 平台合计 <span class="num">1.5 TB</span> HBM3</td>
           <td>AMD CDNA 3 白皮书、MI300X 数据表/产品页、instinct.docs</td>
+        </tr>
+        <tr>
+          <th>AMD MI350X / MI355X<br><span class="mono" style="font-size:11px;color:var(--faint)">CDNA 4 · 2025-06 发布</span></th>
+          <td>256 CU / 16,384 流处理器 / 1,024 Matrix Core · 1850 亿晶体管 · MXFP4 <span class="num">9.2 / 10.1 PFLOPS</span> · MXFP8/FP8 4.6 / 5 PFLOPS · FP64 72.1 / 78.6 TFLOPS</td>
+          <td><span class="num">288 GB</span> HBM3e · <span class="num">8 TB/s</span> · 8192-bit · 256 MB Infinity Cache</td>
+          <td>MI350X 风冷 1000 W / MI355X 直液冷 1400 W；平台 8× OAM = 2.3 TB HBM3e · 第 4 代 Infinity Fabric 全互连</td>
+          <td>AMD CDNA 4 白皮书、MI350 系列产品页/官方博客（2025-06-12）</td>
         </tr>
         <tr>
           <th>Google TPU v1<br><span class="mono" style="font-size:11px;color:var(--faint)">ISCA 2017 论文 · 2015 起部署</span></th>
@@ -309,9 +331,23 @@
         <tr>
           <th>Cloud TPU 现行代<br><span class="mono" style="font-size:11px;color:var(--faint)">v4 → v5e/v5p/v6e/TPU7x</span></th>
           <td>MXU <span class="num">128×128</span>（≤v5p）/ <span class="num">256×256</span>（v6e、TPU7x，128K bf16 MAC/周期）· SparseCore 2~4 个/芯片</td>
-          <td>HBM（容量见各版本页）；bf16 乘 + FP32 累加；INT8/FP8 依代际</td>
+          <td>HBM（容量见下行 TPU7x 与 Cloud 文档）；bf16 乘 + FP32 累加；INT8/FP8 依代际</td>
           <td>ICI + OCS；4×4×4 cube=64 芯片；v4 Pod <span class="num">4096</span> 芯片；2D Pod 最大 <span class="num">256</span> 芯片</td>
           <td>Google Cloud TPU 系统架构文档；arXiv:2304.01433</td>
+        </tr>
+        <tr>
+          <th>Google TPU7x（Ironwood）<br><span class="mono" style="font-size:11px;color:var(--faint)">第 7 代 · GA 2025-11</span></th>
+          <td>BF16 <span class="num">2,307</span> / FP8 <span class="num">4,614 TFLOPS</span>（每芯片）· 2 TensorCore + 4 SparseCore（双芯粒，各 1 TC + 2 SC + 96 GiB）</td>
+          <td><span class="num">192 GiB</span> HBM3e（8 栈）· <span class="num">7.37 TB/s</span></td>
+          <td>ICI 双向 <span class="num">1.2 TB/s</span>（6×200 GB/s）· Pod 最大 <span class="num">9,216</span> 芯片（144 cube，3D torus）· FP8 合计 42.5 EFLOPS · 共享 HBM 1.77 PB</td>
+          <td>Google Cloud TPU7x 文档；Ironwood 官方博客（2025）</td>
+        </tr>
+        <tr>
+          <th>AWS Trainium3<br><span class="mono" style="font-size:11px;color:var(--faint)">云端自研 · GA 2025-12</span></th>
+          <td>FP8（MXFP8）<span class="num">2.52 PFLOPS</span>/芯片 · 新增 MXFP4 · 首颗 3 nm AWS AI 芯片</td>
+          <td><span class="num">144 GB</span> HBM3e · <span class="num">4.9 TB/s</span>（容量 1.5× / 带宽 1.7× Trainium2）</td>
+          <td>Trn3 UltraServer 144 芯片：<span class="num">362</span> FP8 PFLOPs · 20.7 TB HBM3e · 706 TB/s 聚合带宽；NeuronSwitch-v1（芯片间带宽 2× Trn2）；整机柜较 Trn2 计算 4.4× / 能效 4×（官方口径）</td>
+          <td>AWS 官方公告/新闻稿（re:Invent 2025-12-02）</td>
         </tr>
         <tr>
           <th>Google Edge TPU<br><span class="mono" style="font-size:11px;color:var(--faint)">Coral · 边缘 ASIC</span></th>
@@ -335,6 +371,13 @@
           <td>NVIDIA BF3 数据表（中英文）、新闻稿、用户指南</td>
         </tr>
         <tr>
+          <th>NVIDIA BlueField-4<br><span class="mono" style="font-size:11px;color:var(--faint)">DPU · 2025-10 发布，2026 随 Vera Rubin 上市</span></th>
+          <td><span class="num">64×</span> Arm Neoverse V2（Grace，官方称 6× BF3 计算）· inline 加速引擎（800 Gb/s 线速）</td>
+          <td><span class="num">128 GB</span> LPDDR5X（8533 MT/s，ECC；带宽 250 GB/s）+ 512 GB M.2 SSD</td>
+          <td><span class="num">800 Gb/s</span>（双 QSFP112）ETH/NDR · PCIe Gen6 ×16 · 集成 ConnectX-9</td>
+          <td>NVIDIA BF4 用户指南、官方博客/技术博客（2025–2026）</td>
+        </tr>
+        <tr>
           <th>海光 DCU（深算系列）<br><span class="mono" style="font-size:11px;color:var(--faint)">深算四号 · 2026-12 发布</span></th>
           <td colspan="3" style="color:var(--faint)">官方未发布微架构白皮书与完整规格书；公告仅确认：多芯粒架构、显存容量与带宽拓展、指令集专项优化、送样及生态适配阶段。计算/内存/互连具体数字一律留白。</td>
           <td>海光上交所公告、发布会报道（见 DCU 页来源框）</td>
@@ -342,7 +385,7 @@
       </tbody>
     </table>
   </div>
-  <p class="tnote">访问日期 2026-12-24。完整链接见各专题页"来源与代际说明"及 <a href="references.html">参考资料</a> 页。</p>
+  <p class="tnote">访问日期 2026-12-24；B300/Rubin/MI350X/TPU7x/Trainium3/BF4 各行为本轮补充（访问日期 2026-12-29）。完整链接见各专题页"来源与代际说明"及 <a href="references.html">参考资料</a> 页。Trainium3 为云端自研 AI 芯片（不属五类芯片之列），列入以便建立"云厂商自研硅"的参照系。</p>
 </section>
 
 <!-- ============ 4 Roofline ============ -->

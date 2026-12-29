@@ -18,7 +18,8 @@
 | `pages/dpu.html` | DPU：卸载原理、BlueField-2/3 与 Intel IPU 官方规格、基础设施卸载模拟器、DOCA；明确"非算力芯片" |
 | `pages/compare.html` | 横向对比：可过滤维度对照表、官方规格速查（仅可核实数字）、Roofline 教学模型、峰值口径陷阱 |
 | `pages/workloads.html` | 七类负载选型：训练/推理/HPC/推荐/端侧/云基础设施/图形，含候选、匹配点、考量与类别错误 |
-| `pages/glossary.html` | 术语表：60 余条，搜索 + 分类过滤 |
+| `pages/timeline.html` | 近期进展时间线（2024–2026）：五类芯片的发布/GA/上市/路线图里程碑，逐条标注状态与官方来源，可按厂商过滤 |
+| `pages/glossary.html` | 术语表：70 余条，搜索 + 分类过滤 |
 | `pages/references.html` | 全部来源清单（分级标注 + 访问日期）、版权与免责 |
 
 ## 目录结构
@@ -26,9 +27,9 @@
 ```
 accelerator-architecture/
 ├── index.html              # 总览首页
-├── pages/                  # 专题与功能页（9 个）
+├── pages/                  # 专题与功能页（10 个）
 │   ├── dcu.html  gpu.html  tpu.html  npu.html  dpu.html
-│   ├── compare.html  workloads.html
+│   ├── compare.html  workloads.html  timeline.html
 │   └── glossary.html  references.html
 ├── assets/
 │   ├── css/style.css       # 全站设计系统（"硅上蓝图"主题）
@@ -69,4 +70,4 @@ python3 -m http.server 8080
 
 ## 来源说明
 
-全部规格数字与事实引自官方一手资料（NVIDIA/AMD/Google/海光/华为/高通/Intel 的白皮书、数据表、文档、公告与 ISCA 论文），逐条清单见 `pages/references.html` 与 `docs/research-notes.md`，统一访问日期 2026-12-24。无法核实的内部细节（如海光 DCU 微架构参数）一律留白并标注信息分级。商标归属各所有者；本站为教育性科普，非营利。
+全部规格数字与事实引自官方一手资料（NVIDIA/AMD/Google/海光/华为/高通/Intel/AWS 的白皮书、数据表、文档、公告与 ISCA 论文），逐条清单见 `pages/references.html` 与 `docs/research-notes.md`，统一访问日期 2026-12-24（2024–2026 进展相关补充来源访问日期 2026-12-29）。无法核实的内部细节（如海光 DCU 微架构参数）一律留白并标注信息分级。商标归属各所有者；本站为教育性科普，非营利。

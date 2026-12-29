@@ -49,6 +49,7 @@
       <div class="nav-group-title">横向与选型</div>
       <a class="nav-link" href="compare.html"><span class="nav-dot"></span>横向对比</a>
       <a class="nav-link active" href="workloads.html" aria-current="page"><span class="nav-dot"></span>负载与选型</a>
+      <a class="nav-link" href="timeline.html"><span class="nav-dot"></span>近期进展时间线</a>
     </div>
     <div class="nav-group">
       <div class="nav-group-title">资源</div>
@@ -82,7 +83,7 @@
 <section class="doc-section" id="method">
   <div class="sec-head"><span class="sec-no">01</span><h2>三步选型法</h2></div>
   <ol>
-    <li><strong>刻画负载</strong>：计算强度多高（ Roofline 定位）？数据量多大（内存容量/带宽）？通信模式如何（集合通信/稀疏 gather）？精度容忍度？功耗与形态约束？</li>
+    <li><strong>刻画负载</strong>：计算强度多高（Roofline 定位）？数据量多大（内存容量/带宽）？通信模式如何（集合通信/稀疏 gather）？精度容忍度？功耗与形态约束？</li>
     <li><strong>匹配架构</strong>：负载特征 → 芯片类别（见 <a href="compare.html">对照表</a> 与各专题）；同时核对生态：现有代码库、框架支持、算子覆盖、迁移成本。</li>
     <li><strong>实测验证</strong>：用自己模型/代码跑吞吐、P99 延迟、每任务成本与功耗；对照官方口径检查瓶颈侧；小步验证后再规模化。</li>
   </ol>
@@ -114,9 +115,10 @@
         <span class="wl-tag" data-accent="gpu">GPU：Hopper/Blackwell、MI300X</span>
         <span class="wl-tag" data-accent="tpu">TPU：v4 及之后（Pod 形态）</span>
         <span class="wl-tag" data-accent="dcu">DCU：国产智算场景</span>
+        <span class="wl-tag" data-accent="tpu">云自研：AWS Trainium3 / Google TPU</span>
       </div>
       <p><strong>架构匹配点</strong>：训练 = 海量 GEMM + 频繁集合通信（all-reduce）。决定规模效率的往往不是单卡峰值，而是<strong>互连域大小与拓扑</strong>：NVLink/NVSwitch 域（NVL72）、TPU 的 ICI+OCS 3D torus（v4 Pod 4096 芯片，论文口径整体约为上代规模系统 10×）、以及各家超节点方案。其次是 HBM 容量（权重+优化器状态+激活）与低精度支持（FP8/FP4 训练）。</p>
-      <p><strong>选型考量</strong>：① 存量代码生态（CUDA 存量最厚；JAX 用户天然匹配 TPU；HIP/DTK 迁移成本相对低）；② 供给与合规（国产场景、云渠道 vs 自建）；③ 实测 MFU 与集群网络利用率；④ 功耗与散热改造成本。</p>
+      <p><strong>选型考量</strong>：① 存量代码生态（CUDA 存量最厚；JAX 用户天然匹配 TPU；HIP/DTK 迁移成本相对低）；② 供给与合规（国产场景、云渠道 vs 自建）；③ 实测 MFU 与集群网络利用率；④ 功耗与散热改造成本；⑤ 云自研硅选项——AWS Trainium3（GA 2025-12：单芯片 FP8 2.52 PFLOPS、144 芯片 Trn3 UltraServer、NeuronSwitch-v1）与 Google TPU 均属"云厂商自有"训练算力，前提是接受对应云渠道与软件栈（Neuron/XLA）。</p>
       <p><strong>避免</strong>：只看单卡峰值做预算；忽略通信拓扑导致"卡多效低"。</p>
     </article>
 

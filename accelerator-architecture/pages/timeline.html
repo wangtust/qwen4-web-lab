@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>近期进展时间线（2024–2026） · 加速器架构图谱</title>
+<meta name="description" content="DCU/GPU/TPU/NPU/DPU 五类加速器的 2024–2026 年官方里程碑时间线：发布、GA、上市与路线图，逐条附官方来源与状态标注，可按厂商过滤。">
+<link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
+<style>
+/* 时间线页专用样式（沿用全站设计令牌） */
+.tl-filters { margin-top: 18px; }
+.tl-list { list-style: none; margin: 22px 0 0; padding: 0 0 0 30px; position: relative; }
+.tl-list::before { content: ""; position: absolute; left: 8px; top: 10px; bottom: 10px; width: 2px; background: var(--line); }
+.tl-item { position: relative; margin-bottom: 30px; }
+.tl-item:last-child { margin-bottom: 8px; }
+.tl-item::before { content: ""; position: absolute; left: -28px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--ink); border: 2px solid var(--chip, var(--accent)); }
+.tl-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+.tl-date { font-family: var(--mono); font-size: 12.5px; font-weight: 600; color: var(--chip, var(--accent)); }
+.tl-tag { font-size: 11px; font-family: var(--mono); color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 1px 9px; }
+.tl-status { font-size: 11px; border-radius: 4px; padding: 1px 7px; border: 1px solid var(--line-strong); color: var(--muted); }
+.tl-status.done { color: #a9e8c8; border-color: rgba(70, 214, 140, .4); }
+.tl-status.plan { color: #f3d9a4; border-color: rgba(245, 184, 67, .4); }
+.tl-item h3 { font-family: var(--serif); font-size: 16.5px; margin: 0 0 6px; color: var(--text); }
+.tl-item p { font-size: 14px; color: var(--muted); margin: 0 0 6px; line-height: 1.8; }
+.tl-item p .num { color: var(--text); }
+.tl-src { font-size: 12px; line-height: 1.7; }
+.tl-src a { word-break: break-all; }
+@media (max-width: 720px) { .tl-list { padding-left: 24px; } .tl-item::before { left: -22px; } }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <button class="menu-btn" aria-label="打开导航" aria-expanded="false" aria-controls="sidebar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <span class="topbar-title">时间线 · 加速器架构图谱</span>
+</header>
+<div class="scrim" aria-hidden="true"></div>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="../index.html">
+    <span class="brand-mark">
+      <img src="../assets/images/logo.svg" width="34" height="34" alt="">
+      <span>
+        <span class="brand-name">加速器架构图谱</span>
+        <span class="brand-sub">DCU · GPU · TPU · NPU · DPU</span>
+      </span>
+    </span>
+  </a>
+  <nav class="nav" aria-label="主导航">
+    <div class="nav-group">
+      <div class="nav-group-title">总览</div>
+      <a class="nav-link" href="../index.html"><span class="nav-dot"></span>加速器全景</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">五类芯片专题</div>
+      <a class="nav-link" data-accent="dcu" href="dcu.html"><span class="nav-dot"></span>海光 DCU<span class="nav-en">DCU</span></a>
+      <a class="nav-link" data-accent="gpu" href="gpu.html"><span class="nav-dot"></span>GPU<span class="nav-en">GPU</span></a>
+      <a class="nav-link" data-accent="tpu" href="tpu.html"><span class="nav-dot"></span>TPU<span class="nav-en">TPU</span></a>
+      <a class="nav-link" data-accent="npu" href="npu.html"><span class="nav-dot"></span>NPU<span class="nav-en">NPU</span></a>
+      <a class="nav-link" data-accent="dpu" href="dpu.html"><span class="nav-dot"></span>DPU<span class="nav-en">DPU</span></a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">横向与选型</div>
+      <a class="nav-link" href="compare.html"><span class="nav-dot"></span>横向对比</a>
+      <a class="nav-link" href="workloads.html"><span class="nav-dot"></span>负载与选型</a>
+      <a class="nav-link active" href="timeline.html" aria-current="page"><span class="nav-dot"></span>近期进展时间线</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">资源</div>
+      <a class="nav-link" href="glossary.html"><span class="nav-dot"></span>术语表</a>
+      <a class="nav-link" href="references.html"><span class="nav-dot"></span>参考资料</a>
+    </div>
+  </nav>
+  <div class="sidebar-foot">
+    教育性科普 · 事实可溯源<br>内容更新：2026-12 · 访问日期见各页来源
+  </div>
+</aside>
+
+<main class="main">
+<div class="content">
+
+<header class="page-head">
+  <div class="kicker">横向 · 演进脉络</div>
+  <h1>近期进展时间线（2024–2026）</h1>
+  <p class="lede">
+    五类加速器的竞争以"年"为单位迭代：本页按时间顺序收录 2024 年中之后的关键官方里程碑——
+    架构发布、GA 上市、量产节点与公开路线图，覆盖 NVIDIA、AMD、Google、华为昇腾、AWS、高通、海光与 Intel。
+    每条均注明状态与来源；<strong>发布 ≠ 上市，路线图 ≠ 承诺</strong>，数字一律取厂商标称口径。
+  </p>
+  <div class="head-meta">
+    <span>收录范围：2024-01 至 2026-12 的公开节点</span>
+    <span>状态标注：✅ 已商用/GA · 📣 已发布/亮相 · 🔮 路线图（计划）· 🔶 媒体转述</span>
+    <span class="mono">补充调研访问日期：2026-12-29</span>
+  </div>
+</header>
+
+<div class="callout guide">
+  <div class="callout-title">如何读这一页</div>
+  <p>
+    ① 算力/带宽数字均为厂商官方口径（稠密/稀疏、芯片级/系统级在正文中注明），跨条目不可直接相除比较；
+    ② 路线图条目（🔮）是厂商公开计划，实际上市时间与规格可能调整；
+    ③ 标注 🔶 的条目为媒体转述官方活动或会议报道，可信度低于一手官方文档；
+    ④ 各条目的架构解读见对应专题页（<a href="gpu.html">GPU</a> · <a href="tpu.html">TPU</a> · <a href="npu.html">NPU</a> · <a href="dpu.html">DPU</a> · <a href="dcu.html">DCU</a>）。
+  </p>
+</div>
+
+<div class="cmp-filters tl-filters" role="group" aria-label="按厂商过滤时间线">
+  <button type="button" class="cmp-filter on" data-group="all">全部</button>
+  <button type="button" class="cmp-filter" data-group="nvda">NVIDIA</button>
+  <button type="button" class="cmp-filter" data-group="amd">AMD</button>
+  <button type="button" class="cmp-filter" data-group="goog">Google</button>
+  <button type="button" class="cmp-filter" data-group="hw">华为昇腾</button>
+  <button type="button" class="cmp-filter" data-group="aws">AWS</button>
+  <button type="button" class="cmp-filter" data-group="qc">高通</button>
+  <button type="button" class="cmp-filter" data-group="hygon">海光</button>
+  <button type="button" class="cmp-filter" data-group="intel">Intel</button>
+</div>
+
+<ol class="tl-list" id="tl-list">
+
+  <!-- ============ 2024 ============ -->
+  <li class="tl-item" data-cat="nvda" data-accent="gpu">
+    <div class="tl-meta"><span class="tl-date">2024-03</span><span class="tl-tag">NVIDIA · GPU</span><span class="tl-status done">✅ 已商用</span></div>
+    <h3>Blackwell 架构发布（GTC 2024）</h3>
+    <p>B200：2080 亿晶体管、定制 TSMC 4NP、双 die 封装；192 GB HBM3e @ 约 8 TB/s；第 5 代 Tensor Core 引入 FP4/NVFP4；NVLink 5 达 1.8 TB/s/GPU，GB200 NVL72 把 72 个 GPU 连成单一高速域。数据中心 Blackwell 于 2024 年起出货。</p>
+    <p class="tl-src">来源：<a href="https://www.nvidia.com/en-us/data-center/technologies/blackwell-architecture/" target="_blank" rel="noopener">NVIDIA Blackwell 架构官方页</a>（详见 <a href="gpu.html">GPU 专题</a>）</p>
+  </li>
+
+  <li class="tl-item" data-cat="goog" data-accent="tpu">
+    <div class="tl-meta"><span class="tl-date">2024-05</span><span class="tl-tag">Google · TPU</span><span class="tl-status plan">📣 发布</span></div>
+    <h3>Trillium（TPU v6e，第六代）公布</h3>
+    <p>官方口径：较 v5e 单芯片峰值算力提升 4.7×，HBM 容量与带宽、ICI 互连带宽均翻倍，能效提升 67%；单 Pod 256 芯片（2D 拓扑），第三代 SparseCore。</p>
+    <p class="tl-src">来源：<a href="https://cloud.google.com/blog/products/compute/introducing-trillium-6th-gen-tpus" target="_blank" rel="noopener">Google Cloud 官方博客（2024-05）</a></p>
+  </li>
+
+  <li class="tl-item" data-cat="goog" data-accent="tpu">
+    <div class="tl-meta"><span class="tl-date">2024-12-11</span><span class="tl-tag">Google · TPU</span><span class="tl-status done">✅ GA</span></div>
+    <h3>Trillium（TPU v6e）正式 GA</h3>
+    <p>官方口径：单个 Jupiter 网络 fabric 可容纳 10 万颗 Trillium 芯片（对分带宽 13 Pb/s）；Multislice 支持跨 Pod 扩展至数十万芯片；Gemini 2.0 即在 Trillium 上训练。</p>
+    <p class="tl-src">来源：<a href="https://cloud.google.com/blog/products/compute/trillium-tpu-is-ga" target="_blank" rel="noopener">Trillium TPU is GA（Google Cloud 博客）</a></p>
+  </li>
+
+  <li class="tl-item" data-cat="aws" data-accent="tpu">
+    <div class="tl-meta"><span class="tl-date">2024–2025</span><span class="tl-tag">AWS · 云端自研 AI 芯片</span><span class="tl-status done">✅ 已部署</span></div>
+    <h3>Project Rainier：50 万+ 颗 Trainium2 集群</h3>
+    <p>AWS 在印第安纳州建设以 Trainium2 芯片互联的大规模训练集群（Trn2 UltraServer 为 64 芯片、NeuronLink 互连）；官方在 re:Invent 2025 回顾中称其规模为"全球最大 AI 计算集群"，Anthropic 等客户在 Trainium2 上训练前沿模型。</p>
+    <p class="tl-src">来源：AWS re:Invent 2025 官方演讲回顾（Trainium3 专场 AIM201）；相关官方公告：<a href="https://aws.amazon.com/about-aws/whats-new/2025/12/amazon-ec2-trn3-ultraservers/" target="_blank" rel="noopener">EC2 Trn3 UltraServers 发布公告</a></p>
+  </li>
+
+  <!-- ============ 2025 ============ -->
+  <li class="tl-item" data-cat="hw" data-accent="npu">
+    <div class="tl-meta"><span class="tl-date">2025-03</span><span class="tl-tag">华为 · 昇腾</span><span class="tl-status done">✅ 已上市</span></div>
+    <h3>Atlas 900 超节点上市（384 × Ascend 910C）</h3>
+    <p>官方口径（HC2025 回顾）：满配 384 颗 Ascend 910C，最大算力 300 PFLOPS，"像一台计算机一样工作"；华为云基于它构建 CloudMatrix384 云服务实例。截至 2025-09 累计部署超 300 套、服务 20 多个客户。</p>
+    <p class="tl-src">来源：<a href="https://www.huawei.com/cn/news/2025/9/hc-xu-keynote-speech" target="_blank" rel="noopener">华为全联接大会 2025 徐直军主题演讲（官网）</a></p>
+  </li>
+
+  <li class="tl-item" data-cat="nvda" data-accent="gpu">
+    <div class="tl-meta"><span class="tl-date">2025-03-18</span><span class="tl-tag">NVIDIA · GPU</span><span class="tl-status done">✅ 已商用（2025 下半年起）</span></div>
+    <h3>Blackwell Ultra（B300 / GB300 NVL72）发布（GTC 2025）</h3>
+    <p>B300：NVFP4 稠密 15 PFLOPS（1.5× B200）、最高 288 GB HBM3e（12-Hi、8 栈）@ 8 TB/s、最多 160 SM / 640 个第 5 代 Tensor Core、注意力加速 2× Blackwell；GB300 NVL72（72 GPU + 36 Grace CPU）：FP4 推理 1.1 EFLOPS 稠密 / 1.4 EFLOPS 稀疏、20 TB HBM3e、130 TB/s NVLink 域；TGP 最高 1400 W。</p>
+    <p class="tl-src">来源：<a href="https://developer.nvidia.com/blog/inside-nvidia-blackwell-ultra-the-chip-powering-the-ai-factory-era/" target="_blank" rel="noopener">NVIDIA 技术博客（2025-08）</a> · <a href="https://nvidianews.nvidia.com/news/nvidia-blackwell-ultra-ai-factory-platform-paves-way-for-age-of-ai-reasoning" target="_blank" rel="noopener">官方新闻稿（GTC 2025）</a></p>
+  </li>
+
+  <li class="tl-item" data-cat="goog" data-accent="tpu">
+    <div class="tl-meta"><span class="tl-date">2025-04-09</span><span class="tl-tag">Google · TPU</span><span class="tl-status plan">📣 发布</span></div>
+    <h3>Ironwood（TPU7x，第七代）公布：面向"推理时代"</h3>
+    <p>官方口径：首款专为推理/思考模型设计的 TPU；单芯片 FP8 峰值 4,614 TFLOPS、192 GiB HBM3e（6× Trillium）、HBM 带宽 7.37 TB/s（4.5×）、ICI 双向 1.2 TB/s（1.5×）；Pod 最大 9,216 芯片（液冷），FP8 总算力 42.5 EFLOPS；perf/W 为 Trillium 的 2×。</p>
+    <p class="tl-src">来源：<a href="https://blog.google/innovation-and-ai/infrastructure-and-cloud/google-cloud/ironwood-tpu-age-of-inference/" target="_blank" rel="noopener">Google 官方博客（Cloud Next '25）</a></p>
+  </li>
+
+  <li class="tl-item" data-cat="amd" data-accent="gpu">
+    <div class="tl-meta"><span class="tl-date">2025-06-12</span><span class="tl-tag">AMD · GPU</span><span class="tl-status plan">📣 发布</span></div>
+    <h3>CDNA 4 / Instinct MI350 系列公布</h3>
+    <p>MI350X（风冷，TBP 1000 W）与 MI355X（直液冷，1400 W）：8× 3 nm XCD + 2× 6 nm IOD、256 CU / 16,384 流处理器 / 1,024 Matrix Core、1850 亿晶体管；288 GB HBM3e @ 8 TB/s（8192-bit）、256 MB Infinity Cache；新增 MXFP4/MXFP6 微缩放格式（MI350X MXFP4 9.2 PFLOPS、MI355X 10.1 PFLOPS）；平台 8× OAM = 2.3 TB HBM3e，第 4 代 Infinity Fabric 全互连。</p>
+    <p class="tl-src">来源：<a href="https://www.amd.com/en/blogs/2025/amd-instinct-mi350-series-and-beyond-accelerating-the-future-of-ai-and-hpc.html" target="_blank" rel="noopener">AMD 官方博客</a> · <a href="https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/white-papers/amd-cdna-4-architecture-whitepaper.pdf" target="_blank" rel="noopener">CDNA 4 架构白皮书</a> · <a href="https://www.amd.com/en/products/accelerators/instinct/mi350/mi350x.html" target="_blank" rel="noopener">MI350X 产品页</a></p>
+  </li>
+
+  <li class="tl-item" data-cat="intel" data-accent="dpu">
+    <div class="tl-meta"><span class="tl-date">2025-08</span><span class="tl-tag">Intel · IPU</span><span class="tl-status plan">📣 会议披露</span></div>
+    <h3>Intel IPU E2200（Mount Morgan）架构在 Hot Chips 2025 披露</h3>
+    <p>会议报道口径：400 GbE、最多 24 个 Arm Neoverse N2 核、TSMC N5、PCIe Gen5 ×32 并内置 PCIe 交换、P4 可编程网络流水线，支持多主机/无头/融合部署。Intel ARK 官方页面将其列为"2200 系列 IPU 适配器（最高 400GbE）"，TDP 85 W，上市时间 Q1'26（状态：已宣布）。</p>
+    <p class="tl-src">来源：<a href="https://www.intel.com/content/www/us/en/ark/products/series/246031/intel-infrastructure-processing-unit-e2200.html" target="_blank" rel="noopener">Intel ARK：IPU E2200</a> ✅ · <a href="https://www.servethehome.com/intel-ipu-e2200-400g-dpu-at-hot-chips-2025/" target="_blank" rel="noopener">Hot Chips 2025 现场报道（ServeTheHome）</a> 🔶</p>
+  </li>
+
+  <li class="tl-item" data-cat="hw" data-accent="npu">
+    <div class="tl-meta"><span class="tl-date">2025-09-18</span><span class="tl-tag">华为 · 昇腾</span><span class="tl-status plan">🔮 路线图 + 📣 协议发布</span></div>
+    <h3>HC2025：昇腾芯片路线图与灵衢（UnifiedBus）协议公布</h3>
+    <p>芯片路标：Ascend 950PR（2026Q1，Prefill/推荐）、950DT（2026Q4，Decode/训练）、960（2027Q4）、970（2028Q4）。950 系列共用新 Die：新增 FP8/MXFP8/MXFP4/HiF8 格式，FP8 算力 1 PFLOPS / FP4 2 PFLOPS，互联带宽 2 TB/s（2.5× 910C），SIMD/SIMT 双编程模型；自研 HBM：HiBL 1.0（950PR，低成本）与 HiZQ 2.0（950DT，144 GB / 4 TB/s）。同场发布 Atlas 950 超节点（最大 8,192 卡，FP8 8 EFLOPS / FP4 16 EFLOPS，互联 16 PB/s，计划 2026Q4）与 Atlas 960 超节点（15,488 卡，2027Q4）；开放灵衢 UB 2.0 技术规范。</p>
+    <p class="tl-src">来源：<a href="https://www.huawei.com/cn/news/2025/9/hc-xu-keynote-speech" target="_blank" rel="noopener">徐直军主题演讲全文（华为官网）</a> · <a href="https://www.chinanews.com.cn/cj/2025/09-18/10484797.shtml" target="_blank" rel="noopener">中新网报道</a></p>
+  </li>
+
+  <li class="tl-item" data-cat="qc" data-accent="npu">
+    <div class="tl-meta"><span class="tl-date">2025-09-24</span><span class="tl-tag">高通 · 端侧 NPU</span><span class="tl-status plan">📣 发布（设备 2026 上半年）</span></div>
+    <h3>Snapdragon X2 Elite 系列公布：Hexagon NPU 80 TOPS</h3>
+    <p>官方口径：Hexagon NPU 80 TOPS（INT8），较上一代 X Elite 的 45 TOPS 提升 78%，称"全球最快笔记本 NPU"；64-bit NPU 架构、扩大对大模型的内存访问，另有 Sensing Hub 上的双 Micro NPU；搭载第 3 代 Oryon CPU（最多 18 核）。设备预计 2026 上半年上市。</p>
+    <p class="tl-src">来源：<a href="https://www.qualcomm.com/news/releases/2025/09/new-snapdragon-x2-elite-extreme-and-snapdragon-x2-elite-are-the-" target="_blank" rel="noopener">Qualcomm 官方新闻稿</a></p>
+  </li>
+
+  <li class="tl-item" data-cat="nvda" data-accent="dpu">
+    <div class="tl-meta"><span class="tl-date">2025-10-28</span><span class="tl-tag">NVIDIA · DPU</span><span class="tl-status plan">📣 发布（2026 年随 Vera Rubin 早期上市）</span></div>
+    <h3>BlueField-4 DPU 公布：800 Gb/s、64 核 Grace</h3>
+    <p>官方口径：800 Gb/s（2× BF3）、64 个 Arm Neoverse V2 核（Grace；计算性能 6× BF3 的 16× A78）、128 GB LPDDR5X（内存带宽 250 GB/s，BF3 为 32 GB / 75 GB/s）、PCIe Gen6 ×16、双 QSFP112（以太网 400/200/100G 或 InfiniBand NDR）；双 die 封装集成 ConnectX-9 网络芯片。官方对比表另列：云网络 12.8 万主机（BF3 为 3.2 万）、NVMe 存储分离 2000 万 IOPS（4K）。</p>
+    <p class="tl-src">来源：<a href="https://blogs.nvidia.com/blog/bluefield-4-ai-factory/" target="_blank" rel="noopener">NVIDIA 博客（发布）</a> · <a href="https://developer.nvidia.com/blog/inside-the-nvidia-rubin-platform-six-new-chips-one-ai-supercomputer/" target="_blank" rel="noopener">Vera Rubin 平台技术博客（BF3/BF4 对比表）</a> · <a href="https://networking-docs.nvidia.com/bf4dpu/introduction" target="_blank" rel="noopener">BF4 用户指南</a></p>
+  </li>
+
+  <li class="tl-item" data-cat="goog" data-accent="tpu">
+    <div class="tl-meta"><span class="tl-date">2025-11</span><span class="tl-tag">Google · TPU</span><span class="tl-status done">✅ GA</span></div>
+    <h3>Ironwood（TPU7x）正式 GA</h3>
+    <p>官方口径：较 v5p 峰值性能 10×、较 Trillium 单芯片训练/推理性能 4×+；Pod 规模 9,216 芯片时共享 HBM 达 1.77 PB；双芯粒架构（每芯粒 1 TensorCore + 2 SparseCore + 96 GiB HBM，D2D 互连为 1D ICI 链路的 6×）；文档口径同时支持大规模训练与推理。Gemini 等前沿模型即在 TPU 上训练与服务。</p>
+    <p class="tl-src">来源：<a href="https://cloud.google.com/blog/products/compute/ironwood-tpus-and-new-axion-based-vms-for-your-ai-workloads" target="_blank" rel="noopener">Google Cloud 博客（2025-11-06）</a> · <a href="https://docs.cloud.google.com/tpu/docs/tpu7x" target="_blank" rel="noopener">TPU7x 官方文档</a></p>
+  </li>
+
+  <li class="tl-item" data-cat="aws" data-accent="tpu">
+    <div class="tl-meta"><span class="tl-date">2025-12-02</span><span class="tl-tag">AWS · 云端自研 AI 芯片</span><span class="tl-status done">✅ GA</span></div>
+    <h3>Trainium3 GA：AWS 首颗 3 nm AI 芯片</h3>
+    <p>官方口径：单芯片 FP8（MXFP8）2.52 PFLOPS、144 GB HBM3e @ 4.9 TB/s（容量 1.5× / 带宽 1.7× Trainium2）、新增 MXFP4；Trn3 UltraServer 集成 144 颗芯片（362 FP8 PFLOPs、20.7 TB HBM3e、706 TB/s 聚合带宽），NeuronSwitch-v1 全互连fabric 使芯片间带宽翻倍；整机柜较 Trn2 UltraServer 计算 4.4×、能效 4×、内存带宽 ~3.9×；EC2 UltraClusters 3.0 可扩展至数十万芯片。</p>
+    <p class="tl-src">来源：<a href="https://aws.amazon.com/about-aws/whats-new/2025/12/amazon-ec2-trn3-ultraservers/" target="_blank" rel="noopener">AWS 官方公告</a> · <a href="https://press.aboutamazon.com/2025/12/trainium3-ultraservers-now-available-enabling-customers-to-train-and-deploy-ai-models-faster-at-lower-cost" target="_blank" rel="noopener">Amazon 新闻稿（re:Invent 2025）</a></p>
+  </li>
+
+  <!-- ============ 2026 ============ -->
+  <li class="tl-item" data-cat="nvda" data-accent="gpu">
+    <div class="tl-meta"><span class="tl-date">2026-01-05</span><span class="tl-tag">NVIDIA · GPU</span><span class="tl-status plan">📣 发布（CES）</span></div>
+    <h3>Rubin 平台公布：六芯片"AI 超级计算机"</h3>
+    <p>CES 2026 发布 Vera Rubin 平台（Vera CPU、Rubin GPU、NVLink 6 交换、ConnectX-9、BlueField-4、Spectrum-6）。Rubin GPU：3360 亿晶体管（全芯片）、2 计算 die（NV-HBI 互连）、224 SM、896 Tensor Core；HBM4 最高 288 GB @ 最高 22 TB/s（约 2.8× Blackwell）；NVFP4 推理 50 PFLOPS（稀疏口径）/ 训练 35 PFLOPS（稠密）；第 3 代 Transformer Engine（硬件加速自适应压缩）；NVLink 6 每 GPU 3.6 TB/s（双向）；PCIe Gen6 ×16。官方称 Rubin 已全面投产，合作伙伴产品 2026 下半年上市。</p>
+    <p class="tl-src">来源：<a href="https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Kicks-Off-the-Next-Generation-of-AI-With-Rubin--Six-New-Chips-One-Incredible-AI-Supercomputer/" target="_blank" rel="noopener">NVIDIA 新闻稿（CES 2026）</a> · <a href="https://developer.nvidia.com/blog/inside-the-nvidia-rubin-platform-six-new-chips-one-ai-supercomputer/" target="_blank" rel="noopener">技术博客：平台解析</a></p>
+  </li>
+
+  <li class="tl-item" data-cat="hw" data-accent="npu">
+    <div class="tl-meta"><span class="tl-date">2026-03</span><span class="tl-tag">华为 · 昇腾</span><span class="tl-status done">✅ 上市 / 发布</span></div>
+    <h3>Atlas 350 加速卡（昇腾 950PR）上市；Atlas 950 超节点海外发布</h3>
+    <p>昇腾 AI 伙伴峰会（2026-03，深圳）：搭载 Ascend 950PR 的 Atlas 350 加速卡正式上市，7 家核心伙伴同步发布整机——昇腾 950 代际推理算力进入商用（官方社区口径）。950PR 芯片：FP8 1 PFLOPS / FP4 2 PFLOPS、互联 2 TB/s（HC2025 路标兑现）；MWC 2026（巴塞罗那）上 Atlas 950 SuperPoD 首次海外发布（灵衢互联、单柜 64 卡、最大 8,192 卡）。</p>
+    <p class="tl-src">来源：<a href="https://www.hiascend.com/activities/dynamic-news/20260320-3" target="_blank" rel="noopener">昇腾社区官方新闻（2026-03-20）</a> · <a href="https://www.huawei.com/cn/news/2026/3/mwc-superpod-ai" target="_blank" rel="noopener">华为官网（MWC 2026）</a></p>
+  </li>
+
+  <li class="tl-item" data-cat="nvda" data-accent="gpu">
+    <div class="tl-meta"><span class="tl-date">2026-03-16</span><span class="tl-tag">NVIDIA · 平台</span><span class="tl-status done">✅ 全面投产（产品 2026 下半年）</span></div>
+    <h3>GTC 2026：Vera Rubin 全面投产，扩展为七芯片、五类机柜</h3>
+    <p>官方口径：平台新增集成 Groq 3 LPU，形成七芯片；五类机柜系统——Vera Rubin NVL72（72 Rubin GPU + 36 Vera CPU，NVFP4 推理 3,600 PFLOPS 稀疏口径、20.7 TB HBM4、机架 scale-up 带宽 260 TB/s）、Vera CPU 机柜（256 颗 Vera CPU）、Groq 3 LPX 推理机柜（256 颗 LPU、128 GB 片上 SRAM、640 TB/s scale-up 带宽）、BlueField-4 STX 存储机柜（KV cache 分层，DOCA Memos 框架，官方称推理吞吐最高提升 5×）、Spectrum-6 SPX 网络机柜。官方对比 Blackwell 的宣称：MoE 训练所需 GPU 数 1/4、推理每瓦吞吐最高 10×、每 token 成本 1/10。</p>
+    <p class="tl-src">来源：<a href="https://nvidianews.nvidia.com/news/nvidia-vera-rubin-platform" target="_blank" rel="noopener">NVIDIA 新闻稿（GTC 2026-03-16）</a> · <a href="https://www.nvidia.com/en-us/data-center/vera-rubin-nvl72/" target="_blank" rel="noopener">Vera Rubin NVL72 产品页（规格表）</a></p>
+  </li>
+
+  <li class="tl-item" data-cat="hw" data-accent="npu">
+    <div class="tl-meta"><span class="tl-date">2026-07</span><span class="tl-tag">华为 · 昇腾</span><span class="tl-status done">✅ 真机亮相</span></div>
+    <h3>WAIC 2026：Atlas 950 超节点真机首展（1,024 卡）</h3>
+    <p>官方口径：1,024 卡规模部署，提供 1 EFLOPS FP8 / 2 EFLOPS FP4 算力、256 TB 全局统一内存编址空间、TB 级 NPU 互联带宽与 3 μs 超低 RTT 时延；基于灵衢互联协议与超节点架构。</p>
+    <p class="tl-src">来源：<a href="https://www.huawei.com/cn/news/2026/7/atlas-950-superpod" target="_blank" rel="noopener">华为官网（WAIC 2026）</a></p>
+  </li>
+
+  <li class="tl-item" data-cat="hw" data-accent="npu">
+    <div class="tl-meta"><span class="tl-date">2026-09</span><span class="tl-tag">华为 · 昇腾</span><span class="tl-status done">✅ 提前上市</span></div>
+    <h3>HC2026：昇腾 950 液冷/风冷超节点提前上市</h3>
+    <p>官方社区口径：Atlas 950 SuperPoD 液冷超节点"当前业界最大规模商用超节点"——单超节点集成 1,024 颗 NPU、支持 256 TB 统一内存编址、千卡 MTBF 300 小时；NPU 计算刀片 8 颗昇腾 950（单模组 950 W）；原生支持 mxFP8 低精度训练（核心算子 MFU 95%+ 为官方口径）与 mxFP4 全流程推理；面向风冷机房的 Atlas 850E 超节点支持 8–1024 卡扩展。</p>
+    <p class="tl-src">来源：<a href="https://www.hiascend.com/activities/dynamic-news/20260918-2" target="_blank" rel="noopener">昇腾社区官方新闻（HC2026，2026-09-18）</a></p>
+  </li>
+
+  <li class="tl-item" data-cat="hw" data-accent="npu">
+    <div class="tl-meta"><span class="tl-date">2026-10</span><span class="tl-tag">华为 · 昇腾</span><span class="tl-status plan">🔶 供货口径（媒体转述）</span></div>
+    <h3>徐直军媒体圆桌：950PR 先供推理，950DT 规模供货预计 2026 底–2027 初</h3>
+    <p>媒体转述口径：昇腾 950 先上市的是面向推理的 PR 版（出货数量有限）；训练用 950DT 超节点仍在测试，规模供货预计 2026 年底至 2027 年初；Atlas 950 的 25.6 万卡集群部署与测试进行中；超节点计算架构命名为 Peerium，总线为灵衢（UnifiedBus）。</p>
+    <p class="tl-src">来源：<a href="https://www.digit.cn/news/huawei-ascend-950-supply-peerium-2026/" target="_blank" rel="noopener">中国经济网圆桌整理（数工科技转载，2026-10-06）</a> 🔶 非一手官方文档</p>
+  </li>
+
+  <li class="tl-item" data-cat="hygon" data-accent="dcu">
+    <div class="tl-meta"><span class="tl-date">2026-12-15</span><span class="tl-tag">海光 · DCU</span><span class="tl-status plan">📣 发布（送样及生态适配阶段）</span></div>
+    <h3>深算四号（DCU-4G）发布，配套 HySwitch 2.0</h3>
+    <p>公司公告与发布会口径：多芯粒（chiplet）架构、面向大模型训练/高通量推理/多智能体场景、拓展显存容量与带宽、指令集层面专项优化；处于客户送样及生态适配阶段。同场发布新一代互连交换芯片 HySwitch 2.0 与 DTK/DAS/DAP 软件栈升级。微架构等细节官方未公开（见 <a href="dcu.html">DCU 专题</a> 的信息分级）。</p>
+    <p class="tl-src">来源：海光信息对上交所公告 + 发布会报道（2026-12-15），链接与分级见 <a href="dcu.html#sources">DCU 专题来源框</a></p>
+  </li>
+
+</ol>
+
+<section class="doc-section" id="sources">
+  <div class="source-box">
+    <div class="sb-title">来源与口径说明（本页补充调研访问日期 2026-12-29）</div>
+    <ol>
+      <li>状态标注：<strong>✅ 已商用/GA</strong>＝官方宣布量产、上市或正式可用；<strong>📣 已发布/亮相</strong>＝官方公布但尚未确认规模供货；<strong>🔮 路线图</strong>＝厂商公开的未来计划（可能调整）；<strong>🔶 媒体转述</strong>＝第三方对官方活动/文件的转述或会议现场报道。</li>
+      <li>本页全部数字为各厂商官方口径（白皮书/数据表/官方文档/官方博客/新闻稿），稠密/稀疏、芯片级/系统级已在正文注明；未经官方确认的传闻（如未发布的 SM 数、工艺细节）一律不收录。</li>
+      <li>时间线只收录"可溯源的公开节点"，不构成对任何厂商产品的评价或采购建议；各代际架构解读与完整规格见对应专题页。</li>
+      <li>完整来源清单（含既有 2026-12-24 访问的来源）见 <a href="references.html">参考资料</a> 页；本页新引用来源的逐条清单已同步收录于该页。</li>
+    </ol>
+  </div>
+</section>
+
+<footer class="page-foot">
+  <div class="pf-nav">
+    <a href="../index.html">← 返回总览</a>
+    <a href="compare.html">横向对比</a>
+    <a href="gpu.html">GPU</a>
+    <a href="tpu.html">TPU</a>
+    <a href="npu.html">NPU</a>
+    <a href="dpu.html">DPU</a>
+    <a href="dcu.html">海光 DCU</a>
+  </div>
+  <p>时间线为编辑性整理；事实以各厂商官方文档为准。路线图条目（🔮/📣）不代表最终上市承诺。</p>
+</footer>
+
+</div>
+</main>
+</div>
+
+<script src="../assets/js/main.js"></script>
+<script src="../assets/js/filters.js"></script>
+</body>
+</html>

@@ -49,6 +49,7 @@
       <div class="nav-group-title">横向与选型</div>
       <a class="nav-link" href="compare.html"><span class="nav-dot"></span>横向对比</a>
       <a class="nav-link" href="workloads.html"><span class="nav-dot"></span>负载与选型</a>
+      <a class="nav-link" href="timeline.html"><span class="nav-dot"></span>近期进展时间线</a>
     </div>
     <div class="nav-group">
       <div class="nav-group-title">资源</div>
@@ -140,13 +141,26 @@
         <tr>
           <th>高通 Hexagon NPU</th>
           <td>移动端/PC 侧 SoC 集成 NPU</td>
-          <td>现行设备官方口径约 <span class="num">45 TOPS</span>，Snapdragon X 系列面向下一代模型最高 <span class="num">80 TOPS</span>；支持 INT4 硬件加速；与 CPU/GPU/传感器中枢构成 AI Engine 异构系统<sup><a class="src" href="#ref-3">[3]</a></sup></td>
+          <td>骁龙 X Elite 系列 <span class="num">45 TOPS</span> → X2 Elite 系列 <span class="num">80 TOPS</span>（INT8，2025-09 发布、设备 2026 上半年上市；"全球最快笔记本 NPU"为高通宣称口径）；64-bit NPU 架构、Sensing Hub 集成双 Micro NPU；支持 INT4 硬件加速；与 CPU/GPU/传感器中枢构成 AI Engine 异构系统<sup><a class="src" href="#ref-3">[3]</a></sup><sup><a class="src" href="#ref-6">[6]</a></sup></td>
           <td>Hexagon 传统上源自 DSP 血统的众核向量/张量组织；官方强调专用电源轨与异构调度<sup><a class="src" href="#ref-3">[3]</a></sup></td>
         </tr>
       </tbody>
     </table>
   </div>
   <p class="tnote">注：三者定位差异极大（边缘 ASIC / 数据中心 / 移动 SoC），表格仅对照"官方公开口径"，不构成性能比较。TOPS 数字的精度口径（INT8/INT4/稀疏）各厂商标注方式不同，横比无意义。</p>
+
+  <h3>案例近况：昇腾的"超节点"路线（2025–2026，官方口径）</h3>
+  <p>
+    昇腾是五类芯片中"类别名 vs 厂商路线"交织的典型：华为把单芯片能力扩展为<strong>超节点（SuperPoD）系统级产品</strong>，
+    以互联协议弥补单芯片工艺差距。以下节点均出自官方发布（完整时间线见<a href="timeline.html">近期进展时间线</a>）：
+  </p>
+  <ul>
+    <li><strong>2025-03</strong>：Atlas 900 超节点上市——384 颗 Ascend 910C、最大算力 300 PFLOPS，"像一台计算机一样工作"；华为云据此构建 CloudMatrix384 实例；截至 2025-09 累计部署超 300 套<sup><a class="src" href="#ref-4">[4]</a></sup>。</li>
+    <li><strong>2025-09（HC2025）</strong>：公布芯片路标——950PR（2026Q1，Prefill/推荐）、950DT（2026Q4，Decode/训练）、960（2027Q4）、970（2028Q4）；950 系列新增 FP8/MXFP8/MXFP4/HiF8 格式、FP8 算力 1 PFLOPS / FP4 2 PFLOPS、互联带宽 2 TB/s、SIMD/SIMT 双编程模型；自研 HBM（HiBL 1.0 / HiZQ 2.0，950DT 为 144 GB @4 TB/s）；发布灵衢（UnifiedBus）超节点互联协议并开放 UB 2.0 规范<sup><a class="src" href="#ref-4">[4]</a></sup>。</li>
+    <li><strong>2026-03</strong>：搭载 Ascend 950PR 的 Atlas 350 加速卡正式上市（950 代际推理算力进入商用），7 家伙伴同步发布整机<sup><a class="src" href="#ref-5">[5]</a></sup>。</li>
+    <li><strong>2026-07 / 2026-09</strong>：Atlas 950 超节点真机亮相 WAIC（1,024 卡：1 EFLOPS FP8 / 2 EFLOPS FP4、256 TB 统一内存编址、3 μs RTT）；HC2026 宣布液冷/风冷超节点提前上市（Atlas 950 液冷超节点、面向风冷机房的 Atlas 850E，8–1024 卡）<sup><a class="src" href="#ref-5">[5]</a></sup>。</li>
+  </ul>
+  <p class="tnote">注：路标条目（950DT/960/970）为厂商公开计划，实际上市时间与规格可能调整；950DT 规模供货的媒体转述口径见时间线页 2026-10 条目。</p>
 
   <h3>典型内部组织（类别共性）</h3>
   <ul>
@@ -258,7 +272,7 @@
       <tbody>
         <tr><th>手机 SoC</th><td>计算摄影（ISP+NPU 协同）、语音助手、端侧小模型</td><td>常开低功耗 + 异构调度</td></tr>
         <tr><th>AI PC</th><td>本地 Copilot 类助手、会议降噪/背景替换</td><td>数十 TOPS 级 INT8/INT4 推理（Hexagon 官方口径 45→80 TOPS）<sup><a class="src" href="#ref-3">[3]</a></sup></td></tr>
-        <tr><th>物联网/嵌入式</th><td>关键词唤醒、 anomaly 检测、简单视觉</td><td>mW～W 级功耗、定点 ASIC（Edge TPU 类）</td></tr>
+        <tr><th>物联网/嵌入式</th><td>关键词唤醒、异常检测、简单视觉</td><td>mW～W 级功耗、定点 ASIC（Edge TPU 类）</td></tr>
         <tr><th>汽车/机器人</th><td>舱内感知、ADAS 辅助、SLAM 前端</td><td>确定性延迟 + 功能安全配套</td></tr>
         <tr><th>边缘服务器/云推理</th><td>视觉分析、中小模型服务</td><td>昇腾 Atlas 等整机形态（训练/推理兼有）<sup><a class="src" href="#ref-2">[2]</a></sup></td></tr>
       </tbody>
@@ -286,8 +300,11 @@
       <li id="ref-1">Google Coral 官方文档与数据表（Edge TPU：4 TOPS INT8 定点、约 2 W、2 TOPS/W、TensorFlow Lite/LiteRT 模型、USB/PCIe/M.2/Dev Board 形态）：FAQ <a href="https://coral.withgoogle.com/docs/edgetpu/faq" target="_blank" rel="noopener">coral.withgoogle.com/docs/edgetpu/faq</a>；Coral Accelerator Module 数据表 <a href="https://gweb-coral-full.uc.r.appspot.com/static/files/Coral-Accelerator-Module-datasheet.pdf" target="_blank" rel="noopener">PDF</a>；USB 加速棒数据表（存档）<a href="https://web.archive.org/web/20231218204215/https:/coral.ai/static/files/Coral-USB-Accelerator-datasheet.pdf" target="_blank" rel="noopener">web.archive.org</a>。</li>
       <li id="ref-2">华为昇腾社区官方文档（产品形态说明：Atlas 800/900 系列、Ascend 910/310 口径；CANN、Ascend C 算子开发；达芬奇架构表述见社区文章）：<a href="https://www.hiascend.com/document" target="_blank" rel="noopener">hiascend.com/document</a>；产品形态 <a href="https://hiascend.com/document/detail/zh/Glossary/productform/hardwaredesc_0001.html" target="_blank" rel="noopener">链接</a>；华为企业业务页 <a href="https://e.huawei.com/cn/solutions/computing/ascend-computing" target="_blank" rel="noopener">链接</a>。</li>
       <li id="ref-3">Qualcomm 官方页面与白皮书（Hexagon NPU：现行设备 45 TOPS 口径、Snapdragon X 系列最高 80 TOPS（下一代模型）、INT4 硬件加速、AI Engine 异构、专用电源轨）：<a href="https://www.qualcomm.com/processors/hexagon" target="_blank" rel="noopener">qualcomm.com/processors/hexagon</a>；<a href="https://qualcomm.com/processors/ai-engine" target="_blank" rel="noopener">ai-engine</a>；白皮书 <i>Unlocking on-device Generative AI with an NPU and Heterogeneous Computing</i> <a href="https://qualcomm.com/content/dam/qcomm-martech/dm-assets/documents/Unlocking-on-device-generative-AI-with-an-NPU-and-heterogeneous-computing.pdf" target="_blank" rel="noopener">PDF</a>。</li>
+      <li id="ref-4">华为全联接大会 2025（HC2025）徐直军主题演讲全文（华为官网）：Atlas 900 超节点（384×910C、300 PFLOPS、部署 300+ 套）、昇腾 950/960/970 路标、950 系列规格（FP8 1P/FP4 2P、互联 2 TB/s、HiBL 1.0/HiZQ 2.0）、灵衢 UnifiedBus 协议与 UB 2.0 开放、Atlas 950/960 超节点与 SuperCluster 发布：<a href="https://www.huawei.com/cn/news/2025/9/hc-xu-keynote-speech" target="_blank" rel="noopener">huawei.com/cn/news/2025/9/hc-xu-keynote-speech</a>；报道交叉印证：<a href="https://www.chinanews.com.cn/cj/2025/09-18/10484797.shtml" target="_blank" rel="noopener">中新网</a>。</li>
+      <li id="ref-5">昇腾社区官方新闻（2026-03-20：Atlas 350 加速卡/Ascend 950PR 上市；2026-09-18 HC2026：昇腾 950 液冷/风冷超节点提前上市、Atlas 850E、mxFP8/mxFP4 口径）：<a href="https://www.hiascend.com/activities/dynamic-news/20260320-3" target="_blank" rel="noopener">hiascend.com（Atlas 350）</a>；<a href="https://www.hiascend.com/activities/dynamic-news/20260918-2" target="_blank" rel="noopener">hiascend.com（HC2026 超节点）</a>；华为官网 WAIC 2026（Atlas 950 超节点 1,024 卡真机）：<a href="https://www.huawei.com/cn/news/2026/7/atlas-950-superpod" target="_blank" rel="noopener">huawei.com</a>。</li>
+      <li id="ref-6">Qualcomm 官方新闻稿（2025-09-24）：Snapdragon X2 Elite Extreme / X2 Elite，Hexagon NPU 80 TOPS（INT8，较上代 +78%）、64-bit NPU、双 Micro NPU（Sensing Hub）、设备 2026 上半年上市：<a href="https://www.qualcomm.com/news/releases/2025/09/new-snapdragon-x2-elite-extreme-and-snapdragon-x2-elite-are-the-" target="_blank" rel="noopener">qualcomm.com/news/releases</a>。</li>
     </ol>
-    <p style="margin:10px 0 0">量化公式为领域通行知识（affine quantization），widget 为教学简化；各厂商标称 TOPS 的精度/稀疏口径以其文档为准，本站不做换算横比。</p>
+    <p style="margin:10px 0 0">量化公式为领域通行知识（affine quantization），widget 为教学简化；各厂商标称 TOPS 的精度/稀疏口径以其文档为准，本站不做换算横比。来源 [4]–[6] 为本轮（访问日期 2026-12-29）补充；其余条目访问日期 2026-12-24。</p>
   </div>
 </section>
 

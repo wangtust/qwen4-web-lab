@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DPU：把基础设施负载搬出主机 CPU · 加速器架构图谱</title>
-<meta name="description" content="DPU 专题：数据处理器（Data Processing Unit）的定义与设计目标、NVIDIA BlueField-2/3 官方规格、Intel IPU、网络/存储/安全卸载原理、DOCA 软件生态；明确 DPU 不是 AI 算力芯片。">
+<meta name="description" content="DPU 专题：数据处理器（Data Processing Unit）的定义与设计目标、NVIDIA BlueField-2/3/4 官方规格、Intel IPU（E2000/E2200）、网络/存储/安全卸载原理、DOCA 软件生态；明确 DPU 不是 AI 算力芯片。">
 <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -49,6 +49,7 @@
       <div class="nav-group-title">横向与选型</div>
       <a class="nav-link" href="compare.html"><span class="nav-dot"></span>横向对比</a>
       <a class="nav-link" href="workloads.html"><span class="nav-dot"></span>负载与选型</a>
+      <a class="nav-link" href="timeline.html"><span class="nav-dot"></span>近期进展时间线</a>
     </div>
     <div class="nav-group">
       <div class="nav-group-title">资源</div>
@@ -74,7 +75,7 @@
   </p>
   <div class="head-meta">
     <span>类别名（代表实现：NVIDIA BlueField、Intel IPU）</span>
-    <span>案例口径：BlueField-2 / BlueField-3（官方数据表与用户指南）</span>
+    <span>案例口径：BlueField-2 / 3 / 4（官方数据表、用户指南与博客）· Intel E2000 / E2200</span>
     <span class="mono">定位：基础设施即芯片（infrastructure-on-a-chip）</span>
   </div>
 </header>
@@ -132,21 +133,21 @@
 
 <!-- ============ 3 硬件组成 ============ -->
 <section class="doc-section" id="hw">
-  <div class="sec-head"><span class="sec-no">03</span><h2>硬件组成：BlueField 两代对照</h2></div>
+  <div class="sec-head"><span class="sec-no">03</span><h2>硬件组成：BlueField 三代对照</h2></div>
   <div class="table-wrap">
     <table class="spec">
-      <thead><tr><th>维度</th><th>BlueField-2</th><th>BlueField-3</th></tr></thead>
+      <thead><tr><th>维度</th><th>BlueField-2</th><th>BlueField-3</th><th>BlueField-4</th></tr></thead>
       <tbody>
-        <tr><th>Arm 核</th><td><span class="num">8×</span> 64-bit Armv8 A72，一致性 mesh<sup><a class="src" href="#ref-6">[6]</a></sup></td><td>最多 <span class="num">16×</span> Armv8.2+ A78 Hercules，一致性 mesh，<span class="num">8 MB</span> L2 + <span class="num">16 MB</span> LLC<sup><a class="src" href="#ref-1">[1]</a></sup></td></tr>
-        <tr><th>网络</th><td>RDMA 智能网卡，最高 <span class="num">200 Gb/s</span>（双口 10/25/50/100G 或单口 200G），以太网/InfiniBand<sup><a class="src" href="#ref-6">[6]</a></sup></td><td>最高 <span class="num">400 Gb/s</span> 以太网或 NDR 400 Gb/s InfiniBand<sup><a class="src" href="#ref-1">[1]</a></sup><sup><a class="src" href="#ref-2">[2]</a></sup></td></tr>
-        <tr><th>可编程加速器</th><td>—（固定卸载为主 + Arm 软件）</td><td>DPA 数据路径加速器：<span class="num">16 核 / 256 线程</span><sup><a class="src" href="#ref-1">[1]</a></sup></td></tr>
-        <tr><th>主机接口</th><td>嵌入式 PCIe 交换（endpoint + root complex 双角色）<sup><a class="src" href="#ref-6">[6]</a></sup></td><td>PCIe Gen5 <span class="num">×16</span><sup><a class="src" href="#ref-1">[1]</a></sup></td></tr>
-        <tr><th>板载内存</th><td>DDR4 控制器（平台配 16/32 GB）<sup><a class="src" href="#ref-6">[6]</a></sup></td><td>平台形态配 <span class="num">16/32 GB</span> 板载 DDR（按 SKU）<sup><a class="src" href="#ref-7">[7]</a></sup></td></tr>
-        <tr><th>硬件加速域</th><td>网络/存储/安全卸载（DOCA 暴露）</td><td>密码学、压缩、正则等 + 上述全部（官方称 4× 密码学加速）<sup><a class="src" href="#ref-2">[2]</a></sup></td></tr>
+        <tr><th>Arm 核</th><td><span class="num">8×</span> 64-bit Armv8 A72，一致性 mesh<sup><a class="src" href="#ref-6">[6]</a></sup></td><td>最多 <span class="num">16×</span> Armv8.2+ A78 Hercules，一致性 mesh，<span class="num">8 MB</span> L2 + <span class="num">16 MB</span> LLC<sup><a class="src" href="#ref-1">[1]</a></sup></td><td><span class="num">64×</span> Arm Neoverse V2（Grace；计算性能官方称 6× BF3）<sup><a class="src" href="#ref-9">[9]</a></sup></td></tr>
+        <tr><th>网络</th><td>RDMA 智能网卡，最高 <span class="num">200 Gb/s</span>（双口 10/25/50/100G 或单口 200G），以太网/InfiniBand<sup><a class="src" href="#ref-6">[6]</a></sup></td><td>最高 <span class="num">400 Gb/s</span> 以太网或 NDR 400 Gb/s InfiniBand<sup><a class="src" href="#ref-1">[1]</a></sup><sup><a class="src" href="#ref-2">[2]</a></sup></td><td>最高 <span class="num">800 Gb/s</span>（双 QSFP112；以太网 400/200/100G 或 IB NDR）；双 die 封装集成 ConnectX-9<sup><a class="src" href="#ref-9">[9]</a></sup><sup><a class="src" href="#ref-10">[10]</a></sup></td></tr>
+        <tr><th>可编程加速器</th><td>—（固定卸载为主 + Arm 软件）</td><td>DPA 数据路径加速器：<span class="num">16 核 / 256 线程</span><sup><a class="src" href="#ref-1">[1]</a></sup></td><td>inline 加速引擎（包处理/RDMA/存储/加密，800 Gb/s 线速）<sup><a class="src" href="#ref-11">[11]</a></sup></td></tr>
+        <tr><th>主机接口</th><td>嵌入式 PCIe 交换（endpoint + root complex 双角色）<sup><a class="src" href="#ref-6">[6]</a></sup></td><td>PCIe Gen5 <span class="num">×16</span><sup><a class="src" href="#ref-1">[1]</a></sup></td><td>PCIe Gen6 <span class="num">×16</span><sup><a class="src" href="#ref-10">[10]</a></sup></td></tr>
+        <tr><th>板载内存</th><td>DDR4 控制器（平台配 16/32 GB）<sup><a class="src" href="#ref-6">[6]</a></sup></td><td>平台形态配 <span class="num">16/32 GB</span> 板载 DDR（按 SKU）<sup><a class="src" href="#ref-7">[7]</a></sup></td><td><span class="num">128 GB</span> LPDDR5X（8533 MT/s，ECC；内存带宽 250 GB/s）+ 512 GB M.2 SSD<sup><a class="src" href="#ref-9">[9]</a></sup><sup><a class="src" href="#ref-10">[10]</a></sup></td></tr>
+        <tr><th>硬件加速域</th><td>网络/存储/安全卸载（DOCA 暴露）</td><td>密码学、压缩、正则等 + 上述全部（官方称 4× 密码学加速）<sup><a class="src" href="#ref-2">[2]</a></sup></td><td>上述全部 + ASTRA 安全架构（SuperNIC 控制面与主机隔离）+ DOCA Memos（KV cache 存储卸载）<sup><a class="src" href="#ref-10">[10]</a></sup><sup><a class="src" href="#ref-12">[12]</a></sup></td></tr>
       </tbody>
     </table>
   </div>
-  <p class="tnote">Intel IPU 路线对照：E2000（Mount Evans）主打云/电信级 200 GbE 卸载，与 Google Cloud 联合开发；路线图后续为 Oak Springs Canyon<sup><a class="src" href="#ref-4">[4]</a></sup><sup><a class="src" href="#ref-5">[5]</a></sup>。两者核数/工艺等细节口径不同，不宜逐项硬比。</p>
+  <p class="tnote">BF4 于 2025-10 发布、2026 年随 Vera Rubin 平台早期上市（官方口径）；上表 BF4 行取用户指南与官方技术博客口径。Intel IPU 路线对照：E2000（Mount Evans，200 GbE，与 Google Cloud 联合开发）之后，E2200（Mount Morgan）在 Intel ARK 列为"2200 系列 IPU 适配器（最高 400GbE）"、TDP 85 W、上市时间 Q1'26；Hot Chips 2025 会议披露其架构为 24× Neoverse N2、TSMC N5、PCIe Gen5 ×32 内置交换、P4 可编程（会议报道口径）<sup><a class="src" href="#ref-4">[4]</a></sup><sup><a class="src" href="#ref-13">[13]</a></sup>。两者核数/工艺等细节口径不同，不宜逐项硬比。</p>
 
   <div class="figure" aria-label="BlueField 类 DPU 概念框图">
     <svg class="dgm" viewBox="0 0 860 380" width="860" role="img" aria-label="DPU 概念框图：外部网络端口经硬件流水线进入一致性 mesh，连接 Arm 核集群、DPA、加密压缩加速器、板载 DDR 与 PCIe 主机接口">
@@ -302,8 +303,8 @@
 <section class="doc-section" id="interconnect">
   <div class="sec-head"><span class="sec-no">06</span><h2>互连</h2></div>
   <ul>
-    <li><strong>对外网络</strong>：QSFP 端口，400 Gb/s 以太网或 NDR 400 Gb/s InfiniBand（BF3）；BF2 为最高 200 Gb/s、双口 10/25/50/100G 灵活配置<sup><a class="src" href="#ref-1">[1]</a></sup><sup><a class="src" href="#ref-6">[6]</a></sup>。</li>
-    <li><strong>对主机</strong>：PCIe Gen5 ×16；BF2 起内置 PCIe 交换，可同时扮演 endpoint 与 root complex 角色（支撑复杂拓扑与带外管理）<sup><a class="src" href="#ref-6">[6]</a></sup>。</li>
+    <li><strong>对外网络</strong>：QSFP 端口，400 Gb/s 以太网或 NDR 400 Gb/s InfiniBand（BF3）；BF4 为 800 Gb/s（双 QSFP112）；BF2 为最高 200 Gb/s、双口 10/25/50/100G 灵活配置<sup><a class="src" href="#ref-1">[1]</a></sup><sup><a class="src" href="#ref-6">[6]</a></sup><sup><a class="src" href="#ref-10">[10]</a></sup>。</li>
+    <li><strong>对主机</strong>：BF3 为 PCIe Gen5 ×16、BF4 为 PCIe Gen6 ×16；BF2 起内置 PCIe 交换，可同时扮演 endpoint 与 root complex 角色（支撑复杂拓扑与带外管理）<sup><a class="src" href="#ref-6">[6]</a></sup><sup><a class="src" href="#ref-10">[10]</a></sup>。</li>
     <li><strong>与 AI 集群的关系</strong>：在 GPU 集群里，DPU/SuperNIC 模式承担后端参数网的 RDMA 卸载与拥塞控制、存储流量隔离——它是 GPU 集群的"服务保障层"，而不是算力补充<sup><a class="src" href="#ref-2">[2]</a></sup>。</li>
   </ul>
 </section>
@@ -322,7 +323,11 @@
     </div>
     <div class="card">
       <h3>Intel IPU 路线</h3>
-      <p>E2000 与 Google Cloud 联合定义，面向超大规模云的软件定义网络与存储卸载；工具链走 Intel 自有栈（与 NVIDIA DOCA 不兼容，类别内生态分裂）<sup><a class="src" href="#ref-4">[4]</a></sup><sup><a class="src" href="#ref-5">[5]</a></sup>。</p>
+      <p>E2000 与 Google Cloud 联合定义，面向超大规模云的软件定义网络与存储卸载；工具链走 Intel 自有栈（与 NVIDIA DOCA 不兼容，类别内生态分裂）。后续 E2200（最高 400GbE）按 Intel ARK 口径于 2026 年 Q1 上市<sup><a class="src" href="#ref-4">[4]</a></sup><sup><a class="src" href="#ref-13">[13]</a></sup>。</p>
+    </div>
+    <div class="card">
+      <h3>BF4 新方向：KV cache 存储层与 ASTRA</h3>
+      <p>2026 年 GTC 公布的 BlueField-4 STX 存储机柜把 DPU 用途扩展到"AI 工厂的内存层级"：DOCA Memos 框架将 KV cache 存储处理卸载到 DPU（官方称推理吞吐最高提升 5×）；ASTRA 安全架构把零信任策略执行面扩展到 ConnectX SuperNIC 控制面，主机（含裸金属）无法触碰网络配置<sup><a class="src" href="#ref-12">[12]</a></sup><sup><a class="src" href="#ref-10">[10]</a></sup>。</p>
     </div>
   </div>
 </section>
@@ -336,7 +341,8 @@
       <tbody>
         <tr><th>公有云/裸金属云</th><td>vSwitch、virtio 数据面、租户隔离</td><td>主机 CPU 回归可售算力；租户间硬件级隔离（官方定位：软件定义硬件加速 IT 基础设施<sup><a class="src" href="#ref-1">[1]</a></sup>）</td></tr>
         <tr><th>零信任安全</th><td>加密、微分段防火墙、深度包检</td><td>策略执行点在主机信任边界之外；BF3 密码学加速 4×（官方口径<sup><a class="src" href="#ref-2">[2]</a></sup>）</td></tr>
-        <tr><th> disaggregated 存储</th><td>NVMe-oF  Initiator/Target、校验压缩</td><td>存储流量与计算流量物理隔离，尾延迟更稳</td></tr>
+        <tr><th>disaggregated 存储</th><td>NVMe-oF Initiator/Target、校验压缩</td><td>存储流量与计算流量物理隔离，尾延迟更稳</td></tr>
+        <tr><th>KV cache 分层（AI 工厂）</th><td>KV cache 存储卸载、检索加速（BF4 STX 机柜 + DOCA Memos）</td><td>长上下文/多轮 agent 服务的"第四层内存"；官方称推理吞吐最高提升 5×<sup><a class="src" href="#ref-12">[12]</a></sup></td></tr>
         <tr><th>AI 集群后端网</th><td>RDMA/集合通信卸载、拥塞控制、遥测</td><td>GPU 训练集群"服务保障"（SuperNIC 用法）<sup><a class="src" href="#ref-2">[2]</a></sup></td></tr>
         <tr><th>5G/电信云</th><td>UPF 数据面加速、时间同步</td><td>线速包处理 + 确定性（官方场景表述<sup><a class="src" href="#ref-2">[2]</a></sup>）</td></tr>
       </tbody>
@@ -369,8 +375,13 @@
       <li id="ref-6">NVIDIA BlueField-2 数据表与用户指南（8× Armv8 A72、一致性 mesh、DDR4、最高 200 Gb/s、双口配置、嵌入式 PCIe 交换 endpoint+root complex、DOCA SDK）：<a href="https://network.nvidia.com/sites/default/files/doc-2020/pb-bluefield-2-dpu.pdf" target="_blank" rel="noopener">BF2 数据表 PDF</a>；<a href="https://networking-docs.nvidia.com/bluefield2vpihw/introduction" target="_blank" rel="noopener">BF2 用户指南</a>。</li>
       <li id="ref-7">NVIDIA BSP 支持平台文档（BF3 平台形态：8 核/16 GB 与 16 核/32 GB 板载 DDR 等 SKU 差异）：<a href="https://networking-docs.nvidia.com/bsp/4.5.6/supported-platforms-and-interoperability" target="_blank" rel="noopener">networking-docs.nvidia.com/bsp</a>。</li>
       <li id="ref-8">NVIDIA DOCA SDK 官方页：<a href="https://developer.nvidia.com/doca-sdk" target="_blank" rel="noopener">developer.nvidia.com/doca-sdk</a>。</li>
+      <li id="ref-9">NVIDIA 技术博客《Inside the NVIDIA Vera Rubin Platform》（BF3/BF4 对比表：800 Gb/s、64× Neoverse V2、6× 计算、250 GB/s 内存带宽、128 GB 容量、128K 主机、20M IOPS）与《NVIDIA Launches BlueField-4》（2025-10-28 发布，2026 年随 Vera Rubin 早期上市）：<a href="https://developer.nvidia.com/blog/inside-the-nvidia-rubin-platform-six-new-chips-one-ai-supercomputer/" target="_blank" rel="noopener">developer.nvidia.com/blog</a>；<a href="https://blogs.nvidia.com/blog/bluefield-4-ai-factory/" target="_blank" rel="noopener">blogs.nvidia.com</a>。</li>
+      <li id="ref-10">NVIDIA BlueField-4 Networking Platform User Guide（Specifications/Introduction：64 Arm Core Neoverse V2、8× LPDDR5X 128 GB @8533 MT/s + ECC、512 GB M.2、PCIe Gen6 ×16、双 QSFP112、以太网 400/200/100G、IB NDR、ASTRA）：<a href="https://networking-docs.nvidia.com/bf4dpu/specifications" target="_blank" rel="noopener">networking-docs.nvidia.com/bf4dpu</a>。</li>
+      <li id="ref-11">NVIDIA 技术博客《BlueField-4 Powers New Scale-In Network Infrastructure for Agentic AI Factories》（2026-08：inline 加速引擎 800 Gb/s、Grace 核运行策略/编排软件）：<a href="https://developer.nvidia.com/blog/nvidia-bluefield-4-powers-new-scale-in-network-infrastructure-for-agentic-ai-factories/" target="_blank" rel="noopener">developer.nvidia.com/blog</a>。</li>
+      <li id="ref-12">NVIDIA 新闻稿《NVIDIA Vera Rubin Opens Agentic AI Frontier》（GTC 2026-03-16：BlueField-4 STX 存储机柜、DOCA Memos KV cache 存储框架"推理吞吐最高提升 5×"、七芯片/五类机柜）：<a href="https://nvidianews.nvidia.com/news/nvidia-vera-rubin-platform" target="_blank" rel="noopener">nvidianews.nvidia.com</a>。</li>
+      <li id="ref-13">Intel ARK：IPU E2200 产品页（2200 系列 IPU 适配器、最高 400GbE、TDP 85 W、上市 Q1'26、状态 Announced）：<a href="https://www.intel.com/content/www/us/en/ark/products/series/246031/intel-infrastructure-processing-unit-e2200.html" target="_blank" rel="noopener">intel.com/ark（E2200）</a>；Hot Chips 2025 会议报道（Mount Morgan：24× Neoverse N2、TSMC N5、PCIe Gen5 ×32、P4）：<a href="https://www.servethehome.com/intel-ipu-e2200-400g-dpu-at-hot-chips-2025/" target="_blank" rel="noopener">servethehome.com</a>（第三方，会议现场口径）。</li>
     </ol>
-    <p style="margin:10px 0 0">卸载模拟器中的核数分配（9/4/16 当量）为教学假设模型，用于表达"负载转移"概念，非任何厂商实测数据；OVS/SPDK/DPDK 协同为社区通行实践描述。</p>
+    <p style="margin:10px 0 0">卸载模拟器中的核数分配（9/4/16 当量）为教学假设模型，用于表达"负载转移"概念，非任何厂商实测数据；OVS/SPDK/DPDK 协同为社区通行实践描述。来源 [9]–[13] 为本轮（访问日期 2026-12-29）补充；其余条目访问日期 2026-12-24。</p>
   </div>
 </section>
 

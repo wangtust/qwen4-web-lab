@@ -1,4 +1,4 @@
-/* 页面过滤逻辑：对比表行组过滤 / 术语表搜索 / 选型页负载切换 */
+/* 页面过滤逻辑：对比表行组过滤 / 术语表搜索 / 选型页负载切换 / 时间线厂商过滤 */
 (function () {
   "use strict";
 
@@ -92,5 +92,22 @@
     /* 默认选中第一个 chip（若存在 on 态则遵循之） */
     var initial = bar.querySelector(".wl-chip.on");
     show(initial ? initial.dataset.wl : panels[0].dataset.wl);
+  })();
+
+  /* ---------- 时间线页：厂商过滤 ---------- */
+  (function initTimeline() {
+    var bar = document.querySelector(".tl-filters");
+    var items = Array.prototype.slice.call(document.querySelectorAll(".tl-item"));
+    if (!bar || !items.length) return;
+    bar.addEventListener("click", function (e) {
+      var btn = e.target.closest(".cmp-filter");
+      if (!btn) return;
+      bar.querySelectorAll(".cmp-filter").forEach(function (b) { b.classList.remove("on"); });
+      btn.classList.add("on");
+      var g = btn.dataset.group;
+      items.forEach(function (it) {
+        it.style.display = (g === "all" || it.dataset.cat === g) ? "" : "none";
+      });
+    });
   })();
 })();
