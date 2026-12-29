@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>系统资源监控</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">⚡</span>
+    <div>
+      <h1>系统资源监控</h1>
+      <p class="sub" id="hostInfo">加载中…</p>
+    </div>
+  </div>
+  <div class="status">
+    <span class="dot" id="statusDot"></span>
+    <span id="statusText">连接中…</span>
+    <span class="clock" id="clock">--:--:--</span>
+  </div>
+</header>
+
+<main>
+  <!-- ======= CPU ======= -->
+  <section class="card" id="cpuCard">
+    <div class="card-head">
+      <h2>CPU 处理器</h2>
+      <div class="kpis">
+        <div class="kpi"><span class="kpi-num" id="cpuPct">--%</span><span class="kpi-label">总占用</span></div>
+        <div class="kpi"><span class="kpi-num" id="cpuLoad">--</span><span class="kpi-label">负载 1/5/15m</span></div>
+        <div class="kpi"><span class="kpi-num" id="cpuFreq">--</span><span class="kpi-label">主频</span></div>
+      </div>
+    </div>
+    <div class="chart-wrap"><canvas id="cpuChart"></canvas></div>
+    <div class="subhead">
+      <span>每核心占用率(<span id="cpuCoreCount">--</span> 核)</span>
+      <span class="legend-inline"><i class="sw lo"></i>低<i class="sw mid"></i>中<i class="sw hi"></i>高</span>
+    </div>
+    <canvas id="cpuHeatmap"></canvas>
+  </section>
+
+  <!-- ======= 内存 ======= -->
+  <section class="card" id="memCard">
+    <div class="card-head">
+      <h2>内存</h2>
+      <div class="kpis">
+        <div class="kpi"><span class="kpi-num" id="memPct">--%</span><span class="kpi-label">占用率</span></div>
+        <div class="kpi"><span class="kpi-num" id="memUsed">--</span><span class="kpi-label">已用 / 总量</span></div>
+        <div class="kpi"><span class="kpi-num" id="memSwap">--</span><span class="kpi-label">Swap</span></div>
+      </div>
+    </div>
+    <div class="mem-body">
+      <div class="donut-wrap">
+        <canvas id="memDonut" width="180" height="180"></canvas>
+        <div class="donut-center">
+          <span class="donut-pct" id="memDonutPct">--%</span>
+          <span class="donut-sub">内存</span>
+        </div>
+      </div>
+      <div class="chart-wrap grow"><canvas id="memChart"></canvas></div>
+    </div>
+  </section>
+
+  <!-- ======= 磁盘 ======= -->
+  <section class="card" id="diskCard">
+    <div class="card-head">
+      <h2>磁盘</h2>
+      <div class="kpis">
+        <div class="kpi"><span class="kpi-num" id="diskPct">--%</span><span class="kpi-label">根分区占用</span></div>
+        <div class="kpi"><span class="kpi-num" id="diskUsed">--</span><span class="kpi-label">根分区已用 / 总量</span></div>
+        <div class="kpi"><span class="kpi-num" id="diskIO">--</span><span class="kpi-label">读 / 写</span></div>
+      </div>
+    </div>
+    <div class="part-list" id="partList"></div>
+    <div class="subhead"><span>I/O 吞吐</span>
+      <span class="legend-inline"><i class="sw" style="background:#34d399"></i>读<i class="sw" style="background:#fbbf24"></i>写</span>
+    </div>
+    <div class="chart-wrap"><canvas id="diskChart"></canvas></div>
+  </section>
+
+  <!-- ======= 网络 ======= -->
+  <section class="card" id="netCard">
+    <div class="card-head">
+      <h2>网络</h2>
+      <div class="kpis">
+        <div class="kpi"><span class="kpi-num" id="netRx">--</span><span class="kpi-label">下行速率</span></div>
+        <div class="kpi"><span class="kpi-num" id="netTx">--</span><span class="kpi-label">上行速率</span></div>
+        <div class="kpi"><span class="kpi-num" id="netTotals">--</span><span class="kpi-label">累计接收 / 发送</span></div>
+      </div>
+    </div>
+    <div class="subhead"><span>实时带宽(字节/秒)</span>
+      <span class="legend-inline"><i class="sw" style="background:#38bdf8"></i>接收<i class="sw" style="background:#f472b6"></i>发送</span>
+    </div>
+    <div class="chart-wrap"><canvas id="netChart"></canvas></div>
+  </section>
+
+  <!-- ======= GPU ======= -->
+  <section class="card" id="gpuCard">
+    <div class="card-head">
+      <h2>GPU 加速卡 <span class="gpu-count" id="gpuCount"></span></h2>
+      <div class="kpis">
+        <div class="kpi"><span class="kpi-num" id="gpuAvgUtil">--%</span><span class="kpi-label">平均利用率</span></div>
+        <div class="kpi"><span class="kpi-num" id="gpuMemTotal">--</span><span class="kpi-label">显存已用 / 总量</span></div>
+        <div class="kpi"><span class="kpi-num" id="gpuMaxTemp">--</span><span class="kpi-label">最高温度</span></div>
+      </div>
+    </div>
+    <p class="gpu-error" id="gpuError" hidden></p>
+    <div class="gpu-grid" id="gpuGrid"></div>
+    <div class="subhead"><span>各卡利用率历史</span>
+      <span class="legend-inline" id="gpuLegend"></span>
+    </div>
+    <div class="chart-wrap"><canvas id="gpuChart"></canvas></div>
+  </section>
+</main>
+
+<footer id="footNote">数据每 2 秒刷新 · CPU/内存/磁盘/网络来自 psutil,GPU 来自 rocm-smi</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

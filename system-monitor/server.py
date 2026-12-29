@@ -1,0 +1,399 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""系统资源监控服务:实时展示 CPU / 内存 / 磁盘 / 网络 / GPU(海光 DCU)使用情况。
+
+GPU 数据通过 rocm-smi(或 hy-smi)采集;其余指标使用 psutil。
+
+用法:
+    python3 server.py [--host 0.0.0.0] [--port 8084] [--interval 2]
+
+依赖: Python 3.8+ 与 psutil(其余均为标准库)。
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import threading
+import time
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+import psutil
+
+ROOT = Path(__file__).resolve().parent
+STATIC_DIR = ROOT / "static"
+
+LOCK = threading.Lock()
+STATE: dict = {}
+
+
+# --------------------------------------------------------------------------
+# GPU(rocm-smi / hy-smi)
+# --------------------------------------------------------------------------
+
+def find_smi() -> str | None:
+    """定位 rocm-smi / hy-smi 可执行文件。"""
+    for cand in ("rocm-smi", "/opt/dtk/bin/rocm-smi", "/opt/hyhal/bin/hy-smi"):
+        found = shutil.which(cand)
+        if found and os.access(found, os.X_OK):
+            return found
+        if Path(cand).is_file() and os.access(cand, os.X_OK):
+            return cand
+    return None
+
+
+SMI = find_smi()
+
+_GPU_NAME_LOCK = threading.Lock()
+_GPU_NAMES: dict[int, str] = {}
+
+
+def _run_smi(args: list[str], timeout: float = 10) -> str:
+    proc = subprocess.run([SMI, *args], capture_output=True, text=True, timeout=timeout)
+    return proc.stdout
+
+
+def _fetch_gpu_names() -> None:
+    """GPU 型号基本不变,启动时取一次即可。"""
+    if not SMI:
+        return
+    try:
+        out = _run_smi(["--showproductname"])
+        # 海光输出 HCU[i],标准 ROCm 输出 GPU[i];"Card Series" 大小写因版本而异
+        pat = re.compile(r"(?:GPU|HCU)\[(\d+)\]\s*:\s*Card\s+Series:\s*(\S+)", re.IGNORECASE)
+        for m in pat.finditer(out):
+            with _GPU_NAME_LOCK:
+                _GPU_NAMES[int(m.group(1))] = m.group(2)
+    except Exception:
+        pass
+
+
+# rocm-smi 默认汇总表,例如:
+# 0       69.0C    248.0W     auto     400.0W     98%        39.2%     Normal
+_TABLE_RE = re.compile(
+    r"^\s*(\d+)\s+([\d.]+)C\s+([\d.]+)W\s+(\S+)\s+([\d.]+)W\s+(\d+)%\s+([\d.]+)%\s+(\S+)\s*$"
+)
+# HCU[0]  : vram Total Memory (MiB): 65520 / vram Total Used Memory (MiB): 64516
+# (标准 ROCm 环境下前缀为 GPU[i],故两者都匹配)
+_MEM_RE = re.compile(r"(?:GPU|HCU)\[(\d+)\]\s*:\s*vram Total (Used )?Memory \(MiB\):\s*(\d+)")
+
+
+def sample_gpu() -> dict:
+    """调用 rocm-smi 采集全部 GPU 状态;失败时优雅降级。"""
+    if not SMI:
+        return {"available": False, "error": "未找到 rocm-smi / hy-smi", "devices": []}
+    try:
+        devices: dict[int, dict] = {}
+        for line in _run_smi([]).splitlines():
+            m = _TABLE_RE.match(line)
+            if not m:
+                continue
+            idx = int(m.group(1))
+            devices[idx] = {
+                "index": idx,
+                "temp": float(m.group(2)),
+                "power": float(m.group(3)),
+                "perf": m.group(4),
+                "power_cap": float(m.group(5)),
+                "mem_percent": float(m.group(6)),
+                "util": float(m.group(7)),
+                "mode": m.group(8),
+            }
+        if not devices:
+            return {"available": False, "error": "无法解析 rocm-smi 输出", "devices": []}
+
+        try:  # 显存绝对值(可选,失败不影响主流程)
+            for line in _run_smi(["--showmeminfo", "vram"]).splitlines():
+                m = _MEM_RE.search(line)
+                if m:
+                    idx = int(m.group(1))
+                    if idx in devices:
+                        if m.group(2):
+                            devices[idx]["mem_used_mib"] = int(m.group(3))
+                        else:
+                            devices[idx]["mem_total_mib"] = int(m.group(3))
+        except Exception:
+            pass
+
+        with _GPU_NAME_LOCK:
+            names = dict(_GPU_NAMES)
+        for idx, dev in devices.items():
+            dev["name"] = names.get(idx, "DCU")
+        return {
+            "available": True,
+            "error": None,
+            "devices": [devices[k] for k in sorted(devices)],
+        }
+    except subprocess.TimeoutExpired:
+        return {"available": False, "error": "rocm-smi 执行超时", "devices": []}
+    except Exception as exc:  # noqa: BLE001
+        return {"available": False, "error": f"GPU 采集失败: {exc}", "devices": []}
+
+
+# --------------------------------------------------------------------------
+# CPU / 内存
+# --------------------------------------------------------------------------
+
+def cpu_model() -> str:
+    try:
+        with open("/proc/cpuinfo", encoding="utf-8", errors="ignore") as fh:
+            for line in fh:
+                if line.lower().startswith("model name"):
+                    return line.split(":", 1)[1].strip()
+    except OSError:
+        pass
+    return "未知 CPU"
+
+
+HOST = {
+    "hostname": os.uname().nodename,
+    "cpu_model": cpu_model(),
+    "cpu_count": psutil.cpu_count(logical=True) or 0,
+    "boot_time": psutil.boot_time(),
+}
+
+
+def build_snapshot(gpu: dict, io: dict, interval: float) -> dict:
+    per_core = psutil.cpu_percent(percpu=True)
+    overall = round(sum(per_core) / len(per_core), 1) if per_core else 0.0
+    try:
+        loadavg = [round(x, 2) for x in os.getloadavg()]
+    except OSError:
+        loadavg = [0.0, 0.0, 0.0]
+    freq = None
+    try:
+        f = psutil.cpu_freq()
+        if f and f.current:
+            freq = {"current": round(f.current, 1)}
+    except Exception:
+        pass
+    vm = psutil.virtual_memory()
+    sw = psutil.swap_memory()
+    return {
+        "ts": time.time(),
+        "interval": interval,
+        "host": {**HOST, "uptime": round(time.time() - HOST["boot_time"])},
+        "cpu": {
+            "percent": overall,
+            "per_core": [round(x, 1) for x in per_core],
+            "loadavg": loadavg,
+            "freq": freq,
+        },
+        "mem": {
+            "total": vm.total,
+            "used": vm.used,
+            "available": vm.available,
+            "percent": vm.percent,
+            "swap_total": sw.total,
+            "swap_used": sw.used,
+            "swap_percent": sw.percent,
+        },
+        "disk": io["disk"],
+        "net": io["net"],
+        "gpu": gpu,
+    }
+
+
+def sampler_loop(interval: float) -> None:
+    global STATE
+    psutil.cpu_percent(percpu=True)  # 预热,让第一次采样就有差值
+    time.sleep(0.5)                  # 让预热稳定,避免首帧 CPU/速率出现假尖峰
+    while True:
+        started = time.time()
+        try:
+            snap = build_snapshot(sample_gpu(), sample_io(), interval)
+            with LOCK:
+                STATE = snap
+        except Exception as exc:  # noqa: BLE001
+            # 单次采样失败不终止线程:保留上一帧数据,下一轮重试
+            print(f"[system-monitor] 采样异常: {exc}", file=sys.stderr)
+        time.sleep(max(0.2, interval - (time.time() - started)))
+
+
+# --------------------------------------------------------------------------
+# 磁盘 / 网络 I/O
+# --------------------------------------------------------------------------
+
+# 只统计物理整盘:排除分区(sda1、nvme0n1p1)、LVM(dm-0)、loop 等,避免重复计数
+_PHYS_DISK_RE = re.compile(r"^(?:sd[a-z]+|hd[a-z]+|vd[a-z]+|xvd[a-z]+|nvme\d+n\d+|mmcblk\d+)$")
+
+_PREV_IO: dict = {"ts": 0.0, "rd": None, "wr": None, "rx": None, "tx": None}
+
+
+def sample_io() -> dict:
+    """采集分区用量、磁盘 I/O 与网络 I/O。
+
+    速率(字节/秒)由相邻两次快照差分得到;首次调用或间隔过短时返回 0。
+    """
+    now = time.time()
+    old = dict(_PREV_IO)
+    dt = now - old["ts"] if old["ts"] else 0.0
+
+    def rate(cur, prev_val):
+        if cur is None or prev_val is None or dt < 0.5:
+            return 0.0
+        return round(max(0, cur - prev_val) / dt, 1)
+
+    # 分区:按容量从大到小取前 4 个
+    partitions: list[dict] = []
+    try:
+        for p in psutil.disk_partitions(all=False):
+            try:
+                u = psutil.disk_usage(p.mountpoint)
+            except OSError:
+                continue
+            if u.total > 0:
+                partitions.append({
+                    "mount": p.mountpoint,
+                    "device": p.device,
+                    "fstype": p.fstype,
+                    "total": u.total,
+                    "used": u.used,
+                    "free": u.free,
+                    "percent": u.percent,
+                })
+    except Exception:
+        pass
+    partitions.sort(key=lambda x: x["total"], reverse=True)
+
+    # 磁盘 I/O:优先汇总物理整盘;找不到时退回系统聚合值
+    rd = wr = None
+    try:
+        counters = psutil.disk_io_counters(perdisk=True) or {}
+        phys = [c for name, c in counters.items() if _PHYS_DISK_RE.match(name)]
+        if phys:
+            rd = sum(c.read_bytes for c in phys)
+            wr = sum(c.write_bytes for c in phys)
+        else:
+            agg = psutil.disk_io_counters()
+            if agg:
+                rd, wr = agg.read_bytes, agg.write_bytes
+    except Exception:
+        pass
+
+    # 网络 I/O
+    net_counters = None
+    try:
+        net_counters = psutil.net_io_counters()
+    except Exception:
+        pass
+
+    _PREV_IO.update(
+        ts=now,
+        rd=rd,
+        wr=wr,
+        rx=net_counters.bytes_recv if net_counters else None,
+        tx=net_counters.bytes_sent if net_counters else None,
+    )
+
+    return {
+        "disk": {
+            "partitions": partitions[:4],
+            "read_bps": rate(rd, old["rd"]),
+            "write_bps": rate(wr, old["wr"]),
+        },
+        "net": {
+            "rx_bps": rate(net_counters.bytes_recv if net_counters else None, old["rx"]),
+            "tx_bps": rate(net_counters.bytes_sent if net_counters else None, old["tx"]),
+            "rx_total": net_counters.bytes_recv if net_counters else 0,
+            "tx_total": net_counters.bytes_sent if net_counters else 0,
+        },
+    }
+
+
+# --------------------------------------------------------------------------
+# HTTP 服务
+# --------------------------------------------------------------------------
+
+class Handler(SimpleHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"  # 启用 keep-alive,降低 2 秒轮询的连接开销
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=str(STATIC_DIR), **kwargs)
+
+    def _api_body(self) -> bytes | None:
+        with LOCK:
+            snap = STATE
+        if not snap:  # 服务尚未完成初始化
+            return None
+        return json.dumps(snap, ensure_ascii=False).encode("utf-8")
+
+    def do_GET(self):
+        if self.path.split("?", 1)[0] == "/api/stats":
+            body = self._api_body()
+            if body is None:
+                self.send_error(503, "服务启动中")
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        super().do_GET()
+
+    def do_HEAD(self):
+        if self.path.split("?", 1)[0] == "/api/stats":
+            body = self._api_body()
+            self.send_response(200 if body is not None else 503)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)) if body is not None else "0")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            return
+        super().do_HEAD()
+
+    def log_message(self, fmt, *args):  # 静默访问日志
+        pass
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="系统资源监控(CPU/内存/磁盘/网络/GPU)")
+    parser.add_argument("--host", default="0.0.0.0")
+    parser.add_argument("--port", type=int, default=8084)
+    parser.add_argument("--interval", type=float, default=2.0, help="采样间隔(秒)")
+    args = parser.parse_args()
+    args.interval = max(0.5, args.interval)
+
+    global STATE
+    STATE = build_snapshot(
+        {"available": False, "error": "采集中…", "devices": []},
+        sample_io(),
+        args.interval,
+    )
+
+    try:
+        server = ThreadingHTTPServer((args.host, args.port), Handler)
+    except OSError as exc:
+        print(f"[system-monitor] 无法监听 {args.host}:{args.port}: {exc}", file=sys.stderr)
+        raise SystemExit(1)
+
+    threading.Thread(target=_fetch_gpu_names, daemon=True).start()
+    threading.Thread(target=sampler_loop, args=(args.interval,), daemon=True).start()
+
+    def _stop(_signum, _frame):
+        raise KeyboardInterrupt
+
+    signal.signal(signal.SIGTERM, _stop)
+
+    print(f"[system-monitor] 监听 http://{args.host}:{args.port}  (采样间隔 {args.interval}s)")
+    if args.host == "0.0.0.0":
+        print("[system-monitor] 提示: 已监听所有网卡,局域网内可见系统信息;"
+              " 如需仅本机访问请加 --host 127.0.0.1")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print("\n[system-monitor] 已停止")
+    finally:
+        server.server_close()
+
+
+if __name__ == "__main__":
+    main()

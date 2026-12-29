@@ -1,0 +1,223 @@
+:root {
+  --bg: #0b1020;
+  --card: #121a30;
+  --card-2: #0e1526;
+  --border: #223052;
+  --text: #e6ecf7;
+  --muted: #8fa0c0;
+  --accent: #38bdf8;
+  --good: #34d399;
+  --warn: #fbbf24;
+  --bad: #f87171;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; }
+
+body {
+  background: radial-gradient(1200px 600px at 80% -10%, #16224a 0%, var(--bg) 55%);
+  color: var(--text);
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- 顶栏 ---------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(10, 15, 32, 0.6);
+  backdrop-filter: blur(6px);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.brand { display: flex; align-items: center; gap: 12px; }
+.logo {
+  font-size: 26px;
+  width: 46px; height: 46px;
+  display: grid; place-items: center;
+  background: linear-gradient(135deg, #1d4ed8, #0ea5e9);
+  border-radius: 12px;
+  box-shadow: 0 4px 18px rgba(14, 165, 233, 0.35);
+}
+.brand h1 { font-size: 18px; font-weight: 600; letter-spacing: 0.5px; }
+.brand .sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+
+.status { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+.dot {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--muted);
+  transition: background 0.3s;
+}
+.dot.ok { background: var(--good); box-shadow: 0 0 8px var(--good); }
+.dot.err { background: var(--bad); box-shadow: 0 0 8px var(--bad); }
+.clock { font-variant-numeric: tabular-nums; margin-left: 10px; color: var(--text); }
+
+/* ---------- 主体 ---------- */
+main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  padding: 20px 24px;
+  max-width: 1500px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+#gpuCard { grid-column: 1 / -1; }
+
+@media (max-width: 980px) {
+  main { grid-template-columns: 1fr; }
+}
+
+.card {
+  background: linear-gradient(180deg, var(--card) 0%, var(--card-2) 100%);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px 20px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.card-head h2 { font-size: 16px; font-weight: 600; }
+
+.kpis { display: flex; gap: 22px; flex-wrap: wrap; }
+.kpi { display: flex; flex-direction: column; align-items: flex-end; }
+.kpi-num {
+  font-size: 20px; font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+.kpi-label { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+/* ---------- 图表 ---------- */
+.chart-wrap { position: relative; width: 100%; height: 160px; }
+.chart-wrap.grow { flex: 1; height: auto; min-height: 160px; }
+.chart-wrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.subhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 12px;
+  margin: 14px 0 8px;
+}
+.legend-inline { display: inline-flex; align-items: center; gap: 6px; }
+.legend-inline .sw {
+  display: inline-block; width: 10px; height: 10px;
+  border-radius: 3px; margin-left: 8px;
+}
+.sw.lo { background: #1e3a5f; }
+.sw.mid { background: var(--warn); }
+.sw.hi { background: var(--bad); }
+
+#cpuHeatmap { width: 100%; height: 130px; display: block; }
+
+/* ---------- 内存 ---------- */
+.mem-body { display: flex; align-items: center; gap: 20px; }
+.donut-wrap { position: relative; width: 180px; height: 180px; flex: none; }
+.donut-center {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+}
+.donut-pct { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.donut-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+/* ---------- 磁盘 / 网络 ---------- */
+.part-list { display: flex; flex-direction: column; gap: 8px; }
+.part-row { display: flex; align-items: center; gap: 10px; font-size: 12px; }
+.part-mount {
+  width: 96px; flex: none;
+  color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.part-row .val {
+  width: 178px; text-align: right; flex: none;
+  font-variant-numeric: tabular-nums; color: var(--text);
+}
+
+/* ---------- GPU ---------- */
+.gpu-count { font-size: 12px; color: var(--muted); font-weight: 400; margin-left: 6px; }
+.gpu-error {
+  color: var(--warn);
+  background: rgba(251, 191, 36, 0.08);
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  font-size: 13px;
+}
+
+.gpu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+}
+
+.gpu-item {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.gpu-item .gpu-title {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 8px;
+}
+.gpu-item .gpu-name { font-weight: 600; font-size: 13px; }
+.gpu-item .gpu-model { font-size: 11px; color: var(--muted); }
+
+.gpu-bar-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 12px; }
+.gpu-bar-row .lbl { width: 34px; color: var(--muted); flex: none; }
+.gpu-bar {
+  flex: 1; height: 8px; border-radius: 4px;
+  background: rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+.gpu-bar > i {
+  display: block; height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+  transition: width 0.6s ease;
+}
+.gpu-bar > i.temp { background: linear-gradient(90deg, #34d399, #fbbf24, #f87171); }
+.gpu-bar-row .val {
+  width: 62px; text-align: right; flex: none;
+  font-variant-numeric: tabular-nums; color: var(--text);
+}
+
+.gpu-meta {
+  display: flex; gap: 12px; flex-wrap: wrap;
+  font-size: 11px; color: var(--muted);
+  margin-top: 8px;
+  border-top: 1px dashed var(--border);
+  padding-top: 8px;
+}
+
+/* ---------- 页脚 ---------- */
+footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 14px;
+  border-top: 1px solid var(--border);
+}
