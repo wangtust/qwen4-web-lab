@@ -62,7 +62,18 @@ SEMI.srcShort = {
   "wiki-3dvcache": "Wiki·3D V-Cache", "wiki-apple-silicon": "Wiki·Apple silicon", "intel-glass-2023": "Intel·玻璃基板",
   "mittr-glass": "MIT TR·玻璃基板", "tomshardware-glass": "Tom's HW·玻璃基板", "trendforce-glass": "TrendForce·玻璃基板",
   "semi-gcs": "SEMI·玻璃芯基板", "yole-ap2025": "Yole·封装市场 2025", "yole-ap2026": "Yole·封装市场 2026",
-  "yole-eenews": "EE News·Yole 封装", "hardware-co": "hardware.co·封装统计"
+  "yole-eenews": "EE News·Yole 封装", "hardware-co": "hardware.co·封装统计",
+  "tsmc-a16-pr": "台积电 A16 公布", "tsmc-a16-vlsi26": "台积电 A16·VLSI26", "tsmc-agm2026": "台积电 2026 股东会",
+  "bis-dec2024-pr": "BIS·2024-12", "fr-dec2024": "联邦公报·2024-12", "reuters-dec2024": "路透·12·2 管制", "crs-export-ctrl": "CRS·出口管制",
+  "jedec-hbm4": "JEDEC·HBM4 标准",
+  "intel-18a-pr": "Intel 18A 公布", "intel-18a-brief": "Intel 18A 资料", "reuters-18a": "路透·18A", "tomshardware-18a": "Tom's HW·18A", "trendforce-a16": "TrendForce·A16",
+  "yonhap-exynos2600": "韩联社·Exynos 2600", "samsung-s26-pr": "三星·Galaxy S26", "samsung-exynos2600": "三星·Exynos 2600 页",
+  "samsung-hbm4-pr": "三星·HBM4", "micron-hbm4-pr": "美光·HBM4", "skhynix-hbm4e-pr": "SK hynix·HBM4E", "skhynix-q326": "SK hynix·2026Q3 财报",
+  "reuters-huawei-massprod": "路透·910C 量产计划", "reuters-huawei-910c": "路透·910C 出货", "reuters-huawei-200k": "路透·昇腾产能证词", "reuters-huawei-roadmap": "路透·昇腾路线图",
+  "xinhua-ascend910": "新华社·昇腾 910", "cnbc-ascend": "CNBC·昇腾公布",
+  "reuters-mate60-launch": "路透·Mate 60 上市", "reuters-mate60-teardown": "路透·Mate 60 拆解", "techinsights-9000s": "TechInsights·9000S", "caixin-mate60": "财新·Mate 60",
+  "wiki-huawei": "Wiki·华为", "wiki-hisilicon": "Wiki·海思", "heraldcorp-hisilicon": "韩媒·海思",
+  "wsts-fc": "WSTS·预测"
 };
 
 SEMI.srcLabel = function (id) { return SEMI.srcShort[id] || id; };

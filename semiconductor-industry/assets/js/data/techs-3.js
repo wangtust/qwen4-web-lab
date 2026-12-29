@@ -7,7 +7,8 @@ T3.push({ id: "node", name: "FinFET 与 GAA", en: "FinFET & Gate-All-Around",
 lede: "当平面晶体管关不住电流,产业把晶体管「立了起来」:FinFET 把摩尔定律续到 5nm,GAA 完成对沟道的全包围。",
 principle: [
 "FinFET:沟道做成竖立的「鳍」,栅极三面包裹(tri-gate),静电控制大幅增强、漏电显著下降。结构思想来自 UC Berkeley 胡正明团队(1999 年提出并命名 FinFET);Intel 以 Tri-Gate 之名于 2011 年率先高量产(22nm),是业界首个三维晶体管量产工艺。",
-"GAA/ nanosheet:栅极四面包裹沟道(纳米片/纳米线),控制力更完备,且可用片宽独立调节阈值电压。三星 3GAP 于 2022-06-30 全球首发初期生产;台积电 N2(首代 nanosheet)2025 年量产;Intel RibbonFET 等跟进——晶体管架构完成从 FinFET 到 GAA 的代际切换。",
+"GAA/ nanosheet:栅极四面包裹沟道(纳米片/纳米线),控制力更完备,且可用片宽独立调节阈值电压。三星 3GAP 于 2022-06-30 全球首发初期生产;台积电 N2(首代 nanosheet)2025 年量产;Intel RibbonFET 等跟进——晶体管架构完成从 FinFET 到 GAA 的代际切换。2025–2026 年三大厂 GAA 工艺相继进入高量产并落地产品:台积电 N2(2025 年四季度,官方口径)、Intel 18A RibbonFET(Panther Lake 首发,2025-10 公告)、三星 2nm GAA(Exynos 2600,自称「业界首款 2nm GAA 量产」,2026 年 Galaxy S26 部分市场)。「首个 2nm」归属随口径而异。",
+"同代还有背面供电(backside power delivery)入场:Intel PowerVia 与 TSMC Super Power Rail(SPR,背面直接互连)把供电网络移到晶圆背面、正面金属留给信号,成为与晶体管架构并行的新竞争轴(18A 首次将 RibbonFET+PowerVia 同时带入高量产;A16 目标 2026 年投产)。",
 "注意：「3nm/2nm」等节点名是商业命名,早已不对应任何单一物理尺寸(栅长/金属间距);先进程度须看晶体管类型、间距、SRAM 密度与良率成本的综合。" ],
 bottleneck: [
 "FinFET 极限：5nm 以下鳍的宽高比、寄生电阻与变异性恶化;鳍数量与间距的设计规则趋硬。",
@@ -18,9 +19,12 @@ milestones: [
 { y: "2011", t: "Intel 22nm Tri-Gate 率先高量产", ty: "mas" },
 { y: "2019", t: "中芯国际 14nm FinFET 宣布量产", ty: "mas" },
 { y: "2022", t: "三星 3nm GAA(3GAP)全球首发初期生产", ty: "mas" },
-{ y: "2025", t: "台积电 N2(首代 nanosheet GAA)量产", ty: "mas" } ],
+{ y: "2024", t: "TSMC 公布 A16:背面供电(SPR)进入路线图", ty: "oth" },
+{ y: "2025", t: "台积电 N2(首代 nanosheet GAA)量产", ty: "mas" },
+{ y: "2025", t: "Intel 18A(RibbonFET+PowerVia)进入高量产,Panther Lake 首发", ty: "mas" },
+{ y: "2025", t: "三星宣布 2nm GAA 量产(Exynos 2600,公告口径)", ty: "mas" } ],
 companies: ["intel", "tsmc", "samsung", "smic", "globalfoundries"],
-src: ["wiki-finfet", "ieee-spectrum-finfet", "shmj-finfet", "intel-22nm", "ecommercetimes-trigate", "wiki-smic", "samsung-gaa", "tsmc-tech-2nm"] });
+src: ["wiki-finfet", "ieee-spectrum-finfet", "shmj-finfet", "intel-22nm", "ecommercetimes-trigate", "wiki-smic", "samsung-gaa", "tsmc-tech-2nm", "tsmc-a16-pr", "intel-18a-brief", "yonhap-exynos2600"] });
 
 T3.push({ id: "chiplet", name: "Chiplet(小芯片)", en: "Chiplet / Die-to-Die",
 lede: "把芯片当乐高搭：大 SoC 拆成多个已知合格小裸片,用高密度互连拼装——良率、成本与制程混搭曲线被重写。",

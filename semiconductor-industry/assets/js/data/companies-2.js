@@ -33,11 +33,11 @@ src: ["wiki-tel", "amt-tel-2013"] });
 C2.push({ id: "smic", cn: "中芯国际", en: "Semiconductor Manufacturing International Corporation (SMIC)", founded: "2000-04-03", hq: "中国上海", region: "中国大陆", models: ["Foundry"],
 tagline: "中国大陆代工龙头：从技术追赶到设备受限下的自主路线,产业地缘重构的样本。",
 story: ["2000-04-03 由张汝京(Richard Chang)在上海创立,目标建设世界级晶圆代工厂;创立初期与 TSMC 发生商业机密诉讼(后和解,公开记录口径),工艺覆盖约 350nm–7nm(Wikipedia 引述口径)。",
-"2010 年代中期实现 28nm 量产(业界回顾多记为 2015 年前后;SMIC 未公开披露该节点量产日期),2019-11-14 宣布 14nm FinFET 量产;2020-12-18 被列入美国实体清单后,先进设备获取受限;据 Wikipedia 引述多方报道,2021 年起以 DUV 浸没式+自对齐四重曝光(SAQP,TechInsights 评估)出货 7nm 级(N+2)芯片;2023-09-06 华为 Mate 60 搭载的 Kirin 9000S 被认定为采用该工艺,成为出口管制时代中国大陆成熟制程+多重曝光路线的标志性事件。"],
+"2010 年代中期实现 28nm 量产(业界回顾多记为 2015 年前后;SMIC 未公开披露该节点量产日期),2019-11-14 宣布 14nm FinFET 量产;2020-12-18 被列入美国实体清单后,先进设备获取受限;据 Wikipedia 引述多方报道,2021 年起以 DUV 浸没式+自对齐四重曝光(SAQP,TechInsights 评估)出货 7nm 级(N+2)芯片;2023 年 8 月末 Mate 60 Pro「未发先售」,搭载的 Kirin 9000S 经 TechInsights 拆解认定为采用该工艺(107mm² 裸片、无 EUV),成为出口管制时代中国大陆成熟制程+多重曝光路线的标志性事件;据路透报道,其 N+2 亦用于华为昇腾 910C(良率受消息人士口径约束)。"],
 turns: [ { y: "2000", t: "张汝京创立,对标先进代工" }, { y: "2019", t: "14nm FinFET 宣布量产" }, { y: "2020", t: "列入实体清单" }, { y: "2021–23", t: "N+2 出货;Kirin 9000S 落地终端" } ],
 products: ["晶圆代工服务(成熟至先进制程)", "特色工艺(显示驱动、CIS、模拟等)"],
 impact: "在中国大陆晶圆制造中产能与技术节点领先;其受管制状态使其成为出口管制有效性与「去美化产线」进展的核心观察样本。",
-src: ["wiki-smic", "smic-entity"] });
+src: ["wiki-smic", "smic-entity", "techinsights-9000s", "reuters-huawei-910c"] });
 
 C2.push({ id: "globalfoundries", cn: "格罗方德", en: "GlobalFoundries", founded: "2009-03-02", hq: "美国纽约州 Malta", region: "美国", models: ["Foundry"],
 tagline: "AMD 制造部门的「裂解」产物：曾激进追赶最先进制程,现聚焦差异化特色工艺。",

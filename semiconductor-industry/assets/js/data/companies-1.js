@@ -42,11 +42,11 @@ src: ["wiki-ibm", "nature-dram"] });
 C.push({ id: "intel", cn: "英特尔", en: "Intel", founded: "1968-07-18", hq: "美国加州圣克拉拉", region: "美国", models: ["IDM"],
 tagline: "微处理器与 x86 生态的开创者;「摩尔定律」同名公司,长期扮演制程引领者。",
 story: ["1968-07-18 由 Noyce 与 Moore 在投资人 Arthur Rock 支持下创立。1970 年推出首款商业成功 DRAM(1103);1971 年 4004 开创微处理器;1978 年 8086 确立 x86 谱系;1985 年的 386、1993 年的 Pentium 连续定义 PC 算力。",
-"1980 年代中期日本存储竞争后,Intel 逐步退出商用 DRAM、聚焦微处理器(行业通说口径)。2011 年以 22nm Tri-Gate 率先量产三维晶体管;2021 年 CEO Pat Gelsinger 提出「IDM 2.0」,重建先进制程节奏并进军代工服务;当前处于制程追赶与 AI PC/数据中心并行的战略调整期。"],
-turns: [ { y: "1968", t: "Noyce/Moore 创立 Intel" }, { y: "1971", t: "4004:首款商用微处理器" }, { y: "1978", t: "8086:x86 架构开端" }, { y: "2011", t: "22nm Tri-Gate(FinFET)率先量产" }, { y: "2014/2018", t: "EMIB 宣布 / Foveros 宣布:封装线(桥式 2.5D 与逻辑 3D)" }, { y: "2021", t: "IDM 2.0:制造复兴与代工开放" } ],
+"1980 年代中期日本存储竞争后,Intel 逐步退出商用 DRAM、聚焦微处理器(行业通说口径)。2011 年以 22nm Tri-Gate 率先量产三维晶体管;2021 年 CEO Pat Gelsinger 提出「IDM 2.0」,重建先进制程节奏并进军代工服务;2025 年公布 18A——首次同时把 RibbonFET(GAA)与 PowerVia(背面供电)两项技术带入高量产的工艺——进入高量产,Panther Lake 首发(2025-10-09 公告已处于生产、亚利桑那 Fab 52 年内爬坡高量产),当前处于制程追赶与 AI PC/数据中心并行的战略调整期。"],
+turns: [ { y: "1968", t: "Noyce/Moore 创立 Intel" }, { y: "1971", t: "4004:首款商用微处理器" }, { y: "1978", t: "8086:x86 架构开端" }, { y: "2011", t: "22nm Tri-Gate(FinFET)率先量产" }, { y: "2014/2018", t: "EMIB 宣布 / Foveros 宣布:封装线(桥式 2.5D 与逻辑 3D)" }, { y: "2021", t: "IDM 2.0:制造复兴与代工开放" }, { y: "2025", t: "18A 高量产:Panther Lake 首发(RibbonFET+PowerVia)" } ],
 products: ["4004/8086/x86", "Pentium/Core", "DRAM(历史)", "NOR Flash(历史)", "代工服务(Intel Foundry)"],
 impact: "定义了「微处理器+PC」时代的技术节奏;摩尔定律与其制程路线图长期是行业预期锚。",
-src: ["wiki-intel", "intel-timeline-1103", "intel-4004-facts", "intel-chips-timeline", "intel-22nm", "ecommercetimes-trigate"] });
+src: ["wiki-intel", "intel-timeline-1103", "intel-4004-facts", "intel-chips-timeline", "intel-22nm", "ecommercetimes-trigate", "intel-18a-pr", "intel-18a-brief"] });
 
 C.push({ id: "amd", cn: "超微", en: "Advanced Micro Devices (AMD)", founded: "1969-05-01", hq: "美国加州圣克拉拉", region: "美国", models: ["Fabless(现)", "IDM(历史)"],
 tagline: "从「第二供应商」到 x86 双雄：以 Zen/chiplet 与苏姿丰完成对 Intel 的罕见逆袭。",
@@ -60,38 +60,38 @@ src: ["wiki-amd", "wiki-gf", "wiki-zen"] });
 C.push({ id: "tsmc", cn: "台积电", en: "Taiwan Semiconductor Manufacturing Company", founded: "1987-02-21", hq: "中国台北 新竹", region: "中国台北", models: ["Foundry"],
 tagline: "全球最大纯晶圆代工：以「专用代工」模式把芯片设计与制造解耦,支撑全行业的制程演进。",
 story: ["1985 年张忠谋受命主持 ITRI,1987-02-21 创立台积电(ITRI 与飞利浦等出资),开创「专用集成电路代工」:只制造、不与客户竞争,以制程良率与服务立厂,重塑产业分工(官方自述为全球首家专用 IC 代工企业;联电 1980 年更早实践代工)。",
-"此后以约每两年一代的节奏推进制程(2010 年代末 7nm 量产、2019 年 N7+ 成为首个 EUV 量产工艺、2020 年代 5/3nm 领先),并把先进封装(CoWoS 2012、InFO 2016、SoIC)发展为 AI 芯片的关键基础设施;作为 NVIDIA、AMD、Apple、Broadcom 等几乎所有 AI/高性能芯片的制造方,处于全球供应链的枢纽位置。"],
-turns: [ { y: "1987", t: "张忠谋创立,专用代工模式定型" }, { y: "2012", t: "CoWoS 2.5D 封装平台推出" }, { y: "2016", t: "InFO 扇出封装量产(Apple A10 首用)" }, { y: "2019", t: "N7+:业界首个 EUV 量产工艺" }, { y: "2025", t: "N2(2nm GAA)量产" } ],
+"此后以约每两年一代的节奏推进制程(2010 年代末 7nm 量产、2019 年 N7+ 成为首个 EUV 量产工艺、2020 年代 5/3nm 领先),并把先进封装(CoWoS 2012、InFO 2016、SoIC)发展为 AI 芯片的关键基础设施;作为 NVIDIA、AMD、Apple、Broadcom 等几乎所有 AI/高性能芯片的制造方,处于全球供应链的枢纽位置。2024 年公布 A16(Super Power Rail 背面供电,目标 2026 年投产)等路线图技术,把制程竞争延伸到「晶圆背面」。"],
+turns: [ { y: "1987", t: "张忠谋创立,专用代工模式定型" }, { y: "2012", t: "CoWoS 2.5D 封装平台推出" }, { y: "2016", t: "InFO 扇出封装量产(Apple A10 首用)" }, { y: "2019", t: "N7+:业界首个 EUV 量产工艺" }, { y: "2024", t: "A16 公布:背面供电(SPR)进入路线图" }, { y: "2025", t: "N2(2nm GAA)量产" } ],
 products: ["先进逻辑工艺节点", "CoWoS/InFO/SoIC 封装", "2.5D/3D 集成服务"],
 impact: "把「制造」变成可独立定价与竞赛的专业环节,使芯片设计民主化,同时自身成为地缘科技格局的中心节点。",
-src: ["tsmc-ar2011", "tsmc-foundry-about", "ieee-spectrum-chang", "tsmc-cowos", "tsmc-ar2016", "tsmc-tech-7nm", "tsmc-tech-2nm"] });
+src: ["tsmc-ar2011", "tsmc-foundry-about", "ieee-spectrum-chang", "tsmc-cowos", "tsmc-ar2016", "tsmc-tech-7nm", "tsmc-tech-2nm", "tsmc-a16-pr"] });
 
 C.push({ id: "samsung", cn: "三星(半导体)", en: "Samsung Electronics / Samsung Semiconductor", founded: "集团 1938-03-01 / 电子 1969-01-13 / 半导体 1974 进入", hq: "韩国 水原", region: "韩国", models: ["IDM"],
 tagline: "从贸易公司到全球存储之王：以逆周期扩张与 3nm GAA 冒险确立第二极。",
 story: ["三星 1938 年由李秉喆创立于大邱(起家于贸易),1969-01-13 成立三星电子(Samsung Electric Industries);1974 年通过收购进入半导体(官方历史口径),早期以记忆体代工与消费电子协同。",
-"1983 年开发 64K DRAM,1992 年推出全球首款 64Mb DRAM 并成为 DRAM 份额第一;以「逆周期投资」穿越存储价格周期,长期居 DRAM/NAND 出货前列;2013 年商用 3D V-NAND 开启 NAND 堆叠时代,2016 年商用 HBM2;逻辑方面作为 Foundry 挑战者持续追赶,2022-06-30 全球首发 3nm GAA(3GAP)初期生产。"],
-turns: [ { y: "1938/1969", t: "三星创立/三星电子成立" }, { y: "1974", t: "进入半导体(收购)" }, { y: "1983", t: "开发 64K DRAM" }, { y: "1992", t: "全球首款 64Mb DRAM;DRAM 份额第一" }, { y: "2013", t: "3D V-NAND 商用" }, { y: "2022", t: "全球首发 3nm GAA 初期生产" }, { y: "2024", t: "12 层 HBM3E:改良 TC-NCF、层间距 7µm(媒体口径)" } ],
+"1983 年开发 64K DRAM,1992 年推出全球首款 64Mb DRAM 并成为 DRAM 份额第一;以「逆周期投资」穿越存储价格周期,长期居 DRAM/NAND 出货前列;2013 年商用 3D V-NAND 开启 NAND 堆叠时代,2016 年商用 HBM2;逻辑方面作为 Foundry 挑战者持续追赶,2022-06-30 全球首发 3nm GAA(3GAP)初期生产。2025-12 公布 Exynos 2600(自称「业界首款 2nm GAA 量产」),于 2026 年 Galaxy S26 部分市场落地;2026-02 宣布 HBM4 量产出货(「业界首套商用 HBM4」公告口径,1c DRAM+4nm 逻辑基座裸片)。"],
+turns: [ { y: "1938/1969", t: "三星创立/三星电子成立" }, { y: "1974", t: "进入半导体(收购)" }, { y: "1983", t: "开发 64K DRAM" }, { y: "1992", t: "全球首款 64Mb DRAM;DRAM 份额第一" }, { y: "2013", t: "3D V-NAND 商用" }, { y: "2022", t: "全球首发 3nm GAA 初期生产" }, { y: "2024", t: "12 层 HBM3E:改良 TC-NCF、层间距 7µm(媒体口径)" }, { y: "2026", t: "HBM4 量产出货(2 月公告);2nm GAA 落地 Exynos 2600" } ],
 products: ["DRAM", "NAND/V-NAND", "HBM", "Exynos SoC", "代工服务", "显示面板"],
 impact: "以财阀资本+逆周期打法改变存储市场格局;其代工与 GAA 尝试是全球制程竞赛的第二引擎。",
-src: ["samsung-semi-history", "samsung-gaa", "wiki-samsung"] });
+src: ["samsung-semi-history", "samsung-gaa", "wiki-samsung", "samsung-hbm4-pr", "yonhap-exynos2600", "samsung-exynos2600"] });
 
 C.push({ id: "skhynix", cn: "SK 海力士", en: "SK hynix", founded: "1983-02-24(现代电子)", hq: "韩国 利川/首尔", region: "韩国", models: ["IDM"],
 tagline: "从破产边缘到 AI 存储中枢：HBM 头号供应商,推动堆叠存储与高带宽时代。",
 story: ["1983-02-24 以 Hyundai Electronics Industries 创立(现代集团;创始人郑周永以「半导体是工业大米」的定位推动);1999 年并购 LG Semicon,2001 年更名 Hynix,2012 年并入 SK 集团,完成从财债危机到集团化重生的转变。",
-"以 HBM 路线确立差异化领导地位：2019 年量产全球首个 128 层 4D NAND;2020 年推出全球首款 DDR5 并宣布收购 Intel NAND 业务(Solidigm);2024-09 量产全球首个 12 层 HBM3E、2024-11 量产全球首个 321 层 NAND;2025 年供应全球首个 12 层 HBM4 样品、9 月完成 HBM4 开发并建立量产体制,且率先导入 High-NA EUV 量产。作为 NVIDIA 数据中心 GPU 的核心 HBM 供应商,处于 AI 供应链要害。"],
-turns: [ { y: "1983", t: "现代电子成立" }, { y: "1999/2001", t: "并购 LG Semicon/更名 Hynix" }, { y: "2012", t: "并入 SK 集团" }, { y: "2020", t: "首款 DDR5;宣布收购 Intel NAND 业务" }, { y: "2019", t: "MR-MUF 用于 HBM2E(堆叠工艺路线分化)" }, { y: "2024", t: "12 层 HBM3E 与 321 层 NAND 量产" }, { y: "2025", t: "HBM4 样品→量产体制;High-NA EUV 导入" } ],
-products: ["DRAM", "NAND/4D NAND", "HBM(HBM2E→HBM3E→HBM4)", "企业级 SSD(Solidigm)"],
+"以 HBM 路线确立差异化领导地位：2019 年量产全球首个 128 层 4D NAND;2020 年推出全球首款 DDR5 并宣布收购 Intel NAND 业务(Solidigm);2024-09 量产全球首个 12 层 HBM3E、2024-11 量产全球首个 321 层 NAND;2025 年供应全球首个 12 层 HBM4 样品、9 月完成 HBM4 开发并建立量产体制,且率先导入 High-NA EUV 量产。2026 年 HBM4 于 Q2 开始量产出货(Q3 财报预计 Q4 出货与营收超过 HBM3E、成为主流产品),12 月宣布完成 HBM4E 开发并启动量产(8 层 32GB、12nm 基座裸片)。作为 NVIDIA 数据中心 GPU 的核心 HBM 供应商,处于 AI 供应链要害。"],
+turns: [ { y: "1983", t: "现代电子成立" }, { y: "1999/2001", t: "并购 LG Semicon/更名 Hynix" }, { y: "2012", t: "并入 SK 集团" }, { y: "2020", t: "首款 DDR5;宣布收购 Intel NAND 业务" }, { y: "2019", t: "MR-MUF 用于 HBM2E(堆叠工艺路线分化)" }, { y: "2024", t: "12 层 HBM3E 与 321 层 NAND 量产" }, { y: "2025", t: "HBM4 样品→量产体制;High-NA EUV 导入" }, { y: "2026", t: "HBM4 量产出货(Q2);HBM4E 量产(12 月)" } ],
+products: ["DRAM", "NAND/4D NAND", "HBM(HBM2E→HBM3E→HBM4→HBM4E)", "企业级 SSD(Solidigm)"],
 impact: "在存储三寡头中以 HBM 先发确立 AI 时代卡位,把「带宽」变为存储竞争的主维度。",
-src: ["skhynix-history", "skhynix-news-101", "wiki-skhynix"] });
+src: ["skhynix-history", "skhynix-news-101", "wiki-skhynix", "skhynix-q326", "skhynix-hbm4e-pr"] });
 
 C.push({ id: "micron", cn: "美光", en: "Micron Technology", founded: "1978-10-05", hq: "美国爱达荷州博伊西", region: "美国", models: ["IDM"],
 tagline: "美国最后的全整合存储制造大厂：从四人设计事务所到全球 DRAM/NAND 巨头。",
 story: ["1978-10-05 由 Ward Parkinson、Joe Parkinson、Dennis Wilson、Doug Pitman 四人在博伊西一间牙科诊所地下室创立,起点为半导体设计顾问;1979 年设计出当时最小 64K DRAM,1984 年首座晶圆厂破土并推出最小 256K DRAM,1987 年达 1Mb DRAM。",
-"作为美国少数幸存的全整合内存制造商(IDM),美光在 DRAM/NAND 上长期位居全球前列;经历多次行业整合(含对 Intel 合作/收购安排的调整),在 AI 时代推进 HBM3E 等高端产品开发并进入主流客户供应链(行业报道口径),承担美国存储制造回归的政策角色。"],
-turns: [ { y: "1978", t: "四人于博伊西创立" }, { y: "1979", t: "设计当时最小 64K DRAM" }, { y: "1984", t: "首座晶圆厂破土;256K DRAM" }, { y: "2020s", t: "HBM3E 等进入 AI 供应链(行业报道口径)" } ],
+"作为美国少数幸存的全整合内存制造商(IDM),美光在 DRAM/NAND 上长期位居全球前列;经历多次行业整合(含对 Intel 合作/收购安排的调整),在 AI 时代推进 HBM3E 等高端产品开发并进入主流客户供应链(行业报道口径),承担美国存储制造回归的政策角色。2026 年 HBM4(36GB 12 层)进入高量产出货,面向 NVIDIA Vera Rubin 平台(新闻稿口径)。"],
+turns: [ { y: "1978", t: "四人于博伊西创立" }, { y: "1979", t: "设计当时最小 64K DRAM" }, { y: "1984", t: "首座晶圆厂破土;256K DRAM" }, { y: "2020s", t: "HBM3E 等进入 AI 供应链(行业报道口径)" }, { y: "2026", t: "HBM4 高量产出货(面向 NVIDIA Vera Rubin,新闻稿口径)" } ],
 products: ["DRAM", "NAND", "Crucial 品牌", "HBM(新一代)"],
 impact: "在美国产业空心化背景下保住了本土先进存储制造能力;是「存储主权」议题的美国样本。",
-src: ["micron-timeline", "micron-idaho", "wiki-micron"] });
+src: ["micron-timeline", "micron-idaho", "wiki-micron", "micron-hbm4-pr"] });
 
 C.push({ id: "asml", cn: "阿斯麦", en: "ASML", founded: "1984", hq: "荷兰 费尔德霍芬", region: "欧洲(荷兰)", models: ["设备"],
 tagline: "全球唯一 EUV 光刻机供应商：以四十年光学积累,扼住先进制程的「咽喉」。",

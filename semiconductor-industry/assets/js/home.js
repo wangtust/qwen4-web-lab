@@ -23,7 +23,7 @@
       var cards = [
         { no: "01", href: "timeline.html", t: "可筛选时间轴", d: min + "–" + max + " 年的 " + SEMI.events.length + " 个事件,按时代、技术轨道与「发明/商用/量产」类型筛选;每条事件附口径备注与来源链接。" },
         { no: "02", href: "companies.html", t: "企业档案", d: SEMI.companies.length + " 家企业与机构的转折、产品与影响：从贝尔实验室、仙童到台积电、ASML、中芯国际,可按地区与商业模式筛选。" },
-        { no: "03", href: "technology.html", t: "技术专题", d: "晶体管、集成电路、CMOS、微处理器、DRAM/NAND、光刻、FinFET/GAA、Chiplet、先进封装、HBM、AI 加速器——原理、瓶颈与里程碑。" },
+        { no: "03", href: "technology.html", t: "技术专题", d: "晶体管、集成电路、CMOS、微处理器、DRAM/NAND、光刻、FinFET/GAA、Chiplet、先进封装、HBM、AI 加速器,以及 RISC-V、EDA、材料与晶圆——共 14 个专题:原理、瓶颈与里程碑。" },
         { no: "04", href: "industry.html", t: "产业链图解", d: "材料→设备→设计→制造→封测→应用的交互图解;IDM/Fabless/Foundry 模式对比与全球产业演进叙事。" }
       ];
       feat.innerHTML = cards.map(function (c) {
