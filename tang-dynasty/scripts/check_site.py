@@ -76,10 +76,11 @@ for f in HTML_FILES:
             errors.append(f"{f}: 图片不存在 -> {img}")
         elif os.path.getsize(fp) < 2048:
             errors.append(f"{f}: 图片过小({os.path.getsize(fp)}B) -> {img}")
-    # 乱码/残片扫描
+    # 乱码/残片扫描（先遮蔽 http(s) URL，避免对合法查询串误报）
+    scan_src = re.sub(r"https?://[^\s\"'<>]+", "URL", src)
     for pat in [r"\?\s*？", r"？\s*？", r"[a-zA-Z]{3,}\?", r"\?\s*/\s*\?"]:
-        for m in re.finditer(pat, src):
-            seg = src[max(0, m.start() - 40):m.start() + 40].replace("\n", " ")
+        for m in re.finditer(pat, scan_src):
+            seg = scan_src[max(0, m.start() - 40):m.start() + 40].replace("\n", " ")
             errors.append(f"{f}: 疑似残片 …{seg}…")
 
 # images_meta 与磁盘一致性

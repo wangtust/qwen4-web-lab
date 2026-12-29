@@ -404,5 +404,38 @@
     "original_px": "",
     "downloaded_url": "",
     "bytes": 226962
+  },
+  {
+    "path": "assets/images/paintings/bunian-tu.jpg",
+    "status": "ok",
+    "commons_file": "Buliantu.jpg",
+    "commons_page": "https://commons.wikimedia.org/wiki/File:Buliantu.jpg",
+    "license": "Public domain",
+    "artist": "Yan Liben (attributed)",
+    "original_px": "3053x853",
+    "downloaded_url": "",
+    "bytes": 477705
+  },
+  {
+    "path": "assets/images/portraits/xizong.jpg",
+    "status": "ok",
+    "commons_file": "TangXizong.jpg",
+    "commons_page": "https://commons.wikimedia.org/wiki/File:TangXizong.jpg",
+    "license": "Public domain",
+    "artist": "Unknown author",
+    "original_px": "129x193",
+    "downloaded_url": "",
+    "bytes": 16525
+  },
+  {
+    "path": "assets/images/portraits/zhaozong.jpg",
+    "status": "ok",
+    "commons_file": "Zhaozong.jpg",
+    "commons_page": "https://commons.wikimedia.org/wiki/File:Zhaozong.jpg",
+    "license": "Public domain",
+    "artist": "Ancient Chinese Artist",
+    "original_px": "640x846",
+    "downloaded_url": "",
+    "bytes": 59889
   }
 ]
