@@ -75,12 +75,21 @@
     var host = document.getElementById("battle-host");
     var B = window.BATTLES[curB], S = B.stages[curS];
     var rows = B.forces.map(function (r) { return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td></tr>"; }).join("");
+    var numsHtml = "";
+    if (B.nums && B.nums.length) {
+      numsHtml = "<div class='panel nums-panel' style='margin-top:24px'><h3>兵力考疑 · 出处与异说</h3>" +
+        B.nums.map(function (n) {
+          return "<p style='margin:12px 0'><b>" + esc(n.h) + "</b> · " + esc(n.x) +
+            " <span class='cite-note'>据：" + esc(n.c) + "</span></p>";
+        }).join("") + "</div>";
+    }
     host.innerHTML =
       "<div class='battle-head'><div class='battle-title'><h2>" + B.t + "</h2>" +
       "<div class='meta'>" + B.meta.time + " · " + B.meta.place + " · <b>" + B.meta.result + "</b></div>" +
       "<div class='meta'>" + B.sub + "</div></div></div>" +
       "<div class='grid-2'><div class='panel'><h3>兵力与将帅</h3><table class='force-table'><tbody>" + rows + "</tbody></table></div>" +
       "<div class='panel'><h3>战后影响</h3><p>" + B.impact + "</p></div></div>" +
+      numsHtml +
       "<div class='stage-layout' style='margin-top:24px'><nav class='stage-nav' aria-label='战役阶段'><ol id='stage-nav'></ol></nav>" +
       "<div class='stage-panel'><h3 id='st-t'></h3><div class='st-meta' id='st-m'></div><div id='st-x'></div>" +
       "<figure class='stage-map'><div id='st-map'></div><figcaption>行军与攻守示意（非精确地理）</figcaption></figure>" +
