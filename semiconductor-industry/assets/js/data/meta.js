@@ -37,7 +37,7 @@ SEMI.eras = [
 SEMI.meta = {
   title: "半导体产业史",
   subtitle: "从点接触晶体管到 AI 加速器的近八十年",
-  updated: "2026-12-29",
-  accessed: "2026-12-24/29",
+  updated: "2026-12-30",
+  accessed: "2026-12-24/29/30",
   license: "代码 MIT;文字内容 CC BY 4.0;全部图形为原创 SVG,未使用第三方图片素材"
 };

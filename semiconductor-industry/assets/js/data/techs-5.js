@@ -42,17 +42,20 @@ src: ["synopsys-40", "eejournal-eda"] });
 T5.push({ id: "materials", name: "材料与晶圆", en: "Materials & Wafers",
 lede: "用量最小、杠杆最大的环节:高纯硅片、光刻胶与特气决定良率上限,供给高度集中。",
 principle: [
-"硅片:IC 级单晶硅以 Czochralski 法(CZ,命名自发明者 Jan Czochralski)拉晶、金刚石线切割、研磨抛光;当前主流 300mm(12 英寸),450mm 仍属实验;硅片 1940 年代出现,尺寸演进(100→150→200→300mm)是行业降本的主线之一(Wikipedia『Wafer』口径)。",
-"材料谱系:硅片与外延、光刻胶及配套、电子特气、靶材、CMP 浆料、掩模Blank、键合与封装材料、 High-K/金属栅介质等;每代工艺都引入新材料(如 2007 年 High-K 金属栅、铜互连的阻挡层/电镀液)。",
-"格局:高纯硅片由信越化学、SUMCO 等日企主导(通说口径),光刻胶由 JSR、Tokyo Ohka、信越等日企主导;中国大陆在硅片、光刻胶、特气环节加速验证国产替代(北方华创等设备联动)。" ],
+"硅片:IC 级单晶硅以 Czochralski 法(CZ,命名自发明者 Jan Czochralski)拉晶、金刚石线切割、研磨抛光;当前主流 300mm(12 英寸),450mm 仍属实验;硅片 1940 年代出现,尺寸演进(100→150→200→300mm)是行业降本的主线之一(Wikipedia『Wafer』口径)。市场数据:2024 年全球硅片出货 12,266 百万平方英寸(-2.7%)、营收 115 亿美元(-6.5%),下半年开始复苏(SEMI 口径)。",
+"材料谱系:硅片与外延、光刻胶及配套、电子特气、靶材、CMP 浆料、掩模Blank、键合与封装材料、 High-K/金属栅介质等;每代工艺都引入新材料(如 2007 年 High-K 金属栅、铜互连的阻挡层/电镀液)。2024 年全球半导体材料市场营收 675 亿美元(+3.8%),其中 CMP、光刻胶及配套受先进 DRAM/3D NAND/先进逻辑带动呈强劲两位数增长(SEMI 口径)。",
+"格局:高纯硅片由信越化学、SUMCO 等日企主导(日本硅片份额约 53%,Brookings 2024 口径);光刻胶由 JSR、东京应化(TOK)、信越等日企主导——份额口径约 50%–80% 不等(Brookings 2024:约 50%;TrendForce 2023:约 80%);TOK 自报 2024 年世界份额 EUV 用 28.0%、KrF 用 32.4%、g/i 线 22.7%(Fuji Chimera 出货口径)。中国大陆在硅片、光刻胶、特气环节加速验证国产替代(北方华创等设备联动)。",
+"EUV 掩模 Blank:「无缺陷」要求使供应极窄——SPIE 2024 论文记仅 AGC 与 HOYA 两家达到量产供应标准;行业估计 Hoya 占约 70–75%、AGC 约 20–25%(The Elec);AGC 的 EUV Blank 2017 年才开始量产,自称是全球唯一从低膨胀玻璃材料到研磨/成膜/缺陷检查全流程自制的厂商(公司口径)。" ],
 bottleneck: [
 "认证壁垒:材料变更需重新验证良率,替换周期以年计——「小材料、长锁定」。",
 "供给集中:日本在硅片/光刻胶/特气的集群优势使其成为管制与贸易叙事中的关键节点。",
-"EUV 时代新材料:金属氧化物光刻胶、无缺陷掩模Blank、高纯特气的供应极窄,任一缺口都会传导为产能约束。" ],
+"EUV 时代新材料:金属氧化物光刻胶、无缺陷掩模Blank、高纯特气的供应极窄,任一缺口都会传导为产能约束;EUV Blank 仅两家量产供应,High-NA 时代的相移掩模/新 Blank 规格仍在推进中。" ],
 milestones: [
 { y: "1940s", t: "硅片进入实用(早期锗→硅)", ty: "oth" },
 { y: "1960s", t: "平面工艺确立硅片表面质量标准", ty: "oth" },
 { y: "2000s–10s", t: "300mm 成为主流尺寸(450mm 仍实验)", ty: "mas" },
-{ y: "2007", t: "High-K/金属栅引入材料体系", ty: "com" } ],
+{ y: "2007", t: "High-K/金属栅引入材料体系", ty: "com" },
+{ y: "2017", t: "AGC EUV 掩模 Blank 开始量产(EUV 量产爬坡起点)", ty: "mas" },
+{ y: "2024", t: "全球半导体材料市场 675 亿美元,CMP/光刻胶两位数增长(SEMI)", ty: "mas" } ],
 companies: ["shin-etsu", "toshiba", "intel", "smic"],
-src: ["wiki-shinetsu", "wiki-wafer", "intc-45nm"] });
+src: ["wiki-shinetsu", "wiki-wafer", "intc-45nm", "semi-materials-2024", "semi-wafer-2024", "brookings-japan-chips", "tok-integrated-2024", "spie-euv-blank", "thelec-blank", "agc-euv-blank"] });

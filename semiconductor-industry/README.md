@@ -19,12 +19,12 @@ python3 -m http.server 8017
 | 页面 | 文件 | 内容 |
 |---|---|---|
 | 首页 | `index.html` | 首屏(原创硅片 SVG)、统计、四个入口、里程碑口径说明、精选里程碑 |
-| 时间轴 | `timeline.html` | 1947–2026 共 137 个事件;按时代/技术轨道/类型(发明·商用·量产·事件)筛选 + 关键词搜索;每条附来源链接与口径备注 |
+| 时间轴 | `timeline.html` | 1947–2026 共 138 个事件;按时代/技术轨道/类型(发明·商用·量产·事件)筛选 + 关键词搜索;每条附来源链接与口径备注 |
 | 企业档案 | `companies.html` | 38 家企业与机构;按地区与商业模式筛选;转折时刻、代表产品、影响、来源 |
 | 技术专题 | `technology.html` | 14 个专题:原理 → 瓶颈 → 里程碑 → 相关企业 → 来源(先进封装专题另含「技术谱系」与「前沿观察」);侧边目录(移动端横滑) |
 | 产业链 | `industry.html` | 材料→设备→设计→制造→封测→应用 可点击 SVG 图解;IDM/Fabless/Foundry 对比;全球产业演进六阶段;关键数据条 |
-| 术语表 | `glossary.html` | 61 条行业术语,六组组织,支持搜索与分组筛选 |
-| 来源 | `sources.html` | 218 条来源(官方档案/学术博物馆/标准/政策/百科/媒体)+ 口径与素材许可说明 |
+| 术语表 | `glossary.html` | 63 条行业术语,六组组织,支持搜索与分组筛选 |
+| 来源 | `sources.html` | 236 条来源(官方档案/学术博物馆/标准/政策/百科/媒体)+ 口径与素材许可说明 |
 
 ## 项目结构
 
@@ -38,11 +38,11 @@ semiconductor-industry/
 │       ├── home.js  timeline.js  companies.js  tech.js  industry-page.js  glossary.js  sources-page.js
 │       └── data/                # 内容数据(与表现分离)
 │           ├── meta.js          # 技术轨道、里程碑类型、时代分期、站点元信息
-│           ├── sources-1.js … sources-5.js       # 来源库 218 条(含查阅日期与口径备注)
-│           ├── events-1.js … events-5.js         # 时间轴事件 137 条
+│           ├── sources-1.js … sources-6.js       # 来源库 236 条(含查阅日期与口径备注)
+│           ├── events-1.js … events-5.js         # 时间轴事件 138 条
 │           ├── companies-1.js … companies-5.js   # 企业档案 38 家
 │           ├── techs-1.js … techs-5.js       # 14 个技术专题(先进封装含谱系/前沿扩展块)
-│           ├── glossary.js      # 术语表 61 条
+│           ├── glossary.js      # 术语表 63 条
 │           └── industry.js      # 产业链环节、商业模式、演进叙事、关键数据
 ├── research/
 │   ├── extract.py               # 研究期事实核查脚本(抓取页面并按模式摘录句子)
@@ -53,9 +53,9 @@ semiconductor-industry/
 ## 内容与考证方法
 
 - **来源优先级**:企业官方档案/新闻室/年报 > IEEE Spectrum/RESONANCE/IEDM、Nature、CHM、ETHW、日本半导体博物馆、DPMA 等 > SIA/JEDEC/UCIe > 政府文件(CRS、商务部) > Wikipedia/媒体交叉核对。冲突时以官方/学术为准,差异在事件「口径备注」与来源页集中说明。
-- **查阅日期**:来源逐条标注(首批统一 2026-12-24;2026-12-29 增补批次按实际查阅日标注)。
+- **查阅日期**:来源逐条标注(首批统一 2026-12-24;2026-12-29 与 2026-12-30 增补批次按实际查阅日标注)。
 - **三段式口径**:发明(演示/原型/专利)、商用(首次销售/发布/进入客户量产)、量产(高 Volume 爬坡),定义见首页与来源页。
-- **已知口径差异**(详见 `research/notes.md`):4004 芯片面积(12 vs 14mm²)、1103 单价(1 vs 2 美分/位)、SIA/WSTS 年度总额修订、TSMC「首家代工」vs 联电、三星 3nm「初期生产」vs TSMC N3 量产、FinFET 命名归属、HBM4「业界首套」三社口径(三星 2026-02 公告/SK hynix Q2 出货/美光 Q1)、「首个 2nm」归属(三星 Exynos 2600 公告 vs TSMC N2 2025Q4 量产)、TSMC A16 量产时点(TSMC 2026H2 vs 个别报道 2027)、Mate 60 系列日期(媒体 08-29 未发先售 vs 部分百科 9 月发布说)。
+- **已知口径差异**(详见 `research/notes.md`):4004 芯片面积(12 vs 14mm²)、1103 单价(1 vs 2 美分/位)、SIA/WSTS 年度总额修订、TSMC「首家代工」vs 联电、三星 3nm「初期生产」vs TSMC N3 量产、FinFET 命名归属、HBM4「业界首套」三社口径(三星 2026-02 公告/SK hynix Q2 出货/美光 Q1)、「首个 2nm」归属(三星 Exynos 2600 公告 vs TSMC N2 2025Q4 量产)、TSMC A16 量产时点(TSMC 2026H2 vs 个别报道 2027)、Mate 60 系列日期(媒体 08-29 未发先售 vs 部分百科 9 月发布说)、EUV 掩模 Blank 量产供应商数(SPIE 论文「两家」vs AGC 官方「三家之一」)、日本光刻胶份额(Brookings 约 50% vs TrendForce 约 80%)、JASM 熊本二厂工艺(原认定 6/12nm,2026-10 变更认定 3nm)。
 - **素材许可**:未使用第三方图片/商标素材;全部图形为原创 SVG。文字 CC BY 4.0,代码 MIT。
 
 ## 验证
