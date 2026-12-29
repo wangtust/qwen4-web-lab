@@ -316,5 +316,93 @@
     "original_px": "3456x2304",
     "downloaded_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Chang%27an_City_in_Tang_Dynasty_%289833496374%29.jpg/1920px-Chang%27an_City_in_Tang_Dynasty_%289833496374%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "bytes": 377962
+  },
+  {
+    "path": "assets/images/portraits/gaozu.jpg",
+    "status": "ok",
+    "commons_file": "TangGaozu.jpg",
+    "commons_page": "https://commons.wikimedia.org/wiki/File:TangGaozu.jpg",
+    "license": "Public domain",
+    "artist": "Unknown author",
+    "original_px": "",
+    "downloaded_url": "",
+    "bytes": 642901
+  },
+  {
+    "path": "assets/images/portraits/taizong.jpg",
+    "status": "ok",
+    "commons_file": "TangTaizong.jpg",
+    "commons_page": "https://commons.wikimedia.org/wiki/File:TangTaizong.jpg",
+    "license": "Public domain",
+    "artist": "Unknown author",
+    "original_px": "",
+    "downloaded_url": "",
+    "bytes": 849943
+  },
+  {
+    "path": "assets/images/portraits/wuzetian.jpg",
+    "status": "ok",
+    "commons_file": "A Tang Dynasty Empress Wu Zetian.JPG",
+    "commons_page": "https://commons.wikimedia.org/wiki/File:A_Tang_Dynasty_Empress_Wu_Zetian.JPG",
+    "license": "Public domain",
+    "artist": "Unknown author",
+    "original_px": "",
+    "downloaded_url": "",
+    "bytes": 126835
+  },
+  {
+    "path": "assets/images/portraits/xianzong.jpg",
+    "status": "ok",
+    "commons_file": "TangXianzong.jpg",
+    "commons_page": "https://commons.wikimedia.org/wiki/File:TangXianzong.jpg",
+    "license": "Public domain",
+    "artist": "Unknown author",
+    "original_px": "",
+    "downloaded_url": "",
+    "bytes": 71701
+  },
+  {
+    "path": "assets/images/portraits/yizong.jpg",
+    "status": "ok",
+    "commons_file": "TangYizong.jpg",
+    "commons_page": "https://commons.wikimedia.org/wiki/File:TangYizong.jpg",
+    "license": "Public domain",
+    "artist": "Unknown author",
+    "original_px": "",
+    "downloaded_url": "",
+    "bytes": 69597
+  },
+  {
+    "path": "assets/images/calligraphy/duobaota.jpg",
+    "status": "ok",
+    "commons_file": "MET LC-1977 375 13 at-001.jpg",
+    "commons_page": "https://commons.wikimedia.org/wiki/File:MET_LC-1977_375_13_at-001.jpg",
+    "license": "CC0",
+    "artist": "—",
+    "original_px": "",
+    "downloaded_url": "",
+    "bytes": 1036776
+  },
+  {
+    "path": "assets/images/paintings/yide-quelou.jpg",
+    "status": "ok",
+    "commons_file": "Prince Yide's tomb, towers.jpg",
+    "commons_page": "https://commons.wikimedia.org/wiki/File:Prince_Yide%27s_tomb%2C_towers.jpg",
+    "license": "Public domain",
+    "artist": "Unknown author",
+    "original_px": "",
+    "downloaded_url": "",
+    "bytes": 2303211
+  },
+  {
+    "path": "assets/images/paintings/zhousfang.jpg",
+    "status": "ok",
+    "commons_file": "Zhou Fang. Court Ladies Playing Double-sixes. Freer Gallery of Art.jpg",
+    "commons_page": "https://commons.wikimedia.org/wiki/File:Zhou_Fang._Court_Ladies_Playing_Double-sixes._Freer_Gallery_of_Art.jpg",
+    "license": "Public domain",
+    "artist": "Unknown author",
+    "original_px": "",
+    "downloaded_url": "",
+    "bytes": 226962
   }
 ]
