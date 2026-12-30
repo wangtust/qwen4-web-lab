@@ -502,6 +502,7 @@ figure.fig figcaption .credit { color: var(--ink-3); font-size: 12.3px; }
   gap: 44px; align-items: start;
   padding: 40px 0 72px;
 }
+.page-body > * { min-width: 0; }
 .toc {
   position: sticky; top: calc(var(--header-h) + 24px);
   font-size: 14px; max-height: calc(100vh - var(--header-h) - 48px);
@@ -760,7 +761,7 @@ figure.fig figcaption .credit { color: var(--ink-3); font-size: 12.3px; }
   .hero-char-wrap { display: flex; flex-direction: column; align-items: center; }
   .stats-inner { grid-template-columns: repeat(2, 1fr); }
   .grid-3, .grid-4 { grid-template-columns: 1fr 1fr; }
-  .page-body { grid-template-columns: 1fr; gap: 10px; }
+  .page-body { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .toc { position: static; max-height: none; margin-bottom: 8px; }
   .toc ol { display: none; }
   .toc details[open] ol { display: block; }

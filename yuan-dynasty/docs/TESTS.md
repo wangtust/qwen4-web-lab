@@ -62,3 +62,40 @@ Python 3.14、Node 24、Chrome（headless）、Lighthouse 13.9.1、Playwright（
 - Lighthouse 性能分受 localhost + 节流模拟影响，绝对值不代表真实网络环境。
 - 部分图像（CC BY-SA）要求署名—相同方式共享；本站已在图注与许可表署名。
 - 北元下限（1388/1402）等学术分歧，本站并列诸说而不强解。
+
+## 六、第 3 轮浏览器级回归（2026-12-30）
+
+脚本：`scripts/browser-regression.cjs`（playwright-core + chromium headless shell-1260，
+自启 `python3 -m http.server 8791`，用后即停，硬超时 420s 保险）。复跑：
+
+```bash
+export LD_LIBRARY_PATH=/tmp/opencode/shot/libs/usr/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH
+node scripts/browser-regression.cjs
+```
+
+结果：**80 断言全过、0 失败、控制台非字体错误 0**。
+
+| 检查面 | 结果 |
+|---|---|
+| 桌面 1280×900 + 移动 390×844 遍历 15 个 HTML（index + 14 卷） | 全过 |
+| 横向溢出（scrollWidth − clientWidth ≤ 1px） | 全过（修复后） |
+| 全站 40 幅图像逐页强制加载，0 破图 | 通过 |
+| 编年：66 条 / 六阶段 / 五类筛选（19/29/7/7/4）/ 检索「科举」5 条 / 锚点定位 | 通过 |
+| 术语弹出卡（focus → .gl-pop，Escape 关闭） | 通过 |
+| 帝卡 11 张、世系图、计数说明修正文本 | 通过 |
+| 本轮修正锚点（中统二年户口含出处与异文、岁运双口径、e1215/e1219b/e1253 文本） | 通过 |
+| sources 图例表 40 行（含新增 pipaji / yinshan_zhengyao） | 通过 |
+| a11y 冒烟（lang / h1 唯一 / img alt / 跳转链接 / main / 标题不跳级）×15 页 | 0 违规 |
+
+**回归发现并修复**：移动端（≤960px）`.page-body` 网格 `1fr` 被 760px 世系图、
+sources/politics 宽表格的 min-content 撑破视口（溢出 370/326/172px）——
+改 `grid-template-columns: minmax(0, 1fr)` 并给 `.page-body > *` 加 `min-width: 0`，
+世系图/表格转为容器内横滚，16 页移动端溢出全部归零。
+
+**截图记录（docs/shots/，本轮新增 20 幅）**：
+- yuan-d-index / timeline / empire / emperors / society / economy / sources /
+  kublai / politics / traffic / culture / arts / science / military / fall（桌面 15 幅）。
+- yuan-m-index / timeline / emperors / sources / fall（移动 5 幅）。
+
+**未做（环境所限）**：Lighthouse 复检（本机无 lighthouse 可执行文件与 npm 安装源验证），
+以站内 a11y 冒烟断言替代；第 1 轮 lh-*-a11y.json 基线（可访问性 100）仍为参考。
