@@ -41,12 +41,15 @@
 
 ## 三、截图位置
 
-`docs/screenshots/`（15 幅）：
+`docs/screenshots/`（20 幅；第 3 轮起由 `scripts/browser-regression.cjs` 自动生成并刷新）：
 
-- 桌面（1440×900）：`sui-d-home.png` `sui-d-timeline.png` `sui-d-unification.png`
+- 桌面（1280×900，第 3 轮起视口由 1440 改为 1280）：`sui-d-home.png` `sui-d-timeline.png` `sui-d-unification.png`
   `sui-d-politics.png` `sui-d-economy.png` `sui-d-canal.png` `sui-d-military.png`
   `sui-d-culture.png` `sui-d-figures.png` `sui-d-fall.png` `sui-d-sources.png`
 - 移动（390×844）：`sui-m-home.png` `sui-m-canal.png` `sui-m-timeline.png` `sui-m-figures.png`
+  `sui-m-economy.png` `sui-m-politics.png` `sui-m-fall.png`（后三幅第 3 轮新增）
+- 图版元素截图（第 3 轮新增）：`sui-d-tangji-lineage.png`（politics 隋唐制度因革传承图）、
+  `sui-d-chengwei-flow.png`（fall 称谓流变图）
 
 ## 四、视觉复核记录
 
@@ -54,3 +57,27 @@
 - 首屏写意图误绘「大兴—洛阳直连」（史无此渠）→ 改为大兴城西「广通渠」短段、
   涿郡移至洛阳东北（符合地理）；
 - 移动端首屏复核：统计牌双列、抽屉按钮、地图方向均正常。
+
+## 五、第 3 轮浏览器级回归（2026-12-30）
+
+**脚本**：`scripts/browser-regression.cjs`（playwright-core + 缓存 chromium headless shell-1260；
+自启 `python3 -m http.server 8791`，硬超时 300s 保险，用后即停无残留）。
+运行：`export LD_LIBRARY_PATH=/tmp/opencode/shot/libs/usr/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH && node scripts/browser-regression.cjs`。
+
+**覆盖**：桌面 1280×900 + 移动 390×844 双视口遍历全部 11 页；**78 断言全过、控制台非字体错误 0、双视口无横向溢出**。
+
+**交互实测（桌面+移动）**：
+
+| 装置 | 断言要点 | 结果 |
+|---|---|---|
+| 运河地图 | 点击永济渠/江南河 → 面板标题与 `.on` 高亮更新；键盘 Enter 聚焦广通渠生效；京杭直线层叠加显示/隐藏往返 | ✓ |
+| 户口图 | 7 柱滚动触发动画后就位（164/226/251/260/251/52/63）；613「户861万(估)」、618「926万口(估)」在位 | ✓ |
+| 两帝对比 | 默认 16 维度块全显 → 点击维度收敛为 2（文帝/炀帝各一）；d4 双列内容互证 | ✓ |
+| 年表筛选 | 六类筛选 37→6/3/16/9/3→37 往返；移动端「民变」3 条 | ✓ |
+| 三省六部流程 | 门下省/六部节点点击 → 详情框更新 | ✓ |
+| 移动抽屉 | 「目录」→ `.nav-scroll.open`、按钮变「关闭」 | ✓ |
+| 第 3 轮新增 | #tangjiSvg 传承图（九项制度文案齐全）、#chengweiSvg 称谓图（四称谓在位）、#popnote 估数口径注记 | ✓ |
+
+**第 2 轮纠错在位复核**：长孙平（timeline）、287 座仓窖（economy/sources）、宇文化及小传（figures）、#pingjia/#archaeology 锚点——全部通过。
+
+**第 3 轮新增纠错**：politics 六节表格「孙忈《唐韵》」→「孙愐」（与 culture 页互证，核自维基「韵书」条与《四库全书总目》卷四二）。
