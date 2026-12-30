@@ -147,6 +147,32 @@
 
 深算四号发布会补充口径（🔶 媒体转述，来源：澎湃新闻 https://www.thepaper.cn/newsDetail_forward_34697304 、科创板日报/财联社 https://www.cls.cn/detail/2563090 ）：三个版本（单路/双路/四路服务器与超节点集群场景）；相较深算三号取消双精度计算单元、大幅提升低精度性能；新增 MXFP4/NVFP4；配套 192 卡超节点（一级全互连，FP4 1.2 EFLOPS、统一编址显存 55.3 TB、聚合显存带宽 1.38 PB/s）；依托 HSL（Hygon System Link）总线与海光 CPU 一致性互联、支持 P/D 分离一体化部署。公告原文 PDF：https://static.cninfo.com.cn/finalpage/2026-12-15/1225725460.PDF（巨潮资讯网，2026-12-15）。
 
+## 9. 第 3 轮补充调研（2023 基线段，访问日期 2026-12-30）
+
+> 本轮重点：时间线页新增 2023 基线段（2024–2026 波次到来前的状态之锚）；互连谱系表升级为可交互口径组件；时间线过滤空态；浏览器级回归脚本入库。分级原则同前：✅ 官方一手；🔶 媒体/会议转述；路线图条目一律标注"计划"。
+
+### 9.1 2023 基线段事实表（全部 ✅ 官方一手，链接见 references.html G10/A8/T8/T9 与既有 G8/A1–A3）
+
+| 事实 | 适用代际 | 来源 |
+|---|---|---|
+| Hopper/H100：2022-03-22（GTC）发布；2022-09-20 官方宣布全面投产、伙伴系统自 10 月起出货；2023-03-21（GTC 2023）官方口径"H100 自 2022 年秋季起出货（began shipping in the fall）"、DGX H100 全面投产并开放订购；云端 Azure 私有预览、OCI 限量、CoreWeave/Cirrascale GA | Hopper（2022–2023） | NVIDIA 新闻稿三则（references G10） |
+| Cloud TPU v5e：2023-08-29（Cloud Next '23）公布预览——定位"迄今最具成本效益"、较 v4 训练性价比最高 2×/推理 2.5×（官方口径）、单 slice 最多 256 芯片/聚合互连 400+ Tb/s、Multislice 预览；2023-11-08 GA（MLPerf Training 3.1 口径训练性价比 2.3× v4；Anthropic Claude 服务与 Bard 等使用方为官方点名） | v5e（2023） | Google Cloud 官方博客两则（references T8） |
+| Cloud TPU v5p：2023-12-06 公布（与 Gemini 同场）——单 Pod 8,960 芯片（v4 的 2 倍+）、ICI 4,800 Gbps/芯片、3D torus；较 v4 FLOPS 2×+/HBM 3×、大模型训练 2.8×（GPT-3 175B、Google 内部数据口径）、嵌入密集训练 1.9×（第二代 SparseCore）；同场公布 AI Hypercomputer 概念；2024-04-09 GA | v5p（2023-12 公布 → 2024-04 GA） | Google Cloud 官方博客两则（references T9） |
+| MI300X：2023-12-06 官方宣布 available 并开始供货（产品页 Launch Date 12/06/2023）；CDNA 3、chiplet（8× 5 nm XCD + 4× 6 nm IOD）、192 GB HBM3 @ 5.3 TB/s（白皮书 5.325）、FP16 1307.4 / FP8 2614.9 TFLOPS（稠密）；UBB 2.0 平台 8 卡 1.5 TB HBM3；新闻稿点名 Microsoft（Azure ND MI300x v5）/Oracle/Meta/Dell/HPE/Lenovo/Supermicro | MI300X（2023-12） | AMD 新闻稿（references A8）+ 既有 A1–A3 |
+| H200：2023-11-13（SC23）公布；141 GB HBM3e @ 4.8 TB/s、FP64 34 TFLOPS、计算口径与 H100 SXM 一致（同 GH100）、HGX H200 与 HGX H100 兼容；官方"2024 Q2 起供货" | H200（2023-11） | 第 2 轮已核实（references G8），本轮复用 |
+
+### 9.2 第 3 轮径正与留档
+
+- **派单错误径正（BF3）**：第 3 轮任务书将 "BF3" 列为 2023 基线段候选素材。经核实：BlueField-3 于 **2021-04-12（GTC 2021）** 发布（官方新闻稿 nvidianews "NVIDIA Extends Data Center Infrastructure Processing Roadmap with BlueField-3"，2022 Q1 送样），属 2021 年事件且 2023 年无对应官方里程碑 → **不纳入 2023 基线段**，任务书该指派有误，在此径正。
+- 基线段未引入任何新的未核实数字：H200/MI300X 规格复用既有已核实来源（G8、A1–A3）；新增来源仅 G10/A8/T8/T9 四组官方新闻稿/博客。
+- 互连谱系表「ⓘ 口径」浮层仅解释表内既有数字的口径归属（每 GPU 链路带宽 / 协议与系统级指标 / 平台聚合），无新增外部事实；tnote"不可横向排名"声明保留。
+- 时间线过滤空态为纯交互健壮性补充：当前 9 个厂商分组均非空，空态元素默认隐藏，仅在过滤结果为 0 时显示（回归脚本以 DOM 改写模拟零结果分支验证）。
+
+### 9.3 第 3 轮工程留档
+
+- `scripts/browser-regression.cjs`：浏览器级回归（playwright-core + chromium headless shell），桌面 1280×900 + 移动 390×844 双视口遍历 11 页；断言控制台 0 错误、无横向溢出（桌面 scrollWidth + 移动"不可横向滚动"与元素级越界双断言）、Roofline 预设/脊点出界注记、时间线筛选与空态、互连口径浮层、内部锚点无断链；截图存 `docs/screenshots/`。结果登记于第 3 轮优化报告（/tmp/opencode/lab-optimizer/reports/accelerator-architecture-round3.md）。
+- `scripts/linkcheck.sh`：外链可达性批检脚本，**403 反爬白名单固化**（intel.com / investor.nvidia.com / ir.supermicro.com / medium.com / thepaper.cn——2026-12-30 经 websearch 独立证实页面存在，非浏览器 UA 返回 403 属反爬而非失效）；mirrors.hygon.com 维持 ⚠️ 无法连通标注（Wayback 无存档）。
+
 ## 版权与署名原则
 
 - 站内所有示意图均为原创绘制（SVG/Canvas），不复制厂商架构图。

@@ -594,7 +594,10 @@ table.spec tr.group-row th {
   font-size: 12px;
   color: #cfe0ff;
   text-align: right;
-  white-space: nowrap;
+  /* 允许换行（第 3 轮修复：t4 行含三代显存规格 + 来源角标，nowrap 时
+     min-content 宽 718px 撑破网格，桌面 1280 实测横向溢出 170px） */
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .mem-tier.t1 { border-left: 3px solid var(--chip, var(--accent)); }
 .mem-tier.t2 { margin-left: 4%; border-left: 3px solid color-mix(in srgb, var(--chip, var(--accent)) 70%, #334); }
@@ -696,6 +699,13 @@ table.spec tr.group-row th {
 }
 .seg button + button { border-left: 1px solid var(--line); }
 .seg button.on { background: color-mix(in srgb, var(--chip, var(--accent)) 22%, transparent); color: #fff; }
+/* 窄屏：分段条换行胶囊化（第 3 轮修复——预设增至 7 枚后，单行 overflow:hidden
+   会把末几枚按钮裁切出可点区域；换行后全部按钮可见可达） */
+@media (max-width: 720px) {
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; overflow: visible; border: 0; }
+  .seg button { border: 1px solid var(--line-strong); border-radius: 999px; }
+  .seg button + button { border-left: 1px solid var(--line-strong); }
+}
 
 .widget-note {
   font-size: 12.5px;
@@ -1129,6 +1139,38 @@ table.spec tr.group-row th {
   cursor: pointer;
 }
 .cmp-filter.on { border-color: var(--accent); color: #dce9ff; background: rgba(91, 157, 255, 0.14); }
+
+/* ---------- GPU 页：互连谱系表口径浮层（第 3 轮） ---------- */
+.ic-cal {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 11px;
+  font-family: var(--mono);
+  color: var(--muted);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 1px 9px;
+  background: transparent;
+  cursor: pointer;
+}
+.ic-cal:hover, .ic-cal:focus-visible { color: #dce9ff; border-color: var(--accent); }
+.ic-pop {
+  position: absolute;
+  z-index: 60;
+  max-width: 340px;
+  /* 只读浮层不参与命中测试：否则浮层盖住光标时会触发 mouseleave→隐藏→
+     mouseenter→显示的无限闪烁循环（第 3 轮浏览器回归捕获） */
+  pointer-events: none;
+  background: #0d1526;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  padding: 10px 12px;
+  font-size: 12.5px;
+  line-height: 1.75;
+  color: var(--muted);
+}
+@media (max-width: 720px) { .ic-pop { max-width: min(340px, calc(100vw - 24px)); } }
 
 /* ---------- 动效 ---------- */
 .reveal { opacity: 0; transform: translateY(14px); transition: opacity .5s ease, transform .5s ease; }

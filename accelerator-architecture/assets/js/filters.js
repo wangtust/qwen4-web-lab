@@ -94,10 +94,11 @@
     show(initial ? initial.dataset.wl : panels[0].dataset.wl);
   })();
 
-  /* ---------- 时间线页：厂商过滤 ---------- */
+  /* ---------- 时间线页：厂商过滤（含空态提示，第 3 轮） ---------- */
   (function initTimeline() {
     var bar = document.querySelector(".tl-filters");
     var items = Array.prototype.slice.call(document.querySelectorAll(".tl-item"));
+    var emptyEl = document.getElementById("tl-empty");
     if (!bar || !items.length) return;
     bar.addEventListener("click", function (e) {
       var btn = e.target.closest(".cmp-filter");
@@ -105,9 +106,14 @@
       bar.querySelectorAll(".cmp-filter").forEach(function (b) { b.classList.remove("on"); });
       btn.classList.add("on");
       var g = btn.dataset.group;
+      var visible = 0;
       items.forEach(function (it) {
-        it.style.display = (g === "all" || it.dataset.cat === g) ? "" : "none";
+        var show = (g === "all" || it.dataset.cat === g);
+        it.style.display = show ? "" : "none";
+        if (show) visible++;
       });
+      /* 空态：该厂商无收录节点时给出提示（对齐术语表 gloss-empty 交互） */
+      if (emptyEl) emptyEl.style.display = visible ? "none" : "block";
     });
   })();
 })();

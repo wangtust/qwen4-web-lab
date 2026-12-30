@@ -336,27 +336,28 @@
   </p>
 
   <h3>Scale-up 互连谱系：四条"超节点"路线（跨厂商速览）</h3>
-  <p>各厂商都在把"尽可能多的加速器连成单一高带宽域"，但技术路线与口径各不相同：</p>
+  <p>各厂商都在把"尽可能多的加速器连成单一高带宽域"，但技术路线与口径各不相同。
+    <strong>将鼠标悬停（触屏/键盘可点按或 Tab+Enter）各行行首的「ⓘ 口径」标记</strong>，可查看该行数字的具体口径——这是理解"为何四行不可横向比较"的钥匙。</p>
   <div class="table-wrap">
-    <table class="spec">
+    <table class="spec" id="ic-table">
       <thead><tr><th>厂商 / 协议</th><th>现行口径（官方）</th><th>高速域规模</th></tr></thead>
       <tbody>
-        <tr>
+        <tr data-caliber="NVLink 带宽为『每 GPU 链路带宽』的官方标称口径（双向合计）：NVLink 4=Hopper（2022，900 GB/s）、5=Blackwell（2024，1.8 TB/s）、6=Rubin（2026 发布口径，3.6 TB/s）。NVL72 的 260 TB/s 是机架级 scale-up 聚合带宽（新闻稿口径；产品页规格表另记 216 TB/s，两口径并存，本站从新闻稿并留档）。每 GPU 链路与机架聚合分属不同层级，不可相除比较。">
           <th>NVIDIA NVLink + NVSwitch</th>
           <td>NVLink 6：<span class="mono">3.6 TB/s</span>/GPU（Rubin，2026）；前代 NVLink 5 1.8 TB/s（Blackwell）、NVLink 4 900 GB/s（Hopper）<sup><a class="src" href="#ref-1">[1]</a></sup><sup><a class="src" href="#ref-4">[4]</a></sup><sup><a class="src" href="#ref-11">[11]</a></sup></td>
           <td>NVL72 机架域：72 GPU，机架 scale-up 260 TB/s（新闻稿口径）<sup><a class="src" href="#ref-11">[11]</a></sup></td>
         </tr>
-        <tr>
+        <tr data-caliber="1.2 TB/s 为 Ironwood（TPU7x）每芯片 ICI 双向带宽（6×200 GB/s 构成）；9,216 为 TPU7x Pod 最大芯片数（系统级规模，3D torus、144 cube）。OCS 光路交换（MEMS）自 v4 代起用于 cube 间互连与拓扑重构（ISCA 2023 论文口径）。芯片级链路与 Pod 级规模分属两个层级。">
           <th>Google ICI + OCS</th>
           <td>Ironwood ICI 双向 <span class="mono">1.2 TB/s</span>/芯片（6×200 GB/s）；自 v4 代起以 OCS 光路交换（MEMS）互连 Pod 并可重构拓扑（ISCA 2023 论文）<sup><a class="src" href="#ref-13">[13]</a></sup></td>
           <td>TPU7x Pod 最大 <span class="num">9,216</span> 芯片（3D torus，共享 HBM 1.77 PB）<sup><a class="src" href="#ref-13">[13]</a></sup>；架构解读见 <a href="tpu.html">TPU 专题</a></td>
         </tr>
-        <tr>
+        <tr data-caliber="2 TB/s 为昇腾 950 系列每芯片互联带宽（HC2025 徐直军演讲口径，2.5× 910C）；8,192 卡为 Atlas 950 超节点最大规模（HC2025 路标口径，非在售配置；WAIC 2026 已展 1,024 卡真机）。灵衢（UnifiedBus）为协议名，UB 2.0 规范已开放。">
           <th>华为 灵衢 UnifiedBus</th>
           <td>昇腾 950 系列互联 <span class="mono">2 TB/s</span>/芯片（2.5× 910C）；灵衢协议发布并开放 UB 2.0 规范（HC2025）<sup><a class="src" href="#ref-14">[14]</a></sup></td>
           <td>Atlas 950 超节点最大 <span class="num">8,192</span> 卡（HC2025 口径；WAIC 2026 已展 1,024 卡真机）；见 <a href="npu.html">NPU 专题</a></td>
         </tr>
-        <tr>
+        <tr data-caliber="AMD 行为平台级口径：UBB 2.0 / OAM 8 卡基板全互连（第 3/4 代 Infinity Fabric），平台合计 HBM 容量（MI300X 平台 1.5 TB HBM3、MI350X 平台 2.3 TB HBM3e）。官方未给出可引用的『每 GPU scale-up 链路带宽』单卡数字——这正是四行口径互不同维、不可横向排名的直接例证。">
           <th>AMD Infinity Fabric</th>
           <td>MI300X 平台（UBB 2.0）8 卡全互连、平台合计 1.5 TB HBM3<sup><a class="src" href="#ref-3">[3]</a></sup>；MI350X 平台 8× OAM = 2.3 TB HBM3e，第 4 代 Infinity Fabric（CDNA 4 白皮书）<sup><a class="src" href="#ref-10">[10]</a></sup></td>
           <td>OAM 8 卡平台级全互连（模组/平台口径）</td>
@@ -459,6 +460,7 @@
 
 <script src="../assets/js/main.js"></script>
 <script src="../assets/js/simt.js"></script>
+<script src="../assets/js/interconnect.js"></script>
 <script>
 /* 绘制 SM 阵列示意（装饰性网格） */
 (function () {

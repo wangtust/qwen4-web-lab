@@ -18,7 +18,7 @@
 | `pages/dpu.html` | DPU：卸载原理、BlueField-2/3 与 Intel IPU 官方规格、基础设施卸载模拟器、DOCA；明确"非算力芯片" |
 | `pages/compare.html` | 横向对比：可过滤维度对照表、官方规格速查（仅可核实数字）、Roofline 教学模型、峰值口径陷阱 |
 | `pages/workloads.html` | 七类负载选型：训练/推理/HPC/推荐/端侧/云基础设施/图形，含候选、匹配点、考量与类别错误 |
-| `pages/timeline.html` | 近期进展时间线（2024–2026）：五类芯片的发布/GA/上市/路线图里程碑，逐条标注状态与官方来源，可按厂商过滤 |
+| `pages/timeline.html` | 近期进展时间线（2023–2026，2023 为基线段）：五类芯片的发布/GA/上市/路线图里程碑，逐条标注状态与官方来源，可按厂商过滤（含空态提示） |
 | `pages/glossary.html` | 术语表：70 余条，搜索 + 分类过滤 |
 | `pages/references.html` | 全部来源清单（分级标注 + 访问日期）、版权与免责 |
 
@@ -35,17 +35,22 @@ accelerator-architecture/
 │   ├── css/style.css       # 全站设计系统（"硅上蓝图"主题）
 │   ├── js/
 │   │   ├── main.js         # 导航/滚动高亮/显现动效（共享）
-│   │   ├── filters.js      # 对比表过滤、术语搜索、选型切换（共享）
+│   │   ├── filters.js      # 对比表过滤、术语搜索、选型切换、时间线过滤+空态（共享）
 │   │   ├── simt.js         # GPU 页：SIMD vs SIMT 分歧动画
+│   │   ├── interconnect.js # GPU 页：互连谱系表行级口径浮层
 │   │   ├── systolic.js     # TPU 页：脉动阵列矩阵-向量乘步进
 │   │   ├── torus.js        # TPU 页：4×4×4 3D torus 等轴测悬停
 │   │   ├── quantize.js     # NPU 页：仿射量化演示
 │   │   ├── dpu-sim.js      # DPU 页：基础设施卸载模拟器
 │   │   └── roofline.js     # 对比页：Roofline 教学模型（canvas）
 │   └── images/             # 原创 SVG：logo、favicon、五类芯片图标
+├── scripts/
+│   ├── browser-regression.cjs  # 浏览器级回归（双视口 11 页断言，供后续轮次复跑）
+│   └── linkcheck.sh            # 外链可达性批检（含 403 反爬白名单）
 ├── docs/
 │   ├── research-notes.md   # 调研笔记：事实 → 来源 → 代际
-│   └── design.md           # 设计方案：色彩/字体/布局/组件令牌
+│   ├── design.md           # 设计方案：色彩/字体/布局/组件令牌
+│   └── screenshots/        # 浏览器回归截图存档（desktop-/mobile- 前缀）
 └── README.md
 ```
 
@@ -70,4 +75,4 @@ python3 -m http.server 8080
 
 ## 来源说明
 
-全部规格数字与事实引自官方一手资料（NVIDIA/AMD/Google/海光/华为/高通/Intel/AWS 的白皮书、数据表、文档、公告与 ISCA 论文），逐条清单见 `pages/references.html` 与 `docs/research-notes.md`，统一访问日期 2026-12-24（2024–2026 进展相关补充来源访问日期 2026-12-29；2026-12-30 做过程度回访与外链可达性批量体检，失效链接已换存档或标注）。无法核实的内部细节（如海光 DCU 微架构参数）一律留白并标注信息分级。商标归属各所有者；本站为教育性科普，非营利。
+全部规格数字与事实引自官方一手资料（NVIDIA/AMD/Google/海光/华为/高通/Intel/AWS 的白皮书、数据表、文档、公告与 ISCA 论文），逐条清单见 `pages/references.html` 与 `docs/research-notes.md`，统一访问日期 2026-12-24（2024–2026 进展相关补充来源访问日期 2026-12-29；2026-12-30 做过程度回访与外链可达性批量体检，失效链接已换存档或标注；同日第 3 轮为时间线补充 2023 基线段来源 G10/A8/T8/T9，并将 403 反爬白名单固化进 `scripts/linkcheck.sh`）。无法核实的内部细节（如海光 DCU 微架构参数）一律留白并标注信息分级。商标归属各所有者；本站为教育性科普，非营利。

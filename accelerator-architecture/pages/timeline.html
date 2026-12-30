@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>近期进展时间线（2024–2026） · 加速器架构图谱</title>
-<meta name="description" content="DCU/GPU/TPU/NPU/DPU 五类加速器的 2024–2026 年官方里程碑时间线：发布、GA、上市与路线图，逐条附官方来源与状态标注，可按厂商过滤。">
+<title>近期进展时间线（2023–2026） · 加速器架构图谱</title>
+<meta name="description" content="DCU/GPU/TPU/NPU/DPU 五类加速器的 2023（基线）–2026 年官方里程碑时间线：发布、GA、上市与路线图，逐条附官方来源与状态标注，可按厂商过滤。">
 <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,6 +29,7 @@
 .tl-item p .num { color: var(--text); }
 .tl-src { font-size: 12px; line-height: 1.7; }
 .tl-src a { word-break: break-all; }
+.tl-empty { color: var(--faint); font-size: 14px; padding: 22px 4px 6px; display: none; }
 @media (max-width: 720px) { .tl-list { padding-left: 24px; } .tl-item::before { left: -22px; } }
 </style>
 </head>
@@ -88,16 +89,16 @@
 
 <header class="page-head">
   <div class="kicker">横向 · 演进脉络</div>
-  <h1>近期进展时间线（2024–2026）</h1>
+  <h1>近期进展时间线（2023–2026）</h1>
   <p class="lede">
-    五类加速器的竞争以"年"为单位迭代：本页按时间顺序收录 2024 年中之后的关键官方里程碑——
+    五类加速器的竞争以"年"为单位迭代：本页按时间顺序收录 2023 年起的官方关键里程碑（2023 为基线段，锚定 2024–2026 波次到来前的状态之锚）——
     架构发布、GA 上市、量产节点与公开路线图，覆盖 NVIDIA、AMD、Google、华为昇腾、AWS、高通、海光与 Intel。
     每条均注明状态与来源；<strong>发布 ≠ 上市，路线图 ≠ 承诺</strong>，数字一律取厂商标称口径。
   </p>
   <div class="head-meta">
-    <span>收录范围：2024-01 至 2026-12 的公开节点</span>
+    <span>收录范围：2023-03 至 2026-12 的公开节点（2023 为基线段）</span>
     <span>状态标注：✅ 已商用/GA · 📣 已发布/亮相 · 🔮 路线图（计划）· 🔶 媒体转述</span>
-    <span class="mono">补充调研访问日期：2026-12-29 · 进行中事项回访：2026-12-30</span>
+    <span class="mono">补充调研访问日期：2026-12-29 · 进行中事项回访与 2023 基线段补充：2026-12-30</span>
   </div>
 </header>
 
@@ -107,7 +108,8 @@
     ① 算力/带宽数字均为厂商官方口径（稠密/稀疏、芯片级/系统级在正文中注明），跨条目不可直接相除比较；
     ② 路线图条目（🔮）是厂商公开计划，实际上市时间与规格可能调整；
     ③ 标注 🔶 的条目为媒体转述官方活动或会议报道，可信度低于一手官方文档；
-    ④ 各条目的架构解读见对应专题页（<a href="gpu.html">GPU</a> · <a href="tpu.html">TPU</a> · <a href="npu.html">NPU</a> · <a href="dpu.html">DPU</a> · <a href="dcu.html">DCU</a>）。
+    ④ 各条目的架构解读见对应专题页（<a href="gpu.html">GPU</a> · <a href="tpu.html">TPU</a> · <a href="npu.html">NPU</a> · <a href="dpu.html">DPU</a> · <a href="dcu.html">DCU</a>）；
+    ⑤ 2023 基线段用于锚定 2024–2026 波次到来前的状态之锚（部分条目在正文中提及更早的发布节点，如 H100 的 2022 年发布）。
   </p>
 </div>
 
@@ -124,6 +126,42 @@
 </div>
 
 <ol class="tl-list" id="tl-list">
+
+  <!-- ============ 2023 基线段（第 3 轮补充：2024–2026 波次到来前的状态之锚） ============ -->
+  <li class="tl-item" data-cat="nvda" data-accent="gpu">
+    <div class="tl-meta"><span class="tl-date">2023-03</span><span class="tl-tag">NVIDIA · GPU</span><span class="tl-status done">✅ 已出货</span></div>
+    <h3>Hopper/H100 出货扩大（GTC 2023 口径）</h3>
+    <p>官方口径：H100 自 2022 年秋季起出货（单卡与部分板级形态），GTC 2023（2023-03-21）宣布 DGX H100 全面投产、面向全球客户开放订购；云端 Azure 私有预览、OCI 限量可用、CoreWeave 与 Cirrascale GA，AWS 与 Google Cloud 跟进中。背景：Hopper 架构与 H100 于 2022-03-22（GTC）发布，2022-09-20 官方宣布全面投产、伙伴系统自 2022 年 10 月起出货——H100 是 2024 年 Blackwell 波次到来前的主力训练平台。</p>
+    <p class="tl-src">来源：NVIDIA 官方新闻稿 <a href="https://nvidianews.nvidia.com/news/nvidia-hopper-gpus-expand-reach-as-demand-for-ai-grows" target="_blank" rel="noopener">Hopper GPUs Expand Reach（2023-03-21）</a> · <a href="https://nvidianews.nvidia.com/news/nvidia-hopper-in-full-production" target="_blank" rel="noopener">Hopper in Full Production（2022-09-20）</a> · <a href="https://nvidianews.nvidia.com/news/nvidia-announces-hopper-architecture-the-next-generation-of-accelerated-computing" target="_blank" rel="noopener">Hopper 架构发布（2022-03-22）</a></p>
+  </li>
+
+  <li class="tl-item" data-cat="goog" data-accent="tpu">
+    <div class="tl-meta"><span class="tl-date">2023-08 → 2023-11</span><span class="tl-tag">Google · TPU</span><span class="tl-status done">✅ GA</span></div>
+    <h3>Cloud TPU v5e：从预览到 GA（第五代，主打性价比）</h3>
+    <p>官方口径：Cloud Next '23（2023-08-29）公布 v5e 预览，定位"迄今最具成本效益的 Cloud TPU"——较 v4 训练性价比最高 2×、推理 2.5×（官方口径），单 slice 最多互连 256 芯片、聚合互连带宽 400+ Tb/s；同场预览 Multislice 技术（跨 Pod 扩展至数万芯片）。2023-11-08 正式 GA；MLPerf Training 3.1 口径训练性价比 2.3× v4。官方点名的使用方包括 Anthropic（Claude 服务）与 Google 自研的 Bard 等技术。</p>
+    <p class="tl-src">来源：Google Cloud 官方博客 <a href="https://cloud.google.com/blog/products/compute/announcing-cloud-tpu-v5e-and-a3-gpus-in-ga" target="_blank" rel="noopener">Cloud TPU v5e 与 A3 公布（2023-08-29）</a> · <a href="https://cloud.google.com/blog/products/compute/announcing-cloud-tpu-v5e-in-ga" target="_blank" rel="noopener">Cloud TPU v5e GA（2023-11-08）</a></p>
+  </li>
+
+  <li class="tl-item" data-cat="nvda" data-accent="gpu">
+    <div class="tl-meta"><span class="tl-date">2023-11-13</span><span class="tl-tag">NVIDIA · GPU</span><span class="tl-status plan">📣 公布（2024 Q2 起供货）</span></div>
+    <h3>H200 公布：Hopper 的内存升级款</h3>
+    <p>SC23（2023-11-13）官方公布：141 GB HBM3e @ 4.8 TB/s、FP64 34 TFLOPS；计算口径与 H100 SXM 一致（同为 GH100），HGX H200 与 HGX H100 兼容。官方口径"自 2024 年第二季度起由系统厂商与云服务商供货"。代际规格详见 <a href="gpu.html">GPU 专题</a>的代际演进速览表。</p>
+    <p class="tl-src">来源：NVIDIA 官方新闻稿 <a href="https://nvidianews.nvidia.com/news/nvidia-supercharges-hopper-the-worlds-leading-ai-computing-platform" target="_blank" rel="noopener">NVIDIA Supercharges Hopper（SC23）</a> · <a href="https://www.nvidia.com/en-us/data-center/h200/" target="_blank" rel="noopener">H200 产品页（规格表）</a></p>
+  </li>
+
+  <li class="tl-item" data-cat="goog" data-accent="tpu">
+    <div class="tl-meta"><span class="tl-date">2023-12-06</span><span class="tl-tag">Google · TPU</span><span class="tl-status plan">📣 公布（2024-04 GA）</span></div>
+    <h3>Cloud TPU v5p 与 AI Hypercomputer 公布（与 Gemini 同场）</h3>
+    <p>官方口径：v5p 为"迄今最强大、可扩展、最灵活的 AI 加速器"——单 Pod 组合 8,960 芯片（v4 的 2 倍+）、ICI 4,800 Gbps/芯片、3D torus 拓扑；较 v4 峰值 FLOPS 2×+、HBM 3×，大模型训练快 2.8×（GPT-3 175B 口径、Google 内部数据），嵌入密集型模型训练快 1.9×（第二代 SparseCore）。同场公布"AI Hypercomputer"系统级架构概念；Gemini 即在 TPU 上训练与服务（官方口径）。v5p 于 2024-04-09 GA（官方后续博客）。</p>
+    <p class="tl-src">来源：Google Cloud 官方博客 <a href="https://cloud.google.com/blog/products/ai-machine-learning/introducing-cloud-tpu-v5p-and-ai-hypercomputer" target="_blank" rel="noopener">Cloud TPU v5p 与 AI Hypercomputer 公布（2023-12-06）</a> · <a href="https://cloud.google.com/blog/products/compute/whats-new-with-google-clouds-ai-hypercomputer-architecture" target="_blank" rel="noopener">AI Hypercomputer 进展（v5p GA，2024-04-09）</a></p>
+  </li>
+
+  <li class="tl-item" data-cat="amd" data-accent="gpu">
+    <div class="tl-meta"><span class="tl-date">2023-12-06</span><span class="tl-tag">AMD · GPU</span><span class="tl-status done">✅ 发布 / 开始供货</span></div>
+    <h3>MI300X 发布（CDNA 3 首款加速器，官方宣布 available）</h3>
+    <p>官方口径（2023-12-06 "Advancing AI" 活动与新闻稿）：CDNA 3 架构、chiplet（8× 5 nm XCD + 4× 6 nm IOD）、192 GB HBM3 @ 5.3 TB/s（白皮书 5.325）、8192-bit、Infinity Cache；FP16 1307.4 / FP8 2614.9 TFLOPS（稠密口径）。官方宣布开始供货（available），新闻稿点名 Microsoft（Azure ND MI300x v5 虚拟机）、Oracle、Meta、Dell、HPE、Lenovo、Supermicro 等伙伴；UBB 2.0 平台 8 卡、平台合计 1.5 TB HBM3。</p>
+    <p class="tl-src">来源：AMD 官方新闻稿 <a href="https://www.amd.com/en/newsroom/press-releases/2023-12-6-amd-delivers-leadership-portfolio-of-data-center-a.html" target="_blank" rel="noopener">AMD Instinct MI300 系列（2023-12-06）</a> · CDNA 3 白皮书与 MI300X 产品页（见 <a href="gpu.html">GPU 专题</a>来源框 [2][3]）</p>
+  </li>
 
   <!-- ============ 2024 ============ -->
   <li class="tl-item" data-cat="nvda" data-accent="gpu">
@@ -293,9 +331,11 @@
 
 </ol>
 
+<div class="tl-empty" id="tl-empty" role="status">该厂商在此时间范围内没有收录节点——请试试"全部"，或查阅对应专题页的代际历史（早期节点未入本页收录范围）。</div>
+
 <section class="doc-section" id="sources">
   <div class="source-box">
-    <div class="sb-title">来源与口径说明（本页补充调研访问日期 2026-12-29；"进行中"事项回访 2026-12-30）</div>
+    <div class="sb-title">来源与口径说明（本页补充调研访问日期 2026-12-29；"进行中"事项回访与 2023 基线段补充 2026-12-30）</div>
     <ol>
       <li>状态标注：<strong>✅ 已商用/GA</strong>＝官方宣布量产、上市或正式可用；<strong>📣 已发布/亮相</strong>＝官方公布但尚未确认规模供货；<strong>🔮 路线图</strong>＝厂商公开的未来计划（可能调整）；<strong>🔶 媒体转述</strong>＝第三方对官方活动/文件的转述或会议现场报道。</li>
       <li>本页全部数字为各厂商官方口径（白皮书/数据表/官方文档/官方博客/新闻稿），稠密/稀疏、芯片级/系统级已在正文注明；未经官方确认的传闻（如未发布的 SM 数、工艺细节）一律不收录。</li>
