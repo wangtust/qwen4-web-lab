@@ -4,6 +4,7 @@
  *  - “查阅日期”均为 2026-12-24（本次建站研究日期）；第三轮增补条目（S37–S44）为 2026-12-26；
  *    第四轮（2026-12-30）复核：S38 经 Wayback 快照取得全文并逐行核对（excerpt→archived），
  *    S39 全文复核（ok）；S37（Valiant 1990）本轮再尝试获取原文未成（ACM 订阅/无开放镜像），维持 excerpt。
+ *    第五轮（2026-12-30，lab-optimizer 第 3 轮）：新增 S46/S47（对分带宽数值来源，8.5 拓扑表）。
  *  - status 字段记录链接核实结果：ok = 直接可访问；archived = 原链接已 404，
  *    经 Wayback Machine 存档副本核实内容；secondary = 原始文献未直接下载，
  *    经由可访问的二手来源（如讲义参考文献表）核对书目信息。
@@ -634,5 +635,31 @@ window.PC_SOURCES = [
       "第 9 章 9.5：近年开设课程的入口；其时间表页的阅读清单是开放性问题的活索引（「Reachability and Shortest Paths（Transitive closure bottleneck）」小节与 9.1/9.4 的开放问题对应）"
     ],
     note: "2026-12-30 直接访问实测 200，页面标题「15-852: Parallel and Concurrent Algorithms (Spring 26)」。本课程 2026-02-01 讲义草稿即 S2；Spring 2024 版大纲与阅读清单即 S1。"
+  },
+  {
+    id: "S46",
+    title: "Principles and Practices of Interconnection Networks（互连网络教材）",
+    authors: "William J. Dally, Brian Towles",
+    venue: "Morgan Kaufmann（Elsevier）· 2004 · ISBN 0-12-200751-4（纸皮本，经所核副本版权页核对）",
+    url: "https://dl.acm.org/doi/book/10.5555/2821589",
+    accessDate: "2026-12-30",
+    status: "ok",
+    usedFor: [
+      "第 8 章 8.5：对分带宽的定义（§3.1.3：对分 = 把网络与终端节点各对半分的切割；均匀通道带宽 b 下 B_B = b·B_C）；超立方体对分通道数（§3.5 Origin 2000 案例：binary n-cube 对分切 2^n 条通道、每方向 2^{n−1}；表 3.4）；k-ary n-cube 环面/网格的通道对分公式（式 5.1/5.2：环面 4k^{n−1} = 4N/k、网格 2k^{n−1} = 2N/k，k 偶）"
+    ],
+    note: "2026-12-30 核实：书目经 ACM DL 条目核对；公式经全文 PDF 副本（第三方镜像，URL 记录于 docs/research-notes.md §10）逐字核对——§3.1.3 定义、式 (5.1)(5.2) 及其「cutting 2 sets of k^{n−1} bidirectional channels or 4k^{n−1} channels total」推导、§3.5 与表 3.4 的 binary n-cube 对分数。正文引用以书目为准；引用页码以 2004 版计（§3.1.3 p.48、§5.2.1 p.92–93、§3.5 p.64–65）。"
+  },
+  {
+    id: "S47",
+    title: "Bisection bandwidth（维基百科条目）",
+    authors: "Wikipedia contributors",
+    venue: "en.wikipedia.org · 条目「Bisection bandwidth」（2026-11-11 修订版）",
+    url: "https://en.wikipedia.org/wiki/Bisection_bandwidth",
+    accessDate: "2026-12-30",
+    status: "ok",
+    usedFor: [
+      "第 8 章 8.5：超立方体对分带宽的独立印证（「For Hyper-cube topology with n nodes, n/2 links should be broken to bisect the network」）；对分带宽的一般定义与意义"
+    ],
+    note: "2026-12-30 直接访问实测 200。二手来源（其超立方体结论与 S46 §3.5/表 3.4 一致，两者交叉印证）；条目同时给出线形阵列/环/树/网格的对分数，本站仅取与 8.5 表相关的部分。"
   }
 ];

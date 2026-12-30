@@ -20,13 +20,29 @@ open index.html
 
 无构建工具、无依赖安装。若需任意静态服务器替代（如 `npx serve`、`php -S`），效果相同。
 
-## 自动验收
+## 自动验收（三层门禁）
 
 ```bash
+# 第 1 层：算法层回归（33 项）
 node scripts/verify.mjs
+
+# 第 2 层：图解追踪构造器正确性（离线 node，无浏览器依赖）
+node scripts/test-allreduce.cjs   # 图 8-2 allreduce 环形/递归加倍：28 项
+node scripts/test-pram.cjs        # 图 3-1 PRAM 轮语义（快照/冲突裁决）：18 项
+
+# 第 3 层：浏览器级回归（54 项断言 + 控制台 0 错误 + 双视口无横向溢出；
+#          需 playwright-core 与缓存 chromium，见脚本头部注释；截图写 preview/viz-*.png）
+export LD_LIBRARY_PATH=/tmp/opencode/shot/libs/usr/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH
+export NODE_PATH=/tmp/opencode/shot/node_modules
+node scripts/browser-regression.cjs
 ```
 
-33 项检查，对照顺序/朴素实现校验全部算法模块：
+三层全部通过才算回归干净；改动 `assets/js/**` 或页面后至少重跑第 1、2 层，
+改动交互/布局后重跑全部三层。
+
+### 第 1 层覆盖（scripts/verify.mjs，33 项）
+
+对照顺序/朴素实现校验全部算法模块：
 
 | 类别 | 检查内容 |
 | --- | --- |
@@ -48,12 +64,12 @@ TASK.md                     原始任务书（保留，未改动）
 pages/
   ch01-parallelism.html     1 并行性从哪里来        （图解：串行 vs 树形归约）
   ch02-limits.html          2 性能边界              （图解：DAG 与处理器调度、加速比计算器）
-  ch03-models.html          3 计算模型              （模型 × 操作成本对照表）
+  ch03-models.html          3 计算模型              （图解：PRAM 轮语义、BSP 超步；模型 × 操作成本对照表）
   ch04-primitives.html      4 并行基本操作          （图解：Hillis–Steele vs Blelloch 扫描、稳定压缩与划分）
   ch05-sorting.html         5 分治与排序            （图解：并行归并与双调排序网络）
   ch06-graphs.html          6 指针、树和图          （图解：指针跳跃、BFS 与连通分量、随机化 MIS）
   ch07-scheduling.html      7 调度与正确性          （图解：工作窃取、丢失更新）
-  ch08-machine.html         8 通信与机器成本        （图解：分块矩阵乘与通信）
+  ch08-machine.html         8 通信与机器成本        （图解：分块矩阵乘与通信、allreduce 轮次与成本曲线）
   ch09-advanced.html        9 进阶专题              （已知/开放清单）
   glossary.html             符号与术语表（中英对照）
   sources.html              资料来源（含核实状态）
@@ -62,16 +78,16 @@ assets/css/viz.css          图解组件样式
 assets/js/site.js           共享：导航、引用浮注、术语浮窗、练习判定、减少动效
 assets/js/stepper.js        图解步进框架（上一步/下一步/重置/播放/键盘/减少动效）
 assets/js/viz/shared.js     图解渲染原语（数组行、时间线、DAG/图 SVG）
-assets/js/viz/*.js          各图解的渲染层（12 个模块）
+assets/js/viz/*.js          各图解的渲染层（15 个模块）
 assets/js/algorithms/*.js   算法逻辑层（8 个纯计算模块，浏览器/Node 双环境）
-data/sources.js             来源数据（45 条，含核实状态）
+data/sources.js             来源数据（47 条，含核实状态）
 data/glossary.js            术语与符号数据
 data/algorithms.js          首页算法索引数据
 docs/design.md              设计决策记录
 docs/research-notes.md      研究原始记录（链接核实、结论核对、缺口）
 docs/verification.md        验收报告（自动检查 + 浏览器检查）
-scripts/verify.mjs          自动验收脚本（node scripts/verify.mjs）
-preview/                    Playwright 截图（验证产物，可删）
+scripts/                    验收脚本：verify.mjs（33 项）/ test-allreduce.cjs（28 项）/ test-pram.cjs（18 项）/ browser-regression.cjs（浏览器回归，见「自动验收」）
+preview/                    Playwright 截图（验证产物，可删）：viz-*.png 由 browser-regression.cjs 刷新；其余为早期验证产物
 ```
 
 ## 图解交互约定（全站统一）
@@ -114,7 +130,15 @@ preview/                    Playwright 截图（验证产物，可删）
       （CMU 15-852 Spring 2026 与 15-418/618 Spring 2026，链接 2026-12-30 实测 200；新增来源 S45）；
       重跑 verify.mjs（33/33）、引用扫描（679 条 0 缺失）与双视口浏览器回归（23 项断言、控制台 0 错误，
       见 docs/verification.md 第 9 节）。
-- 引用核实：45 条来源逐条记录；任务书给出的 5 个入口中 2 个原链接已 404，
+- [x] 阶段 8（第 3 轮深化优化，2026-12-30）：第 3 章 3.2 新增图 3-1 PRAM 轮语义图解
+      （同步步/读快照/写裁决；扫描与认领两场景 × EREW/CREW/CRCW 五变体；追踪构造器经 18 项离线断言）；
+      原图 3-1 BSP 超步图解顺延为图 3-2（按文档顺序编号）。第 8 章 8.5 拓扑表新增对分宽度列：
+      超立方体 p/2 条链接、二维环面 2√p 条（k×k、k 偶）——数值经 Dally & Towles 教材全文核对
+      （式 5.1/5.2、§3.5 与表 3.4；新增来源 S46）并以维基百科条目交叉印证（新增来源 S47）。
+      验收脚本收编入库：scripts/test-allreduce.cjs（28 项）、scripts/test-pram.cjs（18 项）、
+      scripts/browser-regression.cjs（双视口 54 项断言 + 控制台 0 错误 + 无横向溢出，
+      截图自动刷新 preview/viz-*.png）——「33 + 28 + 18 + 浏览器回归」成为可重复门禁（见 docs/verification.md 第 10 节）。
+- 引用核实：47 条来源逐条记录；任务书给出的 5 个入口中 2 个原链接已 404，
   经 Wayback 存档副本核实（见 `pages/sources.html` 与 `docs/research-notes.md`）。
 
 ## 已知遗留
@@ -122,6 +146,6 @@ preview/                    Playwright 截图（验证产物，可删）
 1. `preview/` 内截图为验证产物，随仓库保留仅供核对，可安全删除。
 2. 工作窃取模拟为教学化简版（每线程每轮至多 1 单位工作、窃取 = 从顶端取一个任务、无 fast/slow clone、无底端无锁优化）；
    真实 Cilk 语义（底端 push/pop、顶端偷最旧 continuation 单帧、slow clone 转换）见正文 7.2 与 [S4, S35, S36]。
-3. 第 3 章已有 BSP 超步图解（图 3-1）、第 8 章已有 allreduce 轮次与成本曲线图解（图 8-2/8-3）；
-   第 9 章仍无图解（以对照表呈现）；如后续扩展可为 PRAM 轮语义加动画。
+3. 第 3 章已有 PRAM 轮语义（图 3-1）与 BSP 超步（图 3-2）图解、第 8 章已有 allreduce 轮次与成本曲线图解（图 8-2/8-3）；
+   第 9 章仍无图解（以对照表呈现，内容为已知/开放清单，暂无适合的交互题材）。
 4. 浮点舍入演示为文字+练习（图 4-1 的运算切换演示结合律而非舍入）；如需要可加 Kahan 对照面板。

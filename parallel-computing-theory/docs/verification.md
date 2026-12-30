@@ -168,3 +168,50 @@ ch01-reduce / ch05-merge / ch07-steal / ch08-matmul / desktop-ch06-lists / mobil
 4. 第 1 轮报告「观察两条成本曲线交叉」表述不精确：α-β 模型内环形与递归加倍曲线只在 p=2 重合、
    此后分岔（带宽项相同，延迟项 2log₂p·α ≤ 2(p−1)α），不存在交叉点；图 8-2/8-3 与读法按真实数学
    呈现为「分岔」，并注明大消息选环形的模型外理由（争用/拓扑）。
+
+## 10. 第五轮（lab-optimizer 第 3 轮）深化优化与浏览器级回归门禁（2026-12-30）
+
+### 10.1 变更清单（文件级）
+
+| 文件 | 变更 |
+| --- | --- |
+| `scripts/test-allreduce.cjs` | **新增（收编入库）**：图 8-2 追踪构造器 28 项离线断言（原 /tmp/opencode/lab-optimizer/test-allreduce.cjs，绝对路径改相对 __dirname） |
+| `scripts/test-pram.cjs` | **新增**：图 3-1 PRAM 轮语义追踪构造器 18 项断言（前缀和终态、快照语义、EREW/CREW/CRCW 各变体合法性、COMMON 失败、ARBITRARY/PRIORITY 胜者、步数） |
+| `scripts/browser-regression.cjs` | **新增（收编入库）**：双视口浏览器回归（原 pwtest/browser-test.cjs 改造）：54 项断言 + 控制台 0 错误 + 双视口无横向溢出；playwright-core 多路径解析与浏览器 executablePath 回退；服务轮询 + 硬超时保险；截图自动写 preview/viz-*.png |
+| `assets/js/viz/pram-viz.js` | **新增**：图 3-1 PRAM 轮语义图解（同步步/读快照/写裁决；扫描 + 认领两场景 × 五变体；追踪构造器挂 PC.pram 可离线复验） |
+| `pages/ch03-models.html` | 3.2 节末加图 3-1 挂载与引导段；3.3 节末加回指句；BSP 引导段图号 3-1→3-2；脚本加载与初始化同步 |
+| `assets/js/viz/bsp-viz.js` | 图号 3-1→3-2（头部注释、viz-no、footnote） |
+| `pages/ch08-machine.html` | 8.5 拓扑表新增「对分宽度（链接数）」列：超立方体 p/2、环面 2√p（k×k、k 偶）、Dragonfly 定性；对分带宽段落补具体数值、口径换算（4√p 单向通道 = 2√p 双向链接）与固定线对分成本模型说明；引用块 +S46/S47 |
+| `data/sources.js` | **新增 S46**（Dally & Towles 教材：§3.1.3/§3.5 表 3.4/式 5.1-5.2/第 1 章史述，经全文 PDF 副本逐字核对）、**S47**（Wikipedia Bisection bandwidth，二手交叉印证）；头部注释更新 |
+| `README.md` | 「自动验收」改为三层门禁（33 + 28 + 18 + 浏览器 54）；目录结构行更新（ch03/ch08 图解、scripts、preview/viz-*.png、viz 模块数 12→15、来源 45→47）；阶段 8 记录；已知遗留第 3 条更新 |
+| `docs/research-notes.md` | 新增第十节（对分带宽核实过程与手工复核、PRAM 语义核实、图位置径正、脚本收编、计数） |
+| `preview/viz-*.png` | **新增 8 张**：图 3-1/3-2/8-2/8-3 双视口（viz-cost 移动补拍）——由 browser-regression.cjs 每次运行自动刷新 |
+
+未触碰：`scripts/verify.mjs`（33 项口径不变）、`data/algorithms.js`、`data/glossary.js`（74 条不变）、其余页面。
+
+### 10.2 复验结果（全部通过）
+
+- `node scripts/verify.mjs`：33/33。
+- `node scripts/test-allreduce.cjs`：28/28。
+- `node scripts/test-pram.cjs`：18/18。
+- `node --check`：pram-viz.js、bsp-viz.js、sources.js 及全部脚本通过。
+- 引用扫描（12 页）：715 条引用 0 缺失；47 来源、74 术语；div/details/table/ul/ol 平衡。
+- 浏览器回归（playwright-core + 缓存 chromium headless shell，LD_LIBRARY_PATH 复用既有库目录）：
+  **54 项断言通过、控制台/页面错误 0**；双视口 1280×900 / 390×844 遍历全部 12 页；
+  横向溢出检查（scrollWidth ≤ clientWidth + 1px）双视口全过；
+  图 3-1 断言覆盖：默认 CREW 扫描 5 步、两阶段可见、EREW 切换标非法、认领场景 PRIORITY 胜者 P0；
+  图 3-2/8-2/8-3 断言沿用第 2 轮口径（默认值、滑块联动、模式切换、汇总步、曲线数、读数芯片）。
+- 截图：preview/viz-{pram,bsp,allreduce}-{desktop,mobile}.png + viz-cost-{desktop,mobile}.png（8 张，随回归刷新）。
+- 端口 8104：服务由脚本自管（finally + 硬超时双保险），运行后确认端口空闲、无残留 chrome/http.server 进程。
+
+### 10.3 修正与径正记录
+
+1. **图位置径正（对第 2 轮报告）**：第 2 轮建议「第 9 章 PRAM 轮语义动画」——PRAM 轮语义定义在
+   第 3 章 3.2/3.3，第 9 章无该题材；动画落第 3 章（图 3-1），第 9 章「无图解」为另一独立遗留。
+   详见 docs/research-notes.md §10.3。
+2. **图编号顺延**：原图 3-1（BSP）→ 图 3-2（文档顺序编号惯例）；README 阶段 7 记录保留历史编号原文，
+   阶段 8 记录说明顺延。
+3. **开发期自查 bug（当轮修复）**：pram-viz 扫描轮曾把 memBefore 误记为轮后状态（快照语义断言抓出）；
+   修复后快照断言全过。另有一处测试预期错误当轮纠正：Hillis–Steele 最后一轮（步长 n/2）本就不存在
+   并发访问，EREW 下该轮不标非法是正确行为（图 3-1 汇总文字如实说明）。
+4. **来源计数同步**：README/脚本断言中 45 → 47（S46/S47 入库当轮同步）。

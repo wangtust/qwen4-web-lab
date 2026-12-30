@@ -59,7 +59,9 @@
   </ul>
   <p>强弱关系是严格的：CREW 严格强于 EREW、严格弱于 CRCW<sup class="src" data-src="S7"><a href="sources.html#S7">[S7]</a></sup>。注意 15-852 讲义<sup class="src" data-src="S2"><a href="sources.html#S2">[S2]</a></sup> §8.1 使用另一套名字：EW（exclusive-write）、ACW（arbitrary concurrent write）、PCW（priority concurrent write）——对应这里的 EREW/CREW 与 CRCW-arbitrary/CRCW-priority，读不同文献时先对名字。</p>
   <p>一个容易忽略的细节：PRAM 中「同一步内读与写同一单元」时，<b>读发生在写之前</b><sup class="src" data-src="S2"><a href="sources.html#S2">[S2]</a></sup>——这正是 Hillis–Steele 扫描能一轮内「读旧值、写新值」的模型依据；在 EREW 上它需要显式双缓冲（先整轮读入临时数组、再整轮写回），成本不变但结构不同。</p>
+  <p>图 3-1 把这套轮语义跑起来：选一个变体与一个场景，逐轮观察「① 读阶段（全部读轮初快照）→ ② 写阶段（按规则裁决后提交）」。扫描场景演示并发读与「读旧值、写新值」；认领场景演示同一单元的并发写在五种变体下的五种命运。语义依据：同步轮与写规则见 [S7]，读先于写见 [S2] §8.1。</p>
 </div>
+<div id="viz-pram"></div>
 
 <h2 id="sec-3-3"><span class="sec-no">3.3</span>写冲突规则：COMMON / ARBITRARY / PRIORITY</h2>
 <div class="prose">
@@ -73,7 +75,7 @@
       <tr><td>（常见补充）MIN/MAX</td><td>写入值的最小/最大者获胜</td><td>直方图以外的聚合</td><td>计数仍需 privatization</td></tr>
     </tbody>
   </table>
-  <p>规则选择直接改变算法可行性：BFS 的「认领邻居」需要 test-and-set（ARBITRARY 或 PRIORITY + 原子读改写）；EREW 上必须改用扫描去重（第 6 章）。直方图在 CRCW-common 下也写不了（计数值不同）——要么 privatization，要么排序后扫描（第 4 章）。</p>
+  <p>规则选择直接改变算法可行性：BFS 的「认领邻居」需要 test-and-set（ARBITRARY 或 PRIORITY + 原子读改写）；EREW 上必须改用扫描去重（第 6 章）。直方图在 CRCW-common 下也写不了（计数值不同）——要么 privatization，要么排序后扫描（第 4 章）。上一节图 3-1 的「写同一单元」场景把这几种裁决各跑了一遍：切到对应 CRCW 变体，观察胜者如何产生、单元值如何提交。</p>
 </div>
 
 <h2 id="sec-3-4"><span class="sec-no">3.4</span>fork–join、并行循环与电路</h2>
@@ -98,7 +100,7 @@
     <span class="callout-title">与 PRAM / α-β 模型的对照</span>
     对 PRAM：BSP 不改变「哪些操作可并行」，但给每次通信加了 g 的单价、每次同步加了 l——第 1 章的树形归约在 PRAM 上是 S = log n；在 BSP 上每一层通信都要付 h·g 与一次屏障。对第 8 章的 α-β 模型：α-β 按「每条消息 α + 每字节 β」计费，BSP 把一批通信压成「至多 h 个字 × g」——更粗，但足以做复杂度证明；h-关系还把负载均衡化成了纯组合问题（把问题过分解成多于物理处理器数的逻辑进程再分配，统计上即可获得良好均衡<sup class="src" data-src="S37"><a href="sources.html#S37">[S37]</a></sup>）。模型后续发展出编程库标准 BSPlib（1998）与多级扩展 Multi-BSP（Valiant 2011）<sup class="src" data-src="S37"><a href="sources.html#S37">[S37]</a></sup>。
   </div>
-  <p>图 3-1 把成本公式变成可拖动的时条：拖动 w/h/g/l/S，观察单个超步 w + h·g + l 与总成本 W + H·g + S·l 中各项的占比如何变化——默认值就是练习 3-4 的参数，可先口算再对照。</p>
+  <p>图 3-2 把成本公式变成可拖动的时条：拖动 w/h/g/l/S，观察单个超步 w + h·g + l 与总成本 W + H·g + S·l 中各项的占比如何变化——默认值就是练习 3-4 的参数，可先口算再对照。</p>
 </div>
 <div id="viz-bsp"></div>
 
@@ -202,9 +204,11 @@
 <script src="../assets/js/site.js"></script>
 <script src="../assets/js/stepper.js"></script>
 <script src="../assets/js/viz/shared.js"></script>
+<script src="../assets/js/viz/pram-viz.js"></script>
 <script src="../assets/js/viz/bsp-viz.js"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
+  PC.vizInit.pram(document.getElementById("viz-pram"));
   PC.vizInit.bsp(document.getElementById("viz-bsp"));
 });
 </script>

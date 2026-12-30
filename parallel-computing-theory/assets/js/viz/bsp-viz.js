@@ -1,4 +1,4 @@
-/* viz/bsp-viz.js —— 第 3 章 3.5：BSP 超步图解（图 3-1，live 模式）
+/* viz/bsp-viz.js —— 第 3 章 3.5：BSP 超步图解（图 3-2，live 模式）
    单个超步「本地计算 → 通信 → 屏障」时间线 + 总成本 W + H·g + S·l 各项占比。
    成本公式经 Valiant 1990 [S37] 核对（Wikipedia BSP 条目交叉印证，见 sources.js S37 注）。
    默认值 = 练习 3-4 的参数（w=1000, h=1000, g=0.1, l=50, S=20 → 1150 μs / 23000 μs）。 */
@@ -50,7 +50,7 @@
     PC.stepper.create({
       mount: mount,
       id: "viz-bsp",
-      no: "图 3-1",
+      no: "图 3-2",
       title: "BSP 超步：本地计算 → 通信 → 屏障",
       sub: "拖动 w/h/g/l/S，看成本公式各项占比（默认值 = 练习 3-4）",
       inputs: [
@@ -114,7 +114,7 @@
       },
       stats: function () { return []; },
       table: function () { return null; },
-      footnote: "h-关系把负载均衡化成了纯组合问题：把问题过分解成多于物理处理器数的逻辑进程再分配，统计上即可获得良好均衡 [S37]。真实系统（Pregel、Hama/Giraph）以 BSP 式超步执行图计算 [S44]，但常放松全局屏障以换吞吐——「l 太贵」正是图 3-1 里琥珀色条的直观含义。"
+      footnote: "h-关系把负载均衡化成了纯组合问题：把问题过分解成多于物理处理器数的逻辑进程再分配，统计上即可获得良好均衡 [S37]。真实系统（Pregel、Hama/Giraph）以 BSP 式超步执行图计算 [S44]，但常放松全局屏障以换吞吐——「l 太贵」正是图 3-2 里琥珀色条的直观含义。"
     });
   };
 }());

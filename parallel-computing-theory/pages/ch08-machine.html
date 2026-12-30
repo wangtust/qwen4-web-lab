@@ -81,17 +81,18 @@
 <div id="viz-allreduce"></div>
 <div id="viz-allreduce-cost"></div>
 <div class="prose">
-  <p><span class="term" data-term="互连拓扑">互连拓扑</span>决定哪些算法「走得动」。几个经典形状的定性对照（细节见 Dragonfly 论文<sup class="src" data-src="S42"><a href="sources.html#S42">[S42]</a></sup>与互连网络教材）：</p>
+  <p><span class="term" data-term="互连拓扑">互连拓扑</span>决定哪些算法「走得动」。几个经典形状的定性对照（细节见 Dragonfly 论文<sup class="src" data-src="S42"><a href="sources.html#S42">[S42]</a></sup>与互连网络教材<sup class="src" data-src="S46"><a href="sources.html#S46">[S46]</a></sup>）：</p>
   <table class="data">
-    <caption>三种拓扑（p 为节点数）</caption>
-    <thead><tr><th>拓扑</th><th>连接度</th><th>直径</th><th>适合的通信模式</th></tr></thead>
+    <caption>三种拓扑（p 为节点数；对分宽度以双向链接计——每条链接带宽记 b，则对分带宽 = 链接数 × b）</caption>
+    <thead><tr><th>拓扑</th><th>连接度</th><th>直径</th><th>对分宽度（链接数）</th><th>适合的通信模式</th></tr></thead>
     <tbody>
-      <tr><td>d-立方（超立方体，p = 2<sup>d</sup>）</td><td>d（汉明距离 1 的邻居）</td><td>d</td><td>递归加倍 / 蝶形（任意距离伙伴可路由）</td></tr>
-      <tr><td>二维环面（torus）</td><td>4</td><td>2(√p − 1)</td><td>环形算法（邻居边恰好成环）；模板计算</td></tr>
-      <tr><td>Dragonfly</td><td>高基数路由器组 + 全局自适应路由</td><td>与 p 无关（组内 → 全局 → 组内，至多几段）</td><td>大规模集群；靠自适应路由负载均衡</td></tr>
+      <tr><td>d-立方（超立方体，p = 2<sup>d</sup>）</td><td>d（汉明距离 1 的邻居）</td><td>d</td><td>p/2 = 2<sup>d−1</sup><sup class="src" data-src="S46"><a href="sources.html#S46">[S46]</a></sup><sup class="src" data-src="S47"><a href="sources.html#S47">[S47]</a></sup></td><td>递归加倍 / 蝶形（任意距离伙伴可路由）</td></tr>
+      <tr><td>二维环面（torus）</td><td>4</td><td>2(√p − 1)</td><td>2√p（k×k、k 偶）<sup class="src" data-src="S46"><a href="sources.html#S46">[S46]</a></sup></td><td>环形算法（邻居边恰好成环）；模板计算</td></tr>
+      <tr><td>Dragonfly</td><td>高基数路由器组 + 全局自适应路由</td><td>与 p 无关（组内 → 全局 → 组内，至多几段）</td><td>由组间全局链路数决定（原文未给闭式<sup class="src" data-src="S42"><a href="sources.html#S42">[S42]</a></sup>）</td><td>大规模集群；靠自适应路由负载均衡</td></tr>
     </tbody>
   </table>
-  <p>衡量拓扑的常用指标是<b>对分带宽</b>：把网络对半分时必须跨越的最小带宽。all-to-all 型通信（alltoall、递归加倍）在对分带宽低的拓扑上会拥塞，环形通信（只走邻居边）相对不敏感——「算法要配拓扑」说的就是这件事。Dragonfly 拓扑用一组高基数路由器充当虚拟路由器以提高有效基数，并靠全局自适应路由使时延接近理想自适应路由<sup class="src" data-src="S42"><a href="sources.html#S42">[S42]</a></sup>。</p>
+  <p>衡量拓扑的常用指标是<b>对分带宽</b>：把网络对半分（节点与终端各对半）时必须跨越的最小带宽<sup class="src" data-src="S46"><a href="sources.html#S46">[S46]</a></sup>。表中两个经典形状的具体数值都可以数出来：<b>超立方体</b>沿任一维对分时，每一侧的每个节点恰有一条跨维边指向另一侧，共 p/2 = 2<sup>d−1</sup> 条链接，对分带宽 (p/2)·b——教材 §3.5 的 Origin 2000 案例（binary n-cube 对分切 2<sup>n</sup> 条通道、每方向 2<sup>n−1</sup> 条）是同一事实的机器实例<sup class="src" data-src="S46"><a href="sources.html#S46">[S46]</a></sup>，维基百科条目给出相同的 n/2 链接数<sup class="src" data-src="S47"><a href="sources.html#S47">[S47]</a></sup>；<b>二维环面</b>（k×k、k 偶）的最小对分要同时切断「直接边界」与「环绕边界」各 k 条链接（教材式 5.1：通道对分 4k<sup>n−1</sup> = 4N/k，即单向通道数，双向链接数为其半），共 2√p 条，对分带宽 2√p·b——同维网格因无环绕边而减半为 √p 条<sup class="src" data-src="S46"><a href="sources.html#S46">[S46]</a></sup>。</p>
+  <p>固定 p 看，超立方体的对分带宽 (p/2)·b 随 p 线性增长、远高于环面的 2√p·b；但这个比较掩盖了端口与布线代价——超立方体的连接度 d = log₂p 随 p 增长（总链接 (p/2)·log₂p 条、每节点端口数随之上升），环面连接度恒为 4。教材的成本模型因此改用<b>固定线对分</b>（wire bisection，即固定全局布线预算）来比较拓扑，并以对分带宽估计所需全局布线量<sup class="src" data-src="S46"><a href="sources.html#S46">[S46]</a></sup>；教材第 1 章也记录了这一转向：1980 年代中期在现实封装约束下低维网络被证明优于超立方体，此后多数机器回到 2-D/3-D 网格或环面<sup class="src" data-src="S46"><a href="sources.html#S46">[S46]</a></sup>。all-to-all 型通信（alltoall、递归加倍）在对分带宽受限的拓扑上会拥塞，环形通信（只走邻居边）相对不敏感——「算法要配拓扑」说的就是这件事。Dragonfly 拓扑用一组高基数路由器充当虚拟路由器以提高有效基数，并靠全局自适应路由使时延接近理想自适应路由<sup class="src" data-src="S42"><a href="sources.html#S42">[S42]</a></sup>。</p>
   <div class="callout">
     <span class="callout-title">GPU 上的「集合通信」同样是分层的</span>
     warp 内 32 线程经 shuffle 原语直接交换寄存器（不经内存往返）；块内经共享内存；网格经全局内存与 kernel 边界——GPU Gems 的分层扫描实现正是「逐层聚合」的形状<sup class="src" data-src="S23"><a href="sources.html#S23">[S23]</a></sup>，现代 CUDA 进一步把最内层做到 warp 级 shuffle 原语。CUDA 9（2017）引入带掩码的 _sync 系列原语（__shfl_sync 等）与 cooperative groups，把 warp 级集合操作显式化；在 Volta 及后续的独立线程调度下，_sync 版本才能在分歧分支中保证正确语义——旧原语依赖隐式的「warp 齐步走」假设，而该假设已不成立<sup class="src" data-src="S43"><a href="sources.html#S43">[S43]</a></sup>。同步语义随硬件演化：与第 7 章的内存一致性模型是同一类故事。
@@ -195,7 +196,9 @@
   <span class="src" data-src="S38"><a href="sources.html#S38">[S38]</a></span> Thakur, Rabenseifner, Gropp 2005（MPICH 集合通信优化：递归加倍/环形等算法的成本与选型）；
   <span class="src" data-src="S39"><a href="sources.html#S39">[S39]</a></span> Patarasuk &amp; Yuan 2009（带宽最优 allreduce：2(p−1)/p·n·β 为带宽项下界、环形达到）；
   <span class="src" data-src="S42"><a href="sources.html#S42">[S42]</a></span> Kim, Dally, Scott, Abts 2008（Dragonfly 拓扑：高基数路由器组与全局自适应路由）；
-  <span class="src" data-src="S43"><a href="sources.html#S43">[S43]</a></span> NVIDIA 开发者博客《Using CUDA Warp-Level Primitives》（CUDA 9 _sync 系列 warp 原语与 cooperative groups；Volta 独立线程调度下的语义）。
+  <span class="src" data-src="S43"><a href="sources.html#S43">[S43]</a></span> NVIDIA 开发者博客《Using CUDA Warp-Level Primitives》（CUDA 9 _sync 系列 warp 原语与 cooperative groups；Volta 独立线程调度下的语义）；
+  <span class="src" data-src="S46"><a href="sources.html#S46">[S46]</a></span> Dally &amp; Towles《Principles and Practices of Interconnection Networks》（§3.1.3 对分与对分带宽定义、§3.5 与表 3.4 binary n-cube 对分数、式 5.1/5.2 环面/网格通道对分、第 1 章拓扑史）；
+  <span class="src" data-src="S47"><a href="sources.html#S47">[S47]</a></span> Wikipedia《Bisection bandwidth》（超立方体 n/2 链接对分的独立印证）。
 </div>
 
 <nav class="ch-pager" aria-label="章节上下页">

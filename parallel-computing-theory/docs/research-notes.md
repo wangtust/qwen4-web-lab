@@ -218,3 +218,75 @@ S38 状态 excerpt→archived（Wayback 快照取得作者页全文，2025-01-04
 
 - 术语新增：归约分散（reduce-scatter）、全收集（allgather）（第 8 章）→ 74 条。
 - 来源 44 → 45（S45）。
+
+## 十、第五轮审校（lab-optimizer 第 3 轮）记录（2026-12-30）
+
+### 10.1 对分带宽具体数值（任务②：8.5 拓扑表）
+
+第 1/2 轮遗留「超立方体/环面对分带宽具体数值未写入正文」。本轮取得可核实来源并写入：
+
+**来源核实过程（2026-12-30）**：
+1. Dragonfly 论文 [S42]（research.google.com PDF，第 2 轮已验 200）：重新下载全文检索，
+   仅含 dragonfly 与 flattened butterfly「same amount of global bisection bandwidth」的相对比较，
+   **无**超立方体/环面闭式数值 → 不足以支撑表格，Dragonfly 行维持定性。
+2. **Dally & Towles《Principles and Practices of Interconnection Networks》（Morgan Kaufmann 2004，
+   ISBN 0-12-200751-4）**：经第三方全文 PDF 副本（franki66.free.fr 镜像，208 页，当日下载）逐字核对：
+   - §3.1.3（书 p.48）：对分/通道对分 B_C/对分带宽 B_B 定义；「For networks with uniform channel
+     bandwidth b, B_B = b·B_C」。
+   - §5.2.1（书 p.92–93）式 (5.1)(5.2)：环面通道对分 B_{C,T} = 4k^{n−1} = 4N/k、网格
+     B_{C,M} = 2k^{n−1} = 2N/k（k 偶）；推导原文「cutting 2 sets of k^{n−1} bidirectional channels
+     or 4k^{n−1} channels total」（直接边界 + 环绕边界两组）。
+   - §3.5（书 p.64–65）Origin 2000 案例：「a binary n cube network has 2^n routers and 2^n channels
+     across the bisection, 2^{n−1} in each direction」；表 3.4 的 BC 列（binary 1/2/3/4-cube →
+     2/4/8/16）与之一致（表内 Size 按处理器计，最小配置 4 处理器 = binary 1-cube 即 2 个立方体节点）。
+   - 第 1 章 p.22：1980 年代中期现实封装约束下低维网络优于超立方体、机器回到 2-D/3-D 网格/环面（史述）。
+   - 版权页核对：ISBN 0-12-200751-4（alk. paper）、LC 控制号 TK5105.5.D327 2003。
+3. **Wikipedia《Bisection bandwidth》**（当日实测 200）：超立方体「n nodes → n/2 links」；
+   其 mesh 条目表述含糊（「n nodes → n links」未说明维度），本站不采；该条目与 S46 交叉印证超立方体数值。
+
+**独立手工复核**（不依赖单一来源）：
+- 超立方体 p = 2^d：沿任一维对分，每侧每节点恰有一条跨维边 → 跨越 2^{d−1} = p/2 条边（双向链接）。
+- 二维环面 k×k（k 偶、p = k²）：最小对分切断直接边界 k 条 + 环绕边界 k 条 = 2k = 2√p 条双向链接
+  = 4√p 条单向通道，与式 (5.1) n=2 时 4k^{n−1} = 4k 一致。
+
+**口径决定**：教材「channel」= 单向；本站拓扑表「连接度」列按双向邻居计（环面度 4），故对分宽度列
+统一用**双向链接**计：超立方体 p/2、环面 2√p（k 偶）；对分带宽 = 链接数 × b（b = 单链接带宽）。
+页面同时注明两种口径的换算（4√p 单向通道 = 2√p 双向链接），避免读者照搬教材公式时差因子 2。
+新增来源 S46（教材，note 注明全文核对经第三方副本、引用页码以 2004 版计）与 S47（维基百科，二手、交叉印证）。
+
+### 10.2 PRAM 轮语义动画的语义核实（任务③）
+
+动画实现的三条语义均为**前轮已核实结论**（本轮复核表述与来源一致，未新增未核实内容）：
+- 同步轮「每个步所有活跃处理器各执行一条指令」、EREW/CREW/CRCW 定义与强弱关系、
+  COMMON/ARBITRARY/PRIORITY 写规则：Karp & Ramachandran 1990 [S7]（见本文件 §二 S7 条）。
+- 「读发生在写之前」（同轮读见旧值快照）：Blelloch 等 [S2] §8.1（p.52–53，见本文件 §二 S2 条）。
+- 动画开发中的程序化验证还确认一个教学细节：Hillis–Steele 扫描**最后一轮**（步长 n/2）不存在并发访问
+  （每单元至多被一个处理器访问）——EREW 下前几轮非法、最后一轮恰好合法；图 3-1 的汇总文字按此如实表述。
+
+### 10.3 图位置与编号的径正（对第 2 轮报告表述的更正）
+
+第 2 轮报告遗留第 4 条/建议第 3 条写作「第 9 章 PRAM 轮语义动画」。核实：PRAM 轮语义的定义与全部
+相关表述在**第 3 章 3.2/3.3**（第 9 章仅在 NC 定义中提及 PRAM，无轮语义内容可动画化）。故动画落在
+3.2 节末（图 3-1），第 9 章「仍无图解」是另一独立遗留（其内容为已知/开放清单，暂无适合的交互题材）。
+按文档顺序编号惯例（与第 1/2/4/6/7/8 章一致），原图 3-1 BSP 超步图解顺延为图 3-2；
+README 已知遗留第 3 条同步更新。第 2 轮报告中「图 3-1 = BSP」的表述按当时的编号理解即可。
+
+### 10.4 验收脚本收编（任务①）
+
+- /tmp/opencode/lab-optimizer/test-allreduce.cjs → `scripts/test-allreduce.cjs`（绝对路径改相对 __dirname，
+  断言 28 项不变）。
+- /tmp/opencode/lab-optimizer/pwtest/browser-test.cjs → `scripts/browser-regression.cjs`：
+  ROOT 相对化；playwright-core 多路径解析（NODE_PATH → /tmp/opencode/node_modules → pwtest/node_modules）；
+  chromium 启动失败时回退显式 executablePath（~/.cache/ms-playwright headless shell）；
+  服务就绪改为轮询 + 240s 硬超时保险（确保无残留进程）；新增双视口横向溢出断言与图 3-1 PRAM 断言；
+  截图按项目惯例写入 preview/viz-*.png（原脚本写 /tmp）。
+- 新增 `scripts/test-pram.cjs`（图 3-1 追踪构造器 18 项断言）。
+- 环境要求（LD_LIBRARY_PATH/NODE_PATH/浏览器缓存路径）记录于 README「自动验收」与脚本头部注释；
+  仓库本身零依赖、零构建不变（脚本只在需要时引用本机既有资源）。
+
+### 10.5 计数
+
+- 来源 45 → 47（S46 教材、S47 维基百科条目）。
+- 术语 74 条不变（PRAM/EREW-CREW-CRCW/写冲突规则条目已存在，图 3-1 未引入新术语）。
+- 门禁层级：verify.mjs 33 项 + test-allreduce 28 项 + test-pram 18 项 + browser-regression 54 项
+  （双视口、控制台 0 错误、无横向溢出）。
