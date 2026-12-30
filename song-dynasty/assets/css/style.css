@@ -852,6 +852,10 @@ figure.fig.scroll img { height: auto; }
 }
 
 @media (max-width: 860px) {
+  /* 移动端抽屉导航收起时以 translateX(105%) 藏于画布外，会在视口右侧产生
+     210px 的可滚动溢出（第 3 轮浏览器回归捕获）。clip 直接消除溢出且不创建
+     滚动容器，sticky 页眉/目录不受影响；hidden 则可能破坏 sticky，故不用。 */
+  html { overflow-x: clip; }
   .site-nav {
     position: fixed; top: var(--header-h); right: 0;
     flex-direction: column; align-items: stretch;

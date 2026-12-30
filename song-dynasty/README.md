@@ -22,7 +22,7 @@ song-dynasty/
 ├── index.html              # 首页：总览、十进门类导航、清明上河图长卷、学习路径
 ├── README.md               # 本文件
 ├── pages/                  # 十大内容页
-│   ├── timeline.html       # 卷一 大事编年（960—1279 五十三件大事，可筛选；附十八帝世系表）
+│   ├── timeline.html       # 卷一 大事编年（960—1279 五十四件大事，可筛选；附十八帝世系表）
 │   ├── politics.html       # 卷二 政治制度（二府三司、官职差遣、路州县、科举、党争）
 │   ├── economy.html        # 卷三 经济社会（占城稻、商业革命、交子、市舶司、榷场）
 │   ├── culture.html        # 卷四 文化学术（理学、宋词、古文、史学、书院）
@@ -35,17 +35,21 @@ song-dynasty/
 ├── assets/
 │   ├── css/style.css       # 全站样式（宣纸底/松烟墨/朱砂印设计系统）
 │   ├── js/main.js          # 交互（导航、进度条、目录高亮、年表筛选、滚动浮现）
-│   └── images/             # 素材（19 幅，均来自维基共享资源·公有领域）
+│   └── images/             # 素材（23 幅，均来自维基共享资源·公有领域或自由授权，登记见 sources 凡例）
 │       ├── paintings/      # 清明上河图、谿山行旅图、千里江山图、寒食帖、万壑松风 等 8 幅
 │       ├── portraits/      # 宋太祖/仁宗/徽宗/高宗 御容 4 幅
-│       ├── artifacts/      # 汝窑、建盏、定窑、龙泉青瓷 4 件
-│       ├── books/          # 营造法式、梦溪笔谈 书影
+│       ├── artifacts/      # 汝窑、建盏、定窑、龙泉青瓷 4 件 + 南海Ⅰ号 1 幅
+│       ├── books/          # 营造法式、梦溪笔谈 书影 + 水运仪象台结构图 1 幅
+│       ├── architecture/   # 岳麓书院讲堂、白鹿洞书院山门 2 幅（第 3 轮新增）
 │       └── maps/           # 北宋东京开封示意
-├── scripts/                # 素材下载脚本（可复现）
+├── scripts/                # 素材下载与回归脚本（可复现）
 │   ├── download_assets.py
 │   ├── download_assets2.py
 │   ├── download_assets3.py
-│   └── download_assets4.py
+│   ├── download_assets4.py
+│   ├── download_assets5.py # 第 3 轮：书院/仪器/沉船四类新图
+│   └── browser-regression.cjs # 第 3 轮：浏览器级回归（双视口 103 断言）
+├── docs/screenshots/       # 浏览器回归截图（desktop-/mobile- 前缀）
 └── data/                   # 预留：结构化数据
 ```
 
