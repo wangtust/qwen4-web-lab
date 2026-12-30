@@ -150,9 +150,10 @@
   "slug": "goldilocks-zone",
   "term": "Goldilocks zone（刚刚好的表征）",
   "en": "Goldilocks zone",
-  "def": "Liu et al. 有效理论中的概念：测试损失关于权重范数呈 U 形，只有在『刚刚好』的范数区域（不过拟合也不欠拟合）才存在泛化解；初始化尺度与权重衰减决定训练轨迹何时进入该区域。",
+  "def": "一个术语、两种不同含义，阅读时须先区分。① 权重空间义（Fort & Scherlis 2018 首用）：泛化解集中在某个特定权重 L2 范数 w≈wc 附近，初始化尺度与正则把训练轨迹推向该区域；本站 Omnigrok（LU 机制：训练/测试损失对范数呈 L/U 形）与 Latent State Models 用此义。② 超参/相空间义（Liu et al. 2205.10343）：表征学习只发生在记忆相（memorization）与困惑相（confusion）之间的区域，含 comprehension 与 grokking 两相——「刚刚好」指 decoder 容量与学习速度的搭配，不是权重范数。本站术语表曾把①的定义误系于②的出处（第 3 轮径正）。",
   "papers": [
    "2205-10343-effective-theory-repr-liu2022",
+   "2210-01117-omnigrok-liu2022",
    "2308-09543-latent-state-models"
   ]
  },

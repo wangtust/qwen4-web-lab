@@ -21,7 +21,7 @@
   {% else %}<span class="badge">正文撰写中</span>{% endif %}
   {% for t in paper.topics %}{% if t != 'readings' %}<a class="badge b-train" href="{{ rel }}pages/topic-{{ t }}.html" style="text-decoration:none">{{ topic_titles[t] }}</a>{% endif %}{% endfor %}
   {% if 'readings' in paper.topics %}<span class="badge b-solid-test">两篇深读之一</span>{% endif %}
-  <span class="badge">{{ paper.venue or 'arXiv' }}</span>
+  <span class="badge b-venue">{{ paper.venue or 'arXiv' }}</span>
   {% if paper.difficulty_label %}<span class="badge b-amber">难度：{{ paper.difficulty_label }}</span>{% endif %}
 </div>
 

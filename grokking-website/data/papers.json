@@ -171,7 +171,7 @@
    "model": "toy+transformer",
    "difficulty": 3,
    "editor_note": "表征学习有效理论：四阶段、Goldilocks zone、权重范数与初始化尺度",
-   "reading_status": "pending",
+   "reading_status": "deep",
    "verified": "2026-12-24",
    "title": "Towards Understanding Grokking: An Effective Theory of Representation Learning",
    "authors": [

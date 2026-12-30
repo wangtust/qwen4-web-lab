@@ -280,6 +280,8 @@ small { font-size: 0.82rem; }
 .badge.b-amber { color: var(--amber); }
 .badge.b-plum  { color: var(--plum); }
 .badge.b-solid-test { background: var(--test); color: #fff; border-color: var(--test); }
+/* venue 徽章可能是长会议全称（如 ICLR 全称）：允许换行，否则 390px 视口横向溢出 */
+.badge.b-venue { white-space: normal; }
 
 /* 数据来源标签（图解用） */
 .src-tag {
@@ -312,6 +314,9 @@ small { font-size: 0.82rem; }
 }
 .ref a { color: inherit; text-decoration: none; border-bottom: 1px dotted var(--rule-strong); }
 .ref a:hover { color: var(--test); }
+/* 术语表「主要出处」复用 .ref 芯片样式，但内容是长引文列表而非短页码：
+   必须允许换行（nowrap 在 390px 移动视口造成横向溢出，第 3 轮浏览器回归发现） */
+.glossary dd .ref { white-space: normal; }
 
 /* ---------- 首页 hero ---------- */
 .hero {

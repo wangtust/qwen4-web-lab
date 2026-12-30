@@ -7,7 +7,7 @@
 <meta name="description" content="Grokking: Generalization Beyond Overfitting on Small Algorithmic Datasets（Alethea Power 等 5 人，2022）的中文导读：研究问题、原理推导、证据与复现、结论局限、论文关系与原文定位。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
-<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261230">
 <script defer src="../assets/vendor/katex/katex.min.js"></script>
 <script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
         onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
@@ -67,7 +67,7 @@
   
   <a class="badge b-train" href="../pages/topic-phenomena.html" style="text-decoration:none">现象与条件</a>
   
-  <span class="badge">arXiv 预印本</span>
+  <span class="badge b-venue">arXiv 预印本</span>
   <span class="badge b-amber">难度：入门</span>
 </div>
 
@@ -170,38 +170,73 @@
       <tbody>
       
       <tr>
-        <td>三阶段定义：记忆（训练损失降、测试不动）→平台（双停滞）→泛化（测试骤升）；困惑主要在平台期</td>
-        <td><span class="ref">§1</span></td>
+        <td>经典 grokking 曲线：模除 mod 97、50% 数据；训练准确率 &lt;10³ 步近完美，~10⁵ 步前几乎无泛化证据，~10⁶ 步验证准确率才达训练水平</td>
+        <td><span class="ref">Fig. 1（左），§1</span></td>
         <td><span class="badge b-teal">原文实验</span></td>
         <td><a href="https://arxiv.org/pdf/2201.02177v1#page=1">PDF 第 1 页（文件页序）</a></td>
       </tr>
       
       <tr>
-        <td>Fig. 1 示例曲线：训练损失 1000 epoch 内近零；1000–4000 epoch 停滞；4000–8000 epoch 测试准确率收敛</td>
-        <td><span class="ref">Fig. 1</span></td>
+        <td>25–30% 数据附近，训练数据每减少 1%，达到 99% 验证准确率的中位步数增加 40–50%（7 个种子）</td>
+        <td><span class="ref">§3.1.1</span></td>
         <td><span class="badge b-teal">原文实验</span></td>
-        <td><a href="https://arxiv.org/pdf/2201.02177v1#page=2">PDF 第 2 页（文件页序）</a></td>
+        <td><a href="https://arxiv.org/pdf/2201.02177v1#page=3">PDF 第 3 页（文件页序）</a></td>
       </tr>
       
       <tr>
-        <td>§4 系统梳理 11 种解释：Stumbling in the Dark、LU 机制、Slingshot、Kernel/Rich、Low Complexity、Competing Sub-Networks、Maximal Margin、Different Convergence Rates、Detour States、Good Representation、Numerical Stability（+Summary）</td>
-        <td><span class="ref">§4.1–4.12</span></td>
-        <td><span class="badge b-train">编辑归类</span></td>
-        <td><a href="https://arxiv.org/pdf/2201.02177v1#page=5">PDF 第 5 页（文件页序）</a></td>
+        <td>x+y mod (p−1) 与 x·y mod p（p 素数）对网络不可区分（原根表示）；对称运算比相近的非对称运算需更少数据</td>
+        <td><span class="ref">§3.2</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2201.02177v1#page=3">PDF 第 3 页（文件页序）</a></td>
       </tr>
       
       <tr>
-        <td>Barak et al. 对 Stumbling in the Dark 的五项反证：无幸运初始化、无更快轨迹、收敛时间不服从幂律、多副本不加速、存在持续改善的隐藏进度</td>
-        <td><span class="ref">§4.1</span></td>
+        <td>权重衰减使所需样本比多数其他干预少一半以上；向初始化的衰减略逊于向零；学习率需 Tuned 在约 1 个数量级窗口内</td>
+        <td><span class="ref">§3.3 + Fig. 2 左</span></td>
         <td><span class="badge b-teal">原文实验</span></td>
-        <td><a href="https://arxiv.org/pdf/2201.02177v1#page=5">PDF 第 5 页（文件页序）</a></td>
+        <td><a href="https://arxiv.org/pdf/2201.02177v1#page=4">PDF 第 4 页（文件页序）</a></td>
       </tr>
       
       <tr>
-        <td>许可：CC BY-NC-ND 4.0（据首页声明）；ACM Comput. Surv. 58(13) Art. 327, June 2026, DOI 10.1145/3814603</td>
-        <td><span class="ref">首页脚注 + ACM Reference Format</span></td>
+        <td>模型：2 层 decoder-only transformer，宽 128，4 头，~4·10⁵ 非嵌入参数；AdamW lr=1e-3、wd=1、β₂=0.98、warmup 10、minibatch 512、预算 10⁵ 步；Fig.1 实验用 10⁶ 步且无 wd</td>
+        <td><span class="ref">附录 A.1.2</span></td>
         <td><span class="badge b-teal">原文实验</span></td>
-        <td><a href="https://arxiv.org/pdf/2201.02177v1#page=1">PDF 第 1 页（文件页序）</a></td>
+        <td><a href="https://arxiv.org/pdf/2201.02177v1#page=6">PDF 第 6 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>验证损失从 10² 升到 ~10⁵ 步才开始第二次下降（双下降的 loss 形态）</td>
+        <td><span class="ref">Fig. 4 + 附录 A.2</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2201.02177v1#page=7">PDF 第 7 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>与双下降的区分：第二次下降发生在训练损失早已很小之后（部分实验数万 epoch），且准确率无非单调行为</td>
+        <td><span class="ref">附录 A.3</span></td>
+        <td><span class="badge b-amber">作者假说</span></td>
+        <td><a href="https://arxiv.org/pdf/2201.02177v1#page=9">PDF 第 9 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>离群点实验：k≤1000 个随机标签离群点对数据效率影响不大；所有实验最终都达 100% 训练准确率</td>
+        <td><span class="ref">附录 A.4 + Fig. 6</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2201.02177v1#page=9">PDF 第 9 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>sharpness 与验证准确率的 Spearman 相关 −0.79548（p&lt;0.000014，S₅ 复合任务）——grok 可能只发生在更平坦区域（初步证据）</td>
+        <td><span class="ref">附录 A.5 + Fig. 7</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2201.02177v1#page=10">PDF 第 10 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>t-SNE：模加输出层权重呈圆形拓扑（加 8 的『数线』）；S₅ 呈子群 ⟨(0,3)(1,4),(1,2)(3,4)⟩ 陪集簇</td>
+        <td><span class="ref">§3.4 + Fig. 3</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2201.02177v1#page=4">PDF 第 4 页（文件页序）</a></td>
       </tr>
       
       </tbody>

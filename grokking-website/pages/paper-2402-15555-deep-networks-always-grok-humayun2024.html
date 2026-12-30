@@ -7,7 +7,7 @@
 <meta name="description" content="Deep Networks Always Grok and Here is Why（Ahmed Imtiaz Humayun 等 3 人，2024）的中文导读：研究问题、原理推导、证据与复现、结论局限、论文关系与原文定位。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
-<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261230">
 <script defer src="../assets/vendor/katex/katex.min.js"></script>
 <script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
         onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
@@ -67,7 +67,7 @@
   
   <a class="badge b-train" href="../pages/topic-boundaries.html" style="text-decoration:none">现象的边界</a><a class="badge b-train" href="../pages/topic-delay.html" style="text-decoration:none">为什么泛化会延迟</a><a class="badge b-train" href="../pages/topic-observe.html" style="text-decoration:none">怎样提前观察和加速</a>
   <span class="badge b-solid-test">两篇深读之一</span>
-  <span class="badge">ICML 2024</span>
+  <span class="badge b-venue">ICML 2024</span>
   <span class="badge b-amber">难度：进阶</span>
 </div>
 
@@ -107,7 +107,7 @@
 <p><strong>延迟鲁棒性的逻辑</strong>：对抗样本（PGD 生成的最坏扰动点）落在训练点之间的「空隙」里。若测试集上已泛化而对对抗样本仍不鲁棒，说明模型在数据点附近已经「学会规则」，但规则边界附近的划分还不够鲁棒——而 LC/区域迁移显示这部分非线性正是最后才被组织好的。于是「grokking 在测试集上看不见」可以被解释为：<strong>grokking 的对象换了</strong>（从测试集换成对抗样本集）。</p>
 <h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
 <p><strong>覆盖范围与设定</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2402.15555v2#page=2">p.2</a></span>、附录 <span class="ref"><a href="https://arxiv.org/pdf/2402.15555v2#page=6">p.6</a></span>、<span class="ref"><a href="https://arxiv.org/pdf/2402.15555v2#page=18">p.18</a></span>）：</p>
-<table>
+<div class="table-scroll"><table>
 <thead>
 <tr>
 <th>模型</th>
@@ -148,7 +148,7 @@
 <td>Fig. 8</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>对抗样本生成</strong>：每步训练后用 ℓ∞-PGD，$\epsilon\in\{0.03,0.06,0.10,0.13,0.16,0.20\}$、$\alpha=0.0156$、10 步 PGD（MNIST 100 步）（<span class="ref"><a href="https://arxiv.org/pdf/2402.15555v2#page=2">p.2</a></span>）。</p>
 <p><strong>关键对照</strong>：
 - <strong>标准初始化、有无 weight decay 都发生</strong>——不需要 Liu et al. 式的大范数初始化特权（<span class="ref"><a href="https://arxiv.org/pdf/2402.15555v2#page=2">p.2</a></span>）；
@@ -186,38 +186,52 @@
       <tbody>
       
       <tr>
-        <td>三阶段定义：记忆（训练损失降、测试不动）→平台（双停滞）→泛化（测试骤升）；困惑主要在平台期</td>
-        <td><span class="ref">§1</span></td>
-        <td><span class="badge b-teal">原文实验</span></td>
-        <td><a href="https://arxiv.org/pdf/2402.15555v2#page=1">PDF 第 1 页（文件页序）</a></td>
-      </tr>
-      
-      <tr>
-        <td>Fig. 1 示例曲线：训练损失 1000 epoch 内近零；1000–4000 epoch 停滞；4000–8000 epoch 测试准确率收敛</td>
-        <td><span class="ref">Fig. 1</span></td>
+        <td>MNIST 主线：4 层 ReLU MLP 宽 200、1K 样本、10⁵ 步、batch 200、wd=0.01；~10⁴ 步后开始 grok 对抗样本；数据点附近 LC 双下降</td>
+        <td><span class="ref">Fig. 2</span></td>
         <td><span class="badge b-teal">原文实验</span></td>
         <td><a href="https://arxiv.org/pdf/2402.15555v2#page=2">PDF 第 2 页（文件页序）</a></td>
       </tr>
       
       <tr>
-        <td>§4 系统梳理 11 种解释：Stumbling in the Dark、LU 机制、Slingshot、Kernel/Rich、Low Complexity、Competing Sub-Networks、Maximal Margin、Different Convergence Rates、Detour States、Good Representation、Numerical Stability（+Summary）</td>
-        <td><span class="ref">§4.1–4.12</span></td>
-        <td><span class="badge b-train">编辑归类</span></td>
-        <td><a href="https://arxiv.org/pdf/2402.15555v2#page=5">PDF 第 5 页（文件页序）</a></td>
+        <td>对抗样本生成：每步训练后 ℓ∞-PGD，ε∈{0.03,0.06,0.10,0.13,0.16,0.20}，α=0.0156，10 步（MNIST 100 步）；标准初始化、有无 wd 均出现延迟鲁棒性</td>
+        <td><span class="ref">§1 + §3</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2402.15555v2#page=2">PDF 第 2 页（文件页序）</a></td>
       </tr>
       
       <tr>
-        <td>Barak et al. 对 Stumbling in the Dark 的五项反证：无幸运初始化、无更快轨迹、收敛时间不服从幂律、多副本不加速、存在持续改善的隐藏进度</td>
-        <td><span class="ref">§4.1</span></td>
+        <td>覆盖范围：CNN（CIFAR-10/100，5 卷积+2 全连接）、ResNet18（CIFAR-10 pre-activation 宽 16、Imagenette torchvision 标准、无 BN）、GPT（12 层 12 头，Shakespeare 字符级）</td>
+        <td><span class="ref">§1 + Fig. 1/6/9 + 附录</span></td>
         <td><span class="badge b-teal">原文实验</span></td>
-        <td><a href="https://arxiv.org/pdf/2402.15555v2#page=5">PDF 第 5 页（文件页序）</a></td>
+        <td><a href="https://arxiv.org/pdf/2402.15555v2#page=2">PDF 第 2 页（文件页序）</a></td>
       </tr>
       
       <tr>
-        <td>许可：CC BY-NC-ND 4.0（据首页声明）；ACM Comput. Surv. 58(13) Art. 327, June 2026, DOI 10.1145/3814603</td>
-        <td><span class="ref">首页脚注 + ACM Reference Format</span></td>
+        <td>LC 计算：采样 1024 个训练/测试/随机点（MNIST：1000 训练+10000 测试/随机），半径 r=0.005、P=25（ResNet/Imagenette r=1e-4）；LC=数据点邻域内线性区域密度</td>
+        <td><span class="ref">附录（实验细节）</span></td>
         <td><span class="badge b-teal">原文实验</span></td>
-        <td><a href="https://arxiv.org/pdf/2402.15555v2#page=1">PDF 第 1 页（文件页序）</a></td>
+        <td><a href="https://arxiv.org/pdf/2402.15555v2#page=17">PDF 第 17 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>区域迁移：最终下降段大量非线性（线性区域边界）向决策边界集中、数据点附近变平滑；论文主张 grokking 总发生在区域迁移期间；动画 bit.ly/grok-splinecam</td>
+        <td><span class="ref">Fig. 2 中/右 + §3</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2402.15555v2#page=2">PDF 第 2 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>延迟鲁棒性回应泛化-鲁棒性权衡（Tsipras 2019 一脉）：鲁棒性可延迟涌现，与泛化同类相变</td>
+        <td><span class="ref">§1 + §3</span></td>
+        <td><span class="badge b-amber">作者假说</span></td>
+        <td><a href="https://arxiv.org/pdf/2402.15555v2#page=2">PDF 第 2 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>toy 例：仿样条 S:R²→R 回归 f(x₁,x₂)=(sin x₁+cos x₂)·1[x₁&lt;0]，划分区域随机着色展示密度差</td>
+        <td><span class="ref">Fig. 3</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2402.15555v2#page=3">PDF 第 3 页（文件页序）</a></td>
       </tr>
       
       </tbody>

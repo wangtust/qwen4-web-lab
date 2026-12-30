@@ -7,7 +7,7 @@
 <meta name="description" content="Grokking（延迟泛化）论文群的中文互动导读：55 篇论文索引、六条研究专题、可交互的机制图解与原文定位。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
-<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261230">
 <script defer src="../assets/vendor/katex/katex.min.js"></script>
 <script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
         onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
@@ -157,8 +157,8 @@
   
     <dt id="term-goldilocks-zone">Goldilocks zone（刚刚好的表征）<span class="en">Goldilocks zone</span></dt>
     <dd>
-      Liu et al. 有效理论中的概念：测试损失关于权重范数呈 U 形，只有在『刚刚好』的范数区域（不过拟合也不欠拟合）才存在泛化解；初始化尺度与权重衰减决定训练轨迹何时进入该区域。
-      <br><span class="ref">主要出处：<a href="../pages/paper-2205-10343-effective-theory-repr-liu2022.html">Liu et al.（有效理论）</a>, <a href="../pages/paper-2308-09543-latent-state-models.html">Hu et al.（潜状态模型）</a></span>
+      一个术语、两种不同含义，阅读时须先区分。① 权重空间义（Fort &amp; Scherlis 2018 首用）：泛化解集中在某个特定权重 L2 范数 w≈wc 附近，初始化尺度与正则把训练轨迹推向该区域；本站 Omnigrok（LU 机制：训练/测试损失对范数呈 L/U 形）与 Latent State Models 用此义。② 超参/相空间义（Liu et al. 2205.10343）：表征学习只发生在记忆相（memorization）与困惑相（confusion）之间的区域，含 comprehension 与 grokking 两相——「刚刚好」指 decoder 容量与学习速度的搭配，不是权重范数。本站术语表曾把①的定义误系于②的出处（第 3 轮径正）。
+      <br><span class="ref">主要出处：<a href="../pages/paper-2205-10343-effective-theory-repr-liu2022.html">Liu et al.（有效理论）</a>, <a href="../pages/paper-2210-01117-omnigrok-liu2022.html">Liu et al.（Omnigrok）</a>, <a href="../pages/paper-2308-09543-latent-state-models.html">Hu et al.（潜状态模型）</a></span>
     </dd>
   
     <dt id="term-lazy-rich">Lazy 到 Rich 转变<span class="en">lazy to rich transition</span></dt>

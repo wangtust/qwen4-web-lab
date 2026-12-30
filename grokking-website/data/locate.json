@@ -384,18 +384,102 @@
  ],
  "2205-10343-effective-theory-repr-liu2022": [
   {
-   "claim": "toy 设定：加法任务；i+j 与 j+i 视为同样本 → 全数据 p(p+1)/2 个不重复样本；D 与 D′ 划分 D0",
+   "claim": "toy 设定：加法任务；i+j 与 j+i 视为同样本 → 全数据 p(p+1)/2 个不重复样本；D 与 D′ 划分 D0；toy 模型为 (a,b)↦Dec(Ea+Eb)（非 transformer）",
    "where": "§2 Setup",
-   "evidence": "原文实验",
-   "badge_class": "b-teal",
+   "evidence": "原文定义",
+   "badge_class": "b-train",
    "page": 2
   },
   {
-   "claim": "有效理论准确预测临界训练集大小（toy）",
-   "where": "§3 / 摘要",
+   "claim": "三问三答：Q1 泛化起源→结构化嵌入表征；Q2 临界训练集=确定表征的最少数据；Q3 grokking=comprehension 与 memorization 之间的相、可超参消除（de-delay）",
+   "where": "§1",
+   "evidence": "原文定义",
+   "badge_class": "b-train",
+   "page": 1
+  },
+  {
+   "claim": "定义 1 δ-平行四边形 |(Ei+Ej)−(Em+En)|≤δ；命题 1：零训练损失 ⇒ 平行四边形 ⇒ i+j=m+n",
+   "where": "§3.1",
    "evidence": "理论证明",
    "badge_class": "b-plum",
    "page": 3
+  },
+  {
+   "claim": "RQI 定义（Eq.3）：线性表征 Ek=a+kb 的 RQI=1、随机表征高概率 RQI=0；预测准确率 Âcc=|D(D,P)|/|D0|（附录 D）",
+   "where": "§3.1 / 附录 D",
+   "evidence": "原文定义",
+   "badge_class": "b-train",
+   "page": 4
+  },
+  {
+   "claim": "有效损失 ℓeff=ℓ0/Z0（Eq.5，只依赖嵌入、不含 decoder）；守恒量 C=ΣEk 与 Z0（附录 F 证明）→ 嵌入不塌缩",
+   "where": "§3.2 / 附录 F",
+   "evidence": "理论证明",
+   "badge_class": "b-plum",
+   "page": 5
+  },
+  {
+   "claim": "相变 rc≈0.4（p=10 加法）：训练集唯一确定线性结构的概率相变；经验「10^4 步内 RQI>0.95」比例在同一位置相变；轨迹约 3nh 步收敛（理论 vs 实测定性一致）",
+   "where": "Fig.4",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 5
+  },
+  {
+   "claim": "grokking rate λ3=有效 Hessian 第三小特征值（前两个恒零=平移/缩放）；th=1/λ3、nh=th/η；rc 以下 λ3 高概率为零，rc 以上 λ3 随数据量增大 → 数据越多 grok 越早（t∼1/λ3）",
+   "where": "§3.2 / Fig.5",
+   "evidence": "理论分析",
+   "badge_class": "b-plum",
+   "page": 6
+  },
+  {
+   "claim": "四相判据（表 1）：10^5 步内训练 acc>90%？验证 acc>90%？两时刻差<10^3 步？→ comprehension/grokking/memorization/confusion；grokking 夹在 comprehension 与 memorization 之间，作者称其为「超参没调好」的产物",
+   "where": "附录 A / Fig.6",
+   "evidence": "原文定义",
+   "badge_class": "b-train",
+   "page": 8
+  },
+  {
+   "claim": "toy 相图超参：嵌入 Adam lr∈[1e-5,1e-2] wd=0；decoder AdamW lr∈[1e-5,1e-2]、wd∈[0,10]（回归）/[0,20]（分类）；切分 45/10（p=10 加法）、24/12（S3）",
+   "where": "§4.1",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 7
+  },
+  {
+   "claim": "transformer（p=53、256 维、decoder-only、不编码运算符号）：wd 只加 decoder 时显著加速泛化（与 toy 相反，作者猜想源于过参数化、「subject to further investigation」）；dropout 把泛化压到 <10^3 步、grokking 消失；PCA 方差熵先升后于泛化时骤降",
+   "where": "§4.2 / Fig.7",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 9
+  },
+  {
+   "claim": "MNIST 首次 grokking 演示：训练点 50k→1k、初始化尺度 ×>1（Fig.8a 用 9.0）、depth-3 width-200 MLP、AdamW、MSE+one-hot；相图判定阈值 60% 验证 acc（非 95%）",
+   "where": "§4.3 / 附录 J",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 10
+  },
+  {
+   "claim": "Alexander 原理（作者自报信念、非定理）：P(R)⊆P(D)——「网络只会复制数据集告诉它做的事」；由此 RQI 与 Âcc 有理想模型上界；训练模型通常远离理想模型",
+   "where": "附录 E",
+   "evidence": "作者假说",
+   "badge_class": "b-amber",
+   "page": 16
+  },
+  {
+   "claim": "非 Abel 群推广：群元嵌入为矩阵、硬编码矩阵乘法；推广平行四边形 ‖EaEb−EcEd‖²F≤δ；Abel 群 2 个平行四边形可推新的、非 Abel 群需 3 个；S3 相变 rc=0.5、Âcc 为 Acc 下界（「必存在 RQI 之外的泛化机制」）",
+   "where": "附录 H",
+   "evidence": "理论分析",
+   "badge_class": "b-plum",
+   "page": 21
+  },
+  {
+   "claim": "有效损失的推导路线（附录 L）：线性回归梯度流 → dr/dt 拆「内部相互作用」（不依赖标签）与「外力」→ r′=−r 对称相减得二次势能 U(r)=½rᵀAᵀAr → 绝热极限 ηA→0 + Xavier 初始化 → 同标签样本对交互能=平行四边形失配 → 平均得 ℓ0、除 Z0 尺度不变",
+   "where": "附录 L",
+   "evidence": "理论证明",
+   "badge_class": "b-plum",
+   "page": 28
   },
   {
    "claim": "计算资源：工作站 2× NVIDIA A6000、数天",

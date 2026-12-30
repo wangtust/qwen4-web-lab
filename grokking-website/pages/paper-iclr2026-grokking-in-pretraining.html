@@ -7,7 +7,7 @@
 <meta name="description" content="Grokking in Pretraining? Monitor LLM&#39;s Memorization-to-Generalization Without Test（Ziyue Li 等 3 人，2026）的中文导读：研究问题、原理推导、证据与复现、结论局限、论文关系与原文定位。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
-<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261230">
 <script defer src="../assets/vendor/katex/katex.min.js"></script>
 <script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
         onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
@@ -67,7 +67,7 @@
   
   <a class="badge b-train" href="../pages/topic-boundaries.html" style="text-decoration:none">现象的边界</a><a class="badge b-train" href="../pages/topic-observe.html" style="text-decoration:none">怎样提前观察和加速</a>
   
-  <span class="badge">ICLR 2026 (Poster)</span>
+  <span class="badge b-venue">ICLR 2026 (Poster)</span>
   <span class="badge b-amber">难度：进阶</span>
 </div>
 
@@ -97,7 +97,7 @@
 2. 用 MoE <strong>路由通路</strong>（pathway，逐层专家选择序列）的 dynamics 解释记忆→泛化转变：通路从「随机、跨层不平滑、逐样本特异」演化为「结构化、跨样本可迁移」，并给出一层 MoE 的泛化界理论联系；
 3. 提出两个<strong>只用训练数据</strong>的复杂度度量，与下游基准准确率强相关——提供「无微调、无基准评估」的近零成本泛化监控（标题承诺的「without Test」）。</p>
 <h3 id="sec-2">实验设置速览（均核自原文）</h3>
-<table>
+<div class="table-scroll"><table>
 <thead>
 <tr>
 <th>项目</th>
@@ -147,7 +147,7 @@
 <td><span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=14">p.14</a></span></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2 id="sec-3"><span class="sec-no">§2</span>原理与推导</h2>
 <p><strong>grokking 的 LLM 重定义</strong>（§3.1，<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=4">p.4</a></span>）：预训练目标是逐 token 负对数似然 $\ell_i(\theta)$——它直接度量「对每个训练 token 的记忆程度」，据此识别记忆化样本；泛化则 $G_i=\mathrm{Eval}_i(A_{IT}(\theta,D_{IT}),D_i)$（先指令微调再评测）。<strong>grokking = $G_i$ 在 $\ell_i$ 早已收敛/平台之后才开始跃升</strong>。作者明说：既有 grokking 分析用的 test loss 在 LLM 设定下失效——它只关注 token 级匹配，而下游任务关注语义级匹配，且有的任务（如代码生成）根本没有标准答案（<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=4">p.4</a></span>）。</p>
 <p><strong>四个新挑战</strong>（§3，<span class="ref"><a href="https://openreview.net/pdf?id=blfwRondjY#page=3">p.3</a></span>）：训练-测试评估鸿沟（next-token 训练 vs 多任务基准）；异构跨域网络语料（含冗余/污染/不均衡，收敛速率不一）；泛化目标多样（不同基准/难度表现迥异）；近单遍训练（每个样本只见一次——对未见数据的「记忆化」来自插值/组合而非过拟合回放，与算法任务的 grokking 机制候选不同）。</p>
@@ -200,38 +200,52 @@
       <tbody>
       
       <tr>
-        <td>三阶段定义：记忆（训练损失降、测试不动）→平台（双停滞）→泛化（测试骤升）；困惑主要在平台期</td>
-        <td><span class="ref">§1</span></td>
-        <td><span class="badge b-teal">原文实验</span></td>
-        <td><a href="https://openreview.net/pdf?id=blfwRondjY#page=1">PDF 第 1 页（文件页序）</a></td>
+        <td>记忆化判据：ℓi(θt)≤ε 且 |ℓi(θt)−ℓi(θT)|≤δ（δ=0.05；ε 逐域，累计记忆比例 20–25%）</td>
+        <td><span class="ref">§3.1/附录B.1</span></td>
+        <td><span class="badge b-train">原文定义</span></td>
+        <td><a href="https://openreview.net/pdf?id=blfwRondjY#page=4">PDF 第 4 页（文件页序）</a></td>
       </tr>
       
       <tr>
-        <td>Fig. 1 示例曲线：训练损失 1000 epoch 内近零；1000–4000 epoch 停滞；4000–8000 epoch 测试准确率收敛</td>
-        <td><span class="ref">Fig. 1</span></td>
+        <td>局部异步 grokking：数据组在不同步记忆化、滞后泛化；数学/代码跃升需更多记忆化样本；延迟随难度缩放</td>
+        <td><span class="ref">§3.2/Fig.1-2</span></td>
         <td><span class="badge b-teal">原文实验</span></td>
-        <td><a href="https://openreview.net/pdf?id=blfwRondjY#page=2">PDF 第 2 页（文件页序）</a></td>
+        <td><a href="https://openreview.net/pdf?id=blfwRondjY#page=5">PDF 第 5 页（文件页序）</a></td>
       </tr>
       
       <tr>
-        <td>§4 系统梳理 11 种解释：Stumbling in the Dark、LU 机制、Slingshot、Kernel/Rich、Low Complexity、Competing Sub-Networks、Maximal Margin、Different Convergence Rates、Detour States、Good Representation、Numerical Stability（+Summary）</td>
-        <td><span class="ref">§4.1–4.12</span></td>
+        <td>通路编辑距离：记忆化时上升、记忆完成后下降；浅层降幅最大、末层记忆后回升</td>
+        <td><span class="ref">§4.1/Fig.4-5</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://openreview.net/pdf?id=blfwRondjY#page=7">PDF 第 7 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>度量 vs 下游准确率：R²=0.9092（距离）/0.8909（一致性）；训练损失仅 0.4130、验证损失 0.3309</td>
+        <td><span class="ref">§4.3/Fig.7/Table 1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://openreview.net/pdf?id=blfwRondjY#page=9">PDF 第 9 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>定理 4.1：超额风险方差项 ∝ 路由核有效维数 Tr(H*(H*+λI)⁻¹)；C.4 合成实验验证编辑距离与有效维数强正相关</td>
+        <td><span class="ref">§4.4/附录C</span></td>
+        <td><span class="badge b-plum">理论证明</span></td>
+        <td><a href="https://openreview.net/pdf?id=blfwRondjY#page=9">PDF 第 9 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>排除全局效应：跨域距离不降（E.4）；路由熵 vs 编辑距离 r=0.24（~6% 方差，E.5）；nanoMoE 55M 从零训练复现同结论（E.6）</td>
+        <td><span class="ref">§5/附录E</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://openreview.net/pdf?id=blfwRondjY#page=10">PDF 第 10 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>口径注意：相关分析只取下游准确率开始持续上升后的 checkpoint；度量无测试但验证依赖 LoRA+基准离线评估</td>
+        <td><span class="ref">§4.3/附录B</span></td>
         <td><span class="badge b-train">编辑归类</span></td>
-        <td><a href="https://openreview.net/pdf?id=blfwRondjY#page=5">PDF 第 5 页（文件页序）</a></td>
-      </tr>
-      
-      <tr>
-        <td>Barak et al. 对 Stumbling in the Dark 的五项反证：无幸运初始化、无更快轨迹、收敛时间不服从幂律、多副本不加速、存在持续改善的隐藏进度</td>
-        <td><span class="ref">§4.1</span></td>
-        <td><span class="badge b-teal">原文实验</span></td>
-        <td><a href="https://openreview.net/pdf?id=blfwRondjY#page=5">PDF 第 5 页（文件页序）</a></td>
-      </tr>
-      
-      <tr>
-        <td>许可：CC BY-NC-ND 4.0（据首页声明）；ACM Comput. Surv. 58(13) Art. 327, June 2026, DOI 10.1145/3814603</td>
-        <td><span class="ref">首页脚注 + ACM Reference Format</span></td>
-        <td><span class="badge b-teal">原文实验</span></td>
-        <td><a href="https://openreview.net/pdf?id=blfwRondjY#page=1">PDF 第 1 页（文件页序）</a></td>
+        <td><a href="https://openreview.net/pdf?id=blfwRondjY#page=9">PDF 第 9 页（文件页序）</a></td>
       </tr>
       
       </tbody>

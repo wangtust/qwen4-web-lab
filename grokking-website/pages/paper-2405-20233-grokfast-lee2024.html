@@ -7,7 +7,7 @@
 <meta name="description" content="Grokfast: Accelerated Grokking by Amplifying Slow Gradients（Jaerin Lee 等 4 人，2024）的中文导读：研究问题、原理推导、证据与复现、结论局限、论文关系与原文定位。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
-<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261230">
 <script defer src="../assets/vendor/katex/katex.min.js"></script>
 <script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
         onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
@@ -67,7 +67,7 @@
   
   <a class="badge b-train" href="../pages/topic-observe.html" style="text-decoration:none">怎样提前观察和加速</a>
   
-  <span class="badge">arXiv 预印本</span>
+  <span class="badge b-venue">arXiv 预印本</span>
   <span class="badge b-amber">难度：进阶</span>
 </div>
 
@@ -94,7 +94,7 @@
 <p><strong>形式化</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=2">p.2</a></span>）：更新序列 $u(t)$ 的离散时间傅里叶变换 $U(\omega)$ 给出谱表示；一阶优化器 $u(g(t),t)$ 的几乎一致选择（Adam 系）落入该记号；学习率/动量等超参亦可纳入（<span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=2">p.2</a></span>）。实现含<strong>窗宽 $w$ 的滑动平均</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=3">p.3</a></span>）与指数滑动平均对照（<span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=8">p.8</a></span>）。</p>
 <p><strong>首个演示</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=4">p.4</a></span>）：Power 首次报告 grokking 的算法数据集——$x\cdot y \bmod 97$、50% 数据（<span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=2">p.2</a></span> 图题）；×50.49 加速见 Fig.2（<span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=2">p.2</a></span>）；另一设定下「快速饱和后还需 ×97.3 倍迭代」的基线对比见 <span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=4">p.4</a></span>。</p>
 <h3 id="sec-2">实验设置速览（均核自原文）</h3>
-<table>
+<div class="table-scroll"><table>
 <thead>
 <tr>
 <th>项目</th>
@@ -144,7 +144,7 @@
 <td><span class="ref"><a href="https://arxiv.org/pdf/2405.20233v2#page=17">p.17</a></span></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2 id="sec-3"><span class="sec-no">§2</span>原理与推导</h2>
 <p><strong>信号视角</strong>：记忆更新逐样本、不重复 → 参数轨迹在样本间跳动 → 高频；泛化更新跨样本平均 → 缓慢一致漂移 → 低频。GrokFast = 对梯度序列做低通增强（放大低频分量）。</p>
 <div class="site-math">
@@ -180,38 +180,38 @@
       <tbody>
       
       <tr>
-        <td>三阶段定义：记忆（训练损失降、测试不动）→平台（双停滞）→泛化（测试骤升）；困惑主要在平台期</td>
-        <td><span class="ref">§1</span></td>
-        <td><span class="badge b-teal">原文实验</span></td>
-        <td><a href="https://arxiv.org/pdf/2405.20233v2#page=1">PDF 第 1 页（文件页序）</a></td>
+        <td>更新序列的 DTFT 谱表示 U(ω)；Algorithm 1＝窗宽 w 的滑动平均 MA 滤波（h(t)=λ/w）</td>
+        <td><span class="ref">§2/§3</span></td>
+        <td><span class="badge b-plum">理论证明</span></td>
+        <td><a href="https://arxiv.org/pdf/2405.20233v2#page=2">PDF 第 2 页（文件页序）</a></td>
       </tr>
       
       <tr>
-        <td>Fig. 1 示例曲线：训练损失 1000 epoch 内近零；1000–4000 epoch 停滞；4000–8000 epoch 测试准确率收敛</td>
-        <td><span class="ref">Fig. 1</span></td>
+        <td>首个演示：x·y mod 97、50% 数据；×50.49 加速＝MA+wd=0.01（Fig.2a 图题/曲线）</td>
+        <td><span class="ref">§2.2/Fig.2a</span></td>
         <td><span class="badge b-teal">原文实验</span></td>
         <td><a href="https://arxiv.org/pdf/2405.20233v2#page=2">PDF 第 2 页（文件页序）</a></td>
       </tr>
       
       <tr>
-        <td>§4 系统梳理 11 种解释：Stumbling in the Dark、LU 机制、Slingshot、Kernel/Rich、Low Complexity、Competing Sub-Networks、Maximal Margin、Different Convergence Rates、Detour States、Good Representation、Numerical Stability（+Summary）</td>
-        <td><span class="ref">§4.1–4.12</span></td>
-        <td><span class="badge b-train">编辑归类</span></td>
-        <td><a href="https://arxiv.org/pdf/2405.20233v2#page=5">PDF 第 5 页（文件页序）</a></td>
+        <td>GROKFAST-EMA（Algorithm 2，官方命名 GROKFAST-EMA (GROKFAST)）：α=0.98、λ=2.0、wd=0.005 → ×43.84；无 wd 的 MA 仅 ×13.57</td>
+        <td><span class="ref">§3/Fig.7-8</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2405.20233v2#page=6">PDF 第 6 页（文件页序）</a></td>
       </tr>
       
       <tr>
-        <td>Barak et al. 对 Stumbling in the Dark 的五项反证：无幸运初始化、无更快轨迹、收敛时间不服从幂律、多副本不加速、存在持续改善的隐藏进度</td>
-        <td><span class="ref">§4.1</span></td>
+        <td>MA 成本：需存 w 倍历史梯度（w=100 → VRAM 290→458MB、单步 ×2.4）；EMA 附加内存仅模型大小（较 MA 省约 ×50）</td>
+        <td><span class="ref">§2.4/§3</span></td>
         <td><span class="badge b-teal">原文实验</span></td>
         <td><a href="https://arxiv.org/pdf/2405.20233v2#page=5">PDF 第 5 页（文件页序）</a></td>
       </tr>
       
       <tr>
-        <td>许可：CC BY-NC-ND 4.0（据首页声明）；ACM Comput. Surv. 58(13) Art. 327, June 2026, DOI 10.1145/3814603</td>
-        <td><span class="ref">首页脚注 + ACM Reference Format</span></td>
+        <td>Table 3：基线 39890 迭代 → MA 790（×50.49↓）/ EMA 910（×43.84↓）；wall-clock ×20.49↓ / ×43.79↓；单卡 GTX 1080 Ti 实测</td>
+        <td><span class="ref">Table 3/附录</span></td>
         <td><span class="badge b-teal">原文实验</span></td>
-        <td><a href="https://arxiv.org/pdf/2405.20233v2#page=1">PDF 第 1 页（文件页序）</a></td>
+        <td><a href="https://arxiv.org/pdf/2405.20233v2#page=17">PDF 第 17 页（文件页序）</a></td>
       </tr>
       
       </tbody>

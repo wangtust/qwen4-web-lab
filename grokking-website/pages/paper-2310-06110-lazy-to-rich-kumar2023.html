@@ -7,7 +7,7 @@
 <meta name="description" content="Grokking as the Transition from Lazy to Rich Training Dynamics（Tanishq Kumar 等 4 人，2023）的中文导读：研究问题、原理推导、证据与复现、结论局限、论文关系与原文定位。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
-<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261230">
 <script defer src="../assets/vendor/katex/katex.min.js"></script>
 <script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
         onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
@@ -67,7 +67,7 @@
   
   <a class="badge b-train" href="../pages/topic-delay.html" style="text-decoration:none">为什么泛化会延迟</a>
   
-  <span class="badge">ICLR 2024</span>
+  <span class="badge b-venue">ICLR 2024</span>
   <span class="badge b-amber">难度：深入</span>
 </div>
 
@@ -117,7 +117,7 @@
 <strong>答</strong>：数据无限时训练损失在每个 epoch 都追踪测试损失——记忆相与泛化相不再分离，延迟失去载体（<span class="ref"><a href="https://arxiv.org/pdf/2310.06110v3#page=2">p.2</a></span>）。对 Power 曲线：数据比例→1 时「拟合时刻」与「泛化时刻」应合拢为一；Power 也独立报告大数据比例下两曲线趋同——两文在此吻合。</p>
 <h2 id="sec-6"><span class="sec-no">§5</span>论文关系</h2>
 <p><strong>明确引用</strong>：引用 Liu et al. 2022a/b、Varma et al. 2023、Thilak et al. 2022 作为被反驳/被归约对象；引用 Chizat et al. 2019、Geiger et al. 2020（lazy 训练与标签重缩放）；被 Mohamadi 2407.12332 在模加任务上给出严格对应版本。</p>
-<p><strong>编辑归类</strong>：「为什么延迟」家族 B 的定理版起点；与 Mohamadi（核区严格分析）和 Liu 有效理论（几何版）构成三角对照：本文强调<strong>特征学习速率</strong>、Liu 强调<strong>范数几何</strong>、Mohamadi 强调<strong>核区下界+逃逸</strong>；三者对 wd 必要性一致回答：非必要、但常加速。</p>
+<p><strong>编辑归类</strong>：「为什么延迟」家族 B 的定理版起点；与 Mohamadi（核区严格分析）和 Liu 有效理论（几何版）构成三角对照：本文强调<strong>特征学习速率</strong>、Liu 强调<strong>表征几何</strong>（平行四边形/RQI）、Mohamadi 强调<strong>核区下界+逃逸</strong>；三者对 wd 必要性一致回答：非必要、但常加速。</p>
     
 
     
@@ -129,38 +129,24 @@
       <tbody>
       
       <tr>
-        <td>三阶段定义：记忆（训练损失降、测试不动）→平台（双停滞）→泛化（测试骤升）；困惑主要在平台期</td>
-        <td><span class="ref">§1</span></td>
-        <td><span class="badge b-teal">原文实验</span></td>
-        <td><a href="https://arxiv.org/pdf/2310.06110v3#page=1">PDF 第 1 页（文件页序）</a></td>
-      </tr>
-      
-      <tr>
-        <td>Fig. 1 示例曲线：训练损失 1000 epoch 内近零；1000–4000 epoch 停滞；4000–8000 epoch 测试准确率收敛</td>
-        <td><span class="ref">Fig. 1</span></td>
+        <td>无 weight decay 的两层 MLP + vanilla GD 即 grok（反例）</td>
+        <td><span class="ref">§2 贡献/§3</span></td>
         <td><span class="badge b-teal">原文实验</span></td>
         <td><a href="https://arxiv.org/pdf/2310.06110v3#page=2">PDF 第 2 页（文件页序）</a></td>
       </tr>
       
       <tr>
-        <td>§4 系统梳理 11 种解释：Stumbling in the Dark、LU 机制、Slingshot、Kernel/Rich、Low Complexity、Competing Sub-Networks、Maximal Margin、Different Convergence Rates、Detour States、Good Representation、Numerical Stability（+Summary）</td>
-        <td><span class="ref">§4.1–4.12</span></td>
-        <td><span class="badge b-train">编辑归类</span></td>
+        <td>标签重缩放 y→α⁻¹y 与输出重缩放都可诱导 lazy</td>
+        <td><span class="ref">§5</span></td>
+        <td><span class="badge b-plum">理论证明</span></td>
         <td><a href="https://arxiv.org/pdf/2310.06110v3#page=5">PDF 第 5 页（文件页序）</a></td>
       </tr>
       
       <tr>
-        <td>Barak et al. 对 Stumbling in the Dark 的五项反证：无幸运初始化、无更快轨迹、收敛时间不服从幂律、多副本不加速、存在持续改善的隐藏进度</td>
-        <td><span class="ref">§4.1</span></td>
+        <td>vanilla GD 也 grok → 自适应优化器非必要</td>
+        <td><span class="ref">§3/§6</span></td>
         <td><span class="badge b-teal">原文实验</span></td>
-        <td><a href="https://arxiv.org/pdf/2310.06110v3#page=5">PDF 第 5 页（文件页序）</a></td>
-      </tr>
-      
-      <tr>
-        <td>许可：CC BY-NC-ND 4.0（据首页声明）；ACM Comput. Surv. 58(13) Art. 327, June 2026, DOI 10.1145/3814603</td>
-        <td><span class="ref">首页脚注 + ACM Reference Format</span></td>
-        <td><span class="badge b-teal">原文实验</span></td>
-        <td><a href="https://arxiv.org/pdf/2310.06110v3#page=1">PDF 第 1 页（文件页序）</a></td>
+        <td><a href="https://arxiv.org/pdf/2310.06110v3#page=3">PDF 第 3 页（文件页序）</a></td>
       </tr>
       
       </tbody>

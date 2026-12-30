@@ -7,7 +7,7 @@
 <meta name="description" content="Grokking（延迟泛化）论文群的中文互动导读：55 篇论文索引、六条研究专题、可交互的机制图解与原文定位。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
-<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261230">
 <script defer src="../assets/vendor/katex/katex.min.js"></script>
 <script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
         onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
@@ -82,7 +82,7 @@
 把「泛化阈值」从 0.99 调到 0.5：某些 run 的测试准确率会从随机水平（1/P）缓慢爬坡，0.5 阈值下「泛化时刻」提前几个数量级，grokking 看起来就不那么「突然」；调到 0.999 则可能整个观察窗内都不触发——<strong>同一个 run，结论完全不同</strong>。这不是吹毛求疵：PassUntil（2310.03262）证明离散指标本身就是涌现跳变的放大器之一；Humayun（2402.15555）则反过来利用这一点——测试集上看不到 grokking 时，换一组样本（对抗样本）看，跳变就在那里。<strong>判据是观察者的选择，不是被测系统的属性</strong>。</p>
 </div>
 <h2 id="sec-3"><span class="sec-no">§3</span>三种「测试集很久不动」的区分</h2>
-<table>
+<div class="table-scroll"><table>
 <thead>
 <tr>
 <th>形态</th>
@@ -115,7 +115,7 @@
 <td>Power Fig. 1；Nanda Fig. 2</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>操作判据（本站归纳，非原文定义）：
 1. 训练损失先到近零（插值），验证准确率仍停在随机水平 $1/P$ 附近；
 2. 存在一段<strong>双方都平</strong>的平台期（epoch 量级以上）；

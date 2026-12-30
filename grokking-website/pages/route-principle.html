@@ -7,7 +7,7 @@
 <meta name="description" content="Grokking（延迟泛化）论文群的中文互动导读：55 篇论文索引、六条研究专题、可交互的机制图解与原文定位。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
-<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261230">
 <script defer src="../assets/vendor/katex/katex.min.js"></script>
 <script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
         onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
@@ -143,7 +143,7 @@ $$\sin(w_k(a+b)) = \sin(w_k a)\cos(w_k b) + \cos(w_k a)\sin(w_k b)$$</p>
 </section>
 
 <h2 id="sec-6"><span class="sec-no">§5</span>数学构造 vs 实际学到：联系与差异</h2>
-<table>
+<div class="table-scroll"><table>
 <thead>
 <tr>
 <th>维度</th>
@@ -178,7 +178,7 @@ $$\sin(w_k(a+b)) = \sin(w_k a)\cos(w_k b) + \cos(w_k a)\sin(w_k b)$$</p>
 <td><strong>不是</strong>：披萨算法（Zhong et al.）同样完美，只需绝对值非线性；还有非圆解</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>差异的教训：<strong>「任务有解析解」不等于「训练必得该解」</strong>。优化器在权重衰减、初始化、架构偏置的共同作用下，从解族里挑一个——挑中的是哪个，有相当大的偶然性（种子效应）。这是「模型学到了什么」专题的核心张力，也是普适性假设（Chughtai et al.）检验的对象。</p>
 <h2 id="sec-7"><span class="sec-no">§6</span>延伸一步：从加法到群</h2>
 <p>循环群 $(\mathbb{Z}_P,+)$ 就是模加法。把任务换成一般群 $G$ 的乘法表（$S_5$、$S_4$–$S_6$、二面体群 $D_{2n}$、Frobenius 群 $F_{20}$），傅里叶基换成<strong>群的不约表示</strong>：Chughtai et al.（2302.03025）看到网络按表示分解组织知识；Stander et al.（2312.06581）看到<strong>陪集分解</strong>——先学子群陪集的结构，再组合出整张乘法表。Gromov（2301.02679）则直接给出模算术的解析权重解，把「电路长什么样」从逆向工程变成构造性数学。三篇都在路线 3 的「模型学到了什么」专题里。</p>

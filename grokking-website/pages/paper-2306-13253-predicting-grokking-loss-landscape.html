@@ -7,7 +7,7 @@
 <meta name="description" content="Predicting Grokking Long Before it Happens: A look into the loss landscape of models which grok（Pascal Jr. Tikeng Notsawo 等 5 人，2023）的中文导读：研究问题、原理推导、证据与复现、结论局限、论文关系与原文定位。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
-<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261230">
 <script defer src="../assets/vendor/katex/katex.min.js"></script>
 <script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
         onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
@@ -67,7 +67,7 @@
   
   <a class="badge b-train" href="../pages/topic-observe.html" style="text-decoration:none">怎样提前观察和加速</a>
   
-  <span class="badge">arXiv 预印本</span>
+  <span class="badge b-venue">arXiv 预印本</span>
   <span class="badge b-amber">难度：深入</span>
 </div>
 
@@ -97,7 +97,7 @@
 3. 沿训练轨迹分析损失景观，把景观形状与 grokking 相关现象（尤其是 slingshot 机制）联系起来。</p>
 <p><strong>一句话直觉</strong>：会 grok 的模型在训练早期损失曲线就在「振荡」；把前 400 步损失的谱能量画成热图，它与 10k 步后的验证准确率热图在 lr×wd 网格上形状相似——于是「看前 400 步」就能提前筛选「值不值得训完 10k 步」。</p>
 <h3 id="sec-2">实验设置速览（均核自原文）</h3>
-<table>
+<div class="table-scroll"><table>
 <thead>
 <tr>
 <th>项目</th>
@@ -142,7 +142,7 @@
 <td><span class="ref"><a href="https://arxiv.org/pdf/2306.13253v3#page=5">p.5</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2306.13253v3#page=6">p.6</a></span></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2 id="sec-3"><span class="sec-no">§2</span>原理与推导</h2>
 <p><strong>四时刻定义</strong>（§2.3，<span class="ref"><a href="https://arxiv.org/pdf/2306.13253v3#page=2">p.2</a></span>）：$t_1$ = 训练准确率首次严格 &gt;0%（阶段 1→2 的 transition）；$t_2$ = 训练准确率首次达 100%（记忆完成）；$t_3$ = 验证准确率首次严格 &gt;0%（记忆→理解 transition）；$t_4$ = 验证准确率首次达 100%（泛化完成）。延迟 $t_4-t_2$ 是「grokking」命名的依据。示例（Fig.1，$r=0.5$，<span class="ref"><a href="https://arxiv.org/pdf/2306.13253v3#page=3">p.3</a></span>）：$t_2&lt;300$ 步训练准确率已近完美，验证准确率却要 $t_4\approx7$k 步才到位。</p>
 <p><strong>非 grokking 的操作定义与幂律</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2306.13253v3#page=3">p.3</a></span>、附录 A.2，<span class="ref"><a href="https://arxiv.org/pdf/2306.13253v3#page=11">p.11</a></span>）：「永远不会 grok」无法通过训到无穷来验证，论文改用经验律——在已知会 grok 的超参集合 $H_g$ 上对不同 $r$ 训练、拟合 $t_4(r)=a\,r^{-\gamma}+b$（幂律形式最早由 Žunkovič &amp; Ilievski 2022 预测）；对新超参只训 $t_4(r)+\epsilon$ 步（$\epsilon=1$k），仍无泛化即停训、判为不 grok。拟合参数（$H_g$ 内，<span class="ref"><a href="https://arxiv.org/pdf/2306.13253v3#page=11">p.11</a></span>）：模加 $(\gamma,a,b)=(7.73,\ 1.09\times10^{15},\ 1442.63)$；$S_5$ 乘法 $(1.18,\ 1.85\times10^6,\ 0.0)$。<strong>局限（作者自报）</strong>：该律仅在 $r\ge r_{\min}&gt;0$ 有效、$r\to0$ 时发散；「停训」不等价于「继续训也永不 grok」。</p>
@@ -198,38 +198,66 @@ SGD 单步位移 $\approx\eta\cdot g$（$\eta$=lr）；每 epoch 位移累积 $\
       <tbody>
       
       <tr>
-        <td>三阶段定义：记忆（训练损失降、测试不动）→平台（双停滞）→泛化（测试骤升）；困惑主要在平台期</td>
+        <td>引用：SGD 临界控制参数是 lr/batch 比率（Jastrzębski et al. 2018，非本文实验）</td>
         <td><span class="ref">§1</span></td>
-        <td><span class="badge b-teal">原文实验</span></td>
-        <td><a href="https://arxiv.org/pdf/2306.13253v3#page=1">PDF 第 1 页（文件页序）</a></td>
-      </tr>
-      
-      <tr>
-        <td>Fig. 1 示例曲线：训练损失 1000 epoch 内近零；1000–4000 epoch 停滞；4000–8000 epoch 测试准确率收敛</td>
-        <td><span class="ref">Fig. 1</span></td>
-        <td><span class="badge b-teal">原文实验</span></td>
+        <td><span class="badge b-train">引用前人工作</span></td>
         <td><a href="https://arxiv.org/pdf/2306.13253v3#page=2">PDF 第 2 页（文件页序）</a></td>
       </tr>
       
       <tr>
-        <td>§4 系统梳理 11 种解释：Stumbling in the Dark、LU 机制、Slingshot、Kernel/Rich、Low Complexity、Competing Sub-Networks、Maximal Margin、Different Convergence Rates、Detour States、Good Representation、Numerical Stability（+Summary）</td>
-        <td><span class="ref">§4.1–4.12</span></td>
-        <td><span class="badge b-train">编辑归类</span></td>
-        <td><a href="https://arxiv.org/pdf/2306.13253v3#page=5">PDF 第 5 页（文件页序）</a></td>
+        <td>四时刻 t1–t4（训练首&gt;0%/首100%；验证首&gt;0%/首100%）；延迟 t4−t2 命名 grokking</td>
+        <td><span class="ref">§2.3</span></td>
+        <td><span class="badge b-train">原文定义</span></td>
+        <td><a href="https://arxiv.org/pdf/2306.13253v3#page=2">PDF 第 2 页（文件页序）</a></td>
       </tr>
       
       <tr>
-        <td>Barak et al. 对 Stumbling in the Dark 的五项反证：无幸运初始化、无更快轨迹、收敛时间不服从幂律、多副本不加速、存在持续改善的隐藏进度</td>
-        <td><span class="ref">§4.1</span></td>
+        <td>示例：r=0.5 训 10k 步，t2&lt;300 步而 t4≈7k 步；不 grok 操作协议＝训 t4(r)+1k 步仍不泛化即停</td>
+        <td><span class="ref">§2.3/§A.2</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2306.13253v3#page=3">PDF 第 3 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>幂律 t4(r)=a·r^(−γ)+b：模加 (γ,a,b)=(7.73, 1.09×10¹⁵, 1442.63)；S5 乘法 (1.18, 1.85×10⁶, 0.0)</td>
+        <td><span class="ref">§A.3</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2306.13253v3#page=11">PDF 第 11 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Hjorth activity=谱能量 m0=∫L²dt（Parseval）；mobility/complexity≈梯度范数/Hessian 谱信号能量（脚注 2）</td>
+        <td><span class="ref">§3</span></td>
+        <td><span class="badge b-plum">理论证明</span></td>
+        <td><a href="https://arxiv.org/pdf/2306.13253v3#page=3">PDF 第 3 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>Fig.2/8/9：lr×wd 网格上，前 400 步谱能量热图与 10k 步验证准确率热图相似（r=0.4–0.9）；泛化最好在小 lr 小 wd</td>
+        <td><span class="ref">§3/Fig.2,8,9</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2306.13253v3#page=4">PDF 第 4 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>filter 归一化 1D 景观投影（Li et al. 2018）：S5 有两个训练损失极小点，仅一个同时极小化验证损失</td>
+        <td><span class="ref">§4/Fig.3</span></td>
         <td><span class="badge b-teal">原文实验</span></td>
         <td><a href="https://arxiv.org/pdf/2306.13253v3#page=5">PDF 第 5 页（文件页序）</a></td>
       </tr>
       
       <tr>
-        <td>许可：CC BY-NC-ND 4.0（据首页声明）；ACM Comput. Surv. 58(13) Art. 327, June 2026, DOI 10.1145/3814603</td>
-        <td><span class="ref">首页脚注 + ACM Reference Format</span></td>
+        <td>Hessian 轨迹无显著负曲率、slingshot 点 λmin 转负；参数方差 &gt;98% 在前 2 个 PCA 模态；多数时间 lazy 区</td>
+        <td><span class="ref">§4/§6/附录B</span></td>
         <td><span class="badge b-teal">原文实验</span></td>
-        <td><a href="https://arxiv.org/pdf/2306.13253v3#page=1">PDF 第 1 页（文件页序）</a></td>
+        <td><a href="https://arxiv.org/pdf/2306.13253v3#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>记忆相＝受扰动景观，与理解相间以「坏解的受扰动谷」相隔；数据越少 SGD 推进越慢→延迟</td>
+        <td><span class="ref">§6</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2306.13253v3#page=7">PDF 第 7 页（文件页序）</a></td>
       </tr>
       
       </tbody>

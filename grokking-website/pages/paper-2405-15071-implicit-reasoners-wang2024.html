@@ -7,7 +7,7 @@
 <meta name="description" content="Grokked Transformers are Implicit Reasoners: A Mechanistic Journey to the Edge of Generalization（Boshi Wang 等 4 人，2024）的中文导读：研究问题、原理推导、证据与复现、结论局限、论文关系与原文定位。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
-<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261230">
 <script defer src="../assets/vendor/katex/katex.min.js"></script>
 <script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
         onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
@@ -67,7 +67,7 @@
   
   <a class="badge b-train" href="../pages/topic-boundaries.html" style="text-decoration:none">现象的边界</a><a class="badge b-train" href="../pages/topic-learns.html" style="text-decoration:none">模型学到了什么</a>
   <span class="badge b-solid-test">两篇深读之一</span>
-  <span class="badge">NeurIPS 2024</span>
+  <span class="badge b-venue">NeurIPS 2024</span>
   <span class="badge b-amber">难度：进阶</span>
 </div>
 
@@ -154,38 +154,66 @@ C_gen 的存储 N_gen <strong>有界</strong>（≤ 2×原子事实总数），�
       <tbody>
       
       <tr>
-        <td>三阶段定义：记忆（训练损失降、测试不动）→平台（双停滞）→泛化（测试骤升）；困惑主要在平台期</td>
-        <td><span class="ref">§1</span></td>
-        <td><span class="badge b-teal">原文实验</span></td>
-        <td><a href="https://arxiv.org/pdf/2405.15071v3#page=1">PDF 第 1 页（文件页序）</a></td>
-      </tr>
-      
-      <tr>
-        <td>Fig. 1 示例曲线：训练损失 1000 epoch 内近零；1000–4000 epoch 停滞；4000–8000 epoch 测试准确率收敛</td>
-        <td><span class="ref">Fig. 1</span></td>
+        <td>任务构造：采样原子事实，用潜在规则演绎推断事实（公理/定理类比）；考核=补全未见推断事实；ID 用 atomic_ID 演绎、OOD 用 atomic_OOD 演绎；关键变量 φ=推断/原子事实比例</td>
+        <td><span class="ref">§3</span></td>
         <td><span class="badge b-teal">原文实验</span></td>
         <td><a href="https://arxiv.org/pdf/2405.15071v3#page=2">PDF 第 2 页（文件页序）</a></td>
       </tr>
       
       <tr>
-        <td>§4 系统梳理 11 种解释：Stumbling in the Dark、LU 机制、Slingshot、Kernel/Rich、Low Complexity、Competing Sub-Networks、Maximal Margin、Different Convergence Rates、Detour States、Good Representation、Numerical Stability（+Summary）</td>
-        <td><span class="ref">§4.1–4.12</span></td>
-        <td><span class="badge b-train">编辑归类</span></td>
-        <td><a href="https://arxiv.org/pdf/2405.15071v3#page=5">PDF 第 5 页（文件页序）</a></td>
+        <td>模型：GPT-2 式 decoder-only 8 层/768 维/12 头；AdamW lr=1e-4、batch 512、wd=0.1、2000 步 warmup；~14K 步训练性能饱和（&gt;99%），但泛化远晚于饱和</td>
+        <td><span class="ref">§3/§4.1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2405.15071v3#page=3">PDF 第 3 页（文件页序）</a></td>
       </tr>
       
       <tr>
-        <td>Barak et al. 对 Stumbling in the Dark 的五项反证：无幸运初始化、无更快轨迹、收敛时间不服从幂律、多副本不加速、存在持续改善的隐藏进度</td>
-        <td><span class="ref">§4.1</span></td>
+        <td>核心发现①：组合与比较两类隐式推理都只能靠 grokking 学会（泛化在远超拟合后突然涌现）</td>
+        <td><span class="ref">§4</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2405.15071v3#page=4">PDF 第 4 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>核心发现②：泛化速度 ∝ φ、与数据绝对量几乎无关；wd 越大 grok 越快（附录 E.1）——修正『临界数据规模』为『临界数据分布』</td>
+        <td><span class="ref">§4 + 附录 E.1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2405.15071v3#page=4">PDF 第 4 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>组合电路 C_gen：下层从 (h,r₁) 取回第一跳、把桥实体 b 存入 S[5,r₁] 并延迟处理 r₂；上层取回第二跳 (b,r₂,t) 写入 S[8,r₂]。grok 前模型死记 (h,r₁,r₂)→t 整条</td>
+        <td><span class="ref">§5（因果追踪）</span></td>
         <td><span class="badge b-teal">原文实验</span></td>
         <td><a href="https://arxiv.org/pdf/2405.15071v3#page=5">PDF 第 5 页（文件页序）</a></td>
       </tr>
       
       <tr>
-        <td>许可：CC BY-NC-ND 4.0（据首页声明）；ACM Comput. Surv. 58(13) Art. 327, June 2026, DOI 10.1145/3814603</td>
-        <td><span class="ref">首页脚注 + ACM Reference Format</span></td>
+        <td>组合 OOD 失败根因：C_gen 没有动机把训练中未当过第二跳的原子事实存进上层；transformer 非循环设计禁止跨层记忆共享；Universal Transformer 式参数共享可改善（附录 E.2）</td>
+        <td><span class="ref">§5 + 附录 E.2</span></td>
         <td><span class="badge b-teal">原文实验</span></td>
-        <td><a href="https://arxiv.org/pdf/2405.15071v3#page=1">PDF 第 1 页（文件页序）</a></td>
+        <td><a href="https://arxiv.org/pdf/2405.15071v3#page=7">PDF 第 7 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>比较电路为并行结构：属性流准备标签空间存入 S[7,a]；两原子事实并行存 S[5,e₁]/S[5,e₂]；上层比较——原子事实只需存一份，任何原子事实可被查询→系统性 OOD 泛化成立</td>
+        <td><span class="ref">§5</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2405.15071v3#page=6">PDF 第 6 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>电路效率解释（承接 Varma）：C_mem 存储量 N_mem 随 φ 快速增长；C_gen 有界（≤2×原子事实数）；φ↑→C_gen 相对效率↑</td>
+        <td><span class="ref">§5</span></td>
+        <td><span class="badge b-amber">作者假说</span></td>
+        <td><a href="https://arxiv.org/pdf/2405.15071v3#page=6">PDF 第 6 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>GPT-4-Turbo 与 Gemini-1.5-Pro 在困难推理任务上（含检索增强）惨败；grok 后的小 transformer 接近满分</td>
+        <td><span class="ref">§6</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2405.15071v3#page=9">PDF 第 9 页（文件页序）</a></td>
       </tr>
       
       </tbody>

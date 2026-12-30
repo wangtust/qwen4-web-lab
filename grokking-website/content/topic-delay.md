@@ -18,7 +18,7 @@
 
 **家族 B：损失景观与几何**（延迟=轨迹在景观中的位置问题）
 
-- **B1 LU 机制 / Goldilocks**（Liu）：训练损失关于权重范数 L 形、测试损失 U 形；高范数区多记忆解，只有「刚刚好」的范数区（Goldilocks zone）有泛化解。大范数初始化→快速拟合→卡住；小初始化+wd→缓慢移向 Goldilocks 区。
+- **B1 LU 机制 / Goldilocks**（Liu 组，同一词两义、须区分）：**Omnigrok（2210.01117）的 LU 机制**——训练损失关于权重范数 L 形、测试损失 U 形；高范数区多记忆解，只有「刚刚好」的范数区（w≈wc，Goldilocks zone）有泛化解；大范数初始化→快速拟合→卡住，小初始化+wd→缓慢移向该区域。**2205.10343 的 Goldilocks zone** 则指**超参/相空间**中表征学习发生的区域（记忆相与困惑相之间、含 comprehension/grokking 两相），临界训练集由平行四边形约束能否唯一确定线性表征决定——不是权重范数（见术语表条目）。
 - **B2 Kernel & Rich**（核区与富区）：核区（lazy，参数近零）里网络是线性模型、只会插值记忆；停留在核区的时间 $\sim \mathcal{O}(\log \alpha/\lambda)$（α 初始化尺度、λ wd）——低初始化+高 wd 更快逃逸到 rich 区（特征学习），泛化随 rich 区出现。Kumar（ICLR 2024）给出可解模型证明：grokking = lazy→rich 相变。Mohamadi（ICML 2024）对模加给出严格版：早期困在核区、特征缓慢生长、逃逸时间预测 grok 时刻。
 - **B3 Low Complexity**（低复杂度，多篇）：泛化解更「简单」。DeMoss：参数压缩率（Kolmogorov 复杂度代理）在测试损失骤降时骤降，显式惩罚复杂度可加速；Golechha：dropout 敏感度骤降；Humayun：局部复杂度（LC）双下降；Liu et al.：线性区域穿越数下降。Power 附录的 sharpness 相关（−0.795，p<1.4e-5）是早期证据。
 
@@ -38,7 +38,7 @@
 | A2 Slingshot | 损失尖峰与层范数暴涨共现；grok run 必有 slingshot | Thilak：分类层范数平台-暴涨循环伴随尖峰与泛化跃升 | 因果链是假说；wd 存在时 slingshot 消失（与 wd 解释部分重叠） |
 | A3 绕行态 | 特定隐状态拖慢收敛；归一化可消除 | Hu：HMM 分解识别 detour 状态 | 「grok 源于尖锐景观」猜想未获支持（综述 §4.9） |
 | A4 速率差 | 训练/泛化损失速率差可解析预测 | Levi：线性模型梯度流精确符合；Davies 玩具模型再现双下降+grokking | 线性模型结论；深度网络未证 |
-| B1 Goldilocks | 测试损失-范数 U 形；just-right 范数降伴随泛化 | Liu：有效理论+四阶段；Hu：「just-right」范数下降 | Levi 等指出初始化尺度只重标定损失、不改变机制解释力 |
+| B1 Goldilocks | 测试损失-范数 U 形（Omnigrok 范数义）；2205.10343 的 Goldilocks 是相空间区域 | Omnigrok：LU 机制；Liu 2205.10343：有效理论+四相+临界数据量；Hu：「just-right」范数下降 | Levi 等指出初始化尺度只重标定损失、不改变机制解释力 |
 | B2 Kernel→Rich | 停留时间 ~log(α/λ)；逃逸时刻≈grok 时刻 | Kumar 定理（可解模型）；Mohamadi 模加严格分析 | 可解设定；真实 transformer 的特征学习图谱未完整证明 |
 | B3 低复杂度 | 复杂度骤降与测试骤降重合；惩罚复杂度加速 | DeMoss：压缩率相变+显式惩罚加速；Humayun：LC 双下降 | Xu 等记录到**无显式正则**的 grokking——复杂度是相关还是原因待定 |
 | C1 子网络竞争 | 记忆/泛化分量可分解；一方接管时另一方衰减 | Nanda cleanup（Gini 陡升）；Wang C_mem→C_gen；Merrill 稀疏子网络范数陡升 | Bhaskar：文本上是组合改进而非选边 |

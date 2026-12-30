@@ -7,7 +7,7 @@
 <meta name="description" content="The Clock and the Pizza: Two Stories in Mechanistic Explanation of Neural Networks（Ziqian Zhong 等 4 人，2023）的中文导读：研究问题、原理推导、证据与复现、结论局限、论文关系与原文定位。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
-<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261230">
 <script defer src="../assets/vendor/katex/katex.min.js"></script>
 <script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
         onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
@@ -67,7 +67,7 @@
   
   <a class="badge b-train" href="../pages/topic-learns.html" style="text-decoration:none">模型学到了什么</a>
   
-  <span class="badge">NeurIPS 2023</span>
+  <span class="badge b-venue">NeurIPS 2023</span>
   <span class="badge b-amber">难度：进阶</span>
 </div>
 
@@ -161,38 +161,73 @@ $$Q^{abc}_{\text{Pizza}} = \big|\cos(w_k(a-b)/2)\big|\cdot\cos(w_k(a+b-c)).$$
       <tbody>
       
       <tr>
-        <td>三阶段定义：记忆（训练损失降、测试不动）→平台（双停滞）→泛化（测试骤升）；困惑主要在平台期</td>
-        <td><span class="ref">§1</span></td>
-        <td><span class="badge b-teal">原文实验</span></td>
-        <td><a href="https://arxiv.org/pdf/2306.17844v2#page=1">PDF 第 1 页（文件页序）</a></td>
-      </tr>
-      
-      <tr>
-        <td>Fig. 1 示例曲线：训练损失 1000 epoch 内近零；1000–4000 epoch 停滞；4000–8000 epoch 测试准确率收敛</td>
-        <td><span class="ref">Fig. 1</span></td>
+        <td>模加 mod 59；模型 A=1 层 ReLU transformer+常数注意力（≈MLP），模型 B=标准 1 层 transformer；两者嵌入通常都呈圆形（前两个主平面）</td>
+        <td><span class="ref">§2 Setup + §2.1</span></td>
         <td><span class="badge b-teal">原文实验</span></td>
         <td><a href="https://arxiv.org/pdf/2306.17844v2#page=2">PDF 第 2 页（文件页序）</a></td>
       </tr>
       
       <tr>
-        <td>§4 系统梳理 11 种解释：Stumbling in the Dark、LU 机制、Slingshot、Kernel/Rich、Low Complexity、Competing Sub-Networks、Maximal Margin、Different Convergence Rates、Detour States、Good Representation、Numerical Stability（+Summary）</td>
-        <td><span class="ref">§4.1–4.12</span></td>
-        <td><span class="badge b-train">编辑归类</span></td>
-        <td><a href="https://arxiv.org/pdf/2306.17844v2#page=5">PDF 第 5 页（文件页序）</a></td>
+        <td>Clock 违反证据一（模型 A）：梯度对称——Clock 的 logit 含乘法、梯度一般不对称，而 A 的 ∇Ea Q=∇Eb Q；B 一般不对称</td>
+        <td><span class="ref">§2.2 + Fig. 2</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2306.17844v2#page=3">PDF 第 3 页（文件页序）</a></td>
       </tr>
       
       <tr>
-        <td>Barak et al. 对 Stumbling in the Dark 的五项反证：无幸运初始化、无更快轨迹、收敛时间不服从幂律、多副本不加速、存在持续改善的隐藏进度</td>
-        <td><span class="ref">§4.1</span></td>
-        <td><span class="badge b-teal">原文实验</span></td>
-        <td><a href="https://arxiv.org/pdf/2306.17844v2#page=5">PDF 第 5 页（文件页序）</a></td>
+        <td>Pizza 算法：E_ab=(E_a+E_b)/2；固定 c 时所有 a+b=c 的样本中点共线，形成 2p 个镜像披萨角；只需绝对值非线性；Q_pizza=|cos(w_k(a−b)/2)|·cos(w_k(a+b−c))</td>
+        <td><span class="ref">§3.1 + Fig. 1</span></td>
+        <td><span class="badge b-amber">作者假说</span></td>
+        <td><a href="https://arxiv.org/pdf/2306.17844v2#page=4">PDF 第 4 页（文件页序）</a></td>
       </tr>
       
       <tr>
-        <td>许可：CC BY-NC-ND 4.0（据首页声明）；ACM Comput. Surv. 58(13) Art. 327, June 2026, DOI 10.1145/3814603</td>
-        <td><span class="ref">首页脚注 + ACM Reference Format</span></td>
+        <td>Pizza 证据：模型 A 的正确 logit 强烈依赖 a−b（Clock 不依赖）；圆隔离后 A 前两主成分准确率 32.8%、前六 91.4%；B 前六主成分 100%</td>
+        <td><span class="ref">§2.3 + §3.2–3.3 + Fig. 3/4/5</span></td>
         <td><span class="badge b-teal">原文实验</span></td>
-        <td><a href="https://arxiv.org/pdf/2306.17844v2#page=1">PDF 第 1 页（文件页序）</a></td>
+        <td><a href="https://arxiv.org/pdf/2306.17844v2#page=4">PDF 第 4 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>圆隔离后公式拟合：Pizza 公式 FVE ~99.2–99.3% vs Clock ~75.4–75.6%（三个圆，Table 2）</td>
+        <td><span class="ref">§3.3 + Table 2</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2306.17844v2#page=6">PDF 第 6 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>对径对失败模式：a、b 对径时 E_ab→原点无法分类；『伴随披萨』δ₁=2δ₂ (mod p) 补偿；伴随披萨 #4/#5/#6 单独准确率仅 16.7%（被陪伴的 #1/#2/#3 达 99.7%），权重衰减下被剪枝——彩票_tickets 式形成+剪枝的猜想</td>
+        <td><span class="ref">§3.4 + 脚注 2</span></td>
+        <td><span class="badge b-amber">作者假说</span></td>
+        <td><a href="https://arxiv.org/pdf/2306.17844v2#page=6">PDF 第 6 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>判别指标：梯度对称性 sg（A=99.37%、B=33.36%）；距离无关性 q（A=0.17、B=0.85）；Pizza q∈[0,0.4]、Clock q∈[0.4,1]；冲突时以 q 为决定性</td>
+        <td><span class="ref">§4.1 + Def. 4.1/4.2</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2306.17844v2#page=7">PDF 第 7 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>算法相图：注意力率 α 插值 M&#39;=αM+(1−α)J；宽 128 时 α 越高越 Clock；相界随宽度近似线性上移；2–4 层类似；存在混合算法与非圆形算法（深层、低 α 更多）</td>
+        <td><span class="ref">§4.2 + Fig. 7/11</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2306.17844v2#page=8">PDF 第 8 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>原文瑕疵：§4 开头一句把 Model A/B 与 Clock/Pizza 对应关系写反（与 §2–§3、Fig. 4/5 图注矛盾：A=Pizza、B=Clock）；本站按图注与正文证据呈现</td>
+        <td><span class="ref">§4 首段 vs Fig. 4/5</span></td>
+        <td><span class="badge ">待核实</span></td>
+        <td><a href="https://arxiv.org/pdf/2306.17844v2#page=7">PDF 第 7 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>训练细节：双向 transformer，p=59，80/20 划分（3481 对），AdamW lr=1e-3、wd=2，全批量 20,000 epoch，剔除未达 100% 验证准确率的 run；226 GPU-days (V100)</td>
+        <td><span class="ref">附录 F.1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2306.17844v2#page=18">PDF 第 18 页（文件页序）</a></td>
       </tr>
       
       </tbody>

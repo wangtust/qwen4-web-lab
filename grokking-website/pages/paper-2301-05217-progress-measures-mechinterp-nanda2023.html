@@ -7,7 +7,7 @@
 <meta name="description" content="Progress measures for grokking via mechanistic interpretability（Neel Nanda 等 5 人，2023）的中文导读：研究问题、原理推导、证据与复现、结论局限、论文关系与原文定位。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
-<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261230">
 <script defer src="../assets/vendor/katex/katex.min.js"></script>
 <script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
         onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
@@ -67,7 +67,7 @@
   
   <a class="badge b-train" href="../pages/topic-learns.html" style="text-decoration:none">模型学到了什么</a><a class="badge b-train" href="../pages/topic-observe.html" style="text-decoration:none">怎样提前观察和加速</a>
   
-  <span class="badge">ICLR 2023</span>
+  <span class="badge b-venue">ICLR 2023</span>
   <span class="badge b-amber">难度：进阶</span>
 </div>
 
@@ -129,7 +129,7 @@ $$\cos(w_k(a+b-c)) = \cos(w_k(a+b))\cos(w_k c) + \sin(w_k(a+b))\sin(w_k c) \quad
 - <strong>excluded loss</strong>：反过来，只挖掉关键频率分量、保留其余，在<strong>训练集</strong>上算损失。含义：「记忆成分还剩多少」。动机：记忆化解在傅里叶域<strong>弥散</strong>（挖几个方向无感），泛化解<strong>集中</strong>在关键频率（挖掉即崩）。
 - 辅助：$W_E$、$W_L$ 傅里叶分量范数的 <strong>Gini 系数</strong>（稀疏度）；权重平方和（wd 的直接读数）。</p>
 <p><strong>三阶段</strong>（§5.2 + Fig. 7，文件页 p.8–9；主线模型，epoch 为单位）：</p>
-<table>
+<div class="table-scroll"><table>
 <thead>
 <tr>
 <th>阶段</th>
@@ -170,7 +170,7 @@ $$\cos(w_k(a+b-c)) = \cos(w_k(a+b))\cos(w_k c) + \sin(w_k(a+b))\sin(w_k c) \quad
 <td><strong>陡降</strong></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>关键论断：<strong>grokking（测试准确率跳变）发生在清理阶段</strong>——可泛化的傅里叶电路在 $1.4k$–$9.4k$ epoch 就已形成，此后近万 epoch 里测试准确率纹丝不动，直到权重衰减把记忆成分剪掉、电路完全主导输出。「grokking 不是突然转变，而是权重中结构化机制的渐进放大、加上记忆成分的后期移除」（摘要）。</p>
 <p><strong>权重衰减的必要性</strong>（§5.3 + 附录 D.1，文件页 p.9、26）：
 - $\lambda=0$：<strong>不 grok</strong>——excluded loss 不升，说明泛化电路根本不形成（Fig. 26）；
@@ -215,38 +215,87 @@ $$\cos(w_k(a+b-c)) = \cos(w_k(a+b))\cos(w_k c) + \sin(w_k(a+b))\sin(w_k c) \quad
       <tbody>
       
       <tr>
-        <td>三阶段定义：记忆（训练损失降、测试不动）→平台（双停滞）→泛化（测试骤升）；困惑主要在平台期</td>
-        <td><span class="ref">§1</span></td>
+        <td>主线设定：模加 mod 113、30% 数据、1 层 ReLU transformer（d=128、4 头、MLP 512、无 LayerNorm、不共享嵌入）、AdamW 全批量 lr=1e-3、λ=1、40,000 epoch；~10⁴ epoch 后泛化</td>
+        <td><span class="ref">§3 + Fig. 2</span></td>
         <td><span class="badge b-teal">原文实验</span></td>
-        <td><a href="https://arxiv.org/pdf/2301.05217v3#page=1">PDF 第 1 页（文件页序）</a></td>
+        <td><a href="https://arxiv.org/pdf/2301.05217v3#page=3">PDF 第 3 页（文件页序）</a></td>
       </tr>
       
       <tr>
-        <td>Fig. 1 示例曲线：训练损失 1000 epoch 内近零；1000–4000 epoch 停滞；4000–8000 epoch 测试准确率收敛</td>
-        <td><span class="ref">Fig. 1</span></td>
-        <td><span class="badge b-teal">原文实验</span></td>
-        <td><a href="https://arxiv.org/pdf/2301.05217v3#page=2">PDF 第 2 页（文件页序）</a></td>
+        <td>时钟算法（傅里叶乘法）：嵌入→稀疏关键频率的正余弦；三角恒等式合成 w_k(a+b)；W_L 读出 cos(w_k(a+b−c)) 并对 k 求和，在 c*=(a+b) mod P 相长干涉</td>
+        <td><span class="ref">§3.1 + Fig. 1</span></td>
+        <td><span class="badge b-amber">作者假说</span></td>
+        <td><a href="https://arxiv.org/pdf/2301.05217v3#page=3">PDF 第 3 页（文件页序）</a></td>
       </tr>
       
       <tr>
-        <td>§4 系统梳理 11 种解释：Stumbling in the Dark、LU 机制、Slingshot、Kernel/Rich、Low Complexity、Competing Sub-Networks、Maximal Margin、Different Convergence Rates、Detour States、Good Representation、Numerical Stability（+Summary）</td>
-        <td><span class="ref">§4.1–4.12</span></td>
-        <td><span class="badge b-train">编辑归类</span></td>
+        <td>嵌入矩阵在傅里叶基下仅 6 个频率显著，其中 5 个为关键频率 k∈{14,35,41,42,52}（P=113）</td>
+        <td><span class="ref">§4.1 + Fig. 3</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2301.05217v3#page=4">PDF 第 4 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>W_L≈Σ_k cos(w_k)u_kᵀ+sin(w_k)v_kᵀ（秩 10），残差 Frobenius 范数 &lt;0.55%；u_kᵀMLP、v_kᵀMLP 与 cos/sin(w_k(a+b)) 的 FVE 93–98%（Table 1）；logits 用 5 项 cos(w_k(a+b−c)) 拟合解释 95% 方差，损失从 2.4·10⁻⁷ 改善到 4.7·10⁻⁸</td>
+        <td><span class="ref">§4.2 + Table 1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
         <td><a href="https://arxiv.org/pdf/2301.05217v3#page=5">PDF 第 5 页（文件页序）</a></td>
       </tr>
       
       <tr>
-        <td>Barak et al. 对 Stumbling in the Dark 的五项反证：无幸运初始化、无更快轨迹、收敛时间不服从幂律、多副本不加速、存在持续改善的隐藏进度</td>
-        <td><span class="ref">§4.1</span></td>
+        <td>512 个 MLP 神经元中 433 个（84.6%）被单频率的二次多项式解释 &gt;85% 方差</td>
+        <td><span class="ref">§4.3 + Fig. 5</span></td>
         <td><span class="badge b-teal">原文实验</span></td>
-        <td><a href="https://arxiv.org/pdf/2301.05217v3#page=5">PDF 第 5 页（文件页序）</a></td>
+        <td><a href="https://arxiv.org/pdf/2301.05217v3#page=6">PDF 第 6 页（文件页序）</a></td>
       </tr>
       
       <tr>
-        <td>许可：CC BY-NC-ND 4.0（据首页声明）；ACM Comput. Surv. 58(13) Art. 327, June 2026, DOI 10.1145/3814603</td>
-        <td><span class="ref">首页脚注 + ACM Reference Format</span></td>
+        <td>消融：433 神经元替换为多项式损失仅 +3%；限制到关键频率分量损失改善 77%；挖掉全部非关键频率损失改善 70%（至 7.24·10⁻⁸）；挖掉任一关键频率损失显著上升；投影到 10 方向损失降 50%，投影到零空间损失 5.27（差于均匀）</td>
+        <td><span class="ref">§4.4 + Fig. 6</span></td>
         <td><span class="badge b-teal">原文实验</span></td>
-        <td><a href="https://arxiv.org/pdf/2301.05217v3#page=1">PDF 第 1 页（文件页序）</a></td>
+        <td><a href="https://arxiv.org/pdf/2301.05217v3#page=7">PDF 第 7 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>进度度量定义：restricted loss（只留常数项+关键频率 20 分量）；excluded loss（训练集上挖掉关键频率）；另用 W_E/W_L 傅里叶分量的 Gini 系数与权重平方和</td>
+        <td><span class="ref">§5.1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2301.05217v3#page=8">PDF 第 8 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>三阶段：记忆 0–1.4k epoch；电路形成 1.4k–9.4k（excluded loss 升、restricted loss 降、测试不动）；清理 9.4k–14k（测试损失骤降、Gini 陡升、权重范数陡降）。grok 跳变发生在清理阶段，电路早已形成</td>
+        <td><span class="ref">§5.2 + Fig. 7</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2301.05217v3#page=9">PDF 第 9 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>λ=0 时不 grok（excluded loss 不升，电路不形成）；λ=0.3/1.0/3.0 分别约 3k/5–10k/20k epoch grok——原文文字称『wd 越大 grok 越快』，与数字方向相反，本站标注原文内部矛盾</td>
+        <td><span class="ref">附录 D.1 + Fig. 26/27</span></td>
+        <td><span class="badge ">待核实</span></td>
+        <td><a href="https://arxiv.org/pdf/2301.05217v3#page=26">PDF 第 26 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>数据比例影响：数据足够多时训练/测试损失不再分离；40–80% 数据下关键频率组合因模型而异（Table 5 区域）</td>
+        <td><span class="ref">§5.3 + 附录 C.2</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2301.05217v3#page=9">PDF 第 9 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>单频率 cos(2kπx/P) 在 x=0 mod P 外还有接近 1 的次峰；5 个关键频率叠加才构造出显著尖锐的峰（歧义消除）</td>
+        <td><span class="ref">附录 B + Fig. 8</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2301.05217v3#page=14">PDF 第 14 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>局限（作者自述）：分析需大量人工；进度度量特定于小网络单一任务；缺乏事前预测相变时刻的一般临界性概念</td>
+        <td><span class="ref">§6</span></td>
+        <td><span class="badge b-amber">作者假说</span></td>
+        <td><a href="https://arxiv.org/pdf/2301.05217v3#page=9">PDF 第 9 页（文件页序）</a></td>
       </tr>
       
       </tbody>

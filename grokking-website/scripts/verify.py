@@ -12,8 +12,9 @@ Checks (task §6):
   8. curves manifest files exist
   9. no literal ** in generated HTML outside <pre>/<code> (regression guard for
      the round-1 md_in_html fix: unparsed markdown emphasis must not reappear)
- 10. reading-status badges on paper pages match the data (deep-list.json
-     overrides papers.json reading_status; draft = body exists but not deep)
+ 10. reading-status badges on paper pages match the data (papers.json
+     reading_status — single source since round 3; optional deep-list.json
+     override still honored; draft = body exists but not deep)
 
 Usage: python3 website/scripts/verify.py
 Exit code 0 = all pass.
@@ -158,9 +159,11 @@ def main():
             err(f"{h.name}: literal ** in generated HTML (unparsed markdown emphasis)")
 
     # 10. reading-status badges must match the data: build.py derives the page
-    #     status from deep-list.json (override) + papers.json + content presence;
-    #     templates/paper.html renders it. A stale deep-list.json once made all
-    #     55 pages claim 本站已深读 while papers.json said pending — do not regress.
+    #     status from papers.json reading_status (single source since round 3:
+    #     build_index.py READ_STATUS) + content presence; templates/paper.html
+    #     renders it. An optional data/deep-list.json override is still honored
+    #     if the file exists. A stale deep-list.json once made all 55 pages
+    #     claim 本站已深读 while papers.json said pending — do not regress.
     deep_ids = set()
     dl = W / "data" / "deep-list.json"
     known_ids = {p["id"] for p in papers}

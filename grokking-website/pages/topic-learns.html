@@ -7,7 +7,7 @@
 <meta name="description" content="Grokking（延迟泛化）论文群的中文互动导读：55 篇论文索引、六条研究专题、可交互的机制图解与原文定位。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
-<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261230">
 <script defer src="../assets/vendor/katex/katex.min.js"></script>
 <script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
         onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
@@ -89,7 +89,7 @@
 2. <strong>消融</strong>：挖掉预测的关键成分看性能崩塌（Nanda §4.4：挖关键频率→随机水平；挖其余 95%→反升），或把组件替换为解析近似（84.6% 神经元可替换）；
 3. <strong>干预/因果追踪</strong>：主动改写内部状态看输出变化（Wang 的 causal tracing：S[5,r₁]→预测的因果强度随 grok 增长）。</p>
 <h2 id="sec-3"><span class="sec-no">§3</span>代表实验与对照</h2>
-<table>
+<div class="table-scroll"><table>
 <thead>
 <tr>
 <th>问题</th>
@@ -129,7 +129,7 @@
 <td>减法不对称电路；可学习性=频谱稀疏度</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2 id="sec-4"><span class="sec-no">§4</span>反例、边界与开放问题</h2>
 <ul>
 <li><strong>披萨算法是对「时钟=模加标准答案」的直接反例</strong>；伴随披萨的「彩票-ticket→补偿→剪枝」叙事仍是猜想（实测：伴随披萨单独准确率 16.7% vs 被陪伴 99.7%）。</li>

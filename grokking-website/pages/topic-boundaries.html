@@ -7,7 +7,7 @@
 <meta name="description" content="Grokking（延迟泛化）论文群的中文互动导读：55 篇论文索引、六条研究专题、可交互的机制图解与原文定位。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
-<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261230">
 <script defer src="../assets/vendor/katex/katex.min.js"></script>
 <script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
         onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
@@ -101,7 +101,7 @@
 - 预训练/ICLR2026：下游任务指标 vs 语言建模损失——判据最间接；
 - 阅读时先问：「它的测试集是怎么构造的？」</p>
 <h2 id="sec-3"><span class="sec-no">§3</span>代表实验与对照</h2>
-<table>
+<div class="table-scroll"><table>
 <thead>
 <tr>
 <th>设定</th>
@@ -166,7 +166,7 @@
 <td>首次系统 grok；staged 调度（未同行评审，谨慎引用）</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2 id="sec-4"><span class="sec-no">§4</span>反例、边界与开放问题</h2>
 <ul>
 <li><strong>最强反例</strong>：PMLR2026——同一任务（k-parity）、换目标函数（masked diffusion）现象消失。说明 grokking 不是任务的内在属性，而是「任务×目标函数×优化器」的联合属性。</li>

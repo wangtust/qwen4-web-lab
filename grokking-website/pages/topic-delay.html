@@ -7,7 +7,7 @@
 <meta name="description" content="Grokking（延迟泛化）论文群的中文互动导读：55 篇论文索引、六条研究专题、可交互的机制图解与原文定位。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
-<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261230">
 <script defer src="../assets/vendor/katex/katex.min.js"></script>
 <script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
         onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
@@ -81,7 +81,7 @@
 </ul>
 <p><strong>家族 B：损失景观与几何</strong>（延迟=轨迹在景观中的位置问题）</p>
 <ul>
-<li><strong>B1 LU 机制 / Goldilocks</strong>（Liu）：训练损失关于权重范数 L 形、测试损失 U 形；高范数区多记忆解，只有「刚刚好」的范数区（Goldilocks zone）有泛化解。大范数初始化→快速拟合→卡住；小初始化+wd→缓慢移向 Goldilocks 区。</li>
+<li><strong>B1 LU 机制 / Goldilocks</strong>（Liu 组，同一词两义、须区分）：<strong>Omnigrok（2210.01117）的 LU 机制</strong>——训练损失关于权重范数 L 形、测试损失 U 形；高范数区多记忆解，只有「刚刚好」的范数区（w≈wc，Goldilocks zone）有泛化解；大范数初始化→快速拟合→卡住，小初始化+wd→缓慢移向该区域。<strong>2205.10343 的 Goldilocks zone</strong> 则指<strong>超参/相空间</strong>中表征学习发生的区域（记忆相与困惑相之间、含 comprehension/grokking 两相），临界训练集由平行四边形约束能否唯一确定线性表征决定——不是权重范数（见术语表条目）。</li>
 <li><strong>B2 Kernel &amp; Rich</strong>（核区与富区）：核区（lazy，参数近零）里网络是线性模型、只会插值记忆；停留在核区的时间 $\sim \mathcal{O}(\log \alpha/\lambda)$（α 初始化尺度、λ wd）——低初始化+高 wd 更快逃逸到 rich 区（特征学习），泛化随 rich 区出现。Kumar（ICLR 2024）给出可解模型证明：grokking = lazy→rich 相变。Mohamadi（ICML 2024）对模加给出严格版：早期困在核区、特征缓慢生长、逃逸时间预测 grok 时刻。</li>
 <li><strong>B3 Low Complexity</strong>（低复杂度，多篇）：泛化解更「简单」。DeMoss：参数压缩率（Kolmogorov 复杂度代理）在测试损失骤降时骤降，显式惩罚复杂度可加速；Golechha：dropout 敏感度骤降；Humayun：局部复杂度（LC）双下降；Liu et al.：线性区域穿越数下降。Power 附录的 sharpness 相关（−0.795，p&lt;1.4e-5）是早期证据。</li>
 </ul>
@@ -94,7 +94,7 @@
 <li><strong>C5 Numerical Stability</strong>（数值稳定性，Prieto ICLR 2025）：grokking 出现在数值稳定性边缘——浮点精度、logit 缩放、优化器数值细节移动甚至制造现象。是对「纯机制解释」的约束条件：任何理论都要过数值关。</li>
 </ul>
 <h2 id="sec-3"><span class="sec-no">§3</span>对照表：每种解释的预测与判别证据</h2>
-<table>
+<div class="table-scroll"><table>
 <thead>
 <tr>
 <th>假说</th>
@@ -130,8 +130,8 @@
 </tr>
 <tr>
 <td>B1 Goldilocks</td>
-<td>测试损失-范数 U 形；just-right 范数降伴随泛化</td>
-<td>Liu：有效理论+四阶段；Hu：「just-right」范数下降</td>
+<td>测试损失-范数 U 形（Omnigrok 范数义）；2205.10343 的 Goldilocks 是相空间区域</td>
+<td>Omnigrok：LU 机制；Liu 2205.10343：有效理论+四相+临界数据量；Hu：「just-right」范数下降</td>
 <td>Levi 等指出初始化尺度只重标定损失、不改变机制解释力</td>
 </tr>
 <tr>
@@ -177,7 +177,7 @@
 <td>是约束条件而非独立机制</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2 id="sec-4"><span class="sec-no">§4</span>哪些实验能区分这些解释</h2>
 <p>这是任务书的核心关切，本站整理为「判别实验设计」：</p>
 <ol>

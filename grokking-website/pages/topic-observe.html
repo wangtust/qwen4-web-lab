@@ -7,7 +7,7 @@
 <meta name="description" content="Grokking（延迟泛化）论文群的中文互动导读：55 篇论文索引、六条研究专题、可交互的机制图解与原文定位。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F7F3'/%3E%3Cpath d='M3 10 H20 L26 26' fill='none' stroke='%23C64B12' stroke-width='3'/%3E%3Cpath d='M3 16 H24' fill='none' stroke='%233A6EA5' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
-<link rel="stylesheet" href="../assets/css/site.css?v=20261224">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261230">
 <script defer src="../assets/vendor/katex/katex.min.js"></script>
 <script defer src="../assets/vendor/katex/contrib/auto-render.min.js"
         onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)'},{left:'\\[',right:'\\]'},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
@@ -76,7 +76,7 @@
 - <strong>是否用到测试标签？</strong>——这是「预测」与「事后解释」的分水岭：Nanda 的 restricted/excluded loss 用<strong>训练集</strong>与模型自身结构（不用测试标签）；LC 用采样点与模型几何（不用标签）；而「验证准确率」当然用测试标签——它是被预测的对象，不是预测器。</p>
 <p><strong>加速</strong>（干预）分两类：改<strong>优化</strong>（GrokFast 放大慢梯度；wd 调度）与改<strong>表示/架构</strong>（KA 网络；跨层共享）。干预成功=对机制解释的因果检验。</p>
 <h2 id="sec-2"><span class="sec-no">§2</span>机制图景：指标地图</h2>
-<table>
+<div class="table-scroll"><table>
 <thead>
 <tr>
 <th>指标</th>
@@ -165,7 +165,7 @@
 <td>Wang</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>指标与准确率为何不同步</strong>（图解 3 的核心演示）：记忆化解在傅里叶域弥散、泛化解集中在关键频率——「电路已形成但被记忆淹没」时，restricted loss 已降而测试准确率未动；「记忆正在被剪枝」时，测试准确率骤升而内部指标已平。<strong>指标领先行为，是机制级观察的价值，也是误报的来源</strong>（指标降≠一定 grok，需配合干预验证）。</p>
 <h2 id="sec-3"><span class="sec-no">§3</span>代表实验与对照</h2>
 <ul>
