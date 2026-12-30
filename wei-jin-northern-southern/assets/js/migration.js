@@ -25,14 +25,22 @@
       t.classList.toggle("shown", on);
     });
   }
+  /* 说明面板跟随当前激活路线栈：开启入栈、关闭出栈；
+     栈空时回到初始默认（r1），避免"路线已隐、说明犹旧"的不一致 */
+  var stack = ["r1"];
+  function syncPanel() {
+    var key = stack.length ? stack[stack.length - 1] : "r1";
+    var d = DESC[key];
+    if (d) panel.innerHTML = "<b>" + d[0] + "</b>　——　" + d[1];
+  }
   btns.forEach(function (b) {
     b.addEventListener("click", function () {
       var on = b.getAttribute("aria-pressed") !== "true";
       b.setAttribute("aria-pressed", on ? "true" : "false");
       var key = b.getAttribute("data-route");
       setRoute(key, on);
-      var d = DESC[key];
-      if (d && on) panel.innerHTML = "<b>" + d[0] + "</b>　——　" + d[1];
+      if (on) { stack.push(key); } else { stack = stack.filter(function (k) { return k !== key; }); }
+      syncPanel();
     });
   });
 })();
