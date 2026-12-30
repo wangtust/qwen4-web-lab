@@ -123,8 +123,8 @@ window.STORIES.push({
       "url": "https://unamglobal.unam.mx/global_revista/origenes-e-historias-de-los-dias-de-muertos-en-mexico/"
     },
     {
-      "name": "米却肯州政府文化厅：《湖区、峡谷与沼泽的亡灵夜》（Noche de Muertos en la región Lacustre, la Cañada y la Ciénega）",
-      "url": "https://cultura.michoacan.gob.mx/noticias/noche-de-muertos-en-la-region-lacustre-la-canada-y-la-cienega/"
+      "name": "米却肯州政府文化厅：《湖区、峡谷与沼泽的亡灵夜》（Noche de Muertos en la región Lacustre, la Cañada y la Ciénega；原链本出口超时，改用 Internet Archive 2026-06-11 快照）",
+      "url": "https://web.archive.org/web/20260611041116/https://cultura.michoacan.gob.mx/noticias/noche-de-muertos-en-la-region-lacustre-la-canada-y-la-cienega/"
     },
     {
       "name": "墨西哥国立自治大学科学网（Ciencia UNAM）：《哈尼齐奥的亡灵节：传统与黑暗旅游之间》，玛丽亚·路易莎·桑蒂良",

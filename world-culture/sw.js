@@ -1,5 +1,5 @@
 /* sw.js —— 离线缓存：应用壳优先，章节与图片 stale-while-revalidate */
-const CACHE = 'world-culture-v7';
+const CACHE = 'world-culture-v8';
 const CORE = [
   './', './index.html', './css/style.css',
   './js/app.js', './js/catalog.js', './js/reader.js', './js/timeline.js',
@@ -7,7 +7,7 @@ const CORE = [
   './js/about.js', './chapters/time.js', './chapters/calendar.js',
   './chapters/bread.js', './chapters/rubber.js',
   './chapters/indigo.js', './chapters/zhenghe.js',
-  './chapters/horse.js'
+  './chapters/horse.js', './chapters/wine.js'
 ];
 
 self.addEventListener('install', e => {

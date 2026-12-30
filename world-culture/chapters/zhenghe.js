@@ -126,7 +126,7 @@ window.STORIES.push({
     {"name": "光明日报：「发现」郑和：五百年后的「寻找」", "url": "https://news.gmw.cn/2017-06/04/content_24687320.htm"},
     {"name": "福州市政府：海丝史迹点——长乐区圣寿宝塔及天妃灵应之记碑", "url": "https://www.fuzhou.gov.cn/zgfzzt/lswhmcgwh/zwgk/ztzl/bhqy/202009/t20200910_3494490.htm"},
     {"name": "中新网：陈迟——这块石碑如何记载中国「揭开世界大航海时代的序幕」？", "url": "https://www.chinanews.com.cn/gn/2023/11-21/10115672.shtml"},
-    {"name": "上海中国航海博物馆：郑和船队七次下西洋", "url": "https://www.wti.ac.cn/wti/zhls/7351.jhtml"},
+    {"name": "上海中国航海博物馆：郑和船队七次下西洋（原链 503，改用 Internet Archive 2026-08-10 快照）", "url": "https://web.archive.org/web/20260810194837/https://www.wti.ac.cn/wti/zhls/7351.jhtml"},
     {"name": "陈学霖：明代宦官与郑和下西洋的关系（港中大论文）", "url": "https://www.cuhk.edu.hk/ics/journal/articles/v48p163.pdf"},
     {"name": "许振兴：《皇明祖训》与郑和下西洋（港中大论文）", "url": "https://www.cuhk.edu.hk/ics/journal/articles/v51p067.pdf"},
     {"name": "李映发：郑和下西洋档案与「刘大夏焚档」说辨疑（西华大学学报，2014）", "url": "https://aj.xhu.edu.cn/xhdxxbzskb/cn/article/pdf/preview/c7f0d466-da90-4ec2-a1f7-e28ac8b5b729.pdf"},

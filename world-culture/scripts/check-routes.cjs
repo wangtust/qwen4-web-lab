@@ -42,7 +42,7 @@ function ok(name, cond, extra) {
 function includes(hay, needle, name) { ok(name + ' 含「' + needle + '」', String(hay).includes(needle)); }
 
 // 1. 数据层
-ok('STORIES 共 36 篇', w.STORIES.length === 36, '实际 ' + w.STORIES.length);
+ok('STORIES 共 37 篇', w.STORIES.length === 37, '实际 ' + w.STORIES.length);
 const horse = w.STORIES.find(s => s.id === 'horse');
 ok('horse 章存在', !!horse);
 ok('horse 6 节 / 15 事件 / 6 人物 / 4 测验 / 26 来源',
@@ -52,11 +52,19 @@ ok('horse 来源全 https', horse && horse.sources.every(s => s.url.startsWith('
 ok('horse 配图 4 张且文件存在', horse.images.length === 4 && horse.images.every(p => fs.existsSync(path.join(ROOT, p.src))), horse.images.map(p => p.src).join(','));
 ok('catalog 挂接：horse 分组/主题', horse.group === '跨洲贸易' && horse.theme === '战争与政治', horse.group + '/' + horse.theme);
 ok('related 互参：horse↔silk/gunpowder', (horse.related || []).includes('silk') && (horse.related || []).includes('gunpowder'));
+const wine = w.STORIES.find(s => s.id === 'wine');
+ok('wine 章存在', !!wine);
+ok('wine 5 节 / 6 事件 / 4 人物 / 4 测验 / 11 来源',
+  wine && wine.sections.length === 5 && wine.events.length === 6 && wine.people.length === 4 && wine.quiz.length === 4 && wine.sources.length === 11,
+  wine && [wine.sections.length, wine.events.length, wine.people.length, wine.quiz.length, wine.sources.length].join('/'));
+ok('wine 来源全 https', wine && wine.sources.every(s => s.url.startsWith('https://')));
+ok('wine 配图 4 张且文件存在', wine.images.length === 4 && wine.images.every(p => fs.existsSync(path.join(ROOT, p.src))), wine.images.map(p => p.src).join(','));
+ok('related 互参：wine↔beer/sugar', (wine.related || []).includes('beer') && (wine.related || []).includes('sugar'));
 
 // 2. 路由：home
 w.location.hash = '#home'; w.eval('render()');
 const home = w.document.querySelector('#app').innerHTML;
-includes(home, '36', 'home 统计篇数');
+includes(home, '37', 'home 统计篇数');
 includes(home, '马：从草原到火药时代', 'home 卡片');
 
 // 3. 路由：read/horse
@@ -67,13 +75,19 @@ includes(read, '站赤与最后的驰骤', 'read/horse 末节');
 includes(read, 'e35-0.webp', 'read/horse 配图');
 includes(read, '克罗扬蒂', 'read/horse 正文');
 includes(read, '测验', 'read/horse 测验');
+w.location.hash = '#read/wine'; w.eval('render()');
+const readW = w.document.querySelector('#app').innerHTML;
+includes(readW, '陶片山：一座用碎瓶堆出来的账本', 'read/wine 节标题');
+includes(readW, '根瘤蚜、瓶中与「星星」：辨伪三则', 'read/wine 末节');
+includes(readW, 'e36-0.webp', 'read/wine 配图');
+includes(readW, '测验', 'read/wine 测验');
 
 // 4. 路由：atlas
 const atlas = w.renderAtlas();
 includes(atlas, '长安·大都', 'atlas 新节点');
 includes(atlas, '天马入关：草原路丝路', 'atlas 新线路 1');
 includes(atlas, '骑兵与火药西行', 'atlas 新线路 2');
-ok('atlas 节点数 36', atlas.includes('36 个节点'), '');
+ok('atlas 节点数 37', atlas.includes('37 个节点'), '');
 
 // 5. 路由：glossary
 const gl = w.renderGlossary();
@@ -82,7 +96,10 @@ includes(gl, '海禁', 'glossary 新词条 海禁');
 includes(gl, '保马法', 'glossary 新词条 保马法');
 includes(gl, '#read/horse', 'glossary 站赤→horse 链接');
 includes(gl, '#read/zhenghe', 'glossary 海禁→zhenghe 链接');
-ok('glossary 词条数 88（82+6）', w.GLOSSARY.length === 88, '实际 ' + w.GLOSSARY.length);
+ok('glossary 词条数 91（88+3）', w.GLOSSARY.length === 91, '实际 ' + w.GLOSSARY.length);
+includes(gl, '市舶司', 'glossary 新词条 市舶司');
+includes(gl, '勘合', 'glossary 新词条 勘合');
+includes(gl, '急递铺', 'glossary 新词条 急递铺');
 
 // 6. 路由：timeline / gallery / about / saved
 const tl = w.renderTimeline();

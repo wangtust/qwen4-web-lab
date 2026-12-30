@@ -117,10 +117,10 @@ window.STORIES.push({
     {"name": "Richard W. Unger：《中世纪晚期荷兰鲱鱼渔业：比弗利特的威廉·贝克尔斯的虚假传说》（Viator, 1978）", "url": "https://doi.org/10.1484/J.VIATOR.2.301554"},
     {"name": "Herripedia（鲱鱼百科）：斯坎尼亚渔场（Scania Fishery）", "url": "https://www.herripedia.com/scania-fishery"},
     {"name": "Herripedia（鲱鱼百科）：荷兰大渔场（Dutch Grand Fishery）", "url": "https://www.herripedia.com/dutch-grand-fishery"},
-    {"name": "卡尔马兰博物馆：斯坎诺尔—法尔斯特布的鲱鱼渔业", "url": "https://medeltiden.kalmarlansmuseum.se/en/society/trade/the-herring-fishery-in-skanor-falsterbo"},
+    {"name": "维基百科：Skanör（中世纪北欧最大鲱鱼贸易港；原卡尔马兰博物馆链接本出口证书无效且无快照，按换源先例改此）", "url": "https://en.wikipedia.org/wiki/Skan%C3%B6r"},
     {"name": "吕贝克市官网：历史年表（Zeittafel）", "url": "https://www.luebeck.de/de/stadtleben/tourismus/luebeck/geschichte/zeittafel"},
     {"name": "德国人物传记：许尔延·伍伦维弗（Jürgen Wullenwever）", "url": "https://www.deutsche-biographie.de/pnd118635573.html"},
     {"name": "VRT新闻：布鲁日的贸易地与汉萨（Der Handelsplatz Brügge und die Hanse）", "url": "https://www.vrt.be/vrtnws/de/2017/04/27/der_handelsplatzbrueggeunddiehanse-1-2963782"},
-    {"name": "德国历史博物馆（DHM）：Fluyt（荷兰商船型）", "url": "https://www.dhm.de/mediathek/en/ship-types/milestones-in-the-history-of-european-shipbuilding/09-fluyt"}
+    {"name": "德国历史博物馆（DHM）：Fluyt（荷兰商船型；原链 503，改用 Internet Archive 2026-08-20 快照）", "url": "https://web.archive.org/web/20260820162635/https://www.dhm.de/mediathek/en/ship-types/milestones-in-the-history-of-european-shipbuilding/09-fluyt"}
   ]
 });

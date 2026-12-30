@@ -157,8 +157,8 @@ window.STORIES.push({
       "url": "https://en.wikipedia.org/wiki/Khadi"
     },
     {
-      "name": "AramcoWorld：Our Story of Dhaka Muslin（2016）",
-      "url": "https://www.aramcoworld.com/articles/2016/our-story-of-dhaka-muslin"
+      "name": "AramcoWorld：Our Story of Dhaka Muslin（2016；原链本出口证书/HTTP2 不可达，改用 Internet Archive 2026-12-08 快照）",
+      "url": "https://web.archive.org/web/20261208225353/https://www.aramcoworld.com/articles/2016/our-story-of-dhaka-muslin"
     },
     {
       "name": "维基百科：水力纺纱机（Water frame）",

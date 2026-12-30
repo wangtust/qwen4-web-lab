@@ -34,9 +34,10 @@ const catalog = [
   ['跨洲贸易','城市与贸易','黄金、盐与骆驼：曼萨·穆萨与跨撒哈拉商路'],
   ['跨洲贸易','城市与贸易','靛蓝：从恒河染缸到苯胺工厂'],
   ['跨洲贸易','城市与贸易','宝船：郑和七下西洋与海上丝路的鼎盛'],
-  ['跨洲贸易','战争与政治','马：从草原到火药时代']
+  ['跨洲贸易','战争与政治','马：从草原到火药时代'],
+  ['跨洲贸易','饮食与待客','葡萄酒：从高加索到新世界的瓶子']
 ]
-const ids = ["hospitality","rome","florence","amsterdam","manchester","berlin","coffee","festivals","tea","mexico","ethiopia","venice","jingdezhen","cotton","inca","spice","silk","paper","sugar","salt","chocolate","time","calendar","bread","rubber","beer","gunpowder","compass","potato","banknote","hanse","chess","mali","indigo","zhenghe","horse"]
+const ids = ["hospitality","rome","florence","amsterdam","manchester","berlin","coffee","festivals","tea","mexico","ethiopia","venice","jingdezhen","cotton","inca","spice","silk","paper","sugar","salt","chocolate","time","calendar","bread","rubber","beer","gunpowder","compass","potato","banknote","hanse","chess","mali","indigo","zhenghe","horse","wine"]
 const extraImages = [[0,6],[1],[2,4],[3,5,7]]
 // 新增三篇的配图：全部来自维基共享资源的开放许可照片，保留作者与协议署名
 const newChapterImages = {
@@ -162,6 +163,12 @@ const newChapterImages = {
     {file:'e35-1', caption:'铜奔马（马踏飞燕，东汉，1969年武威雷台汉墓出土，甘肃省博物馆藏）', credit:'G41rn8 · CC BY-SA 4.0 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Gansu_Museum_2007_257.jpg', detail:'三足腾空、一蹄踏于飞鸟之上：汉人对「天马」的想象凝成一只青铜蹄——武帝苦求大宛马而不得的神速，两百年后在河西的青铜里完成。'},
     {file:'e35-2', caption:'飒露紫浮雕（昭陵六骏之一，贞观十年636年，宾夕法尼亚大学博物馆藏）', credit:'SnowFire · CC BY 4.0 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Emperor_Taizong_Horse_Relief_Saluzi.jpg', detail:'六骏中唯一有人像的一块：丘行恭俯身为中箭的坐骑拔箭。1914年它被盗卖海外，世纪之隔仍立在费城，望着关中平原。'},
     {file:'e35-3', caption:'波兰枪骑兵与 wz.35 反坦克枪（1938年华沙军训照片）', credit:'波兰陆军部 · 公有领域 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Polski_u%C5%82an_z_karabinem_przeciwpancernym_UR.jpg', detail:'「长矛冲坦克」神话里的骑兵，背上背的是反坦克枪：1939年的波兰骑兵是现代化部队，长矛与坦克的悲壮画面是战后宣传的摆拍。'}
+  ],
+  wine: [
+    {file:'e36-0', caption:'罗马陶片山（Monte Testaccio）：碎陶台地被草土覆盖，底部露出层叠陶片', credit:'Lalupa（推定）· 公有领域 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Testaccio_monte_dei_cocci_051204-12-13.JPG', detail:'约一至三世纪罗马以破碎双耳瓶堆成的人工丘，高约三十五米；绝大多数残片是运橄榄油的 Dressel 20 型——酒与油共用同一套海上容器骨架。'},
+    {file:'e36-1', caption:'亚美尼亚 Areni-1 洞穴入口：世界已知最早酿酒设施所在', credit:'Serouj · CC BY 3.0 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Areni-1_cave_entrance.jpg', detail:'洞内出土约前4100—前4000年的石砌发酵池与压榨台，残留物检出酒石酸与 malvidin，经测年确认为已知最早酿酒作坊。'},
+    {file:'e36-2', caption:'酒神狄奥尼索斯大理石像（卢浮宫藏）', credit:'Marie-Lan Nguyen · CC BY 2.5 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Dionysos_Louvre_Ma87_n2.jpg', detail:'希腊的饮酒阵（symposium）与酒神祭仪绑定：酒须兑水饮用，不兑水被视为蛮族；戏剧亦由酒神祭仪演化而来。'},
+    {file:'e36-3', caption:'根瘤蚜（Dactylosphaera vitifolii）1890年科学图版', credit:'未知作者 · 公有领域 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Dactylosphaera_vitifolii_MKL_Bd._13_1890_%28128905688%29.jpg', detail:'原产北美的蚜虫，1863年在法国首录后毁掉欧洲大半葡萄园；嫁接美洲抗性砧木是标准解方，也永久改变了世界葡萄园的砧木地图。'}
   ]
 }
 const drawings = ['待客的咖啡壶','罗马浴场','佛罗伦萨画师','运河与货船','木屐和纺织厂','柏林墙与纸条','也门港口','樱花下的野餐']
@@ -198,14 +205,14 @@ const related = {
   jingdezhen:['tea'], tea:['jingdezhen'],
   venice:['amsterdam','compass'], amsterdam:['venice','spice','banknote','hanse'],
   spice:['amsterdam','coffee','rubber'],
-  silk:['cotton','paper','gunpowder','chess','zhenghe','horse'], paper:['silk','banknote'], sugar:['spice','coffee','chocolate','rubber'],
+  silk:['cotton','paper','gunpowder','chess','zhenghe','horse'], paper:['silk','banknote'], sugar:['spice','coffee','chocolate','rubber','wine'],
   salt:['sugar','bread','mali','hanse'], chocolate:['sugar','mexico','coffee'], mexico:['chocolate'],
   coffee:['chocolate'], indigo:['cotton','sugar'], zhenghe:['silk','compass'], horse:['silk','gunpowder'],
   time:['festivals','manchester','calendar'], festivals:['time','calendar','bread'],
   calendar:['time','festivals'], bread:['salt','festivals','beer'],
   rubber:['sugar','spice','cotton'],
-  inca:['potato'], beer:['bread'], gunpowder:['silk','horse'], compass:['venice','zhenghe'], potato:['inca'],
-  banknote:['amsterdam','paper'], hanse:['amsterdam','salt'], chess:['silk'], mali:['salt'],
+  inca:['potato'], beer:['bread','wine'], gunpowder:['silk','horse'], compass:['venice','zhenghe'], potato:['inca'],
+  banknote:['amsterdam','paper'], hanse:['amsterdam','salt'], chess:['silk'], mali:['salt'], wine:['beer','sugar'],
 }
 for (const story of STORIES) {
   const i = ids.indexOf(story.id)

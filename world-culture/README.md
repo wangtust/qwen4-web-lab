@@ -64,13 +64,16 @@ python3 -m http.server 8000
 │   ├── mali.js         黄金、盐与骆驼：曼萨·穆萨与跨撒哈拉商路
 │   ├── indigo.js       靛蓝：从恒河染缸到苯胺工厂
 │   ├── zhenghe.js      宝船：郑和七下西洋与海上丝路的鼎盛
-│   └── horse.js        马：从草原到火药时代
+│   ├── horse.js        马：从草原到火药时代
+│   └── wine.js         葡萄酒：从高加索到新世界的瓶子
 ├── assets/             全部图片（webp/jpg）；cover.webp 为八联木刻封面，og.jpg 为社交分享图
 ├── sources/            各篇早期 markdown 源稿（仅供存档对照，站点不加载）
+├── docs/screenshots/   浏览器回归截图（desktop-/mobile-/night- 前缀，由 browser-regression.cjs 生成）
 └── scripts/
     ├── check.cjs        数据校验：node scripts/check.cjs
     ├── check-links.cjs  引注链接体检：node scripts/check-links.cjs（带反爬 403 白名单）
-    └── check-routes.cjs jsdom 路由冒烟测试（需 jsdom 依赖，见文件头注释）
+    ├── check-routes.cjs jsdom 路由冒烟测试（需 jsdom 依赖，见文件头注释）
+    └── browser-regression.cjs 浏览器级回归（playwright-core + 缓存 chromium；需 LD_LIBRARY_PATH 与 NODE_PATH，见文件头注释）
 ```
 
 ## 文章数据格式
