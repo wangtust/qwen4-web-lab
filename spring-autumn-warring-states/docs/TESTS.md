@@ -86,3 +86,58 @@ network-dependency-tree 洞察），不影响类别得分；如后续优化，�
 - 布局：桌面/移动双端 12 页零溢出、零控制台错误。
 - 交互：时代盘、编年筛选、地图选项卡、抽屉导航均验证通过。
 - 审计：一轮迭代后 accessibility 87–92 → 100，best-practices 96 → 100，性能 99–100，SEO 100。
+
+## 六、第 2 轮变更说明（第 3 轮补记，2026-12-30）
+
+第 1、2 轮 TESTS 记录之间，第 2 轮（2026-12-30）做过如下结构变更，当时未及更新本文件，现补记：
+
+- 新增卷十一《名臣列传》（`pages/ministers.html`）：管仲、晏婴、子产、乐毅、廉颇蔺相如、春申君六传＋总表＋存疑小注；原卷十一《史料》顺延为卷十二。
+- 13 页导航统一插入「名臣」入口；index「十门」改「十一门」并新增卡片；unification/sources 翻页与卷号相应调整。
+- hegemons 页新增「己 霸权战争比较」——城濮／邲／桂陵／马陵四役对照表（兵力两口径）；纪年表顺延为「庚」。
+- timeline 页新增前684 长勺之战条目；前353 桂陵、前341 马陵加年代存疑（unc）标记。
+- schools 页稷下学宫一节重写（秩禄制度细节、田午创始说、荀卿三为祭酒、2022 遗址考古）；新增「名家脚注（逻辑史）」。
+- 新增郢爰图 `ying-yuan.jpg`（Commons，CC BY-SA 4.0）嵌入 ritual-economy「刀布圜金」节。
+- 以上变更均经静态验证（HTML 闭合、零坏链、lint 干净），但未做浏览器级回归——该缺口已于第 3 轮补齐，见下节。
+
+## 七、第 3 轮浏览器级回归（2026-12-30，playwright-core）
+
+环境：`LD_LIBRARY_PATH=/tmp/opencode/shot/libs/...`＋`NODE_PATH=/tmp/opencode/node_modules`（playwright-core），
+浏览器为 `~/.cache/ms-playwright/chromium_headless_shell-1260`；自带 HTTP 服务（端口 8131，用后即停）。
+两视口均启用 `reducedMotion: reduce`（与全站 prefers-reduced-motion 约定一致，截图不受浮现动画干扰）。
+脚本入库：`scripts/browser-regression.cjs`，复跑命令：
+
+```bash
+export LD_LIBRARY_PATH=/tmp/opencode/shot/libs/usr/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH
+export NODE_PATH=/tmp/opencode/node_modules
+node scripts/browser-regression.cjs
+```
+
+结果（首跑即全绿）：**160 断言通过、0 失败、站点 JS/控制台错误 0**（外部字体资源加载失败单列归类，本轮为 0 条）。
+
+| 类别 | 覆盖 |
+|---|---|
+| 遍历 | 13 页 × 桌面 1280×900／移动 390×844：逐页 200、无横向溢出（容差 1px）、h1 在位、导航 aria-current 指向本页 |
+| 链接 | 全站 36 个内链/图片/脚本/样式目标逐一 HEAD 校验 200（零坏链） |
+| 首页 | 时代盘 17 刻度、8 跳转筹码；筹码「前651」联动读数/局势/大事卡；滑块拉至前221 读数与 aria-valuetext 同步；十一门 11 卡、三条线索 3 卡；实物图懒加载 |
+| 编年 | 58 条目（期望计数由页面静态 HTML 独立解析，双保险）；10 筛选钮逐一比对（全部58/春秋25/战国32/末季秦1/战25/变法5/外交7/思想2/经济1/其他18）；unc 标记 10 处均有 title；前353/前341 存疑在位；前543 子产为政新条目在位 |
+| 五霸 | #wars 锚点与目录入口；四役表 4 行；两口径关键数字（五万二千五百／近万人／乘广三十乘／沈尹将中军／游阙四十乘／带甲八万／覆十万之军／容斋随笔） |
+| 名臣 | aria-current、目录 5、小传 6、总表 6、存疑小注 6（含子产卒年考）、子产执政一手依据（子皮授子产政／前554 为卿）、翻页（统一↔史料）、回链 hegemons#wars |
+| 礼与财 | figure 6 处；刀布圜金 4 图＋编钟＋尊盘；6 图懒加载滚动后全部解码（郢爰 naturalWidth 1200、尊盘 1600） |
+| 七雄/变法 | 7 卡片、地图 3 断面切换（hidden/aria-selected 状态机）、灭国年表 13 行、回链名臣列传在位；变法 8 节 |
+| 移动端 | 抽屉开合（nav.open＋aria-expanded）、13 导航项；名臣总表与四役表 .tbl-wrap 窄屏可横滚且 scrollLeft 实际可动；编年筛选可用 |
+
+### 第 3 轮截图清单（docs/screenshots/，编号 20 起）
+
+| 文件 | 内容 |
+|---|---|
+| 20-index-dial-desktop.png | 首页·桌面时代盘（筹码跳转「前651」联动后） |
+| 21-timeline-unc-desktop.png | 编年页·桌面，前353 桂陵条目（unc 存疑标记处） |
+| 22-hegemons-wars-desktop.png | 五霸页·桌面，霸权战争四役对照表 |
+| 23-ministers-desktop.png | 名臣列传·桌面全页顶 |
+| 24-ritual-yingyuan-desktop.png | 礼与财页·桌面，郢爰图（第 3 轮压缩后） |
+| 25-index-mobile-nav.png | 首页·移动抽屉导航展开 |
+| 26-ministers-mobile.png | 名臣列传·移动，总表横滚处 |
+| 27-hegemons-wars-mobile.png | 五霸页·移动，四役表横滚处 |
+| 28-zun-pan-desktop.png | 礼与财页·桌面，曾侯乙尊盘图（第 3 轮新增） |
+
+> 第 1 轮截图 01–19 仍有效；本轮新增 20–28 如上。脚本截图路径与编号为约定，后续轮次新增请顺延编号并登记本表。
