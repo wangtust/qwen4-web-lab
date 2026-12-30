@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""全站自检：本地链接/资源存在性、图片有效性、HTML 基本结构、锚点完整性。"""
+"""全站自检：本地链接/资源存在性、图片有效性、HTML 基本结构、锚点完整性、
+跨页锚点（pages/*.html 间 xxx.html#anchor 引用）、外链域名白名单。"""
 import html.parser
 import io
 import json
 import os
 import re
 import sys
+from urllib.parse import urlparse
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 errors = []
@@ -42,6 +44,23 @@ class LinkParser(html.parser.HTMLParser):
             self.links.append(a["src"])
 
 
+# 外链白名单：仅允许以下域名（第 2 轮建议 4；新增外链需先在此登记）
+EXTERNAL_WHITELIST = {
+    "fonts.googleapis.com",   # Google Fonts 样式入口
+    "fonts.gstatic.com",      # Google Fonts 字体文件
+    "commons.wikimedia.org",  # 维基共享资源（图像来源链接）
+}
+
+
+def domain_of(url):
+    try:
+        return urlparse(url).netloc.lower().rsplit(":", 1)[0]
+    except ValueError:
+        return ""
+
+
+# 第一遍：结构检查 + 解析（收集每页 ids/links/imgs）
+PARSED = {}
 for f in HTML_FILES:
     src = read(f)
     # 结构检查
@@ -53,22 +72,47 @@ for f in HTML_FILES:
         errors.append(f"{f}: 缺少 lang=zh-CN")
     parser = LinkParser()
     parser.feed(src)
+    PARSED[f] = parser
+
+HTML_SET = set(HTML_FILES)
+
+# 第二遍：链接/图片/锚点/外链白名单/残片
+for f in HTML_FILES:
+    src = read(f)
+    parser = PARSED[f]
     base = os.path.dirname(f)
     for href in parser.links:
-        if href.startswith(("http://", "https://", "mailto:")) or href == "":
+        if href == "":
+            continue
+        if href.startswith(("http://", "https://")):
+            dom = domain_of(href)
+            if dom not in EXTERNAL_WHITELIST:
+                errors.append(f"{f}: 外链域名不在白名单（{dom or '无法解析'}）-> {href}")
+            continue
+        if href.startswith("mailto:"):
             continue
         if href.startswith("#"):
             if href[1:] and href[1:] not in parser.ids:
                 errors.append(f"{f}: 锚点 {href} 无对应 id")
             continue
-        target = href.split("#")[0].split("?")[0]
+        target, _, frag = href.partition("#")
+        target = target.split("?")[0]
         if not target:
+            if frag and frag not in parser.ids:
+                errors.append(f"{f}: 锚点 #{frag} 无对应 id")
             continue
         path = os.path.normpath(os.path.join(base, target))
         if not os.path.exists(os.path.join(ROOT, path)):
             errors.append(f"{f}: 链接不存在 -> {href}")
+            continue
+        # 跨页锚点：目标为本项目 HTML 页面时，校验 #fragment 在目标页存在
+        if frag and path in HTML_SET and frag not in PARSED[path].ids:
+            errors.append(f"{f}: 跨页锚点 {href} 在目标页无对应 id")
     for img in parser.imgs:
         if img.startswith("http"):
+            dom = domain_of(img)
+            if dom not in EXTERNAL_WHITELIST:
+                errors.append(f"{f}: 外链图片域名不在白名单（{dom or '无法解析'}）-> {img}")
             continue
         path = os.path.normpath(os.path.join(base, img.split("?")[0]))
         fp = os.path.join(ROOT, path)
