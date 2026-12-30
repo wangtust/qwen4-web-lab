@@ -2,7 +2,9 @@
    用法：node tools/smoke.mjs        （无需 npm 依赖、无需起服务、不联网）
    覆盖：index.html 结构解析、data/ 与 js/ 全量脚本加载、首页与全部路由类型（章/节/自测/实验/
    术语/搜索/案例/收藏/404）、收藏全流程（添加/移除/坏键过滤/全部清空带确认/localStorage 持久化）、
-   搜索增强（标题高亮、caseStage 入索引）、术语过滤、实验嵌入与挂载、动画挂载、rfc 链接统一。
+   搜索增强（标题高亮、caseStage 入索引）、术语过滤、实验嵌入与挂载、动画挂载、rfc 链接统一、
+   令牌桶整形模式（场景仿真数值/输入校验负例/模式切换）、自测全流程（答题→提交批改→逐项解析→
+   最好成绩 localStorage 持久化→重做不刷低→未答完 confirm 路径）。
    说明：DOM 桩只实现本项目用到的 API 子集（见下）；动画的 requestAnimationFrame 回调不执行，
    定时器链在进程退出时自然终止（结尾显式 process.exit，不留后台）。 */
 import { readFileSync } from "node:fs";
@@ -446,11 +448,13 @@ check("搜索页说明提及贯穿案例", (() => { go("#/search"); const h = $(
 go("#/labs/tokenbucket");
 const tbHtml = $("#app").innerHTML;
 check("令牌桶实验页含 srTCM/trTCM 说明", tbHtml.includes("srTCM") && tbHtml.includes("trTCM"));
+check("令牌桶实验页含整形模式说明（第 3 轮新增）", tbHtml.includes("令牌桶整形") && tbHtml.includes("排队等令牌"));
 check("令牌桶初始演算已产出（承诺速率步骤）", $("#tbk-out") && $("#tbk-out").innerHTML.includes("承诺速率"));
 const tbkText = () => $("#tbk-sim-out").textContent;
+const root_set = (sel, v) => { const el = $(sel); if (el) el.value = v; };
 check("默认场景（稳态+突发）应出现黄报文、不出现红", /出现黄报文/.test(tbkText()) && !/出现红报文/.test(tbkText()));
 const tbScenes = doc.querySelectorAll(".tbk-scene");
-check("场景预设按钮 4 个", tbScenes.length === 4);
+check("场景预设按钮 6 个（4 监管 + 2 整形）", tbScenes.length === 6, `实际 ${tbScenes.length}`);
 fire(tbScenes[0], "click"); // 稳态≈承诺 → 全绿
 check("场景「稳态≈承诺」全绿", /全绿/.test(tbkText()) && !/出现黄报文/.test(tbkText()));
 fire(tbScenes[2], "click"); // 稳态超承诺 → 迟早见红
@@ -458,6 +462,26 @@ check("场景「稳态超承诺」出现红报文", /出现红报文/.test(tbkTe
 fire(tbScenes[3], "click"); // trTCM 超 CIR 未超 PIR → 黄
 check("场景 trTCM 超 CIR 未超 PIR 出现黄报文", /出现黄报文/.test(tbkText()) && !/出现红报文/.test(tbkText()));
 check("trTCM 场景参数区已切换显示", $("#tbk-tr-params") && $("#tbk-tr-params").style.display !== "none" && $("#tbk-sr-params").style.display === "none");
+/* 第 3 轮新增：整形模式（与监管并列切换；期望值经事件驱动+毫秒步进双实现交叉验证，
+   见第 3 轮报告——场景 A：48 包全发送、最大时延 56ms；场景 B：1.6M>1M 持续超速率、队列满 8000B 后尾丢弃 21 包） */
+fire(tbScenes[4], "click"); // 整形：突发排队平滑
+check("整形场景①参数区已切换显示", $("#tbk-sh-params") && $("#tbk-sh-params").style.display !== "none" && $("#tbk-sr-params").style.display === "none" && $("#tbk-tr-params").style.display === "none");
+check("整形场景①（突发平滑）全发送无丢弃、最大时延 56ms",
+  /发送 48/.test(tbkText()) && /尾丢弃 0/.test(tbkText()) && /最大时延 56 ms/.test(tbkText()) && /整形模型与参数/.test(tbkText()));
+check("整形场景①逐包表 48 行 + 队列曲线 SVG", doc.querySelectorAll("#tbk-sim-out tbody tr").length === 48 && doc.querySelectorAll("#tbk-sim-out svg").length === 1);
+fire(tbScenes[5], "click"); // 整形：持续超速率 → 队列满尾丢弃
+check("整形场景②（持续超速率）出现尾丢弃（59 发送/21 丢弃）",
+  /发送 59/.test(tbkText()) && /尾丢弃 21/.test(tbkText()) && /最大队列深度 8,000 B/.test(tbkText()));
+// 整形输入校验负例：桶深 < 报文 / 队列上限 < 报文
+root_set("#tbk-sh-b", "500");
+fire($("#tbk-sim"), "click");
+check("整形校验：桶深 B < 报文 S 报错", $("#tbk-sim-out .lab-err") && $("#tbk-sim-out").textContent.includes("必须 ≥ 报文大小"));
+root_set("#tbk-sh-b", "2000"); root_set("#tbk-sh-q", "500");
+fire($("#tbk-sim"), "click");
+check("整形校验：队列上限 Q < 报文 S 报错", $("#tbk-sim-out").textContent.includes("队列上限") && $("#tbk-sim-out").textContent.includes("无法入队"));
+root_set("#tbk-sh-q", "8000");
+fire(tbScenes[1], "click"); // 回到监管「稳态+小突发」，验证模式可切回
+check("整形→监管可切回（srTCM 参数区恢复）", $("#tbk-sr-params").style.display !== "none" && $("#tbk-sh-params").style.display === "none" && /出现黄报文/.test(tbkText()));
 go("#/ch6/s5");
 const embed = doc.querySelector('[data-lab="tokenbucket"]');
 check("第 6 章 s5 嵌入令牌桶实验", !!embed);
@@ -525,10 +549,53 @@ const gList = $("#gloss-list").innerHTML;
 check("术语过滤命中 DSCP", gList.includes("DSCP"));
 check("术语过滤排除无关术语", !gList.includes("抖动"));
 
-/* 9. 自测题结构 */
+/* 9. 自测全流程：答题→提交批改→逐项解析→最好成绩 localStorage 持久化（第 3 轮：遗留 2/建议 3） */
 go("#/ch1/quiz");
-check("测验题卡数量与数据一致", doc.querySelectorAll(".q-card").length === (D0.ch1.quiz || []).length,
-  `实际 ${doc.querySelectorAll(".q-card").length} / 数据 ${(D0.ch1.quiz || []).length}`);
+const quizQs = D0.ch1.quiz || [];
+check("测验题卡数量与数据一致", doc.querySelectorAll(".q-card").length === quizQs.length,
+  `实际 ${doc.querySelectorAll(".q-card").length} / 数据 ${quizQs.length}`);
+/* 按数据作答：wrongIdx 指定的题故意答错（选一个错误选项），其余全对 */
+function quizAnswerAll(wrongIdx) {
+  quizQs.forEach((q, qi) => {
+    const inputs = doc.querySelectorAll(`input[name="${q.id}"]`);
+    const want = qi === wrongIdx ? [(q.answer[0] + 1) % q.options.length] : q.answer;
+    inputs.forEach(inp => { inp.checked = want.includes(+inp.value); });
+    if (inputs.length) fire(inputs[0], "change"); // 冒泡触发 form 的 change 监听
+  });
+}
+quizAnswerAll(-1);
+fire($("#quiz-form"), "submit");
+check("全对提交 → 满分批改", $("#quiz-score").textContent.includes(`本次得分 ${quizQs.length} / ${quizQs.length}`), $("#quiz-score").textContent);
+check("批改后逐卡显示判定与逐项解析", doc.querySelectorAll(".fb-verdict.good").length === quizQs.length && doc.querySelectorAll(".fb-analysis").length === quizQs.length);
+check("正确选项标记 .correct（每题至少 1 处）", doc.querySelectorAll(".q-opts li.correct").length >= quizQs.length);
+check("提交按钮与题卡进入禁用态（防重复提交/防批改后改答案）", $("#quiz-submit").disabled === true && doc.querySelector(".q-card").disabled === true);
+check("成绩写入 state：best=满分、attempts=1", st.quizzes && st.quizzes.ch1 && st.quizzes.ch1.best === quizQs.length && st.quizzes.ch1.attempts === 1,
+  JSON.stringify(st.quizzes && st.quizzes.ch1));
+saved = JSON.parse(sandbox.localStorage.getItem("cw.v1.state"));
+check("最好成绩持久化到 localStorage（cw.v1.state.quizzes.ch1）",
+  saved.quizzes && saved.quizzes.ch1 && saved.quizzes.ch1.best === quizQs.length && saved.quizzes.ch1.total === quizQs.length);
+// 重做：故意答错一题 → 本次得分减一，但 best 不被刷低、attempts 累加
+fire($("#quiz-retry"), "click");
+check("重做后回到未批改态（按钮恢复、无判定残留）", !$("#quiz-submit").disabled && doc.querySelectorAll(".fb-verdict").length === 0);
+quizAnswerAll(0);
+fire($("#quiz-form"), "submit");
+check("二周目答错一题 → 本次得分减一", $("#quiz-score").textContent.includes(`本次得分 ${quizQs.length - 1} / ${quizQs.length}`), $("#quiz-score").textContent);
+saved = JSON.parse(sandbox.localStorage.getItem("cw.v1.state"));
+check("最好成绩保持满分（不被低分刷低）且 attempts=2、last 记录本次",
+  saved.quizzes.ch1.best === quizQs.length && saved.quizzes.ch1.attempts === 2 && saved.quizzes.ch1.last === quizQs.length - 1,
+  JSON.stringify(saved.quizzes.ch1));
+// 未答完提交：拒绝 confirm 则不批改；确认后批改（缺答计错）
+fire($("#quiz-retry"), "click");
+const q0 = quizQs[0];
+const inputs0 = doc.querySelectorAll(`input[name="${q0.id}"]`);
+inputs0.forEach(inp => { inp.checked = q0.answer.includes(+inp.value); });
+fire(inputs0[0], "change");
+confirmResult = false;
+fire($("#quiz-form"), "submit");
+check("未答完且拒绝确认 → 不批改（仍可编辑）", !$("#quiz-submit").disabled && $("#quiz-score").textContent === "");
+confirmResult = true;
+fire($("#quiz-form"), "submit");
+check("未答完但确认 → 批改（缺答计错，得分=1）", $("#quiz-submit").disabled === true && $("#quiz-score").textContent.includes("本次得分 1 / " + quizQs.length), $("#quiz-score").textContent);
 
 /* 10. 动画挂载（prefers-reduced-motion=false → 生成控制条） */
 go("#/ch7/s4");

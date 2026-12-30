@@ -318,6 +318,7 @@ table.tbl tr.hl td { background: var(--accent-soft); }
 .term-card {
   border: 1px dashed var(--accent-line); background: var(--surface);
   border-radius: 6px; padding: 10px 14px; margin: 14px 0; font-size: 14px;
+  overflow-wrap: anywhere; /* 同 .gloss-item：防长不可断 token（如 NUD 状态机枚举）撑出边界 */
 }
 .term-card .tc-name { font-weight: 700; color: var(--accent-deep); }
 .term-card .tc-en { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-left: 8px; }
@@ -368,6 +369,8 @@ table.tbl tr.hl td { background: var(--accent-soft); }
   /* 移动端不压缩示意图：保持可读字号，改为图内横向滚动 */
   .fig-inner { overflow-x: auto; }
   .figbox svg { max-width: none; min-width: 540px; }
+  /* 实验内嵌示意图（令牌桶曲线/逐包表容器等）与 figbox 同一约定：保持原生宽度、图内横滚 */
+  .lab-ui .fig-inner svg { max-width: none; min-width: 540px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .animfig [data-rv], .animfig [data-unrv] { transition: none; }
@@ -536,6 +539,9 @@ pre.codeblock .cap { display: block; color: #7fa3b8; font-size: 12px; margin-bot
 .gloss-ch h2 { font-size: 15.5px; color: var(--ink-strong); margin: 0 0 10px; }
 .gloss-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .gloss-item {
+  /* min-width:0 + anywhere：防止长不可断 token（如 NUD 的 INCOMPLETE→REACHABLE→…）
+     撑开 grid 轨道造成移动端横向溢出（anywhere 会参与 min-content 尺寸计算） */
+  min-width: 0; overflow-wrap: anywhere;
   background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
   padding: 10px 14px; font-size: 13.5px;
 }

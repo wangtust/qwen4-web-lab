@@ -200,6 +200,9 @@ window.COURSE_DATA.ch1 = {
         { name: "IETF 关于 RFC 6410/BCP 77 的说明", url: "https://www.rfc-editor.org/info/rfc6410", note: "取消 Draft Standard 一级的依据" },
         { name: "CNNIC 统计报告", url: "https://www.cnnic.net.cn/", note: "CNNIC 官网（统计报告入口）；第 56 次报告 PDF 见 s2 来源" },
         { name: "《中国 IPv6 发展报告（2025）》发布报道", url: "https://news.cctv.com/2025/10/29/ARTIglnoeEGkWBrDjDwnujgd251029.shtml", note: "IPv6 活跃用户 8.65 亿、71590 块/32、骨干直联点流量占比 28.25% 等数字的出处（央视网，2025-10-29）" },
+        { name: "第 56 次《中国互联网络发展状况统计报告》发布页", url: "https://cnnic.org.cn/n4/2025/0721/c88-11328.html", note: "CNNIC 官网发布页：截至 2025-06 网民 11.23 亿、普及率 79.7%（第 3 轮复核：与新华社/人民网 2025-07-21 报道一致）" },
+        { name: "互联网核心技术的中国贡献：RFC 数量及占比分析", url: "https://cernet.edu.cn/info/zt/tj/202411/t20241111_2641046.shtml", note: "中国教育网络 2024-11-11：中国大陆作者 RFC 总量 347 篇（数据截至 2024-09，与课件一致）；但按作者所在国家统计截至 2024-08-11 排名世界第六——与课件「全球第七」不一致，两说并列（详见 notes/verify.md）" },
+        { name: "雪人计划与 IPv6 根服务器（吴建平院士专访）", url: "https://www.edu.cn/xxh/focus/li_lun_yj/201711/t20171130_1570444.shtml", note: "央视财经访谈（中国教育和科研计算机网 edu.cn 2017-11-30 转载）：雪人计划全球完成 25 台 IPv6 根服务器架设、中国部署其中 4 台；「1 主 3 辅」细分见百科等多个二手来源，未获一手公告" },
       ],
       glossary: [
         { term: "RFC", en: "Request for Comments", def: "Internet 系列文档的发表形式；按编号顺序发布，只有标准轨文档才是标准。" },

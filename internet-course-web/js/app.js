@@ -352,6 +352,8 @@ CW.app = (function () {
       save();
       showGrading(n, c, draft, true);
       $("#quiz-submit").disabled = true;
+      // 批改后立即锁住题卡（与重渲染时的 disabled 态一致；此前仅按钮禁用、选项仍可点但不再刷新）
+      form.querySelectorAll(".q-card").forEach(fs => { fs.disabled = true; });
     });
     $("#quiz-retry").addEventListener("click", () => {
       delete quizDraft[n];

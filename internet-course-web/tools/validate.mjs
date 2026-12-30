@@ -1,4 +1,5 @@
-/* validate.mjs — 数据契约校验：语法、schema、链接、答案一致性、页码范围、实验注册
+/* validate.mjs — 数据契约校验：语法、schema、链接、答案一致性、页码范围、实验注册、
+   链接文字与目标标题一致性（宽松警告级，第 3 轮建议 4）
    用法：node tools/validate.mjs */
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -106,11 +107,42 @@ function checkLinks(texts, where) {
     if (target.startsWith("#/")) {
       const parts = target.slice(2).split("?")[0].split("/").filter(Boolean);
       if (!/^ch\d+$/.test(parts[0] || "")) err(`${where}: 站内链接 "${target}" 无法解析`);
-      else sectionRoute.add(target);
+      else {
+        sectionRoute.add(target);
+        /* 第 3 轮建议 4：链接文字与目标标题一致性——宽松警告级（防语义漂移，不阻断） */
+        const title = titleOf(target);
+        if (title && !linkTextConsistent(m[1], title, target)) {
+          warn(`${where}: 链接文字「${m[1]}」与目标「${target}」标题「${title}」疑似不一致`);
+        }
+      }
     } else if (!/^rfc\d+$/i.test(target) && !/^https?:\/\//.test(target)) {
       err(`${where}: 链接目标 "${target}" 格式不明（应为 #/…、rfcN 或 http(s)://…）`);
     }
   }
+}
+
+/* ---------- 4b. 链接文字与目标标题一致性（宽松） ---------- */
+function titleOf(target) {
+  const m = target.match(/^#\/(ch\d+)(?:\/(s\d+))?/);
+  if (!m) return null;
+  const c = D2[m[1]];
+  if (!c) return null;
+  if (!m[2]) return c.title || null;
+  const s = (c.sections || []).find(x => x.id === m[2]);
+  return s ? s.title || null : null;
+}
+const normTitle = (s) => String(s).replace(/[\s，。、：:；;（）()「」『』·—–\-【】\[\]]/g, "");
+/* 通过条件（任一）：① 文字与标题互为包含；② 文字为「第 N 章」泛指且 N 与目标章号一致；
+   ③ 文字去掉「第 N 章/章」外壳后的特征片段（≥3 字符）出现在标题中。其余仅警告。 */
+function linkTextConsistent(text, title, target) {
+  const t = normTitle(text), tt = normTitle(title);
+  if (!t || !tt) return true;
+  if (t.includes(tt) || tt.includes(t)) return true;
+  const mCh = target.match(/^#\/ch(\d+)/);
+  if (mCh && new RegExp("第\\s*" + mCh[1] + "\\s*章").test(text)) return true;
+  const bare = t.replace(/^第\d+章/, "").replace(/章$/, "");
+  if (bare.length >= 3 && tt.includes(bare)) return true;
+  return false;
 }
 
 for (const id of (D.course ? D.course.chapters : [])) {
