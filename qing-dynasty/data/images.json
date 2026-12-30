@@ -700,5 +700,23 @@
     "desc_url": "https://commons.wikimedia.org/wiki/File%3AHMS_Cornwallis_and_Squadron_in_Nanking.jpg",
     "download_width": 1200,
     "bytes": 320895
+  },
+  {
+    "local": "assets/images/paintings/yongzheng-gengji.jpg",
+    "commons_title": "File:The Yongzheng Emperor Offering Sacrifices at the Altar of the God of Agriculture.jpg",
+    "license": "Public domain",
+    "artist": "Unknown authorUnknown author",
+    "desc_url": "https://commons.wikimedia.org/wiki/File%3AThe_Yongzheng_Emperor_Offering_Sacrifices_at_the_Altar_of_the_God_of_Agriculture.jpg",
+    "download_width": 900,
+    "bytes": 107344
+  },
+  {
+    "local": "assets/images/architecture/qing-dongling.jpg",
+    "commons_title": "File:Eastern Qing Tombs.jpg",
+    "license": "CC BY-SA 2.0",
+    "artist": "gongfu_king",
+    "desc_url": "https://commons.wikimedia.org/wiki/File%3AEastern_Qing_Tombs.jpg",
+    "download_width": 1400,
+    "bytes": 435442
   }
 ]

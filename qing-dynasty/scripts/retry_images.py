@@ -2,6 +2,7 @@
 """重试 download_assets.py 中因限流失败的图片：校验魔数、长退避、合并清单。"""
 import json
 import os
+import shutil
 import subprocess
 import time
 import urllib.parse
@@ -35,15 +36,22 @@ def fetch(title, dest, width):
     os.makedirs(os.path.dirname(dest), exist_ok=True)
     tmp = dest + ".tmp"
     url = COMMONS + urllib.parse.quote(title) + f"?width={width}"
+    conv = shutil.which("magick") or shutil.which("convert")
     for attempt in range(6):
         subprocess.run(["curl", "-sSL", "-m", "90", "-A", UA, "-o", tmp, url],
                        capture_output=True, text=True, timeout=120)
         if os.path.exists(tmp) and os.path.getsize(tmp) > 3000 and is_image(tmp):
-            r = subprocess.run(["magick", tmp, "-auto-orient", "-resize", f"{width}x{width}>",
-                                "-strip", "-quality", "84", dest],
-                               capture_output=True, text=True, timeout=120)
-            os.remove(tmp)
-            if r.returncode == 0:
+            if conv:
+                r = subprocess.run(["magick" if shutil.which("magick") else "convert",
+                                    tmp, "-auto-orient", "-resize", f"{width}x{width}>",
+                                    "-strip", "-quality", "84", dest],
+                                   capture_output=True, text=True, timeout=120)
+                os.remove(tmp)
+                if r.returncode == 0:
+                    return True
+            else:
+                # 无 ImageMagick：直接保留原件（第 3 轮起，与 download_assets.py 一致）
+                os.replace(tmp, dest)
                 return True
         time.sleep(30 * (attempt + 1))
     if os.path.exists(tmp):

@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
 """下载清朝网站所需的开放许可图片并生成 data/images.json 清单。
 来源：Wikimedia Commons（公有领域 / CC BY / CC BY-SA）。
-用法：python3 scripts/download_assets.py
+用法：python3 scripts/download_assets.py [--only-missing]
+  --only-missing  仅下载本地缺失（或损坏）的目标，清单与既有 data/images.json 合并；
+                  缺省为全量重下并重建清单。
+说明：本机若无 ImageMagick（magick/convert），自动跳过转码步骤，直接保留
+      Special:FilePath 下载的原件（第 3 轮起；此前历轮「下载失败」多因此中断）。
 """
 import json
 import os
+import shutil
 import subprocess
+import sys
 import time
 import urllib.parse
 
@@ -118,6 +124,20 @@ def curl(url, dest, timeout=90):
     return False
 
 
+def is_image(path):
+    """魔数校验：JPEG / PNG / BMP（与 retry_images.py 一致）。"""
+    try:
+        with open(path, "rb") as f:
+            head = f.read(4)
+    except OSError:
+        return False
+    return head[:2] == b"\xff\xd8" or head[:4] == b"\x89PNG" or head[:2] == b"BM"
+
+
+def has_imagemagick():
+    return shutil.which("magick") or shutil.which("convert")
+
+
 def meta_batch(titles):
     """批量取 imageinfo（许可、作者、原图URL）"""
     import urllib.parse as up
@@ -138,8 +158,31 @@ def clean_html(s):
 
 
 def main():
+    only_missing = "--only-missing" in sys.argv[1:]
     os.makedirs(os.path.join(BASE, "data"), exist_ok=True)
-    titles = [t for t, _, _ in TARGETS]
+    mpath = os.path.join(BASE, "data", "images.json")
+    manifest = []
+    if os.path.exists(mpath):
+        try:
+            with open(mpath, encoding="utf-8") as f:
+                manifest = json.load(f)
+        except Exception:
+            manifest = []
+    by_local = {m.get("local"): m for m in manifest}
+
+    todo = []
+    for t in TARGETS:
+        dest = os.path.join(BASE, t[1])
+        if only_missing and os.path.exists(dest) and os.path.getsize(dest) > 3000 and is_image(dest):
+            continue
+        todo.append(t)
+    if only_missing:
+        print(f"--only-missing：{len(TARGETS)} 个目标中待下载 {len(todo)} 个")
+    if not todo:
+        print("无缺失目标，清单保持不变。")
+        return
+
+    titles = [t for t, _, _ in todo]
     meta = {}
     for i in range(0, len(titles), 25):
         d = meta_batch(titles[i:i + 25])
@@ -156,45 +199,55 @@ def main():
             }
         time.sleep(2)
 
-    manifest = []
+    conv = has_imagemagick()
+    if not conv:
+        print("[warn] 未检测到 ImageMagick（magick/convert），跳过转码，直接保留下载原件。")
     ok = fail = 0
-    for i, (title, dest, width) in enumerate(TARGETS):
-        path = os.path.join(BASE, dest)
+    for i, (title, dest_rel, width) in enumerate(todo):
+        path = os.path.join(BASE, dest_rel)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         tmp = path + ".tmp"
         url = COMMONS + urllib.parse.quote(title) + (f"?width={width}" if width else "")
         got = curl(url, tmp)
-        if got:
-            # 统一转 jpeg、去元数据、限宽
-            r = subprocess.run(
-                ["magick", tmp, "-auto-orient", "-resize", f"{width}x{width}>",
-                 "-strip", "-quality", "84", path],
-                capture_output=True, text=True, timeout=120)
-            os.remove(tmp)
-            if r.returncode == 0 and os.path.getsize(path) > 3000:
+        if got and is_image(tmp):
+            if conv:
+                # 统一转 jpeg、去元数据、限宽
+                r = subprocess.run(
+                    ["magick" if shutil.which("magick") else "convert", tmp, "-auto-orient",
+                     "-resize", f"{width}x{width}>", "-strip", "-quality", "84", path],
+                    capture_output=True, text=True, timeout=120)
+                os.remove(tmp)
+                good = r.returncode == 0 and os.path.getsize(path) > 3000
+            else:
+                os.replace(tmp, path)
+                good = os.path.getsize(path) > 3000
+            if good:
                 m = meta.get(title, {})
-                manifest.append({
-                    "local": dest,
+                by_local[dest_rel] = {
+                    "local": dest_rel,
                     "commons_title": title,
                     "license": m.get("license", "?"),
                     "artist": m.get("artist", ""),
                     "desc_url": m.get("desc_url", ""),
                     "download_width": width,
                     "bytes": os.path.getsize(path),
-                })
+                }
                 ok += 1
-                print(f"[ok] {dest} ({os.path.getsize(path)//1024}KB)")
+                print(f"[ok] {dest_rel} ({os.path.getsize(path)//1024}KB)")
             else:
                 fail += 1
-                print(f"[conv-fail] {dest}")
+                print(f"[conv-fail] {dest_rel}")
         else:
+            if os.path.exists(tmp):
+                os.remove(tmp)
             fail += 1
             print(f"[FAIL] {title}")
         time.sleep(0.8)
 
-    with open(os.path.join(BASE, "data", "images.json"), "w", encoding="utf-8") as f:
+    manifest = list(by_local.values())
+    with open(mpath, "w", encoding="utf-8") as f:
         json.dump(manifest, f, ensure_ascii=False, indent=2)
-    print(f"\n完成：成功 {ok} / 失败 {fail}，清单已写入 data/images.json")
+    print(f"\n完成：成功 {ok} / 失败 {fail}，清单已写入 data/images.json（合计 {len(manifest)} 条）")
 
 
 if __name__ == "__main__":
