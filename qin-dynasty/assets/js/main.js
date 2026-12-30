@@ -154,6 +154,29 @@
     });
   });
 
+  /* ---------- 三十六郡：按今省区筛选/高亮（数据标签见 system.html 与 SOURCES.md） ---------- */
+  var pf = document.querySelector(".prov-filter");
+  if (pf) {
+    var junCells = document.querySelectorAll("#jun-table td[data-prov]");
+    var provCount = pf.querySelector("[data-prov-count]");
+    pf.querySelectorAll("button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        pf.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+        b.setAttribute("aria-pressed", "true");
+        var p = b.dataset.prov;
+        var n = 0;
+        junCells.forEach(function (td) {
+          var provs = (td.getAttribute("data-prov") || "").split(" ");
+          var hit = p !== "all" && provs.indexOf(p) >= 0;
+          if (hit) n++;
+          td.classList.toggle("prov-hit", hit);
+          td.classList.toggle("prov-dim", p !== "all" && !hit);
+        });
+        if (provCount) provCount.textContent = p === "all" ? "" : "共 " + n + " 郡";
+      });
+    });
+  }
+
   /* ---------- 六国统一互动地图 ---------- */
   var mapRoot = document.querySelector("[data-map]");
   if (mapRoot) initMap(mapRoot);

@@ -165,7 +165,7 @@
   "category": "stone",
   "slug": "shijia",
   "file": "assets/images/stone/shijia.jpg",
-  "bytes": 1150898
+  "bytes": 208328
  },
  {
   "title": "File:Qin Stone Helmet.jpg",
@@ -177,7 +177,7 @@
   "category": "stone",
   "slug": "shizhou",
   "file": "assets/images/stone/shizhou.jpg",
-  "bytes": 537841
+  "bytes": 56408
  },
  {
   "title": "File:Qin Terracotta Acrobat (9897907493).jpg",
@@ -189,7 +189,7 @@
   "category": "terracotta",
   "slug": "acrobat",
   "file": "assets/images/terracotta/acrobat.jpg",
-  "bytes": 778885
+  "bytes": 65901
  },
  {
   "title": "File:Liye Qing Slips, multiplication table.jpg",
@@ -201,6 +201,6 @@
   "category": "bamboo",
   "slug": "jiujiu",
   "file": "assets/images/bamboo/jiujiu.jpg",
-  "bytes": 1328729
+  "bytes": 267015
  }
 ]

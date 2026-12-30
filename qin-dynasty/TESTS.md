@@ -41,6 +41,9 @@
 | 终轮 | **100** | **100** | **100** | 措施：移除顶栏 backdrop-filter、降低 hero text-shadow、字体 CSS 非阻塞（media=print+onload）+ preload、资源加 ?v=2；FCP 1.1s、TBT 0 |
 | 终轮·移动 | **100** | **100** | **100** | form-factor=mobile 同配置 |
 
+> 轮次口径说明：本表「基线/二轮/三轮/终轮」指 **Lighthouse 性能测试的迭代次数**，
+> 与巡检/优化轮次编号、优化流水线轮次均无关（三套编号的对照见 SOURCES.md 第七节末「轮次编号对照」）。
+
 ## 4. 测试中发现并修复的缺陷
 
 1. **地图灭国判定方向反了**（`fall <= year` → `fall >= year`）：公元前纪年越大越早，首测发现前225年时韩赵仍"存活"。
@@ -73,7 +76,7 @@
 - 互动地图为教学示意（页面显式标注），非精确历史底图。
 - headless Lighthouse 的 FCP 在个别轮次出现环境性 stall；已用对照实验与真实浏览器指标澄清，终轮双端满分。
 
-## 7. 第二轮巡检（2026-12，优化专员）
+## 7. 第二轮巡检（2026-12，优化专员 · 流水线第 1 轮）
 
 **资源与结构自检**
 - `python3 -m http.server 8103` 临时起服：11 页 + CSS/JS 全部 HTTP 200；脚本扫描全部 HTML 的
@@ -141,3 +144,61 @@
 - **径正**：emperor.html 原「后世学者（如钱穆、余英时）各有辩难」——二人对坑儒对象的具体论断未能核实
   （钱穆可考之疑在长平数字），已改为只列核实过的学者（顾颉刚、李开元、辛德勇、朱彝尊等）。
 - archaeology.html 兔子山条目扩写（增「秦二世元年文告」木牍与沙丘悬案互链）；沙丘条目增两卷互链。
+
+## 9. 第四轮优化自检（2026-12，优化专员 · 流水线第 3 轮）
+
+**环境（本轮起具备浏览器实测条件）**
+- playwright-core（/tmp/opencode/node_modules，多路径回退）+ chromium headless shell 1260
+  （~/.cache/ms-playwright），LD_LIBRARY_PATH 指向 /tmp/opencode/shot/libs（补 libnspr4 等）。
+- 第 2 轮「本环境无浏览器、仅静态校验」的限制本轮已消除。
+
+**浏览器级回归（新增 scripts/browser-regression.cjs，入库供后续轮次复跑）**
+- 桌面 1280×900 + 移动 390×844 双视口遍历全部 11 页；两视口均 reducedMotion:"reduce"
+  （与全站 prefers-reduced-motion 约定一致，锚点跳转 scroll-behavior:auto，断言全部确定性）。
+- **结果：135 断言全部通过**（通过 135 / 失败 0）。要点：
+  - 控制台/页面错误 0；11 页双端无横向溢出（scrollWidth−clientWidth ≤1px）；站内锚点全部可解析。
+  - 期望计数独立解析（源码正则 + images.json，不与渲染值互证）：时间轴 23 条（传世9/考古10/互勘4）、
+    跳转锚点 4 枚、图片 17 张。
+  - system.html：九卿选项卡切换（面板显隐 + aria-selected 转移）、九卿表 9 行、三十六郡表 36 格、
+    组织图节点 tabindex、**新增省区筛选**（20 chips、河北5郡/内蒙古10郡/山东6郡高亮计数与置灰、
+    aria-pressed 同步、复位清空、移动端可用）。
+  - archaeology.html：**「按时代跳转」在筛选非「全部」时的自动恢复实测通过**（第 2 轮 JS 新增逻辑，
+    jiao/kao/chuan 三种筛选下分别点击跳转锚点，均恢复「全部」且目标滚入视口）；
+    筛选四档计数与源码解析一致；**修复验证**：筛选按钮 aria-pressed 激活态此前无 CSS（只匹配
+    aria-selected），本轮补样式后断言激活/未激活背景色可区分。
+  - unification.html：地图初始前230、逐年推进前229（李牧之死）、事件日志 10 条、点击赵国侧栏切换、
+    长平「诸说并陈」4 卡；emperor/uprising：沙丘三角锚点互链、坑儒 4 卡。
+  - standards.html：换算器切维度→单位组刷新（铢/两/斤）→ 24 铢→1 两（一两=二十四铢）。
+  - terracotta.html：全部图片懒加载后 naturalWidth>0；石甲/石胄 2:3 竖图渲染实测——
+    **桌面双列 391×585/张，移动单列 342×512**；第 2 轮担忧的「plate-row 内高约 800px」未出现
+    （CSS width:100% 按列宽等比缩放，双端图高均 ≤585px），截图存档供目验复核。
+  - 移动端：导航抽屉开合（aria-expanded + 文案切换）、三十六郡宽表 .tbl-wrap 内部横滚可动、
+    逐页滚动触发懒加载全部图片通过。
+  - 首页 skip-link：Tab 首聚焦即中且滑入可见（left≥0）。注：headless shell 中程序化 focus 后
+    :focus 计算样式需等下一帧刷新（真实浏览器同步重排，非产品缺陷），故断言用真实 Tab 路径。
+  - 键盘焦点样式复查（第 2 轮建议 5）：`.tl-jump` 跳转锚点与省区 chip 聚焦均有可见 outline
+    （全局 `:focus-visible` 规则，outline≥2px solid）。
+- 截图 12 张存 docs/shots/（r3-*.png：index/system-tabs/system-prov/archaeology-jump/
+  terracotta-plates/unification-debate/unification-map/emperor-shaqiu 桌面端 + index-nav/
+  system/archaeology/terracotta 移动端）。
+- 测试服端口 8117，用毕即停；无残留进程。
+
+**图片压缩（第 2 轮遗留 2）**
+- 4 张新图（shijia/shizhou/acrobat/jiujiu）PIL 重压缩：最长边 1200px、JPEG q78、渐进、optimize；
+  合计 3707KB → 584KB（−84%）；PSNR 原尺寸 32.3—42.2dB、按页面显示宽度（~500px）复核 34.4—38.8dB。
+  压缩前原图备份于 /tmp/opencode/qin-orig/（仓库外）。data/images.json 四条 bytes 已同步。
+
+**新增与修复（前端）**
+- system.html：三十六郡表「按今省区筛选/高亮」——20 枚 chips + 36 格 data-prov 标签 +
+  计数 aria-live + 写意示意注记；main.js 增 22 行；style.css 增 .prov-* 样式。
+- 全站 11 页：skip-link「跳到主要内容」（<body> 后首元素 + main#main）+ .skip-link 聚焦样式。
+- style.css：.tab-btn[aria-pressed="true"] 激活态（修复考古页筛选无视觉反馈）。
+
+**静态检查**
+- `python3 scripts/scan_defects.py`：0 条标记。
+- **径正**：SOURCES.md 图片说明原称「第二轮优化增补的 4 张」——按同文第六节标题（「第三轮优化来源
+  （优化流水线第 2 轮）」）应为第三轮优化（流水线第 2 轮）所增，已改并双编号标注。
+
+**轮次口径统一（第 2 轮遗留 5）**
+- 自本轮起文档标题一律双编号（「第四轮优化自检（流水线第 3 轮）」）；TESTS §3 Lighthouse 表加
+  「性能测试迭代次数」口径说明；对照表存 SOURCES.md 第七节末。历史章节标题保留原题、加括注。

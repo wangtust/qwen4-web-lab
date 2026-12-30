@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="../assets/css/style.css?v=2">
 </head>
 <body>
+<a class="skip-link" href="#main">跳到主要内容</a>
 
 <header class="topbar">
   <div class="topbar-in">
@@ -38,7 +39,7 @@
   </div>
 </header>
 
-<main>
+<main id="main">
 <div class="wrap">
   <nav class="crumbs" aria-label="面包屑"><a href="../index.html">总览</a> ／ 第五卷 · 郡县制度</nav>
   <header class="page-head">
@@ -171,19 +172,48 @@
     </div>
 
     <h2>四、三十六郡</h2>
+    <div class="prov-filter" role="group" aria-label="按今省区筛选三十六郡">
+      <span class="prov-filter-label" aria-hidden="true">按今省区：</span>
+      <button class="tab-btn" aria-pressed="true" data-prov="all">全部</button>
+      <button class="tab-btn" aria-pressed="false" data-prov="陕西">陕西</button>
+      <button class="tab-btn" aria-pressed="false" data-prov="河南">河南</button>
+      <button class="tab-btn" aria-pressed="false" data-prov="山西">山西</button>
+      <button class="tab-btn" aria-pressed="false" data-prov="河北">河北</button>
+      <button class="tab-btn" aria-pressed="false" data-prov="山东">山东</button>
+      <button class="tab-btn" aria-pressed="false" data-prov="湖北">湖北</button>
+      <button class="tab-btn" aria-pressed="false" data-prov="湖南">湖南</button>
+      <button class="tab-btn" aria-pressed="false" data-prov="四川">四川</button>
+      <button class="tab-btn" aria-pressed="false" data-prov="重庆">重庆</button>
+      <button class="tab-btn" aria-pressed="false" data-prov="安徽">安徽</button>
+      <button class="tab-btn" aria-pressed="false" data-prov="江苏">江苏</button>
+      <button class="tab-btn" aria-pressed="false" data-prov="浙江">浙江</button>
+      <button class="tab-btn" aria-pressed="false" data-prov="江西">江西</button>
+      <button class="tab-btn" aria-pressed="false" data-prov="辽宁">辽宁</button>
+      <button class="tab-btn" aria-pressed="false" data-prov="甘肃">甘肃</button>
+      <button class="tab-btn" aria-pressed="false" data-prov="北京">北京</button>
+      <button class="tab-btn" aria-pressed="false" data-prov="天津">天津</button>
+      <button class="tab-btn" aria-pressed="false" data-prov="内蒙古">内蒙古</button>
+      <button class="tab-btn" aria-pressed="false" data-prov="贵州">贵州</button>
+      <span class="prov-count" data-prov-count aria-live="polite"></span>
+    </div>
     <div class="tbl-wrap">
-      <table class="data">
+      <table class="data" id="jun-table">
         <thead><tr><th colspan="6">《史记·秦始皇本纪》「分天下以为三十六郡」（裴骃集解列名：三十五郡＋内史，恰为三十六）</th></tr></thead>
         <tbody>
-          <tr><td>三川</td><td>河东</td><td>南阳</td><td>南郡</td><td>九江</td><td>鄣郡</td></tr>
-          <tr><td>会稽</td><td>颍川</td><td>碭郡</td><td>泗水</td><td>薛郡</td><td>东郡</td></tr>
-          <tr><td>琅邪</td><td>齐郡</td><td>上谷</td><td>渔阳</td><td>右北平</td><td>辽西</td></tr>
-          <tr><td>辽东</td><td>代郡</td><td>钜鹿</td><td>邯郸</td><td>上党</td><td>太原</td></tr>
-          <tr><td>云中</td><td>九原</td><td>雁门</td><td>上郡</td><td>陇西</td><td>北地</td></tr>
-          <tr><td>汉中</td><td>巴郡</td><td>蜀郡</td><td>黔中</td><td>长沙</td><td>＋内史</td></tr>
+          <tr><td data-prov="河南">三川</td><td data-prov="山西">河东</td><td data-prov="河南">南阳</td><td data-prov="湖北 重庆">南郡</td><td data-prov="安徽 江西 湖北 河南">九江</td><td data-prov="浙江 江苏 安徽">鄣郡</td></tr>
+          <tr><td data-prov="江苏 浙江 安徽">会稽</td><td data-prov="河南">颍川</td><td data-prov="安徽 河南 山东">碭郡</td><td data-prov="安徽 江苏 山东 河南">泗水</td><td data-prov="山东">薛郡</td><td data-prov="河南 山东">东郡</td></tr>
+          <tr><td data-prov="山东">琅邪</td><td data-prov="山东">齐郡</td><td data-prov="河北 内蒙古">上谷</td><td data-prov="北京 内蒙古">渔阳</td><td data-prov="河北 天津 内蒙古">右北平</td><td data-prov="辽宁 内蒙古">辽西</td></tr>
+          <tr><td data-prov="辽宁">辽东</td><td data-prov="河北 内蒙古">代郡</td><td data-prov="河北">钜鹿</td><td data-prov="河北">邯郸</td><td data-prov="山西">上党</td><td data-prov="山西">太原</td></tr>
+          <tr><td data-prov="内蒙古">云中</td><td data-prov="内蒙古">九原</td><td data-prov="山西 内蒙古">雁门</td><td data-prov="陕西 内蒙古">上郡</td><td data-prov="甘肃">陇西</td><td data-prov="甘肃 内蒙古">北地</td></tr>
+          <tr><td data-prov="陕西">汉中</td><td data-prov="重庆 四川">巴郡</td><td data-prov="四川">蜀郡</td><td data-prov="湖南 湖北 重庆 贵州">黔中</td><td data-prov="湖南 江西">长沙</td><td data-prov="陕西">＋内史</td></tr>
         </tbody>
       </table>
     </div>
+    <p class="prov-note">
+      点击省区可高亮其地在秦时的郡（逐郡郡治与辖境依据见 SOURCES.md 第七节）。省区归属为<b>写意示意</b>：
+      以各郡郡治与辖境的通行说法为据（谭其骧《中国历史地图集》及后世秦郡研究）；
+      郡治有争议者（如右北平、辽西、黔中之治，鄣郡之设郡年代）取一说，跨省辐射的边地郡不逐一带出。
+    </p>
     <p>
       三十六郡是「初并天下」时的数字；其后北拓九原、南平百越置南海、桂林、象郡，
       总数遂成千古聚讼：《晋书·地理志》有「四十郡」之说，谭其骧考证并天下时四十一郡、

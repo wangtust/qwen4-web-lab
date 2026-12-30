@@ -332,7 +332,26 @@ table.data td b{color:var(--silk)}
   padding:8px 18px;border-radius:4px;cursor:pointer;font-family:var(--font-body);font-size:14.5px;letter-spacing:.08em;
 }
 .tab-btn[aria-selected="true"]{background:var(--zhu);border-color:var(--zhu);color:#f4ead6}
+/* 筛选按钮组用 aria-pressed（考古时间轴、三十六郡省区筛选），激活态与选项卡一致 */
+.tab-btn[aria-pressed="true"]{background:var(--zhu);border-color:var(--zhu);color:#f4ead6}
 .tab-panel[hidden]{display:none}
+
+/* ---------- 三十六郡 · 按今省区筛选 ---------- */
+.prov-filter{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.prov-filter-label{color:var(--silk-faint);letter-spacing:.1em;font-size:13.5px}
+.prov-filter .tab-btn{padding:6px 14px;font-size:13.5px}
+.prov-count{font-size:13px;color:var(--bronze);letter-spacing:.06em}
+table.data td.prov-hit{background:rgba(176,58,38,.24);color:var(--silk)}
+table.data td.prov-dim{opacity:.3}
+.prov-note{font-size:13px;color:var(--silk-faint);margin:.7em 0 0;line-height:1.7}
+
+/* ---------- 跳转主内容（skip-link，键盘可达） ---------- */
+.skip-link{
+  position:absolute;left:-9999px;top:0;z-index:99;
+  background:var(--zhu);color:#f4ead6;padding:10px 18px;
+  border-radius:0 0 6px 0;text-decoration:none;font-size:14.5px;letter-spacing:.06em;
+}
+.skip-link:focus{left:0}
 
 /* ---------- 组织图（三公九卿） ---------- */
 .org{margin:1.8em 0;text-align:center;position:relative}
