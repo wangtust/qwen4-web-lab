@@ -12,7 +12,7 @@ src: ["semi-materials-2024", "semi-wafer-2024", "brookings-japan-chips", "spie-e
 { id: "equipment", name: "设备", en: "Equipment",
 desc: "光刻、刻蚀、薄膜沉积、离子注入、CMP、检测量测、清洗、热处理与封装设备。设备是「制造能力」的物质载体：先进制程的每一步都对应设备工序;ASML(光刻)、应用材料/Lam/KLA/东京电子等构成主要供给;管制背景下中国大陆设备商(如北方华创,2024-12 被列入实体清单)加速验证与国产替代。光刻机环节,上海微电子(SMEE,2002 年成立、自「十五」起承担国家 02 专项光刻机任务)的先进封装光刻机已系列化量产,前道浸没式/EUV 则无官方量产披露——公开信息限于工商登记、专项验收与媒体报道的交集。",
 key: ["光刻(ASML 独家 EUV)","刻蚀/沉积(Lam、东京电子、应用材料)","检测量测(KLA)","离子注入/CMP/清洗/热处理","先进封装设备(键合、混合键合)"],
-companies: ["asml", "applied-materials", "lam-research", "kla", "tokyo-electron", "naura"],
+companies: ["asml", "applied-materials", "lam-research", "kla", "tokyo-electron", "naura", "smee"],
 bottleneck: "EUV 单点依赖 ASML;高端检测量测集中;设备交付周期与工程师装机能力制约扩产速度;出口管制使设备成为地缘筹码;国产前道光刻机(SMEE)浸没式/EUV 环节尚无官方量产披露。",
 src: ["asml-history", "wiki-kla", "lam-history", "wiki-amat", "wiki-tel", "smee-history", "bis-smee-2022"] },
 { id: "design", name: "设计(EDA/IP)", en: "Design · EDA · IP",

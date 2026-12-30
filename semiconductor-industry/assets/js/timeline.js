@@ -10,6 +10,21 @@
     return -1;
   }
 
+  /* 事件 DOM id:ev-年-轨道。同年同轨道存在多条事件,直接拼接会产生重复 id;
+     按全量数组顺序编号:首条保留原 id(兼容首页精选锚点),后续加 -2/-3… 后缀。
+     只在首次渲染前计算一次,筛选状态变化时 id 保持稳定。 */
+  var domIdsDone = false;
+  function assignDomIds() {
+    if (domIdsDone) return;
+    domIdsDone = true;
+    var seen = {};
+    SEMI.events.forEach(function (e) {
+      var base = "ev-" + e.y + "-" + SEMI.esc(e.tr);
+      seen[base] = (seen[base] || 0) + 1;
+      e.domId = seen[base] === 1 ? base : base + "-" + seen[base];
+    });
+  }
+
   function filtered() {
     var q = state.q.trim().toLowerCase();
     return SEMI.events.filter(function (e) {
@@ -21,13 +36,13 @@
         if (hay.indexOf(q) === -1) return false;
       }
       return true;
-    });
+    }).sort(function (a, b) { return a.y - b.y; }); /* 稳定排序:数据按批次装载并非全局年序,排序保证各时代带内按年份呈现 */
   }
 
   function eventHTML(e) {
     var src = SEMI.srcLinks(e.src);
     return '' +
-      '<article class="tl-event" id="ev-' + e.y + '-' + SEMI.esc(e.tr) + '">' +
+      '<article class="tl-event" id="' + e.domId + '">' +
         '<span class="node ' + e.ty + '" aria-hidden="true"></span>' +
         '<div class="tl-head">' +
           '<span class="tl-year">' + SEMI.esc(e.ylab || String(e.y)) + "</span>" +
@@ -42,6 +57,7 @@
   }
 
   function render() {
+    assignDomIds();
     var evs = filtered();
     var html = "";
     var shown = 0;

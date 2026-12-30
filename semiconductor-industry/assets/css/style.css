@@ -751,8 +751,8 @@ li { margin-bottom: 0.35em; }
   .nav-links a[aria-current="page"] { background: transparent; border-bottom-color: var(--copper-soft); }
   .nav-toggle { display: block; }
   .filters { position: static; }
-  .search-box { margin-left: 0; width: 100%; }
-  .search-box input { flex: 1; width: auto; }
+  .search-box { margin-left: 0; width: 100%; flex-wrap: wrap; }
+  .search-box input { flex: 1; width: auto; min-width: 0; } /* min-width:0 允许输入框收缩,避免计数文案+重置按钮挤出视口(390px 复验) */
   .hero-stats div { margin-right: 18px; padding-right: 18px; }
   .co-grid { grid-template-columns: 1fr; }
   .tl-event { padding-left: 26px; }

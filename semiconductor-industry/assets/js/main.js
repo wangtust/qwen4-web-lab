@@ -78,7 +78,8 @@ SEMI.srcShort = {
   "brookings-japan-chips": "Brookings·日本份额", "trendforce-photoresist": "TrendForce·光刻胶", "tok-integrated-2024": "TOK·光刻胶份额",
   "spie-euv-blank": "SPIE·EUV Blank", "hoya-blank-fy23": "HOYA·Blank FAQ", "thelec-blank": "The Elec·Blank 份额", "agc-euv-blank": "AGC·EUV Blank",
   "tsmc-ar2025": "台积电 2025 年报", "tsmc-arizona-page": "台积电·亚利桑那官网", "reuters-arizona-4nm": "路透·亚利桑那 4nm", "tsmc-20f-2025": "台积电 20-F", "eetimes-jp-jasm2": "EE Times Japan·JASM 二厂",
-  "smee-history": "SMEE·公司历程", "bis-smee-2022": "BIS·SMEE 实体清单", "trendforce-smee": "TrendForce·SMEE 进博会", "people-smee-2016": "人民网·SMEE 2016"
+  "smee-history": "SMEE·公司历程", "bis-smee-2022": "BIS·SMEE 实体清单", "trendforce-smee": "TrendForce·SMEE 进博会", "people-smee-2016": "人民网·SMEE 2016",
+  "samsung-hbm4e-pr": "三星·HBM4E 样品", "reuters-samsung-hbm4e": "路透·HBM4E 样品", "micron-fq326": "美光·FY26Q3 财报", "chosunbiz-a16-2026": "Chosun Biz·A16 进展", "tsmc-a16-hpc": "TSMC·A16 官网"
 };
 
 SEMI.srcLabel = function (id) { return SEMI.srcShort[id] || id; };
