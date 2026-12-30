@@ -22,9 +22,10 @@ import subprocess
 import sys
 import threading
 import time
+from http.cookies import SimpleCookie
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, quote, unquote, urlparse
 
 import psutil
 
@@ -342,25 +343,93 @@ def sample_io() -> dict:
 # HTTP 服务
 # --------------------------------------------------------------------------
 
+class _UnknownNic(Exception):
+    """?nic= 指定了不存在的网卡(与"服务未就绪"的 503 区分,回 404)。"""
+
+
+def apply_nic_filter(snap: dict, nic: str) -> dict:
+    """返回把 net 聚合口径字段切换为指定网卡的快照副本;网卡不存在抛 _UnknownNic。
+
+    pernic 明细列表原样保留(脚本可继续看到全部网卡);仅 rx/tx 四个字段换为该网卡值,
+    并附 nic 字段标明口径——与前端网卡下拉的取数口径一致。
+    """
+    for x in snap.get("net", {}).get("pernic", []):
+        if x.get("name") == nic:
+            out = dict(snap)
+            net = dict(out["net"])
+            net["nic"] = nic
+            net["rx_bps"] = x["rx_bps"]
+            net["tx_bps"] = x["tx_bps"]
+            net["rx_total"] = x["rx_total"]
+            net["tx_total"] = x["tx_total"]
+            out["net"] = net
+            return out
+    raise _UnknownNic(nic)
+
+
 class Handler(SimpleHTTPRequestHandler):
     protocol_version = "HTTP/1.1"  # 启用 keep-alive,降低 2 秒轮询的连接开销
+    _cookie_wanted = False  # 本次请求经 ?token= 通过鉴权,响应需下发会话 cookie
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(STATIC_DIR), **kwargs)
 
+    def _cookie_token(self) -> str:
+        """读取 sm_token 会话 cookie(?token= 首次访问时升级,见 _auth_ok)。"""
+        raw = self.headers.get("Cookie", "")
+        if not raw:
+            return ""
+        try:
+            return unquote(SimpleCookie(raw).get("sm_token", "").value or "")
+        except Exception:
+            return ""
+
     def _auth_ok(self) -> bool:
-        """启用 --token 时要求 ?token=<值> 匹配;未启用则直接放行。"""
+        """启用 --token 时要求 ?token=<值> 或有效会话 cookie 匹配;未启用则直接放行。
+
+        页面 URL 上的查询参数不会被 style.css / app.js 等子资源继承,若只认
+        查询参数,浏览器将加载不到任何静态资源;故正确的 ?token= 同时升级为
+        HttpOnly 会话 cookie(send_response 中下发),兼顾 URL 直达与页面可用。
+        """
         if not TOKEN:
             return True
         got = parse_qs(urlparse(self.path).query).get("token", [""])[0]
-        return hmac.compare_digest(got, TOKEN)
+        if got and hmac.compare_digest(got, TOKEN):
+            self._cookie_wanted = True
+            return True
+        self._cookie_wanted = False
+        return hmac.compare_digest(self._cookie_token(), TOKEN)
 
-    def _api_body(self) -> bytes | None:
+    def send_response(self, code, message=None):
+        super().send_response(code, message)
+        if self._cookie_wanted:  # URL token 升级为会话 cookie(HttpOnly + SameSite=Lax)
+            self.send_header(
+                "Set-Cookie",
+                "sm_token=" + quote(TOKEN, safe="") + "; Path=/; HttpOnly; SameSite=Lax",
+            )
+
+    def _api_body(self, nic: str | None = None) -> bytes | None:
+        """服务未就绪返回 None;nic 不存在抛 _UnknownNic;聚合口径附 nic=null 保持形状一致。"""
         with LOCK:
             snap = STATE
         if not snap:  # 服务尚未完成初始化
             return None
+        if nic is not None:
+            snap = apply_nic_filter(snap, nic)
+        else:
+            snap = dict(snap)
+            net = dict(snap.get("net", {}))
+            net["nic"] = None
+            snap["net"] = net
         return json.dumps(snap, ensure_ascii=False).encode("utf-8")
+
+    def _nic_param(self) -> str | None:
+        return parse_qs(urlparse(self.path).query).get("nic", [""])[0] or None
+
+    def _send_unknown_nic(self, nic: str) -> None:
+        # 状态行须为 latin-1:只保留 ASCII 安全字符,防止回显恶意参数时编码崩溃
+        safe = re.sub(r"[^\w.:\-]", "", nic, flags=re.ASCII)[:40] or "unknown"
+        self.send_error(404, "Unknown nic: " + safe)
 
     def do_GET(self):
         if not self._auth_ok():
@@ -368,7 +437,12 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_error(401, "Unauthorized: missing or invalid token")
             return
         if self.path.split("?", 1)[0] == "/api/stats":
-            body = self._api_body()
+            nic = self._nic_param()
+            try:
+                body = self._api_body(nic)
+            except _UnknownNic:
+                self._send_unknown_nic(nic)
+                return
             if body is None:
                 self.send_error(503, "Server is starting")  # 状态行须为 latin-1
                 return
@@ -386,7 +460,12 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_error(401, "Unauthorized: missing or invalid token")
             return
         if self.path.split("?", 1)[0] == "/api/stats":
-            body = self._api_body()
+            nic = self._nic_param()
+            try:
+                body = self._api_body(nic)
+            except _UnknownNic:
+                self._send_unknown_nic(nic)
+                return
             self.send_response(200 if body is not None else 503)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(body)) if body is not None else "0")

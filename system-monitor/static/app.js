@@ -176,11 +176,15 @@ function drawHeatmap(canvas, perCore) {
   if (!perCore || !perCore.length) return;
   const { ctx, w, h } = setupCanvas(canvas);
   const n = perCore.length;
-  const gap = 2;
-  const cols = Math.max(1, Math.floor(w / 14));
+  // 窄屏自适应:间距收紧 + 按最小格宽反排列数(style.css 在窄屏同步加高画布),
+  // 保证 255 核在 390px 视口下格子仍可读
+  const gap = w < 420 ? 1 : 2;
+  const minCell = 11; // 可接受的最小格子宽度(px)
+  const cols = Math.max(1, Math.min(n, Math.floor((w + gap) / (minCell + gap))));
   const rows = Math.ceil(n / cols);
   const cw = (w - gap * (cols - 1)) / cols;
   const ch = Math.max(5, Math.min(16, h / rows - gap));
+  canvas._heatGeom = { cols, rows, cw, ch, gap }; // 供回归测试读取实际布局
 
   ctx.clearRect(0, 0, w, h);
   perCore.forEach((v, i) => {
