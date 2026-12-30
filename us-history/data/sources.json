@@ -44,6 +44,22 @@
    "accessed": "2026-12-24",
    "note": "人口迁徙、移民与统计数字的官方来源。"
   },
+  "ref-census-a250": {
+   "title": "History and the Census: America 250（2026年7月，人口普查局月度史话）",
+   "publisher": "U.S. Census Bureau",
+   "url": "https://www.census.gov/about/history/stories/monthly/2026/july-2026.html",
+   "type": "reference",
+   "accessed": "2026-12-30",
+   "note": "殖民人口估计（1630年4,646名欧洲定居者→1770年2,148,076；弗吉尼亚447,016、宾夕法尼亚240,057、马萨诸塞235,308）、1776年十三殖民地约250万、1773–75年茶叶进口统计、外国出生人口序列（1890/1910/1970/1980/2024）的普查局口径。"
+  },
+  "ref-fdic-failures": {
+   "title": "FDIC: Bank Failures in Brief（历年银行倒闭名录与统计，2001–2026）",
+   "publisher": "Federal Deposit Insurance Corporation（美国联邦存款保险公司）",
+   "url": "https://www.fdic.gov/resources/resolutions/bank-failures/in-brief/index",
+   "type": "reference",
+   "accessed": "2026-12-30",
+   "note": "官方倒闭计数：2001–2026合计577家；2008年25、2009年140、2010年157（峰值）、2023年5（含硅谷银行/签名银行/第一共和银行）；2005、2021、2022年为零。1930–33年大萧条暂停营业数（约9,000家）见FDIC历史回顾（fdic.gov/90years）。"
+  },
   "prim-nara-founding": {
    "title": "Founding Documents（独立宣言、宪法、权利法案等扫描件）",
    "publisher": "U.S. National Archives and Records Administration（美国国家档案馆）",

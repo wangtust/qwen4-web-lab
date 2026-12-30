@@ -172,6 +172,22 @@
     {"year": "2012", "text": "DACA 行政令"},
     {"year": "2025", "text": "大规模执法与州权冲突（进行中）"}
    ],
+   "charts": [
+    {
+     "title": "美国外国出生人口：1850–2024（选年）",
+     "note": "单位：百万人；括号内为占总人口比例。普查与ACS口径：1850/1870/1890为普查局历史系列，1910–2024见“America 250”专题（2024为ACS估计）。1890/1910的老移民高峰正逢埃利斯岛时代——移民站（1892–1954）累计处理移民逾1200万人次，1907年为最繁忙年份、逾100万人次（国家公园管理局）。",
+     "srcs": ["ref-census", "ref-census-a250", "sec-nps-stli"],
+     "bars": [
+      {"label": "1850", "value": 2.2, "display": "220万（9.7%）"},
+      {"label": "1870", "value": 5.6, "display": "560万（14.4%）"},
+      {"label": "1890", "value": 9.2, "display": "920万（14.8%）"},
+      {"label": "1910", "value": 13.5, "display": "1350万（14.7%）"},
+      {"label": "1970", "value": 9.6, "display": "960万（4.7%）"},
+      {"label": "1980", "value": 14.1, "display": "1410万（6.2%）"},
+      {"label": "2024", "value": 50.2, "display": "5020万（14.8%）"}
+     ]
+    }
+   ],
    "eras": ["colonial", "antebellum", "gilded-progress", "wars-depression", "cold-war", "contemporary"],
    "presidents": ["franklin-d-roosevelt", "harry-s-truman", "lyndon-b-johnson", "ronald-reagan", "bill-clinton", "barack-obama", "donald-trump", "joe-biden"],
    "sources": ["sec-nps-stli", "ref-census", "prim-loc-exhibits"]
@@ -210,7 +226,9 @@
     {
      "title": "美国人口：历届人口普查计数（1790–2020）",
      "note": "单位：百万人。人口普查局十年一次常住居民人口；2020年为331,449,281（50州+哥伦比亚特区）。",
-     "srcs": ["ref-census"],
+     "srcs": [
+      "ref-census"
+     ],
      "bars": [
       {"label": "1790", "value": 3.9},
       {"label": "1820", "value": 9.6},
@@ -227,7 +245,9 @@
     {
      "title": "美国失业率：年均（1929–2020 选年）",
      "note": "单位：%。劳工统计局年均失业率；1929–1939年为BLS追溯估计（Current Population Survey 始于1940年）。",
-     "srcs": ["ref-bls-unemp"],
+     "srcs": [
+      "ref-bls-unemp"
+     ],
      "bars": [
       {"label": "1929", "value": 3.2},
       {"label": "1933", "value": 24.9},
@@ -242,11 +262,32 @@
       {"label": "2010", "value": 9.6},
       {"label": "2020", "value": 8.1}
      ]
+    },
+    {
+     "title": "美国银行倒闭数：存款保险时代（2001–2025 选年）",
+     "note": "单位：家（FDIC 官方统计，2001–2026 合计 577 家，2026 为前 11 个月数）。2005、2021、2022 年零倒闭；2010 年为危机后峰值（157 家）。2023 年硅谷银行（资产 2,090 亿美元）、签名银行与第一共和银行为当年最大三起。大萧条时期（1930–33 年约 9,000 家暂停营业，含 1933 年 3 月全国“银行假日”）属存款保险建立前的不同口径，未列入本图。",
+     "srcs": [
+      "ref-fdic-failures"
+     ],
+     "bars": [
+      {"label": "2001", "value": 4},
+      {"label": "2005", "value": 0, "display": "0"},
+      {"label": "2008", "value": 25},
+      {"label": "2009", "value": 140},
+      {"label": "2010", "value": 157},
+      {"label": "2011", "value": 92},
+      {"label": "2012", "value": 51},
+      {"label": "2015", "value": 8},
+      {"label": "2020", "value": 4},
+      {"label": "2022", "value": 0, "display": "0"},
+      {"label": "2023", "value": 5},
+      {"label": "2025", "value": 2}
+     ]
     }
    ],
    "eras": ["early-republic", "antebellum", "gilded-progress", "wars-depression", "cold-war", "contemporary"],
    "presidents": ["george-washington", "andrew-jackson", "abraham-lincoln", "theodore-roosevelt", "woodrow-wilson", "herbert-hoover", "franklin-d-roosevelt", "dwight-d-eisenhower", "john-f-kennedy", "lyndon-b-johnson", "richard-nixon", "ronald-reagan", "george-h-w-bush", "bill-clinton", "george-w-bush", "barack-obama", "donald-trump", "joe-biden"],
-   "sources": ["prim-loc-exhibits", "lib-fdr", "lib-reagan", "ref-census", "ref-bls-unemp"]
+   "sources": ["prim-loc-exhibits", "lib-fdr", "lib-reagan", "ref-census", "ref-bls-unemp", "ref-fdic-failures"]
   },
   {
    "id": "movements",

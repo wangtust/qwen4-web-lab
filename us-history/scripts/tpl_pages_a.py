@@ -401,12 +401,12 @@ def render_president(p, ctx):
     if miller:
         miller_html = (f'<p class="src-note">延伸：Miller Center 总统传记页 '
                        f'<a href="https://millercenter.org/president/{miller}" rel="noopener" target="_blank">millercenter.org/president/{miller}</a>'
-                       f'（查阅 {CUTOFF}）；官方任期名录见 '
+                       f'（内容核实截至 {CUTOFF}）；官方任期名录见 '
                        f'<a href="https://www.whitehouse.gov/walk-of-fame/" rel="noopener" target="_blank">白宫总统名人堂</a>。</p>')
 
     contemporary_note = ""
     if "contemporary" in p.get("tags", []):
-        contemporary_note = (f'<p class="note-line">※ 本页含 2000 年后的当代内容：所有事实标注查阅日期（{CUTOFF}）；'
+        contemporary_note = (f'<p class="note-line">※ 本页含 2000 年后的当代内容：内容核实截至 {CUTOFF}；'
                              '对仍在发展的议题，正文区分可核实事实与不同历史解释，并附多方来源。</p>')
 
     lifespan = ctx["fmt_dates"](p)
