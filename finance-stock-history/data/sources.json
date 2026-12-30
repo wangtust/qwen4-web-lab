@@ -1,7 +1,7 @@
 {
   "meta": {
     "updated": "2026-12-30",
-    "accessedAll": "2026-12-24（首轮）/ 2026-12-29（第 1 轮优化新增）/ 2026-12-30（第 2 轮复核与补缺）",
+    "accessedAll": "2026-12-24（首轮）/ 2026-12-29（第 1 轮优化新增）/ 2026-12-30（第 2 轮复核与补缺；第 3 轮查证新增：PFOF 与科创板/创业板做市试点）",
     "note": "本站引用的全部来源总表。type 标注'一手'（监管/央行/交易所/政府原始文件）或'权威二手'（博物馆、学术、权威媒体、数据转引）。许可与数据口径见 note。图像署名见 images 字段。"
   },
   "categories": ["央行与监管", "交易所与基础设施", "政府·法规·立法", "国际组织", "数据与指数", "历史·博物馆·教育", "媒体·学术·研究"],
@@ -243,7 +243,13 @@
     { "id": "wsj-mag7-202612", "cat": "媒体·学术·研究", "org": "华尔街日报", "title": "Gulf Between Apple and Nvidia Grows（2026-12-22）", "url": "https://www.wsj.com/livecoverage/stock-market-today-dow-sp-500-nasdaq-12-22-2026/card/gulf-between-apple-and-nvidia-grows-XMGs2nooK6voLM0wLoyf", "accessed": "2026-12-30", "type": "权威二手", "note": "英伟达为「七巨头」中最弱（当日 -4.6%、年内 -28%，截至 12-22），市值第 4 大（约 3.24 万亿）；苹果约 4.96 万亿、年内领涨。" },
     { "id": "coindesk-xrpc", "cat": "媒体·学术·研究", "org": "CoinDesk", "title": "First XRP spot ETF opens for trade with Canary Capital's XRPC（2025-11-13）", "url": "https://www.coindesk.com/markets/2025/11/13/first-xrp-spot-etf-opens-for-trade-with-canary-capital-s-xrpc", "accessed": "2026-12-30", "type": "权威二手", "note": "美国首只现货 XRP ETF（Canary XRPC，纳斯达克）2025-11-13 开始交易；1940 年法结构、合格托管人。" },
     { "id": "etfdb-xrpc", "cat": "媒体·学术·研究", "org": "ETFdb", "title": "Canary Capital Launches First U.S. Spot XRP ETF（2025-11-13）", "url": "https://etfdb.com/news/2025/11/13/canary-capital-debuts-1st-us-spot-xrp-etf", "accessed": "2026-12-30", "type": "权威二手", "note": "同事件交叉印证。" },
-    { "id": "canary-xrpc", "cat": "数据与指数", "org": "Canary Capital", "title": "Canary XRP ETF（XRPC）基金页", "url": "https://canaryetfs.com/xrpc", "accessed": "2026-12-30", "type": "一手", "note": "发行方原始数据：成立日 2025-11-12、托管人 U.S. Bank/BitGo/Gemini、费率 0.50%。" }
+    { "id": "canary-xrpc", "cat": "数据与指数", "org": "Canary Capital", "title": "Canary XRP ETF（XRPC）基金页", "url": "https://canaryetfs.com/xrpc", "accessed": "2026-12-30", "type": "一手", "note": "发行方原始数据：成立日 2025-11-12、托管人 U.S. Bank/BitGo/Gemini、费率 0.50%。" },
+    { "id": "sec-ocr-2022", "cat": "央行与监管", "org": "美国 SEC", "title": "Order Competition Rule（Proposed Rule, Release No. 34-96495; File No. S7-31-22）（2022-12-14）", "url": "https://www.sec.gov/files/rules/proposed/2022/34-96495.pdf", "accessed": "2026-12-30", "type": "一手", "note": "提案未获通过（2025-06-17 撤回）。援引 Rule 606 路由报告：六大批发商 2022 年第一季度向零售券商支付 PFOF 2.35 亿美元。" },
+    { "id": "sec-bestexec-2022", "cat": "央行与监管", "org": "美国 SEC", "title": "SEC Proposes Regulation Best Execution（Press Release 2022-226）（2022-12-14）", "url": "https://www.sec.gov/newsroom/press-releases/2022-226", "accessed": "2026-12-30", "type": "一手", "note": "PFOF 依 Rule 10b-10(d)(8) 定义；要求券商记录 PFOF 安排并至少季度复核执行质量。提案 2025-06-17 撤回、未获通过。" },
+    { "id": "sec-withdrawal-2025", "cat": "央行与监管", "org": "美国 SEC", "title": "Order Competition Rule / Regulation Best Execution 撤回页（2025-06-17）", "url": "https://www.sec.gov/rules-regulations/2025/06/order-competition-rule", "accessed": "2026-12-30", "type": "一手", "note": "SEC 于 2025-06-17 正式撤回 2022 年两项提案（含 34-96495 / 34-96496），不拟发布最终规则；Rule 606 披露制度延续。" },
+    { "id": "csrc-kcb-mm-2022", "cat": "央行与监管", "org": "中国证监会", "title": "证监会发布《证券公司科创板股票做市交易业务试点规定》（2022-05-13）", "url": "http://www.csrc.gov.cn/csrc/c100028/c2569034/content.shtml", "accessed": "2026-12-30", "type": "一手", "note": "共十七条；核准制试点资格；准入条件含最近 12 个月净资本持续不低于 100 亿元、最近 3 年分类评级 A 类 A 级（含）以上。" },
+    { "id": "sse-kcb-mm-2022", "cat": "交易所与基础设施", "org": "上海证券交易所", "title": "上交所发布科创板股票做市交易业务规则及配套业务指南（2022-07-15）", "url": "http://www.sse.com.cn/aboutus/mediacenter/hotandd/c/c_20220715_5705671.shtml", "accessed": "2026-12-30", "type": "一手", "note": "《实施细则》（上证发〔2022〕112 号）5 章 28 条：备案制、差异化报价义务（'高'分类最大买卖价差 1.5%）、月度/年度评价 A–D。" },
+    { "id": "sse-kcb-mm-comment", "cat": "交易所与基础设施", "org": "上海证券交易所", "title": "上交所就科创板做市交易业务相关规则公开征求意见（2022-05-13）", "url": "http://www.sse.com.cn/star/media/news/c/c_20220615_5703672.shtml", "accessed": "2026-12-30", "type": "一手", "note": "背景：2019 年 1 月中央深改委《实施意见》提出'条件成熟时引入做市商制度'；2021 年 4 月中共中央、国务院浦东新区意见提出在科创板引入做市商制度。" }
   ],
   "images": [
     {

@@ -97,3 +97,50 @@ kill %1
 ```
 
 > 说明：本轮验证脚本为临时脚本，未留存于仓库（与第 1 轮一致）；如需固化为 `tools/check.py` 可列入后续轮次。chrome headless 渲染实测（390px 截图、控制台错误监听）留待具备浏览器库的环境执行。
+
+---
+
+## 第 3 轮（2026-12-30）
+
+验证日期：**2026-12-30** · 工具：playwright-core 1.66.1 + chromium headless shell 1260（`~/.cache/ms-playwright`）+ `tools/check.py`（本轮固化）· 服务：`python3 -m http.server 8104`（用后即停）
+
+### 验证范围与方法
+
+- **浏览器级回归（本轮核心，第 2 轮最大遗留）**：`scripts/browser-regression.cjs` 入库，自带 HTTP 服务（8104）与硬超时保险，结束时确保服务与浏览器退出。
+  - 桌面 1280×900 与移动 390×844 双视口遍历全部 **15 页**：页面可达、控制台/页面错误 **0**（本站无外部资源，零容忍）、页面级横向溢出 0（scrollWidth ≤ clientWidth，容差 1px）。
+  - 首页：演进长河 13 节点、窄屏 `.river` 可横滚（390px 下 sw=1152 > cw=358）、横滑提示可见、可滚至末节点（2026）；四卷/事件卡/模拟入口计数；页脚年份；`aria-current` 导航高亮（首页+子页）。
+  - 来源页：JS 渲染 **244** 条（与 sources.json 一致，第 2 轮为 238）、7 分组、3 图像署名、一手/权威二手标签在位。
+  - 大事件页：8 卡、类型/区域筛选计数与 events.json 一致（股灾 5、美国 2）、重置恢复；传导链实验室 8 事件、默认 7 环节、点击环节详情切换（等自动高亮周期 9.8s 结束后断言，避免覆写竞态）、切换 gfc-2008 链路 7 环节；回撤条形图 4 条。
+  - 模拟：撮合盘口 12 行、市价买 500 股成交明细/统计/盘口吃薄（卖一 800→300）、重置恢复；复利默认终值 60,225.75 精确匹配、改年数重算；总回报图例双序列、切「仅价格」图例消失且序列 2→1（charts.js 单序列不渲染图例的设计）。
+  - 脚注：5 个带 fnlist 页面引注全部可解析、`<ol start>` 与最小脚注号一致、脚注以 list-item/decimal 渲染。**说明**：本环境 headless shell 的 computed `counter-reset` 恒为 none、`::-webkit-marker` content 为 normal（start 机制不经 computed style 暴露），故"显示编号对齐"以 属性一致性 + list-item/decimal + 截图人工复核（evolution-fnlist-desktop.png 显示 46./47./… 与引注编号一致）兜底。
+  - 移动端：导航抽屉开合；3 页宽表格 `.table-wrap` 溢出者 overflow-x 均为 auto/scroll、scrollLeft 实际可动、"左右滑动"提示可见；8 事件页传导链节点数与 sims.js 一致；3 张懒加载历史图像滚动后 naturalWidth>0。
+- **校验脚本固化**：`tools/check.py`（仅标准库）——JSON 合法性、sources.json 结构（id 唯一/字段/类别/type/URL/日期）、**note 字段 ASCII 双引号防线**、events.json 结构、内链与锚点全检（含跨页与页内锚点）、脚注环闭环、`<ol start>` 与编号连续性、图像署名文件存在、node --check。本轮结果：21+ 项全过、0 失败。
+- **截图存档**：`research/shots/`（14 张，<名称>-<desktop|mobile>.png）：index-desktop、index-mobile-nav、index-mobile-river、sources-desktop、sources-mobile、events-mobile、events-transmission-desktop、evolution-desktop、evolution-fnlist（脚注编号人工复核）、evolution-table-mobile（横滑提示）、basics-compound-desktop、market-orderbook-desktop、makers-desktop（第 3 轮新增做市商节）、crash-1929-mobile（懒加载图像）。
+
+### 结果汇总
+
+| 检查项 | 结果 |
+|---|---|
+| 浏览器回归断言 | **172 passed / 0 failed** |
+| 控制台/页面错误（双视口 15 页） | **0** |
+| 页面级横向溢出（1280 与 390） | **0**（15/15 页 × 2 视口） |
+| 来源页渲染计数 | 244 条 = sources.json ✓ |
+| 脚注环/编号/ol start | 5 页全闭环、对齐 ✓ |
+| tools/check.py | 0 失败（244 来源、652 内链含页内锚点全有效） |
+
+### 验证中发现并修复的问题
+
+1. **导航高亮全页面失效**（浏览器回归首跑即捕获）：main.js 的 `aria-current` 逻辑在全部页面均未生效（链接 pathname 未去 `.html`）。已修复并加断言。
+2. **回归脚本自身两处 URL/断言错误**（桌面节漏 `pages/` 前缀；总回报图例断言与 charts.js 单序列设计不符）——脚本问题，非站点问题，已修正。
+
+### 复现方式
+
+```bash
+cd finance-stock-history
+export LD_LIBRARY_PATH=/tmp/opencode/shot/libs/usr/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH
+export NODE_PATH=/tmp/opencode/node_modules
+python3 tools/check.py                      # 静态完整性（0 失败即过）
+node scripts/browser-regression.cjs         # 浏览器级回归（172 断言）
+```
+
+> 环境注记：playwright-core 位于 /tmp/opencode/node_modules（/tmp/opencode/shot/node_modules 仅有 playwright 无 core，脚本已做多路径回退）；浏览器为 chromium_headless_shell-1260。

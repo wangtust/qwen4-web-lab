@@ -31,11 +31,18 @@
 
     /* ---- 当前导航高亮 ---- */
     var path = location.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '');
-    var norm = function (p) { return p.replace(/\/+$/, '') || '/'; };
+    /* 规范化：去 .html 后缀与尾部斜杠；"/index" 与 "/" 视为同一。
+       修复（第 3 轮浏览器回归发现）：旧实现只从 location.pathname 去 .html、
+       未从链接 pathname 去，norm("/pages/basics.html") ≠ norm("/pages/basics")，
+       导致 aria-current 在所有页面都未生效（含首页）。 */
+    var norm = function (p) {
+      p = p.replace(/\.html$/, '').replace(/\/+$/, '');
+      return (p === '' || p === '/index') ? '/' : p;
+    };
     document.querySelectorAll('.nav-links a').forEach(function (a) {
       try {
         var ap = new URL(a.href, location.href).pathname;
-        if (norm(ap) === norm(path) || (path.endsWith('/') && norm(ap).endsWith(norm(path)))) {
+        if (norm(ap) === norm(path)) {
           a.setAttribute('aria-current', 'page');
         }
       } catch (e) { /* ignore */ }
