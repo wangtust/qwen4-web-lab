@@ -42,13 +42,32 @@
 
 ## 5. 截图位置
 
+第 1 轮：
 - `shots/index-desktop-top.png`、`shots/index-desktop-full.png`、`shots/index-mobile-top.png`
 - `shots/timeline-desktop.png`、`shots/empire-desktop.png`、`shots/silkroad-desktop.png`、`shots/silkroad-mobile.png`
 - `shots/artifacts-desktop.png`、`shots/figures-desktop.png`、`shots/sources-desktop.png`
 - 报告：`shots/lh-index.json`（r1）、`shots/lh-index2.json`（r2）
+
+第 3 轮（浏览器级回归 `scripts/browser-regression.cjs` 自动生成，2026-12-30）：
+- 12 页双视口全量：`<页名>-desktop.png` 与 `<页名>-mobile.png`（index/timeline/empire/war/silkroad/system/economy/culture/artifacts/latehan/figures/sources）
+- 节名特写：`culture-chutu-desktop.png`、`culture-chutu-mobile.png`（出土文书节三图）、`latehan-danggu-desktop.png`、`latehan-danggu-mobile.png`（党锢节灵帝像）、`timeline-jianbo-desktop.png`、`timeline-jianbo-mobile.png`（简帛考古表）
+- 交互态：`index-mobile-nav.png`（移动抽屉导航展开）
+- 注：timeline/empire/artifacts/figures/sources/silkroad 之 `-desktop`/`-mobile` 旧照已被本轮刷新覆盖（旧版在 git 历史中）。
 
 ## 6. 已知限制
 
 - 舆图为示意而非地理精确投影；丝路路线按史实顺序连接城站。
 - 人物关系图为教学简化网络，非完整世系。
 - 图像许可中 CC BY-SA 者若在站内裁切/压缩，原图以 manifest 链接为准。
+
+## 7. 第 3 轮：浏览器级回归（scripts/browser-regression.cjs，2026-12-30）
+
+环境：playwright-core（NODE_PATH=/tmp/opencode/node_modules）+ 缓存 chromium headless shell 1260；自带 8161 端口 http.server，用后即停。
+结果：**121 断言全过，控制台/页面错误 0**（外部字体失败另计 0）。
+
+- 双视口遍历 12 页：可达、无横向溢出（桌面 scrollWidth 与移动真实测量双检）、站内 #锚点无断链、全部图像懒加载触发后加载成功。
+- 交互：编年四枚筛选按钮与计数（西汉筛选 39 事可见）、丝路城站点击更新面板、文物弹层开合（Esc）、人物图谱组切换（楚汉 8 节点→汉武 7 节点）、移动抽屉导航开合（aria-expanded）。
+- 第 2—3 轮新增内容在位：编年 67 条（含 50 年置使匈奴中郎将）、简帛考古表 6 行、culture #chutu ↔ timeline #jianbo 双向锚点、latehan 大赦党人文句、war 肆节燕然/金微山、sources 版权表 38 行 = manifest 38 件。
+- 图像测量（决策依据）：culture 三新图桌面 1048px/原宽 1600（缩）、移动 318px（缩）、悬泉置 276px/原宽 407（缩）——均不过放大；灵帝像原 260px 框内放大 1.56 倍（Laplacian 71.8→41.4），已改 175px 框原大显示（见 REFERENCES.md 六）。
+- 修复：artifacts.html 弹层占位 img 空 src（无谓请求 + 回归误报）；回归脚本图像检查跳过无 src 占位图。
+- 复跑方式：见脚本头注释（两条 export + node scripts/browser-regression.cjs）。

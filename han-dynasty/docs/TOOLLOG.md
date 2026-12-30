@@ -33,3 +33,16 @@
 
 ## 6. 截图与产物
 - `shots/`：index/timeline/empire/silkroad/artifacts/figures/sources 桌面与移动截图；lh-index.json、lh-index2.json。
+
+## 7. 第 2 轮补记：图像获取路径（Commons API 限流的替代方案）
+- 背景：`scripts/download_assets.py` 走 Commons API 批量搜索/下载时持续遭遇 429 限流（第 1 轮已记录一次），第 2 轮补 4 图（导引图/马王堆帛书/悬泉置汉简/灵帝像）时再次确认 API 路径不稳（多组 CJK 查询返回空，索引不稳）。
+- 替代路径（已验证可行）：
+  1. 已知文件名的单件获取：条目页 `og:image` 或 `Special:FilePath/<文件名>?width=1600` 服务端缩略，绕开搜索 API；
+  2. 本机无 ImageMagick（`magick`/`convert` 均不可用），以 Python **PIL 12.3** 替代：`Image.open(...).convert("RGB").save(dst, "JPEG", quality=82)`，兼做 PNG→JPEG 语义统一；
+  3. 许可核验改单件 `imageinfo`（prop=extmetadata）查询，仍偶发限流时以文件描述页人工核读兜底。
+- 教训：CJK 关键词搜索 API 不可靠时，宁走「先定位文件名（站点搜索/条目链接）→ Special:FilePath 直取」的两步法。
+
+## 8. 第 3 轮：浏览器级回归（playwright-core + 缓存 Chromium）
+- 环境：`NODE_PATH=/tmp/opencode/node_modules`（playwright-core 实际所在；`/tmp/opencode/shot/node_modules` 无 playwright 包，脚本内做多路径回退）；`LD_LIBRARY_PATH=/tmp/opencode/shot/libs/usr/lib/x86_64-linux-gnu`；浏览器 `~/.cache/ms-playwright/chromium_headless_shell-1260`。
+- 脚本：`scripts/browser-regression.cjs`（参照 song-dynasty / qing-dynasty / finance-stock-history 同名脚本体例）：自带 8161 端口 http.server，桌面 1280×900 + 移动 390×844 双视口遍历 12 页；断言控制台 0 错误、无横向溢出、关键交互（编年筛选/丝路城站/文物弹层/人物切换/移动导航）、图像懒加载、双向锚点在位；截图存 `shots/`（沿用 `<页名>-<视口>.png` 惯例）。
+- 纪律：用后即停（http.server 与 headless 浏览器均由脚本 finally 块强制关闭，无残留进程）。
