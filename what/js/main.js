@@ -93,15 +93,21 @@
   var angleStatus = $("#angleStatus");
   var GOLD = window.GOLDEN_ANGLE_DEG;
 
-  function setStatus(deg) {
+  // One verdict for every angle dial — Observation 01's and the finale's
+  // bloom dial share the state machine, so a dial anywhere on the page
+  // speaks the same language about how far α sits from golden.
+  function goldenVerdict(deg) {
     var d = Math.abs(deg - GOLD);
-    var state, text;
-    if (d < 0.05) { state = "golden"; text = "✦ at the golden angle"; }
-    else if (d < 1.2) { state = "near"; text = "≈ near golden — arms begin to drift"; }
-    else { state = "off"; text = "✕ off golden — the packing breaks down"; }
-    angleStatus.dataset.state = state;
-    angleStatus.textContent = text;
+    if (d < 0.05) return ["golden", "✦ at the golden angle"];
+    if (d < 1.2) return ["near", "≈ near golden — arms begin to drift"];
+    return ["off", "✕ off golden — the packing breaks down"];
   }
+  function paintStatus(el, deg) {
+    var v = goldenVerdict(deg);
+    el.dataset.state = v[0];
+    el.textContent = v[1];
+  }
+  function setStatus(deg) { paintStatus(angleStatus, deg); }
   function setAngle(deg, fromSlider) {
     angleSystem.setAngle(deg);
     angleValue.textContent = deg.toFixed(3) + "°";
@@ -530,17 +536,21 @@
   // The bloom dial — Observation 01's lesson at finale scale: every bloom in
   // the bed re-packs live as α moves, and "golden" plants them all back.
   var gardenBloomAngle = $("#gardenBloomAngle"),
-      gardenBloomAngleValue = $("#gardenBloomAngleValue");
+      gardenBloomAngleValue = $("#gardenBloomAngleValue"),
+      gardenBloomStatus = $("#gardenBloomStatus");
   bindSlider(gardenBloomAngle, function (v) {
     garden.setBloomAngle(v * Math.PI / 180);
     gardenBloomAngleValue.textContent = v.toFixed(3) + "°";
+    paintStatus(gardenBloomStatus, v);
   });
   $("#gardenGoldenAngle").addEventListener("click", function () {
     garden.setBloomAngle(GOLD * Math.PI / 180);
     gardenBloomAngle.value = GOLD;
     gardenBloomAngleValue.textContent = GOLD.toFixed(3) + "°";
+    paintStatus(gardenBloomStatus, GOLD);
     paintSlider(gardenBloomAngle);
   });
+  paintStatus(gardenBloomStatus, GOLD);
 
   function plant(xn) {
     garden.plantAt(xn);

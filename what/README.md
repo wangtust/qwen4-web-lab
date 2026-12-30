@@ -91,6 +91,7 @@ js/dla.js           diffusion-limited aggregation, growing fractals
 js/garden.js        the finale — plant-your-own procedural garden
 js/audio.js         Web Audio generative score (opt-in)
 js/main.js          wiring: controls, index, sound, save, reveal
+screenshots/        regression captures from the optimisation passes (dual viewport)
 ```
 
 ## Notes
