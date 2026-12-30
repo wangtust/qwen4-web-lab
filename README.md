@@ -12,6 +12,11 @@
 | 金融与股票 | 股票市场机制、金融演进、重大事件与教学模拟 | [项目说明](./finance-stock-history/) · [网页](./finance-stock-history/index.html) |
 | 半导体产业史 | 晶体管至先进封装的技术演进、代表企业与产业链 | [项目说明](./semiconductor-industry/) |
 | 系统监控 | 系统资源实时监控：CPU/内存/GPU/磁盘/网络仪表盘（Python + psutil，原生 Canvas） | [项目说明](./system-monitor/README.md) |
+| Phyllotaxis | 植物生长形态的数学导览：黄金角、DLA、L-系统、图灵图案等交互可视化 | [项目说明](./what/) · [网页](./what/index.html) |
+| Grokking 研究导读 | 55 篇 grokking 论文的中文导读：从平台期现象到机制分析 | [项目说明](./grokking-website/) · [网页](./grokking-website/index.html) |
+| 并行计算理论与算法 | 中文交互课程：并行算法模型、互连网络、通信代价 | [项目说明](./parallel-computing-theory/) · [网页](./parallel-computing-theory/index.html) |
+| 世界人的一天 | 图文杂志：37 章世界各地区、各时代人物的日常生活与文化交流 | [项目说明](./world-culture/) · [网页](./world-culture/index.html) |
+| Internet 技术与原理 | 中文交互学习网站：8 章课程、6 个网络实验、29 幅动画 | [项目说明](./internet-course-web/) · [网页](./internet-course-web/index.html) |
 
 ## 各项目 Token 用量
 
@@ -27,6 +32,8 @@
 | **全部项目合计** | **253,785,380** | **468,479,936** | **6,071,699** | **728,337,015** | 含运行中快照 |
 
 半导体产业史的快照对应会话最近一次更新（北京时间 2026-12-24 14:14:28），最终用量以会话结束后的统计为准。中国历史的海光 K100_AI、BF16 部署配置、峰值并行会话数及逐专题用量见[中国历史生成记录](./docs/chinese-history.md)。
+
+> 注：上表为生成期统计（各项目原始生成会话）。2026 年 12 月末的优化流水线三轮迭代（2026-12-29 至 12-31，23 个项目 × 3 轮，共 70 个提交，含全站浏览器级回归体系建设）未计入本表；各项目最终用量以 OpenCode 会话记录为准。
 
 ## 本地体验
 
