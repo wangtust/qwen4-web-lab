@@ -36,7 +36,7 @@ five-dynasties-ten-kingdoms/
 │   ├── reforms.html        # 卷七 显德改革：整军、限佛、均税、疏河、修法、北伐
 │   ├── song.html           # 卷八 宋兴统一：陈桥、收权、先南后北、战争年表
 │   ├── compare.html        # 对照 南北对比：户口条形图、五维两栏、结构结论
-│   ├── figures.html        # 人物 十六篇小传
+│   ├── figures.html        # 人物 十七篇小传
 │   └── sources.html        # 史料 典籍解题、研究书目、图像版权登记
 ├── assets/
 │   ├── css/style.css       # 全站设计系统（铁墨×秘色×朱砂；响应式；reduced-motion）
@@ -44,7 +44,7 @@ five-dynasties-ten-kingdoms/
 │   ├── js/data.js          # 数据层：政权、年代疆域、大事、继承关系
 │   ├── js/timeline.js      # 卷一渲染：地图、多轨时间轴、继承图、编年筛选
 │   └── images/             # 十二幅开放许可图像（credits.json 逐幅登记版权）
-├── scripts/                # 图像下载与压缩脚本（可复现素材采集）
+├── scripts/                # 图像下载与压缩脚本（可复现素材采集）；browser-regression.cjs 浏览器回归（双视口遍历、溢出与控制台断言、截图）
 └── docs/                   # 参考资料、工具记录、测试报告、Lighthouse 报告、截图
 ```
 

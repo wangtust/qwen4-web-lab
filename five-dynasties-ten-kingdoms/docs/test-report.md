@@ -41,12 +41,14 @@
 ## 三、截图索引（docs/screenshots/）
 
 - desktop-index.png —— 首页全页（桌面）
-- desktop-timeline-947.png —— 卷一视口（959 年地图激活态）
+- desktop-timeline-947.png —— 卷一视口（947 年地图激活态；第 3 轮回归重拍）
 - desktop-timeline-full.png —— 卷一全页：地图、多轨时间轴、继承图、编年、帝系表
-- desktop-kingdoms.png —— 卷四视口（桌面）
+- desktop-kingdoms.png —— 卷四视口（桌面；第 3 轮重拍，含楚马氏、闽海上之国扩写）
+- desktop-figures.png —— 人物页全网格（17 篇，第 3 轮新增）
 - mobile-index-top.png / mobile-index-nav.png —— 移动端首页与菜单展开
 - mobile-timeline-map.png —— 移动端卷一地图区
 - mobile-south.png —— 移动端卷六正文
+- mobile-figures.png / mobile-kingdoms.png —— 移动端人物页、卷四楚节（第 3 轮新增）
 
 ## 四、过程中发现并修复的问题（摘）
 
@@ -59,6 +61,20 @@
 
 ## 五、已知限制
 
-- 开放许可图像仅 9 幅（Commons 对五代人物肖像覆盖有限），人物卡采用无像印文设计；
+- 开放许可图像仅 12 幅（Commons 对五代人物肖像覆盖有限），人物卡采用无像印文设计；
 - 疆域图为示意手绘；户口数据为结构比较值，出处与局限已在页内注明；
 - 性能余量：字体为在线增强（离线回退），首屏性能分受网络环境影响波动 ±3。
+
+## 六、第 3 轮浏览器级回归（2026-12-30）
+
+方法：`scripts/browser-regression.cjs`（playwright-core 1.66.1 + 缓存 chromium headless shell 1260，
+自带 http.server 端口 8152、硬超时保险、用后即停）。桌面 1280×900 与移动 390×844 双视口
+遍历全部 12 页；断言控制台/页面错误 0（外部字体加载失败单独计数，本次为 0）、无横向溢出
+（容差 1px）、各页 `<img>` 全部加载（含 `loading="lazy"` 逐段下滚触发）、credits.json 12 幅
+图像 HTTP 200、时间轴年代切换（947）与大事筛选（兵戈/全部）、移动菜单开合，以及第 2—3 轮
+新增内容在位（正统之辨锚点、楚马氏/闽海贸扩写、钱俶小传 17 篇、司马光语卷次、卷六三新图注、
+版权表 12 行）。
+
+结果：**84 项断言全部通过，0 失败，0 控制台错误**（用时约 54 秒）。
+截图：desktop-timeline-947.png、desktop-kingdoms.png、desktop-figures.png（重拍/新增），
+mobile-figures.png、mobile-kingdoms.png（新增）。
