@@ -465,13 +465,23 @@
     });
   });
 
-  /* 锚点支持：#oracle / #bronze 直达对应展厅 */
+  /* 锚点支持：#oracle / #bronze 直达对应展厅。
+     注意：main.js 的选项卡点击监听在 DOMContentLoaded 时才绑定，
+     解析阶段的同步 click 会丢失——须等 DOMContentLoaded 后再触发（第 3 轮浏览器回归发现并修复）。 */
   (function () {
-    var h = location.hash;
-    if (h === "#bronze" || h === "#oracle") {
-      var btn = document.getElementById(h === "#bronze" ? "tab-bronze" : "tab-oracle");
-      if (btn) { btn.click(); }
+    function go() {
+      var h = location.hash;
+      if (h === "#bronze" || h === "#oracle") {
+        var btn = document.getElementById(h === "#bronze" ? "tab-bronze" : "tab-oracle");
+        if (btn) { btn.click(); }
+      }
     }
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", go);
+    } else {
+      go();
+    }
+    window.addEventListener("hashchange", go);
   })();
 })();
 </script>
