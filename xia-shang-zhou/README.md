@@ -14,6 +14,13 @@ open index.html
 cd xia-shang-zhou
 python3 -m http.server 8017 --bind 127.0.0.1
 # 浏览器访问 http://127.0.0.1:8017
+
+# 方式三：浏览器回归（内容或交互改动后运行）
+export LD_LIBRARY_PATH=/tmp/opencode/shot/libs/usr/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH
+export NODE_PATH=/tmp/opencode/node_modules   # 含 playwright-core
+node scripts/browser-regression.cjs           # 默认端口 8110，可用 XSZ_REG_PORT 覆盖
+# 双视口遍历 9 页 + 关键交互与内容断言；自带 HTTP 服务，用后即停。
+# 断言随内容滚动维护：增改页面数据（年表条数、地图标记数等）时须同步脚本头注登记的期望值。
 ```
 
 ## 目录结构
@@ -25,16 +32,17 @@ xia-shang-zhou/
 │   ├── xia.html                # 夏：文献传统 / 二里头考古 / 夏都争鸣全景 / 陶寺·王城岗·新砦
 │   ├── shang.html              # 商：盘庚迁殷 / 殷墟发掘史 / 甲骨文与占卜流程 / 妇好三重互证 / 青铜重器
 │   ├── xizhou.html             # 西周：牧野与利簋 / 周公摄政东征 / 何尊「宅兹中国」/ 分封宗法礼乐 / 金文证史
-│   ├── dongzhou.html           # 过渡：国人暴动与前841 / 幽王之亡的文本谱系 / 平王东迁两种叙事 / 郑国祭祀遗址九鼎八簋 / 《系年》23章 / 两周之际事件链小时间轴
-│   ├── timeline.html           # 考古年表：51 条，按证据类型筛选（5 个时代段）
+│   ├── dongzhou.html           # 过渡：国人暴动与前841 / 幽王之亡的文本谱系 / 平王东迁两种叙事 / 郑国祭祀遗址九鼎八簋 / 《系年》23章与《左传》灭息互证 / 两周之际事件链小时间轴
+│   ├── timeline.html           # 考古年表：52 条，按证据类型筛选（5 个时代段）
 │   ├── map.html                # 遗址地图：14 处遗址的可点击示意地图 + 详情面板 + 长江流域 3 帧文字示意
 │   ├── exhibits.html           # 互动展：甲骨厅（流程/字形馆/数字）、青铜厅（器类/重器档案/兽面纹解码）
-│   └── sources.html            # 史料与来源：文献解题、研究书目、网络资源、29 幅图片版权表
+│   └── sources.html            # 史料与来源：文献解题、研究书目、网络资源、图片版权表（28 幅编目 + 备用清单 1 幅）
 ├── assets/
 │   ├── css/style.css           # 全站设计系统「青铜窖藏」
 │   ├── js/main.js              # 导航、滚动浮现、标签页、详情抽屉
 │   └── images/                 # 29 幅开放许可图片（sites/ artifacts/ people/），含 2 幅 WebP
 ├── scripts/                    # 可复现的素材与审计脚本
+│   ├── browser-regression.cjs  # 浏览器回归（playwright-core，双视口 + 交互 + 内容断言）
 │   ├── search_commons.py / find_images.py / meta_images.py   # 维基共享资源检索与元数据
 │   ├── download_assets.py      # 下载 + ImageMagick 优化 + 版权清单 manifest
 │   ├── fill_img_table.py / fix_*.py                          # 页面数据填充与修复记录
@@ -72,6 +80,9 @@ xia-shang-zhou/
 
 ## 测试与审计
 
+- 浏览器回归（`scripts/browser-regression.cjs`，第 3 轮入库）：双视口 9 页遍历、控制台 0 错误、
+  无横向溢出，加各页关键交互与新增内容断言（第 4 轮基线 62 项，随内容滚动维护）；
+  运行方式见「快速开始 · 方式三」。
 - Playwright（MCP）：9 页桌面 1440×900 与 4 页移动 390×844 扫描——横向溢出 0、控制台错误 0、坏图 0；
   交互 8 项全通过（占卜、筛选、地图、标签页、字形、器类、抽屉、纹饰解码）。
 - Lighthouse 12（移动端/桌面端）：首页与年表 **100/100/100**；展陈页移动 **98/100/100**。
