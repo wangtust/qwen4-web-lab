@@ -374,11 +374,11 @@
       
       <tr>
         <td><a href="../pages/paper-2206-04817-slingshot-mechanism.html">Thilak et al.（弹弓机制）</a></td>
-        <td>CIFAR-10 200 样本 / 模运算</td><td>FCN + Adam</td>
+        <td>模运算（p=97，18 个数据集）+ CIFAR-10 子集（200/1000/全量）+ 合成高斯</td><td>decoder-only transformer（2 层宽 128，~450K）为主；FCN/ViT/MLP/深线性</td>
         <td class="num">—</td>
-        <td>Adam（无显式正则）</td>
-        <td>范数循环 + 损失尖峰</td>
-        <td>无正则时 grokking 几乎 exclusively 发生在 slingshot onset <span class="ref">Fig.1/§4，文件页 p.1、p.4</span></td>
+        <td>Adam（wd=0、无显式正则）；SGD/Adagrad/全批量 GD 为对照</td>
+        <td>slingshot 循环（末层范数平台-暴涨）与 grokking 的共现</td>
+        <td>无正则时 grokking 几乎 exclusively 发生在 slingshot onset、无 slingshot 则无 grokking；18 个算法数据集全部现 slingshot；SGD 1.5M 步无 slingshot 无泛化 <span class="ref">§1 观察 5（文件页 p.2）、Fig.1（p.1）、§4（p.9）、附录 B.2/B.3（p.23–25）</span></td>
       </tr>
       
       <tr>

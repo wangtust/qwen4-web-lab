@@ -491,32 +491,137 @@
  ],
  "2206-04817-slingshot-mechanism": [
   {
-   "claim": "主观察：FCN + 200 个 CIFAR-10 样本 + Adam，范数平台-暴涨循环 + 损失尖峰，循环多次",
-   "where": "Fig. 1",
+   "claim": "主观察：FCN + 200 个 CIFAR-10 样本 + Adam，末层范数平台-暴涨循环多次，每次伴随损失尖峰",
+   "where": "Fig.1",
    "evidence": "原文实验",
    "badge_class": "b-teal",
    "page": 1
   },
   {
-   "claim": "交叉熵下最后一层范数 O(t) 增长（GD；Adam 类似，Wang et al.）",
-   "where": "§2/§3 理论铺垫",
-   "evidence": "理论证明",
-   "badge_class": "b-plum",
+   "claim": "五项观察（编号 1–5）与 Slingshot Effect 定义：范数生长期→平台期的完整循环；单 run 多次；grokking 几乎 exclusive 发生在 slingshot 起始处、无则无",
+   "where": "§1（编号列表）",
+   "evidence": "原文定义",
+   "badge_class": "b-train",
    "page": 2
   },
   {
-   "claim": "齐次网络晚期范数增长率 O(1/t(log t)^{2-2/L})（L=齐次阶数）",
-   "where": "§3 理论",
-   "evidence": "理论证明",
+   "claim": "主设定：decoder-only transformer（2 层、宽 128、4 头、约 450K 参数）+ Adam（lr 1e-3、wd 0、β=(0.9,0.98)、ε=1e-8、batch 512）于模除任务；训练 acc 约 300 步达高位、验证 acc 1e5 步后才改善、验证损失双下降",
+   "where": "§3.1",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 4
+  },
+  {
+   "claim": "特征变化度量 ‖h^l_{t+1}−h^l_t‖/‖h^l_t‖ 逐层：范数生长期特征几乎不变，相变时刻 rapid update（Fig.2e/f 自 10K 步起画）",
+   "where": "§3.1/Fig.2e-f",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 4
+  },
+  {
+   "claim": "失稳假说：范数增长至损失面曲率过大，把权重「fling」进另一区域；以相对初始化的余弦距离量化（表征 vs 分类参数）",
+   "where": "§3",
+   "evidence": "作者假说",
+   "badge_class": "b-amber",
+   "page": 5
+  },
+  {
+   "claim": "优化器边界：Adam/AdamW/RMSProp 普遍出现；Adagrad、SGD、SGD+momentum 观察不到；深线性模型上 AdamW/RMSProp 有而全批量 GD 无 → 自适应归一化可能是根源",
+   "where": "§3/附录 A.0.5",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 5
+  },
+  {
+   "claim": "ε 二次模型：误差演化 e_{t+1}=M_t e_t；收缩条件 ‖A‖_s<2ε/μ（GD 为 2/μ）——ε 把允许的最大曲率写进分母，小 ε 要求收敛到低曲率极小",
+   "where": "§3.1 Eq.1",
+   "evidence": "理论分析",
+   "badge_class": "b-plum",
+   "page": 6
+  },
+  {
+   "claim": "曲率度量 (1/‖u‖²)uᵀHu：加/减/乘/除四数据集上，范数每次进入平台时瞬时达峰再回落",
+   "where": "§3.1/Fig.3",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 6
+  },
+  {
+   "claim": "ε 扫描（division）：ε 越小循环越多、grok 越早；ε=1e-5 无 slingshot 亦无 grokking（500K 步仍无泛化）",
+   "where": "Fig.4",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 6
+  },
+  {
+   "claim": "算法数据集 × ε（Fig.5）：低 ε 出 slingshot、高 ε 消失；绿=slingshot+grok 共现、蓝=只 slingshot、红=都无；有 slingshot 者泛化更好",
+   "where": "§3.2/Fig.5",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 7
+  },
+  {
+   "claim": "合成数据：低维数据不产生 slingshot，随机投影到高维是设计关键；MLP 对 ε 高度敏感",
+   "where": "§3.2",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 8
+  },
+  {
+   "claim": "wd 扫描（AdamW，wd∈{0,0.1,0.2,0.4,0.6,0.8,1.0}）：wd 增大 → slingshot 与 grokking 消失、验证准确率更快达高位，但损失/准确率曲线仍不稳定；slingshot 与 wd 同阻范数无界增长，「slingshot 可能不是唯一途径」",
+   "where": "附录 C.1/Fig.39-41",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 32
+  },
+  {
+   "claim": "归一化方案：分类层 w/‖w‖、特征 f(x)/‖f(x)‖、logit=w·f(x)/τ（τ∈{0.1,…,1.0}）；τ=0.25 在 division/multiplication 上稳定训练且 late grokking，subtraction 上失稳出现很晚",
+   "where": "附录 C.2/Fig.42-44",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 34
+  },
+  {
+   "claim": "作者自报：缺乏令人满意的理论解释、主动放弃严格数学定义；开放问题：范数平台的因果因子、不依赖失稳的泛化促进方式；正文总结：各种方案的关键都在阻止权重范数无界增长（may be the most important factor）",
+   "where": "§3.3/§4",
+   "evidence": "作者假说",
+   "badge_class": "b-amber",
+   "page": 9
+  },
+  {
+   "claim": "与 catapult/EoS/最大边际理论族的区分；该族理论（损失率 O(1/t)、margin O(1/log t)、Lyu-Li 损失率 O(1/(t(log t)^{2-2/L}))）均解释不了范数循环；原文内部矛盾：p.2 称范数 O(t) 增长、p.3 称 O(log t)",
+   "where": "§2",
+   "evidence": "理论分析",
    "badge_class": "b-plum",
    "page": 3
   },
   {
-   "claim": "相变时特征图 rapid update（内部表征更新）",
-   "where": "§4/§5",
+   "claim": "β1/β2 扫描：β1=β2=0（关矩平均）slingshot 仍现；β1>0.2 且 β2=0 发散；slingshot run 的最佳验证准确率在 60000 epoch 之后",
+   "where": "附录 A.1.1/Fig.15-16",
    "evidence": "原文实验",
    "badge_class": "b-teal",
-   "page": 5
+   "page": 19
+  },
+  {
+   "claim": "余弦距离结果：分类参数比表征参数更早远离初始化；有 slingshot 的 run（ε=1e-8/1e-7）表征走得更远、无 slingshot 的（1e-5/1e-4）保持低值",
+   "where": "附录 B.1/Fig.17-19",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 22
+  },
+  {
+   "claim": "SGD 系统对照：momentum 0.9、lr∈{1e-3,1e-2,1e-1}、1.5M 步（3× Adam 预算）——无 slingshot、无 grokking、无泛化",
+   "where": "附录 B.2/Fig.20",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 24
+  },
+  {
+   "claim": "B.3：18 个算法数据集（p=97、多种切分）全部观察到 slingshot 与泛化",
+   "where": "附录 B.3",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 24
   }
  ],
  "2309-02390-circuit-efficiency-varma": [

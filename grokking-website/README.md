@@ -54,13 +54,14 @@ python3 website/scripts/verify.py        # 自动核对（见下）
 ## 验证
 
 - `python3 scripts/verify.py`：PDF↔详情页一一对应、重复记录、缺失字段、本地断链、数学占位符残留、空白页、JS 语法（node --check）、搜索索引覆盖、复现 manifest 完整性、HTML 字面 `**` 残留（回归保险）、阅读状态徽章↔数据一致性（阅读状态自第 3 轮起单源于 papers.json——由 build_index.py 的 READ_STATUS 生成；页面徽章与推导一致）。
-- 浏览器回归（Playwright，第 3 轮引入）：`node scripts/browser-regression.cjs`——桌面 1280×900 + 移动 390×844 双视口遍历首页/索引/深读页/术语表/图解页，断言控制台 0 错误、无横向溢出、KaTeX 实际渲染、搜索下拉与筛选交互、徽章三态、图解 1–7 控件（77 断言）；截图存 `screenshots/`。运行方法与本机依赖见脚本头部注释。
+- 浏览器回归（Playwright，第 3 轮引入）：`node scripts/browser-regression.cjs`——桌面 1280×900 + 移动 390×844 双视口遍历首页/索引/深读页/术语表/图解页，断言控制台 0 错误、无横向溢出、KaTeX 实际渲染、搜索下拉与筛选交互、徽章三态、图解 1–7 控件（第 4 轮起 87 断言）；截图存 `screenshots/`。运行方法与本机依赖见脚本头部注释。
 
 ## 阅读状态与深读进度
 
 - **2026-12-24（建站）**：55/55 详情页有实质正文——6 篇深读（Power、Nanda、Clock&Pizza、Humayun、Wang、ACM 综述；其中 Humayun/Wang 为「关键主张定点核对」）+ 49 篇初稿（基于原文摘要/导言/结论快读）；locate.json 原有 177 条原文定位；跨论文对照表 55 行（仅已核实条目）；手算示例以「本站补充推导」标注。当时 deep-list.json 把全部 55 篇列为深读，页面徽章因此过宽（全部显示「本站已深读」）——与 PROGRESS.md「徽章如实区分」的记载不符，已于下一轮修正。
 - **2026-12-30（优化第 2 轮）**：deep-list.json 收窄为实际深读的 6 篇，徽章恢复如实（深读 6 / 定点核对 2 / 初稿 47；verify.py 新增「徽章↔数据一致性」回归检查）；**2 篇经全文深读升级**——Notsawo 2306.13253（损失景观预测；初稿的三处引用错误与一处捏造协议已径正，见其深读页）与 ICLR2026（LLM 预训练监控，含实验设置速览）；GrokFast 页补实验设置速览并径正 locate 表「无 wd 变体 ×43.84」的张冠李戴（×43.84 属 EMA 变体 wd=0.005，无 wd 的 MA 为 ×13.57）；locate.json 增至 190 条；术语表增至 41 条（新增「GROKFAST-MA vs GROKFAST(EMA)」区分）；verify.py 新增「HTML 无字面 **」回归检查。
 - **2026-12-30（优化第 3 轮）**：**浏览器回归落地**（scripts/browser-regression.cjs，77 断言全过；截图入 screenshots/）并借此修复 4 类真实缺陷——① build.py 论文页循环误用上一循环遗留变量 q，导致 **55 个论文页的「原文定位」表全部渲染成 ACM 综述的行**（已修，加防回归断言）；② 图解 JS innerHTML 字符串含字面 `**`（measures.js/modular.js，verify.py 检查 9 扫不到 JS）；③ 移动端横向溢出 4 处（术语表 .ref nowrap、长 venue 徽章、markdown 表格无滚动容器×3）；④ 图解 3 频谱断言口径（svg→canvas 运行时替换）。**Liu 2205.10343（有效理论）经全文深读升级**（深读 7 / 定点核对 2 / 初稿 46）：初稿的「decoder-only toy」误述与虚构的「范数 U 形 Goldilocks」手算例已径正（后者属 Omnigrok 的 LU 机制），site-math 块替换为附录 L 真实推导；**Goldilocks zone 术语两义径正**（2205.10343=相空间区域 vs Omnigrok/2308.09543=权重范数区域，术语表/专题页同步）；locate.json 该篇 3→15 行（全站 202 条）。**deep-list.json 删除、阅读状态单源化**（build_index.py READ_STATUS → papers.json；verify.py 检查 10 与 build.py 回退路径均已适配并验证）。
+- **2026-12-31（优化第 4 轮）**：**Thilak 2206.04817（slingshot）经全文深读升级**（深读 8 / 定点核对 2 / 初稿 45）：初稿的两处径正——① 把 Lyu & Li 的**损失下降率** $O(1/(t(\log t)^{2-2/L}))$ 误作「范数增长率」；② 虚构的一维尖峰手算例替换为论文 §3.1 的 **ε 二次模型真实推导**（收缩条件 $\lVert A\rVert_s<2\epsilon/\mu$）；并如实并列原文内部矛盾（[[p.2]] 范数 $O(t)$ vs [[p.3]] $O(\log t)$）与合成数据上 ε 效应的非单调。locate.json 该篇 4→19 行（全站 217 条）。**r3 遗留核实**：topic-delay B3「Liu et al.：线性区域穿越数下降」归属查清——是**站外第三篇 Liu**（Liu, Michaud & Tegmark 2023「Grokking as compression」，arXiv:2310.05918，综述 §4.5 引文 [53]），非站内两篇 Liu，已补全引用并标注非本站篇目；**Omnigrok 页 Goldilocks/LU 表述与两义辨析对齐**（其 Goldilocks=权重空间球壳 $w\approx w_c$，出处 Fort & Scherlis 2019；与前作的衔接改述为原文实际引用关系）。浏览器回归计数断言同步（深读 8/初稿 45；新增 Thilak 深读页断言块；初稿样例改用 Chughtai 2302-03025）。
 
 ## 目录
 

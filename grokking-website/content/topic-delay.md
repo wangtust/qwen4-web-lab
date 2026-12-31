@@ -20,7 +20,7 @@
 
 - **B1 LU 机制 / Goldilocks**（Liu 组，同一词两义、须区分）：**Omnigrok（2210.01117）的 LU 机制**——训练损失关于权重范数 L 形、测试损失 U 形；高范数区多记忆解，只有「刚刚好」的范数区（w≈wc，Goldilocks zone）有泛化解；大范数初始化→快速拟合→卡住，小初始化+wd→缓慢移向该区域。**2205.10343 的 Goldilocks zone** 则指**超参/相空间**中表征学习发生的区域（记忆相与困惑相之间、含 comprehension/grokking 两相），临界训练集由平行四边形约束能否唯一确定线性表征决定——不是权重范数（见术语表条目）。
 - **B2 Kernel & Rich**（核区与富区）：核区（lazy，参数近零）里网络是线性模型、只会插值记忆；停留在核区的时间 $\sim \mathcal{O}(\log \alpha/\lambda)$（α 初始化尺度、λ wd）——低初始化+高 wd 更快逃逸到 rich 区（特征学习），泛化随 rich 区出现。Kumar（ICLR 2024）给出可解模型证明：grokking = lazy→rich 相变。Mohamadi（ICML 2024）对模加给出严格版：早期困在核区、特征缓慢生长、逃逸时间预测 grok 时刻。
-- **B3 Low Complexity**（低复杂度，多篇）：泛化解更「简单」。DeMoss：参数压缩率（Kolmogorov 复杂度代理）在测试损失骤降时骤降，显式惩罚复杂度可加速；Golechha：dropout 敏感度骤降；Humayun：局部复杂度（LC）双下降；Liu et al.：线性区域穿越数下降。Power 附录的 sharpness 相关（−0.795，p<1.4e-5）是早期证据。
+- **B3 Low Complexity**（低复杂度，多篇）：泛化解更「简单」。DeMoss：参数压缩率（Kolmogorov 复杂度代理）在测试损失骤降时骤降，显式惩罚复杂度可加速；Golechha：dropout 敏感度骤降；Humayun：局部复杂度（LC）双下降；Liu, Michaud & Tegmark 2023（arXiv:2310.05918「Grokking as compression」，**非本站 55 篇**）：以两点间插值所穿越的线性区域数计复杂度，其骤降与泛化同步（综述 §4.5；注意与站内两篇 Liu——2205.10343、2210.01117——区分，后两者均不讲线性区域）。Power 附录的 sharpness 相关（−0.795，p<1.4e-5）是早期证据。
 
 **家族 C：电路与表征**（延迟=两套解之间的竞争/选择）
 
@@ -40,7 +40,7 @@
 | A4 速率差 | 训练/泛化损失速率差可解析预测 | Levi：线性模型梯度流精确符合；Davies 玩具模型再现双下降+grokking | 线性模型结论；深度网络未证 |
 | B1 Goldilocks | 测试损失-范数 U 形（Omnigrok 范数义）；2205.10343 的 Goldilocks 是相空间区域 | Omnigrok：LU 机制；Liu 2205.10343：有效理论+四相+临界数据量；Hu：「just-right」范数下降 | Levi 等指出初始化尺度只重标定损失、不改变机制解释力 |
 | B2 Kernel→Rich | 停留时间 ~log(α/λ)；逃逸时刻≈grok 时刻 | Kumar 定理（可解模型）；Mohamadi 模加严格分析 | 可解设定；真实 transformer 的特征学习图谱未完整证明 |
-| B3 低复杂度 | 复杂度骤降与测试骤降重合；惩罚复杂度加速 | DeMoss：压缩率相变+显式惩罚加速；Humayun：LC 双下降 | Xu 等记录到**无显式正则**的 grokking——复杂度是相关还是原因待定 |
+| B3 低复杂度 | 复杂度骤降与测试骤降重合；惩罚复杂度加速 | DeMoss：压缩率相变+显式惩罚加速；Humayun：LC 双下降；Liu/Michaud/Tegmark（站外 2310.05918）：线性区域穿越数下降（综述 §4.5） | Xu 等记录到**无显式正则**的 grokking——复杂度是相关还是原因待定 |
 | C1 子网络竞争 | 记忆/泛化分量可分解；一方接管时另一方衰减 | Nanda cleanup（Gini 陡升）；Wang C_mem→C_gen；Merrill 稀疏子网络范数陡升 | Bhaskar：文本上是组合改进而非选边 |
 | C2 电路效率 | 效率比交叉预测 grok；φ↑→快 | Varma 模加/群任务；Wang φ 定律+wd 效应（附录 E.1） | 电路「效率」的度量依赖分析者选择 |
 | C3 好表征 | 有效损失梯度流=真实动态 | Liu 实证镜像 | 有效理论自身的近似误差未完全刻画 |

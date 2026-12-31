@@ -205,7 +205,7 @@
    "model": "transformer",
    "difficulty": 2,
    "editor_note": "弹弓机制：自适应优化器下最后一层范数的循环增长与损失尖峰，隐式正则化",
-   "reading_status": "pending",
+   "reading_status": "deep",
    "verified": "2026-12-24",
    "title": "The Slingshot Mechanism: An Empirical Study of Adaptive Optimizers and the Grokking Phenomenon",
    "authors": [

@@ -215,6 +215,7 @@ NON_ARXIV = {
 READ_STATUS = {
  "2201-02177": "deep", "2301-05217": "deep", "2306-17844": "deep",
  "2205-10343": "deep", "2306-13253": "deep", "iclr2026": "deep", "survey": "deep",
+ "2206-04817": "deep",
  "2402-15555": "targeted", "2405-15071": "targeted",
 }
 

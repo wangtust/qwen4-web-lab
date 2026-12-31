@@ -83,7 +83,7 @@
 <ul>
 <li><strong>B1 LU 机制 / Goldilocks</strong>（Liu 组，同一词两义、须区分）：<strong>Omnigrok（2210.01117）的 LU 机制</strong>——训练损失关于权重范数 L 形、测试损失 U 形；高范数区多记忆解，只有「刚刚好」的范数区（w≈wc，Goldilocks zone）有泛化解；大范数初始化→快速拟合→卡住，小初始化+wd→缓慢移向该区域。<strong>2205.10343 的 Goldilocks zone</strong> 则指<strong>超参/相空间</strong>中表征学习发生的区域（记忆相与困惑相之间、含 comprehension/grokking 两相），临界训练集由平行四边形约束能否唯一确定线性表征决定——不是权重范数（见术语表条目）。</li>
 <li><strong>B2 Kernel &amp; Rich</strong>（核区与富区）：核区（lazy，参数近零）里网络是线性模型、只会插值记忆；停留在核区的时间 $\sim \mathcal{O}(\log \alpha/\lambda)$（α 初始化尺度、λ wd）——低初始化+高 wd 更快逃逸到 rich 区（特征学习），泛化随 rich 区出现。Kumar（ICLR 2024）给出可解模型证明：grokking = lazy→rich 相变。Mohamadi（ICML 2024）对模加给出严格版：早期困在核区、特征缓慢生长、逃逸时间预测 grok 时刻。</li>
-<li><strong>B3 Low Complexity</strong>（低复杂度，多篇）：泛化解更「简单」。DeMoss：参数压缩率（Kolmogorov 复杂度代理）在测试损失骤降时骤降，显式惩罚复杂度可加速；Golechha：dropout 敏感度骤降；Humayun：局部复杂度（LC）双下降；Liu et al.：线性区域穿越数下降。Power 附录的 sharpness 相关（−0.795，p&lt;1.4e-5）是早期证据。</li>
+<li><strong>B3 Low Complexity</strong>（低复杂度，多篇）：泛化解更「简单」。DeMoss：参数压缩率（Kolmogorov 复杂度代理）在测试损失骤降时骤降，显式惩罚复杂度可加速；Golechha：dropout 敏感度骤降；Humayun：局部复杂度（LC）双下降；Liu, Michaud &amp; Tegmark 2023（arXiv:2310.05918「Grokking as compression」，<strong>非本站 55 篇</strong>）：以两点间插值所穿越的线性区域数计复杂度，其骤降与泛化同步（综述 §4.5；注意与站内两篇 Liu——2205.10343、2210.01117——区分，后两者均不讲线性区域）。Power 附录的 sharpness 相关（−0.795，p&lt;1.4e-5）是早期证据。</li>
 </ul>
 <p><strong>家族 C：电路与表征</strong>（延迟=两套解之间的竞争/选择）</p>
 <ul>
@@ -143,7 +143,7 @@
 <tr>
 <td>B3 低复杂度</td>
 <td>复杂度骤降与测试骤降重合；惩罚复杂度加速</td>
-<td>DeMoss：压缩率相变+显式惩罚加速；Humayun：LC 双下降</td>
+<td>DeMoss：压缩率相变+显式惩罚加速；Humayun：LC 双下降；Liu/Michaud/Tegmark（站外 2310.05918）：线性区域穿越数下降（综述 §4.5）</td>
 <td>Xu 等记录到<strong>无显式正则</strong>的 grokking——复杂度是相关还是原因待定</td>
 </tr>
 <tr>

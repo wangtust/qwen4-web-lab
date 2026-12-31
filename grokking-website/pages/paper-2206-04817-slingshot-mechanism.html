@@ -63,7 +63,7 @@
 
 <div class="badges">
   
-  <span class="badge">初稿</span>
+  <span class="badge b-teal">本站已深读</span>
   
   <a class="badge b-train" href="../pages/topic-delay.html" style="text-decoration:none">为什么泛化会延迟</a>
   
@@ -90,33 +90,119 @@
     </div>
     
     <h2 id="sec-1"><span class="sec-no">§1</span>研究问题与贡献</h2>
-<p><strong>空缺</strong>：Power et al. 报告 grokking 后，第一个不依赖显式正则的解释来自 Apple 的这篇实证研究：训练后期是否存在某种<strong>优化异常</strong>本身在制造「先拟合后泛化」？作者发现 <strong>slingshot（弹弓）机制</strong>——自适应优化器在训练极晚期（Terminal Phase of Training, TPT）的循环异常（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=1">p.1</a></span> 摘要）。</p>
-<p><strong>机制刻画</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=1">p.1</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=2">p.2</a></span>）：交叉熵损失下，最后一层权重范数以 $O(t)$ 速率增长（梯度下降；Wang et al. 证明自适应优化器类似）（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=2">p.2</a></span>）；范数增长到损失面曲率过大时发生 <strong>sharp 相变</strong>：特征图rapid update、损失尖峰、范数进入新平台（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=2">p.2</a></span>、<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=5">p.5</a></span>）；循环多次即多个 slingshot（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=1">p.1</a></span> Fig.1：FCN + 200 个 CIFAR-10 样本 + Adam）。理论侧：齐次网络晚期范数增长率可解析为 $O(1/t(\log t)^{2-2/L})$ 型衰减量（$L$ = 齐次阶数）（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=3">p.3</a></span>）。</p>
-<p><strong>与 grokking 的关联</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=1">p.1</a></span>、结论 <span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=9">p.9</a></span>）：无显式正则时，grokking「almost exclusively」发生在 slingshot onset；无 slingshot 的 run 不 grok。</p>
-<h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
-<p><strong>失稳-再稳定叙事</strong>：logits $=w^\top h$ 持续被推大 → $|w|$ 增长 → 曲率 $\kappa$ 上升 → 有效步长 $\eta g/(1-\eta\kappa)$ 发散 → 甩进新区域（尖峰）→ 新区域重新平衡（平台）。</p>
+<p><strong>空缺</strong>：Power et al. 报告 grokking 后，2022 年第一批解释里走<strong>实证/优化动力学</strong>路线的是 Apple 的这篇 preprint（arXiv v2，2022-06-13）：训练极晚期（作者称 <strong>TPT</strong>，Terminal Phase of Training——训练准确率早已完美、损失极低的阶段）是否存在某种<strong>优化异常</strong>本身在制造「先拟合后泛化」？作者发现 <strong>slingshot（弹弓）机制</strong>——自适应优化器在 TPT 的循环失稳-再稳定（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=1">p.1</a></span> 摘要）。作者自陈：该机制「不 follow 任何已知的优化理论」，且不做严格数学定义（「removed all attempts at a more rigorous mathematical definition, which we feel would only serve as a distraction」，<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=9">p.9</a></span>）。</p>
+<p><strong>五项观察</strong>（Slingshot Effect 的实证定义，<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=2">p.2</a></span> 编号 1–5）：
+1. TPT 期间训练在稳定/不稳定 regime 间<strong>循环</strong>；最显眼的 artifact 是<strong>最后一层权重范数</strong>的循环行为——快速生长期与平台期交替、中间有尖锐相变；
+2. 训练分类完美<strong>之后</strong>范数仍快速增长；发生尖锐相变时模型开始<strong>误分类训练样本</strong>，伴随训练损失尖峰与分类层范数增长停止（进入平台）；
+3. <strong>特征图（分类层之前的表征）在范数生长期几乎不变</strong>，在相变时刻 receive a rapid update——内部表征在跳变时更新；
+4. 相变通常伴随<strong>泛化跃升</strong>（验证准确率跳变，即 [17] 的 dramatic 情形）；
+5. <strong>无显式正则时，grokking「almost exclusively」发生在 slingshot 起始处；无 slingshot 则无 grokking</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=1">p.1</a></span> 摘要、<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=9">p.9</a></span> 结论重申）。</p>
+<p><strong>Slingshot Effect 定义</strong>：从范数生长期开始、到范数平台期结束的<strong>完整循环</strong>；单个 run 通常出现多次（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=2">p.2</a></span>）。主观察例（Fig.1，<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=1">p.1</a></span>）：FCN + 200 个 CIFAR-10 样本 + Adam，多次循环被红色虚线框标出。</p>
+<p><strong>一句话直觉</strong>：交叉熵按设计持续把分类层范数推大（margin 方向收敛但模长发散）→ 损失面曲率随之变大 → 自适应优化器的小梯度方向被放大到失稳 → 权重被「甩」进参数空间的另一区域（损失尖峰）→ 新区域重新平衡（平台），循环往复；每次甩动恰好是内部表征更新、泛化跃升的时刻。</p>
+<h3 id="sec-2">实验设置速览（均核自原文）</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>设定</th>
+<th>出处</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主设定</td>
+<td>Power et al. 的模除任务 $a\div b=c \pmod p$；<strong>decoder-only transformer</strong>：2 层、宽 128、4 头，约 450K 可训练参数</td>
+<td><span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=4">p.4</a></span>、<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=20">p.20</a></span></td>
+</tr>
+<tr>
+<td>主设定优化器</td>
+<td>Adam：lr $=10^{-3}$、wd $=0$、$\beta_1=0.9$、$\beta_2=0.98$、$\epsilon=10^{-8}$、前 10 步线性 warmup、batch 512</td>
+<td><span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=4">p.4</a></span></td>
+</tr>
+<tr>
+<td>division 观察窗</td>
+<td>训练 acc 约 step 300 已达高位；验证 acc 到 $10^5$ 步才开始改善；<strong>验证损失呈双下降</strong>（先降、再升、骤降至零）</td>
+<td><span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=4">p.4</a></span></td>
+</tr>
+<tr>
+<td>特征变化度量</td>
+<td>逐层相对变化 $\lVert h^l_{t+1}-h^l_t\rVert/\lVert h^l_t\rVert$（Fig.2e/f 从 10K 步起画）</td>
+<td><span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=4">p.4</a></span></td>
+</tr>
+<tr>
+<td>$\epsilon$ 扫描（division）</td>
+<td>$\epsilon\in\{10^{-8},10^{-7},10^{-5}\}$：$\epsilon$ 越小循环越多、grok 越早；$10^{-5}$ 无 slingshot 亦无 grokking（500K 步仍无泛化）</td>
+<td><span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=6">p.6</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=7">p.7</a></span> Fig.4</td>
+</tr>
+<tr>
+<td>算法数据集族</td>
+<td>Power 的运算表（$p=97$）：四则运算、$a^2+b$、$S_5$ 群乘法等 17 式 × 多种 train/val 切分；B.3 共 <strong>18 个数据集</strong>全部观察到 slingshot+泛化</td>
+<td><span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=20">p.20</a></span>、<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=24">p.24</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=25">p.25</a></span></td>
+</tr>
+<tr>
+<td>ViT/CIFAR-10</td>
+<td>12 层、宽 384、12 头；训练样本 10K–50K；lr $\in\{10^{-4},3\times10^{-4},10^{-3}\}$（原文排版「3.10e−044」，按上下文推断为 $3\times10^{-4}$）、1 epoch warmup</td>
+<td><span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=7">p.7</a></span></td>
+</tr>
+<tr>
+<td>合成数据（MLP）</td>
+<td>128 维、3 个信息维、8 类（类中心=3 维超立方体顶点+高斯簇）、125 个随机维；256 训练+256 验证样本；4 层 FCN + Adam（JAX 实现）；<strong>低维数据不产生 slingshot，随机投影到高维是设计关键</strong></td>
+<td><span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=16">p.16</a></span>、<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=8">p.8</a></span></td>
+</tr>
+<tr>
+<td>SGD 对照</td>
+<td>SGD+momentum 0.9、lr $\in\{10^{-3},10^{-2},10^{-1}\}$、<strong>1.5M 步</strong>（为 Adam 的 3 倍，给足收敛时间）、division 50/50：无 slingshot、无 grokking、无泛化</td>
+<td><span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=23">p.23</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=24">p.24</a></span></td>
+</tr>
+<tr>
+<td>wd 扫描</td>
+<td>AdamW，wd $\in\{0,0.1,0.2,0.4,0.6,0.8,1.0\}$</td>
+<td><span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=32">p.32</a></span></td>
+</tr>
+<tr>
+<td>归一化方案</td>
+<td>分类层 $w/\lVert w\rVert$、$f(x)/\lVert f(x)\rVert$，logit $=w\cdot f(x)/\tau$，$\tau\in\{0.1,0.25,0.5,0.75,1.0\}$</td>
+<td><span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=34">p.34</a></span></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="sec-3"><span class="sec-no">§2</span>原理与推导</h2>
+<p><strong>失稳-再稳定叙事</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=5">p.5</a></span>「Why does Slingshot happen?」）：范数增长持续进行，直到损失面曲率变得很大——「小梯度方向被放大」，把权重 effectively "flinging" 进参数空间的另一区域，如弹弓甩出弹丸。量化尝试：把参数分成表征（分类层前）与分类（最后一层）两组，测各组相对初始化的<strong>余弦距离</strong>——经历 slingshot 的 checkpoint 表征余弦距离更大（结果见 §3）。</p>
 <div class="site-math">
-<p><span class="math-kind">本站补充推导 · 一维手算：尖峰何时出现</span>
-取单参数损失 $L(w)=\frac{1}{2}(w-w^*)^2$ 加一个随 $|w|$ 增大的曲率项 $\frac{c}{2}w^2$（模拟 logits 尺度增长）：Hessian $H=1+c w^2 \cdot 0 + \dots$ 简化为 $H = 1 + \alpha |w|$。梯度下降步长 $\eta$ 稳定的条件 $\eta H &lt; 2$。设 $\eta=0.1$、$\alpha=0.5$：$|w|=3$ 时 $H=2.5$、$\eta H=0.25&lt;2$ 稳定；若 $|w|$ 被交叉熵推到 $|w|=38$，$H=20$、$\eta H=2$ 临界 → 再推一点就失稳甩出。这解释了「平台-暴涨-平台」循环的周期来源：甩出后 $|w|$ 重置变小、曲率回落、重新积累。</p>
+<p><span class="math-kind">本站补充推导 · $\epsilon$ 二次模型走读：为什么 $\epsilon$ 控制 slingshot（论文 §3.1 原推导路线，非本站发明）</span>
+初稿曾用一个虚构的一维手算例（自设曲率项 $H=1+\alpha|w|$）解释尖峰，现替换为论文自己的分析（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=5">p.5</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=6">p.6</a></span>，受 Cohen et al. [4] 启发）。取二次代价 $L(A,B,C)=\tfrac12 x^\top A x+B^\top x+C$（$A$ 对称正定，全局极小 $x^\star=-A^{-1}B$，梯度 $g=Ax+B$），用「简单自适应步」$x_{t+1}=x_t-\mu\, g/(\lvert g\rvert+\epsilon)$（逐元素）。误差 $e_t=x_t-x^\star$ 满足 $e_{t+1}=M_t e_t$，$M_t=I-\mu\,\mathrm{diag}(1/(\lvert Ae_t\rvert+\epsilon))A$（Eq.1）。<strong>收缩条件</strong>：谱范数 $\lVert A\rVert_s&lt;2\epsilon/\mu$ 时 $M_t$ 对一切 $t$ 是压缩映射、必收敛——对比普通 GD 的条件 $\lVert A\rVert_s&lt;2/\mu$：$\epsilon$ 把「允许的最大曲率」显式写进了分母。推论链：$\epsilon$ 越小 → 对曲率的要求越苛刻 → 网络必须收敛到<strong>低曲率极小点</strong>才能稳定，否则失稳甩出（=slingshot）；且训练损失很低时梯度及其矩都很小，$\epsilon$ 在分母中比重上升——这正是 TPT 才出现该机制的原因。<strong>可检验预测</strong>（论文提出并在 division 上验证）：增大 $\epsilon$ 应放宽曲率限制、消除 slingshot 证据。注意：该模型只约束「二次型 + 逐元素自适应步」的玩具情形，深度网络上的对应是启发式的；且合成数据上 $\epsilon$ 的效应非单调（见 §3 并列）。</p>
 </div>
-<p><strong>与 wd 解释的关系</strong>：作者指出 slingshot 与 wd 都阻止范数无界增长——前者隐式（失稳跳变）、后者显式；有 wd 时 slingshot 消失（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=9">p.9</a></span> 一带讨论），但泛化跳变仍可发生（与 Nanda 清理阶段对照读）。</p>
-<h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
+<p><strong>曲率测量</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=5">p.5</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=6">p.6</a></span> Fig.3）：沿轨迹定义局部曲率 $\frac{1}{\lVert u_t\rVert^2}u_t^\top H_t u_t$（$u_t$=优化器实际更新向量，$H_t$=局部 Hessian）。在加/减/乘/除四个算法数据集上，<strong>范数每次进入平台时曲率度量瞬时达峰再回落</strong>——与「曲率过大触发甩动」的假说一致。</p>
+<p><strong>与相邻机制的区分</strong>（§2 Related Work，<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=3">p.3</a></span>，均回原文核实）：
+- <strong>catapult</strong>（Lewkowycz et al. [11]）：vanilla/SGD + <strong>大的初始 lr</strong>、训练<strong>早期</strong>、损失先升后降、<strong>不循环</strong>——slingshot 是自适应优化器、<strong>TPT 晚期</strong>、循环多次；
+- <strong>Edge of Stability</strong>（Cohen et al. [4]）：全批量 GD 的 progressive sharpening（Hessian 最大特征值升至 $\approx 2/\eta$）——同样晚期出现，但那是 GD、slingshot 是 Adam/AdamW/RMSProp；
+- <strong>最大边际理论族</strong>（Soudry et al. [19]、Wang et al. [22]、Lyu &amp; Li [13]）：可分数据上 GD/自适应优化器方向收敛到最大边际解；损失率 $O(1/t)$、margin 率 $O(1/\log t)$（[19]）；齐次网络+指数型损失下损失率 $O(1/(t(\log t)^{2-2/L}))$（[13]，$L$=齐次阶数）。<strong>注意</strong>：这是<strong>损失下降率</strong>而非范数增长率（初稿曾把两者混为一谈，已径正）；且论文指出这些理论<strong>都解释不了范数的循环行为</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=3">p.3</a></span>）。原文内部还有一处不一致如实并列：<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=2">p.2</a></span> 转述 [19] 时称范数以 $O(t)$ 增长，<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=3">p.3</a></span> 又称 [19] 指出范数按<strong>对数率</strong> $O(\log t)$ 增长——两处相差甚远，原文未调和。</p>
+<p><strong>理论含义</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=3">p.3</a></span>）：自适应优化器的收敛理论通常要求 $L$-smooth 代价、有界随机梯度、递减步长、稳定收敛——slingshot 的「极大梯度+尖峰+循环」与这些假设正面冲突。作者据此「对现有工作理论解释 slingshot 的能力表示怀疑」，并呼吁修正理论分析。</p>
+<h2 id="sec-4"><span class="sec-no">§3</span>证据与复现</h2>
 <ul>
-<li><strong>主观察</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=1">p.1</a></span> Fig.1）：FCN + 200 样本 CIFAR-10 + Adam：范数平台-暴涨循环 + 损失尖峰；</li>
-<li><strong>跨架构/数据集</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=1">p.1</a></span>、<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=9">p.9</a></span>）：不同架构与数据集上常见且易复现；合成数据上亦存在（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=8">p.8</a></span> 设计选择讨论）；</li>
-<li><strong>grokking 关联</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=9">p.9</a></span>）：无显式正则下几乎 exclusive 于 slingshot onset；</li>
-<li><strong>理论率</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=3">p.3</a></span>）：齐次网络晚期范数增长率的解析形式；</li>
-<li><strong>原文未报告</strong>：slingshot 时刻与 grok 时刻的多 seed 定量对齐分布；尖峰后特征图更新内容的机制描述（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=5">p.5</a></span> 仅观察到 rapid update）。</li>
+<li><strong>主观察与普遍性</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=5">p.5</a></span>）：算法数据集（Power 全家）+ CIFAR-10 + 合成高斯数据；transformer + MLP + 深线性模型；Adam/AdamW/RMSProp 下<strong>证据遍布所有实验</strong>。反例同样明确：<strong>Adagrad、SGD、SGD+momentum 观察不到</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=5">p.5</a></span>；SGD 的系统对照见下）——「指向该机制跨架构/数据集的普遍性」是就自适应优化器内部而言。</li>
+<li><strong>跨架构细节</strong>（附录 A）：ViT 1000 张 CIFAR-10（12 层、10M 参数）出现 <strong>5 个清晰循环</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=13">p.13</a></span>）；VGG11（无 BN）200 样本、6 层 FCN 200 样本均多阶段 slingshot（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=14">p.14</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=15">p.15</a></span>）；<strong>6 层深线性模型</strong>上 AdamW/RMSProp 有、<strong>全批量 GD 无</strong>——作者由此推测「自适应优化器用归一化计算更新」这一做法本身可能是根源（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=15">p.15</a></span>）。</li>
+<li><strong>$\epsilon$ 因果干预</strong>（division，Fig.4，<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=6">p.6</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=7">p.7</a></span>）：$10^{-8}$（Adam 默认）多循环；$10^{-7}$ 减少；$10^{-5}$ 无 slingshot 亦无 grokking。跨算法数据集（Fig.5，<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=8">p.8</a></span>）：低 $\epsilon$ 出 slingshot、高 $\epsilon$ 消失；<strong>绿点=slingshot+grok 同时、蓝点=只 slingshot 不 grok、红点=都无</strong>——grokking 与 slingshot 共现。</li>
+<li><strong>$\epsilon$ 效应的非单调（如实并列）</strong>：合成数据上 $\epsilon=10^{-5}$ 反而给出<strong>最高</strong>验证准确率、且该模型<strong>经历</strong> slingshot（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=17">p.17</a></span> Fig.14，绿色标注）——与 division 上「$10^{-5}$ 无 slingshot」相反。原文未解释这一数据集依赖；「增大 $\epsilon$ 消除 slingshot」的预测并非处处成立。</li>
+<li><strong>$\beta_1/\beta_2$ 扫描</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=19">p.19</a></span> Fig.15/16）：$\beta_1=\beta_2=0$（关掉矩的指数滑动平均）slingshot 仍出现；$\beta_1&gt;0.2$ 且 $\beta_2=0$ 的组合训练发散；经历 slingshot 的模型最佳验证准确率出现在<strong>很晚</strong>（示例中 60000 epoch 之后）。</li>
+<li><strong>余弦距离结果</strong>（附录 B.1，<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=20">p.20</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=23">p.23</a></span> Fig.17–19）：分类参数比表征参数<strong>更早远离初始化</strong>；有 slingshot 的 run（$\epsilon=10^{-8}/10^{-7}$）表征参数走得更远，无 slingshot 的（$10^{-5}/10^{-4}$）保持低值——「slingshot 可能有把表征参数推离初始化的有益效果，最终帮助泛化」（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=22">p.22</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=23">p.23</a></span>，作者措辞为 may）。</li>
+<li><strong>ViT×CIFAR-10 子集</strong>（Fig.6，<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=9">p.9</a></span>）：最佳测试准确率<strong>典型地出现在 slingshot 开始之后</strong>（绿「post-slingshot」），少数组合在首个 slingshot 之前达到最佳（蓝「pre-slingshot」），红=无 slingshot；与 Power「grokking 只在窄 lr 窗口出现」的观察一致。全量 CIFAR-10（50K，更大 ViT，<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=16">p.16</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=17">p.17</a></span>）：多次 slingshot，<strong>测试准确率峰值出现在 slingshot 之后的 epoch、最大值出现得很晚</strong>。</li>
+<li><strong>wd 对照</strong>（附录 C.1，<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=32">p.32</a></span>）：wd 增大 → slingshot 与 grokking <strong>都消失</strong>、验证准确率<strong>更快</strong>到达高位——但损失/准确率曲线<strong>仍不稳定</strong>；作者结论：slingshot 与 wd 都阻止范数无界增长，「slingshot 可能不是达到好泛化的唯一途径」，且 wd 并不解决训练不稳定——「需要替代方法来改善训练稳定性」。</li>
+<li><strong>归一化方案</strong>（附录 C.2，<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=34">p.34</a></span>）：$\tau=0.25$ 在 division 与 multiplication 上是「拟合训练数据+无失稳+late grokking」的折中；subtraction 上失稳出现得很晚。与 wd 一起支撑 §3.3 的总结：<strong>关键因子是阻止权重范数无界增长</strong>，slingshot 只是（不自愿的）实现方式之一。</li>
+<li><strong>SGD 系统对照</strong>（附录 B.2，<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=23">p.23</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=24">p.24</a></span>）：1.5M 步（3× Adam 预算）、三档 lr、momentum 0.9——无 slingshot、无 grokking、无泛化。</li>
+<li><strong>原文未报告 / 作者自报</strong>：slingshot 时刻与 grok 时刻的<strong>多 seed 定量对齐分布</strong>（只有定性共现图）；尖峰后特征图<strong>更新成什么</strong>的机制描述（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=5">p.5</a></span> 仅观察到 rapid update）；$\epsilon$ 非单调性的解释；对机制「lack a satisfactory theoretical explanation」（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=9">p.9</a></span>）；SGD 只在 division 一个设定下系统对照。</li>
 </ul>
-<h2 id="sec-4"><span class="sec-no">§4</span>结论与局限</h2>
-<p><strong>结论</strong>：<span class="badge b-teal">原文实验</span> + <span class="badge b-plum">部分解析率</span>。slingshot 是自适应优化器晚期的真实归纳偏置；与 grokking 的关联是实证规律而非定理。<span class="badge b-amber">作者假说</span> 成分：「失稳=隐式正则」的因果链未证明。</p>
-<p><strong>适用条件</strong>：自适应优化器（Adam 系）+ 交叉熵；SGD 下未报告同等现象；有显式 wd 时机制被替代。开放问题（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=9">p.9</a></span>）：范数平台的因果因子？能否不靠失稳促进泛化？</p>
-<h3 id="sec-5">自测题</h3>
-<p><strong>问</strong>：一个 run 用 Adam 训练模加任务，范数曲线平稳、无尖峰，训练早已拟合但测试不动。按本文预期会 grok 吗？
-<strong>答</strong>：预期不会（或极晚）——核心实证规律是「无 slingshot 则无 grokking」（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=9">p.9</a></span>）。应检查是否换用显式正则（wd 走另一条机制路线，见 Nanda 页），或观察窗是否太短。</p>
-<h2 id="sec-6"><span class="sec-no">§5</span>论文关系</h2>
-<p><strong>明确引用</strong>：引用 Power et al.（grokking 定义）、Wang et al.（自适应优化器范数增长）、Loshchilov &amp; Hutter（AdamW）；被综述 §4.3 收录为独立假说。</p>
-<p><strong>编辑归类</strong>：「为什么延迟」家族 A（优化动力学）成员，与 Detour States（Hu）、速率差（Levi）并列；与 Nanda 清理阶段构成「跳变的两种读法」：本文读作优化失稳（循环多次），Nanda 读作电路清理（单次、伴随 Gini 陡升）。本站图解 1 可对照两种形态（数据表状态列）。</p>
+<h2 id="sec-5"><span class="sec-no">§4</span>结论与局限</h2>
+<p><strong>结论</strong>（§4，<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=9">p.9</a></span>）：<span class="badge b-teal">原文实验</span> + <span class="badge b-plum">部分解析（$\epsilon$ 二次模型）</span>。交叉熵+自适应优化器产生 slingshot 机制——「文献中未曾描述过的优化异常」；grokking 几乎总是出现在 TPT 的 slingshot 及其失稳区域中；这是自适应梯度优化器在 TPT 显现的<strong>归纳偏置</strong>，常以不同于 SGD 的方式促进泛化。开放问题（作者列出）：1) 范数平台的<strong>因果因子</strong>是什么？2) 有没有<strong>不依赖这种偶然失稳</strong>的更好泛化促进方式？——回答它们才能「把优化与正则化解耦、分别控制」。</p>
+<p><strong>适用条件与局限</strong>：分类模型+交叉熵+<strong>自适应优化器</strong>（Adam/AdamW/RMSProp）；SGD/Adagrad/全批量 GD 下未观察到；有显式 wd 时机制被替代（且泛化反而更快）；代价是<strong>训练不稳定+训练时间延长</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=8">p.8</a></span>）；「失稳=隐式正则」的因果链是<strong>假说</strong>（<span class="badge b-amber">作者假说</span>），作者自陈无理论解释、并主动放弃了严格数学定义；综述 §4.3 还记录了反例方向——grokking 也在<strong>不表现 slingshot 的模型</strong>中被观察到（Levi 等的可解线性估计器模型，站内 2310.16441；其原文自述「我们的解释即使没有这些动态也成立」，<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=2">p.2</a></span> 其原文），以及<strong>负正则</strong>下（Golechha，站外 arXiv:2405.12755）——综述据此称「slingshot 不是泛化的唯一驱动」。</p>
+<h3 id="sec-6">自测题</h3>
+<p><strong>问 1</strong>：一个 run 用 Adam 训练模加任务，范数曲线平稳、无尖峰，训练早已拟合但测试不动。按本文预期会 grok 吗？
+<strong>答</strong>：预期不会（或极晚）——核心实证规律是「无 slingshot 则无 grokking」（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=9">p.9</a></span>）。应检查是否换用了显式正则（wd 走另一条机制路线且泛化更快，见附录 C.1）、是否误入 Adagrad/SGD 这类「无 slingshot」优化器，或观察窗是否太短（sgd 对照用了 3 倍步数才下结论，<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=24">p.24</a></span>）。</p>
+<p><strong>问 2</strong>：作者为什么说现有的最大边际理论（Soudry/Wang/Lyu-Li）解释不了 slingshot？
+<strong>答</strong>：这些理论刻画的是<strong>方向收敛</strong>（趋近最大边际解）与<strong>损失/范数的单调渐近率</strong>（$O(1/t)$、$O(1/\log t)$ 型），而 slingshot 的特征是 TPT 的<strong>循环失稳</strong>——范数平台-暴涨交替、损失尖峰、特征图阶段性突变。单调率的语言里没有任何结构能产生循环（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=3">p.3</a></span> 末段明确说 none of these papers can explain … the cyclical behavior）。这也是作者「对现有理论能力表示怀疑」（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=3">p.3</a></span>）与 Prieto（数值稳定性，站内 2501.04697）一类工作存在的理由：现象本身在既有收敛理论的假设之外。</p>
+<h2 id="sec-7"><span class="sec-no">§5</span>论文关系</h2>
+<p><strong>明确引用</strong>（均回原文核实）：Power et al. 2022 [17]（grokking 现象与全部实验设定，贯穿全文）；Lewkowycz et al. 2020 [11]（catapult，§2 区分）；Cohen et al. 2021 [4]（Edge of Stability 与二次模型灵感，<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=3">p.3</a></span>、<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=6">p.6</a></span>）；Soudry et al. 2018 [19]、Wang et al. [22]、Lyu &amp; Li 2020 [13]（最大边际/渐近率族，<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=2">p.2</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=3">p.3</a></span>）；Kingma &amp; Ba（Adam [9]）、AdamW [12]、RMSProp [20]、Adagrad [6]（优化器矩阵）；Vaswani et al. [21]（decoder-only transformer）、Dosovitskiy et al. [5]（ViT）、Simonyan &amp; Zisserman [18]（VGG）；Power 数据集描述 [17]（附录 B 运算表，$p=97$）。<strong>被引</strong>：Omnigrok（2210.01117）引言把本文与 Liu 有效理论、Barak Fourier gap 并列为 Q1 的「部分回答」（<span class="ref"><a href="https://arxiv.org/pdf/2206.04817v2#page=1">p.1</a></span> 其原文）；Notsawo（2306.13253）在景观侧对接本文（slingshot 点 $\lambda_{\min}$ 转负、grokking 几乎只在 slingshot 起始处）；ACM 综述 §4.3 将 slingshot 收录为独立假说并给出上述反例方向。</p>
+<p><strong>编辑归类</strong>：「为什么延迟」家族 A（优化动力学）成员，与 Detour States（Hu）、速率差（Levi）并列；与 Nanda 的 cleanup 阶段构成「跳变的两种读法」：本文读作<strong>优化失稳</strong>（循环多次、范数驱动），Nanda 读作<strong>电路清理</strong>（单次、伴随 Gini 陡升）——图解 1 的数据表状态列可对照两种形态。与 catapult（2003.02218，站内先声条目）的三维对照：优化器（自适应 vs SGD）、时机（TPT vs 早期大 lr）、形态（循环 vs 单次）。与 lazy→rich 叙事（Kumar/Mohamadi）有隐式接口：本文「特征在范数生长期冻结、相变时 rapid update」正是「大部分时间 lazy、跳变时发生特征学习」的优化侧表述；Notsawo 进一步实测「&gt;98% 方差在 2 个 PCA 模态、大部分时间 lazy 区」。与 wd 解释的关系见 §3/§4：两者同效（阻止范数无界增长）但 wd 更快更稳——本文的价值更多在<strong>揭示自适应优化器的晚期行为</strong>而非给出最优训练方案。</p>
     
 
     
@@ -128,31 +214,136 @@
       <tbody>
       
       <tr>
-        <td>主观察：FCN + 200 个 CIFAR-10 样本 + Adam，范数平台-暴涨循环 + 损失尖峰，循环多次</td>
-        <td><span class="ref">Fig. 1</span></td>
+        <td>主观察：FCN + 200 个 CIFAR-10 样本 + Adam，末层范数平台-暴涨循环多次，每次伴随损失尖峰</td>
+        <td><span class="ref">Fig.1</span></td>
         <td><span class="badge b-teal">原文实验</span></td>
         <td><a href="https://arxiv.org/pdf/2206.04817v2#page=1">PDF 第 1 页（文件页序）</a></td>
       </tr>
       
       <tr>
-        <td>交叉熵下最后一层范数 O(t) 增长（GD；Adam 类似，Wang et al.）</td>
-        <td><span class="ref">§2/§3 理论铺垫</span></td>
-        <td><span class="badge b-plum">理论证明</span></td>
+        <td>五项观察（编号 1–5）与 Slingshot Effect 定义：范数生长期→平台期的完整循环；单 run 多次；grokking 几乎 exclusive 发生在 slingshot 起始处、无则无</td>
+        <td><span class="ref">§1（编号列表）</span></td>
+        <td><span class="badge b-train">原文定义</span></td>
         <td><a href="https://arxiv.org/pdf/2206.04817v2#page=2">PDF 第 2 页（文件页序）</a></td>
       </tr>
       
       <tr>
-        <td>齐次网络晚期范数增长率 O(1/t(log t)^{2-2/L})（L=齐次阶数）</td>
-        <td><span class="ref">§3 理论</span></td>
-        <td><span class="badge b-plum">理论证明</span></td>
+        <td>主设定：decoder-only transformer（2 层、宽 128、4 头、约 450K 参数）+ Adam（lr 1e-3、wd 0、β=(0.9,0.98)、ε=1e-8、batch 512）于模除任务；训练 acc 约 300 步达高位、验证 acc 1e5 步后才改善、验证损失双下降</td>
+        <td><span class="ref">§3.1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2206.04817v2#page=4">PDF 第 4 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>特征变化度量 ‖h^l_{t+1}−h^l_t‖/‖h^l_t‖ 逐层：范数生长期特征几乎不变，相变时刻 rapid update（Fig.2e/f 自 10K 步起画）</td>
+        <td><span class="ref">§3.1/Fig.2e-f</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2206.04817v2#page=4">PDF 第 4 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>失稳假说：范数增长至损失面曲率过大，把权重「fling」进另一区域；以相对初始化的余弦距离量化（表征 vs 分类参数）</td>
+        <td><span class="ref">§3</span></td>
+        <td><span class="badge b-amber">作者假说</span></td>
+        <td><a href="https://arxiv.org/pdf/2206.04817v2#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>优化器边界：Adam/AdamW/RMSProp 普遍出现；Adagrad、SGD、SGD+momentum 观察不到；深线性模型上 AdamW/RMSProp 有而全批量 GD 无 → 自适应归一化可能是根源</td>
+        <td><span class="ref">§3/附录 A.0.5</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2206.04817v2#page=5">PDF 第 5 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>ε 二次模型：误差演化 e_{t+1}=M_t e_t；收缩条件 ‖A‖_s&lt;2ε/μ（GD 为 2/μ）——ε 把允许的最大曲率写进分母，小 ε 要求收敛到低曲率极小</td>
+        <td><span class="ref">§3.1 Eq.1</span></td>
+        <td><span class="badge b-plum">理论分析</span></td>
+        <td><a href="https://arxiv.org/pdf/2206.04817v2#page=6">PDF 第 6 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>曲率度量 (1/‖u‖²)uᵀHu：加/减/乘/除四数据集上，范数每次进入平台时瞬时达峰再回落</td>
+        <td><span class="ref">§3.1/Fig.3</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2206.04817v2#page=6">PDF 第 6 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>ε 扫描（division）：ε 越小循环越多、grok 越早；ε=1e-5 无 slingshot 亦无 grokking（500K 步仍无泛化）</td>
+        <td><span class="ref">Fig.4</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2206.04817v2#page=6">PDF 第 6 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>算法数据集 × ε（Fig.5）：低 ε 出 slingshot、高 ε 消失；绿=slingshot+grok 共现、蓝=只 slingshot、红=都无；有 slingshot 者泛化更好</td>
+        <td><span class="ref">§3.2/Fig.5</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2206.04817v2#page=7">PDF 第 7 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>合成数据：低维数据不产生 slingshot，随机投影到高维是设计关键；MLP 对 ε 高度敏感</td>
+        <td><span class="ref">§3.2</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2206.04817v2#page=8">PDF 第 8 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>wd 扫描（AdamW，wd∈{0,0.1,0.2,0.4,0.6,0.8,1.0}）：wd 增大 → slingshot 与 grokking 消失、验证准确率更快达高位，但损失/准确率曲线仍不稳定；slingshot 与 wd 同阻范数无界增长，「slingshot 可能不是唯一途径」</td>
+        <td><span class="ref">附录 C.1/Fig.39-41</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2206.04817v2#page=32">PDF 第 32 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>归一化方案：分类层 w/‖w‖、特征 f(x)/‖f(x)‖、logit=w·f(x)/τ（τ∈{0.1,…,1.0}）；τ=0.25 在 division/multiplication 上稳定训练且 late grokking，subtraction 上失稳出现很晚</td>
+        <td><span class="ref">附录 C.2/Fig.42-44</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2206.04817v2#page=34">PDF 第 34 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>作者自报：缺乏令人满意的理论解释、主动放弃严格数学定义；开放问题：范数平台的因果因子、不依赖失稳的泛化促进方式；正文总结：各种方案的关键都在阻止权重范数无界增长（may be the most important factor）</td>
+        <td><span class="ref">§3.3/§4</span></td>
+        <td><span class="badge b-amber">作者假说</span></td>
+        <td><a href="https://arxiv.org/pdf/2206.04817v2#page=9">PDF 第 9 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>与 catapult/EoS/最大边际理论族的区分；该族理论（损失率 O(1/t)、margin O(1/log t)、Lyu-Li 损失率 O(1/(t(log t)^{2-2/L}))）均解释不了范数循环；原文内部矛盾：p.2 称范数 O(t) 增长、p.3 称 O(log t)</td>
+        <td><span class="ref">§2</span></td>
+        <td><span class="badge b-plum">理论分析</span></td>
         <td><a href="https://arxiv.org/pdf/2206.04817v2#page=3">PDF 第 3 页（文件页序）</a></td>
       </tr>
       
       <tr>
-        <td>相变时特征图 rapid update（内部表征更新）</td>
-        <td><span class="ref">§4/§5</span></td>
+        <td>β1/β2 扫描：β1=β2=0（关矩平均）slingshot 仍现；β1&gt;0.2 且 β2=0 发散；slingshot run 的最佳验证准确率在 60000 epoch 之后</td>
+        <td><span class="ref">附录 A.1.1/Fig.15-16</span></td>
         <td><span class="badge b-teal">原文实验</span></td>
-        <td><a href="https://arxiv.org/pdf/2206.04817v2#page=5">PDF 第 5 页（文件页序）</a></td>
+        <td><a href="https://arxiv.org/pdf/2206.04817v2#page=19">PDF 第 19 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>余弦距离结果：分类参数比表征参数更早远离初始化；有 slingshot 的 run（ε=1e-8/1e-7）表征走得更远、无 slingshot 的（1e-5/1e-4）保持低值</td>
+        <td><span class="ref">附录 B.1/Fig.17-19</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2206.04817v2#page=22">PDF 第 22 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>SGD 系统对照：momentum 0.9、lr∈{1e-3,1e-2,1e-1}、1.5M 步（3× Adam 预算）——无 slingshot、无 grokking、无泛化</td>
+        <td><span class="ref">附录 B.2/Fig.20</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2206.04817v2#page=24">PDF 第 24 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>B.3：18 个算法数据集（p=97、多种切分）全部观察到 slingshot 与泛化</td>
+        <td><span class="ref">附录 B.3</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2206.04817v2#page=24">PDF 第 24 页（文件页序）</a></td>
       </tr>
       
       </tbody>
@@ -164,11 +355,12 @@
   <aside class="toc" aria-label="本页目录">
     <div class="toc-title">本页目录</div>
     <a class="" href="#sec-1">§1研究问题与贡献</a>
-<a class="" href="#sec-2">§2原理与推导</a>
-<a class="" href="#sec-3">§3证据与复现</a>
-<a class="" href="#sec-4">§4结论与局限</a>
-<a class="l3" href="#sec-5">自测题</a>
-<a class="" href="#sec-6">§5论文关系</a>
+<a class="l3" href="#sec-2">实验设置速览（均核自原文）</a>
+<a class="" href="#sec-3">§2原理与推导</a>
+<a class="" href="#sec-4">§3证据与复现</a>
+<a class="" href="#sec-5">§4结论与局限</a>
+<a class="l3" href="#sec-6">自测题</a>
+<a class="" href="#sec-7">§5论文关系</a>
     
     <div class="toc-title" style="margin-top:1.2rem">相关交互实验</div>
     
