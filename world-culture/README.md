@@ -26,7 +26,7 @@ python3 -m http.server 8000
 │   ├── timeline.js     时间轴页：按分卷/年代筛选，事件详情侧栏，读者笔记
 │   ├── gallery.js      图像馆：按分卷/图片类型筛选
 │   ├── search.js       全站全文检索
-│   ├── atlas.js        线路图：跨洲贸易/文化线路示意，节点可点击跳转
+│   ├── atlas.js        线路图：跨洲贸易/文化线路示意，节点可点击跳转；中部最密 3 条线路标签悬停显示（图例列全部）
 │   └── glossary.js     术语表：外来术语与专名，即时过滤
 ├── chapters/           文章数据，每个文件向 window.STORIES 推送一篇文章
 │   ├── hospitality.js  土耳其/阿拉伯咖啡待客

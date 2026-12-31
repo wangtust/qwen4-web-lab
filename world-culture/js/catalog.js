@@ -111,7 +111,8 @@ const newChapterImages = {
   beer: [
     {file:'e25-0', caption:'魏恩海姆修道院铜版画（1690年）', credit:'Ertl/Kraus · 公有领域 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Kupferstich_-_Kloster_Weihenstephan_-_Ertl.jpg', detail:'弗赖辛附近的魏恩海姆山本笃会修道院于1040年获得酿酒售酒之权；今天的巴伐利亚国立啤酒厂自认为它的继承者，自称世界最老的仍在营运的啤酒厂。'},
     {file:'e25-1', caption:'啤酒花球果特写', credit:'H. Zell · CC BY-SA 3.0 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Humulus_lupulus_012.jpg', detail:'啤酒花逐步取代格里特（gruit，芳香植物混合物）成为啤酒的苦味与防腐来源；与后来的制冷、纯酵母培养一起，使啤酒成为可长途运输的饮料。'},
-    {file:'e25-2', caption:'1516年巴伐利亚《纯净法》刊印文本', credit:'佚名 · 公有领域 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Reinheitsgebot.jpg', detail:'法令由威廉四世与路德维希十世在英戈尔施塔特颁布，规定啤酒只能以大麦、啤酒花与水酿造；「Reinheitsgebot」之名与「世界最古老食品法」的名号皆属后世建构。'}
+    {file:'e25-2', caption:'1516年巴伐利亚《纯净法》刊印文本', credit:'佚名 · 公有领域 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Reinheitsgebot.jpg', detail:'法令由威廉四世与路德维希十世在英戈尔施塔特颁布，规定啤酒只能以大麦、啤酒花与水酿造；「Reinheitsgebot」之名与「世界最古老食品法」的名号皆属后世建构。'},
+    {file:'e25-3', caption:'约斯特·阿曼木刻《酿洒匠》（The Brewer，16世纪）', credit:'Jost Amman · 公有领域 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:The_Brewer_designed_and_engraved_in_the_Sixteenth._Century_by_J_Amman.png', detail:'16世纪酒坊内部：左侧拱门后一人持械搅槽，中央酿洒匠俯身大桶操作，前景桶板桶箍堆叠、长梯通往阁楼——糖化、装桶与箍桶同处一室。此类行业木刻是理解工业前酿造劳作的图像来源；画面以男性匠作为主，恰与本章「中晚期行业渐落入男性行会之手」一线相映。'}
   ],
   gunpowder: [
     {file:'e26-0', caption:'敦煌壁画中的火枪与手雷（局部，10世纪）', credit:'佚名 · 公有领域 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:FireLanceAndGrenade10thCenturyDunhuang.jpg', detail:'这幅壁画是已知最早的「火枪」图像之一：抛射火球与管形喷火器在10世纪的战场上已经出现，火药武器随后发展为从火枪到火铳的火器系列。'},
@@ -168,7 +169,9 @@ const newChapterImages = {
     {file:'e36-0', caption:'罗马陶片山（Monte Testaccio）：碎陶台地被草土覆盖，底部露出层叠陶片', credit:'Lalupa（推定）· 公有领域 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Testaccio_monte_dei_cocci_051204-12-13.JPG', detail:'约一至三世纪罗马以破碎双耳瓶堆成的人工丘，高约三十五米；绝大多数残片是运橄榄油的 Dressel 20 型——酒与油共用同一套海上容器骨架。'},
     {file:'e36-1', caption:'亚美尼亚 Areni-1 洞穴入口：世界已知最早酿酒设施所在', credit:'Serouj · CC BY 3.0 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Areni-1_cave_entrance.jpg', detail:'洞内出土约前4100—前4000年的石砌发酵池与压榨台，残留物检出酒石酸与 malvidin，经测年确认为已知最早酿酒作坊。'},
     {file:'e36-2', caption:'酒神狄奥尼索斯大理石像（卢浮宫藏）', credit:'Marie-Lan Nguyen · CC BY 2.5 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Dionysos_Louvre_Ma87_n2.jpg', detail:'希腊的饮酒阵（symposium）与酒神祭仪绑定：酒须兑水饮用，不兑水被视为蛮族；戏剧亦由酒神祭仪演化而来。'},
-    {file:'e36-3', caption:'根瘤蚜（Dactylosphaera vitifolii）1890年科学图版', credit:'未知作者 · 公有领域 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Dactylosphaera_vitifolii_MKL_Bd._13_1890_%28128905688%29.jpg', detail:'原产北美的蚜虫，1863年在法国首录后毁掉欧洲大半葡萄园；嫁接美洲抗性砧木是标准解方，也永久改变了世界葡萄园的砧木地图。'}
+    {file:'e36-3', caption:'根瘤蚜（Dactylosphaera vitifolii）1890年科学图版', credit:'未知作者 · 公有领域 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Dactylosphaera_vitifolii_MKL_Bd._13_1890_%28128905688%29.jpg', detail:'原产北美的蚜虫，1863年在法国首录后毁掉欧洲大半葡萄园；嫁接美洲抗性砧木是标准解方，也永久改变了世界葡萄园的砧木地图。'},
+    {file:'e36-4', caption:'残缺陶土浮雕：萨提尔操作柳条垫葡萄酒榨（罗马，公元1世纪，大英博物馆藏）', credit:'未知作者 · 照片 Jastrow · 公有领域 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Satyrs_vine_press_BM_D550.jpg', detail:'浮雕残片但榨台结构可辨：圆柳条垫层层堆叠，萨提耳自侧面操作；原件在大英博物馆第69展厅（Hamilton 收藏，Cat. Terracottas D 550）。酒榨出现在神话人物手中，与本章的酒神祭仪一线相映。'},
+    {file:'e36-5', caption:'《非常时祷书》九月页：葡萄采收（约1412—1416年，尚蒂伊孔代博物馆藏）', credit:'林堡兄弟 · 公有领域 · 维基共享资源', url:'https://commons.wikimedia.org/wiki/File:Les_Tr%C3%A8s_Riches_Heures_du_duc_de_Berry_septembre.jpg', detail:'九月页绘葡萄采收：五人采葡萄，果篮先倒入骡背筐、再倾入牛车上的发酵桶；背景是安茹的索米尔城堡——当地中世纪时已产酒。修道院与庄园葡萄园「哪一畦酿哪种酒」的经验，正有赖于这类图像与契据的共同记录。'}
   ]
 }
 const drawings = ['待客的咖啡壶','罗马浴场','佛罗伦萨画师','运河与货船','木屐和纺织厂','柏林墙与纸条','也门港口','樱花下的野餐']

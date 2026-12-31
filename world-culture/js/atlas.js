@@ -4,6 +4,9 @@
  * 一张示意图：把各篇故事的地点作为节点，把跨洲贸易与文化传播
  * 作为虚线线路连起来。非精确地理投影，不宣称坐标准确。
  * 节点可点击，跳转 #read/<id>。
+ * r5 减密：routes 中标 hover:true 的线路（中部最密 3 条：机制棉布反哺印度/
+ * 恰图兰卡沿丝路西行/酒与油：同一套双耳瓶骨架）不渲染常驻标签，悬停线路
+ * 显示标签（样式见 css .atlas-route-hover）；图例始终列全部线路，信息不丢失。
  */
 (function () {
   'use strict';
@@ -57,7 +60,7 @@
     { from: 'coffee', to: 'hospitality', label: '咖啡：进入宫廷与城市' },
     { from: 'hospitality', to: 'amsterdam', label: '咖啡：荷兰船把杯子带回欧洲' },
     { from: 'cotton', to: 'manchester', label: '棉布：印花布教会的机器' },
-    { from: 'manchester', to: 'cotton', label: '机制棉布反哺印度' },
+    { from: 'manchester', to: 'cotton', label: '机制棉布反哺印度', hover: true },
     { from: 'jingdezhen', to: 'amsterdam', label: '瓷器：克拉克瓷与东印度公司' },
     { from: 'jingdezhen', to: 'venice', label: '瓷器：更早走陆路与海路到意大利' },
     { from: 'tea', to: 'jingdezhen', label: '茶碗：茶与瓷互为表里' },
@@ -79,7 +82,7 @@
     { from: 'rubber', to: 'cotton', label: '工业原料：橡胶与棉' },
     { from: 'beer', to: 'bread', label: '谷物的两面：啤酒与面包' },
     { from: 'gunpowder', to: 'silk', label: '火药西行：丝路与蒙古西征' },
-    { from: 'chess', to: 'silk', label: '恰图兰卡沿丝路西行' },
+    { from: 'chess', to: 'silk', label: '恰图兰卡沿丝路西行', hover: true },
     { from: 'compass', to: 'spice', label: '磁针引路：大航海与香料之路' },
     { from: 'potato', to: 'inca', label: '作物起源：马铃薯离开高原' },
     { from: 'banknote', to: 'amsterdam', label: '汇兑银行与纸币' },
@@ -91,7 +94,7 @@
     { from: 'compass', to: 'zhenghe', label: '针路与牵星：宝船出海' },
     { from: 'horse', to: 'silk', label: '天马入关：草原路丝路' },
     { from: 'horse', to: 'gunpowder', label: '骑兵与火药西行' },
-    { from: 'wine', to: 'rome', label: '酒与油：同一套双耳瓶骨架' },
+    { from: 'wine', to: 'rome', label: '酒与油：同一套双耳瓶骨架', hover: true },
     { from: 'wine', to: 'sugar', label: '殖民作物：酒、糖与种植园劳动' }
   ];
 
@@ -250,11 +253,15 @@
         ]
       });
     }
-    // 线路标签（11px，anchor=middle）：沿曲线 5 个位置 × 4 档垂直偏移 + 2 个水平逃逸位；中点上方优先
+    // 线路标签（11px，anchor=middle）：沿曲线 5 个位置 × 4 档垂直偏移 + 2 个水平逃逸位；中点上方优先。
+    // r5 减密：标 hover:true 的线路（中部最密的 3 条）不渲染常驻标签、不参与占位，
+    // 改为悬停显示（图例仍列全部线路，信息不丢失；路径 <title> 兜底）。
     var routeItems = [];
+    var hoverRoutes = [];
     for (var r = 0; r < routes.length; r++) {
       var a = node(routes[r].from), b = node(routes[r].to);
       if (!a || !b) continue;
+      if (routes[r].hover) { hoverRoutes.push({ a: a, b: b, label: routes[r].label }); continue; }
       var lw = textW(routes[r].label, 11, false);
       var cands = [];
       var tsL = [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8];
@@ -277,6 +284,16 @@
       var ri = routeItems[r3];
       h += '<path class="atlas-route" d="' + curve(ri.a, ri.b) + '"><title>' + esc(ri.label) + '</title></path>';
       h += '<text class="atlas-route-label" x="' + (ri.pos.x + ri.w / 2) + '" y="' + (ri.pos.y + 10) + '" text-anchor="middle">' + esc(ri.label) + '</text>';
+    }
+    // 悬停线路：虚线 + 加宽透明命中区（易悬停）+ 悬停才显示的标签（曲线中点上方）
+    for (var r4 = 0; r4 < hoverRoutes.length; r4++) {
+      var hr = hoverRoutes[r4];
+      var pm4 = curvePoint(hr.a, hr.b, 0.5);
+      h += '<g class="atlas-route-hover">';
+      h += '<path class="atlas-route" d="' + curve(hr.a, hr.b) + '"><title>' + esc(hr.label) + '</title></path>';
+      h += '<path class="atlas-route-hit" d="' + curve(hr.a, hr.b) + '"><title>' + esc(hr.label) + '</title></path>';
+      h += '<text class="atlas-route-label is-hover" x="' + pm4.x + '" y="' + (pm4.y - 8) + '" text-anchor="middle">' + esc(hr.label) + '</text>';
+      h += '</g>';
     }
     var nodeLabelPos = {};
     for (var ni = 0; ni < nodeItems.length; ni++) nodeLabelPos[nodeItems[ni].id] = { x: nodeItems[ni].pos.x, y: nodeItems[ni].pos.y + 13 };

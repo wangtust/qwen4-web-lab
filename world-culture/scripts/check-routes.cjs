@@ -63,8 +63,12 @@ ok('wine 5 节 / 6 事件 / 4 人物 / 4 测验 / 11 来源',
   wine && wine.sections.length === 5 && wine.events.length === 6 && wine.people.length === 4 && wine.quiz.length === 4 && wine.sources.length === 11,
   wine && [wine.sections.length, wine.events.length, wine.people.length, wine.quiz.length, wine.sources.length].join('/'));
 ok('wine 来源全 https', wine && wine.sources.every(s => s.url.startsWith('https://')));
-ok('wine 配图 4 张且文件存在', wine.images.length === 4 && wine.images.every(p => fs.existsSync(path.join(ROOT, p.src))), wine.images.map(p => p.src).join(','));
+ok('wine 配图 6 张且文件存在（r5 增 2 场景示意）', wine.images.length === 6 && wine.images.every(p => fs.existsSync(path.join(ROOT, p.src))), wine.images.map(p => p.src).join(','));
 ok('related 互参：wine↔beer/sugar', (wine.related || []).includes('beer') && (wine.related || []).includes('sugar'));
+// r5：beer 章场景示意插画在位
+const beer = w.STORIES.find(s => s.id === 'beer');
+ok('beer 配图 4 张且文件存在（r5 增 1 场景示意）', beer && beer.images.length === 4 && beer.images.every(p => fs.existsSync(path.join(ROOT, p.src))), beer && beer.images.map(p => p.src).join(','));
+ok('beer r5 新图 e25-3 在位', beer && beer.images.some(p => (p.src || '').includes('e25-3.webp')));
 
 // 2. 路由：home
 w.location.hash = '#home'; w.eval('render()');
@@ -85,7 +89,13 @@ const readW = w.document.querySelector('#app').innerHTML;
 includes(readW, '陶片山：一座用碎瓶堆出来的账本', 'read/wine 节标题');
 includes(readW, '根瘤蚜、瓶中与「星星」：辨伪三则', 'read/wine 末节');
 includes(readW, 'e36-0.webp', 'read/wine 配图');
+includes(readW, 'e36-4.webp', 'read/wine r5 场景示意一');
+includes(readW, 'e36-5.webp', 'read/wine r5 场景示意二');
 includes(readW, '测验', 'read/wine 测验');
+w.location.hash = '#read/beer'; w.eval('render()');
+const readB = w.document.querySelector('#app').innerHTML;
+includes(readB, 'e25-3.webp', 'read/beer r5 场景示意');
+includes(readB, '英戈尔施塔特的纯净法', 'read/beer 节标题');
 // 3b. 路由：read/festivals（r4 新增两节在位）
 w.location.hash = '#read/festivals'; w.eval('render()');
 const readF = w.document.querySelector('#app').innerHTML;

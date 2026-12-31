@@ -23,6 +23,9 @@
        - 夜间模式对比度：按 WCAG 2.1 计算正文/辅助文字与底色对比度并断言阈值；
      · 第 4 轮：festivals 章新增两节（火堆之夜/日的移转与月满）与计数在位
        断言（7 节/19 来源/5 测验）；测试端口可用 REG_PORT 环境变量覆盖（默认 8173）；
+      · 第 5 轮：wine/beer 章新增「场景示意」开放许可插画（e36-4/e36-5/e25-3）
+        在位与加载断言；atlas 中部 3 条最密线路标签悬停化（无常驻标签/默认隐藏/
+        悬停显示/图例仍列 40 条），重叠守护阈值 14→8（r5 减密后实测 5）；
      · 截图按项目惯例存 docs/screenshots/（desktop-/mobile-/night- 前缀）。
    自带 HTTP 服务（端口默认 8173，可用 REG_PORT 覆盖），结束时确保关闭服务与浏览器、无残留进程。
    ========================================================================== */
@@ -253,10 +256,39 @@ function parseRgb(s) {
     const wsec = await dpage.locator(".reader-section").count();
     ok("wine 章 5 节", wsec === 5, "got " + wsec);
     const wfigs = await dpage.locator(".reader-cover, .reader-figure").count();
-    ok("wine 配图 4 幅（1 封面 + 3 配图）", wfigs === 4, "got " + wfigs);
+    ok("wine 配图 6 幅（1 封面 + 5 配图，r5 增 2 场景示意）", wfigs === 6, "got " + wfigs);
     ok("wine 末节标题在位", (await dpage.locator("body").textContent()).includes("根瘤蚜、瓶中与「星星」：辨伪三则"));
     const wsrc = await dpage.locator(".reader-source").count();
     ok("wine 参考资料 11 条", wsrc === 11, "got " + wsrc);
+    /* r5 新增场景示意插画：在位 + 懒加载触发后真实加载 */
+    const wsrcs = await dpage.evaluate(() => Array.from(document.querySelectorAll(".reader-cover img, .reader-figure img")).map(i => i.getAttribute("src")));
+    ok("e36-4/e36-5 两图在位", ["e36-4.webp", "e36-5.webp"].every(s => wsrcs.some(x => (x || "").includes(s))), wsrcs.join(","));
+    await dpage.evaluate(async () => {
+      for (const i of Array.from(document.querySelectorAll(".reader-figure img")).filter(i => /e36-[45]/.test(i.src || ""))) {
+        i.scrollIntoView(); await new Promise(r => setTimeout(r, 120));
+      }
+    });
+    await dpage.waitForTimeout(400);
+    ok("e36-4/e36-5 加载成功", await dpage.evaluate(() =>
+      Array.from(document.querySelectorAll(".reader-figure img")).filter(i => /e36-[45]/.test(i.src || "")).length === 2 &&
+      Array.from(document.querySelectorAll(".reader-figure img")).filter(i => /e36-[45]/.test(i.src || "")).every(i => i.complete && i.naturalWidth > 0)));
+
+    /* ---------- 桌面：read/beer 内容（r5 新增场景示意插画） ---------- */
+    console.log("read/beer 内容:");
+    await gotoRoute(dpage, "#read/beer");
+    const bfigs = await dpage.locator(".reader-cover, .reader-figure").count();
+    ok("beer 配图 4 幅（1 封面 + 3 配图，r5 增 1 场景示意）", bfigs === 4, "got " + bfigs);
+    const bsrcs = await dpage.evaluate(() => Array.from(document.querySelectorAll(".reader-cover img, .reader-figure img")).map(i => i.getAttribute("src")));
+    ok("e25-3 在位", bsrcs.some(x => (x || "").includes("e25-3.webp")), bsrcs.join(","));
+    await dpage.evaluate(async () => {
+      for (const i of Array.from(document.querySelectorAll(".reader-figure img")).filter(i => /e25-3/.test(i.src || ""))) {
+        i.scrollIntoView(); await new Promise(r => setTimeout(r, 120));
+      }
+    });
+    await dpage.waitForTimeout(400);
+    ok("e25-3 加载成功", await dpage.evaluate(() =>
+      Array.from(document.querySelectorAll(".reader-figure img")).filter(i => /e25-3/.test(i.src || "")).length === 1 &&
+      Array.from(document.querySelectorAll(".reader-figure img")).filter(i => /e25-3/.test(i.src || "")).every(i => i.complete && i.naturalWidth > 0)));
 
     /* ---------- 桌面：read/festivals 内容（第 4 轮新增节在位） ---------- */
     console.log("read/festivals 内容:");
@@ -286,7 +318,9 @@ function parseRgb(s) {
      * 示意图标签密度高，绝对零重叠不现实；断言改为三条有意义准则：
      *  ① 节点标签互不重叠（锚点清晰）；
      *  ② 第 2 轮新节点「长安·大都」及其两条线路标签不与任何元素重叠；
-     *  ③ 全图重叠对总数 ≤ 阈值（防回归守护，基线见报告）。 */
+     *  ③ 全图重叠对总数 ≤ 阈值（防回归守护）。r5 中部 3 条最密线路标签悬停化后
+     *    实测 5 对（r4 基线 11），阈值 14→8。悬停标签 display:none，getBBox 零尺寸、
+     *    不参与碰撞检测（视觉上不存在的标签不计入）。 */
     const ov = await dpage.evaluate(() => {
       const svg = document.querySelector(".atlas-wrap svg");
       if (!svg) return { total: -1, nodeNode: -1, involvesNew: -1, samples: ["SVG 缺失"] };
@@ -317,7 +351,42 @@ function parseRgb(s) {
     });
     ok("atlas 节点标签互不重叠", ov.nodeNode === 0, "nodeNode=" + ov.nodeNode + "：" + ov.samples.slice(0, 6).join("；"));
     ok("atlas 新节点「长安·大都」及天马入关/骑兵与火药西行标签零重叠", ov.involvesNew === 0, "involvesNew=" + ov.involvesNew + "：" + (ov.newPairs || []).join("；"));
-    ok("atlas 全图重叠对 ≤14（防回归守护）", ov.total >= 0 && ov.total <= 14, "total=" + ov.total + "：" + ov.samples.slice(0, 8).join("；"));
+    ok("atlas 全图重叠对 ≤8（防回归守护，r5 减密后实测 5）", ov.total >= 0 && ov.total <= 8, "total=" + ov.total + "：" + ov.samples.slice(0, 8).join("；"));
+    /* r5 减密：中部 3 条最密线路（机制棉布反哺印度/恰图兰卡沿丝路西行/酒与油）
+     * 无常驻标签、悬停显示；图例仍列全部线路（信息不丢失） */
+    ok("atlas 悬停线路 3 组（无常驻标签）", (await dpage.locator(".atlas-route-hover").count()) === 3 &&
+      (await dpage.locator(".atlas-route-hover .atlas-route-label").count()) === 3, "got " + (await dpage.locator(".atlas-route-hover").count()));
+    ok("atlas 悬停标签默认隐藏", await dpage.evaluate(() =>
+      Array.from(document.querySelectorAll(".atlas-route-label.is-hover")).every(t => getComputedStyle(t).display === "none")));
+    /* 命中点须避开节点/标签（节点绘制在线路之上会遮罩命中区）：
+     * 沿命中路径采样，取 elementFromPoint 落在命中区内的第一个点。
+     * 注意：hash 导航为同文档跳转、保留滚动位置，先回顶再取视口坐标。 */
+    await dpage.evaluate(() => window.scrollTo(0, 0));
+    await dpage.waitForTimeout(120);
+    const hitScan = await dpage.evaluate(() => {
+      const p = document.querySelector(".atlas-route-hit");
+      if (!p) return { pt: null, tried: ["no-hit-path"] };
+      const g = p.closest(".atlas-route-hover");
+      const m = p.getScreenCTM();
+      const L = p.getTotalLength();
+      const tried = [];
+      for (const t of [0.5, 0.35, 0.65, 0.25, 0.75, 0.15, 0.85]) {
+        const q = p.getPointAtLength(L * t);
+        const sx = m.a * q.x + m.c * q.y + m.e, sy = m.b * q.x + m.d * q.y + m.f;
+        const el = document.elementFromPoint(sx, sy);
+        const who = el ? ((el.getAttribute && el.getAttribute("class")) || el.tagName) : "none";
+        tried.push(t + ":" + who);
+        if (el && (el === p || g.contains(el))) return { pt: { x: sx, y: sy }, tried };
+      }
+      return { pt: null, tried };
+    });
+    ok("atlas 命中路径存在无遮罩采样点", !!hitScan.pt, hitScan.tried.join(" | "));
+    const hitPt = hitScan.pt;
+    if (hitPt) await dpage.mouse.move(hitPt.x, hitPt.y);
+    await dpage.waitForTimeout(150);
+    ok("atlas 悬停线路标签悬停显示", await dpage.locator(".atlas-route-hover").first().locator(".atlas-route-label.is-hover").evaluate(t => getComputedStyle(t).display !== "none"));
+    await dpage.mouse.move(2, 2);
+    ok("atlas 图例仍列全部 40 条线路", (await dpage.locator(".atlas-legend li").count()) === 40, "got " + (await dpage.locator(".atlas-legend li").count()));
     await dpage.screenshot({ path: path.join(SHOT_DIR, "desktop-atlas.png") });
     /* 节点点击跳转（点节点圆点，避免 g 包围盒中心落在空白处） */
     await dpage.locator(".atlas-node", { hasText: "长安·大都" }).locator("circle").first().click();
