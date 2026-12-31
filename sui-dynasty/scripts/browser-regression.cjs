@@ -25,6 +25,10 @@
        （旧误「绿丛间」）、economy 户口两数并存按语（维基「各郡分计数之和」9,073,926
        与《隋书·地理志》直载 8,907,546）、military《隋书·倭国传》点校本读法「多利思比孤」
        （旧刻作「北」，据《北史》《通典》《通鉴》乙正）；
+      · 第 6 轮新增（引文抽查径正守卫）：military/timeline 征辽馈运从《隋书》「其馈运者倍之」口径
+        （旧「民夫二百万」沿维基「隋炀帝」条）、canal 梁思成赵州桥评语署《赵县大石桥即安济桥》
+        1934年（旧署「1933年调查语」）、fall《贞观政要》两引语误署径正（「偏信虞世基」
+        「隋氏以富强而丧败」皆魏徵语，非太宗语）、sources 五书合称「五代史」＋四书名重复错文径正；
      · 截图按项目惯例存 docs/screenshots/（sui-d-*.png / sui-m-*.png），
        登记见 docs/TESTING.md「截图位置」节。
    硬超时保险：任何异常都确保服务与浏览器退出，无残留进程。
@@ -172,6 +176,9 @@ async function waitForServer(timeoutMs) {
       await page.waitForTimeout(120);
       ok("恢复「全部」→ 37 条", (await visCount()) === 37);
       ok("585 年条为「长孙平」（第 2 轮纠错在位）", (await page.locator("body").textContent()).includes("长孙平"));
+      /* 第 6 轮新增：年表 612 条征辽馈运口径与 military 页同步径正（跨页一致） */
+      const tlTxt = await page.locator("body").textContent();
+      ok("timeline 612 条征辽馈运「二百二十六万余」与 military 一致（第 6 轮）", tlTxt.includes("二百二十六万余") && !tlTxt.includes("民夫二百万"));
       ok("桌面年表页无横向溢出", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
       await shot(page, "sui-d-timeline.png");
       await ctx.close();
@@ -288,6 +295,10 @@ async function waitForServer(timeoutMs) {
       await page.click('button[data-overlay="later"]');
       await page.waitForTimeout(150);
       ok("再点 → 恢复隐藏", await page.locator('#canalMap [data-layer="later"]').evaluate(el => getComputedStyle(el).display === "none"));
+      /* 第 6 轮新增：梁思成赵州桥评语署注径正守卫（原「1933年调查语」混调查年与刊布年，今从《赵县大石桥即安济桥》1934年） */
+      const canalTxt = await page.locator("body").textContent();
+      ok("canal 梁思成评语署《赵县大石桥即安济桥》1934年（第 6 轮）", canalTxt.includes("《赵县大石桥即安济桥》1934年语"));
+      ok("canal 已无「梁思成1933年调查语」旧署（第 6 轮径正）", !canalTxt.includes("梁思成1933年调查语"));
       ok("桌面运河页无横向溢出", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
       await shot(page, "sui-d-canal.png");
       await ctx.close();
@@ -303,6 +314,9 @@ async function waitForServer(timeoutMs) {
       const milTxt = await page.locator("body").textContent();
       ok("《隋书·倭国传》「多利思比孤」点校本读法在位（第 5 轮）", milTxt.includes("多利思比孤"));
       ok("military 页已无「多利思北孤」旧刻误读（第 5 轮径正）", !milTxt.includes("多利思北孤"));
+      /* 第 6 轮新增：征辽馈运口径径正守卫（原「民夫二百万」沿维基「隋炀帝」条口径，今从《隋书》卷四「其馈运者倍之」） */
+      ok("military 征辽馈运「二百二十六万余」从《隋书》原书口径（第 6 轮）", milTxt.includes("二百二十六万余"));
+      ok("military 已无「另发民夫二百万运粮」旧口径（第 6 轮径正）", !milTxt.includes("另发民夫二百万运粮"));
       ok("桌面四征页无横向溢出", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
       await shot(page, "sui-d-military.png");
       await page.goto(BASE + "/pages/culture.html", { waitUntil: "load" });
@@ -312,6 +326,10 @@ async function waitForServer(timeoutMs) {
       await page.goto(BASE + "/pages/sources.html", { waitUntil: "load" });
       ok("典籍页含考古发现锚点 #archaeology", await page.locator("#archaeology").count() === 1);
       ok("含嘉仓卡片「粮窑即仓窖」核校按语在位（第 2 轮）", (await page.locator("body").textContent()).includes("粮窑"));
+      /* 第 6 轮新增：sources 史籍节重复错文径正守卫（四书名重复已删）＋五书合称「五代史」（非「八书」） */
+      const srcTxt = await page.locator("body").textContent();
+      ok("sources 五书合称「五代史」在位（第 6 轮）", srcTxt.includes("世称「五代史」"));
+      ok("sources 已无四书名重复错文（第 6 轮径正）", !srcTxt.includes("《周书》与《梁书》"));
       ok("桌面典籍页无横向溢出", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
       await shot(page, "sui-d-sources.png");
       await ctx.close();
@@ -374,6 +392,12 @@ async function waitForServer(timeoutMs) {
         await page.locator("#chengweiSvg").screenshot({ path: path.join(SHOT_DIR, "sui-d-chengwei-flow.png") });
       }
       ok("苏威「皆化为盗」引文在位（第 2 轮）", (await page.locator("body").textContent()).includes("岂非其人皆化为盗乎"));
+      /* 第 6 轮新增：《贞观政要》两引语误署径正守卫（「偏信虞世基」「隋氏以富强而丧败」皆魏徵语，非太宗语） */
+      const fallTxt = await page.locator("body").textContent();
+      ok("fall「偏信虞世基」归魏徵答问（第 6 轮径正）", fallTxt.includes("魏徵亦论炀帝之蔽"));
+      ok("fall 已无「又论炀帝之蔽，在」旧误署（第 6 轮径正）", !fallTxt.includes("又论炀帝之蔽，在"));
+      ok("fall「隋氏以富强而丧败」归魏徵上疏（第 6 轮径正）", fallTxt.includes("魏徵上疏亦总结道"));
+      ok("fall 已无「唐太宗亦总结道」旧误署（第 6 轮径正）", !fallTxt.includes("唐太宗亦总结道"));
       ok("桌面季世页无横向溢出", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
       await shot(page, "sui-d-fall.png");
       await ctx.close();
