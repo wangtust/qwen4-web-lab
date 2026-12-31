@@ -51,6 +51,9 @@
 
 html { scroll-behavior: smooth; }
 
+/* 第 5 轮：锚点跳转避开 sticky 顶栏（全站 [id] 锚点通用，如年表→dongzhou#xishi/#chengpu） */
+[id] { scroll-margin-top: calc(var(--header-h) + 16px); }
+
 body {
   margin: 0;
   background-color: var(--bg);

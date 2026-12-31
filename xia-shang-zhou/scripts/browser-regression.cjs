@@ -13,16 +13,21 @@
    /tmp/opencode/lab-optimizer/pwtest/node_modules；浏览器用 ~/.cache/ms-playwright
    的 chromium headless shell。
 
-   覆盖（第 3 轮 60 项基线 + 第 4 轮新增）：
+   覆盖（第 3 轮 60 项基线 + 第 4、5 轮滚动维护）：
      · 桌面 1280×900 与移动 390×844 双视口遍历全部 9 页；
      · 断言控制台/页面错误 0、无横向溢出（scrollWidth−innerWidth ≤ 2px）；
      · dongzhou 第 3 轮新增节（#zhengxu/#xinian/#chain）内容与回链断言；
      · dongzhou 第 4 轮新增 #xishi 灭息互证节（r4）：简文关键语（「妻之」
        「以食入享」「明岁，起师伐息」「方城」）、分歧表 4 行、径正守卫
        （#xinian 摘要不得复现讹写「邲陵之盟」，须作「厉之会、邲之战」）、
-       小结与年表回链；
-     · timeline 52 条（r4 增「楚文王灭息」条，原 51）、页头静态芯片与实数
-       一致守卫（r4 新增）、计数芯片、「实物」筛选与 data-ev 实数一致、回链；
+       小结与年表回链；第 5 轮增「按断互校（子居）」守卫；
+     · dongzhou 第 5 轮新增 #chengpu 城濮互证节（r5）：简文关键语
+       （「晋文公立四年」「献楚俘馘」）、《左传》卡关键语（「退三舍」
+       「献楚俘于王」）、分歧表 4 行、#xinian/#xishi 双向回链、锚点
+       scroll-margin 守卫（r5 新增，配套 style.css 全站锚点偏移）；
+     · timeline 53 条（r4 增「楚文王灭息」条至 52，r5 增「城濮之战」条）、
+       页头静态芯片与实数一致守卫（r4 新增）、计数芯片、「实物」筛选与
+       data-ev 实数一致、回链（含 dongzhou#chengpu）；
      · exhibits #bronze/#oracle hash 直达（r3 修复的时序 bug 回归防线）、
        选项卡切换、兽面纹热点；
      · map 14 标记、默认二里头、点击切换、#yangtze 三卡片；
@@ -32,9 +37,10 @@
        .reveal 元素无需滚动即 opacity 1（JS 直接加 .in + CSS 兜底双保险）；
      · 截图存 screenshots/（desktop-dongzhou、mobile-*、interact-* 共 6 幅）。
    自带 HTTP 服务（默认 8110），结束时确保关闭服务与浏览器、无残留进程。
-   期望值说明：年表 52 条、地图 14 标记、小时间轴 8 条等断言的期望数均与
-   页面数据源（timeline.html 条目、map.html 标记组、dongzhou.html tl-item）
-   一一对应；内容增改时须同步改本脚本并在此登记。
+   期望值说明：年表 53 条、地图 14 标记、小时间轴 8 条、分歧表各 4 行等
+   断言的期望数均与页面数据源（timeline.html 条目、map.html 标记组、
+   dongzhou.html tl-item/table 行）一一对应；内容增改时须同步改本脚本
+   并在此登记。
    ========================================================================== */
 const path = require("path");
 const { spawn } = require("child_process");
@@ -178,19 +184,38 @@ function waitServer(timeoutMs) {
       await ctx.close();
     });
 
-    /* ---------- 桌面：timeline 52 条 + 筛选交互 + 回链 ---------- */
+    /* ---------- 桌面：第 5 轮新增内容（dongzhou #chengpu 城濮互证节） ---------- */
+    await section("dongzhou.html 第 5 轮新增内容（城濮互证）:", async () => {
+      const { ctx, page } = await newPage({ width: 1280, height: 900 });
+      await page.goto(BASE + "/pages/dongzhou.html", { waitUntil: "networkidle" });
+      ok("#chengpu 节存在", await page.locator("#chengpu").count() === 1);
+      const cTxt = await page.locator("#chengpu").textContent();
+      ok("《系年》简文卡含「晋文公立四年」与「献楚俘馘」", cTxt.includes("晋文公立四年") && cTxt.includes("献楚俘馘"));
+      ok("《左传》卡含「退三舍」与「献楚俘于王」", cTxt.includes("退三舍") && cTxt.includes("献楚俘于王"));
+      ok("分歧表 4 行", await page.locator("#chengpu table.data tbody tr").count() === 4, "got " + await page.locator("#chengpu table.data tbody tr").count());
+      ok("#xinian 节尾回链 #chengpu", await page.locator('#xinian a[href="#chengpu"]').count() === 1);
+      ok("#xishi 节尾回链 #chengpu", await page.locator('#xishi a[href="#chengpu"]').count() === 1);
+      const x2 = await page.locator("#xishi").textContent();
+      ok("灭息节含第 5 轮按断互校（子居）", x2.includes("子居") && x2.includes("按断互校"));
+      const smt = await page.evaluate(() => getComputedStyle(document.querySelector("#chengpu")).scrollMarginTop);
+      ok("锚点 scroll-margin 避开 sticky 顶栏（第 5 轮新增）", parseFloat(smt) >= 60, "scrollMarginTop=" + smt);
+      await ctx.close();
+    });
+
+    /* ---------- 桌面：timeline 53 条 + 筛选交互 + 回链 ---------- */
     await section("timeline.html 年表与筛选:", async () => {
       const { ctx, page } = await newPage({ width: 1280, height: 900 });
       await page.goto(BASE + "/pages/timeline.html", { waitUntil: "networkidle" });
       const total = await page.locator(".tl-item").count();
-      ok("年表共 52 条", total === 52, "got " + total);
+      ok("年表共 53 条", total === 53, "got " + total);
       const headChip = await page.locator(".page-meta .chip-static").first().textContent();
       const chipMatch = headChip.match(/共 (\d+) 条/);
       ok("页头静态芯片与实数一致（第 4 轮新增守卫）", chipMatch && Number(chipMatch[1]) === total, "chip=" + headChip + " actual=" + total);
-      ok("计数芯片显示 52/52", (await page.locator("#tl-count").textContent()).includes("52 / 52"), await page.locator("#tl-count").textContent());
+      ok("计数芯片显示 53/53", (await page.locator("#tl-count").textContent()).includes("53 / 53"), await page.locator("#tl-count").textContent());
       ok("含郑国祭祀遗址回链 dongzhou#zhengxu", await page.locator('a[href="dongzhou.html#zhengxu"]').count() === 1);
       ok("含清华简回链 dongzhou#xinian", await page.locator('a[href="dongzhou.html#xinian"]').count() === 1);
       ok("含灭息互证回链 dongzhou#xishi（第 4 轮新增）", await page.locator('a[href="dongzhou.html#xishi"]').count() === 1);
+      ok("含城濮互证回链 dongzhou#chengpu（第 5 轮新增）", await page.locator('a[href="dongzhou.html#chengpu"]').count() === 1);
       const expectShiwu = await page.evaluate(() =>
         Array.prototype.filter.call(document.querySelectorAll(".tl-item"), it =>
           (it.getAttribute("data-ev") || "").split(/\s+/).indexOf("shiwu") > -1).length);
@@ -198,11 +223,11 @@ function waitServer(timeoutMs) {
       await page.waitForTimeout(250);
       const visShiwu = await page.locator(".tl-item:not([hidden])").count();
       ok("筛选「实物」后条数与 data-ev 一致", visShiwu === expectShiwu, "vis=" + visShiwu + " expect=" + expectShiwu);
-      ok("筛选后计数芯片同步", (await page.locator("#tl-count").textContent()).includes(visShiwu + " / 52"), await page.locator("#tl-count").textContent());
+      ok("筛选后计数芯片同步", (await page.locator("#tl-count").textContent()).includes(visShiwu + " / 53"), await page.locator("#tl-count").textContent());
       await page.screenshot({ path: SHOTS + "/interact-timeline-filter.png", fullPage: false });
       await page.locator('.chip[data-ev="all"]').click();
       await page.waitForTimeout(200);
-      ok("切回「全部」恢复 52 条", await page.locator(".tl-item:not([hidden])").count() === 52);
+      ok("切回「全部」恢复 53 条", await page.locator(".tl-item:not([hidden])").count() === 53);
       await ctx.close();
     });
 
@@ -299,6 +324,9 @@ function waitServer(timeoutMs) {
       ok("灭息互证节移动端渲染（第 4 轮新增）", await page.locator("#xishi").count() === 1);
       const tBox = await page.locator("#xishi .table-scroll").boundingBox();
       ok("灭息分歧表滚动容器移动端不超宽（表格内滚、不撑破页面）", tBox && tBox.width <= 390, tBox ? "w=" + Math.round(tBox.width) : "no box");
+      ok("城濮互证节移动端渲染（第 5 轮新增）", await page.locator("#chengpu").count() === 1);
+      const tBox2 = await page.locator("#chengpu .table-scroll").boundingBox();
+      ok("城濮分歧表滚动容器移动端不超宽", tBox2 && tBox2.width <= 390, tBox2 ? "w=" + Math.round(tBox2.width) : "no box");
       const cardW = await page.evaluate(() => {
         const cards = document.querySelectorAll("#chain .tl-item .tl-card");
         let mx = 0;
