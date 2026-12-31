@@ -11,7 +11,9 @@
    覆盖（第 3 轮起，供后续轮次复跑；第 4 轮扩充，见 ★ 标记）：
      · 自启双实例（测毕自停）：无 token 8110 口（--interval 0.5 短采样）
        + 带 token 8111 口；PYTHONPATH=/tmp/opencode/pylibs 提供 psutil；
-     · HTTP 层：/api/stats 形状与本机事实（255 核、pernic 含 bond0/lo）、
+     · HTTP 层：/api/stats 形状与本机事实（255 核、pernic 含 bond0/lo，
+       pernic 含 errin/errout/dropin/dropout 累计计数——另起 psutil 子进程
+       独立核对网卡集合与计数器单调性）、
        ?nic= 过滤与同帧一致性、未知 nic 404（含中文参数
        状态行安全）、token 实例 401/200 全路径；
      · ★ API 返回全部分区：另起 python3 子进程用 psutil 独立计数/排序，
@@ -28,6 +30,12 @@
        时间戳前进、全部落在 5 分钟窗内、画布像素随时间变化；
      · 网卡下拉：选项数 = pernic+1，bond0/lo 切换后 KPI 与逐网卡口径
        一致（用页内 fmtBytes 交叉核对）、切回聚合恢复、每网卡历史积累；
+     · ★ 网卡明细表：行数 = pernic 网卡数、列数 7、行序 = 累计流量降序
+       （同帧 lastData 独立推导）、bond0 累计值与 fmtBytes 交叉、丢包/错误
+       单元格 = dropin+dropout / errin+errout 且 >0 时 warn 高亮（数量与
+       同帧推导一致）；route 拦截注入合成网卡验证 escHtml（标签名按字面
+       文本渲染、无 img 注入、onerror 未触发）与 warn 显示；移动 390px
+       卡片内横向滚动（overflow-x:auto）不撑破页面；
      · 255 核热力图：_heatGeom 实际布局自洽（不溢出不缺格）、像素覆盖、
        桌面/移动格子尺寸差异、390px 可读性（cw≥10 且 ch≥12）、
        setViewportSize 改宽后列数自适应（resize 重绘）；
@@ -198,6 +206,34 @@ function canvasProbeScript(color) {
       "psutil=" + (pyMounts ? pyMounts.length : "ERR") + " api=" + stats.disk.partitions.length);
     ok("★ API 分区顺序与 psutil 容量降序一致（" + (pyMounts || []).join(",") + "）",
       pyMounts !== null && JSON.stringify(pyMounts) === JSON.stringify(stats.disk.partitions.map(p => p.mount)));
+    /* ★ 网卡明细数据源核对:另起 python3 子进程独立读 pernic(不经被测 HTTP 层)。
+       累计计数器单调增——API 帧(statsA0)先于独立帧采集,故每网卡六项计数应 API ≤ 独立 */
+    const pyNic = spawnSync("python3", ["-c",
+      "import json, psutil\n" +
+      "out = {}\n" +
+      "for name, c in (psutil.net_io_counters(pernic=True) or {}).items():\n" +
+      "    out[name] = [c.bytes_recv, c.bytes_sent, c.errin, c.errout, c.dropin, c.dropout]\n" +
+      "print(json.dumps(out))"],
+      { encoding: "utf8", env: { ...process.env, PYTHONPATH: PYLIBS }, timeout: 15000 });
+    let pyNicMap = null;
+    try { pyNicMap = JSON.parse(pyNic.stdout); } catch (e) { /* 解析失败按失败断言处理 */ }
+    ok("★ pernic 条目形状完整（含 errin/errout/dropin/dropout,均为非负整数）",
+      stats.net.pernic.length > 0 && stats.net.pernic.every(p =>
+        typeof p.name === "string"
+        && typeof p.rx_bps === "number" && p.rx_bps >= 0
+        && typeof p.tx_bps === "number" && p.tx_bps >= 0
+        && ["rx_total", "tx_total", "errin", "errout", "dropin", "dropout"]
+          .every(k => Number.isInteger(p[k]) && p[k] >= 0)),
+      "n=" + stats.net.pernic.length);
+    ok("★ pernic 网卡集合 = psutil 独立读取（" + (pyNicMap ? Object.keys(pyNicMap).length : "ERR") + " 网卡）",
+      pyNicMap !== null && JSON.stringify([...nicNames].sort()) === JSON.stringify(Object.keys(pyNicMap).sort()),
+      "api=" + nicNames.length + " py=" + (pyNicMap ? Object.keys(pyNicMap).length : "ERR"));
+    ok("★ pernic 累计计数器单调（API 帧 ≤ 独立帧:rx/tx 字节与 err/drop 六项）",
+      pyNicMap !== null && stats.net.pernic.every(p => {
+        const q = pyNicMap[p.name];
+        return q && p.rx_total <= q[0] && p.tx_total <= q[1]
+          && p.errin <= q[2] && p.errout <= q[3] && p.dropin <= q[4] && p.dropout <= q[5];
+      }));
     ok("聚合口径帧 net.nic === null", stats.net.nic === null, String(stats.net.nic));
     ok("interval 参数透传（0.5）", stats.interval === 0.5, String(stats.interval));
 
@@ -446,6 +482,54 @@ function canvasProbeScript(color) {
     const netPix = await dpage.evaluate(canvasProbeScript({ sel: "#netChart" }));
     ok("网络带宽图渲染（有像素）", netPix && netPix.painted > 500, netPix ? "painted=" + netPix.painted : "无画布");
 
+    /* --- ★ 网卡明细表(同帧 lastData 交叉:行数/列数/顺序/数值/warn 高亮全部独立推导) --- */
+    const nicTableChk = await dpage.evaluate(() => {
+      const nics = lastData.net.pernic;
+      const rows = [...document.querySelectorAll("#nicTableWrap .nic-table tbody tr")];
+      const thN = document.querySelectorAll("#nicTableWrap .nic-table thead th").length;
+      const sorted = nics.slice().sort(
+        (a, b) => (b.rx_total + b.tx_total) - (a.rx_total + a.tx_total)
+          || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)
+      );
+      const fmt = window.fmtBytes || fmtBytes;
+      const orderOk = rows.length === nics.length
+        && rows.every((tr, i) => tr.children[0].textContent === sorted[i].name);
+      const bond0Row = rows.find(tr => tr.children[0].textContent === "bond0");
+      const bond0 = nics.find(x => x.name === "bond0");
+      const totOk = !!(bond0Row && bond0
+        && bond0Row.children[3].textContent === fmt(bond0.rx_total)
+        && bond0Row.children[4].textContent === fmt(bond0.tx_total));
+      const rateOk = rows.every((tr, i) =>
+        tr.children[1].textContent === fmt(sorted[i].rx_bps) + "/s"
+        && tr.children[2].textContent === fmt(sorted[i].tx_bps) + "/s");
+      const dropOk = rows.every((tr, i) => {
+        const x = sorted[i];
+        const drop = (x.dropin ?? 0) + (x.dropout ?? 0);
+        const err = (x.errin ?? 0) + (x.errout ?? 0);
+        return tr.children[5].textContent === String(drop)
+          && tr.children[5].classList.contains("warn") === (drop > 0)
+          && tr.children[6].textContent === String(err)
+          && tr.children[6].classList.contains("warn") === (err > 0);
+      });
+      const warnN = document.querySelectorAll("#nicTableWrap .nic-table td.warn").length;
+      const expectWarnN = nics.reduce((s, x) =>
+        s + ((x.dropin ?? 0) + (x.dropout ?? 0) > 0 ? 1 : 0)
+          + ((x.errin ?? 0) + (x.errout ?? 0) > 0 ? 1 : 0), 0);
+      return { rowN: rows.length, nicN: nics.length, thN, orderOk, totOk, rateOk, dropOk,
+        warnN, expectWarnN, firstName: rows[0] ? rows[0].children[0].textContent : null };
+    });
+    ok("★ 网卡明细表行数 = pernic 网卡数（" + nicTableChk.rowN + " = " + nicTableChk.nicN + "）",
+      nicTableChk.rowN === nicTableChk.nicN && nicTableChk.rowN > 0,
+      "rows=" + nicTableChk.rowN);
+    ok("★ 网卡明细表列数 = 7（网卡/收率/发率/累计收/累计发/丢包/错误）",
+      nicTableChk.thN === 7, "th=" + nicTableChk.thN);
+    ok("★ 表行序 = 同帧累计流量降序推导（首行 " + nicTableChk.firstName + "）",
+      nicTableChk.orderOk);
+    ok("★ bond0 行累计收/发 = fmtBytes(同帧 rx_total/tx_total)", nicTableChk.totOk);
+    ok("★ 全行速率与丢包/错误单元格 = 同帧独立推导（warn 高亮 " + nicTableChk.warnN + " = " + nicTableChk.expectWarnN + "）",
+      nicTableChk.rateOk && nicTableChk.dropOk && nicTableChk.warnN === nicTableChk.expectWarnN,
+      JSON.stringify({ rateOk: nicTableChk.rateOk, dropOk: nicTableChk.dropOk }));
+
     /* --- GPU 卡片（GPU 帧可能晚于服务就绪，轮询至 available） --- */
     let statsLive = await fetch(BASE_A + "/api/stats").then(r => r.json());
     for (let i = 0; i < 40 && !(statsLive.gpu && statsLive.gpu.available); i++) {
@@ -527,6 +611,66 @@ function canvasProbeScript(color) {
     ok("★ 收起后按钮恢复「展开全部(6)」", (await moreBtn.textContent()).includes("展开全部(6)"));
     await rctx.close();
 
+    /* ================= 阶段 2c:网卡明细表合成帧(escHtml + 丢包/错误显示) =================
+       真实网卡名由内核生成(字符集受限),注入路径无法用真实数据验证;沿用阶段 2b 的
+       route 拦截方案注入合成网卡:一条标签名(验证按字面文本渲染而非 DOM 元素)、
+       一条 errin/errout>0、一条 dropin/dropout>0(验证 warn 高亮)。累计流量排序:
+       synnic0=17000 > 标签名行=1500 > synnic1=10。 */
+    console.log("阶段 2c · 网卡明细表（合成网卡,escHtml 验证）:");
+    const XSS_NAME = '<img src=x onerror="window.__nicXss=1">';
+    const synNics = [
+      { name: XSS_NAME, rx_bps: 10, tx_bps: 5, rx_total: 1000, tx_total: 500, errin: 0, errout: 0, dropin: 0, dropout: 0 },
+      { name: "synnic0", rx_bps: 20, tx_bps: 10, rx_total: 9000, tx_total: 8000, errin: 1, errout: 2, dropin: 0, dropout: 0 },
+      { name: "synnic1", rx_bps: 0, tx_bps: 0, rx_total: 7, tx_total: 3, errin: 0, errout: 0, dropin: 40, dropout: 2 },
+    ];
+    const { ctx: nctx, page: npage } = await newPage({ width: 1280, height: 900 });
+    await npage.route(/\/api\/stats/, async (route) => {
+      const resp = await route.fetch();
+      const body = await resp.json();
+      body.net.pernic = synNics;
+      await route.fulfill({
+        status: resp.status(),
+        headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+        body: JSON.stringify(body),
+      });
+    });
+    await waitConnected(npage, BASE_A + "/");
+    await npage.waitForTimeout(300);
+    const synChk = await npage.evaluate((xss) => {
+      const rows = [...document.querySelectorAll("#nicTableWrap .nic-table tbody tr")];
+      const names = rows.map(tr => tr.children[0].textContent);
+      const byName = Object.fromEntries(rows.map(tr => [tr.children[0].textContent, tr]));
+      const syn0 = byName["synnic0"], syn1 = byName["synnic1"];
+      return {
+        rowN: rows.length,
+        xssLiteral: names.includes(xss),
+        imgN: document.querySelectorAll("#nicTableWrap img, #netNicSel img").length,
+        xssFired: window.__nicXss === 1,
+        syn0Err: syn0 ? syn0.children[6].textContent : null,
+        syn0Warn: syn0 ? syn0.children[6].classList.contains("warn") : null,
+        syn1Drop: syn1 ? syn1.children[5].textContent : null,
+        syn1Warn: syn1 ? syn1.children[5].classList.contains("warn") : null,
+        topName: rows[0] ? rows[0].children[0].textContent : null,
+        optN: document.querySelectorAll("#netNicSel option").length,
+      };
+    }, XSS_NAME);
+    ok("★ 合成网卡:明细表行数 = 3", synChk.rowN === 3, "got " + synChk.rowN);
+    ok("★ 合成网卡:标签名按字面文本渲染（escHtml 生效）", synChk.xssLiteral);
+    ok("★ 合成网卡:无 img 元素注入（明细表/下拉框）、onerror 未触发",
+      !synChk.xssFired && synChk.imgN === 0,
+      JSON.stringify({ fired: synChk.xssFired, imgs: synChk.imgN }));
+    ok("★ 合成网卡:synnic0 错误列 = errin+errout = 3 且 warn 高亮",
+      synChk.syn0Err === "3" && synChk.syn0Warn === true,
+      JSON.stringify({ err: synChk.syn0Err, warn: synChk.syn0Warn }));
+    ok("★ 合成网卡:synnic1 丢包列 = dropin+dropout = 42 且 warn 高亮",
+      synChk.syn1Drop === "42" && synChk.syn1Warn === true,
+      JSON.stringify({ drop: synChk.syn1Drop, warn: synChk.syn1Warn }));
+    ok("★ 合成网卡:按累计流量降序（首行 synnic0=17000）且下拉选项 = 合成 3 + 聚合",
+      synChk.topName === "synnic0" && synChk.optN === 4,
+      JSON.stringify({ top: synChk.topName, optN: synChk.optN }));
+    await npage.locator("#netCard").screenshot({ path: path.join(SHOT_DIR, "nic-table-desktop.png") });
+    await nctx.close();
+
     /* ================= 阶段 3：浏览器 · 移动 390×844 ================= */
     console.log("阶段 3 · 浏览器移动 390×844:");
     const { ctx: mctx, page: mpage } = await newPage({ width: 390, height: 844 });
@@ -565,6 +709,20 @@ function canvasProbeScript(color) {
     const chkM = await nicKpiCheck(mpage, "bond0");
     ok("移动切换 bond0 → KPI 与逐网卡口径一致", chkM && !chkM.err && chkM.rxOk && chkM.txOk && chkM.totOk, JSON.stringify(chkM));
     await mpage.locator("#netNicSel").selectOption("");
+    /* --- ★ 网卡明细表(移动):行数一致;窄屏在卡片内横向滚动,不撑破页面(全局溢出断言兜底) --- */
+    const nicTableM = await mpage.evaluate(() => {
+      const wrap = document.getElementById("nicTableWrap");
+      return {
+        rows: wrap.querySelectorAll(".nic-table tbody tr").length,
+        sw: wrap.scrollWidth, cw: wrap.clientWidth,
+        ovx: getComputedStyle(wrap).overflowX,
+      };
+    });
+    ok("★ 移动网卡明细表行数 = pernic 网卡数（" + nicTableM.rows + "）",
+      nicTableM.rows === nicNames.length, "rows=" + nicTableM.rows);
+    ok("★ 移动明细表卡片内横向滚动（overflow-x:auto 且内容宽于容器）",
+      nicTableM.ovx === "auto" && nicTableM.sw > nicTableM.cw,
+      JSON.stringify(nicTableM));
     const cardM = await mpage.locator(".gpu-item").count();
     ok("移动 GPU 卡片与 API 一致（" + cardM + "）", cardM === devN);
     await mpage.waitForFunction(

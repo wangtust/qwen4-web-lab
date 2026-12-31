@@ -187,6 +187,40 @@ main {
 }
 .nic-sel:focus { outline: 1px solid var(--accent); }
 
+/* 网卡明细表:轨道/卡片钉死 min-width:0——nowrap 表格的 min-content 不得
+   沿 grid 1fr 轨道传播(r4 进程榜同款教训);窄屏列放不下时在卡片内横向滚动 */
+#netCard { min-width: 0; }
+.nic-table-wrap { overflow-x: auto; min-width: 0; }
+.nic-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.nic-table th {
+  color: var(--muted);
+  font-weight: 500;
+  text-align: right;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--border);
+}
+.nic-table th:first-child { text-align: left; }
+.nic-table td {
+  padding: 4px 8px;
+  text-align: right;
+  border-bottom: 1px dashed rgba(34, 48, 82, 0.5);
+  font-variant-numeric: tabular-nums;
+}
+.nic-table tr:last-child td { border-bottom: none; }
+.nic-table td.nic-name {
+  text-align: left;
+  color: var(--muted);
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nic-table td.warn { color: var(--warn); font-weight: 600; }
+
 /* ---------- GPU ---------- */
 .gpu-count { font-size: 12px; color: var(--muted); font-weight: 400; margin-left: 6px; }
 .gpu-error {

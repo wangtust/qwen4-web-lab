@@ -35,6 +35,7 @@ let partsExpanded = false;       // 磁盘分区「展开全部」状态(默认�
 const PARTS_DEFAULT = 4;         // 默认展示的分区数;API 返回全部,前端默认截取前 4
 let nicKey = "";                 // 网卡集合的指纹,变化时才重建下拉框
 let nicSel = "";                 // 当前选中的网卡,"" = 聚合
+let nicTableKey = "";            // 网卡明细表的指纹(排序后网卡名集合),变化才重建 DOM
 const procKeys = { cpu: "", mem: "" };  // 进程榜单指纹(pid 集合变化才重建 DOM)
 let lastData = null;
 
@@ -279,11 +280,68 @@ function renderNicOptions(nics) {
   if (key === nicKey) return;   // 集合未变就不动下拉框,避免打断用户选择
   nicKey = key;
   const sel = $("netNicSel");
+  // 网卡名来自内核接口命名(字符集受限但非本进程可控),与明细表同纪律转义;
+  // value 属性经浏览器解析后还原为原名,selectOption/选中逻辑不受影响
   sel.innerHTML =
     `<option value="">全部网卡(聚合)</option>` +
-    nics.map((x) => `<option value="${x.name}">${x.name}</option>`).join("");
+    nics.map((x) => `<option value="${escHtml(x.name)}">${escHtml(x.name)}</option>`).join("");
   if (nicSel && !nics.some((x) => x.name === nicSel)) nicSel = "";  // 网卡消失时退回聚合
   sel.value = nicSel;
+}
+
+/* ---------------- 网卡明细表 ---------------- */
+
+/** 全部网卡一表:按累计流量(rx_total+tx_total)降序、同值按名字升序——活跃网卡在前。
+ *  丢包/错误为内核驱动累计计数(自网卡注册起,只增;驱动重载/网桥重建可能清零),
+ *  >0 时以 warn 色标出。网卡名虽来自内核(字符集受限),仍统一走 escHtml 转义。 */
+function renderNicTable(nics) {
+  const wrap = $("nicTableWrap");
+  if (!nics.length) {  // 服务刚启动、尚无网卡数据
+    if (nicTableKey !== "__empty__") {
+      nicTableKey = "__empty__";
+      wrap.innerHTML = `<div class="proc-empty">采集中…</div>`;
+    }
+    return;
+  }
+  const sorted = nics.slice().sort(
+    (a, b) => (b.rx_total + b.tx_total) - (a.rx_total + a.tx_total)
+      || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)
+  );
+  const key = sorted.map((x) => x.name).join(",");
+  if (key !== nicTableKey) {  // 网卡集合或顺序变化才重建 DOM;仅数值变化时原位更新
+    nicTableKey = key;
+    wrap.innerHTML =
+      `<table class="nic-table">
+        <thead><tr>
+          <th>网卡</th><th>接收速率</th><th>发送速率</th>
+          <th title="自网卡注册以来累计接收字节(驱动统计,只增;重载/重建可能清零)">累计接收</th>
+          <th title="自网卡注册以来累计发送字节(驱动统计,只增;重载/重建可能清零)">累计发送</th>
+          <th title="dropin + dropout:累计接收丢包">丢包</th>
+          <th title="errin + errout:累计收发错误">错误</th>
+        </tr></thead>
+        <tbody>${sorted.map((x, i) => `
+          <tr>
+            <td class="nic-name" title="${escHtml(x.name)}">${escHtml(x.name)}</td>
+            <td id="nicRx${i}">--</td><td id="nicTx${i}">--</td>
+            <td id="nicRxTot${i}">--</td><td id="nicTxTot${i}">--</td>
+            <td id="nicDrop${i}">--</td><td id="nicErr${i}">--</td>
+          </tr>`).join("")}
+        </tbody>
+      </table>`;
+  }
+  sorted.forEach((x, i) => {
+    $(`nicRx${i}`).textContent = fmtBytes(x.rx_bps) + "/s";
+    $(`nicTx${i}`).textContent = fmtBytes(x.tx_bps) + "/s";
+    $(`nicRxTot${i}`).textContent = fmtBytes(x.rx_total);
+    $(`nicTxTot${i}`).textContent = fmtBytes(x.tx_total);
+    const drop = (x.dropin ?? 0) + (x.dropout ?? 0);
+    const err = (x.errin ?? 0) + (x.errout ?? 0);
+    const dEl = $(`nicDrop${i}`), eEl = $(`nicErr${i}`);
+    dEl.textContent = String(drop);
+    eEl.textContent = String(err);
+    dEl.classList.toggle("warn", drop > 0);
+    eEl.classList.toggle("warn", err > 0);
+  });
 }
 
 /* ---------------- 进程榜单 ---------------- */
@@ -477,6 +535,7 @@ function refresh() {
   if (data.net) {
     const nics = data.net.pernic || [];
     renderNicOptions(nics);
+    renderNicTable(nics);  // 明细表恒显全部网卡,与下拉选择无关
     const nic = nics.find((x) => x.name === nicSel);
     const nh = nic ? history.netPer[nic.name] : null;
     $("netRx").textContent = fmtBytes(nic ? nic.rx_bps : data.net.rx_bps) + "/s";

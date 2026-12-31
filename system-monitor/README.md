@@ -8,7 +8,7 @@
   自适应,窄屏加高画布保证 255 核可读性)
 - **内存**:占用率环形图、已用/总量、Swap、历史曲线
 - **磁盘**:各分区容量与占用条形图、根分区 KPI、系统级读/写吞吐曲线(仅统计物理整盘,避免分区/LVM 重复计数);API 返回**全部**分区,页面默认只渲染前 4 个,超过 4 个时出现「展开全部/收起」按钮
-- **网络**:上行/下行实时速率曲线(自动量程)、累计收发流量;支持按网卡明细切换(下拉框,默认为聚合口径)
+- **网络**:上行/下行实时速率曲线(自动量程)、累计收发流量;支持按网卡下拉切换(默认为聚合口径);**网卡明细表**(全部网卡一表,按累计流量降序,含每网卡累计收发与丢包/错误计数——`dropin+dropout` / `errin+errout`,>0 警示色高亮,窄屏在卡片内横向滚动)
 - **GPU**:通过 `rocm-smi` 采集,每卡显示利用率、显存、温度、功耗,附多卡利用率历史曲线
 - **进程**:进程总数 + Top CPU / Top Memory 两榜(各前 8);每进程 CPU 为相对单核口径(可超 100%,与 top 的 Irix 模式同义),内存为 RSS(含共享页);独立线程每 5 秒采样(全量迭代数千进程约 150ms,不占用主采样线程)
 - 自动刷新(间隔跟随 `--interval`,默认 2 秒);历史曲线保留最近 **5 分钟**(按时间窗口裁剪,与采样间隔无关)
@@ -107,7 +107,7 @@ system-monitor/
 │   ├── style.css      # 深色主题样式
 │   └── app.js         # 轮询 + Canvas 图表
 ├── scripts/
-│   └── browser-regression.cjs  # 浏览器级回归(114 断言,运行方式见脚本头注释)
+│   └── browser-regression.cjs  # 浏览器级回归(130 断言,运行方式见脚本头注释)
 ├── research/shots/    # 回归截图存档
 ├── Dockerfile         # 最小镜像示例(未在本机验证,见「在 Docker / 容器中运行」)
 └── README.md
@@ -130,7 +130,8 @@ system-monitor/
     ], "read_bps": 0.0, "write_bps": 0.0},
   "net": {"rx_bps": 0.0, "tx_bps": 0.0, "rx_total": 0, "tx_total": 0,
     "pernic": [
-      {"name": "eth0", "rx_bps": 0.0, "tx_bps": 0.0, "rx_total": 0, "tx_total": 0}
+      {"name": "eth0", "rx_bps": 0.0, "tx_bps": 0.0, "rx_total": 0, "tx_total": 0,
+       "errin": 0, "errout": 0, "dropin": 0, "dropout": 0}
     ]},
   "gpu": {"available": true, "error": null, "devices": [
     {"index": 0, "name": "K100_AI", "util": 39.2, "mem_percent": 98, "mem_used_mib": 64516,
@@ -145,6 +146,9 @@ system-monitor/
 说明:`read_bps` / `write_bps` / `rx_bps` / `tx_bps` 为相邻两次采样的差分速率(字节/秒),
 首帧及间隔过短时为 0;`interval` 供前端自适应轮询节奏。
 `pernic` 为按网卡明细(含 `lo`、`bond0` 等),差分与计数器重置守卫语义同上,前端可下拉切换。
+`errin` / `errout` / `dropin` / `dropout` 为内核驱动的累计错误/丢包计数(自网卡注册起,
+正常只增;驱动重载或虚拟网桥重建可能清零),前端「网卡明细表」按 `errin+errout`(错误)与
+`dropin+dropout`(丢包)两列展示,非零以警示色标出。
 `disk.partitions` 为**全部**分区(按容量降序;前端默认渲染前 4 个,多于 4 个时出「展开全部」按钮)。
 `processes` 为进程榜:`count` 为进程总数,`top_cpu` / `top_mem` 各前 8 条(各自降序,同值按 pid
 升序);`cpu` 为相对单核的百分比(可超 100%,与 top 的 Irix 模式同义),`rss` 为常驻内存字节数

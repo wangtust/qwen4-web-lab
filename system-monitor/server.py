@@ -354,7 +354,9 @@ def sample_io() -> dict:
     except Exception:
         pass
 
-    # 按网卡明细:差分方式与聚合同,计数器重置(负差值)按 0 处理
+    # 按网卡明细:差分方式与聚合同,计数器重置(负差值)按 0 处理。
+    # errin/errout/dropin/dropout 为内核驱动累计统计(自网卡注册起,只增;
+    # 驱动重载/虚拟网桥重建可能清零),供前端明细表展示丢包/错误信号。
     per_cur = {}
     try:
         per_cur = psutil.net_io_counters(pernic=True) or {}
@@ -375,6 +377,10 @@ def sample_io() -> dict:
             "tx_bps": tx_r,
             "rx_total": c.bytes_recv,
             "tx_total": c.bytes_sent,
+            "errin": c.errin,
+            "errout": c.errout,
+            "dropin": c.dropin,
+            "dropout": c.dropout,
         })
         _PREV_NET[name] = {"rx": c.bytes_recv, "tx": c.bytes_sent}
     for gone in set(_PREV_NET) - set(per_cur):  # 清理已消失网卡的记录
