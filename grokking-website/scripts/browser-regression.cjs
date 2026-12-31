@@ -9,11 +9,12 @@
    可选环境变量：PW_PORT（默认 8103）、PW_CORE（playwright-core 路径）、
    CHROME_PATH（浏览器二进制）。
 
-   覆盖（第 3 轮任务书；第 4 轮更新计数与深读页）：
+   覆盖（第 3 轮任务书；第 4 轮更新计数与 Thilak 深读页；第 5 轮更新计数与 Kumar 深读页）：
      · 桌面 1280×900 + 移动 390×844 双视口；
      · 页面：首页 index.html、论文索引 pages/papers.html、
        深读页（Notsawo 2306-13253 / ICLR2026 / Liu 2205-10343 /
-       Thilak 2206-04817 第 4 轮升级）+ GrokFast 2405-20233 补表 +
+       Thilak 2206-04817 第 4 轮升级 / Kumar 2310-06110 第 5 轮升级）+
+       GrokFast 2405-20233 补表 +
        徽章三态抽查（targeted 2402-15555、初稿 2302-03025）、
        术语表 glossary.html、图解页 figures.html（图解 1–7）；
      · 重点断言：KaTeX 实际渲染（.katex 出现、.katex-error 为 0、site-math 无
@@ -140,7 +141,7 @@ async function waitForServer(timeoutMs) {
         const tr = Array.from(document.querySelectorAll("tr")).find(r => r.textContent.includes("深读完成"));
         return tr ? tr.querySelector("td.num").textContent.trim() : null;
       });
-      ok("首页统计「深读完成」= 8", deepNum === "8", "got " + deepNum);
+      ok("首页统计「深读完成」= 9", deepNum === "9", "got " + deepNum);
       /* 搜索下拉 */
       await page.fill("#global-search", "grokfast");
       await page.waitForTimeout(600);
@@ -170,7 +171,7 @@ async function waitForServer(timeoutMs) {
         document.querySelectorAll("#paper-index tbody tr").forEach(tr => { c[tr.dataset.status] = (c[tr.dataset.status] || 0) + 1; });
         return c;
       });
-      ok("状态分布 deep=8 / targeted=2 / draft=45", st.deep === 8 && st.targeted === 2 && st.draft === 45 && !st.pending,
+      ok("状态分布 deep=9 / targeted=3 / draft=43", st.deep === 9 && st.targeted === 3 && st.draft === 43 && !st.pending,
         JSON.stringify(st));
       /* 专题 chip 筛选 */
       const chipV = await page.evaluate(() => {
@@ -192,10 +193,10 @@ async function waitForServer(timeoutMs) {
       /* 阅读状态 select 筛选 */
       await page.selectOption("#ix-status", "deep");
       await page.waitForTimeout(200);
-      ok("状态筛选「已深读」→ 8 行", (await visRows(page, "#paper-index tbody tr")) === 8);
+      ok("状态筛选「已深读」→ 9 行", (await visRows(page, "#paper-index tbody tr")) === 9);
       await page.selectOption("#ix-status", "targeted");
       await page.waitForTimeout(200);
-      ok("状态筛选「定点核对」→ 2 行", (await visRows(page, "#paper-index tbody tr")) === 2);
+      ok("状态筛选「定点核对」→ 3 行", (await visRows(page, "#paper-index tbody tr")) === 3);
       await page.selectOption("#ix-status", "");
       await page.waitForTimeout(200);
       /* 关键词筛选 */
@@ -267,13 +268,17 @@ async function waitForServer(timeoutMs) {
     }
 
     /* ---- 徽章三态抽查：targeted 与 draft（第 3 轮起 Liu 2205.10343 已升深读、
-           第 4 轮起 Thilak 2206-04817 已升深读，draft 样例改用 Chughtai 2302-03025） ---- */
+           第 4 轮起 Thilak 2206-04817 已升深读，第 5 轮起 Kumar 2310-06110 已升深读，
+           draft 样例仍为 Chughtai 2302-03025） ---- */
     console.log("徽章三态抽查:");
     {
       const { ctx, page } = await newPage({ width: 1280, height: 900 });
       await page.goto(BASE + "/pages/paper-2402-15555-deep-networks-always-grok-humayun2024.html", { waitUntil: "load" });
       await page.waitForTimeout(300);
       ok("Humayun 2402-15555 徽章「关键主张已定点核对」", (await page.locator(".badges").textContent()).includes("关键主张已定点核对"));
+      await page.goto(BASE + "/pages/paper-2407-12332-why-do-you-grok-mohamadi2024.html", { waitUntil: "load" });
+      await page.waitForTimeout(300);
+      ok("Mohamadi 2407-12332 徽章「关键主张已定点核对」（第 5 轮定点核对）", (await page.locator(".badges").textContent()).includes("关键主张已定点核对"));
       await page.goto(BASE + "/pages/paper-2302-03025-toy-model-universality-chughtai.html", { waitUntil: "load" });
       await page.waitForTimeout(300);
       ok("Chughtai 2302-03025（初稿）徽章「初稿」", (await page.locator(".badges").textContent()).includes("初稿"));
@@ -306,6 +311,25 @@ async function waitForServer(timeoutMs) {
       ok("Thilak 页无字面 **", !(await page.locator("body").textContent()).includes("**"));
       ok("桌面无横向溢出", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
       await shot(page, "desktop-paper-2206-04817.png");
+      await ctx.close();
+    }
+
+    /* ---- 第 5 轮深读升级页：Kumar 2310-06110（lazy→rich，含 site-math 块） ---- */
+    console.log("pages/paper-2310-06110（Kumar，深读）:");
+    {
+      const { ctx, page } = await newPage({ width: 1280, height: 900 });
+      await page.goto(BASE + "/pages/paper-2310-06110-lazy-to-rich-kumar2023.html", { waitUntil: "load" });
+      await page.waitForTimeout(700);
+      ok("Kumar 2310-06110 徽章「本站已深读」（第 5 轮升级）", (await page.locator(".badges").textContent()).includes("本站已深读"));
+      const k = await katexState(page);
+      ok("Kumar 页 site-math 块 = 1", k.blocks === 1, JSON.stringify(k));
+      ok("Kumar 页 KaTeX 实际渲染（.katex ≥ 10 且无 .katex-error）", k.katex >= 10 && k.katexError === 0, JSON.stringify(k));
+      ok("Kumar 页 site-math 无未渲染 $ 定界符", k.leftover === 0, JSON.stringify(k));
+      ok("Kumar 页原文定位表 25 行", (await page.locator(".locate tbody tr").count()) === 25,
+        "got " + await page.locator(".locate tbody tr").count());
+      ok("Kumar 页无字面 **", !(await page.locator("body").textContent()).includes("**"));
+      ok("Kumar 桌面无横向溢出", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
+      await shot(page, "desktop-paper-2310-06110.png");
       await ctx.close();
     }
 
@@ -411,7 +435,7 @@ async function waitForServer(timeoutMs) {
         ok("移动·索引 55 行仍可见", v === 55, "got " + v);
         await page.selectOption("#ix-status", "deep");
         await page.waitForTimeout(200);
-        ok("移动·索引 状态筛选可用（深读 8）", (await visRows(page, "#paper-index tbody tr")) === 8);
+        ok("移动·索引 状态筛选可用（深读 9）", (await visRows(page, "#paper-index tbody tr")) === 9);
       }
       if (mp.url.includes("2306-13253")) {
         const k = await katexState(page);

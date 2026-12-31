@@ -632,7 +632,7 @@
    "model": "theoretical",
    "difficulty": 3,
    "editor_note": "lazy→rich 转变理论：核区到时滞后的相变解释",
-   "reading_status": "pending",
+   "reading_status": "deep",
    "verified": "2026-12-24",
    "title": "Grokking as the Transition from Lazy to Rich Training Dynamics",
    "authors": [
@@ -1248,7 +1248,7 @@
    "model": "theory",
    "difficulty": 3,
    "editor_note": "核区→逃逸核区的严格理论：最大边际与特征学习",
-   "reading_status": "pending",
+   "reading_status": "targeted",
    "verified": "2026-12-24",
    "title": "Why Do You Grok? A Theoretical Analysis of Grokking Modular Addition",
    "authors": [

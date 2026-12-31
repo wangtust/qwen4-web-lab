@@ -672,47 +672,278 @@
  ],
  "2310-06110-lazy-to-rich-kumar2023": [
   {
-   "claim": "无 weight decay 的两层 MLP + vanilla GD 即 grok（反例）",
-   "where": "§2 贡献/§3",
+   "claim": "反例：两层 MLP+多项式回归、vanilla GD、零 wd 即 grok，且训练全程参数权重范数增长（wd/范数下降类理论失效）",
+   "where": "§1 贡献/§3",
    "evidence": "原文实验",
    "badge_class": "b-teal",
+   "page": 3
+  },
+  {
+   "claim": "lazy 操作性定义：输出 f 可移动很大而 ∇_w f 近似不变；rich=特征显著变化；lazy/kernel regime/linearized 三名 interchangeable",
+   "where": "§1 脚注 1",
+   "evidence": "原文定义",
+   "badge_class": "b-train",
    "page": 2
   },
   {
-   "claim": "标签重缩放 y→α⁻¹y 与输出重缩放都可诱导 lazy",
+   "claim": "诱导 lazy 的四条途径：大宽度/大初始权重/标签重缩放 y→α⁻¹y/输出重缩放 logits→α·logits；大初始权重≈线性化，解释 Liu/Varma 的范数关联",
+   "where": "§4.1",
+   "evidence": "理论分析",
+   "badge_class": "b-plum",
+   "page": 4
+  },
+  {
+   "claim": "玩具模型：委员会机器 f=(α/N)Σφ(wᵢ·x)、φ(h)=h+εh²/2、目标 y=½(β*·x)²、x~N(0,D⁻¹I)；readout 固定为 1（带 readout 机制相同）",
+   "where": "§5 Eq.3/脚注 2",
+   "evidence": "原文定义",
+   "badge_class": "b-train",
+   "page": 5
+  },
+  {
+   "claim": "充分统计量 w̄、M；f=αw̄·x+(αε/2)xᵀMx；NTK= x·x′+ε(x·x′)w̄·(x+x′)+ε²(x·x′)xᵀMx′；宽网络初始化 w̄=0、M=I",
+   "where": "§5 Eq.4–5",
+   "evidence": "理论证明",
+   "badge_class": "b-plum",
+   "page": 5
+  },
+  {
+   "claim": "样本复杂度分离：NTK 学 k 次多项式需 P~D^k（Bordelon/Canatar/Xiao），特征学习区仅需 P~D（Saad&Solla/Goldt/Arnaboldi/Berthier 等）→ 预测 D≪P≪D^k 中间区间出现 grokking",
    "where": "§5",
    "evidence": "理论证明",
    "badge_class": "b-plum",
    "page": 5
   },
   {
-   "claim": "vanilla GD 也 grok → 自适应优化器非必要",
-   "where": "§3/§6",
+   "claim": "初始 NTK 对角化：线性本征值 1/D、二次本征值 2ε²/D²；核回归 P≈D 学会径向部分、P≈D² 才学会完整目标——时间尺度分离",
+   "where": "附录 11.1 Eq.10–17",
+   "evidence": "理论证明",
+   "badge_class": "b-plum",
+   "page": 18
+  },
+  {
+   "claim": "损失分解三项：variance error（Tr M 尺度）/misalignment error（M 与 β*β*ᵀ 对齐）/linear-mode power（|w̄|²）；最优解 M=(1/(αε))β*β*ᵀ 且 w̄=0",
+   "where": "§5.3 Eq.6",
+   "evidence": "理论证明",
+   "badge_class": "b-plum",
+   "page": 7
+  },
+  {
+   "claim": "CKA=yᵀK₀y/(‖K₀‖_F‖y‖²) 为任意任务的对齐度量，与玩具模型的 ε 强相关；图中「NTK alignment」即 CKA",
+   "where": "§5/附录 11.2",
+   "evidence": "原文定义",
+   "badge_class": "b-train",
+   "page": 6
+  },
+  {
+   "claim": "α 扫描：大 α→训练/测试延迟连续变长且最终测试损失下降；α→∞ 趋于初始（错配）NTK 回归、最终性能差；小 α→grokking 消失",
+   "where": "§5.1/Fig.3(a)",
    "evidence": "原文实验",
    "badge_class": "b-teal",
-   "page": 3
+   "page": 6
+  },
+  {
+   "claim": "ε 扫描：小 ε→延迟更长且最终测试损失更低（坏初始特征被逼学出好特征）；大 ε→测试损失几乎立即下降",
+   "where": "§5.2/Fig.3(b)",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 6
+  },
+  {
+   "claim": "相图：grokking 强度（两曲线时间延迟）在「lazy+misaligned」角最大",
+   "where": "Fig.3(e)",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 7
+  },
+  {
+   "claim": "特征向量标签构造 grokking：j=1 立即泛化/j≈70 grok/j=100 固定数据量下不泛化；固定 j 增大 P 终可泛化，难度随 P 同增（P=j）则多大的 P 都学不会",
+   "where": "§6.1 Fig.5/附录 17 Fig.19",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 8
+  },
+  {
+   "claim": "MNIST 与单层 transformer（Nanda 设定，CE+AdamW）：仅调 α、不动初始权重范数，连续控制 grokking；transformer 上 α=0.15 时已消失",
+   "where": "Fig.6(a)/(b)",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 9
+  },
+  {
+   "claim": "student-teacher（Liu 的 5-100-100-5 tanh 任务）：调 α 可让诱导 grokking 既消失亦更显著",
+   "where": "附录 8.3.1/Fig.8",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 14
+  },
+  {
+   "claim": "Goldilocks 数据量：P=50 不泛化（线性模态功率高、比随机差）/P=120 grok/P=500 训练测试合拢",
+   "where": "附录 8.3.2/Fig.9",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 14
+  },
+  {
+   "claim": "对齐插值：把解析晚期待解少量混入初始权重（0%→95%），grokking 式测试损失上升即消失",
+   "where": "附录 8.3.3/Fig.10",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 15
+  },
+  {
+   "claim": "权重范数与 α 等价：相对参数移动与最终测试损失由 σ²α 共同控制；α~σ⁻² 近似保持特征学习——「权重范数本身不是基本的」",
+   "where": "附录 8.2/Fig.7",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 13
+  },
+  {
+   "claim": "Varma 三主张对照：两族电路≈lazy/rich 两区域（兼容）、记忆电路早期更强（兼容）、「泛化电路范数更低」（冲突——两任务上泛化解范数更高且无需 wd）",
+   "where": "附录 9",
+   "evidence": "理论分析",
+   "badge_class": "b-plum",
+   "page": 16
+  },
+  {
+   "claim": "线性化失效判据：难度≡yᵀK⁻¹y≫1；核极限近旁 |w−w₀|²~yᵀK⁻¹y；无限难任务上 lazy 学习不自洽",
+   "where": "附录 10 Eq.8–9",
+   "evidence": "理论证明",
+   "badge_class": "b-plum",
+   "page": 17
+  },
+  {
+   "claim": "wd 机制：wd 下 NTK 连续演化（O(κ)，Lewkowycz & Gur-Ari）；α=0.5/wd=1 大延迟→wd=5 消失→α=1.4/wd=5 恢复（wd 与懒惰度竞争）；据此预测 Liu 的泛化时间对 κ 线性、Nanda Fig.27 的 wd×10→延迟÷10",
+   "where": "附录 13/Fig.12",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 19
+  },
+  {
+   "claim": "lazy→rich 转变是延迟泛化的充分但非必要机制；自适应优化器（momentum/Adam）动态「仍不完全理解」",
+   "where": "附录 14",
+   "evidence": "作者假说",
+   "badge_class": "b-amber",
+   "page": 20
+  },
+  {
+   "claim": "任务变体：多指标目标（2/3 方向）与高阶 Hermite 目标 H₃/H₄（激活 φ(z)=z+(ε/2)H_k(z)）仍 grok——不依赖 k=2 特殊性",
+   "where": "附录 15/Fig.14–15",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 21
+  },
+  {
+   "claim": "损失 vs 准确率：模加上两定义等价（train acc 完美于 train loss≈0.06 时、test loss 3–4k epoch 跌破同值）；回归任务上 accuracy grokking 可为阈值 θ 伪影；grokking in loss⇒in accuracy、反向不成立",
+   "where": "附录 16",
+   "evidence": "理论分析",
+   "badge_class": "b-plum",
+   "page": 23
+  },
+  {
+   "claim": "大 α 实现：预测量取 f̃=α[f(x,θ)−f(x,θ₀)]（减初始预测器）且 η=η₀/α²（保持初始时间尺度）",
+   "where": "附录 8.1",
+   "evidence": "原文定义",
+   "badge_class": "b-train",
+   "page": 13
   }
  ],
  "2407-12332-why-do-you-grok-mohamadi2024": [
   {
-   "claim": "任务式 (1.1)：a+b≡c (mod p)；回归/分类两任务；架构同 Gromov (2023)",
-   "where": "§1/§2",
+   "claim": "任务式 (1.1)：a+b≡c (mod p)；回归（p³ 点，标签缩放使零预测器 population 平方损失为 p）/分类（p² 点）两任务；两层二次激活 MLP、无偏置、Gromov (2023) 同架构",
+   "where": "§1/§2 Eq.2.1–2.2",
    "evidence": "理论证明",
    "badge_class": "b-plum",
    "page": 3
   },
   {
-   "claim": "核区下界：置换等变模型小 population error 需常数比例数据",
-   "where": "摘要/§3-4",
+   "claim": "核区下界（回归）：n<Cp³ 时任何置换等变核方法的期望 population ℓ2 损失 ≥ ½L(Ψ0)=p/2（与全零预测器同量级）；m-summand 一般化版本损失至少 Ω(p)",
+   "where": "Theorem 3.4/3.5",
    "evidence": "理论证明",
    "badge_class": "b-plum",
-   "page": 1
+   "page": 8
   },
   {
-   "claim": "零训练损失+有界 ℓ∞ 的网络存在且小 ℓ∞ 正则 GD 可找到",
-   "where": "摘要/§4-5",
+   "claim": "核区下界（分类）：n<Cp² 时期望损失 ≥ ½L(Ψ0)；即两类设定下核区泛化都需 Ω(1) 数据比例",
+   "where": "Theorem 4.3",
    "evidence": "理论证明",
    "badge_class": "b-plum",
+   "page": 11
+  },
+  {
+   "claim": "下界机制=对称性：GD 在模加上是置换等变的（适用实际 GD、非仅 NTK 近似；Corollary C.7 延伸到 Adam）；核回归等变 ⇔ 核等变（Theorem 2.4）",
+   "where": "Def 2.2–2.3/Thm 2.4/Thm 3.3",
+   "evidence": "理论证明",
+   "badge_class": "b-plum",
+   "page": 7
+  },
+  {
+   "claim": "核区能插值：宽 h>36ρ_c·log(n/δ) 时 eNTK 核回归可零训练误差插值任何一致标签（「能插值」与「不能泛化」在核区并存）",
+   "where": "Theorem 3.1",
+   "evidence": "理论证明",
+   "badge_class": "b-plum",
+   "page": 7
+  },
+  {
+   "claim": "小 ℓ∞ 零损失解存在：h=8p 的 Fourier 构造（8 组 cos/sin 第一层 + 第二层 Fourier 反演，ℓ∞≤1）；模型 3-齐次，复制神经元加宽可进一步压低 ℓ∞；受 Gromov/Nanda 启发，Morwani et al. 2024 并行构造",
+   "where": "Prop 3.8/附录 F",
+   "evidence": "理论证明",
+   "badge_class": "b-plum",
+   "page": 40
+  },
+  {
+   "claim": "逃逸上界（回归）：‖θ‖∞≤R 的插值解 population 损失 ∝ R⁶h²/n·(对数因子)（Rademacher 复杂度 + Srebro et al. 2010 乐观速率）；n=ω̃(p²)、h=Ω(p) 时与核区严格分离（数据比例 Õ(1/p)）",
+   "where": "Thm 3.6/Prop 3.7",
+   "evidence": "理论证明",
+   "badge_class": "b-plum",
+   "page": 8
+  },
+  {
+   "claim": "逃逸上界（分类）：归一化 ℓ∞ 边际 Ω(p) 的插值解 L0≤Õ(√(p^{5/3}/n))（数据比例 Õ(1/p^{1/3})）；证明走 margin PAC-Bayes（Neyshabur et al. 2018）+ 参数高斯扰动稳定性",
+   "where": "Thm 4.5/4.6",
+   "evidence": "理论证明",
+   "badge_class": "b-plum",
+   "page": 13
+  },
+  {
+   "claim": "ℓ∞ 度量的选择依据：Adam 隐式偏置——AdamW 只收敛到 ℓ∞ 约束优化 KKT 点（Xie & Li 2024）、线性模型上 Adam→ℓ∞ 最大边际（Zhang et al. 2024，conjecture 推广到齐次模型）；微小 ℓ∞ 正则用于模拟该偏置",
+   "where": "§2",
+   "evidence": "引用前人工作",
+   "badge_class": "b-train",
+   "page": 4
+  },
+  {
+   "claim": "时序实证（回归，p=47）：初始化尺度 0.1→0.005 逐渐缓解 grokking、最终消除训练/测试差距；eNTK 在过拟合后变化大几个量级→特征学习主要在其后",
+   "where": "Fig.2",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 6
+  },
+  {
+   "claim": "ℓ∞ 不随 p 增长（回归）：p=313/433、h=4p、10⁻⁴ ℓ∞ 正则、2×p^2.25 样本（占 p³ 一小部分），n>Ω(p²) 时发生泛化（Prop 3.7 预测）；grokking 后 ℓ∞ 对不同 p 保持同量级",
+   "where": "Fig.3",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 9
+  },
+  {
+   "claim": "ℓ∞ 不随 p 增长（分类）：GD + 10⁻²⁰ ℓ∞ 正则、n=2p^{5/3}、lr=10，不同 p 下学得的 ℓ∞ 范数不随问题维度增长",
+   "where": "Fig.4",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 14
+  },
+  {
+   "claim": "transformer 时序：单层 transformer（full-batch GD、lr 0.25、10⁻²⁰ 正则、2×p^{5/3} 样本）eNTK 在拟合整个训练集前变化可忽略、之后剧增——minimal feature learning until past overfitting；Thm 3.3 等变性经修改（共享嵌入）适用于 transformer",
+   "where": "Fig.5/附录 A.3",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
+   "page": 14
+  },
+  {
+   "claim": "与 Gromov 的分歧（脚注 1）：Gromov 声称其解析构造即 GD 找到的解，「but this did not seem to be the case in our experience」",
+   "where": "§1 脚注 1",
+   "evidence": "原文实验",
+   "badge_class": "b-teal",
    "page": 1
   }
  ],

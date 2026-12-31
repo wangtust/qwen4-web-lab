@@ -63,7 +63,7 @@
 
 <div class="badges">
   
-  <span class="badge">初稿</span>
+  <span class="badge b-teal">关键主张已定点核对</span>
   
   <a class="badge b-train" href="../pages/topic-delay.html" style="text-decoration:none">为什么泛化会延迟</a>
   
@@ -90,38 +90,47 @@
     </div>
     
     <h2 id="sec-1"><span class="sec-no">§1</span>研究问题与贡献</h2>
-<p><strong>空缺</strong>：lazy→rich 叙事在 toy 回归上成立，但 grokking 的「原始问题」——模加法——缺少严格理论。UBC 的 ICML 2024 论文给出<strong>模加 grokking 的理论分析</strong>，架构与 Gromov (2023) 相同（两层 MLP + 二次激活）（<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=3">p.3</a></span> 贡献节）：</p>
+<p><strong>空缺</strong>：lazy→rich 叙事在 toy 回归上成立（Kumar et al. 2024，站内 2310.06110 深读页），但 grokking 的「原始问题」——模加法——缺少严格理论。UBC/TTIC/北大的 ICML 2024 论文（arXiv:2407.12332v1）自设两个根本问题（<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=2">p.2</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=3">p.3</a></span>）：① 为何五花八门的架构在训练初期（核区）都不泛化——是各类核碰巧共享某性质，还是模加任务本身的性质？② 弱正则化如何鼓励网络在<strong>后期</strong>学到可泛化特征？并以两层 MLP（二次激活，Gromov 2023 同架构）上的严格分析作答。</p>
+<p><strong>四条主要结论</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=1">p.1</a></span> 摘要、<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=3">p.3</a></span> 贡献列表，均回原文核实）：</p>
 <ol>
-<li><strong>核区下界</strong>：核区（kernel regime）内，任何<strong>置换等变</strong>模型要达到小 population error，<strong>必须看到常数比例的全部数据点</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=1">p.1</a></span> 摘要）；</li>
-<li><strong>逃逸后样本效率</strong>：两层二次网络若以<strong>零训练损失 + 有界 ℓ 范数</strong>实现，则用<strong>少得多的训练点</strong>就能泛化；</li>
-<li><strong>存在性 + 可寻性</strong>：这类网络存在，且可被带小 ℓ∞ 正则的梯度下降找到；</li>
-<li><strong>时序实证</strong>：这些网络与简单 transformer 都<strong>只在 initially overfitting 之后</strong>才离开核区（<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=1">p.1</a></span> 摘要）。</li>
+<li><strong>核区下界</strong>：梯度 descent 早期（核区近似成立时），任何<strong>置换等变</strong>模型在模加上要达到小 population error，<strong>必须看到至少常数比例（Ω(1)）的全部数据点</strong>——回归设定 n=Ω(p³)（Theorem 3.4，<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=8">p.8</a></span>）、分类设定 n=Ω(p²)（Theorem 4.3，<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=11">p.11</a></span>）；</li>
+<li><strong>逃逸后样本效率</strong>：以<strong>零训练损失 + 有界 ℓ∞ 范数</strong>实现的两层二次网络，用少得多的训练点即可泛化——回归：数据比例 Õ(1/p) 即可（n=ω̃(p²)，Theorem 3.6，<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=8">p.8</a></span>）；分类：零一损失意义下比例 Õ(1/p^{1/3})（n=Ω̃(p^{5/3})，Theorem 4.5，<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=13">p.13</a></span>）；</li>
+<li><strong>存在性 + 可寻性</strong>：这样的网络存在（Proposition 3.8 的 Fourier 构造，<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=9">p.9</a></span>），且带小 ℓ∞ 正则的梯度下降能找到（实验 Fig.3/4 实测 ℓ∞ 范数不随 p 增长，<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=9">p.9</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=10">p.10</a></span>、<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=14">p.14</a></span>）；</li>
+<li><strong>时序实证</strong>：这些网络与单层 transformer 都<strong>只在 initially overfitting 之后</strong>才离开核区（eNTK 变化在拟合训练集前可忽略、之后剧增，Fig.2/5，<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=6">p.6</a></span>、<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=14">p.14</a></span>）。</li>
 </ol>
-<p>任务形式：$a+b\equiv c \pmod p$，$a,b,c\in\mathbb{Z}_p$（式 (1.1)，<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=3">p.3</a></span>）；回归任务（平方损失判断 (1.1) 是否成立）与分类任务（交叉熵 p 类）都分析（<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=3">p.3</a></span>）。</p>
+<p>任务形式：$a+b\equiv c\pmod p$，$a,b,c\in\mathbb{Z}_p$（式 (1.1)，<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=3">p.3</a></span>）；回归任务（平方损失判断 (1.1) 是否成立，标签缩放使零预测器的 population 平方损失为 $p$，以允许有界 $\|\theta\|_\infty$，<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=4">p.4</a></span> 脚注 2）与分类任务（交叉熵 p 类）都分析；离散无噪设定下不同数据点有限：回归 $p^3$ 个、分类 $p^2$ 个（<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=3">p.3</a></span>）。</p>
+<p><strong>对问题①的答案</strong>：该任务对置换等变核方法<strong>本质难</strong>——源于其固有的对称性（<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=3">p.3</a></span>、§3.1.2）；且核区网络<strong>能</strong>达到零训练误差（Theorem 3.1，<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=7">p.7</a></span>），这解释了为何各架构/损失/算法上普遍观察到「剧烈过拟合+差泛化」（Power 2022；Liu 2022；Gromov 2023）。<strong>对问题②的答案</strong>：$\ell_\infty$ 范数是有效且实际相关的复杂度度量——与 Adam 的隐式偏置 closely related（Xie &amp; Li 2024：AdamW 只收敛到 $\ell_\infty$ 约束优化的 KKT 点；Zhang et al. 2024：Adam 在线性模型上收敛到 $\ell_\infty$ 最大边际解，作者 conjecture 可推广到齐次模型，<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=4">p.4</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=5">p.5</a></span>）；回归设定靠小 $\ell_\infty$ 范数、分类设定靠大 $\ell_\infty$ 归一化边际，两者都可证明以远少于核区所需样本泛化。</p>
+<p><strong>与 Gromov 的分歧（脚注 1，<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=1">p.1</a></span>）</strong>：「Gromov (2023) claims this solution is the one found by gradient descent, but this did not seem to be the case in our experience.」——Gromov 声称其解析构造即 GD 实际找到的解，本文作者的经验观察并不支持；本文另给独立构造（Proposition 3.8）并实测 GD 找到小 $\ell_\infty$ 解。</p>
 <h2 id="sec-2"><span class="sec-no">§2</span>原理与推导</h2>
-<p><strong>核区下界的直觉</strong>：核区 = 网络近似初始 NTK 的线性模型；模加函数在 NTK 特征基下的谱弥散（不含少数大系数方向），线性模型要拟合它需要与数据量成正比的自由度 → 常数比例数据下界。逃逸核区 = 特征重组把函数谱压到少数方向（与时钟算法的稀疏傅里叶谱对应）→ 样本需求骤降。</p>
+<p><strong>架构与训练</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=4">p.4</a></span> §2）：$f(\theta;(e_a,e_b))=V\,(W(e_a,e_b))^{\odot 2}$，$W\in\mathbb{R}^{h\times 2p}$、$V\in\mathbb{R}^{p\times h}$，无偏置、二次激活（Gromov 2023 同架构）；输入为 one-hot 拼接 $(e_a,e_b)\in\mathbb{R}^{2p}$，故隐单元 $j$ 的预激活为 $W_{j,a}+W_{j,p+b}$（两列之和，<strong>不是</strong>标量 $a+b$）。训练 = 梯度下降 + 微小 $\ell_\infty$ 正则 $\lambda\|\theta\|_\infty$（式 (2.2)），意在模拟 Adam(AdamW) 的隐式偏置。</p>
 <div class="site-math">
-<p><span class="math-kind">本站补充推导 · p=3 的手算：零训练损失 + 有界范数解的存在</span>
-取 $p=3$，9 个输入对。构造二次网络 $f(a,b)=\sum_j c_j\,\sigma(w_j a + v_j b + \beta_j)$，$\sigma$ 为二次激活（如 $\sigma(z)=z^2$ 或 ReLU 的二次模拟）。取 3 个隐单元分别承载「$a+b\equiv 0$」「$\equiv 1$」「$\equiv 2$」的指示结构：例如 $h_0=\mathrm{relu}(a+b-1.5)^2$ 在 $a+b\ge 1.5$ 时增长、配合负权重单元截断，可在 9 个点上精确插值且权重范数有界（模 3 的循环结构允许小系数组合）。9 个点、3 个隐单元 × 3 参数 = 9 参数——插值解存在且不要求大范数；核区线性模型则需要 ~9 个独立基函数且系数随数据增长。这正是「逃逸后样本效率跃升」的最小例子。</p>
+<p><span class="math-kind">原文构造走读 · Proposition 3.8：零损失 + 有界 ℓ∞ 解的 Fourier 构造（附录 F，非本站发明）</span>
+<strong>目标</strong>：对 $h\ge 8p$，零 population 损失解集 $\Theta^*$ 非空，且 $\min_{\theta\in\Theta^*}\|\theta\|_\infty$ 有显式小上界（原文式含 $\sqrt{h/8p}$ 与 $3^{k-1}$ 因子，精确形式以原文为准）。<strong>构造</strong>（附录 F，<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=40">p.40</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=41">p.41</a></span>）：先造 $h=8p$ 的解——8 个 $p\times 2p$ 矩阵 $W^{(1)},\dots,W^{(8)}$ 作第一层，元件为 $\cos\frac{2\pi kn}{p}$、$\sin\frac{2\pi kn}{p}$（$a$ 半侧）与 $\pm\cos\frac{2\pi km}{p}$、$\pm\sin\frac{2\pi km}{p}$（$b$ 半侧）的符号/三角组合（如 $W^{(1)}$ 取 $+$cos/$+$cos、$W^{(2)}$ 取 $+$cos/$-$cos、$W^{(3)}$/$W^{(4)}$ 取 $\pm$sin/$\pm$sin、$W^{(5)}$/$W^{(6)}$ 取 $\pm$sin/$\pm$cos 等，共 8 组）。因预激活是 $W_{j,a}+W_{j,p+b}$ 之和、激活为平方，展开的交叉项生成 Fourier 基的乘积结构（$\cos_a\cos_b$、$\sin_a\sin_b$、$\sin_a\cos_b$ 等）；第二层 $V$ 按输出类 $c$ 组合这些项，完成 $\mathbb{Z}_p$ 上的 Fourier 反演，合成指示结构 $\mathbf{1}[a+b\equiv c]$。所有元件为三角函数、模长 $\le 1$，故 $\ell_\infty\le 1$。<strong>加宽技巧</strong>：模型对参数 3-齐次，把前 $8p$ 个神经元复制 $\sqrt{h/8p}$ 量级份、每份按 $3$ 的幂缩小幅度，即可在 $h&gt;8p$ 时进一步压低 $\ell_\infty$ 而不改变输入输出函数（<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=40">p.40</a></span>）。作者注明构造受 Gromov (2023) 与 Nanda et al. (2023) 的类似构造启发；Morwani et al. (2024) 在并行工作中给出类似构造。（注：本页初稿曾以「relu 激活 + 标量 $a+b$ 输入」的虚构手算例解释此点——与原文架构（二次激活 + one-hot 输入）不符，已按深读纪律替换为上述原文构造。）</p>
 </div>
-<p><strong>与 Kumar 的互补</strong>：Kumar 说「特征学习慢导致延迟」（动力学），本文说「核区内不可能小数据泛化」（信息论下界）——下界给出延迟的<strong>必然性</strong>，动力学给出延迟的<strong>时长</strong>。</p>
+<p><strong>下界的机制：对称性，不是谱</strong>（§2 定义 + §3.1.2，均回原文核实）：学习算法的<strong>等变性</strong>定义（Definition 2.2：$A(\{T(x_i),y_i\})\circ T\overset{d}{=}A(\{x_i,y_i\})$）；核方法定义（Definition 2.3）；Theorem 2.4：核回归是 $G_X$-等变的 <strong>当且仅当</strong> 核 $K$ 对 $G$ 等变（<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=5">p.5</a></span>）。模加数据上的置换群 $G_X=(e_a,e_b,e_c)\mapsto(e_{\sigma_1(a)},e_{\sigma_2(b)},e_{\sigma_3(c)})$（Definition 3.2）；<strong>Theorem 3.3</strong>：两层二次网络 + 基于梯度的更新（GD 为例）在模加回归上是 $G_X$-等变的学习算法——且适用于<strong>实际 GD 过程</strong>，不只是 NTK 近似（<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=7">p.7</a></span>）；分类设定同样成立（Proposition 4.2，<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=11">p.11</a></span>），且对 Adam 等自适应算法亦成立（Corollary C.7，<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=11">p.11</a></span> 脚注 7）。等变 + 均匀分布 ⇒ 学真值 = 同时学所有置换版本 ⇒ <strong>Theorem 3.4</strong>：$n&lt;Cp^3$ 时任何置换等变核方法的期望 population $\ell_2$ 损失 $\ge\frac{1}{2}L_{\ell_2}(\Psi_0)=p/2$（与全零预测器同量级，<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=8">p.8</a></span>）；一般化版本 Theorem 3.5（informal）：$m$-summand 模加、$n&lt;Cp^m$ 量级数据时期望损失至少 $\Omega(p)$（<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=8">p.8</a></span>）。<strong>Theorem 3.1</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=7">p.7</a></span>）：宽 $h&gt;36\rho_c\log(n/\delta)$ 时 eNTK 核回归可零训练误差插值任何一致标签（$\rho_c$=最频 $c$ 值出现次数；常规设定 $n=\tilde\Omega(p\log p)$ 下阈值 $h=\tilde\Theta(n/p)$）——「能插值」与「不能泛化」在核区同时成立。</p>
+<p><strong>上界的机制：乐观速率 + PAC-Bayes</strong>：回归侧——Proposition 3.7：任何 $\|\theta\|_\infty\le R$ 的插值解，population 损失 $\le C\cdot R^6h^2/n\cdot\sqrt{p\log^3 n+\log(1/\delta)}$ 型上界（证明用有界 $\ell_\infty$ 网络的 Rademacher 复杂度 + Srebro et al. 2010 的「乐观速率」，<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=9">p.9</a></span>）；Theorem 3.6 汇总为「小 $\ell_\infty$ 插值解在 $n=\tilde\omega(p^2)$、$h=\Omega(p)$ 时与核区形成<strong>严格分离</strong>」（分类错误率 $\le\frac{2}{p}L_{\ell_2}$ 随之趋零，<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=9">p.9</a></span>）。分类侧——Theorem 4.6：归一化边际 $\gamma/r^3=\tilde\Omega(\sqrt{h})$ 时，0-1 误差 $\le$ 训练边际损失 + 一个小的高概率项（精确形式见原文 Eq.4.4；证明：参数高斯扰动下输出 logits 稳定 + Neyshabur et al. 2018 Lemma 1 的 PAC-Bayes 边际界，<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=13">p.13</a></span>）；Theorem 4.5：归一化 $\ell_\infty$ 边际 $\Omega(p)$ 的插值解 $L_0\le\tilde{O}(\sqrt{p^{5/3}/n})$（<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=13">p.13</a></span>；最大归一化边际至少 $\Omega(p)$ 由 Proposition 3.8 保证）。结合 Lyu &amp; Li (2020) Theorem 4.2：数据足够时 GD 终将找到泛化解（<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=14">p.14</a></span>）。</p>
+<p><strong>原文内部小出入（如实并列）</strong>：<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=6">p.6</a></span> 引言称 Theorem 3.6 要求「宽度大于 $4p$」，定理陈述（<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=8">p.8</a></span>）为 $h\ge 8p$，Fig.3 实验用 $h=4p$——三处常数不一致，原文未调和。</p>
 <h2 id="sec-3"><span class="sec-no">§3</span>证据与复现</h2>
 <ul>
-<li><strong>下界定理</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=1">p.1</a></span> 摘要声明；定理编号见正文 §3–§4）：核区内置换等变模型的 population error 下界；</li>
-<li><strong>存在性 + 可寻性</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=1">p.1</a></span>）：零训练损失 + 有界 ℓ∞ 范数的网络存在，且小 ℓ∞ 正则的 GD 能找到；</li>
-<li><strong>时序实证</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=1">p.1</a></span>、<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=3">p.3</a></span> 一带）：这些网络与简单 transformer 在 initially overfitting 后才离开核区；</li>
-<li><strong>架构对应</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=3">p.3</a></span>）：与 Gromov (2023) 同架构——理论对象与 Nanda 逆向出的稀疏傅里叶网络同源；</li>
-<li><strong>原文未报告</strong>：下界常数的显式数值；理论网络与 transformer 的定量对应（架构差异下的常数因子）。</li>
+<li><strong>Fig.2（回归，$p=47$，<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=6">p.6</a></span>）</strong>：初始化尺度 $\alpha\in\{0.1,0.05,0.01,0.005\}$——缩小初始尺度可缓解 grokking、最终消除训练/测试准确率差距（代价：两边都变慢）；右图 eNTK 在过拟合后仍显著变化（<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=10">p.10</a></span> 补充：过拟合后 eNTK 变化大几个量级 → 特征学习主要发生在其后；eNTK 用 Mohamadi et al. 2023 的近似、20,000 随机点）。作者解读：「grokking is indeed caused by a delayed transition from kernel (overfitting) to rich (generalizing) regime」。</li>
+<li><strong>Fig.3（回归，$p=313/433$，<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=9">p.9</a></span>）</strong>：$h=4p$、$\ell_2$ 损失 + $10^{-4}$ $\ell_\infty$ 正则、$2\times p^{2.25}$ 训练样本（占 $p^3$ 的一小部分）——样本多于 $\Omega(p^2)$ 时发生泛化（Proposition 3.7 的预测）；grokking 后 $\ell_\infty$ 范数对不同 $p$ 保持同一量级（与构造一致）。</li>
+<li><strong>Fig.1（分类，<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=14">p.14</a></span> 引）</strong>：减小初始化尺度可调节 grokking（过拟合与泛化的差距可大可小）；eNTK 直至过拟合前变化极小——「只要网络还在核区，不看到常数比例数据就不可能泛化」。</li>
+<li><strong>Fig.4（分类，<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=14">p.14</a></span>）</strong>：GD + $10^{-20}$ $\ell_\infty$ 正则、$n=2p^{5/3}$、lr=10——$\ell_\infty$ 范数不随 $p$ 增长。</li>
+<li><strong>Fig.5（单层 transformer，<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=14">p.14</a></span>、附录 A.3 <span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=19">p.19</a></span>）</strong>：full-batch GD、lr $\eta=0.25$、$\ell_\infty$ 正则 $10^{-20}$、$2\times p^{5/3}$ 样本、PyTorch 默认初始化（迁移到 JAX）——eNTK 在拟合整个训练集前变化可忽略、之后剧增：「minimal feature learning until past overfitting」；Theorem 3.3 的等变性经小幅修改（纳入共享嵌入）亦适用于 transformer——Power 2022 的原始 transformer grokking 可能同一机制。</li>
+<li><strong>实现</strong>（附录 A，<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=19">p.19</a></span>）：JAX 框架、NVIDIA V100/A100；回归数据 $2\times p^{5/3}$（附录设定；Fig.3 专用 $2\times p^{2.25}$）、He 初始化。</li>
+<li><strong>原文未报告</strong>：下界常数 $C$ 的显式数值；transformer 上的<strong>定理</strong>（只有等变性延拓 + 实验，无样本复杂度定理）；理论网络与真实 transformer 的定量对应。</li>
 </ul>
 <h2 id="sec-4"><span class="sec-no">§4</span>结论与局限</h2>
-<p><strong>结论</strong>：<span class="badge b-plum">理论证明</span> 为主——grokking = 核区行为到深网络 GD 极限行为的转变；模加是被严格分析的 grokking 任务之一。<span class="badge b-teal">原文实验</span> 支撑时序结构。</p>
-<p><strong>适用条件</strong>：两层二次激活 MLP（非真实 transformer）；置换等变假设（模加的结构）；核区「近似成立」的范围由正则强度界定。</p>
+<p><strong>结论</strong>（<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=1">p.1</a></span> 摘要）：「our results strongly support the case for grokking as a consequence of the transition from kernel-like behavior to limiting behavior of gradient descent on deep networks」——核区下界（不可能性）+ 隐式偏置上界（可能性）+ 时序实证（核区→rich 区的实际轨迹）三线合围。</p>
+<p><strong>适用条件与局限</strong>：两层二次激活 MLP（非真实 transformer）；置换等变假设（模加的结构性质，亦是下界的支点）；微小 $\ell_\infty$ 正则模拟 Adam 隐式偏置（其有效性依赖 Xie &amp; Li / Zhang et al. 的 conjecture 级证据）；回归设定作者自认「可能是比分类更不自然的模加建模方式，但有有用的理论工具」（<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=5">p.5</a></span>）。</p>
 <h3 id="sec-5">自测题</h3>
-<p><strong>问</strong>：为什么本文的下界定理排除了「核区里碰运气 grok」的可能？
-<strong>答</strong>：下界说核区内任何置换等变模型在小数据下的 population error 都大——不是运气问题而是<strong>容量-信息</strong>问题：核特征的谱弥散使插值解必然复杂。grok 只能发生在谱压缩（特征学习/逃逸）之后。与 Kumar 的「NTK-标签错配」一致，但把「错配」强化为定量下界。</p>
+<p><strong>问 1</strong>：本文的下界定理为什么排除了「核区里碰运气 grok」的可能？
+<strong>答</strong>：因为下界的机制是<strong>对称性</strong>而非容量运气：GD 在模加上是置换等变的（Theorem 3.3，适用于实际 GD 而非仅 NTK 近似，且延伸到 Adam），而数据分布均匀不变——学真值等于同时学所有置换版本；任何等变核方法在 $n&lt;\Omega(N)$ 时期望损失与全零预测器同量级（Theorem 3.4/4.3）。这不是「没调好」而是等变约束下的<strong>不可能性</strong>。（注：本页初稿曾把机制归为「核特征谱弥散」——原文的下界走等变性论证，不走谱论证，已径正。）grok 只能发生在离开等变核区、进入小 $\ell_\infty$/大边际解空间之后。</p>
+<p><strong>问 2</strong>：为什么本文用 $\ell_\infty$ 范数/归一化边际作复杂度度量，而不是更常见的 $\ell_2$？
+<strong>答</strong>：因为 grokking 的经典实验设定就是 Adam/AdamW（Power et al. 2022：AdamW 下现象更显著），而 Adam 的隐式偏置恰是 $\ell_\infty$ 方向的（Xie &amp; Li 2024：AdamW 只收敛到 $\ell_\infty$ 约束 KKT 点；Zhang et al. 2024：线性模型上 Adam → $\ell_\infty$ 最大边际，本文 conjecture 推广到齐次模型）；且模型对参数 3-齐次，复制神经元可压 $\ell_\infty$（Proposition 3.8 的加宽技巧）。注意与 Varma/Kumar 的「$\ell_2$ 范数」语言区分：Kumar 说泛化解 $\ell_2$ 范数<strong>更高</strong>（站内 2310.06110 深读页附录 9），Mohamadi 说泛化解 $\ell_\infty$ 有界——两者不矛盾（复制加宽可增 $\ell_2$ 而保 $\ell_\infty$），但说明「范数」作为判据在不同论文里指不同对象。</p>
 <h2 id="sec-6"><span class="sec-no">§5</span>论文关系</h2>
-<p><strong>明确引用</strong>：引用 Power et al.（原始问题）、Gromov 2023（同架构）、Kumar et al.（lazy→rich 框架）、Nanda et al.（机制逆向）；被综述 §4.4/§4.7 同时引用（核区与最大边际两条假说都指向本文）。</p>
-<p><strong>编辑归类</strong>：「为什么延迟」家族 B 的严格化终点；与 Nanda 时钟算法构成「电路存在性 ↔ 样本复杂度下界」的双向印证：理论说逃逸后样本需求骤降，机制逆向说逃逸后的电路正是稀疏傅里叶电路。本站图解 3 的频谱消融实验室可视为谱压缩论断的教学化。</p>
+<p><strong>明确引用</strong>（均回原文核实）：Power et al. 2022（原始问题；Adam/AdamW 观察；数据比例阈值观察被 Theorem 4.5 确认，<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=13">p.13</a></span>）；Gromov 2023（同架构；脚注 1 记载「构造≠GD 所找到解」的分歧）；Kumar et al. 2024（lazy→rich 框架的转述与「两个根本问题」的提出，<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=1">p.1</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=3">p.3</a></span>）；Nanda et al. 2023（构造灵感；数据阈值观察）；Liu et al. 2022/2023、Varma et al. 2023、Thilak et al. 2022、Notsawo et al. 2023、Levi et al. 2024、Rubin et al. 2024（引言的机制分类地图，<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=1">p.1</a></span>）；Barak et al. 2022、Bhattamishra et al. 2023（稀疏 parity）、Charton 2024（GCD）、Lyu et al. 2024（矩阵补全、k-sparse 线性预测器）、Li et al. 2022（对角线性预测器上的延迟泛化，「perhaps earlier observed」）、Xu et al. 2024（XOR）（grokking 超出模加的证据链，<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=1">p.1</a></span>）；Xie &amp; Li 2024 / Zhang et al. 2024（Adam 的 $\ell_\infty$ 隐式偏置，<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=4">p.4</a></span>–<span class="ref"><a href="https://arxiv.org/pdf/2407.12332v1#page=5">p.5</a></span>）；Srebro et al. 2010（乐观速率）；McAllester 2003（PAC-Bayes）；Neyshabur et al. 2018（边际泛化界）；Lyu &amp; Li 2020（最大边际 Theorem 4.2，与 Theorem 4.5 合并给出「数据足够时 GD 终将泛化」）；Morwani et al. 2024（并行构造）；Mohamadi et al. 2023（eNTK 近似）；Abbe &amp; Boix-Adsera 2022（等变性对学习效率的限制，§5）；Raab &amp; Steger 1998（$\rho_c$ 的集中）；Jacot/Arora/Lee（NTK）；Chizat/Moroshko/Telgarsky（小初始化代价）；Álvarez et al. 2012（矩阵值核）。<strong>被引</strong>：ACM 综述 §4.4 把本文列为核区假说的支持证据——「核区中运行的网络在模加任务上不看到几乎全部训练数据点就无法泛化；一旦逃逸核区，就能以更小的数据比例、在有界权重范数下泛化」，其 Fig.5 重绘自 Kumar 2310.06110；Kumar 深读页（站内）§5 已记录本文对 Kumar 两个开放问题的作答；topic-delay 页 B2（核/富区）与 C4（最大边际）两条假说均指向本文。</p>
+<p><strong>编辑归类</strong>：「为什么延迟」家族 B（核/富区）的严格化终点——Kumar 给动力学的 toy 版本，本文给模加上的<strong>信息论下界 + 隐式偏置上界</strong>版本；与 Nanda 时钟算法构成「电路存在性 ↔ 样本复杂度下界」的双向印证：理论说逃逸后样本需求骤降（$\tilde\omega(p^2)$/$\tilde\Omega(p^{5/3})$），机制逆向说逃逸后的电路正是稀疏傅里叶电路（Proposition 3.8 的构造本身即 Fourier 构造）。对 topic-delay §5 开放问题 1（lazy→rich 与电路竞争是否同一现象）：本文提供了统一两者的词汇——Varma 的「记忆/泛化两族电路」对应「核区插值解 vs 小 $\ell_\infty$/大边际解」，而「哪族电路胜出」的判据从「$\ell_2$ 范数更低」（Varma）被替换为「$\ell_\infty$ 范数有界 / 归一化边际大」（本文）与「线性化程度」（Kumar）——「电路竞争」的严格化方向是<strong>隐式偏置的选择</strong>，而非电路间的静态效率比较。三角对照全景：Liu（表征几何）/ Thilak（优化失稳）/ Kumar（动力学路径）/ Mohamadi（不可能性下界 + 隐式偏置），四篇对「wd/正则是否必要」的回答一致：非必要、但常加速（本文以微小 $\ell_\infty$ 正则<strong>模拟</strong> Adam 偏置，是「加速器」路线的严格化）。</p>
     
 
     
@@ -133,23 +142,100 @@
       <tbody>
       
       <tr>
-        <td>任务式 (1.1)：a+b≡c (mod p)；回归/分类两任务；架构同 Gromov (2023)</td>
-        <td><span class="ref">§1/§2</span></td>
+        <td>任务式 (1.1)：a+b≡c (mod p)；回归（p³ 点，标签缩放使零预测器 population 平方损失为 p）/分类（p² 点）两任务；两层二次激活 MLP、无偏置、Gromov (2023) 同架构</td>
+        <td><span class="ref">§1/§2 Eq.2.1–2.2</span></td>
         <td><span class="badge b-plum">理论证明</span></td>
         <td><a href="https://arxiv.org/pdf/2407.12332v1#page=3">PDF 第 3 页（文件页序）</a></td>
       </tr>
       
       <tr>
-        <td>核区下界：置换等变模型小 population error 需常数比例数据</td>
-        <td><span class="ref">摘要/§3-4</span></td>
+        <td>核区下界（回归）：n&lt;Cp³ 时任何置换等变核方法的期望 population ℓ2 损失 ≥ ½L(Ψ0)=p/2（与全零预测器同量级）；m-summand 一般化版本损失至少 Ω(p)</td>
+        <td><span class="ref">Theorem 3.4/3.5</span></td>
         <td><span class="badge b-plum">理论证明</span></td>
-        <td><a href="https://arxiv.org/pdf/2407.12332v1#page=1">PDF 第 1 页（文件页序）</a></td>
+        <td><a href="https://arxiv.org/pdf/2407.12332v1#page=8">PDF 第 8 页（文件页序）</a></td>
       </tr>
       
       <tr>
-        <td>零训练损失+有界 ℓ∞ 的网络存在且小 ℓ∞ 正则 GD 可找到</td>
-        <td><span class="ref">摘要/§4-5</span></td>
+        <td>核区下界（分类）：n&lt;Cp² 时期望损失 ≥ ½L(Ψ0)；即两类设定下核区泛化都需 Ω(1) 数据比例</td>
+        <td><span class="ref">Theorem 4.3</span></td>
         <td><span class="badge b-plum">理论证明</span></td>
+        <td><a href="https://arxiv.org/pdf/2407.12332v1#page=11">PDF 第 11 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>下界机制=对称性：GD 在模加上是置换等变的（适用实际 GD、非仅 NTK 近似；Corollary C.7 延伸到 Adam）；核回归等变 ⇔ 核等变（Theorem 2.4）</td>
+        <td><span class="ref">Def 2.2–2.3/Thm 2.4/Thm 3.3</span></td>
+        <td><span class="badge b-plum">理论证明</span></td>
+        <td><a href="https://arxiv.org/pdf/2407.12332v1#page=7">PDF 第 7 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>核区能插值：宽 h&gt;36ρ_c·log(n/δ) 时 eNTK 核回归可零训练误差插值任何一致标签（「能插值」与「不能泛化」在核区并存）</td>
+        <td><span class="ref">Theorem 3.1</span></td>
+        <td><span class="badge b-plum">理论证明</span></td>
+        <td><a href="https://arxiv.org/pdf/2407.12332v1#page=7">PDF 第 7 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>小 ℓ∞ 零损失解存在：h=8p 的 Fourier 构造（8 组 cos/sin 第一层 + 第二层 Fourier 反演，ℓ∞≤1）；模型 3-齐次，复制神经元加宽可进一步压低 ℓ∞；受 Gromov/Nanda 启发，Morwani et al. 2024 并行构造</td>
+        <td><span class="ref">Prop 3.8/附录 F</span></td>
+        <td><span class="badge b-plum">理论证明</span></td>
+        <td><a href="https://arxiv.org/pdf/2407.12332v1#page=40">PDF 第 40 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>逃逸上界（回归）：‖θ‖∞≤R 的插值解 population 损失 ∝ R⁶h²/n·(对数因子)（Rademacher 复杂度 + Srebro et al. 2010 乐观速率）；n=ω̃(p²)、h=Ω(p) 时与核区严格分离（数据比例 Õ(1/p)）</td>
+        <td><span class="ref">Thm 3.6/Prop 3.7</span></td>
+        <td><span class="badge b-plum">理论证明</span></td>
+        <td><a href="https://arxiv.org/pdf/2407.12332v1#page=8">PDF 第 8 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>逃逸上界（分类）：归一化 ℓ∞ 边际 Ω(p) 的插值解 L0≤Õ(√(p^{5/3}/n))（数据比例 Õ(1/p^{1/3})）；证明走 margin PAC-Bayes（Neyshabur et al. 2018）+ 参数高斯扰动稳定性</td>
+        <td><span class="ref">Thm 4.5/4.6</span></td>
+        <td><span class="badge b-plum">理论证明</span></td>
+        <td><a href="https://arxiv.org/pdf/2407.12332v1#page=13">PDF 第 13 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>ℓ∞ 度量的选择依据：Adam 隐式偏置——AdamW 只收敛到 ℓ∞ 约束优化 KKT 点（Xie &amp; Li 2024）、线性模型上 Adam→ℓ∞ 最大边际（Zhang et al. 2024，conjecture 推广到齐次模型）；微小 ℓ∞ 正则用于模拟该偏置</td>
+        <td><span class="ref">§2</span></td>
+        <td><span class="badge b-train">引用前人工作</span></td>
+        <td><a href="https://arxiv.org/pdf/2407.12332v1#page=4">PDF 第 4 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>时序实证（回归，p=47）：初始化尺度 0.1→0.005 逐渐缓解 grokking、最终消除训练/测试差距；eNTK 在过拟合后变化大几个量级→特征学习主要在其后</td>
+        <td><span class="ref">Fig.2</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2407.12332v1#page=6">PDF 第 6 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>ℓ∞ 不随 p 增长（回归）：p=313/433、h=4p、10⁻⁴ ℓ∞ 正则、2×p^2.25 样本（占 p³ 一小部分），n&gt;Ω(p²) 时发生泛化（Prop 3.7 预测）；grokking 后 ℓ∞ 对不同 p 保持同量级</td>
+        <td><span class="ref">Fig.3</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2407.12332v1#page=9">PDF 第 9 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>ℓ∞ 不随 p 增长（分类）：GD + 10⁻²⁰ ℓ∞ 正则、n=2p^{5/3}、lr=10，不同 p 下学得的 ℓ∞ 范数不随问题维度增长</td>
+        <td><span class="ref">Fig.4</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2407.12332v1#page=14">PDF 第 14 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>transformer 时序：单层 transformer（full-batch GD、lr 0.25、10⁻²⁰ 正则、2×p^{5/3} 样本）eNTK 在拟合整个训练集前变化可忽略、之后剧增——minimal feature learning until past overfitting；Thm 3.3 等变性经修改（共享嵌入）适用于 transformer</td>
+        <td><span class="ref">Fig.5/附录 A.3</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
+        <td><a href="https://arxiv.org/pdf/2407.12332v1#page=14">PDF 第 14 页（文件页序）</a></td>
+      </tr>
+      
+      <tr>
+        <td>与 Gromov 的分歧（脚注 1）：Gromov 声称其解析构造即 GD 找到的解，「but this did not seem to be the case in our experience」</td>
+        <td><span class="ref">§1 脚注 1</span></td>
+        <td><span class="badge b-teal">原文实验</span></td>
         <td><a href="https://arxiv.org/pdf/2407.12332v1#page=1">PDF 第 1 页（文件页序）</a></td>
       </tr>
       
