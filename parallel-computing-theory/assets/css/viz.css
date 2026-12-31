@@ -343,6 +343,8 @@ body.reduced-motion .pulse-once { animation: none; }
   border: 1px solid var(--rule); background: #fff; overflow-wrap: break-word;
 }
 .status-board li small { display: block; color: var(--ink-3); font-size: 0.68rem; font-family: var(--font-mono); }
+.status-board li small.sb-nav { margin-top: 0.18em; line-height: 1.6; }
+.status-board li small.sb-nav a { white-space: nowrap; }
 .status-board .sb-known .sb-head { color: var(--teal-2); }
 .status-board .sb-known li { border-left: 3px solid var(--teal); }
 .status-board .sb-open .sb-head { color: var(--accent-2); }

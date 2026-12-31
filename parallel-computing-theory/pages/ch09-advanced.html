@@ -110,36 +110,36 @@
         <div class="sb-head">已知<span class="sb-count">8 条</span></div>
         <div class="sb-hint">有算法或下界，本站已核到来源</div>
         <ul>
-          <li>扫描 / 归并排序 / 链表排名 / 树收缩 ∈ NC<small>[S2] §4–5 · [S16] · [S17]</small></li>
-          <li>MIS ∈ NC（确定性 polylog 深度）<small>[S12] · [S27]</small></li>
-          <li>工作高效确定性 MIS（2025/2026 近期解决）<small>[S28] · [S29]</small></li>
-          <li>无向连通性 ∈ NC²（反复平方，确定性）<small>[S26]</small></li>
-          <li>分布式确定性 MIS：polylog 轮（2020 解决）<small>[S30]</small></li>
-          <li>连通分量、MIS ∈ RNC（注意二者同时也在 NC）<small>[S2] · [S12] · [S21] · [S18]</small></li>
-          <li>最优调度（最少步数）是 NP-hard<small>[S15]（经 [S2] §8.3 转引）</small></li>
-          <li>多项式处理器下 n 位乘法 Ω(log n / log log n)（下界）<small>[S7]</small></li>
+          <li>扫描 / 归并排序 / 链表排名 / 树收缩 ∈ NC<small>[S2] §4–5 · [S16] · [S17]</small><small class="sb-nav">→ <a href="ch04-primitives.html#sec-4-3">4.3 扫描</a> · <a href="ch05-sorting.html#sec-5-2">5.2 归并排序</a> · <a href="ch06-graphs.html#sec-6-1">6.1 链表排名</a> · <a href="ch06-graphs.html#sec-6-3">6.3 树收缩</a></small></li>
+          <li>MIS ∈ NC（确定性 polylog 深度）<small>[S12] · [S27]</small><small class="sb-nav">→ <a href="ch06-graphs.html#sec-6-5">6.5 随机化 MIS</a> · <a href="#sec-9-1">9.1 去随机化</a></small></li>
+          <li>工作高效确定性 MIS（2025/2026 近期解决）<small>[S28] · [S29]</small><small class="sb-nav">→ <a href="#sec-9-1">9.1 确定性结果辨析</a></small></li>
+          <li>无向连通性 ∈ NC²（反复平方，确定性）<small>[S26]</small><small class="sb-nav">→ <a href="ch06-graphs.html#sec-6-4">6.4 连通分量</a> · <a href="#sec-9-1">9.1 反复平方</a></small></li>
+          <li>分布式确定性 MIS：polylog 轮（2020 解决）<small>[S30]</small><small class="sb-nav">→ <a href="#sec-9-1">9.1 分布式模型另算</a></small></li>
+          <li>连通分量、MIS ∈ RNC（注意二者同时也在 NC）<small>[S2] · [S12] · [S21] · [S18]</small><small class="sb-nav">→ <a href="ch06-graphs.html#sec-6-4">6.4</a> · <a href="ch06-graphs.html#sec-6-5">6.5</a> · <a href="#sec-9-3">9.3 RNC</a></small></li>
+          <li>最优调度（最少步数）是 NP-hard<small>[S15]（经 [S2] §8.3 转引）</small><small class="sb-nav">→ <a href="ch02-limits.html#sec-2-3">2.3 贪心调度与 Brent</a></small></li>
+          <li>多项式处理器下 n 位乘法 Ω(log n / log log n)（下界）<small>[S7]</small><small class="sb-nav">→ <a href="ch03-models.html#sec-3-6">3.6 模型给下界</a></small></li>
         </ul>
       </div>
       <div class="sb-col sb-open">
         <div class="sb-head">开放<span class="sb-count">4 条</span></div>
         <div class="sb-hint">工程决策中不能当作已有保证</div>
         <ul>
-          <li>字长 O(log n) 的 PRAM 上整数排序最优<small>[S34] §7 · [S2] §5.4 原文陈述</small></li>
-          <li>一般图上 polylog 深度构造 BFS 树（开放的是「树」，距离/层结构可在 NC 内算）<small>[S2] §6.3</small></li>
-          <li>传递闭包瓶颈：polylog 深度 + 近线性规模<small>[S26]</small></li>
-          <li>NC = P ？ / RNC = NC ？<small>RNC = NC 见 [S33]</small></li>
+          <li>字长 O(log n) 的 PRAM 上整数排序最优<small>[S34] §7 · [S2] §5.4 原文陈述</small><small class="sb-nav">→ <a href="ch04-primitives.html#sec-4-4">4.4 计数/基数排序与开放</a></small></li>
+          <li>一般图上 polylog 深度构造 BFS 树（开放的是「树」，距离/层结构可在 NC 内算）<small>[S2] §6.3</small><small class="sb-nav">→ <a href="ch06-graphs.html#sec-6-3">6.3 开放标记</a> · <a href="ch06-graphs.html#sec-6-4">6.4 分层 BFS</a></small></li>
+          <li>传递闭包瓶颈：polylog 深度 + 近线性规模<small>[S26]</small><small class="sb-nav">→ <a href="#sec-9-1">9.1 传递闭包瓶颈</a></small></li>
+          <li>NC = P ？ / RNC = NC ？<small>RNC = NC 见 [S33]</small><small class="sb-nav">→ <a href="#sec-9-2">9.2 P 完全</a> · <a href="#sec-9-3">9.3 RNC = NC</a></small></li>
         </ul>
       </div>
       <div class="sb-col sb-second">
         <div class="sb-head">二手标记<span class="sb-count">2 条</span></div>
         <div class="sb-hint">引用前回溯原始文献</div>
         <ul>
-          <li>CVP 是 P 完全（9.2 节；Cook 1974 / Jones 系列原始文献未逐行核对）<small>见 9.2「标记：未直接核实的书目」callout</small></li>
-          <li>NC = P 作为「领域公认结论」的判断（其命题本身归左列「开放」）<small>9.4 表行内注</small></li>
+          <li>CVP 是 P 完全（9.2 节；Cook 1974 / Jones 系列原始文献未逐行核对）<small>见 9.2「标记：未直接核实的书目」callout</small><small class="sb-nav">→ <a href="#sec-9-2">9.2 标记 callout</a></small></li>
+          <li>NC = P 作为「领域公认结论」的判断（其命题本身归左列「开放」）<small>9.4 表行内注</small><small class="sb-nav">→ <a href="#sec-9-4">9.4 表行内注</a></small></li>
         </ul>
       </div>
     </div>
-    <div class="sb-note">计数口径：已知 8 + 开放 4 = 9.4 表全部 12 行；「二手」是引用级别标注而非新增命题（NC = P 一条同时出现在开放列与二手列，不重复计数）。</div>
+    <div class="sb-note">计数口径：已知 8 + 开放 4 = 9.4 表全部 12 行；「二手」是引用级别标注而非新增命题（NC = P 一条同时出现在开放列与二手列，不重复计数）。每条的「→」为锚点链：跳转到本站展开该结论的章节/小节（跨度界、算法结构与讨论语境）。</div>
   </figure>
 </div>
 

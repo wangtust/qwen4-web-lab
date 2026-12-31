@@ -25,10 +25,17 @@
      · 图 9-1 三档状态板断言（r4 新增）：8/4/2 三档计数与 9.4 表 12 行交叉核对；
      · 图 8-2 双轨读数断言（r4 新增）：消息轨/字节轨芯片与延迟项/带宽项数值
        （期望值从 α-β 模型独立推导：环形 RS 轮 1 = 4 条消息/250 字/处理器）；
+     · 第二面板键盘抽样（r5 新增）：图 3-1 PRAM 面板 ←/→/Home/End——验证全局键盘
+        处理器与面板无关（活动面板机制对任意步进面板生效）；
+     · 移动端抽样（r5 新增）：390×844 下空格播放/暂停（0.5× 时序）与减少动效
+        开关持久化（勾选 → 写盘 → 重载保持）——补齐视口×交互矩阵；
+     · 图 9-1 锚点链断言（r5 新增）：14 条目导航链全部解析（页内锚查 DOM，
+        跨页锚读目标文件核对 id）；双轨口径 footnote 常驻（触屏无悬停亦可达）；
      · 截图按项目惯例存 preview/（viz-*.png，登记见 docs/verification.md）。
    自带 HTTP 服务（默认 8101，PC_REG_PORT 可覆盖），结束时确保关闭服务与浏览器、无残留进程。
    ========================================================================== */
 const path = require("path");
+const fs = require("fs");
 const { spawn } = require("child_process");
 
 /* ---------- playwright-core 解析（多路径回退） ---------- */
@@ -139,6 +146,10 @@ async function waitForServer(timeoutMs) {
       ok("双轨读数：消息轨/字节轨芯片可见", chipsRing.includes("消息轨") && chipsRing.includes("字节轨"), chipsRing.slice(0, 100));
       ok("双轨读数·环形 RS 轮 1：消息 4 条 / 字数 250", chipsRing.includes("消息轨 · 累计消息 4 条") && chipsRing.includes("字节轨 · 累计字数/处理器 250 字"), chipsRing);
       ok("双轨读数·环形 RS 轮 1：延迟 1 μs / 带宽 25 μs / 成本 26 μs", chipsRing.includes("延迟项（轮次×α） 1 μs") && chipsRing.includes("带宽项（字数×β） 25 μs") && chipsRing.includes("累计成本 = 延迟 + 带宽 26 μs"), chipsRing);
+      /* 双轨口径可达性（r5 任务③）：口径常驻 footnote——触屏无悬停，芯片 title 不可达 */
+      const footTxt = await page.locator("#viz-allreduce .viz-footnote").textContent();
+      ok("双轨口径常驻可见：footnote 含消息轨/字节轨计数口径（触屏可达）",
+        footTxt.includes("常驻小字") && footTxt.includes("全系统累计单向消息") && footTxt.includes("每处理器累计发出字数"), footTxt.slice(-90));
       ok("块覆盖网格存在", await page.locator("#viz-allreduce .viz-canvas .cell").count() > 0);
       await page.locator("#viz-allreduce select").first().selectOption("rd");
       await page.waitForTimeout(500);
@@ -215,6 +226,27 @@ async function waitForServer(timeoutMs) {
       ok("守卫：滑块聚焦 → 方向键调 n 且面板不步进",
         Number(val1) > Number(val0) && (await tp.textContent()).trim() === "2 / 8",
         "n: " + val0 + "→" + val1);
+      await ctx.close();
+    }
+
+    /* ---------- 第二块步进面板键盘抽样（r5 任务①）：图 3-1 PRAM —— 全局键盘处理器与面板无关 ----------
+       默认扫描场景（CREW，n=8）：1 初始 + log₂8=3 轮 + 1 汇总 = 5 步。 */
+    console.log("图 3-1 第二面板键盘抽样 @1280x900:");
+    {
+      const { ctx, page } = await newPage({ width: 1280, height: 900 });
+      await page.goto(BASE + "/pages/ch03-models.html", { waitUntil: "networkidle" });
+      const ptp = page.locator("#viz-pram .tp-progress");
+      /* 点击 PRAM 面板标题激活（stepper 活动面板机制：键盘作用于最近交互的面板） */
+      await page.locator("#viz-pram .viz-title").click();
+      ok("第二面板键盘：点击图 3-1 标题后初始进度 1/5", (await ptp.textContent()).trim() === "1 / 5");
+      await page.keyboard.press("ArrowRight");
+      ok("第二面板键盘：→ 步进 → 2/5（扫描轮 1）", (await ptp.textContent()).trim() === "2 / 5");
+      await page.keyboard.press("ArrowLeft");
+      ok("第二面板键盘：← 回退 → 1/5", (await ptp.textContent()).trim() === "1 / 5");
+      await page.keyboard.press("End");
+      ok("第二面板键盘：End → 汇总步 5/5", (await ptp.textContent()).trim() === "5 / 5");
+      await page.keyboard.press("Home");
+      ok("第二面板键盘：Home → 1/5", (await ptp.textContent()).trim() === "1 / 5");
       await ctx.close();
     }
 
@@ -327,6 +359,41 @@ async function waitForServer(timeoutMs) {
       await ctx.close();
     }
 
+    /* ---------- 移动端交互抽样（r5 任务①）：空格播放/暂停 + 减少动效持久化 @390x844 ---------- */
+    console.log("移动端键盘/减少动效抽样 @390x844:");
+    {
+      const { ctx, page } = await newPage({ width: 390, height: 844 });
+      await page.goto(BASE + "/pages/ch08-machine.html", { waitUntil: "networkidle" });
+      const tp = page.locator("#viz-allreduce .tp-progress");
+      const playBtn = page.locator("#viz-allreduce .viz-transport button.primary");
+      await page.locator("#viz-allreduce .viz-title").click();
+      /* 0.5×（2400ms/步）保证时序确定性（同桌面键盘块） */
+      await page.locator("#viz-allreduce .tp-speed select").selectOption("0");
+      await page.keyboard.press("Space");
+      await page.waitForTimeout(150);
+      ok("移动端键盘：空格播放 → 按钮 ⏸ 暂停 且立即步进 2/8",
+        (await playBtn.textContent()).includes("暂停") && (await tp.textContent()).trim() === "2 / 8",
+        await playBtn.textContent());
+      await page.keyboard.press("Space");
+      await page.waitForTimeout(300);
+      ok("移动端键盘：空格暂停 → 按钮 ▶ 播放 且进度冻结 2/8",
+        (await playBtn.textContent()).includes("播放") && (await tp.textContent()).trim() === "2 / 8",
+        await playBtn.textContent());
+      await ctx.close();
+    }
+    {
+      const { ctx, page } = await newPage({ width: 390, height: 844 }, { reducedMotion: "no-preference" });
+      await page.goto(BASE + "/index.html", { waitUntil: "networkidle" });
+      await page.locator("#rm-toggle").check();
+      ok("移动端减少动效：勾选 → body.reduced-motion 且 localStorage=1",
+        (await page.evaluate(() => document.body.classList.contains("reduced-motion"))) &&
+        (await page.evaluate(() => localStorage.getItem("pc-reduced-motion"))) === "1");
+      await page.reload({ waitUntil: "networkidle" });
+      ok("移动端减少动效：重载后仍开且复选框同步（持久化）",
+        (await page.evaluate(() => document.body.classList.contains("reduced-motion"))) && (await page.locator("#rm-toggle").isChecked()));
+      await ctx.close();
+    }
+
     /* ---------- 其余页面：控制台零错误 + 无横向溢出（双视口抽查）+ 结构断言 ---------- */
     console.log("其余页面（桌面）:");
     {
@@ -356,6 +423,23 @@ async function waitForServer(timeoutMs) {
       ok("图 9-1 三档计数 = 8/4/2", sbK === 8 && sbO === 4 && sbS === 2, "got " + sbK + "/" + sbO + "/" + sbS);
       const tbl94 = await page.locator("#sec-9-4 + div.prose table.data tbody tr").count();
       ok("图 9-1 与 9.4 表交叉核对：已知 8 + 开放 4 = 表 12 行", tbl94 === 12 && sbK + sbO === tbl94, "table rows=" + tbl94);
+      /* 图 9-1 锚点链（r5 任务②）：每条一个导航链；页内锚查 DOM，跨页锚读目标文件核对 id */
+      const navItems = await page.locator("#fig-9-1 li small.sb-nav").count();
+      ok("图 9-1 锚点链：14 条目（8 已知 + 4 开放 + 2 二手）各有一条导航链", navItems === 14, "got " + navItems);
+      const hrefs = await page.locator("#fig-9-1 .sb-nav a").evaluateAll(els => els.map(e => e.getAttribute("href") || ""));
+      const broken = [];
+      for (const href of hrefs) {
+        const m = /^([^#]*)#(.+)$/.exec(href);
+        if (!m) { broken.push(href + "(无锚点)"); continue; }
+        if (m[1] === "") {
+          if ((await page.locator("#" + m[2]).count()) !== 1) broken.push(href);
+        } else {
+          const fpath = path.join(ROOT, "pages", m[1]);
+          if (!fs.existsSync(fpath)) { broken.push(href + "(文件缺失)"); continue; }
+          if (!fs.readFileSync(fpath, "utf8").includes('id="' + m[2] + '"')) broken.push(href);
+        }
+      }
+      ok("图 9-1 锚点链：全部 " + hrefs.length + " 条锚点解析成功（跨页读目标文件核对 id）", broken.length === 0, broken.join(", "));
       /* 图 9-1 截图：panelShot 使面板顶部避开 sticky 顶栏 */
       await panelShot(page, "#fig-9-1", "viz-ch09-status.png");
       await page.goto(BASE + "/pages/glossary.html", { waitUntil: "networkidle" });

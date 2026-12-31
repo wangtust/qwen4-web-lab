@@ -30,10 +30,11 @@ node scripts/verify.mjs
 node scripts/test-allreduce.cjs   # 图 8-2 allreduce 环形/递归加倍：28 项
 node scripts/test-pram.cjs        # 图 3-1 PRAM 轮语义（快照/冲突裁决）：18 项
 
-# 第 3 层：浏览器级回归（80 项断言 + 控制台 0 错误 + 双视口无横向溢出；
+# 第 3 层：浏览器级回归（92 项断言 + 控制台 0 错误 + 双视口无横向溢出；
 #          需 playwright-core 与缓存 chromium，见脚本头部注释；截图写 preview/viz-*.png）
 #          覆盖：双视口遍历 12 页、关键交互（图 3-1/3-2/8-2/8-3）、键盘步进与播放暂停、
-#          减少动效开关与 prefers-reduced-motion、图 8-2 双轨读数、图 9-1 状态板计数
+#          减少动效开关与 prefers-reduced-motion、图 8-2 双轨读数与双轨口径 footnote、
+#          图 9-1 状态板计数与锚点链（23 锚）、第二面板键盘抽样、移动端视口抽样
 export LD_LIBRARY_PATH=/tmp/opencode/shot/libs/usr/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH
 export NODE_PATH=/tmp/opencode/shot/node_modules
 node scripts/browser-regression.cjs   # 测试端口默认 8101，可用 PC_REG_PORT 覆盖
@@ -152,6 +153,14 @@ preview/                    Playwright 截图（验证产物）：仅保留 viz-
       preview/ 早期 14 张截图清理（仅留 viz-*.png；任务书与原报告记 13 张，实为 14 张，径正）；
       sources.js S38/S39 note 补 S37 公式交叉印证指引（免后续轮次重复检索）。
       见 docs/verification.md 第 11 节。
+- [x] 阶段 10（第 5 轮优化，2027-01-01）：浏览器回归扩至 92 项——新增第二面板键盘抽样
+      （图 3-1 PRAM ←/→/Home/End，验证全局键盘处理器与面板无关，5 项）、移动端视口抽样
+      （390×844 空格播放/暂停 2 项 + 减少动效持久化 2 项，补齐视口×交互矩阵）、
+      图 9-1 锚点链断言（14 条目导航链 + 23 锚全解析；跨页锚读目标文件核对 id）、
+      双轨口径 footnote 常驻断言（触屏无悬停亦可达）。内容侧：图 9-1 各条目加锚点链
+      （跳转到本站展开该结论的章节/小节，锚点 id 逐条核对）；图 8-2 双轨计数口径从
+      title 悬停复制到 footnote 常驻小字（消除触屏缺口）。S37 维持 excerpt（无机构渠道，
+      沿用「已加免检索指引」表述，不再重复检索）。见 docs/verification.md 第 12 节。
 - 引用核实：47 条来源逐条记录；任务书给出的 5 个入口中 2 个原链接已 404，
   经 Wayback 存档副本核实（见 `pages/sources.html` 与 `docs/research-notes.md`）。
 
