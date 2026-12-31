@@ -59,6 +59,7 @@ TARGETS = [
     ("File:1918年詹天佑.jpg", "assets/images/figures/zhan-tianyou.jpg", 600),
     ("File:Gu yanwu.jpg", "assets/images/figures/gu-yanwu.jpg", 700),
     ("File:Portrait of Oboi.jpg", "assets/images/figures/aobai.jpg", 700),
+    ("File:Dodo, Prince Yu.JPG", "assets/images/figures/dodo.jpg", 700),
     # ---- 晚清使臣与新政人物（第 2 轮新增）----
     ("File:Zeng Jize.jpg", "assets/images/figures/zeng-jize.jpg", 700),
     ("File:Wu Tingfang by Gutekunst 1902 (cropped).jpg", "assets/images/figures/wu-tingfang.jpg", 700),

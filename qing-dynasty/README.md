@@ -31,16 +31,16 @@ qing-dynasty/
 │   ├── culture.html        # 卷七 文化艺术（汉学、小说、戏曲、绘画、书法碑学、建筑、四库全书）
 │   ├── science.html        # 卷八 科学技术（西学东渐与历狱、历算、舆图地理、学堂留学、传统总结、李约瑟之问）
 │   ├── military.html       # 卷九 军事外交（八旗绿营、统一拓疆、鸦片战争、海防甲午、庚子、清末新军）
-│   ├── figures.html        # 卷十 历史人物（27 位人物小传，含晚清使臣与新政人物，均附画像）
+│   ├── figures.html        # 卷十 历史人物（28 位人物小传，含晚清使臣与新政人物，均附画像）
 │   ├── sources.html        # 卷十一 史料文献（官书、档案、政书方志、数字资源、研究书目、清史编纂与档案工作近况、核验说明）
-│   └── licenses.html       # 附录 图像许可（81 幅逐图署名，由 data/images.json 经 gen_licenses.py 自动生成）
+│   └── licenses.html       # 附录 图像许可（82 幅逐图署名，由 data/images.json 经 gen_licenses.py 自动生成）
 ├── assets/
 │   ├── css/style.css       # 全站样式（象牙纸/松烟墨/宫墙朱红/琉璃金设计系统）
 │   ├── js/main.js          # 交互（导航、进度条、目录高亮、年表筛选、滚动浮现）
 │   ├── favicon.svg         # 印章式站点图标
-│   └── images/             # 81 幅素材，全部来自维基共享资源
+│   └── images/             # 82 幅素材，全部来自维基共享资源
 │       ├── portraits/      # 十二帝御容 + 慈禧（13 幅）
-│       ├── figures/        # 历史人物画像/照片（27 幅，含 r4 增鳌拜像）
+│       ├── figures/        # 历史人物画像/照片（28 幅，含 r4 增鳌拜像与 r5 增多铎像）
 │       ├── paintings/      # 姑苏繁华图、乾隆大阅图、乾隆骑马像、雍正祭先农坛图、恽寿平、王时敏、八大山人、红楼梦图、郑燮书（9 幅）
 │       ├── architecture/   # 太和殿、大水法、祈年殿、沈阳故宫、佛香阁、清东陵、文澜阁、乾清宫（8 幅）
 │       ├── artifacts/      # 金瓯永固杯、制钱（2 幅）
@@ -50,7 +50,7 @@ qing-dynasty/
 └── scripts/                # 素材下载与检索脚本（可复现）
     ├── download_assets.py  # 主下载脚本（含魔数校验与清单生成；--only-missing 仅补缺；无 ImageMagick 时自动保留原件）
     ├── gen_licenses.py     # 由 data/images.json 生成 pages/licenses.html（--check 校验页面是否最新）
-    ├── browser-regression.cjs # 浏览器级回归（playwright-core，双视口 13 页 116 断言，截图存 docs/screenshots/）
+    ├── browser-regression.cjs # 浏览器级回归（playwright-core，双视口 13 页 128 断言，截图存 docs/screenshots/）
     ├── retry_images.py     # 限流重试
     ├── commons_search.py   # Commons 检索（带退避）
     ├── wiki_images.py      # 经维基条目解析主图
@@ -87,14 +87,15 @@ qing-dynasty/
 
 ## 已完成的验证
 
-- 本地链接与资源完整性：13 个 HTML 的全部 `href`/`src` 均存在（含 81 幅图片），0 broken。
-- HTTP 冒烟测试：`python3 -m http.server` 下 13 页 + CSS + JS + favicon + 81 图全部 200。
-- 浏览器级回归（`scripts/browser-regression.cjs`，第 3 轮引入、第 4 轮扩充）：桌面 1280×900 与移动 390×844
-  双视口遍历全部 13 页，116 项断言全数通过——控制台 0 错误（外部字体网络噪声除外）、
+- 本地链接与资源完整性：13 个 HTML 的全部 `href`/`src` 均存在（含 82 幅图片），0 broken。
+- HTTP 冒烟测试：`python3 -m http.server` 下 13 页 + CSS + JS + favicon + 82 图全部 200。
+- 浏览器级回归（`scripts/browser-regression.cjs`，第 3 轮引入、第 4/5 轮扩充）：桌面 1280×900 与移动 390×844
+  双视口遍历全部 13 页，128 项断言全数通过——控制台 0 错误（外部字体网络噪声除外）、
   无横向溢出（图片全部强制加载后复测）、年表 74 件六类筛选（经济 4 件）、移动端抽屉导航、
-  第 2/3/4 轮新增内容（历狱「十谬」、秘密社会/教案、京剧/熙朝雅颂集、使臣组 4 人、
-  数字带口径说明、清东陵/祭先农坛新图、图像许可页 81 行逐图清单与各页页脚许可链接、
-  日升昌票号/户部银行编年、鳌拜像）渲染全部验证；
+  第 2—5 轮新增内容（历狱「十谬」、秘密社会/教案、京剧/熙朝雅颂集、使臣组 4 人、
+  数字带口径说明、清东陵/祭先农坛新图、图像许可页 82 行逐图清单与各页页脚许可链接、
+  日升昌票号/户部银行编年、鳌拜像、多铎像、7 幅「登记未采用」图上页、
+  emperors 同治/慈禧卡径正）渲染全部验证；
   截图存档 `docs/screenshots/`（qing-d-*.png ×13、qing-m-*.png ×4）。
 - 图片内容人工核验：疆域图、四库全书书影、海国图志扉页、条约签字画、屠杀照片等逐一目视确认。
 

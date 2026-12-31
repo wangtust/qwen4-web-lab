@@ -727,5 +727,14 @@
     "desc_url": "https://commons.wikimedia.org/wiki/File%3APortrait_of_Oboi.jpg",
     "download_width": 700,
     "bytes": 470987
+  },
+  {
+    "local": "assets/images/figures/dodo.jpg",
+    "commons_title": "File:Dodo, Prince Yu.JPG",
+    "license": "Public domain",
+    "artist": "Unknown authorUnknown author",
+    "desc_url": "https://commons.wikimedia.org/wiki/File%3ADodo%2C_Prince_Yu.JPG",
+    "download_width": 700,
+    "bytes": 531210
   }
 ]

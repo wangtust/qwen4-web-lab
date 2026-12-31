@@ -21,6 +21,10 @@
      · 第 4 轮重点：licenses 图像许可页（81 幅逐图许可、统计、生成说明）、各页页脚
        「逐图许可/图像许可」链接、timeline 74 件（r4 增日升昌票号/户部银行，径正
        保路运动「干国」误字）、figures 27 幅画像（r4 增鳌拜）；
+     · 第 5 轮重点：figures 28 幅画像（r5 增多铎）、7 幅「登记未采用」图全部上页
+       （culture 沈阳故宫/祈年殿、emperors 载湉读书像/金瓯永固杯、society 亚历山大
+       《中国服装》、science 海国图志、history 1820 疆域图）、licenses 82 幅且未采用
+       备案清零、emperors 径正同治卡「载湉」→「载淳」与卒年 1875 年 1 月；
      · 截图存 docs/screenshots/（qing-d-*.png / qing-m-*.png）。
    硬超时保险：任何异常都确保服务与浏览器退出，无残留进程。
    ========================================================================== */
@@ -188,7 +192,10 @@ async function waitForServer(timeoutMs) {
       ok("含吴明烜与「复用大统术」", txt.includes("吴明烜") && txt.includes("复用大统术"));
       ok("含「通微」避讳与《不得已》", txt.includes("通微") && txt.includes("不得已"));
       ok("含一史馆满文密本档", txt.includes("满文密本档"));
-      await imgOk(page, "科技页");
+      ok("r5 新增：海国图志段与图（1843 扬州刻本/师夷长技以制夷）",
+        txt.includes("海国图志") && txt.includes("1843") && txt.includes("师夷长技以制夷") &&
+        (await page.locator('img[src*="haiguotuzhi"]').count()) === 1);
+      await imgOk(page, "科技页（含 r5 新增海国图志图）");
       ok("桌面科技页无横向溢出", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
       await shot(page, "qing-d-science.png");
       await ctx.close();
@@ -209,7 +216,10 @@ async function waitForServer(timeoutMs) {
         txt.includes("北京条约") && txt.includes("情甘出口"));
       ok("r3 径正：满汉通婚开禁谕旨「著准其彼此结婚」", txt.includes("著准其彼此结婚"));
       ok("缠足卡：天足会 1895 与 1902 谕旨", txt.includes("天足会") && txt.includes("1895") && txt.includes("1902"));
-      await imgOk(page, "社会页");
+      ok("r5 新增：亚历山大《中国服装》图（日常生计节，1805 伦敦刊）",
+        txt.includes("The Costume of China") && txt.includes("1805") &&
+        (await page.locator('img[src*="qing-family"]').count()) === 1);
+      await imgOk(page, "社会页（含 r5 新增亚历山大图）");
       ok("桌面社会页无横向溢出", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
       await shot(page, "qing-d-society.png");
       await ctx.close();
@@ -228,8 +238,14 @@ async function waitForServer(timeoutMs) {
       ok("旗人文学段：熙朝雅颂集/铁保/一百三十四卷",
         txt.includes("熙朝雅颂集") && txt.includes("铁保") && txt.includes("一百三十四卷"));
       ok("满文翻译段（满译小说）", txt.includes("满译") || txt.includes("满文翻译"));
+      ok("r5 新增：沈阳故宫图（始建 1625 / 1636 改国号）",
+        txt.includes("沈阳故宫") && txt.includes("1625") && txt.includes("1636") &&
+        (await page.locator('img[src*="mukden-palace"]').count()) === 1);
+      ok("r5 新增：天坛祈年殿图（1420 始建 / 1751 改名）",
+        txt.includes("祈年殿") && txt.includes("1420") && txt.includes("1751") &&
+        (await page.locator('img[src*="tiantan-qiannian"]').count()) === 1);
       ok("r4：页脚含「逐图许可」链接", (await page.locator('.footer-bottom a[href="licenses.html"]').count()) === 1);
-      await imgOk(page, "文化页（含 r2 新增文澜阁图）");
+      await imgOk(page, "文化页（含 r2 新增文澜阁图与 r5 沈阳故宫/祈年殿图）");
       ok("桌面文化页无横向溢出", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
       await shot(page, "qing-d-culture.png");
       await ctx.close();
@@ -241,17 +257,20 @@ async function waitForServer(timeoutMs) {
       const { ctx, page } = await newPage({ width: 1280, height: 900 });
       await page.goto(BASE + "/pages/figures.html", { waitUntil: "load" });
       ok("人物页 h1 渲染", (await page.locator("h1").first().textContent()).includes("历史人物"));
-      ok("人物卡 27 张（r4 增鳌拜）", (await page.locator(".person").count()) === 27,
+      ok("人物卡 28 张（r5 增多铎）", (await page.locator(".person").count()) === 28,
         "got " + (await page.locator(".person").count()));
       const txt = await bodyText(page);
       ok("使臣组 4 人齐：曾纪泽/伍廷芳/唐绍仪/盛宣怀",
         ["曾纪泽", "伍廷芳", "唐绍仪", "盛宣怀"].every(k => txt.includes(k)));
-      ok("页首「二十七幅画像」", txt.includes("二十七幅画像"));
+      ok("页首「二十八幅画像」", txt.includes("二十八幅画像"));
       ok("r4 新增：鳌拜卡（1610—1669 · 辅政大臣 · 画像在页）",
         txt.includes("鳌拜") && txt.includes("辅政大臣") &&
         (await page.locator('img[src*="aobai"]').count()) === 1);
+      ok("r5 新增：多铎卡（1614—1649 · 豫亲王 · 画像在页 ·「开国诸王战功之最」）",
+        txt.includes("多铎") && txt.includes("开国诸王战功之最") &&
+        (await page.locator('img[src*="dodo"]').count()) === 1);
       ok("r4：页脚含「逐图许可」链接", (await page.locator('.footer-bottom a[href="licenses.html"]').count()) === 1);
-      await imgOk(page, "人物页（27 幅画像，含 r2 新增 4 幅与 r4 鳌拜）");
+      await imgOk(page, "人物页（28 幅画像，含 r2 新增 4 幅、r4 鳌拜与 r5 多铎）");
       ok("桌面人物页无横向溢出", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
       await shot(page, "qing-d-figures.png");
       await ctx.close();
@@ -330,7 +349,16 @@ async function waitForServer(timeoutMs) {
       ok("含秘密建储（继承之变节）", txt.includes("秘密建储"));
       ok("r3 新增清东陵图注（七帝 + 定东陵 + CC BY-SA 2.0）",
         txt.includes("清东陵") && txt.includes("定东陵") && txt.includes("CC BY-SA 2.0"));
-      await imgOk(page, "帝王页（13 御容 + 清东陵）");
+      ok("r5 径正：同治卡「清穆宗 · 载淳」（原「载湉」误字已正）且卒于 1875 年 1 月",
+        txt.includes("清穆宗 · 载淳") && !txt.includes("清穆宗 · 载湉") && txt.includes("1875 年 1 月"));
+      ok("r5 径正：慈禧卡「生载淳（同治）」", txt.includes("生载淳（同治）") && !txt.includes("生载湉（同治）"));
+      ok("r5 新增：《载湉读书像》图（继承之变节，毓庆宫/翁同龢）",
+        txt.includes("载湉读书像") && txt.includes("毓庆宫") && txt.includes("翁同龢") &&
+        (await page.locator('img[src*="zaitian"]').count()) === 1);
+      ok("r5 新增：金瓯永固杯图（明窗开笔礼/乾隆四年始制）",
+        txt.includes("金瓯永固杯") && txt.includes("明窗开笔") && txt.includes("1739") &&
+        (await page.locator('img[src*="jinou-bei"]').count()) === 1);
+      await imgOk(page, "帝王页（13 御容 + 清东陵 + r5 载湉读书像/金瓯永固杯）");
       ok("桌面帝王页无横向溢出", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
       await shot(page, "qing-d-emperors.png");
       await ctx.close();
@@ -374,13 +402,15 @@ async function waitForServer(timeoutMs) {
       ok("许可页 h1「图像许可」", (await page.locator("h1").first().textContent()).includes("图像许可"));
       ok("许可表 8 张（1 统计 + 7 类别）", (await page.locator("table.tbl").count()) === 8,
         "got " + (await page.locator("table.tbl").count()));
-      ok("逐图清单 81 行（r4 增鳌拜像）", (await page.locator("#qingdan tbody tr").count()) === 81,
+      ok("逐图清单 82 行（r5 增多铎像）", (await page.locator("#qingdan tbody tr").count()) === 82,
         "got " + (await page.locator("#qingdan tbody tr").count()));
       const txt = await page.locator("body").textContent();
-      ok("统计含公有领域 69 与三类 CC BY-SA", txt.includes("69") && txt.includes("CC BY-SA 4.0") &&
+      ok("统计含公有领域 70 与三类 CC BY-SA", txt.includes("70") && txt.includes("CC BY-SA 4.0") &&
         txt.includes("CC BY-SA 3.0") && txt.includes("CC BY-SA 2.0"));
-      ok("每图链接至共享资源文件页", (await page.locator('#qingdan a[href*="commons.wikimedia.org"]').count()) >= 81);
+      ok("每图链接至共享资源文件页", (await page.locator('#qingdan a[href*="commons.wikimedia.org"]').count()) >= 82);
       ok("鳌拜像在清单且标「公有领域」", txt.includes("Portrait of Oboi") && txt.includes("aobai.jpg"));
+      ok("r5：多铎像在清单且标「公有领域」", txt.includes("Dodo, Prince Yu") && txt.includes("dodo.jpg"));
+      ok("r5：「登记未采用」备案注清零（7 幅已上页）", !txt.includes("未采用（仅登记）"));
       ok("页脚注明由 data/images.json 生成", (await page.locator(".footer-bottom").textContent()).includes("data/images.json"));
       ok("许可原则节述及署名义务", txt.includes("署名") && txt.includes("CC"));
       await imgOk(page, "许可页");
@@ -395,7 +425,10 @@ async function waitForServer(timeoutMs) {
       const { ctx, page } = await newPage({ width: 1280, height: 900 });
       await page.goto(BASE + "/pages/history.html", { waitUntil: "load" });
       ok("沿革页 h1 渲染", (await page.locator("h1").first().textContent()).trim().length > 1);
-      await imgOk(page, "沿革页");
+      const txt = await bodyText(page);
+      ok("r5 新增：1820 年疆域图（嘉道之际节）",
+        txt.includes("1820 年清朝疆域") && (await page.locator('img[src*="qing-1820"]').count()) === 1);
+      await imgOk(page, "沿革页（含 r5 新增 1820 疆域图）");
       ok("桌面沿革页无横向溢出", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
       await shot(page, "qing-d-history.png");
       await ctx.close();
@@ -427,9 +460,9 @@ async function waitForServer(timeoutMs) {
       await shot(page, "qing-m-timeline.png");
 
       await page.goto(BASE + "/pages/figures.html", { waitUntil: "load" });
-      ok("移动端人物卡 27 张（r4 增鳌拜）", (await page.locator(".person").count()) === 27);
+      ok("移动端人物卡 28 张（r5 增多铎）", (await page.locator(".person").count()) === 28);
       const mBad = await badImages(page);
-      ok("移动端人物页 27 幅画像全部加载", mBad.length === 0, mBad.slice(0, 5).join(", "));
+      ok("移动端人物页 28 幅画像全部加载", mBad.length === 0, mBad.slice(0, 5).join(", "));
       ok("移动端人物页无横向溢出", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
       await shot(page, "qing-m-figures.png");
 
