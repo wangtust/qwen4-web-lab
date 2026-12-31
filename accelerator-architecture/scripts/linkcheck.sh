@@ -29,6 +29,10 @@
 #     - blogs.oracle.com     （Oracle 官方博客反爬 403；页面存在性由 NVIDIA
 #       官方新闻稿与第三方报道（DatacenterDynamics 等）印证，同属"反自动化、
 #       页面本身有效"一族）
+#   第 5 轮新增（2027-01-01 体检）：
+#     - hpe.com              （HPE 新闻稿页对 webfetch 工具与 curl 双路径均超时/
+#       000；页面内容经 hpe.com 检索快照全文印证，并有 investing.com/CRN 同日
+#       转载——G12 引用源，属"反自动化、页面本身有效"一族）
 #
 # ⚠️ mirrors.hygon.com 特别标注：2026-12-30 体检无法连通（000，根域亦不通）且
 #   Wayback 无存档，可能限区域或已停服 → 记 WARN 并提示：如海光未来公布官方 DTK
@@ -40,7 +44,7 @@ TIMEOUT_HEAD=20
 TIMEOUT_GET=25
 
 # 403 反爬白名单（与文件头注释同步维护）
-ANTI403_RE='(intel\.com|investor\.nvidia\.com|ir\.supermicro\.com|medium\.com|thepaper\.cn|blogs\.oracle\.com)'
+ANTI403_RE='(intel\.com|investor\.nvidia\.com|ir\.supermicro\.com|medium\.com|thepaper\.cn|blogs\.oracle\.com|hpe\.com)'
 # 已知不可达、维持标注的域名
 KNOWN_DOWN_RE='mirrors\.hygon\.com'
 # 浏览器 UA（amd.com 等站点对脚本 UA 在连接层拒绝；见文件头 UA 说明）
@@ -79,6 +83,13 @@ check_one() {
   code="$(curl -s -o /dev/null -w '%{http_code}' -I -L -A "$UA" -m "$TIMEOUT_HEAD" "$url" 2>/dev/null)"
   if [ "$code" = "000" ] || [ "${code:0:1}" = "4" ]; then
     # HEAD 不可用或 4xx（含 403，部分站点仅拦 HEAD）时回退 GET
+    code="$(curl -s -o /dev/null -w '%{http_code}' -L -A "$UA" -m "$TIMEOUT_GET" "$url" 2>/dev/null)"
+  fi
+  # 第 5 轮：000 单次重试——本轮全量体检 AWS trn3 URL 在 8 并发下瞬时 000，
+  # 单独复测 200（有无 UA 均 200），属瞬时连接失败而非站点拒绝；仅对 000 重试，
+  # 4xx/5xx 为确定性响应不重试。
+  if [ "$code" = "000" ]; then
+    sleep 2
     code="$(curl -s -o /dev/null -w '%{http_code}' -L -A "$UA" -m "$TIMEOUT_GET" "$url" 2>/dev/null)"
   fi
   case "$code" in

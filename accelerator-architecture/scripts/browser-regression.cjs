@@ -21,14 +21,18 @@
        高 AI（2.5 档）下 H100 FP16 判算力受限；canvas 实际绘制非空；
        widget-note 含 FP4 脊点出界注记（≈1,875 / 1,150 ops/byte）；
      · timeline.html：9 枚过滤按钮、30 条目（含 2023 基线段 5 条、第 4 轮
-       新增 2 条：Vera Rubin 云侧 GA、昇腾 950DT 首批交付🔶）、
+       新增 2 条：Vera Rubin 云侧 GA、昇腾 950DT 首批交付🔶；第 5 轮新增
+       HPE/深算四号 LPDDR 回访段——回访段不新增条目，条目数不变）、
        NVIDIA 过滤可见性与 data-cat 一致、空态元素默认隐藏、
        零结果时显示/复原时隐藏（以 DOM 改写模拟零结果分支）；
      · gpu.html：互连谱系表 #ic-table 4 行 × 4 枚「ⓘ 口径」浮层按钮，
        悬停/点按显示口径说明、Esc 关闭；H200 代际行在位；
        H100 2022 回溯行在位（第 4 轮新增）；
-     · compare.html：规格速查表 TPU v5p 行在位（第 4 轮新增）；
+     · compare.html：规格速查表 TPU v5p 行在位（第 4 轮新增）；海光 DCU 行
+       「回复口径」升级在位（第 5 轮新增：colspan 留白已拆三格，含
+       288 GB/7.2 TB/s/MXFP4·NVFP4 与算力留白标注）；
      · dcu.html：深算四号投资者互动平台回复口径在位（第 4 轮新增）；
+       「同一事实的三个证据层级」案例框在位（第 5 轮新增）；
      · index.html：组件统计口径「7 个」（第 3 轮起，含互连口径浮层）；
      · 移动端抽屉导航开合（nav-open + aria-expanded）；
      · 截图按惯例存 docs/screenshots/（desktop- 与 mobile- 前缀）。
@@ -209,6 +213,20 @@ async function waitForServer(timeoutMs) {
     await dpage.goto(BASE + "/pages/compare.html", { waitUntil: "networkidle" });
     ok("规格速查表 TPU v5p 行在位（第 4 轮新增）",
       await bodyHas(dpage, "8,960", "4,800 Gbps", "95 GiB"));
+    /* 第 5 轮：海光 DCU 行由 colspan=3 留白升级为「回复口径」三格。
+       期望值独立推导自数据源：288 GB / 7.2 TB/s / MXFP4·NVFP4 出自 dcu.html
+       ref-9（2026-12-24 互动平台回复转述）；算力/类型留白标注须在位；
+       旧留白形态（td[colspan]）必须已消失。 */
+    ok("规格速查表海光 DCU 行「回复口径」升级在位（第 5 轮新增）",
+      await dpage.evaluate(() => {
+        const rows = Array.from(document.querySelectorAll("#specs table.spec tbody tr"));
+        const row = rows.find(r => r.querySelector("th") && r.querySelector("th").textContent.includes("海光 DCU"));
+        if (!row) return false;
+        if (row.querySelector("td[colspan]")) return false;
+        const t = row.textContent;
+        return t.includes("288 GB") && t.includes("7.2 TB/s") && t.includes("MXFP4") &&
+               t.includes("NVFP4") && t.includes("回复口径") && t.includes("留白");
+      }));
     const presetBtns = await dpage.locator("#roof-presets button").count();
     ok("预设按钮 7 枚（4 基础 + B300/MI350X FP4 + 自定义）", presetBtns === 7, "got " + presetBtns);
     const noteTxt = await dpage.locator("#roofline-widget .widget-note").textContent();
@@ -254,6 +272,9 @@ async function waitForServer(timeoutMs) {
       await bodyHas(dpage, "Hopper/H100 出货扩大", "Cloud TPU v5e", "H200 公布", "Cloud TPU v5p", "MI300X 发布"));
     ok("第 4 轮新增节点在位（Vera Rubin 云侧 GA、950DT 首批交付）",
       await bodyHas(dpage, "Vera Rubin 云侧 GA", "首批交付并上线"));
+    /* 第 5 轮回访段（不新增条目）：HPE 官方节点 + 深算四号 LPDDR 规划 */
+    ok("第 5 轮回访段在位（HPE Vera Rubin NVL72 节点、深算四号 LPDDR 规划）",
+      await bodyHas(dpage, "Vera Rubin NVL72 by HPE", "2026 年 12 月起可用", "国产 LPDDR 内存"));
     ok("空态元素默认隐藏",
       await dpage.evaluate(() => {
         const el = document.getElementById("tl-empty");
@@ -317,6 +338,8 @@ async function waitForServer(timeoutMs) {
     await dpage.goto(BASE + "/pages/dcu.html", { waitUntil: "networkidle" });
     ok("深算四号回复口径在位（288 GB / 7.2 TB/s / 量产准备）",
       await bodyHas(dpage, "288 GB", "7.2 TB/s", "量产准备"));
+    ok("「同一事实的三个证据层级」案例框在位（第 5 轮新增）",
+      await bodyHas(dpage, "同一事实的三个证据层级", "证据层级到不了的诚实"));
     await dctx.close();
 
     /* ---------- 移动视口：11 页遍历 + 菜单开合 ---------- */

@@ -91,7 +91,7 @@
     <p>
       ① <strong>DPU 不参与算力横比</strong>——它的 KPI 是 Gb/s、Mpps、释放的主机核数，与 TOPS 不同纲；<br>
       ② <strong>跨厂商峰值数字不直接相除</strong>——精度（FP16/FP8/FP4/INT8）、稀疏性（稠密/2:4 稀疏）、芯片级/系统级、理论/实测口径混杂；<br>
-      ③ <strong>未官方核实的参数不进入表格</strong>——宁缺毋滥（海光 DCU 一栏因此大量留白，这是方法而非缺陷）。
+      ③ <strong>未官方核实的参数不进入表格</strong>——宁缺毋滥（海光 DCU 一栏因此大量留白；仅 2026-12-24 公司互动平台回复口径经媒体逐字转述查证后进入速查表并逐项标注「回复口径」，规格速查表引导语有专门说明——这是方法而非缺陷）。
     </p>
   </div>
   <p>可以安全对比的维度：设计目标与定位、计算组织方式（类别共性）、内存技术与量级、互连拓扑思想、软件生态形态、适配的负载类型。这些是本页对照表的主干。</p>
@@ -159,7 +159,7 @@
         </tr>
         <tr data-group="compute">
           <th>代表数据类型</th>
-          <td>官方未列（生态兼容路线通常覆盖主流 AI 精度）</td>
+          <td>原生 FP16/FP8 · 新增 MXFP4/NVFP4（深算四号回复口径）；峰值算力留白</td>
           <td>FP64/FP32/TF32/FP16/BF16/FP8（Hopper）→ FP4/NVFP4（Blackwell）；INT8</td>
           <td>bf16 乘 + FP32 累加；INT8（v5e/v6e）、FP8（v5p/TPU7x）；v1 为 INT8 定点</td>
           <td>INT8 标配；INT4 硬件加速（Hexagon 官方）；Edge TPU 仅定点</td>
@@ -176,7 +176,7 @@
         <tr class="group-row" data-group="mem"><th colspan="6">内存与带宽</th></tr>
         <tr data-group="mem">
           <th>主内存技术</th>
-          <td>HBM 类（公告称深算四号"拓展容量与带宽"，规格未列）</td>
+          <td>HBM 类（深算四号回复口径：288 GB @ 7.2 TB/s；类型未指明）</td>
           <td>HBM3（Hopper）/ HBM3e（Blackwell）/ MI300X 192 GB HBM3</td>
           <td>HBM（现行芯片；v1 为片上 28 MiB 统一缓冲 + 板载 DRAM）</td>
           <td>片上 SRAM KB~MB 级 + SoC 共享 LPDDR</td>
@@ -184,7 +184,7 @@
         </tr>
         <tr data-group="mem">
           <th>带宽量级（官方口径）</th>
-          <td>未公开</td>
+          <td><span class="num">7.2 TB/s</span>（深算四号，回复口径）</td>
           <td><span class="num">3.35 TB/s</span>（H100 SXM5）· <span class="num">5.3 TB/s</span>（MI300X）· <span class="num">~8 TB/s</span>（B200 发布口径）· <span class="num">8 TB/s</span>（B300 / MI350X）· 最高 <span class="num">22 TB/s</span>（Rubin，HBM4，发布口径）</td>
           <td>芯片级数字未在本文引用页列出（见 Cloud 文档版本页）</td>
           <td>未统一公开（依 SoC 平台）</td>
@@ -274,7 +274,7 @@
 <!-- ============ 3 规格速查 ============ -->
 <section class="doc-section" id="specs">
   <div class="sec-head"><span class="sec-no">03</span><h2>官方规格速查（仅可核实数字）</h2></div>
-  <p>下表只收录本站调研中<strong>直接来自官方白皮书/数据表/文档/论文</strong>的数字，均标注代际。不同行的数字属于不同代际与不同口径，<strong>禁止跨行计算比值</strong>。</p>
+  <p>下表只收录本站调研中<strong>直接来自官方白皮书/数据表/文档/论文</strong>的数字，均标注代际；唯一例外是<strong>海光 DCU 行</strong>——其数字来自公司投资者互动平台回复（2026-12-24，经多家财经媒体逐字转述查证），表内逐项标注「回复口径」，且峰值算力与显存类型仍留白。不同行的数字属于不同代际与不同口径，<strong>禁止跨行计算比值</strong>。</p>
   <div class="table-wrap">
     <table class="spec">
       <thead><tr><th>产品（代际）</th><th>计算</th><th>内存</th><th>互连/功耗</th><th>来源</th></tr></thead>
@@ -386,13 +386,15 @@
         </tr>
         <tr>
           <th>海光 DCU（深算系列）<br><span class="mono" style="font-size:11px;color:var(--faint)">深算四号 · 2026-12 发布</span></th>
-          <td colspan="3" style="color:var(--faint)">官方未发布微架构白皮书与完整规格书；公告仅确认：多芯粒架构、显存容量与带宽拓展、指令集专项优化、送样及生态适配阶段。计算/内存/互连具体数字一律留白。</td>
-          <td>海光上交所公告、发布会报道（见 DCU 页来源框）</td>
+          <td>回复口径（2026-12-24）：原生支持 FP16/FP8 · 新增 MXFP4/NVFP4 计算能力；峰值算力（各精度）<span style="color:var(--faint)">留白——无白皮书</span></td>
+          <td>回复口径：显存 <span class="num">288 GB</span> @ <span class="num">7.2 TB/s</span>；显存类型未指明（个别媒体称 HBM3e，本站不采信）</td>
+          <td>回复口径：配套 HySwitch 2.0 高速互连交换芯片（发布会同场发布）；互连拓扑与带宽数字<span style="color:var(--faint)">留白</span></td>
+          <td>海光上交所公告、发布会报道（见 DCU 页来源框）；回复口径 = 海光信息投资者互动平台回复，多家财经媒体逐字转述查证（参考资料 H9 / DCU 页 ref-9）——属公司官方渠道但非规格书</td>
         </tr>
       </tbody>
     </table>
   </div>
-  <p class="tnote">访问日期 2026-12-24；B300/Rubin/MI350X/TPU7x/Trainium3/BF4 各行为本轮补充（访问日期 2026-12-29）；TPU v5p 行为第 4 轮补充（访问日期 2026-12-31，来源 T9/T6 复核）。完整链接见各专题页"来源与代际说明"及 <a href="references.html">参考资料</a> 页。Trainium3 为云端自研 AI 芯片（不属五类芯片之列），列入以便建立"云厂商自研硅"的参照系。</p>
+  <p class="tnote">访问日期 2026-12-24；B300/Rubin/MI350X/TPU7x/Trainium3/BF4 各行为本轮补充（访问日期 2026-12-29）；TPU v5p 行为第 4 轮补充（访问日期 2026-12-31，来源 T9/T6 复核）；海光 DCU 行「回复口径」为第 5 轮升级（2027-01-01，来源 H9/dcu.html ref-9——公司互动平台回复非规格书，峰值算力与显存类型仍留白，维度对照表 DCU 三格同步）。完整链接见各专题页"来源与代际说明"及 <a href="references.html">参考资料</a> 页。Trainium3 为云端自研 AI 芯片（不属五类芯片之列），列入以便建立"云厂商自研硅"的参照系。</p>
 </section>
 
 <!-- ============ 4 Roofline ============ -->
