@@ -21,6 +21,8 @@
      · system.html：九卿对照表 9 行、data-tabs 选项卡切换（aria-selected +
        面板显隐）、三十六郡表 36 格、组织图节点键盘可聚焦（tabindex）、
        第 3 轮新增「按今省区筛选/高亮」（20 chips、高亮计数、aria-pressed 同步）；
+        第 4 轮新增：省区筛选 aria-describedby 指向注记、组织图 tooltip
+        点按/Enter 切换（触屏可达性改造的行为验证）；
      · 全站：skip-link 聚焦可见（第 3 轮新增）、筛选按钮 aria-pressed 激活态
        视觉区分（第 3 轮修复：此前 CSS 只匹配 aria-selected）；
      · archaeology.html：筛选四档计数（与源码解析一致）、「按时代跳转」锚点
@@ -32,12 +34,16 @@
      · emperor.html / uprising.html：沙丘三角锚点（#shaqiu / #shaqiu-zhi-hou /
        #tuzishan）互链可解析、坑儒「诸说并陈」4 卡；
      · standards.html：秦制换算器（切维度→单位组刷新→数值换算输出）；
+        第 4 轮新增「秦权量铭文赏析」三选项卡（默认面板显隐、逐帖切换
+        aria-selected 唯一转移、各帖释文/藏品要点按面板作用域校验）；
      · 移动端：导航抽屉开合、三十六郡宽表 .tbl-wrap 内部横滚、
        plate-row 单列化、逐页滚动触发懒加载并验图；
      · reduced-motion：两视口均启用 reducedMotion:"reduce"（与全站
        prefers-reduced-motion 约定一致；此时 .rise 立即加 .in、锚点跳转
        scroll-behavior:auto，断言全部确定性）。
-   自带 HTTP 服务（端口 8117），结束时确保关闭服务与浏览器、无残留进程。
+   自带 HTTP 服务（第 4 轮派单指定端口 8104；8102/8084 为其他常驻服务占位，
+    勿用；若 8104 亦被占可改 PORT 自避让并在报告头注说明），
+    结束时确保关闭服务与浏览器、无残留进程。
    截图按项目惯例存 docs/shots/（r3-<名称>-<desktop|mobile>.png）。
    ========================================================================== */
 const path = require("path");
@@ -62,7 +68,7 @@ function loadPlaywright() {
 const { chromium } = loadPlaywright();
 
 const ROOT = path.join(__dirname, "..");
-const PORT = 8117;
+const PORT = 8104; /* 第 4 轮派单指定端口；被占时自避让修改此值 */
 const BASE = "http://127.0.0.1:" + PORT;
 const SHOT_DIR = path.join(ROOT, "docs", "shots");
 
@@ -297,6 +303,46 @@ async function waitForServer(timeoutMs) {
     ok("复位「全部」→ 无高亮/置灰、计数清空",
       await dpage.evaluate(() => document.querySelectorAll("#jun-table td.prov-hit, #jun-table td.prov-dim").length === 0
         && (document.querySelector("[data-prov-count]").textContent || "").trim() === ""));
+    /* 第 4 轮新增：省区筛选 aria-describedby 指向注记（r3 建议 5） */
+    ok("省区筛选 aria-describedby 指向存在的注记（含「写意示意」）",
+      await dpage.evaluate(() => {
+        const pf = document.querySelector(".prov-filter");
+        const id = pf && pf.getAttribute("aria-describedby");
+        const note = id && document.getElementById(id);
+        return !!note && note.textContent.includes("写意示意");
+      }));
+    /* 第 4 轮新增：组织图 tooltip 触屏可达（点按切换；reduced-motion 下过渡 0.01ms，读数确定） */
+    const orgN = await dpage.locator(".org-node").count();
+    ok("组织图节点 ≥3（供 tooltip 切换测试）", orgN >= 3, "got " + orgN);
+    await dpage.evaluate(() => document.querySelectorAll(".org-node")[0].click());
+    await dpage.waitForTimeout(120);
+    ok("点按组织图节点 → tooltip 展开（.tip-open + opacity=1）",
+      await dpage.evaluate(() => {
+        const a = document.querySelectorAll(".org-node")[0], b = document.querySelectorAll(".org-node")[1];
+        return a.classList.contains("tip-open") && getComputedStyle(a.querySelector(".tip")).opacity === "1"
+          && !b.classList.contains("tip-open");
+      }));
+    await dpage.evaluate(() => document.querySelectorAll(".org-node")[1].click());
+    await dpage.waitForTimeout(120);
+    ok("点按另一节点 → 展开态移动至新节点",
+      await dpage.evaluate(() => {
+        const a = document.querySelectorAll(".org-node")[0], b = document.querySelectorAll(".org-node")[1];
+        return b.classList.contains("tip-open") && !a.classList.contains("tip-open")
+          && getComputedStyle(b.querySelector(".tip")).opacity === "1";
+      }));
+    await dpage.evaluate(() => document.querySelectorAll(".org-node")[1].click());
+    await dpage.waitForTimeout(120);
+    ok("再点同节点 → tooltip 收起（无 .tip-open 残留）",
+      await dpage.evaluate(() => document.querySelectorAll(".org-node.tip-open").length === 0));
+    await dpage.evaluate(() => document.querySelectorAll(".org-node")[2].focus());
+    await dpage.keyboard.press("Enter");
+    await dpage.waitForTimeout(120);
+    ok("组织图节点 Enter 键展开 tooltip（键盘路径）",
+      await dpage.evaluate(() => {
+        const n = document.querySelectorAll(".org-node")[2];
+        return n.classList.contains("tip-open") && getComputedStyle(n.querySelector(".tip")).opacity === "1";
+      }));
+    await dpage.evaluate(() => document.querySelectorAll(".org-node.tip-open").forEach(o => o.classList.remove("tip-open")));
     await dpage.locator("#tab-jiuqing").scrollIntoViewIfNeeded();
     await dpage.waitForTimeout(200);
     await dpage.screenshot({ path: path.join(SHOT_DIR, "r3-system-tabs-desktop.png") });
@@ -450,6 +496,65 @@ async function waitForServer(timeoutMs) {
     await dpage.locator('img[src*="shijia"]').scrollIntoViewIfNeeded();
     await dpage.waitForTimeout(250);
     await dpage.screenshot({ path: path.join(SHOT_DIR, "r3-terracotta-plates-desktop.png") });
+
+    /* ---------- 桌面：standards.html 秦权量铭文赏析选项卡（第 4 轮新增） ---------- */
+    console.log("standards.html:");
+    await goto(dpage, "pages/standards.html");
+    ok("权量铭文赏析选项卡 3 枚（data-tabs 组）",
+      (await dpage.locator("[data-tabs] .tab-btn").count()) === 3,
+      "got " + (await dpage.locator("[data-tabs] .tab-btn").count()));
+    ok("默认「十八年铭」面板可见、余两面隐藏",
+      await dpage.evaluate(() => {
+        const vis = id => { const p = document.getElementById(id); return !!p && !p.hidden; };
+        return vis("tab-ins-sheng") && !vis("tab-ins-zhao") && !vis("tab-ins-ban");
+      }));
+    async function insClick(panel, label) {
+      await dpage.locator('[data-panel="' + panel + '"]').click();
+      await dpage.waitForTimeout(150);
+      const r = await dpage.evaluate(() => {
+        const ids = ["tab-ins-sheng", "tab-ins-zhao", "tab-ins-ban"];
+        const vis = ids.filter(id => { const p = document.getElementById(id); return p && !p.hidden; }).join(",");
+        const sel = Array.from(document.querySelectorAll('[data-tabs] .tab-btn[aria-selected="true"]'))
+          .map(b => b.dataset.panel).join(",");
+        return { vis, sel };
+      });
+      ok(label + "：仅目标面板可见", r.vis === panel, JSON.stringify(r));
+      ok(label + "：aria-selected 唯一且指向目标", r.sel === panel, JSON.stringify(r));
+    }
+    await insClick("tab-ins-zhao", "切换「二十六年诏刻」");
+    ok("诏刻帖：四十字诏文关键句 + 隗状/王绾校勘 + 「临」字两说（面板作用域）",
+      await dpage.locator("#tab-ins-zhao").evaluate(el => {
+        const t = el.textContent;
+        return ["尽并兼天下诸侯", "黔首大安", "隗状", "王绾", "陕西大荔东", "河北临城"].every(s => t.includes(s));
+      }));
+    await insClick("tab-ins-ban", "切换「诏版与权量铭文格式」");
+    ok("格式帖：六例藏品收藏单位齐备（面板作用域）",
+      await dpage.locator("#tab-ins-ban").evaluate(el => {
+        const t = el.textContent;
+        return ["中国国家博物馆", "故宫博物院", "河南博物院", "镇原县博物馆", "台北故宫博物院", "东北师范大学"].every(s => t.includes(s));
+      }));
+    ok("格式帖：二世元年诏 + 吴昌硕/齐白石评述（面板作用域）",
+      await dpage.locator("#tab-ins-ban").evaluate(el => {
+        const t = el.textContent;
+        return ["制诏丞相斯、去疾", "吴昌硕", "齐白石", "纵横平直，一任自然", "胎息于斯"].every(s => t.includes(s));
+      }));
+    ok("格式帖：藏品示例表 6 行",
+      (await dpage.locator("#tab-ins-ban table.data tbody tr").count()) === 6,
+      "got " + (await dpage.locator("#tab-ins-ban table.data tbody tr").count()));
+    await dpage.locator("#tab-ins-ban").scrollIntoViewIfNeeded();
+    await dpage.waitForTimeout(200);
+    await dpage.screenshot({ path: path.join(SHOT_DIR, "r4-standards-inscriptions-desktop.png") });
+    await dpage.locator('[data-panel="tab-ins-sheng"]').click();
+    await dpage.waitForTimeout(150);
+    ok("切回「十八年铭」→ 面板复原（余两帖隐藏）",
+      await dpage.evaluate(() => !document.getElementById("tab-ins-sheng").hidden
+        && document.getElementById("tab-ins-zhao").hidden && document.getElementById("tab-ins-ban").hidden));
+    ok("十八年铭帖：释文关键句 + 重泉 + 率/遣异文（面板作用域）",
+      await dpage.locator("#tab-ins-sheng").evaluate(el => {
+        const t = el.textContent;
+        return ["大良造鞅", "十六尊（寸）五分尊（寸）壹为升", "重泉", "一作「遣」", "丘光明"].every(s => t.includes(s));
+      }));
+
     await dctx.close();
 
     /* ================= 移动视口 390×844 ================= */
@@ -572,6 +677,35 @@ async function waitForServer(timeoutMs) {
       }));
     ok("换算器输出附公制折算（≈15.62 克基准）",
       await mpage.evaluate(() => document.querySelector("[data-conv-out]").textContent.includes("克")));
+    /* 第 4 轮新增：移动端权量铭文赏析选项卡 */
+    await mpage.locator('[data-panel="tab-ins-zhao"]').click();
+    await mpage.waitForTimeout(150);
+    ok("移动：权量铭文选项卡切换可用（诏刻帖可见）",
+      await mpage.evaluate(() => !document.getElementById("tab-ins-zhao").hidden
+        && document.getElementById("tab-ins-sheng").hidden));
+    await mpage.locator('[data-panel="tab-ins-ban"]').click();
+    await mpage.waitForTimeout(150);
+    const banWrap = await mpage.evaluate(() => {
+      const p = document.getElementById("tab-ins-ban");
+      const w = p.querySelector(".tbl-wrap");
+      if (!w) return null;
+      return { sw: w.scrollWidth, cw: w.clientWidth, ox: getComputedStyle(w).overflowX };
+    });
+    ok("移动：格式帖藏品表在 .tbl-wrap 内（窄屏可横滚）",
+      !!banWrap && ["auto", "scroll"].includes(banWrap.ox), JSON.stringify(banWrap));
+    if (banWrap && banWrap.sw > banWrap.cw) {
+      const moved = await mpage.evaluate(() => {
+        const w = document.querySelector("#tab-ins-ban .tbl-wrap");
+        const b = w.scrollLeft; w.scrollLeft = 120;
+        return w.scrollLeft > b;
+      });
+      ok("移动：藏品表可实际横滚（scrollLeft 可动）", moved);
+    } else {
+      ok("移动：藏品表窄屏未溢出（记录）", true);
+    }
+    await mpage.locator("#tab-ins-ban").scrollIntoViewIfNeeded();
+    await mpage.waitForTimeout(200);
+    await mpage.screenshot({ path: path.join(SHOT_DIR, "r4-standards-inscriptions-mobile.png") });
     await mctx.close();
 
     /* ---------- 总结 ---------- */

@@ -344,6 +344,7 @@ table.data td b{color:var(--silk)}
 table.data td.prov-hit{background:rgba(176,58,38,.24);color:var(--silk)}
 table.data td.prov-dim{opacity:.3}
 .prov-note{font-size:13px;color:var(--silk-faint);margin:.7em 0 0;line-height:1.7}
+.src-note{font-size:13px;color:var(--silk-faint);margin:.7em 0 0;line-height:1.7}
 
 /* ---------- 跳转主内容（skip-link，键盘可达） ---------- */
 .skip-link{
@@ -361,7 +362,7 @@ table.data td.prov-dim{opacity:.3}
 }
 .org-node{
   background:var(--ink-2);border:1px solid var(--line);border-radius:var(--radius);
-  padding:12px 20px;min-width:118px;cursor:default;transition:border-color .2s,background .2s;position:relative;
+  padding:12px 20px;min-width:118px;cursor:pointer;transition:border-color .2s,background .2s;position:relative;
 }
 .org-node:hover,.org-node:focus-visible{border-color:var(--bronze);background:var(--ink-3)}
 .org-node b{display:block;font-size:16.5px;letter-spacing:.1em;color:var(--silk)}
@@ -375,7 +376,7 @@ table.data td.prov-dim{opacity:.3}
   padding:10px 12px;font-size:12.5px;color:var(--silk-dim);text-align:left;line-height:1.6;
   opacity:0;pointer-events:none;transition:opacity .18s;z-index:20;
 }
-.org-node:hover .tip,.org-node:focus-visible .tip{opacity:1}
+.org-node:hover .tip,.org-node:focus-visible .tip,.org-node.tip-open .tip{opacity:1}
 .org-caption{font-size:13px;color:var(--silk-faint);margin-top:8px}
 
 /* ---------- 郡县金字塔 ---------- */

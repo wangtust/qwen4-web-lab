@@ -202,3 +202,42 @@
 **轮次口径统一（第 2 轮遗留 5）**
 - 自本轮起文档标题一律双编号（「第四轮优化自检（流水线第 3 轮）」）；TESTS §3 Lighthouse 表加
   「性能测试迭代次数」口径说明；对照表存 SOURCES.md 第七节末。历史章节标题保留原题、加括注。
+
+## 10. 第五轮优化自检（2026-12，优化专员 · 流水线第 4 轮）
+
+**本轮主线**：standards.html 新增「秦权量铭文赏析」三选项卡（r3 建议 1 主线）；
+组织图 tooltip 触屏可达改造 + 省区筛选 aria-describedby（r3 建议 5）。
+
+**浏览器级回归（scripts/browser-regression.cjs 复跑 + 扩断言）**
+- 环境同第 3 轮（playwright-core + chromium headless shell 1260 + LD_LIBRARY_PATH）；
+  测试端口按本轮派单改用 **8104**（脚本 PORT 常量已改，头注注明 8102/8084 勿占）；
+  输出重定向 /tmp/reg4-qin.log 后 tail 复核（不接 head，防 SIGPIPE 破坏 finally 清理）。
+- **结果：156 断言全部通过（通过 156 / 失败 0）= 135 基线 + 21 条第 4 轮新增**。
+- 第 4 轮新增断言（以 r3 省区筛选「四联验证」为模板扩展）：
+  - standards 桌面（12 条）：选项卡 3 枚；默认面板显隐；逐帖切换「仅目标面板可见 +
+    aria-selected 唯一转移」双联验证；三帖内容按**面板作用域**校验（诏刻帖含四十字诏文
+    关键句 + 隗状/王绾校勘 + 「临」字两说；格式帖含六例收藏单位 + 二世诏 + 吴/齐评述 +
+    藏品表 6 行；十八年铭帖含释文关键句 + 重泉 + 率/遣异文 + 丘光明）；切回复原。
+  - standards 移动（3 条）：选项卡切换可用；格式帖藏品表在 .tbl-wrap 内（窄屏 overflow-x
+    auto）且 scrollLeft 实际可动。
+  - system 桌面（6 条）：省区筛选 aria-describedby 指向存在的注记（含「写意示意」）；
+    组织图 tooltip 点按展开（.tip-open + opacity=1）→ 点按他节点展开态移动 → 再点收起 →
+    Enter 键展开（键盘路径）。reduced-motion 下过渡 0.01ms，读数确定。
+- 新增截图 2 张存 docs/shots/：r4-standards-inscriptions-desktop.png /
+  r4-standards-inscriptions-mobile.png（登记于第 5 节截图清单口径，本轮以 r4- 前缀）。
+- 清场核验：ps 复核无残留 http/chrome 进程（不用 pgrep -f，防自匹配——spring-autumn r4 教训）；
+  ss 确认 8104/8117 已释放。
+
+**新增内容（前端/内容）**
+- standards.html：新增「四、秦权量铭文赏析（点击对照）」节（原四/五/六节顺延为五/六/七；
+  站内无指向本页内锚点的链接，重编号无破坏——grep 全库核验）；三帖释文与藏品信息全部
+  核实自博物馆官网/图录与多篇独立来源（逐条见 SOURCES.md 第八节）；本卷史源清单同步扩充。
+  「临」之地望两说矛盾（陕西大荔东 vs 河北临城）、二世诏「始皇/始皇帝」一字出入均并列注明。
+- system.html：省区筛选 aria-describedby="prov-note" 指向注记段（注记段加 id）。
+- main.js：组织图节点 tooltip 点按/Enter 切换（.tip-open；互斥展开）；
+  style.css：.org-node.tip-open .tip 显隐、cursor:pointer、.src-note 注记样式。
+
+**未采项（宁缺毋滥）**
+- 派单所提「上林／欧浴铜权」释文核不到来源，未写入页面（仅做格式说明与已核实藏品示例）。
+- r3 建议 2 地图升级未做（都邑今地坐标未核实、图集版权未解决）。
+- Lighthouse 本机仍无环境，登记从缺（沿 r3 遗留 1）。

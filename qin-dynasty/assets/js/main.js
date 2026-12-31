@@ -72,6 +72,19 @@
     n.setAttribute("tabindex", "0");
   });
 
+  /* ---------- 组织图 tooltip 触屏可达：点按/回车切换展开（第 4 轮） ---------- */
+  document.querySelectorAll(".org-node").forEach(function (n) {
+    function toggleTip() {
+      var open = n.classList.contains("tip-open");
+      document.querySelectorAll(".org-node.tip-open").forEach(function (o) { o.classList.remove("tip-open"); });
+      if (!open) n.classList.add("tip-open");
+    }
+    n.addEventListener("click", toggleTip);
+    n.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleTip(); }
+    });
+  });
+
   /* ---------- 度量衡换算器 ---------- */
   var DIMS = {
     len: { name: "长度", unitMod: "厘米", units: { "寸": 2.3192, "尺": 23.192, "丈": 231.92 } },
