@@ -505,3 +505,18 @@ main a:hover,footer.site a:hover{text-decoration-color:var(--silk)}
 
 /* 视觉隐藏标题（语义层级用） */
 .vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ---------- rise 都邑迁徙互动（第六轮优化 · 流水线第 5 轮） ---------- */
+.cap-panel h3{font-size:17.5px;color:var(--silk);letter-spacing:.05em;margin:2px 0 10px}
+.cap-panel ul{margin:.4em 0 .9em;padding-left:1.35em}
+.cap-panel li{margin-bottom:.5em;color:var(--silk-dim);font-size:14.5px;line-height:1.85}
+.cap-panel li b{color:var(--silk)}
+.cap-route{margin:1.2em 0 .4em}
+.cap-route svg{width:100%;height:auto;display:block}
+.cap-route-line{stroke:var(--line);stroke-width:2;stroke-dasharray:5 7}
+.cap-stop circle{fill:var(--ink-2);stroke:var(--bronze-deep);stroke-width:2.5}
+.cap-stop text{text-anchor:middle;font-family:var(--font-xiaowei),"Noto Serif SC",serif}
+.cap-stop .cap-name{font-size:16px;fill:var(--silk-dim)}
+.cap-stop .cap-era{font-size:12px;fill:var(--silk-faint)}
+.cap-stop.on circle{fill:var(--zhu);stroke:var(--zhu)}
+.cap-stop.on .cap-name{fill:var(--silk)}

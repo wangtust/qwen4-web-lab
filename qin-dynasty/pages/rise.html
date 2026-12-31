@@ -5,7 +5,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%278%27 fill=%27%23b03a26%27/%3E%3Ctext x=%2732%27 y=%2746%27 font-size=%2740%27 text-anchor=%27middle%27 fill=%27%23f4ead6%27 font-family=%27serif%27%3E秦%3C/text%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>壹 · 秦国崛起 —— 秦 · 玄色帝国</title>
-<meta name="description" content="从秦非子牧马受邑，到秦襄公受封诸侯、秦穆公霸西戎、秦献公初县、秦孝公求贤令——秦国五百年的立国与蓄力。">
+<meta name="description" content="从秦非子牧马受邑于秦亭，到秦襄公受封诸侯、秦穆公霸西戎、秦德公都雍、秦献公徙都栎阳、秦孝公求贤令与迁都咸阳——秦国五百年的立国、蓄力与都邑迁徙。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;500;700;900&family=ZCOOL+XiaoWei&display=swap">
@@ -183,12 +183,139 @@
     </div>
   </section>
 
+  <section class="section" id="capitals" aria-labelledby="capitals-h">
+    <div class="sec-head">
+      <h2 id="capitals-h">都邑迁徙 · 点亮五百年</h2>
+      <p>
+        从非子的秦邑到孝公的咸阳，秦人的都城东迁了五站才进入关中腹地。点击各站查看人物、今地与史事，
+        下方路线图随选项卡同步点亮。今地按核实状态标注：栎阳、咸阳有考古遗址材料可核；
+        汧渭之间与更早站点的具體城址未经核实，依「核不到即留白」纪律不标坐标。
+      </p>
+    </div>
+
+    <figure class="plate cap-route">
+      <svg viewBox="0 0 660 150" role="img" aria-label="秦都迁徙路线示意图，自西向东：秦邑秦亭、汧渭之间、雍、栎阳、咸阳">
+        <line class="cap-route-line" x1="44" y1="78" x2="628" y2="78"></line>
+        <g class="cap-stop" data-cap="qinting">
+          <circle cx="70" cy="78" r="11"></circle>
+          <text class="cap-name" x="70" y="42">秦 · 秦亭</text>
+          <text class="cap-era" x="70" y="116">非子 · 受邑</text>
+        </g>
+        <g class="cap-stop" data-cap="qianwei">
+          <circle cx="210" cy="78" r="11"></circle>
+          <text class="cap-name" x="210" y="42">汧渭之间</text>
+          <text class="cap-era" x="210" y="116">文 · 宁 → 襄</text>
+        </g>
+        <g class="cap-stop" data-cap="yong">
+          <circle cx="355" cy="78" r="11"></circle>
+          <text class="cap-name" x="355" y="42">雍</text>
+          <text class="cap-era" x="355" y="116">德公 · 前677</text>
+        </g>
+        <g class="cap-stop" data-cap="liyang">
+          <circle cx="495" cy="78" r="11"></circle>
+          <text class="cap-name" x="495" y="42">栎阳</text>
+          <text class="cap-era" x="495" y="116">献公 · 前383</text>
+        </g>
+        <g class="cap-stop" data-cap="xianyang">
+          <circle cx="605" cy="78" r="11"></circle>
+          <text class="cap-name" x="605" y="42">咸阳</text>
+          <text class="cap-era" x="605" y="116">孝公 · 前350</text>
+        </g>
+      </svg>
+      <figcaption><b>都邑迁徙路线示意</b>（写意，非按比例；站点依定都时序自西向东排列）。襄公始国未改都，故与「汧渭之间」同站点亮。</figcaption>
+    </figure>
+
+    <div class="tabs" data-tabs>
+      <div class="tab-btns" role="tablist" aria-label="都邑迁徙时间轴">
+        <button class="tab-btn" role="tab" aria-selected="true" data-panel="cap-qinting" data-cap="qinting">① 秦亭 · 非子</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-panel="cap-qianwei" data-cap="qianwei">② 汧渭 · 文宁</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-panel="cap-kaiguo" data-cap="qianwei">③ 始国 · 襄公</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-panel="cap-yong" data-cap="yong">④ 雍 · 德公</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-panel="cap-liyang" data-cap="liyang">⑤ 栎阳 · 献公</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-panel="cap-xianyang" data-cap="xianyang">⑥ 咸阳 · 孝公</button>
+      </div>
+
+      <div class="tab-panel cap-panel" id="cap-qinting" role="tabpanel">
+        <h3>秦邑 · 秦亭 —— 秦非子（西周中期 · 周孝王世）</h3>
+        <ul>
+          <li><b>都邑</b>　秦邑（秦亭）。非子「居犬丘，好马及畜，善养息之」，周孝王召他在汧水、渭水之间主管马匹，「马大蕃息」，于是「分土为附庸，邑之秦，使复续嬴氏祀」。</li>
+          <li><b>今地</b>　秦亭所在两说并存：一说今甘肃张家川，一说清水县一带（裴骃集解引古秦亭）。本页两说并陈不折中；具体坐标未核，留白。</li>
+          <li><b>意义</b>　「秦」由此从地名变为宗族称号——国号之始。此时不过附庸小邑，尚未列于诸侯。</li>
+        </ul>
+        <blockquote class="src">
+          昔伯翳为舜主畜，畜多息，故有土，赐姓嬴。今其后世亦为朕息马，朕其分土为附庸，邑之秦，使复续嬴氏祀。
+          <footer>《史记·秦本纪》</footer>
+        </blockquote>
+      </div>
+
+      <div class="tab-panel cap-panel" id="cap-qianwei" role="tabpanel" hidden>
+        <h3>汧渭之间 —— 文公、宁公的东迁（西周晚期—春秋初）</h3>
+        <ul>
+          <li><b>都邑</b>　汧水、渭水之间。正文脉络：襄公之前的文公、宁公诸君「一步步把都城东迁到汧、渭之间」——正是当年非子「主管马匹」的同一区域。</li>
+          <li><b>今地</b>　汧渭之间大致在今甘肃东南部、陕西西部一带；具体城址未经核实，按纪律留白，不标坐标。</li>
+          <li><b>意义</b>　秦都第一次落定汧渭区域，东迁的脉络由此展开（其后襄公始国，再后的雍、栎阳、咸阳之迁，皆循此东向之线）。</li>
+        </ul>
+      </div>
+
+      <div class="tab-panel cap-panel" id="cap-kaiguo" role="tabpanel" hidden>
+        <h3>始国 —— 秦襄公（前770年受封诸侯）</h3>
+        <ul>
+          <li><b>事件</b>　犬戎攻破镐京、杀周幽王于骊山下；襄公率兵救周「战甚力有功」，又派兵护送周平王东迁洛邑。平王封襄公为诸侯，赐之岐以西之地——戎能攻逐之，其地即属秦。</li>
+          <li><b>都邑</b>　《秦本纪》于襄公之世未记另有迁都；本表因此与「汧渭之间」同站点亮，不别立都邑。</li>
+          <li><b>意义</b>　「襄公于是始国」——秦为诸侯的起点。平王之命等于把岐、丰周地空许给秦：打下来，就是你的。「逐戎」由此成为数百年的国策，也是秦被中原视为「夷狄之国」却又不得不倚重的原因。</li>
+        </ul>
+        <blockquote class="src">
+          平王封襄公为诸侯，赐之岐以西之地，曰：「戎无道，侵夺我岐、丰之地，秦能攻逐戎，即有其地。」与誓，封爵之。襄公于是始国，与诸侯通使聘享之礼。
+          <footer>《史记·秦本纪》</footer>
+        </blockquote>
+      </div>
+
+      <div class="tab-panel cap-panel" id="cap-yong" role="tabpanel" hidden>
+        <h3>雍 —— 秦德公（前677年迁都于此）</h3>
+        <ul>
+          <li><b>都邑</b>　雍。秦德公元年（前677）迁都于此（一说自平阳迁来，平阳今地未经核实）；至秦献公二年（前383）迁栎阳为止，秦都以此处定都时间最久，先后十九位国君在此执政。</li>
+          <li><b>今地</b>　雍城遗址，今陕西宝鸡市凤翔区城南的黄土台原（县城之南、雍水之北），1988年列为全国重点文物保护单位。遗址总面积约50平方公里，城址区约10.56平方公里。</li>
+          <li><b>要点</b>　本卷第三节所叙霸西戎，正在雍城时期完成（考古分期：穆公至惠公为雍城中期，城址扩至约7平方公里，中心移至马家庄一带）。城南为秦公陵园：南指挥陵区勘探出陵园13座、大墓与车马坑43座，是已知规模最大的秦国君陵园区；其中已发掘的秦公一号大墓全长300米、深24米。</li>
+          <li><b>意义</b>　秦人在此站稳关中西缘两百余年，氏族末世的旧都就此让位；都城东迁的下一步，是献公的栎阳。</li>
+        </ul>
+      </div>
+
+      <div class="tab-panel cap-panel" id="cap-liyang" role="tabpanel" hidden>
+        <h3>栎阳 —— 秦献公（前383年城栎阳、徙都）</h3>
+        <ul>
+          <li><b>都邑</b>　栎阳。《史记·秦本纪》：献公二年（前383）「城栎阳，徙都之」——都城东迁，贴近魏、韩前线，与旧都遥对关中东西两端。</li>
+          <li><b>今地</b>　栎阳城遗址，今陕西西安市阎良区新兴、武屯街道一带。2016 年考古确认三号古城即秦都栎阳（首次出土「栎阳」陶文），2001 年列为全国重点文物保护单位，入选 2017 年全国十大考古新发现。</li>
+          <li><b>站内大事</b>　止从死（前384，「献公元年，止从死」，废止人殉）；初县邽、冀、杜、郑（前375—374，郡县萌芽）；连年东征「欲复穆公之故地」，未能竟功。</li>
+          <li><b>延伸</b>　商鞅变法的主持地——考古界称栎阳为「改革之都」；出土秦兵器屡见「栎阳工师」铭文、「栎阳左工室」封泥，这里曾是秦国规模最大的兵器制造中心。秦亡后刘邦继以栎阳为都（汉初第一座都城），「长乐宫成，自栎阳徙长安」后罢。</li>
+        </ul>
+      </div>
+
+      <div class="tab-panel cap-panel" id="cap-xianyang" role="tabpanel" hidden>
+        <h3>咸阳 —— 秦孝公（前350年作咸阳、徙都）</h3>
+        <ul>
+          <li><b>都邑</b>　咸阳。前361年孝公下求贤令，卫鞅西行入秦；前350年「作为咸阳，筑冀阙」，自栎阳迁都——秦都自此进入关中平原腹地。</li>
+          <li><b>今地</b>　秦咸阳城遗址中心在今陕西咸阳市渭城区窑店街道牛羊村一带，宫殿区位于渭河北岸的原上（《史记》之「咸阳北坂」），为全国重点文物保护单位。</li>
+          <li><b>旁证</b>　《秦始皇本纪》：「每破诸侯，写放其宫室，作之咸阳北阪上。」考古在窑店一带先后发现楚、齐、燕等国形制的瓦当，与这一记载相印证——地下材料与传世文献又一次互勘。</li>
+          <li><b>意义</b>　求贤令 → 商鞅入秦 → 升大良造 → 迁都咸阳，本卷的崛起叙事在此收束；此后咸阳作为秦都，直至始皇并天下。</li>
+        </ul>
+        <blockquote class="src">
+          作为咸阳，筑冀阙，秦徙都之。
+          <footer>《史记·秦本纪》· 孝公十二年</footer>
+        </blockquote>
+      </div>
+    </div>
+    <p class="src-note">
+      注：本表节点从正文脉络与可核的考古材料取舍；秦都东迁历经多站，中间站点的年代与今地未经核实者（如平阳）留白不录。路线图为写意示意，非按比例。
+    </p>
+  </section>
+
   <section class="section" style="padding-bottom:0">
     <div class="sec-head"><h2>本卷史源</h2></div>
     <ul class="refs">
       <li><span class="src-type">[原典]</span>《史记·秦本纪》（四库全书本，维基文库线上文本）：<a href="https://zh.wikisource.org/wiki/史記_(四庫全書本)/卷005" target="_blank" rel="noopener">zh.wikisource.org/史記_(四庫全書本)/卷005</a></li>
       <li><span class="src-type">[原典]</span>《韩非子·十过》（「益国十二，开地千里」语）</li>
       <li><span class="src-type">[研究]</span>维基百科：秦非子、秦穆公、秦献公、秦孝公诸条（zh.wikipedia.org）</li>
+      <li><span class="src-type">[研究]</span>都邑迁徙互动（「都邑迁徙 · 点亮五百年」节）：栎阳城遗址——维基百科「栎阳城遗址」条、新华网《考古学家确认发现「秦都」栎阳》（2016-01）、澎湃新闻〈考古奥斯卡｜秦汉栎阳城遗址〉（访项目负责人刘瑞）；雍城遗址——维基百科「雍城」「秦国」条、北京大学考古文博学院〈秦都雍城遗址〉（〈中国历史大辞典〉「平阳—雍城」释文转引见维基「平阳城」条）；秦咸阳城遗址——维基百科「秦咸阳宫遗址博物馆」条、文物网〈秦汉新城开发遭遇文物雷区〉、陕西省地情网〈秦咸阳历史沿革与考古发现〉。逐条来源见 SOURCES.md 第九节。</li>
       <li><span class="src-type">[说明]</span>「五羖羊皮赎百里奚」事见《史记》本纪及《吕氏春秋》等，细节诸书有出入，本文取通行叙述。</li>
     </ul>
   </section>

@@ -36,13 +36,16 @@
      · standards.html：秦制换算器（切维度→单位组刷新→数值换算输出）；
         第 4 轮新增「秦权量铭文赏析」三选项卡（默认面板显隐、逐帖切换
         aria-selected 唯一转移、各帖释文/藏品要点按面板作用域校验）；
+     · rise.html：第 5 轮新增「都邑迁徙 · 点亮五百年」六选项卡（默认面板
+        显隐、逐站切换 aria-selected 唯一转移、SVG 路线图站点联动点亮、
+        各帖内容按面板作用域校验）＋移动端切换与点亮；
      · 移动端：导航抽屉开合、三十六郡宽表 .tbl-wrap 内部横滚、
        plate-row 单列化、逐页滚动触发懒加载并验图；
      · reduced-motion：两视口均启用 reducedMotion:"reduce"（与全站
        prefers-reduced-motion 约定一致；此时 .rise 立即加 .in、锚点跳转
        scroll-behavior:auto，断言全部确定性）。
-   自带 HTTP 服务（第 4 轮派单指定端口 8104；8102/8084 为其他常驻服务占位，
-    勿用；若 8104 亦被占可改 PORT 自避让并在报告头注说明），
+   自带 HTTP 服务（第 5 轮派单指定端口 8101；8102/8084 为其他常驻服务占位，
+    勿用；若 8101 亦被占可改 PORT 自避让并在报告头注说明），
     结束时确保关闭服务与浏览器、无残留进程。
    截图按项目惯例存 docs/shots/（r3-<名称>-<desktop|mobile>.png）。
    ========================================================================== */
@@ -68,7 +71,7 @@ function loadPlaywright() {
 const { chromium } = loadPlaywright();
 
 const ROOT = path.join(__dirname, "..");
-const PORT = 8104; /* 第 4 轮派单指定端口；被占时自避让修改此值 */
+const PORT = 8101; /* 第 5 轮派单指定端口；被占时自避让修改此值 */
 const BASE = "http://127.0.0.1:" + PORT;
 const SHOT_DIR = path.join(ROOT, "docs", "shots");
 
@@ -218,6 +221,81 @@ async function waitForServer(timeoutMs) {
     ok("reduced-motion 下 .rise 全部立即入场（.in）",
       await dpage.evaluate(() => Array.from(document.querySelectorAll(".rise")).every(el => el.classList.contains("in"))));
     await dpage.screenshot({ path: path.join(SHOT_DIR, "r3-index-desktop.png") });
+
+    /* ---------- 桌面：rise.html 都邑迁徙互动（第 5 轮新增） ---------- */
+    console.log("rise.html:");
+    await goto(dpage, "pages/rise.html");
+    ok("都邑迁徙选项卡 6 枚（data-tabs 组，按钮带 data-cap）",
+      (await dpage.locator("[data-tabs] .tab-btn").count()) === 6,
+      "got " + (await dpage.locator("[data-tabs] .tab-btn").count()));
+    ok("默认「秦亭」面板可见、余五面隐藏",
+      await dpage.evaluate(() => {
+        const ids = ["cap-qinting", "cap-qianwei", "cap-kaiguo", "cap-yong", "cap-liyang", "cap-xianyang"];
+        const vis = ids.filter(id => { const p = document.getElementById(id); return p && !p.hidden; });
+        return vis.length === 1 && vis[0] === "cap-qinting";
+      }));
+    ok("路线图 5 站点且首站（秦亭）点亮",
+      await dpage.evaluate(() => {
+        const stops = document.querySelectorAll(".cap-route .cap-stop");
+        const on = Array.from(stops).filter(s => s.classList.contains("on")).map(s => s.dataset.cap);
+        return stops.length === 5 && on.length === 1 && on[0] === "qinting";
+      }));
+    async function capClick(panel, cap, label) {
+      await dpage.locator('[data-panel="' + panel + '"]').click();
+      await dpage.waitForTimeout(150);
+      const r = await dpage.evaluate(() => {
+        const ids = ["cap-qinting", "cap-qianwei", "cap-kaiguo", "cap-yong", "cap-liyang", "cap-xianyang"];
+        const vis = ids.filter(id => { const p = document.getElementById(id); return p && !p.hidden; }).join(",");
+        const sel = Array.from(document.querySelectorAll('[data-tabs] .tab-btn[aria-selected="true"]'))
+          .map(b => b.dataset.panel).join(",");
+        const on = Array.from(document.querySelectorAll(".cap-route .cap-stop.on")).map(s => s.dataset.cap).join(",");
+        return { vis, sel, on };
+      });
+      ok(label + "：仅目标面板可见", r.vis === panel, JSON.stringify(r));
+      ok(label + "：aria-selected 唯一且指向目标", r.sel === panel, JSON.stringify(r));
+      ok(label + "：路线图点亮对应站点", r.on === cap, JSON.stringify(r));
+    }
+    await capClick("cap-kaiguo", "qianwei", "切换「始国 · 襄公」");
+    ok("始国帖：岐以西之封 + 「于是始国」+ 未记迁都（面板作用域）",
+      await dpage.locator("#cap-kaiguo").evaluate(el => {
+        const t = el.textContent;
+        return ["岐以西", "于是始国", "未记另有迁都"].every(s => t.includes(s));
+      }));
+    await capClick("cap-yong", "yong", "切换「雍 · 德公」");
+    ok("雍帖：前677 + 凤翔 + 十九位国君 + 秦公一号大墓（面板作用域）",
+      await dpage.locator("#cap-yong").evaluate(el => {
+        const t = el.textContent;
+        return ["前677", "凤翔", "十九位国君", "秦公一号大墓"].every(s => t.includes(s));
+      }));
+    await capClick("cap-liyang", "liyang", "切换「栎阳 · 献公」");
+    ok("栎阳帖：阎良 + 前383 + 止从死 + 「改革之都」（面板作用域）",
+      await dpage.locator("#cap-liyang").evaluate(el => {
+        const t = el.textContent;
+        return ["阎良", "前383", "止从死", "改革之都"].every(s => t.includes(s));
+      }));
+    await capClick("cap-xianyang", "xianyang", "切换「咸阳 · 孝公」");
+    ok("咸阳帖：窑店 + 前350 + 冀阙 + 「咸阳北坂」（面板作用域）",
+      await dpage.locator("#cap-xianyang").evaluate(el => {
+        const t = el.textContent;
+        return ["窑店", "前350", "冀阙", "咸阳北坂"].every(s => t.includes(s));
+      }));
+    await dpage.locator(".cap-route").scrollIntoViewIfNeeded();
+    await dpage.waitForTimeout(200);
+    await dpage.screenshot({ path: path.join(SHOT_DIR, "r5-rise-capitals-desktop.png") });
+    await dpage.locator('[data-panel="cap-qinting"]').click();
+    await dpage.waitForTimeout(150);
+    ok("秦亭帖回切：张家川/清水县两说 + 附庸（面板作用域）",
+      await dpage.locator("#cap-qinting").evaluate(el => {
+        const t = el.textContent;
+        return ["张家川", "清水县", "附庸"].every(s => t.includes(s));
+      }));
+    ok("切回「秦亭」→ 面板复原（首站可见、余隐藏）+ 路线图复位",
+      await dpage.evaluate(() => {
+        const ids = ["cap-qianwei", "cap-kaiguo", "cap-yong", "cap-liyang", "cap-xianyang"];
+        const hidden = ids.every(id => document.getElementById(id).hidden);
+        const on = Array.from(document.querySelectorAll(".cap-route .cap-stop.on")).map(s => s.dataset.cap).join(",");
+        return !document.getElementById("cap-qinting").hidden && hidden && on === "qinting";
+      }));
 
     /* ---------- 桌面：system.html 九卿选项卡 + 三十六郡 ---------- */
     console.log("system.html:");
@@ -706,6 +784,23 @@ async function waitForServer(timeoutMs) {
     await mpage.locator("#tab-ins-ban").scrollIntoViewIfNeeded();
     await mpage.waitForTimeout(200);
     await mpage.screenshot({ path: path.join(SHOT_DIR, "r4-standards-inscriptions-mobile.png") });
+
+    /* ---------- 移动：rise 都邑迁徙选项卡（第 5 轮新增） ---------- */
+    console.log("rise.html 移动:");
+    await goto(mpage, "pages/rise.html");
+    await mpage.locator('[data-panel="cap-liyang"]').click();
+    await mpage.waitForTimeout(150);
+    ok("移动：都邑迁徙选项卡切换可用（栎阳帖可见、秦亭帖隐藏）",
+      await mpage.evaluate(() => !document.getElementById("cap-liyang").hidden
+        && document.getElementById("cap-qinting").hidden));
+    ok("移动：路线图同步点亮栎阳站",
+      await mpage.evaluate(() => {
+        const on = Array.from(document.querySelectorAll(".cap-route .cap-stop.on")).map(s => s.dataset.cap);
+        return on.length === 1 && on[0] === "liyang";
+      }));
+    await mpage.locator(".cap-route").scrollIntoViewIfNeeded();
+    await mpage.waitForTimeout(200);
+    await mpage.screenshot({ path: path.join(SHOT_DIR, "r5-rise-capitals-mobile.png") });
     await mctx.close();
 
     /* ---------- 总结 ---------- */

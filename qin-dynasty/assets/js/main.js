@@ -67,6 +67,20 @@
     });
   });
 
+  /* ---------- rise 都邑迁徙：路线图随选项卡点亮（第 5 轮优化，流水线第 5 轮） ---------- */
+  document.querySelectorAll(".cap-route").forEach(function (fig) {
+    var stops = fig.querySelectorAll(".cap-stop");
+    var root = fig.closest("section") || document;
+    function sync(cap) {
+      stops.forEach(function (s) { s.classList.toggle("on", s.getAttribute("data-cap") === cap); });
+    }
+    root.querySelectorAll(".tab-btn[data-cap]").forEach(function (b) {
+      b.addEventListener("click", function () { sync(b.getAttribute("data-cap")); });
+    });
+    var sel = root.querySelector('.tab-btn[aria-selected="true"][data-cap]');
+    sync(sel ? sel.getAttribute("data-cap") : (stops.length ? stops[0].getAttribute("data-cap") : ""));
+  });
+
   /* ---------- 组织图节点键盘可查 ---------- */
   document.querySelectorAll(".org-node").forEach(function (n) {
     n.setAttribute("tabindex", "0");
