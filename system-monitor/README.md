@@ -7,9 +7,10 @@
 - **CPU**:总占用率曲线、负载(1/5/15 分钟)、主频、每核心占用率热力图(格子尺寸随屏宽
   自适应,窄屏加高画布保证 255 核可读性)
 - **内存**:占用率环形图、已用/总量、Swap、历史曲线
-- **磁盘**:各分区容量与占用条形图、根分区 KPI、系统级读/写吞吐曲线(仅统计物理整盘,避免分区/LVM 重复计数)
+- **磁盘**:各分区容量与占用条形图、根分区 KPI、系统级读/写吞吐曲线(仅统计物理整盘,避免分区/LVM 重复计数);API 返回**全部**分区,页面默认只渲染前 4 个,超过 4 个时出现「展开全部/收起」按钮
 - **网络**:上行/下行实时速率曲线(自动量程)、累计收发流量;支持按网卡明细切换(下拉框,默认为聚合口径)
 - **GPU**:通过 `rocm-smi` 采集,每卡显示利用率、显存、温度、功耗,附多卡利用率历史曲线
+- **进程**:进程总数 + Top CPU / Top Memory 两榜(各前 8);每进程 CPU 为相对单核口径(可超 100%,与 top 的 Irix 模式同义),内存为 RSS(含共享页);独立线程每 5 秒采样(全量迭代数千进程约 150ms,不占用主采样线程)
 - 自动刷新(间隔跟随 `--interval`,默认 2 秒);历史曲线保留最近 **5 分钟**(按时间窗口裁剪,与采样间隔无关)
 - 深色主题,纯原生 Canvas 绘图(无第三方前端依赖,离线可用)
 
@@ -61,6 +62,34 @@ http://<本机IP>:8084/?token=mysecret
   `rocm-smi` 不可用时 GPU 区域优雅降级,其余指标不受影响。
 - 只想暴露给宿主机本机时,容器内用默认 `--host 0.0.0.0`,由 `-p 127.0.0.1:8084:8084` 控制发布范围。
 
+### 最小 Dockerfile 示例
+
+> ⚠️ 该示例**未在本机验证**(本开发环境的 docker daemon 无访问权限);设备路径与
+> 运行时挂载依据 `server.py` 的 rocm-smi 查找路径与本机 DTK 布局编写。
+
+```dockerfile
+FROM python:3.12-slim
+WORKDIR /app
+RUN pip install --no-cache-dir psutil
+COPY server.py ./
+COPY static/ ./static/
+EXPOSE 8084
+CMD ["python", "server.py", "--host", "0.0.0.0"]
+```
+
+```bash
+docker build -t system-monitor .
+# 海光 DCU:透传 /dev/kfd + /dev/dri,只读挂载 DTK 运行时(rocm-smi 在 /opt/dtk/bin 下自动发现);
+# 标准 ROCm 环境改为在镜像内安装 ROCm 运行时并透传对应设备
+docker run --rm -p 127.0.0.1:8084:8084 \
+  --device /dev/kfd --device /dev/dri \
+  -v /opt/dtk:/opt/dtk:ro \
+  system-monitor
+```
+
+容器视角注意:`pernic`/聚合网络指标仅容器视角(通常只有 `eth0`/`lo`);若在容器内跑
+`scripts/browser-regression.cjs`,bond0/lo 与核数等本机事实断言需按容器实际放宽。
+
 ## 依赖
 
 - Python 3.8+ 与 `psutil`(本机 psutil 安装于 `/tmp/opencode/pylibs`,运行时需
@@ -78,8 +107,9 @@ system-monitor/
 │   ├── style.css      # 深色主题样式
 │   └── app.js         # 轮询 + Canvas 图表
 ├── scripts/
-│   └── browser-regression.cjs  # 浏览器级回归(92 断言,运行方式见脚本头注释)
+│   └── browser-regression.cjs  # 浏览器级回归(114 断言,运行方式见脚本头注释)
 ├── research/shots/    # 回归截图存档
+├── Dockerfile         # 最小镜像示例(未在本机验证,见「在 Docker / 容器中运行」)
 └── README.md
 ```
 
@@ -105,13 +135,20 @@ system-monitor/
   "gpu": {"available": true, "error": null, "devices": [
     {"index": 0, "name": "K100_AI", "util": 39.2, "mem_percent": 98, "mem_used_mib": 64516,
      "mem_total_mib": 65520, "temp": 69.0, "power": 248.0, "power_cap": 400.0, "mode": "Normal"}
-  ]}
+  ]},
+  "processes": {"count": 2698,
+    "top_cpu": [{"pid": 123, "name": "python3", "user": "root", "cpu": 100.5, "rss": 30848905216}],
+    "top_mem": [{"pid": 123, "name": "python3", "user": "root", "cpu": 34.7, "rss": 30265311232}]}
 }
 ```
 
 说明:`read_bps` / `write_bps` / `rx_bps` / `tx_bps` 为相邻两次采样的差分速率(字节/秒),
 首帧及间隔过短时为 0;`interval` 供前端自适应轮询节奏。
 `pernic` 为按网卡明细(含 `lo`、`bond0` 等),差分与计数器重置守卫语义同上,前端可下拉切换。
+`disk.partitions` 为**全部**分区(按容量降序;前端默认渲染前 4 个,多于 4 个时出「展开全部」按钮)。
+`processes` 为进程榜:`count` 为进程总数,`top_cpu` / `top_mem` 各前 8 条(各自降序,同值按 pid
+升序);`cpu` 为相对单核的百分比(可超 100%,与 top 的 Irix 模式同义),`rss` 为常驻内存字节数
+(含共享页,跨进程求和会高估,与 free/top 同惯例);由独立线程每 5 秒采样,服务启动约 1 秒后出首帧。
 
 ### 按网卡取数:`?nic=` 查询参数
 

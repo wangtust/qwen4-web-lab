@@ -161,6 +161,20 @@ main {
   font-variant-numeric: tabular-nums; color: var(--text);
 }
 
+/* 分区 >4 时的「展开全部/收起」按钮(≤4 时由 JS 隐藏) */
+.part-more {
+  margin-top: 10px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 3px 12px;
+  cursor: pointer;
+}
+.part-more:hover { color: var(--text); border-color: var(--accent); }
+.part-more:focus-visible { outline: 1px solid var(--accent); }
+
 .nic-sel {
   background: var(--card);
   color: var(--text);
@@ -229,6 +243,45 @@ main {
   margin-top: 8px;
   border-top: 1px dashed var(--border);
   padding-top: 8px;
+}
+
+/* ---------- 进程 ---------- */
+#procCard { grid-column: 1 / -1; }
+
+.proc-body {
+  display: grid;
+  /* minmax(0,1fr):轨道最小值钉为 0——网格项 min-width 默认 auto,nowrap 的长进程名
+     (如 sglang::scheduler_DP1_TP0)的 min-content 会沿轨道传播,把单列撑到比视口还宽;
+     钉死后行宽确定,.proc-name 的 min-width:0 + 省略号才能正常生效 */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 4px 32px;
+}
+.proc-list { display: flex; flex-direction: column; }
+
+.proc-row {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 12px;
+  padding: 3px 0;
+  border-bottom: 1px dashed rgba(34, 48, 82, 0.5);
+}
+.proc-row:last-child { border-bottom: none; }
+.proc-name {
+  flex: 1; min-width: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.proc-user {
+  width: 88px; flex: none;
+  color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.proc-row .val {
+  width: 76px; text-align: right; flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.proc-empty { color: var(--muted); font-size: 12px; padding: 8px 0; }
+
+@media (max-width: 980px) {
+  .proc-body { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* ---------- 页脚 ---------- */

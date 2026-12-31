@@ -179,6 +179,8 @@ def build_snapshot(gpu: dict, io: dict, interval: float) -> dict:
         pass
     vm = psutil.virtual_memory()
     sw = psutil.swap_memory()
+    with _PROC_LOCK:
+        proc = _PROC_STATE  # 引用替换式更新,旧快照持有旧引用即可,无需深拷贝
     return {
         "ts": time.time(),
         "interval": interval,
@@ -201,6 +203,7 @@ def build_snapshot(gpu: dict, io: dict, interval: float) -> dict:
         "disk": io["disk"],
         "net": io["net"],
         "gpu": gpu,
+        "processes": proc,
     }
 
 
@@ -218,6 +221,68 @@ def sampler_loop(interval: float) -> None:
             # 单次采样失败不终止线程:保留上一帧数据,下一轮重试
             print(f"[system-monitor] 采样异常: {exc}", file=sys.stderr)
         time.sleep(max(0.2, interval - (time.time() - started)))
+
+
+# --------------------------------------------------------------------------
+# 进程(Top CPU / 内存列表)
+# --------------------------------------------------------------------------
+
+# 本机进程数达数千(2026-12 实测 2690 个,全量迭代约 150ms),放进主采样线程
+# 会拖慢 CPU/磁盘/网络等核心指标,故用独立线程、较慢节奏采样。
+PROC_INTERVAL = 5.0
+PROC_TOP_N = 8  # 每榜条数
+
+_PROC_LOCK = threading.Lock()
+_PROC_STATE: dict = {"count": 0, "top_cpu": [], "top_mem": []}
+
+
+def sample_processes() -> dict:
+    """全量扫描进程:总数 + CPU / 内存两榜(各自降序,同值按 pid 升序稳定排序)。
+
+    每进程 CPU 为 psutil cpu_percent(None) 的差分口径:相对单核、可超 100%
+    (与 top 的 Irix 模式同义,psutil 文档明示 "A value > 100.0 can be
+    returned");rss 含共享页,跨进程求和会高估(与 free/top 同惯例)。
+    psutil 的 process_iter 内部缓存 Process 实例(_pmap),差分跨轮次成立。
+    """
+    rows: list[dict] = []
+    for p in psutil.process_iter():
+        try:
+            rows.append({
+                "pid": p.pid,
+                "name": p.name(),
+                "user": p.username(),
+                "cpu": round(p.cpu_percent(None), 1),
+                "rss": p.memory_info().rss,
+            })
+        except (psutil.NoSuchProcess, psutil.AccessDenied):
+            continue  # 进程已退出 / 无权限读取:跳过单个
+    top_cpu = sorted(rows, key=lambda r: (-r["cpu"], r["pid"]))[:PROC_TOP_N]
+    top_mem = sorted(rows, key=lambda r: (-r["rss"], r["pid"]))[:PROC_TOP_N]
+    return {"count": len(rows), "top_cpu": top_cpu, "top_mem": top_mem}
+
+
+def proc_loop() -> None:
+    global _PROC_STATE
+    # 预热:首轮 cpu_percent(None) 只建基线(返回 0);短暂窗口后尽快出首帧真差分
+    try:
+        for p in psutil.process_iter():
+            try:
+                p.cpu_percent(None)
+            except Exception:  # noqa: BLE001
+                pass
+    except Exception:  # noqa: BLE001
+        pass
+    time.sleep(0.5)
+    while True:
+        started = time.time()
+        try:
+            snap = sample_processes()
+            with _PROC_LOCK:
+                _PROC_STATE = snap
+        except Exception as exc:  # noqa: BLE001
+            # 单次扫描失败不终止线程:保留上一帧数据,下一轮重试
+            print(f"[system-monitor] 进程采样异常: {exc}", file=sys.stderr)
+        time.sleep(max(1.0, PROC_INTERVAL - (time.time() - started)))
 
 
 # --------------------------------------------------------------------------
@@ -245,7 +310,7 @@ def sample_io() -> dict:
             return 0.0
         return round(max(0, cur - prev_val) / dt, 1)
 
-    # 分区:按容量从大到小取前 4 个
+    # 分区:按容量从大到小返回全部(前端默认只渲染前 4 个,>4 时出「展开全部」按钮)
     partitions: list[dict] = []
     try:
         for p in psutil.disk_partitions(all=False):
@@ -325,7 +390,7 @@ def sample_io() -> dict:
 
     return {
         "disk": {
-            "partitions": partitions[:4],
+            "partitions": partitions,
             "read_bps": rate(rd, old["rd"]),
             "write_bps": rate(wr, old["wr"]),
         },
@@ -504,6 +569,7 @@ def main() -> None:
 
     threading.Thread(target=_fetch_gpu_names, daemon=True).start()
     threading.Thread(target=sampler_loop, args=(args.interval,), daemon=True).start()
+    threading.Thread(target=proc_loop, daemon=True).start()
 
     def _stop(_signum, _frame):
         raise KeyboardInterrupt

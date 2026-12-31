@@ -8,15 +8,22 @@
    /tmp/opencode/shot/node_modules；浏览器用 ~/.cache/ms-playwright 的
    chromium headless shell（1260），失败时回退显式 executablePath。
 
-   覆盖（第 3 轮起，供后续轮次复跑；对应第 2 轮报告建议 1）：
-     · 自启双实例（测毕自停）：无 token 8103 口（--interval 0.5 短采样）
-       + 带 token 8107 口；PYTHONPATH=/tmp/opencode/pylibs 提供 psutil；
-     · HTTP 层：/api/stats 形状与本机事实（255 核、pernic 含 bond0/lo、
-       分区默认 ≤4）、?nic= 过滤与同帧一致性、未知 nic 404（含中文参数
+   覆盖（第 3 轮起，供后续轮次复跑；第 4 轮扩充，见 ★ 标记）：
+     · 自启双实例（测毕自停）：无 token 8110 口（--interval 0.5 短采样）
+       + 带 token 8111 口；PYTHONPATH=/tmp/opencode/pylibs 提供 psutil；
+     · HTTP 层：/api/stats 形状与本机事实（255 核、pernic 含 bond0/lo）、
+       ?nic= 过滤与同帧一致性、未知 nic 404（含中文参数
        状态行安全）、token 实例 401/200 全路径；
+     · ★ API 返回全部分区：另起 python3 子进程用 psutil 独立计数/排序，
+       与 API 返回逐一对比（验证「全部」而非截断前 4）；
+     · ★ 进程列表 processes：count/top_cpu/top_mem 形状、降序、字段类型、
+       条目数 ≤8；浏览器层行数与同帧 API 交叉核对（含页内 fmtBytes）；
      · 桌面 1280×900 与移动 390×844 双视口：控制台/页面错误 0（零容忍）、
        无横向溢出、连接状态、KPI 格式与来源核对、CPU/内存/磁盘/网络/GPU
        五卡片渲染（含按颜色计数的曲线像素证据）；
+     · ★ 磁盘「展开全部」：本机恰 4 分区、按钮不触发（r3 径拒理由），
+       按 r3 报告 §五.1 方案 page.route 拦截 /api/stats 注入 6 分区合成帧，
+       验证默认前 4 不变、按钮出现/展开/收起、根分区 KPI 取「/」；
      · 时间轴曲线推进：--interval 0.5 下跑数周期，断言历史点数增长、
        时间戳前进、全部落在 5 分钟窗内、画布像素随时间变化；
      · 网卡下拉：选项数 = pernic+1，bond0/lo 切换后 KPI 与逐网卡口径
@@ -32,7 +39,7 @@
 const path = require("path");
 const fs = require("fs");
 const os = require("os");
-const { spawn } = require("child_process");
+const { spawn, spawnSync } = require("child_process");
 
 /* ---------- playwright-core 解析（多路径回退） ---------- */
 function loadPlaywright() {
@@ -53,8 +60,8 @@ const { chromium } = loadPlaywright();
 const ROOT = path.join(__dirname, "..");
 const SHOT_DIR = path.join(ROOT, "research", "shots");
 const PYLIBS = "/tmp/opencode/pylibs";           // psutil 所在位置（README 依赖节）
-const PORT_A = Number(process.env.SM_PORT_A || 8103);  // 无 token 实例（短采样）
-const PORT_B = Number(process.env.SM_PORT_B || 8107);  // 带 token 实例
+const PORT_A = Number(process.env.SM_PORT_A || 8110);  // 无 token 实例（短采样）
+const PORT_B = Number(process.env.SM_PORT_B || 8111);  // 带 token 实例
 const TOKEN = "sm0k3t";
 const BASE_A = "http://127.0.0.1:" + PORT_A;
 const BASE_B = "http://127.0.0.1:" + PORT_B;
@@ -158,8 +165,8 @@ function canvasProbeScript(color) {
     ok("HEAD /api/stats → 200", (await fetch(BASE_A + "/api/stats", { method: "HEAD" })).status === 200);
 
     const stats = statsA0;
-    ok("/api/stats 顶层字段齐全（host/cpu/mem/disk/net/gpu）",
-      ["host", "cpu", "mem", "disk", "net", "gpu"].every(k => k in stats));
+    ok("/api/stats 顶层字段齐全（host/cpu/mem/disk/net/gpu/processes）",
+      ["host", "cpu", "mem", "disk", "net", "gpu", "processes"].every(k => k in stats));
     ok("host.cpu_count 与 per_core 长度自洽（" + stats.cpu.per_core.length + "）",
       stats.host.cpu_count === stats.cpu.per_core.length);
     ok("逻辑核数 = " + EXPECT_CORES + "（本机实测）", stats.cpu.per_core.length === EXPECT_CORES,
@@ -167,10 +174,57 @@ function canvasProbeScript(color) {
     const nicNames = stats.net.pernic.map(x => x.name);
     ok("pernic 含 bond0 与 lo（本机实测 " + nicNames.length + " 网卡）",
       nicNames.includes("bond0") && nicNames.includes("lo"), nicNames.join(","));
-    ok("分区默认取前 4（1 ≤ n ≤ 4）", stats.disk.partitions.length >= 1 && stats.disk.partitions.length <= 4,
-      "got " + stats.disk.partitions.length);
+    ok("分区条目形状完整（mount/device/fstype/total>0/percent）",
+      stats.disk.partitions.length >= 1
+      && stats.disk.partitions.every(p =>
+        p.mount && p.device && p.fstype != null && p.total > 0 && typeof p.percent === "number"),
+      "n=" + stats.disk.partitions.length);
+    /* ★ 独立来源核对「API 返回全部分区」：另起 python3 子进程直接 psutil 计数,
+       不经过被测服务的 HTTP 层;同时验证挂载点顺序 = 容量降序 */
+    const pyParts = spawnSync("python3", ["-c",
+      "import json, psutil\n" +
+      "out = []\n" +
+      "for p in psutil.disk_partitions(all=False):\n" +
+      "    try: u = psutil.disk_usage(p.mountpoint)\n" +
+      "    except OSError: continue\n" +
+      "    if u.total > 0: out.append({'mount': p.mountpoint, 'total': u.total})\n" +
+      "out.sort(key=lambda x: -x['total'])\n" +
+      "print(json.dumps(out))"],
+      { encoding: "utf8", env: { ...process.env, PYTHONPATH: PYLIBS }, timeout: 15000 });
+    let pyMounts = null;
+    try { pyMounts = JSON.parse(pyParts.stdout).map(x => x.mount); } catch (e) { /* 解析失败按失败断言处理 */ }
+    ok("★ API 分区数 = psutil 独立计数（返回全部而非截断前 4）",
+      pyMounts !== null && pyMounts.length === stats.disk.partitions.length,
+      "psutil=" + (pyMounts ? pyMounts.length : "ERR") + " api=" + stats.disk.partitions.length);
+    ok("★ API 分区顺序与 psutil 容量降序一致（" + (pyMounts || []).join(",") + "）",
+      pyMounts !== null && JSON.stringify(pyMounts) === JSON.stringify(stats.disk.partitions.map(p => p.mount)));
     ok("聚合口径帧 net.nic === null", stats.net.nic === null, String(stats.net.nic));
     ok("interval 参数透传（0.5）", stats.interval === 0.5, String(stats.interval));
+
+    console.log("阶段 1 · HTTP 层（★ 进程列表 processes）:");
+    /* 进程线程启动后约 1s 才出首帧（预热 + 短窗口差分）;就绪前 count=0,轮询等待 */
+    let statsP = stats;
+    for (let i = 0; i < 40 && !(statsP.processes && statsP.processes.count > 0); i++) {
+      await new Promise(r => setTimeout(r, 250));
+      statsP = await fetch(BASE_A + "/api/stats").then(r => r.json());
+    }
+    const pr = statsP.processes || {};
+    const prAll = [...(pr.top_cpu || []), ...(pr.top_mem || [])];
+    ok("★ processes.count > 0（本机实测数千进程,现 " + pr.count + "）", pr.count > 0, String(pr.count));
+    ok("★ top_cpu/top_mem 各 1..8 条且非空",
+      (pr.top_cpu || []).length >= 1 && (pr.top_cpu || []).length <= 8
+      && (pr.top_mem || []).length >= 1 && (pr.top_mem || []).length <= 8,
+      "cpu=" + (pr.top_cpu || []).length + " mem=" + (pr.top_mem || []).length);
+    ok("★ 进程条目字段齐全（pid>0/name/user/cpu≥0/rss≥0）",
+      prAll.length > 0 && prAll.every(r =>
+        Number.isInteger(r.pid) && r.pid > 0
+        && typeof r.name === "string" && r.name.length > 0
+        && typeof r.user === "string"
+        && typeof r.cpu === "number" && r.cpu >= 0
+        && Number.isInteger(r.rss) && r.rss >= 0));
+    ok("★ top_cpu 按 cpu 降序、top_mem 按 rss 降序（同值 pid 升序稳定）",
+      (pr.top_cpu || []).every((r, i, a) => i === 0 || a[i - 1].cpu >= r.cpu)
+      && (pr.top_mem || []).every((r, i, a) => i === 0 || a[i - 1].rss >= r.rss));
 
     console.log("阶段 1 · HTTP 层（?nic= 查询参数）:");
     const b0 = await fetch(BASE_A + "/api/stats?nic=bond0").then(r => r.json());
@@ -323,11 +377,47 @@ function canvasProbeScript(color) {
     const memPix = await dpage.evaluate(canvasProbeScript({ sel: "#memChart", rgb: [167, 139, 250], tol: 12 }));
     ok("内存曲线已渲染（主色像素 ≥15）", memPix && memPix.colored >= 15, memPix ? "colored=" + memPix.colored : "无画布");
     const partRows = await dpage.locator(".part-row").count();
-    ok("分区行数与 API 一致（" + partRows + " = " + stats.disk.partitions.length + "）", partRows === stats.disk.partitions.length);
+    const expectPartRows = Math.min(4, stats.disk.partitions.length);
+    ok("★ 分区默认展示 min(4, API 数) 行（" + partRows + " = " + expectPartRows + "）", partRows === expectPartRows,
+      "rows=" + partRows + " api=" + stats.disk.partitions.length);
+    const partBtnHidden = await dpage.locator("#partMoreBtn").isHidden();
+    ok("★ 分区 ≤4 时「展开全部」按钮隐藏（默认行为不变）",
+      partBtnHidden === (stats.disk.partitions.length <= 4), "hidden=" + partBtnHidden + " n=" + stats.disk.partitions.length);
     ok("分区值格式「n% · x / y」", /^\d+% · .+ \/ .+$/.test((await dpage.locator("#partVal0").textContent()).trim()));
     ok("磁盘 I/O 为「x/s / y/s」格式", /\/s \/ .+\/s/.test((await dpage.locator("#diskIO").textContent()).trim()));
     const diskPix = await dpage.evaluate(canvasProbeScript({ sel: "#diskChart" }));
     ok("磁盘 I/O 图表渲染（有像素）", diskPix && diskPix.painted > 500, diskPix ? "painted=" + diskPix.painted : "无画布");
+
+    /* --- ★ 进程卡片（同帧 lastData 交叉核对;进程线程首帧约需 1s,先等待） --- */
+    await dpage.waitForFunction(
+      () => lastData && lastData.processes && lastData.processes.count > 0, { timeout: 15000 }
+    ).catch(() => { /* 由后续断言报失败 */ });
+    const procChk = await dpage.evaluate(() => {
+      const pr = lastData.processes;
+      const cpuRows = [...document.querySelectorAll("#procCpuList .proc-row")];
+      const memRows = [...document.querySelectorAll("#procMemList .proc-row")];
+      const fmt = window.fmtBytes || fmtBytes;
+      const c0 = pr.top_cpu[0] || {}, m0 = pr.top_mem[0] || {};
+      return {
+        count: pr.count,
+        countOk: document.getElementById("procCount").textContent === String(pr.count),
+        cpuN: cpuRows.length, expectCpuN: Math.min(8, pr.top_cpu.length),
+        memN: memRows.length, expectMemN: Math.min(8, pr.top_mem.length),
+        cpuValOk: cpuRows.length > 0 && cpuRows[0].querySelector(".val").textContent === c0.cpu.toFixed(1) + "%",
+        memValOk: memRows.length > 0 && memRows[0].querySelector(".val").textContent === fmt(m0.rss),
+        nameOk: cpuRows.length > 0 && cpuRows[0].querySelector(".proc-name").textContent === c0.name,
+        userOk: cpuRows.length > 0 && cpuRows[0].querySelector(".proc-user").textContent === c0.user,
+        titleOk: cpuRows.length > 0 && cpuRows[0].getAttribute("title").startsWith(c0.pid + " · "),
+      };
+    });
+    ok("★ 进程总数 KPI = 同帧 processes.count（" + procChk.count + "）", procChk.countOk);
+    ok("★ CPU 榜行数 = min(8, top_cpu 长度)（" + procChk.cpuN + " = " + procChk.expectCpuN + "）",
+      procChk.expectCpuN > 0 && procChk.cpuN === procChk.expectCpuN);
+    ok("★ 内存榜行数 = min(8, top_mem 长度)（" + procChk.memN + " = " + procChk.expectMemN + "）",
+      procChk.expectMemN > 0 && procChk.memN === procChk.expectMemN);
+    ok("★ CPU 榜首行值 = top_cpu[0].cpu（同帧交叉核对）", procChk.cpuValOk);
+    ok("★ 内存榜首行值 = fmtBytes(top_mem[0].rss)（页内 fmtBytes 交叉核对）", procChk.memValOk);
+    ok("★ 首行进程名/用户/title(pid 前缀)与 API 一致", procChk.nameOk && procChk.userOk && procChk.titleOk);
 
     /* --- 网络卡片与网卡下拉 --- */
     ok("下行速率以 /s 结尾", (await dpage.locator("#netRx").textContent()).trim().endsWith("/s"));
@@ -382,6 +472,60 @@ function canvasProbeScript(color) {
     ok("桌面无横向溢出", ovD <= 1, "overflow=" + ovD + "px");
     await dpage.screenshot({ path: path.join(SHOT_DIR, "index-desktop.png"), fullPage: true });
     await dpage.locator("#cpuCard").screenshot({ path: path.join(SHOT_DIR, "cpu-heatmap-desktop.png") });
+    await dpage.locator("#procCard").screenshot({ path: path.join(SHOT_DIR, "proc-card-desktop.png") });
+
+    /* ================= 阶段 2b:磁盘「展开全部」(route 拦截注入 6 分区) =================
+       本机恰 4 分区,按钮永不触发(r3 诚实径拒的理由);按 r3 报告 §五.1 方案,
+       拦截 /api/stats 注入 6 分区合成帧,验证:默认前 4 不变、按钮出现/展开/收起、
+       根分区 KPI 取「/」。合成数据自洽:used=30% total、percent=30.0。 */
+    console.log("阶段 2b · 磁盘分区「展开全部」（合成 6 分区）:");
+    const synParts = [
+      ["/", "/dev/mapper/syn--vg-root", "ext4", 800],
+      ["/home", "/dev/synx1", "ext4", 600],
+      ["/data", "/dev/mapper/syn--vg-data", "xfs", 400],
+      ["/backup", "/dev/synx2", "ext4", 200],
+      ["/var", "/dev/synx3", "ext4", 100],
+      ["/srv", "/dev/synx4", "vfat", 50],
+    ].map(([mount, device, fstype, gib]) => ({
+      mount, device, fstype,
+      total: gib * 1024 ** 3,
+      used: Math.round(gib * 1024 ** 3 * 0.3),
+      free: gib * 1024 ** 3 - Math.round(gib * 1024 ** 3 * 0.3),
+      percent: 30.0,
+    }));
+    const { ctx: rctx, page: rpage } = await newPage({ width: 1280, height: 900 });
+    await rpage.route(/\/api\/stats/, async (route) => {
+      const resp = await route.fetch();
+      const body = await resp.json();
+      body.disk.partitions = synParts;
+      await route.fulfill({
+        status: resp.status(),
+        headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+        body: JSON.stringify(body),
+      });
+    });
+    await waitConnected(rpage, BASE_A + "/");
+    ok("★ 合成 6 分区:默认仍只展示前 4 行（默认行为不变）",
+      (await rpage.locator(".part-row").count()) === 4);
+    const moreBtn = rpage.locator("#partMoreBtn");
+    ok("★ 合成 6 分区:「展开全部(6)」按钮出现",
+      (await moreBtn.isVisible()) && (await moreBtn.textContent()).includes("展开全部(6)"),
+      await moreBtn.textContent());
+    ok("★ 合成 6 分区:根分区 KPI 取「/」（30.0%,与合成数据独立推导一致）",
+      (await rpage.locator("#diskPct").textContent()).trim() === "30.0%",
+      await rpage.locator("#diskPct").textContent());
+    await moreBtn.click();
+    await rpage.waitForTimeout(200);
+    ok("★ 点击展开 → 6 行全部可见", (await rpage.locator(".part-row").count()) === 6);
+    ok("★ 展开后按钮文案变「收起」", (await moreBtn.textContent()).trim() === "收起");
+    const lastMount = (await rpage.locator(".part-row .part-mount").nth(5).textContent()).trim();
+    ok("★ 第 6 行挂载点为合成分区 /srv", lastMount === "/srv", lastMount);
+    await rpage.locator("#diskCard").screenshot({ path: path.join(SHOT_DIR, "disk-expanded-desktop.png") });
+    await moreBtn.click();
+    await rpage.waitForTimeout(200);
+    ok("★ 再点收起 → 恢复前 4 行", (await rpage.locator(".part-row").count()) === 4);
+    ok("★ 收起后按钮恢复「展开全部(6)」", (await moreBtn.textContent()).includes("展开全部(6)"));
+    await rctx.close();
 
     /* ================= 阶段 3：浏览器 · 移动 390×844 ================= */
     console.log("阶段 3 · 浏览器移动 390×844:");
@@ -423,6 +567,11 @@ function canvasProbeScript(color) {
     await mpage.locator("#netNicSel").selectOption("");
     const cardM = await mpage.locator(".gpu-item").count();
     ok("移动 GPU 卡片与 API 一致（" + cardM + "）", cardM === devN);
+    await mpage.waitForFunction(
+      () => lastData && lastData.processes && lastData.processes.count > 0, { timeout: 15000 }
+    ).catch(() => { /* 由后续断言报失败 */ });
+    const procRowsM = await mpage.locator("#procCpuList .proc-row").count();
+    ok("★ 移动进程榜有渲染（行数 ≥1）", procRowsM >= 1, "rows=" + procRowsM);
     await mpage.screenshot({ path: path.join(SHOT_DIR, "index-mobile.png"), fullPage: true });
     await mpage.locator("#cpuCard").screenshot({ path: path.join(SHOT_DIR, "cpu-heatmap-mobile.png") });
     await mctx.close();

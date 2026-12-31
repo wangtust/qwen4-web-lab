@@ -31,8 +31,11 @@ const history = {
 };
 let gpuCardsBuilt = 0;
 let partKey = "";                // 分区列表的指纹,变化时才重建 DOM
+let partsExpanded = false;       // 磁盘分区「展开全部」状态(默认只显示前 4 个)
+const PARTS_DEFAULT = 4;         // 默认展示的分区数;API 返回全部,前端默认截取前 4
 let nicKey = "";                 // 网卡集合的指纹,变化时才重建下拉框
 let nicSel = "";                 // 当前选中的网卡,"" = 聚合
+const procKeys = { cpu: "", mem: "" };  // 进程榜单指纹(pid 集合变化才重建 DOM)
 let lastData = null;
 
 /* ---------------- 工具 ---------------- */
@@ -242,10 +245,12 @@ function drawDonut(canvas, pct) {
 
 function renderPartitions(parts) {
   const list = $("partList");
-  const key = parts.map((p) => p.mount).join(",");
-  if (key !== partKey) {  // 分区集合变化时才重建 DOM,避免打断进度条过渡
+  const canExpand = parts.length > PARTS_DEFAULT;
+  const shown = canExpand && !partsExpanded ? parts.slice(0, PARTS_DEFAULT) : parts;
+  const key = parts.map((p) => p.mount).join(",") + "|" + shown.length;
+  if (key !== partKey) {  // 分区集合或展示条数变化时才重建 DOM,避免打断进度条过渡
     partKey = key;
-    list.innerHTML = parts
+    list.innerHTML = shown
       .map(
         (p, i) => `
       <div class="part-row" title="${p.device} · ${p.fstype}">
@@ -256,11 +261,15 @@ function renderPartitions(parts) {
       )
       .join("");
   }
-  parts.forEach((p, i) => {
+  shown.forEach((p, i) => {
     $(`partBar${i}`).style.width = Math.min(100, p.percent) + "%";
     $(`partVal${i}`).textContent =
       `${p.percent.toFixed(0)}% · ${fmtBytes(p.used)} / ${fmtBytes(p.total)}`;
   });
+  // >4 个分区时提供「展开全部/收起」;≤4 个时隐藏(默认行为与前 4 展示保持不变)
+  const btn = $("partMoreBtn");
+  btn.hidden = !canExpand;
+  if (canExpand) btn.textContent = partsExpanded ? "收起" : `展开全部(${parts.length})`;
 }
 
 /* ---------------- 网卡下拉 ---------------- */
@@ -275,6 +284,42 @@ function renderNicOptions(nics) {
     nics.map((x) => `<option value="${x.name}">${x.name}</option>`).join("");
   if (nicSel && !nics.some((x) => x.name === nicSel)) nicSel = "";  // 网卡消失时退回聚合
   sel.value = nicSel;
+}
+
+/* ---------------- 进程榜单 ---------------- */
+
+/** 进程名/用户名来自 /proc,可能含特殊字符,入 DOM 前转义防注入 */
+function escHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+  ));
+}
+
+function renderProcList(listId, keyName, rows, valFn) {
+  const el = $(listId);
+  if (!rows.length) {  // 服务刚启动、进程线程尚未出首帧
+    if (procKeys[keyName] !== "__empty__") {
+      procKeys[keyName] = "__empty__";
+      el.innerHTML = `<div class="proc-empty">采集中…</div>`;
+    }
+    return;
+  }
+  const key = rows.map((r) => r.pid + ":" + r.name).join(",");
+  if (key !== procKeys[keyName]) {  // 榜单成员变化才重建;仅数值变化时原位更新
+    procKeys[keyName] = key;
+    el.innerHTML = rows
+      .map(
+        (r) => `
+      <div class="proc-row" title="${r.pid} · ${escHtml(r.name)} · ${escHtml(r.user)}">
+        <span class="proc-name">${escHtml(r.name)}</span>
+        <span class="proc-user">${escHtml(r.user)}</span>
+        <span class="val">${valFn(r)}</span>
+      </div>`
+      )
+      .join("");
+  } else {
+    rows.forEach((r, i) => { el.children[i].lastElementChild.textContent = valFn(r); });
+  }
 }
 
 /* ---------------- GPU 卡片 ---------------- */
@@ -417,6 +462,8 @@ function refresh() {
       const root = parts.find((p) => p.mount === "/") || parts[0];
       $("diskPct").textContent = root.percent.toFixed(1) + "%";
       $("diskUsed").textContent = `${fmtBytes(root.used)} / ${fmtBytes(root.total)}`;
+    } else {
+      $("partMoreBtn").hidden = true;  // 无分区(防御):隐藏按钮
     }
     $("diskIO").textContent =
       `${fmtBytes(data.disk.read_bps)}/s / ${fmtBytes(data.disk.write_bps)}/s`;
@@ -440,6 +487,14 @@ function refresh() {
       { data: nh ? nh.rx : history.net.rx, color: "#38bdf8" },
       { data: nh ? nh.tx : history.net.tx, color: "#f472b6" },
     ], { yFormat: fmtBytes, padL: 46 });
+  }
+
+  // 进程(放在 GPU 之前:GPU 不可用时 refresh 会提前 return,不受影响)
+  if (data.processes) {
+    const pr = data.processes;
+    $("procCount").textContent = pr.count ? String(pr.count) : "--";
+    renderProcList("procCpuList", "cpu", pr.top_cpu || [], (r) => r.cpu.toFixed(1) + "%");
+    renderProcList("procMemList", "mem", pr.top_mem || [], (r) => fmtBytes(r.rss));
   }
 
   // GPU
@@ -510,6 +565,7 @@ async function poll() {
 
 window.addEventListener("resize", refresh);
 $("netNicSel").addEventListener("change", (e) => { nicSel = e.target.value; refresh(); });
+$("partMoreBtn").addEventListener("click", () => { partsExpanded = !partsExpanded; refresh(); });
 
 poll();
 pollTimer = setInterval(poll, pollMs);

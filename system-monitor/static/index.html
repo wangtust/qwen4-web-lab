@@ -74,6 +74,7 @@
       </div>
     </div>
     <div class="part-list" id="partList"></div>
+    <button type="button" id="partMoreBtn" class="part-more" hidden>展开全部</button>
     <div class="subhead"><span>I/O 吞吐</span>
       <span class="legend-inline"><i class="sw" style="background:#34d399"></i>读<i class="sw" style="background:#fbbf24"></i>写</span>
     </div>
@@ -115,6 +116,26 @@
       <span class="legend-inline" id="gpuLegend"></span>
     </div>
     <div class="chart-wrap"><canvas id="gpuChart"></canvas></div>
+  </section>
+
+  <!-- ======= 进程 ======= -->
+  <section class="card" id="procCard">
+    <div class="card-head">
+      <h2>进程 Top</h2>
+      <div class="kpis">
+        <div class="kpi"><span class="kpi-num" id="procCount">--</span><span class="kpi-label">进程总数</span></div>
+      </div>
+    </div>
+    <div class="proc-body">
+      <div class="proc-col">
+        <div class="subhead"><span>按 CPU 占用(相对单核,可超 100%)</span></div>
+        <div class="proc-list" id="procCpuList"></div>
+      </div>
+      <div class="proc-col">
+        <div class="subhead"><span>按内存 RSS(含共享页)</span></div>
+        <div class="proc-list" id="procMemList"></div>
+      </div>
+    </div>
   </section>
 </main>
 
