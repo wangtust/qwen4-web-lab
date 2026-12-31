@@ -4,11 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>人物志与关系网 · 三国史乘</title>
-<meta name="description" content="曹操、刘备、孙权、诸葛亮、司马懿主传，曹魏权力转移表，十五位群像小传，以及可拖拽、可筛选的二十二人关系网络。">
+<meta name="description" content="曹操、刘备、孙权、诸葛亮、司马懿主传，曹魏权力转移表，十八位群像小传，以及可拖拽、可筛选的二十二人关系网络。">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <link rel="stylesheet" href="../assets/css/style.css">
 <style>
 .person-feature.flash{outline:3px solid var(--cinnabar);outline-offset:6px}
+.person-card.flash{outline:3px solid var(--cinnabar);outline-offset:6px}
 </style>
 </head>
 <body>
@@ -34,9 +35,9 @@
   <div class="inner">
     <span class="volume-tag">人物卷</span>
     <div>
-      <div class="kicker">主传五 · 群像十五 · 关系网络二十二人</div>
+      <div class="kicker">主传五 · 群像十八 · 关系网络二十二人</div>
       <h1>人物志</h1>
-      <p class="sub">时势造英雄，英雄亦造时势。五传观其志业，十五传观其风貌；更以关系网络，观汉末三国人物之交织与离合。末卷复列曹魏权力转移之表，观魏晋禅代之所以然。</p>
+      <p class="sub">时势造英雄，英雄亦造时势。五传观其志业，十八传观其风貌；更以关系网络，观汉末三国人物之交织与离合。末卷复列曹魏权力转移之表，观魏晋禅代之所以然。</p>
     </div>
   </div>
 </section>
@@ -89,7 +90,7 @@
   <section class="section" id="grid">
     <div class="section-head">
       <span class="volume-tag">群像</span>
-      <div class="titles"><h2>十五家小传</h2><div class="rule"></div></div>
+      <div class="titles"><h2>十八家小传</h2><div class="rule"></div></div>
     </div>
     <div class="person-grid" id="grid-host"></div>
   </section>
@@ -143,7 +144,7 @@
   });
   var g=document.getElementById("grid-host");
   window.CHAR_GRID.forEach(function(p){
-    g.appendChild(window.el("div",{class:"person-card f-"+p.f+"-top",html:
+    g.appendChild(window.el("div",{class:"person-card f-"+p.f+"-top",id:"g-"+p.g,html:
       "<h3>"+p.n+' <span class="f-tag f-'+p.f+'">'+FC[p.f]+"</span></h3>"+
       '<div class="role">'+p.r+"</div><p>"+p.p+"</p>"}));
   });

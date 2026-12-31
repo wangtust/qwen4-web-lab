@@ -114,7 +114,7 @@
       g.addEventListener("pointerleave", function () { if (!drag) highlight(null); });
       g.addEventListener("click", function () {
         var id = nodes[i].id;
-        var sec = document.getElementById("p-" + id);
+        var sec = document.getElementById("p-" + id) || document.getElementById("g-" + id);
         if (sec) { sec.scrollIntoView({ behavior: "smooth", block: "start" }); sec.classList.add("flash"); setTimeout(function () { sec.classList.remove("flash"); }, 1600); }
       });
     });
