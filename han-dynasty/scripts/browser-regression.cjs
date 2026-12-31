@@ -10,7 +10,8 @@
    失败时回退显式 executablePath。体例参照 song-dynasty / qing-dynasty /
    finance-stock-history 同名脚本。
 
-   覆盖（第 3 轮起，供后续轮次复跑；第 4 轮增内容在位断言）：
+   覆盖（第 3 轮起，供后续轮次复跑；第 4 轮增内容在位断言；第 5 轮增编年
+   党锢条目与三向互链断言）：
      · 上下文模拟 prefers-reduced-motion: reduce（站点对该偏好有专门处理：
        平滑滚动关闭、.rev 浮现即时化），断言与截图走减动效路径、确定性成立；
      · 桌面 1280×900 与移动 390×844 双视口遍历全部 12 页（index + 11 子页）；
@@ -19,8 +20,16 @@
        overflow-x:clip，移动端为真实测量）；移动另加元素级越界检查
        （排除抽屉导航 #mainNav 与可滚动容器 .tbl-wrap 等内部元素）双重保障；
      · 每页断言站内 #锚点全部有对应 id（断链检测）；
-     · 编年交互：四枚时代筛选按钮、计数更新、复原；67 条大事（含 50 年
-       「置使匈奴中郎将」）；「简帛考古」表 6 行；#jianbo 锚点；
+     · 编年交互：四枚时代筛选按钮、计数更新、复原；69 条大事（含 50 年
+       「置使匈奴中郎将」与 166/169 两次党锢）；分段计数断言 39/8/22
+       （西汉/新莽/东汉，期望值自 assets/js/timeline.js EVENTS 数组独立
+       数出；条目增删须同步此处与首页「六十九件大事」）；「简帛考古」表
+       6 行；#jianbo 锚点；
+     · 第 5 轮三向互链：编年党锢两条目 → latehan.html#danggu（恰 2 处），
+       latehan #danggu 段 → timeline.html#dh，加上既有世系表桓帝行 →
+       latehan.html#danggu，成闭环；编年 166 大秦遣使条 → silkroad.html
+       #wuyu，silkroad「物与欲」节（id=wuyu，第 5 轮增赛里斯/尼雅五星锦/
+       铅钡钠钙/安息雀四段新文）→ timeline.html#dh，双向互链；
      · 双向锚点在位：timeline.html#jianbo ↔ culture.html#chutu；
      · 第 4 轮内容在位：latehan #danggu 锚点与「标榜与钩党」新文、timeline
        桓帝行链 latehan.html#danggu、culture 张仲景/刘徽新文与 #yixue 节链
@@ -224,7 +233,7 @@ async function waitForServer(timeoutMs) {
     await dpage.goto(BASE + "/index.html", { waitUntil: "networkidle" });
     ok("首页标题含「汉家四百年」", (await dpage.title()).includes("汉家四百年"));
     ok("主导航 12 项（首页+十一卷）", (await dpage.locator("#mainNav a").count()) === 12, "got " + (await dpage.locator("#mainNav a").count()));
-    ok("首页描述「六十七件大事」", await bodyHas(dpage, "六十七件大事"));
+    ok("首页描述「六十九件大事」", await bodyHas(dpage, "六十九件大事"));
     await dpage.screenshot({ path: path.join(SHOT_DIR, "index-desktop.png") });
 
     /* ---------- 桌面：编年页交互与新增内容 ---------- */
@@ -232,7 +241,22 @@ async function waitForServer(timeoutMs) {
     await dpage.goto(BASE + "/pages/timeline.html", { waitUntil: "networkidle" });
     ok("筛选按钮 4 枚（全部+三段）", (await dpage.locator(".tl-filter button").count()) === 4);
     const tlAll = await dpage.locator(".tl-item").count();
-    ok("大事条目 67 条（第 2 轮 +1 后）", tlAll === 67, "got " + tlAll);
+    ok("大事条目 69 条（第 5 轮 +2 党锢条目后）", tlAll === 69, "got " + tlAll);
+    /* 分段计数：期望值自 assets/js/timeline.js EVENTS 数组独立数出
+       （xh 39 / xm 8 / dh 22 = 69）；条目增删须同步本断言与头注 */
+    const tlXhAll = await dpage.locator(".tl-item.xh").count();
+    const tlXmAll = await dpage.locator(".tl-item.xm").count();
+    const tlDhAll = await dpage.locator(".tl-item.dh").count();
+    ok("分段计数 西汉39/新莽8/东汉22（第 5 轮起硬断言）",
+      tlXhAll === 39 && tlXmAll === 8 && tlDhAll === 22 && tlXhAll + tlXmAll + tlDhAll === tlAll,
+      "xh=" + tlXhAll + " xm=" + tlXmAll + " dh=" + tlDhAll + " all=" + tlAll);
+    ok("166/169 两次党锢条目在位（第 5 轮）", await bodyHas(dpage,
+      "第一次党锢", "第二次党锢", "牢修", "朱并", "死徙废禁者六七百人"));
+    ok("党锢条目链 latehan.html#danggu（第 5 轮三向互链，恰 2 处）",
+      (await dpage.locator(".tl-item a[href='latehan.html#danggu']").count()) === 2,
+      "got " + (await dpage.locator(".tl-item a[href='latehan.html#danggu']").count()));
+    ok("大秦遣使条链丝路「物与欲」（第 5 轮互链）",
+      (await dpage.locator(".tl-item a[href='silkroad.html#wuyu']").count()) === 1);
     ok("50 年「置使匈奴中郎将」条目在位", await bodyHas(dpage, "置使匈奴中郎将", "段郴", "美稷"));
     ok("王田令系于 9 年（第 2 轮修正）", await dpage.evaluate(() =>
       Array.from(document.querySelectorAll(".tl-item")).some(i => i.querySelector(".yr").textContent === "9" && i.textContent.includes("王田"))));
@@ -291,6 +315,8 @@ async function waitForServer(timeoutMs) {
     await dpage.goto(BASE + "/pages/latehan.html", { waitUntil: "networkidle" });
     ok("党锢节新文在位（大赦党人/归故郡）", await bodyHas(dpage, "大赦党人", "皆归故郡", "宦者列传"));
     ok("#danggu 锚点在位（第一次党锢段，第 4 轮）", (await dpage.locator("#danggu").count()) === 1);
+    ok("党锢节回链编年 timeline.html#dh（第 5 轮三向互链闭环）",
+      (await dpage.locator("#danggu a[href='timeline.html#dh']").count()) >= 1);
     ok("第 4 轮新文在位（标榜/钩党/甘陵/登龙门）", await bodyHas(dpage, "共相标榜", "收捕钩党", "党人之议，自此始矣", "登龙门"));
     const ling = await dpage.evaluate(() => {
       const img = Array.from(document.images).find(i => (i.currentSrc || i.src).includes("lingdi.jpg"));
@@ -321,6 +347,10 @@ async function waitForServer(timeoutMs) {
     await dpage.goto(BASE + "/pages/silkroad.html", { waitUntil: "networkidle" });
     const stCount = await dpage.locator(".sr-st").count();
     ok("丝路城站 ≥ 20（现 21）", stCount >= 20, "got " + stCount);
+    ok("丝路「物与欲」第 5 轮新文在位（赛里斯/尼雅锦/铅钡钠钙/安息雀）", await bodyHas(dpage,
+      "赛里斯", "五星出东方利中国", "铅钡", "钠钙", "遮阂不得自达", "安息雀", "sericum"));
+    ok("「物与欲」节链编年东汉段（与 166 大秦条互链）",
+      (await dpage.locator("#wuyu a[href='timeline.html#dh']").count()) >= 1);
     await dpage.locator(".sr-st").nth(5).click();
     await dpage.waitForTimeout(200);
     const srName = await dpage.locator("#srName").textContent();

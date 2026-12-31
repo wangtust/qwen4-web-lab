@@ -82,3 +82,14 @@
 - **测试加固**：移动 culture 三图测试原为「对齐 #chutu 顶部即测」，页面内容加长并模拟减动效后，帛书/悬泉置两图的 lazy 触发不稳定（本轮首跑 127/1 即捕获），改为逐图滚入视口 + waitForFunction 等待加载完成后再测；加固后 128/128 全绿（日志 /tmp/reg4.log 首跑、/tmp/reg4b.log 复跑）。
 - 编年条目未增删，67/39/8/20 计数断言维持不变（派单遗留②未触发）。
 - 截图：无新增文件名，9 个既有 `<页名>-<视口>.png`/节名特写被本轮运行刷新（旧版在 git 历史）。
+
+## 9. 第 5 轮：浏览器级回归（scripts/browser-regression.cjs，2026-12-31）
+
+环境：同 §8（playwright-core + 缓存 chromium headless shell 1260，端口 8103）。
+结果：**135 断言全过（r4 基线 128＋本轮新增 7），控制台/页面错误 0**，外部字体失败 0；日志 /tmp/reg5-han.log，exit 0。
+
+- 本轮新增在位断言（7 条）：编年分段计数 西汉39/新莽8/东汉22（期望值自 assets/js/timeline.js EVENTS 数组独立数出，条目增删须同步）、166/169 两次党锢条目在位（牢修/朱并/死徙废禁者六七百人）、党锢条目链 latehan.html#danggu（恰 2 处）、大秦遣使条链 silkroad.html#wuyu、latehan #danggu 段回链 timeline.html#dh、丝路「物与欲」第 5 轮新文在位（赛里斯/五星出东方利中国/铅钡/钠钙/遮阂不得自达/安息雀/sericum）、「物与欲」节链 timeline.html#dh。
+- 计数纪律：编年 67→69 条（xh 39／xm 8／dh 22）；index.html「六十九件大事」与脚本总数断言同步更新（原两条断言为更新非新增）；脚本头注登记「条目增删须同步计数」纪律。
+- 三向互链成环：编年党锢条目 → latehan#danggu → timeline#dh，加既有世系表桓帝行 → latehan#danggu；编年 166 大秦条 ↔ silkroad#wuyu 双向。
+- 进程卫生：测毕 ss 确认 8103 释放、ps 复核无 http.server/headless 残留（8102/8084 他项服务未触碰）。
+- 截图：既有 PNG 中 6 个被本轮回归运行刷新（同名覆盖，旧版在 git 历史；其余为内容在首屏以下、视口截图字节相同的确定性重生成）；另新增节名特写 2 件：`silkroad-wuyu-desktop.png`（「物与欲」节四段新文）、`timeline-danggu-desktop.png`（166/166/169 党锢与大秦条目），均人工目验渲染无误。灵帝像（r4 遗留 3）经 `latehan-danggu-desktop.png` 目验：175px 框原大显示、线描清晰可读，维持撤图备案不变，遗留闭环。
