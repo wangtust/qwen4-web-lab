@@ -28,10 +28,16 @@
      · 文化：四卷、清谈节、竹林七贤（第 3 轮新增）、弥勒像图注（443 铭并存说）、
        人物卡 2、图版 6；
      · 出处：版权表 27 行与 manifest 一致、计数文案、书目表 10 行；
+     · 第 5 轮（维护复检）守卫断言：张猛龙碑条目“鲁郡（今山东曲阜）”（径正“兖州”）、
+        dynasties 李业兴历名协调“又称《正光历》”（戊子历／正光历同历异名，径正）、
+       制度志末卡互见句在位（第 5 轮微补）、炳灵寺图注标题“丹崖碧水”（径正残字）、
+       世遗全称“丝绸之路：长安—天山廊道的路网”在位且无“廊道路网”讹形（径正）；
+       页脚 build 随 2027-01 更新；
      · 移动：导航抽屉开合、宽内容不溢出、懒加载图像滚动后全部加载；
      · 截图按项目惯例存 screenshots/（01…11 编号帧，整页捕获，
        捕获前强制 reveal 显示并 eager 加载图片，见 docs/测试报告.md §四）。
-   自带 HTTP 服务（端口 8101，第 4 轮按本轮任务书指定端口；8102/8084 被他进程占用，不可用），结束时确保关闭服务与浏览器、无残留进程。
+   自带 HTTP 服务（端口 8104，第 5 轮按本轮任务书指定端口；8102/8084 被他进程占用，不可用；
+   第 4 轮曾用 8101），结束时确保关闭服务与浏览器、无残留进程。
    ========================================================================== */
 const path = require("path");
 const fs = require("fs");
@@ -54,7 +60,7 @@ function loadPlaywright() {
 const { chromium } = loadPlaywright();
 
 const ROOT = path.join(__dirname, "..");
-const PORT = 8101;
+const PORT = 8104;
 const BASE = "http://127.0.0.1:" + PORT;
 const SHOT_DIR = path.join(ROOT, "screenshots");
 
@@ -218,7 +224,7 @@ async function waitForServer(timeoutMs) {
     ok("本期视觉图版 4 帧", (await dpage.locator("#highlights figure.plate").count()) === 4);
     ok("英雄统计 4 组", (await dpage.locator(".hero-stats .hstat").count()) === 4);
     ok("引文带陶渊明句", await bodyHas(dpage, "采菊东篱下，悠然见南山"));
-    ok("页脚 build 2026-12", (await dpage.locator(".fine").first().textContent()).includes("build 2026-12"));
+    ok("页脚 build 2027-01", (await dpage.locator(".fine").first().textContent()).includes("build 2027-01"));
     await dpage.screenshot({ path: path.join(SHOT_DIR, "01-index-desktop.png"), fullPage: true });
     console.log("  📷 01-index-desktop.png");
 
@@ -239,6 +245,8 @@ async function waitForServer(timeoutMs) {
     await dpage.locator('.tl-controls .chip[data-kind="all"]').click();
     await dpage.waitForTimeout(200);
     ok("恢复全部 → 无淡出", (await dpage.locator("#tl-body .tl-ev.dim").count()) === 0);
+    /* 第 5 轮新增：径正守卫——张猛龙碑立碑地“兖州”改“鲁郡（今山东曲阜）”（碑为鲁郡太守清颂，曲阜属鲁郡、鲁郡属兖州而州治在瑕丘） */
+    ok("张猛龙碑条目作“鲁郡（今山东曲阜）”（第 5 轮径正）", await bodyHas(dpage, "鲁郡（今山东曲阜）"));
     await shot(dpage, "02-timeline-desktop.png");
 
     /* ---------- 桌面：谱系 ---------- */
@@ -271,6 +279,9 @@ async function waitForServer(timeoutMs) {
     ok("传授谱表引文在位（郭茂之门/安生门人/二刘之门/服氏精微/业兴之为也）",
       await bodyHas(dpage, "多出郭茂之门", "多是安生门人", "二刘之门", "服氏之精微", "业兴之为也"));
     ok("传授谱表导语引南北学风语", await bodyHas(dpage, "南人约简，得其英华", "北学深芜，穷其枝叶"));
+    /* 第 5 轮新增：径正守卫——制度志末卡历名与传授谱表协调（戊子历／正光历同历异名）+ 卡末互见句 */
+    ok("李业兴历名协调（正光三年奏行《戊子历》，又称《正光历》）", await bodyHas(dpage, "正光三年奏行《戊子历》", "又称《正光历》"));
+    ok("制度志末卡互见句在位（传经师承之谱下详传授谱表）", await bodyHas(dpage, "其传经师承之谱，下详“北朝经学传授谱 · 撮要”表"));
     await shot(dpage, "03-dynasties-desktop.png");
 
     /* ---------- 桌面：迁徙 ---------- */
@@ -310,6 +321,15 @@ async function waitForServer(timeoutMs) {
         .evaluate(el => getComputedStyle(el).fontSize).catch(() => "0px");
       ok(pid + "：近年新事小字带 12.5px", fs === "12.5px", "got " + fs);
     }
+    /* 第 5 轮新增：径正守卫——炳灵寺图注标题残字（“丹崖碧水的”→“丹崖碧水”）+ 世遗全称 */
+    const bingCaption = await dpage.evaluate(() => {
+      const fig = Array.from(document.querySelectorAll("#gp-bing figcaption")).find(f => (f.textContent || "").includes("丹霞与黄河"));
+      const b = fig ? fig.querySelector("b") : null;
+      return b ? b.textContent.trim() : null;
+    });
+    ok("炳灵寺图注标题“丹崖碧水”（第 5 轮径正残字）", bingCaption === "丹崖碧水", "got " + bingCaption);
+    const gtxt = await dpage.locator("body").textContent();
+    ok("世遗全称“丝绸之路：长安—天山廊道的路网”在位、无“廊道路网”讹形", gtxt.includes("长安—天山廊道的路网") && !gtxt.includes("廊道路网"));
     await dpage.locator('.gtab[data-panel="gp-mogao"]').click();
     await dpage.waitForTimeout(120);
     await dpage.locator("#gp-mogao figure.plate img").first().click();
