@@ -718,5 +718,14 @@
     "desc_url": "https://commons.wikimedia.org/wiki/File%3AEastern_Qing_Tombs.jpg",
     "download_width": 1400,
     "bytes": 435442
+  },
+  {
+    "local": "assets/images/figures/aobai.jpg",
+    "commons_title": "File:Portrait of Oboi.jpg",
+    "license": "Public domain",
+    "artist": "Anonymous Qing court painter",
+    "desc_url": "https://commons.wikimedia.org/wiki/File%3APortrait_of_Oboi.jpg",
+    "download_width": 700,
+    "bytes": 470987
   }
 ]

@@ -221,6 +221,10 @@ a:hover { color: var(--cinnabar); }
   margin-top: 18px; font-size: 12px; line-height: 2; color: var(--ink-faint);
   letter-spacing: .02em; text-align: justify;
 }
+.note {
+  margin: 14px 0 0; font-size: 12.5px; line-height: 2; color: var(--ink-faint);
+  letter-spacing: .02em; text-align: justify;
+}
 
 /* ---------- 画廊 ---------- */
 .gallery-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
@@ -269,6 +273,11 @@ a:hover { color: var(--cinnabar); }
   text-align: center; font-size: 12px; letter-spacing: .1em;
   color: rgba(242, 235, 218, .45); padding: 18px 20px;
 }
+.footer-bottom a {
+  color: rgba(216, 164, 60, .8); text-decoration: none;
+  border-bottom: 1px dotted rgba(216, 164, 60, .45); padding-bottom: 1px;
+}
+.footer-bottom a:hover { color: var(--gold-bright); border-bottom-color: var(--gold-bright); }
 
 /* ---------- 回到顶部 ---------- */
 .to-top {
