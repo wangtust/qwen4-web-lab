@@ -3,8 +3,10 @@
    覆盖：index.html 结构解析、data/ 与 js/ 全量脚本加载、首页与全部路由类型（章/节/自测/实验/
    术语/搜索/案例/收藏/404）、收藏全流程（添加/移除/坏键过滤/全部清空带确认/localStorage 持久化）、
    搜索增强（标题高亮、caseStage 入索引）、术语过滤、实验嵌入与挂载、动画挂载、rfc 链接统一、
-   令牌桶整形模式（场景仿真数值/输入校验负例/模式切换）、自测全流程（答题→提交批改→逐项解析→
-   最好成绩 localStorage 持久化→重做不刷低→未答完 confirm 路径）。
+   令牌桶整形模式（场景仿真数值/输入校验负例/模式切换）与抖动统计、监管 vs 整形「一键对照」
+   （绿黄红计数/时延抖动统计/期望值三法交叉验证）、自测全流程（答题→提交批改→逐项解析→
+   最好成绩 localStorage 持久化→重做不刷低→未答完 confirm 路径）+ 扩章（ch6 multi 部分正确
+   全或无计分、ch8 judge 题 radio 渲染与批改）。
    说明：DOM 桩只实现本项目用到的 API 子集（见下）；动画的 requestAnimationFrame 回调不执行，
    定时器链在进程退出时自然终止（结尾显式 process.exit，不留后台）。 */
 import { readFileSync } from "node:fs";
@@ -454,7 +456,7 @@ const tbkText = () => $("#tbk-sim-out").textContent;
 const root_set = (sel, v) => { const el = $(sel); if (el) el.value = v; };
 check("默认场景（稳态+突发）应出现黄报文、不出现红", /出现黄报文/.test(tbkText()) && !/出现红报文/.test(tbkText()));
 const tbScenes = doc.querySelectorAll(".tbk-scene");
-check("场景预设按钮 6 个（4 监管 + 2 整形）", tbScenes.length === 6, `实际 ${tbScenes.length}`);
+check("场景预设按钮 7 个（4 监管 + 2 整形 + 1 对照）", tbScenes.length === 7, `实际 ${tbScenes.length}`);
 fire(tbScenes[0], "click"); // 稳态≈承诺 → 全绿
 check("场景「稳态≈承诺」全绿", /全绿/.test(tbkText()) && !/出现黄报文/.test(tbkText()));
 fire(tbScenes[2], "click"); // 稳态超承诺 → 迟早见红
@@ -468,6 +470,9 @@ fire(tbScenes[4], "click"); // 整形：突发排队平滑
 check("整形场景①参数区已切换显示", $("#tbk-sh-params") && $("#tbk-sh-params").style.display !== "none" && $("#tbk-sr-params").style.display === "none" && $("#tbk-tr-params").style.display === "none");
 check("整形场景①（突发平滑）全发送无丢弃、最大时延 56ms",
   /发送 48/.test(tbkText()) && /尾丢弃 0/.test(tbkText()) && /最大时延 56 ms/.test(tbkText()) && /整形模型与参数/.test(tbkText()));
+/* 第 4 轮新增：整形抖动统计（期望值经事件驱动/毫秒步进/手推时延序列三法交叉验证，见第 4 轮报告） */
+check("整形场景①抖动统计在位（相邻差均值 1.8 ms · 标准差 20.5 ms · 范围 0–56 ms）",
+  /相邻报文时延差均值）1\.8 ms/.test(tbkText()) && /时延标准差 20\.5 ms/.test(tbkText()) && /0–56 ms/.test(tbkText()));
 check("整形场景①逐包表 48 行 + 队列曲线 SVG", doc.querySelectorAll("#tbk-sim-out tbody tr").length === 48 && doc.querySelectorAll("#tbk-sim-out svg").length === 1);
 fire(tbScenes[5], "click"); // 整形：持续超速率 → 队列满尾丢弃
 check("整形场景②（持续超速率）出现尾丢弃（59 发送/21 丢弃）",
@@ -482,6 +487,21 @@ check("整形校验：队列上限 Q < 报文 S 报错", $("#tbk-sim-out").textC
 root_set("#tbk-sh-q", "8000");
 fire(tbScenes[1], "click"); // 回到监管「稳态+小突发」，验证模式可切回
 check("整形→监管可切回（srTCM 参数区恢复）", $("#tbk-sr-params").style.display !== "none" && $("#tbk-sh-params").style.display === "none" && /出现黄报文/.test(tbkText()));
+/* 第 4 轮新增：一键对照（同流量两模式并列表）。期望值三法交叉验证：
+   监管侧 srTCM 手推=绿 41/黄 7/红 0（稳态 25 包全绿 + t=250 九包齐至 2 绿 7 黄 + 余 14 包全绿）；
+   整形侧=发送 48/丢弃 0/最大时延 56ms/平均 16.625ms/标准差 20.482ms/相邻差均值 84/47≈1.787ms/峰值队列 9,000B。 */
+fire(tbScenes[6], "click"); // 一键对照：监管 vs 整形
+const cmpText = tbkText();
+check("一键对照：监管侧 绿 41 / 黄 7 / 红 0（与手推一致）",
+  /绿 41/.test(cmpText) && /黄 7/.test(cmpText) && /红 0/.test(cmpText) && /监管 srTCM（入向 · CAR/.test(cmpText));
+check("一键对照：整形侧 发送 48 / 尾丢弃 0、最大时延 56 ms、平均时延 16.6 ms",
+  /发送 48/.test(cmpText) && /尾丢弃 0/.test(cmpText) && /最大时延 56 ms/.test(cmpText) && /平均时延 16\.6 ms/.test(cmpText));
+check("一键对照：抖动统计（相邻差均值 1.8 ms · 标准差 20.5 ms）+ 峰值队列 9,000 B",
+  /相邻报文时延差均值 1\.8 ms/.test(cmpText) && /标准差 20\.5 ms/.test(cmpText) && /峰值队列 9,000 B/.test(cmpText));
+check("一键对照：对照解读在位（pp.64–65 部署位置 + 「进的管/出的顺」记法 + RFC/教学模型依据）",
+  /pp\.64–65/.test(cmpText) && /进的管/.test(cmpText) && /教学模型/.test(cmpText));
+check("一键对照不改动当前模式单选（仍为 srTCM，参数区不跳变）",
+  $("#tbk-m-sr").checked === true && $("#tbk-sr-params").style.display !== "none");
 go("#/ch6/s5");
 const embed = doc.querySelector('[data-lab="tokenbucket"]');
 check("第 6 章 s5 嵌入令牌桶实验", !!embed);
@@ -596,6 +616,51 @@ check("未答完且拒绝确认 → 不批改（仍可编辑）", !$("#quiz-subm
 confirmResult = true;
 fire($("#quiz-form"), "submit");
 check("未答完但确认 → 批改（缺答计错，得分=1）", $("#quiz-submit").disabled === true && $("#quiz-score").textContent.includes("本次得分 1 / " + quizQs.length), $("#quiz-score").textContent);
+
+/* 9b. 第 4 轮新增：测验批改断言扩章——ch6 multi 题部分正确计分（全或无）+ ch8 judge 题（radio） */
+go("#/ch6/quiz");
+const quizQs6 = D0.ch6.quiz || [];
+check("ch6 测验题卡数量与数据一致（6 题）", doc.querySelectorAll(".q-card").length === quizQs6.length,
+  `实际 ${doc.querySelectorAll(".q-card").length} / 数据 ${quizQs6.length}`);
+check("multi 题渲染 checkbox、single/judge 题渲染 radio（ch6-q4 为 checkbox）",
+  doc.querySelector('input[name="ch6-q4"]').type === "checkbox" && doc.querySelector('input[name="ch6-q1"]').type === "radio");
+/* 全部答对，仅 multi 题 q4（答案 [0,1,2]）故意只选前两项 → 验证「部分正确」按全或无判错 */
+quizQs6.forEach((q) => {
+  const inputs = doc.querySelectorAll(`input[name="${q.id}"]`);
+  const want = q.id === "ch6-q4" ? q.answer.slice(0, 2) : q.answer;
+  inputs.forEach(inp => { inp.checked = want.includes(+inp.value); });
+  if (inputs.length) fire(inputs[0], "change");
+});
+fire($("#quiz-form"), "submit");
+check("ch6 multi 题部分正确（3 选 2）→ 判错、总分 5/6（全或无、无部分分）",
+  $("#quiz-score").textContent.includes(`本次得分 ${quizQs6.length - 1} / ${quizQs6.length}`), $("#quiz-score").textContent);
+const q4card = doc.querySelector('.q-card[data-q="ch6-q4"]');
+check("ch6-q4 判定 bad + 选中正确项 .correct×2 + 漏选项 .missed×1",
+  q4card && q4card.querySelector(".fb-verdict.bad") &&
+  q4card.querySelectorAll(".q-opts li.correct").length === 2 &&
+  q4card.querySelectorAll(".q-opts li.missed").length === 1);
+check("ch6-q4 explain 逐项渲染（4 项）+ 综合解析在位",
+  q4card && q4card.querySelectorAll("[data-fb] ul li").length === 4 &&
+  q4card.querySelector(".fb-analysis").textContent.includes("行为合同"));
+go("#/ch8/quiz");
+const quizQs8 = D0.ch8.quiz || [];
+check("ch8 测验题卡数量与数据一致（7 题）", doc.querySelectorAll(".q-card").length === quizQs8.length,
+  `实际 ${doc.querySelectorAll(".q-card").length} / 数据 ${quizQs8.length}`);
+/* judge 题 q7（答案 [1]=错误）故意答「正确」（[0]），其余全对 → 6/7 */
+quizQs8.forEach((q) => {
+  const inputs = doc.querySelectorAll(`input[name="${q.id}"]`);
+  const want = q.id === "ch8-q7" ? [0] : q.answer;
+  inputs.forEach(inp => { inp.checked = want.includes(+inp.value); });
+  if (inputs.length) fire(inputs[0], "change");
+});
+fire($("#quiz-form"), "submit");
+check("ch8 judge 题答错 → 本次得分 6 / 7", $("#quiz-score").textContent.includes("本次得分 6 / 7"), $("#quiz-score").textContent);
+const q7card = doc.querySelector('.q-card[data-q="ch8-q7"]');
+check("ch8-q7（judge）判定 bad + explain 2 项（含 pp.8 原文引句）+ 解析在位",
+  q7card && q7card.querySelector(".fb-verdict.bad") &&
+  q7card.querySelectorAll("[data-fb] ul li").length === 2 &&
+  q7card.querySelector("[data-fb]").textContent.includes("不再经过 P2P 网络") &&
+  q7card.querySelector(".fb-analysis").textContent.includes("出发点"));
 
 /* 10. 动画挂载（prefers-reduced-motion=false → 生成控制条） */
 go("#/ch7/s4");

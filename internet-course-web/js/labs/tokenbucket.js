@@ -1,5 +1,6 @@
 /* lab: tokenbucket — 令牌桶参数交互演算：突发容忍 vs 承诺速率；srTCM/trTCM 三色监管逐步仿真（RFC 2697/2698）；
-   令牌桶整形排队仿真（教学模型：入队→按令牌节奏 FIFO 出队→队列深度/时延统计，与监管模式并列切换） */
+   令牌桶整形排队仿真（教学模型：入队→按令牌节奏 FIFO 出队→队列深度/时延/抖动统计，与监管模式并列切换）；
+   监管 vs 整形「一键对照」：同流量两模式并列表（第 4 轮新增） */
 window.CW = window.CW || {};
 CW.labs = CW.labs || {};
 CW.labs.tokenbucket = (function () {
@@ -214,7 +215,8 @@ CW.labs.tokenbucket = (function () {
     const curve = [];                   // 队列深度采样 [t, qBytes]
     let T = p.b, tTok = 0;              // 令牌数与结算时刻（初始满桶）
     let qBytes = 0, maxQBytes = 0, maxQPkts = 0;
-    let sent = 0, dropped = 0, sumDelay = 0, maxDelay = 0;
+    let sent = 0, dropped = 0, sumDelay = 0, sumDelay2 = 0, maxDelay = 0, minDelay = Infinity;
+    const sendDelays = [];               // 按发送顺序记录的时延（供相邻抖动统计）
     let now = 0, ai = 0;
     const queue = [];
     while (ai < arr.length || queue.length) {
@@ -250,18 +252,27 @@ CW.labs.tokenbucket = (function () {
           const h = queue.shift(); qBytes -= h.size;
           T = Math.max(0, T - h.size);
           h.dep = now; h.delay = now - h.arr;
-          sent++; sumDelay += h.delay;
+          sent++; sumDelay += h.delay; sumDelay2 += h.delay * h.delay; sendDelays.push(h.delay);
           if (h.delay > maxDelay) maxDelay = h.delay;
+          if (h.delay < minDelay) minDelay = h.delay;
           curve.push([now, qBytes]);
         }
       }
     }
     const lastT = results.length ? Math.max(results[results.length - 1].arr, maxDelay > 0 ? now : 0) : 0;
-    return { results, curve, sent, dropped, maxQBytes, maxQPkts, maxDelay, avgDelay: sent ? sumDelay / sent : 0, lastT: now };
+    /* 抖动统计（两种口径，第 4 轮新增）：
+       ① 相邻报文时延差均值 jitterAdj——对应课件 pp.6「同一数据流不同分组的时延之差」的直接统计；
+       ② 时延标准差 stdDelay——统计学口径的抖动（总体标准差，仅计发送报文）。 */
+    const avgDelay = sent ? sumDelay / sent : 0;
+    const stdDelay = sent ? Math.sqrt(Math.max(0, sumDelay2 / sent - avgDelay * avgDelay)) : 0;
+    let jitterAdj = 0;
+    for (let i = 1; i < sendDelays.length; i++) jitterAdj += Math.abs(sendDelays[i] - sendDelays[i - 1]);
+    if (sendDelays.length > 1) jitterAdj /= sendDelays.length - 1;
+    return { results, curve, sent, dropped, maxQBytes, maxQPkts, maxDelay, minDelay: sent ? minDelay : 0, avgDelay, stdDelay, jitterAdj, lastT: now };
   }
 
   function renderShape(out, p, arr, sim, traffic) {
-    const { results, curve, sent, dropped, maxQBytes, maxQPkts, maxDelay, avgDelay, lastT } = sim;
+    const { results, curve, sent, dropped, maxQBytes, maxQPkts, maxDelay, minDelay, avgDelay, stdDelay, jitterAdj, lastT } = sim;
     // traffic: {s, dt}——报文大小与稳态间隔；由此换算输入/输出速率（Mbps，1 Mbps = 10^6 bit/s）
     const inMbps = traffic.dt > 0 ? traffic.s * 8 / (1000 * traffic.dt) : 0;
     const sentBytes = sent * (arr.length ? arr[0].size : 0);
@@ -299,6 +310,8 @@ CW.labs.tokenbucket = (function () {
     h += rowStep(3, "仿真统计",
       `发送 <span style="color:#1a7f37;font-weight:700">${sent}</span> · 尾丢弃 <span style="color:#b42318;font-weight:700">${dropped}</span>（共 ${results.length} 个）<br>` +
       `最大时延 <b>${fmt(maxDelay)} ms</b> · 平均时延 <b>${fmt(avgDelay)} ms</b>（仅计发送报文）<br>` +
+      `抖动（相邻报文时延差均值）<b>${fmt(jitterAdj)} ms</b> · 时延标准差 <b>${fmt(stdDelay)} ms</b><br>` +
+      `（课件 pp.6：抖动=同一数据流不同分组的时延之差；上行为两种统计口径。时延范围 ${fmt(minDelay)}–${fmt(maxDelay)} ms）<br>` +
       `最大队列深度 <b>${fmtInt(maxQBytes)} B</b>（${maxQPkts} 个报文，上限 Q=${fmtInt(p.q)} B）<br>` +
       `平均输出速率 ≈ <b>${fmt(outMbps)} Mbps</b>（输入 ≈ ${fmt(inMbps)} Mbps${inMbps > p.r ? "，被整形到 ≤ r=" + fmt(p.r) + " Mbps" : "，未超 r，无需整形"})；输出持续时间 ≈ ${fmt(lastT)} ms<br>` +
       (dropped
@@ -327,6 +340,46 @@ CW.labs.tokenbucket = (function () {
     svg += `<text x="${x0}" y="${y1 + 30}" style="font-size:10.5px;fill:var(--muted)">— 队列深度（字节）随时间：入队上跳、出队下跳；平台段=令牌节奏决定</text>`;
     svg += `</svg>`;
     h += `<div class="fig-inner" style="margin-top:10px">${svg}</div>`;
+    out.innerHTML = h;
+  }
+
+  /* ================= Part 4：监管 vs 整形「一键对照」（第 4 轮新增） =================
+     同一条流量分别跑 srTCM 监管（RFC 2697 §3 color-blind）与令牌桶整形（教学模型），
+     并列表呈现两类代价：监管=绿/黄/红计数（即时判定、超限即罚、不排队）；
+     整形=时延/抖动/尾丢弃（排队平滑、无丢弃但付出缓冲代价）。
+     对应课件 pp.38 CAR（入向监管）vs pp.41 GTS（出向整形）的对照（pp.38–43 为图片页）。
+     默认对照流量的期望值经三法交叉验证（站点事件驱动 / 独立毫秒步进 / 手推时延序列，
+     见第 4 轮报告）：监管 绿41/黄7/红0；整形 发送48/丢弃0/最大时延56ms/平均16.625ms/
+     标准差20.482ms/相邻差均值1.787ms/峰值队列9,000B。 */
+  function renderCompare(out, traffic, pSR, pSH, srEvents, shapeSim) {
+    const inMbps = traffic.dt > 0 ? traffic.s * 8 / (1000 * traffic.dt) : 0;
+    const cnt = { green: 0, yellow: 0, red: 0 };
+    srEvents.forEach(e => cnt[e.color]++);
+    const { sent, dropped, maxQBytes, maxDelay, minDelay, avgDelay, stdDelay, jitterAdj, lastT } = shapeSim;
+    const sentBytes = sent * (srEvents.length ? srEvents[0].size : 0);
+    const outMbps = lastT > 0 ? sentBytes * 8 * 1000 / (lastT * 1e6) : 0;
+    let h = "";
+    h += rowStep(1, "一键对照：同一条流量，监管与整形两种处理",
+      `同一输入：报文 <b>${fmtInt(traffic.s)} B</b>、稳态间隔 <b>${fmt(traffic.dt)} ms</b>（稳态 ≈ ${fmt(inMbps)} Mbps）+ 集中突发，共 <b>${srEvents.length}</b> 个报文。` +
+      `监管侧 srTCM：CIR=<b>${fmt(pSR.cir)} Mbps</b>、CBS=<b>${fmtInt(pSR.cbs)} B</b>、EBS=<b>${fmtInt(pSR.ebs)} B</b>（初始满桶、color-blind）；` +
+      `整形侧：r=<b>${fmt(pSH.r)} Mbps</b>、B=<b>${fmtInt(pSH.b)} B</b>（初始满桶）、Q=<b>${fmtInt(pSH.q)} B</b>。`);
+    h += `<div class="tbl-wrap" style="margin-top:10px"><table class="tbl"><thead><tr>` +
+      `<th style="width:13%"></th><th>监管 srTCM（入向 · CAR，课件 pp.38）</th><th>整形 令牌桶（出向 · GTS，课件 pp.41）</th></tr></thead><tbody>` +
+      `<tr><td>机制</td><td>逐包<b>即时判定</b>绿/黄/红，超限即罚（丢弃/降级），<b>不排队</b></td><td>报文<b>入队</b>→按令牌节奏 FIFO <b>出队</b>，输出平滑到 ≤ r</td></tr>` +
+      `<tr><td>本次判定</td><td><b style="color:#1a7f37">绿 ${cnt.green}</b> · <b style="color:#b07d1a">黄 ${cnt.yellow}</b> · <b style="color:#b42318">红 ${cnt.red}</b>（共 ${srEvents.length} 个）</td>` +
+      `<td><b style="color:#1a7f37">发送 ${sent}</b> · 尾丢弃 <b style="color:#b42318">${dropped}</b>（共 ${srEvents.length} 个）</td></tr>` +
+      `<tr><td>超限报文</td><td>黄 ${cnt.yellow} 个转发但降优先/记账；红报文按 RFC 2697 §5 典型策略<b>丢弃</b></td><td>仅队列满时尾丢弃；被丢报文需上层（如 TCP）重传</td></tr>` +
+      `<tr><td>时延</td><td>无排队时延；丢失靠<b>端到端重传</b>弥补</td><td>最大时延 <b>${fmt(maxDelay)} ms</b> · 平均时延 <b>${fmt(avgDelay)} ms</b>（范围 ${fmt(minDelay)}–${fmt(maxDelay)} ms，仅计发送报文）</td></tr>` +
+      `<tr><td>抖动</td><td>不排队，无整形附加抖动（丢失表现为端到端重传）</td><td>相邻报文时延差均值 <b>${fmt(jitterAdj)} ms</b> · 标准差 <b>${fmt(stdDelay)} ms</b>（pp.6 抖动=同流分组时延之差）</td></tr>` +
+      `<tr><td>缓冲</td><td>不缓存报文（CBS/EBS 是令牌额度，不是缓冲区）</td><td>峰值队列 <b>${fmtInt(maxQBytes)} B</b>（上限 Q=${fmtInt(pSH.q)} B）</td></tr>` +
+      `<tr><td>输出速率</td><td>硬限制在 CIR=${fmt(pSR.cir)} Mbps，超出部分不转发</td><td>平滑到 ≤ r=${fmt(pSH.r)} Mbps（仿真窗口平均输出 ≈ ${fmt(outMbps)} Mbps）</td></tr>` +
+      `</tbody></table></div>`;
+    h += rowStep(2, "对照解读",
+      `同是这 ${srEvents.length} 个报文，两种“超限处理”：<br>` +
+      `· <b>监管</b>给黄报文“降级”（转发但记账，本次 ${cnt.yellow} 个），红报文直接丢弃（本次 ${cnt.red} 个）——若流量持续超限，红报文会出现，TCP 收到丢包信号（重复确认/超时）后<b>端到端</b>快速重传/降窗收敛；<br>` +
+      `· <b>整形</b>不丢包（本次丢弃 ${dropped} 个），但突发报文付出最高 ${fmt(maxDelay)} ms 时延与 ${fmt(jitterAdj)} ms 相邻抖动，由接收端播放缓冲吸收——“免费平滑”是用缓冲和时延换来的。<br>` +
+      `部署位置（课件 pp.64–65）：监管在上级-下级相连的<b>入接口</b>（保护瓶颈上游）；整形在下级朝上级的<b>出接口</b>（适配较慢下游）。两者不是二选一，常配合使用。记法：<b>进</b>的管（监管/惩罚），<b>出</b>的顺（整形/平滑）。`);
+    h += `<div class="lab-note" style="margin-top:8px">依据：监管侧按 RFC 2697 §3 color-blind 算法判定（令牌按字节计、含 IP 头不含链路层头）；整形侧为教学模型（FIFO+令牌调度+尾丢弃），无单一 RFC 对应。对照视图与单模式仿真共用同一到达序列构造，参数取自上方参数区（本按钮会先填入一组推荐对照参数）。</div>`;
     out.innerHTML = h;
   }
 
@@ -396,6 +449,7 @@ CW.labs.tokenbucket = (function () {
         <button class="bm-btn tbk-scene" data-tr="1">trTCM：超 CIR 未超 PIR（见黄）</button>
         <button class="bm-btn tbk-scene" data-shape="1">整形：突发排队平滑（见时延）</button>
         <button class="bm-btn tbk-scene" data-shape="2">整形：持续超速率（队列满→尾丢弃）</button>
+        <button class="bm-btn tbk-scene" data-cmp="1">一键对照：监管 vs 整形（同流量）</button>
       </div>
       <div id="tbk-sim-out"></div>
       <div class="lab-note">依据：srTCM/trTCM 按 RFC 2697（INFORMATIONAL）/RFC 2698（INFORMATIONAL）§3 的 color-blind 算法逐包演算（令牌按字节计、速率含 IP 头不含链路层头、初始桶满）；color-aware 模式需上游预着色，见原文。颜色在 AF PHB 中对应丢弃优先级（RFC 2597）。建议 CBS/EBS（PBS）≥ 最大报文尺寸（RFC 2697 §2/2698 §2）。<b>整形模式为教学模型</b>（FIFO 队列+令牌调度+尾丢弃），无单一 RFC 对应算法，课件对应 pp.41 GTS 与 pp.38 CAR 的对照（pp.38–43 为图片页）。本实验完全在浏览器内模拟。</div>
@@ -511,8 +565,48 @@ CW.labs.tokenbucket = (function () {
     }
     root.querySelector("#tbk-sim").addEventListener("click", runSim);
 
+    /* 一键对照（第 4 轮）：监管侧读 srTCM 参数行、整形侧读整形参数行——两组参数与
+       流量参数均在按钮内填入推荐值（与「稳态+小突发」「整形场景①」同参数，期望值三法交叉验证）；
+       不改动当前模式单选：对照视图与单模式视图并列存在。 */
+    function runCompare() {
+      const s = readNum(root, "#tbk-s", 1, 9000, "报文大小 S");
+      const dt = readNum(root, "#tbk-dt", 0.1, 10000, "稳态间隔 Δt");
+      const n = readNum(root, "#tbk-n", 1, 200, "稳态报文数 N");
+      const t0 = readNum(root, "#tbk-t0", 0, 100000, "突发起点 t₀");
+      const k = readNum(root, "#tbk-k", 0, 200, "突发报文数 K");
+      const trafficOk = s.ok && dt.ok && n.ok && t0.ok && k.ok;
+      const trafficErr = !s.ok ? s.err : (!dt.ok ? dt.err : (!n.ok ? n.err : (!t0.ok ? t0.err : k.err)));
+      const cir = readNum(root, "#tbk-cir", 0.001, 100000, "CIR");
+      const cbs = readNum(root, "#tbk-cbs", 1, 100000000, "CBS");
+      const ebs = readNum(root, "#tbk-ebs", 0, 100000000, "EBS");
+      const r = readNum(root, "#tbk-sh-r", 0.001, 100000, "整形速率 r");
+      const b = readNum(root, "#tbk-sh-b", 1, 100000000, "桶深 B");
+      const q = readNum(root, "#tbk-sh-q", 1, 100000000, "队列上限 Q");
+      if (!trafficOk) { simOut.innerHTML = numErr(trafficErr); return; }
+      if (!cir.ok || !cbs.ok || !ebs.ok) {
+        simOut.innerHTML = numErr(!cir.ok ? cir.err : (!cbs.ok ? cbs.err : ebs.err)); return;
+      }
+      if (cbs.v <= 0 && ebs.v <= 0) { simOut.innerHTML = numErr("CBS 与 EBS 至少一个大于 0（RFC 2697 §2）"); return; }
+      if (!r.ok || !b.ok || !q.ok) { simOut.innerHTML = numErr(!r.ok ? r.err : (!b.ok ? b.err : q.err)); return; }
+      if (b.v < s.v) { simOut.innerHTML = numErr(`桶深 B（${b.v} B）必须 ≥ 报文大小 S（${s.v} B），否则报文永远等不到足够令牌`); return; }
+      if (q.v < s.v) { simOut.innerHTML = numErr(`队列上限 Q（${q.v} B）必须 ≥ 报文大小 S（${s.v} B），否则报文无法入队`); return; }
+      const arr = buildArrivals(s.v, dt.v, n.v, t0.v, k.v);
+      const srEvents = simulate("sr", { cir: cir.v, cbs: cbs.v, ebs: ebs.v }, arr);
+      const shapeSim = simulateShape({ r: r.v, b: b.v, q: q.v }, arr);
+      renderCompare(simOut, { s: s.v, dt: dt.v }, { cir: cir.v, cbs: cbs.v, ebs: ebs.v }, { r: r.v, b: b.v, q: q.v }, srEvents, shapeSim);
+    }
+
     root.querySelectorAll(".tbk-scene").forEach(btn => btn.addEventListener("click", () => {
       const set = (id, v) => { root.querySelector(id).value = v; };
+      if (btn.dataset.cmp) {
+        // 推荐对照参数：与「稳态+小突发」（监管侧）及「整形场景①」（整形侧）同一组参数与流量
+        set("#tbk-s", "1000"); set("#tbk-dt", "10"); set("#tbk-n", "40"); set("#tbk-t0", "250"); set("#tbk-k", "8");
+        set("#tbk-cir", "1"); set("#tbk-cbs", "2000"); set("#tbk-ebs", "10000");
+        set("#tbk-sh-r", "1"); set("#tbk-sh-b", "2000"); set("#tbk-sh-q", "16000");
+        runCompare();
+        simOut.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        return;
+      }
       if (btn.dataset.shape) {
         setRadio("shape");
         if (btn.dataset.shape === "2") {
@@ -554,5 +648,5 @@ CW.labs.tokenbucket = (function () {
     runSim();      // 初始演示
   }
 
-  return { id: "tokenbucket", title: "令牌桶参数演算", chapter: 6, summary: "单桶突发容忍 vs 承诺速率速算；srTCM/trTCM（RFC 2697/2698）三色监管逐包仿真（绿/黄/红判定）；令牌桶整形排队仿真（队列深度/时延统计）——监管与整形并列切换，对照课件 pp.38 CAR 与 pp.41 GTS。", mount };
+  return { id: "tokenbucket", title: "令牌桶参数演算", chapter: 6, summary: "单桶突发容忍 vs 承诺速率速算；srTCM/trTCM（RFC 2697/2698）三色监管逐包仿真（绿/黄/红判定）；令牌桶整形排队仿真（队列深度/时延/抖动统计）；「一键对照」同流量两模式并列表——监管：绿黄红计数，整形：时延/抖动/丢弃，对照课件 pp.38 CAR 与 pp.41 GTS。", mount };
 })();

@@ -1,0 +1,68 @@
+{
+  "tool": "tools/phash.mjs（dHash 64bit：9×8 箱采样灰度 + 水平相邻比较）",
+  "generated": "2026-12-31",
+  "tol-default": 10,
+  "note": "键为去掉 rN- 前缀的文件名；动画自动播放帧的时序噪声见工具头注释「已知限制」。",
+  "files": {
+    "home-desktop.png": {
+      "source": "r3-home-desktop.png",
+      "w": 1280,
+      "h": 900,
+      "bits": "1001000110010011100000011001110110010101100111011001011010011011"
+    },
+    "home-mobile.png": {
+      "source": "r3-home-mobile.png",
+      "w": 390,
+      "h": 844,
+      "bits": "1011000101101101011001011000000011001001100000001100100110000000"
+    },
+    "tokenbucket-desktop.png": {
+      "source": "r3-tokenbucket-desktop.png",
+      "w": 1280,
+      "h": 900,
+      "bits": "1101101010001001100111111000110110010111100011111111101010110110"
+    },
+    "tokenbucket-shape-desktop.png": {
+      "source": "r3-tokenbucket-shape-desktop.png",
+      "w": 1280,
+      "h": 900,
+      "bits": "1100101110011111100001111010110010101100101011001110111010111010"
+    },
+    "tokenbucket-shape-mobile.png": {
+      "source": "r3-tokenbucket-shape-mobile.png",
+      "w": 390,
+      "h": 844,
+      "bits": "0111001100101111010100110110010010101011000111010100101100011101"
+    },
+    "ch7s7-desktop.png": {
+      "source": "r3-ch7s7-desktop.png",
+      "w": 1280,
+      "h": 900,
+      "bits": "1000011110011101100101011011010010110100100101011001111111001101"
+    },
+    "ch7s7-mobile.png": {
+      "source": "r3-ch7s7-mobile.png",
+      "w": 390,
+      "h": 844,
+      "bits": "1011001101111000101000001010000010100000101101010010101101110111"
+    },
+    "search-desktop.png": {
+      "source": "r3-search-desktop.png",
+      "w": 1280,
+      "h": 900,
+      "bits": "1101100010010101100110001001111010011110100010001000100010001000"
+    },
+    "search-mobile.png": {
+      "source": "r3-search-mobile.png",
+      "w": 390,
+      "h": 844,
+      "bits": "1011000101101101011110010111110000100101000110110011101110000000"
+    },
+    "quiz-desktop.png": {
+      "source": "r3-quiz-desktop.png",
+      "w": 1280,
+      "h": 900,
+      "bits": "1101100010011000100101101000110010001101110011100100111010111000"
+    }
+  }
+}
