@@ -1,16 +1,27 @@
 /* 人物关系网：节点与关系（k: 君臣/亲缘/盟友/仇敌/对手/交好） */
 window.NET_NODES = [
- {id:"caocao",n:"曹操",f:"wei",t:"主",r:3},{id:"xunyu",n:"荀彧",f:"wei",t:"谋",r:2},
- {id:"zhangliao",n:"张辽",f:"wei",t:"将",r:2},{id:"xiahoudun",n:"夏侯惇",f:"wei",t:"将",r:2},
- {id:"simayi",n:"司马懿",f:"jin",t:"主",r:3},{id:"simashi",n:"司马师",f:"jin",t:"主",r:2},
- {id:"simazhao",n:"司马昭",f:"jin",t:"主",r:2},{id:"jiachong",n:"贾充",f:"jin",t:"谋",r:2},
- {id:"liubei",n:"刘备",f:"shu",t:"主",r:3},{id:"zhugeliang",n:"诸葛亮",f:"shu",t:"谋",r:3},
- {id:"guanyu",n:"关羽",f:"shu",t:"将",r:3},{id:"zhangfei",n:"张飞",f:"shu",t:"将",r:2},
- {id:"zhaoyun",n:"赵云",f:"shu",t:"将",r:2},{id:"fazheng",n:"法正",f:"shu",t:"谋",r:1},
- {id:"sunce",n:"孙策",f:"wu",t:"主",r:2},{id:"sunquan",n:"孙权",f:"wu",t:"主",r:3},
- {id:"zhouyu",n:"周瑜",f:"wu",t:"谋",r:3},{id:"lusu",n:"鲁肃",f:"wu",t:"谋",r:2},
- {id:"luxun",n:"陆逊",f:"wu",t:"谋",r:2},{id:"lvbu",n:"吕布",f:"qun",t:"雄",r:2},
- {id:"yuanshao",n:"袁绍",f:"qun",t:"雄",r:2},{id:"liubiao",n:"刘表",f:"qun",t:"雄",r:1}
+ {id:"caocao",n:"曹操",f:"wei",t:"主",r:3,tip:"奉天子以令不臣；官渡破袁绍，北方遂一"},
+ {id:"xunyu",n:"荀彧",f:"wei",t:"谋",r:2,tip:"劝迎天子，进荐贤才；居守许都，镇抚朝廷"},
+ {id:"zhangliao",n:"张辽",f:"wei",t:"将",r:2,tip:"合肥以步骑八百夜袭孙权营，江东震畏"},
+ {id:"xiahoudun",n:"夏侯惇",f:"wei",t:"将",r:2,tip:"为流矢所中，伤左目；在军旅而亲迎师受业"},
+ {id:"simayi",n:"司马懿",f:"jin",t:"主",r:3,tip:"高平陵之变，魏之军政大权一归司马氏"},
+ {id:"simashi",n:"司马师",f:"jin",t:"主",r:2,tip:"255年亲统军讨毌丘俭、文钦，战于乐嘉"},
+ {id:"simazhao",n:"司马昭",f:"jin",t:"主",r:2,tip:"平淮南三叛后专魏政；晋代魏之业，成于其手"},
+ {id:"jiachong",n:"贾充",f:"jin",t:"谋",r:2,tip:"领定《泰始律》，刑宽禁简"},
+ {id:"liubei",n:"刘备",f:"shu",t:"主",r:3,tip:"半世依人：陶谦、吕布、曹操、袁绍、刘表皆尝托足"},
+ {id:"zhugeliang",n:"诸葛亮",f:"shu",t:"谋",r:3,tip:"三顾草庐；234年病殁五丈原，时年五十四"},
+ {id:"guanyu",n:"关羽",f:"shu",t:"将",r:3,tip:"樊城之役威震华夏，败死临沮"},
+ {id:"zhangfei",n:"张飞",f:"shu",t:"将",r:2,tip:"长坂据水断桥，瞋目横矛；江州擒严颜"},
+ {id:"zhaoyun",n:"赵云",f:"shu",t:"将",r:2,tip:"从长坂力战，护后主、甘夫人得免"},
+ {id:"fazheng",n:"法正",f:"shu",t:"谋",r:1,tip:"与张松私献益州地图，劝先主取蜀"},
+ {id:"sunce",n:"孙策",f:"wu",t:"主",r:2,tip:"渡江定江东，为吴业奠基；为许贡门客所刺"},
+ {id:"sunquan",n:"孙权",f:"wu",t:"主",r:3,tip:"200年领江东；229年称帝于建业"},
+ {id:"zhouyu",n:"周瑜",f:"wu",t:"谋",r:3,tip:"赤壁都督；病卒巴丘，年三十六"},
+ {id:"lusu",n:"鲁肃",f:"wu",t:"谋",r:2,tip:"力主孙刘之盟；单刀会上责数关羽"},
+ {id:"luxun",n:"陆逊",f:"wu",t:"谋",r:2,tip:"夷陵督军破刘备"},
+ {id:"lvbu",n:"吕布",f:"qun",t:"雄",r:2,tip:"先事丁原，后杀之降董卓；复诛卓"},
+ {id:"yuanshao",n:"袁绍",f:"qun",t:"雄",r:2,tip:"都邺，拥四州之众；官渡一败，袁氏遂衰"},
+ {id:"liubiao",n:"刘表",f:"qun",t:"雄",r:1,tip:"单马入宜城，说定宗贼；带甲十余万"}
 ];
 window.NET_LINKS = [
  {a:"caocao",b:"xunyu",k:"君臣",l:"如子房"},

@@ -10,7 +10,7 @@
     if (!host || !window.NET_NODES) return;
     var nodes = window.NET_NODES.map(function (nd, i) {
       var ang = i / window.NET_NODES.length * Math.PI * 2;
-      return { id: nd.id, n: nd.n, f: nd.f, t: nd.t, r: nd.r,
+      return { id: nd.id, n: nd.n, f: nd.f, t: nd.t, r: nd.r, tip: nd.tip,
         x: W / 2 + Math.cos(ang) * (170 + (i % 3) * 50) + (Math.random() - .5) * 40,
         y: H / 2 + Math.sin(ang) * (130 + (i % 3) * 40) + (Math.random() - .5) * 40 };
     });
@@ -35,7 +35,7 @@
       var t = E("text", { "text-anchor": "middle", y: rad + 16 });
       t.textContent = nd.n;
       g.appendChild(c); g.appendChild(t);
-      var ti = E("title", {}); ti.textContent = nd.n + " · " + ({ wei: "曹魏", shu: "蜀汉", wu: "孙吴", jin: "司马晋", qun: "群雄" }[nd.f] || "") + " · " + nd.t;
+      var ti = E("title", {}); ti.textContent = nd.n + " · " + ({ wei: "曹魏", shu: "蜀汉", wu: "孙吴", jin: "司马晋", qun: "群雄" }[nd.f] || "") + " · " + nd.t + (nd.tip ? " · " + nd.tip : "");
       g.appendChild(ti);
       gNode.appendChild(g); return g;
     });

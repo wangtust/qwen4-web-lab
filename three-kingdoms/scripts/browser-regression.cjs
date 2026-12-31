@@ -17,6 +17,9 @@
      · 第 3 轮重点：人物卷群像、关系网 22 节点 31 连线与类型筛选、编年 60 条筛选；
      · 第 4 轮新增：对照卷 18 事（含关羽义释曹操、关羽辞曹）、群像 18 卡
        （含张飞、夏侯惇、刘表）、关系网节点点击跳转主传/群像锚点（p-<id>/g-<id>）；
+     · 第 5 轮新增：舆图年号切换（219 切片州色/信息面板）、武侯墓面板、
+       对照卷 19 事（含关羽单刀赴会、条目锚点 cmp-*）、群像卡「参见」互链 6 处、
+       关系网节点悬停 title 摘语、走马楼吴简复验数据（有字简七万六千余枚）；
      · 截图按项目惯例存 screenshots/（desktop-*.png / mobile-*.png）。
    硬超时保险：任何异常都确保服务与浏览器退出，无残留进程。
    ========================================================================== */
@@ -120,7 +123,7 @@ async function waitForServer(timeoutMs) {
       ok("首页 h1 含「三国」", (await page.locator("h1").first().textContent()).includes("三国"));
       ok("首页卷门 8 处（七卷＋界限）", await page.locator(".gate").count() === 8, "got " + await page.locator(".gate").count());
       ok("首页群像计数已同步为「十八家」", (await page.locator("body").textContent()).includes("十八家群像"));
-      ok("首页对照计数已同步为「十八事」", (await page.locator("body").textContent()).includes("十八事"));
+      ok("首页对照计数已同步为「十九事」", (await page.locator("body").textContent()).includes("十九事"));
       ok("桌面首页无横向溢出", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
       await shot(page, "desktop-index.png");
       await ctx.close();
@@ -154,7 +157,7 @@ async function waitForServer(timeoutMs) {
       await ctx.close();
     }
 
-    /* ---- 人物页：五传 + 十五群像（新增司马师、贾充）+ 关系网 22/31 ---- */
+    /* ---- 人物页：五传 + 十八群像（参见互链）+ 关系网 22/31（悬停摘语） ---- */
     console.log("pages/characters.html:");
     {
       const { ctx, page } = await newPage({ width: 1280, height: 900 });
@@ -181,6 +184,18 @@ async function waitForServer(timeoutMs) {
       await page.locator('#net-host g.node[data-id="caocao"]').dispatchEvent("click");
       await page.waitForTimeout(80);
       ok("点曹操节点 → 主传 #p-caocao 获 flash 定位", await page.evaluate(() => document.getElementById("p-caocao").classList.contains("flash")));
+      /* 第 5 轮新增：群像卡「参见」互链与关系网悬停摘语 */
+      const seeCount = await page.locator(".person-card .see").count();
+      ok("群像卡「参见」行 6 处（关羽/张飞/赵云/周瑜/鲁肃/吕布）", seeCount === 6, "got " + seeCount);
+      ok("鲁肃卡「参见」指向对照卷单刀赴会锚点", await page.evaluate(() => {
+        const a = document.querySelector("#g-lusu .see a");
+        return !!a && a.getAttribute("href") === "yanyi.html#cmp-dandao";
+      }));
+      ok("关系网节点悬停 title 含小传摘语（夏侯惇「伤左目」）", await page.evaluate(() => {
+        const g = document.querySelector('#net-host g.node[data-id="xiahoudun"]');
+        const t = g && g.querySelector("title");
+        return !!t && t.textContent.includes("伤左目");
+      }));
       /* 类型筛选：点一个非「全部」chip → 至少一条连线隐藏；回「全部」→ 全显 */
       const chips = await page.locator("#net-filters .chip").count();
       ok("关系筛选条 chip ≥ 2（全部＋类型）", chips >= 2, "got " + chips);
@@ -205,18 +220,22 @@ async function waitForServer(timeoutMs) {
       await ctx.close();
     }
 
-    /* ---- 对照页：16 事（新增张飞义释严颜） ---- */
+    /* ---- 对照页：19 事（第五轮增关羽单刀赴会） ---- */
     console.log("pages/yanyi.html:");
     {
       const { ctx, page } = await newPage({ width: 1280, height: 900 });
       await page.goto(BASE + "/pages/yanyi.html", { waitUntil: "load" });
       await page.waitForTimeout(300);
-      ok("对照条目 18（十六→十八）", await page.locator(".cmp").count() === 18, "got " + await page.locator(".cmp").count());
+      ok("对照条目 19（十八→十九）", await page.locator(".cmp").count() === 19, "got " + await page.locator(".cmp").count());
       const bodyTxt = await page.locator("body").textContent();
       ok("第三轮条目「张飞义释严颜」在位", bodyTxt.includes("张飞义释严颜"));
       ok("第四轮新条目「关羽义释曹操」在位（含《山阳公载记》）", bodyTxt.includes("关羽义释曹操") && bodyTxt.includes("山阳公载记"));
       ok("第四轮新条目「关羽辞曹」在位（含「彼各为其主」）", bodyTxt.includes("关羽辞曹") && bodyTxt.includes("彼各为其主"));
-      ok("节题已同步「十八事勘对」", bodyTxt.includes("十八事勘对"));
+      ok("第五轮新条目「关羽单刀赴会」在位（含史文「单刀俱会」）", bodyTxt.includes("关羽单刀赴会") && bodyTxt.includes("单刀俱会"));
+      ok("义释条按语补「哭郭嘉」史源（含《傅子》）", bodyTxt.includes("郭奉孝在，不使孤至此") && bodyTxt.includes("傅子"));
+      ok("第五轮条目锚点在位（cmp-dandao/cmp-yishi/cmp-cicao）", await page.evaluate(() =>
+        ["cmp-dandao", "cmp-yishi", "cmp-cicao"].every(id => !!document.getElementById(id))));
+      ok("节题已同步「十九事勘对」", bodyTxt.includes("十九事勘对"));
       ok("桌面对照页无横向溢出", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
       await shot(page, "desktop-yanyi.png");
       await ctx.close();
@@ -234,8 +253,21 @@ async function waitForServer(timeoutMs) {
       ok("舆图 SVG 渲染（#map-svg-host）", await page.locator("#map-svg-host svg").count() === 1);
       ok("桌面舆图页无横向溢出", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
       await shot(page, "desktop-map.png");
+      /* 第 5 轮新增：年号切换交互、州色、武侯墓面板 */
+      ok("舆图时代切片 11 个", await page.locator("#era-chips .era-chip").count() === 11, "got " + await page.locator("#era-chips .era-chip").count());
+      await page.locator("#era-chips .era-chip").nth(4).click();
+      await page.waitForTimeout(150);
+      ok("点 219 切片 → 信息面板含「建安二十四年」", (await page.locator("#era-info").textContent()).includes("建安二十四年"));
+      ok("点 219 切片 → 益州染蜀色 #a63b2a、荆州染吴色 #3f6b52", await page.evaluate(() =>
+        document.getElementById("pv-yi").getAttribute("fill") === "#a63b2a" &&
+        document.getElementById("pv-jing").getAttribute("fill") === "#3f6b52"));
+      ok("219 切片 chip 获 .on 态", await page.evaluate(() =>
+        document.querySelectorAll("#era-chips .era-chip")[4].classList.contains("on")));
+      ok("考古所见第三例：武侯墓面板 #wuhou-mu 在位", await page.locator("#wuhou-mu").count() === 1);
+      await shot(page, "desktop-map-219.png");
       await page.goto(BASE + "/pages/sources.html", { waitUntil: "load" });
       ok("桌面史料页无横向溢出", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
+      ok("史料卷走马楼吴简复验数据在位（有字简七万六千余枚）", (await page.locator("body").textContent()).includes("七万六千余枚"));
       await shot(page, "desktop-sources.png");
       await page.goto(BASE + "/pages/system.html", { waitUntil: "load" });
       ok("桌面制度页无横向溢出", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
@@ -271,13 +303,14 @@ async function waitForServer(timeoutMs) {
       await shot(page, "mobile-characters.png");
 
       await page.goto(BASE + "/pages/yanyi.html", { waitUntil: "load" });
-      ok("移动端对照 18 事", await page.locator(".cmp").count() === 18, "got " + await page.locator(".cmp").count());
+      ok("移动端对照 19 事", await page.locator(".cmp").count() === 19, "got " + await page.locator(".cmp").count());
       ok("移动端对照页无横向溢出", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
       await shot(page, "mobile-yanyi.png");
 
       for (const u of ["pages/battles.html", "pages/map.html", "pages/sources.html", "pages/system.html"]) {
         await page.goto(BASE + "/" + u, { waitUntil: "load" });
         ok("移动端无横向溢出 " + u, (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
+        if (u === "pages/map.html") await shot(page, "mobile-map.png");
       }
       await ctx.close();
     }

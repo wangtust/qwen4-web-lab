@@ -10,6 +10,8 @@
 <style>
 .person-feature.flash{outline:3px solid var(--cinnabar);outline-offset:6px}
 .person-card.flash{outline:3px solid var(--cinnabar);outline-offset:6px}
+.person-card .see{margin-top:10px;font-size:13px;color:var(--ink-soft)}
+.person-card .see a{color:var(--cinnabar);text-decoration:none;border-bottom:1px dotted var(--cinnabar)}
 </style>
 </head>
 <body>
@@ -146,7 +148,8 @@
   window.CHAR_GRID.forEach(function(p){
     g.appendChild(window.el("div",{class:"person-card f-"+p.f+"-top",id:"g-"+p.g,html:
       "<h3>"+p.n+' <span class="f-tag f-'+p.f+'">'+FC[p.f]+"</span></h3>"+
-      '<div class="role">'+p.r+"</div><p>"+p.p+"</p>"}));
+      '<div class="role">'+p.r+"</div><p>"+p.p+"</p>"+
+      (p.see?'<div class="see">参见 · '+p.see.map(function(s){return '<a href="'+s[1]+'">'+s[0]+"</a>";}).join(" · ")+"</div>":"")}));
   });
 })();
 </script>
