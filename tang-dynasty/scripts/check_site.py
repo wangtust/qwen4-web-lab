@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """全站自检：本地链接/资源存在性、图片有效性、HTML 基本结构、锚点完整性、
 跨页锚点（pages/*.html 间 xxx.html#anchor 引用）、外链域名白名单。"""
+import glob
 import html.parser
 import io
 import json
@@ -171,6 +172,32 @@ else:
         html_tags = re.findall(r'<span class="p-tag">([^<]*)</span>', c_tags)
         if html_tags != list(tags):
             errors.append(f"figures 第 {i} 卡（{name}）标签与 figures.json 不一致")
+
+# data/tl/*.json 编年条目 links 字段：目标文件与跨页锚点存在性（第 5 轮：数据层前置检查。
+# 独立于成品 timeline.html——即使页面未重建，数据错误也能被捕获；同时校验 links 结构
+# 为 [href, 标题] 二元组，与 gen_timeline.py 的解包方式一致）。
+for tl_file in sorted(glob.glob(os.path.join(ROOT, "data", "tl", "*.json"))):
+    tl_rel = os.path.relpath(tl_file, ROOT)
+    try:
+        tl_events = json.load(open(tl_file, encoding="utf-8"))
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"{tl_rel}: JSON 解析失败（{e}）")
+        continue
+    for ev in tl_events:
+        ev_id = ev.get("id") or f"{ev.get('year', '?')}/{ev.get('title', '?')}"
+        for link in ev.get("links", []) or []:
+            if not (isinstance(link, (list, tuple)) and len(link) == 2):
+                errors.append(f"{tl_rel} {ev_id}: links 项应为 [href, 标题] 二元组 -> {link!r}")
+                continue
+            href, _label = link
+            target, _, frag = str(href).partition("#")
+            path = os.path.normpath(os.path.join("pages", target.split("?")[0]))
+            if not os.path.exists(os.path.join(ROOT, path)):
+                errors.append(f"{tl_rel} {ev_id}: links 目标不存在 -> {href}")
+                continue
+            if frag and path in HTML_SET and frag not in PARSED[path].ids:
+                errors.append(
+                    f"{tl_rel} {ev_id}: links 跨页锚点 #{frag} 在目标页无对应 id -> {href}")
 
 # 图片有效性（文件头）
 for dirpath, _, files in os.walk(os.path.join(ROOT, "assets", "images")):

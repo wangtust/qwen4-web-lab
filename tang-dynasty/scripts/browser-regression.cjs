@@ -12,7 +12,7 @@
    /tmp/opencode/shot/node_modules；浏览器用 ~/.cache/ms-playwright 的
    chromium headless shell（1260），失败时回退显式 executablePath。
 
-   覆盖（第 3 轮起，供后续轮次复跑；第 4 轮扩充）：
+   覆盖（第 3 轮起，供后续轮次复跑；第 4、5 轮扩充）：
      · 桌面 1280×900 与移动 390×844 双视口遍历全部 13 页（index + 12 子页）；
      · 断言控制台/页面错误 0（外部字体 fonts.googleapis/gstatic 加载失败
        单独计数不计入——本页群引 Google Fonts，离线环境下属预期）；
@@ -29,15 +29,20 @@
      · timeline：条目数与过滤计数均从 data/tl/*.json 独立推导（勿抄页面）；
          4 时代段、6 过滤钮；过滤「军事」→ 数据源计数条可见；全部展开/收起；
          #ev-690 跨页锚点打开并高亮目标条目；第 4 轮新增 904 迁都/弑帝、
-         905 白马驿条目与 id 在位；
+         905 白马驿条目与 id 在位；第 5 轮新增 882 赐名全忠/889 灭秦宗权/
+         897 灭兖郓/900 刘季述幽帝/901 劫帝凤翔/903 还京/904 杀崔胤与
+         884—907 无 decade 级空白检查（数据源推导）；
      · figures：卡片数与 data/figures.json 一致、5 分组、韦庄/韩偓在位，
          第 3 轮韩偓「一说844」注与狄仁杰/高仙芝/上官婉儿扩写在位，
-         第 4 轮孙思邈传（生年两说/大医精诚/千金命名/妙应真人）在位；
+         第 4 轮孙思邈传（生年两说/大医精诚/千金命名/妙应真人）在位，
+         第 5 轮魏征三镜论/二百余事/良臣忠臣/停婚、郭子仪「再造」/
+         「权倾天下」在位；
      · sources：图像表 35 行（与 images_meta.json status=ok 一致）、21 条
        要籍/资源条目；
      · history/economy：户口口径「一百九十三万三千一百三十四」在位；
      · culture/science：引文框在位（史才三长 / 大医精诚）；第 4 轮晚唐
          「温李」与《花间》后传段落及 culture→figures 跨页链接在位；
+         第 5 轮香奁体段、孙思邈生年三说按语与 science→figures 链接在位；
      · military：七节（含第 3 轮新增南诏、渤海两节）、新增史实在位与
          大和三年（829）王嵯巅入蜀校订口径在位；第 4 轮七处核订口径
          （渤海朝献分记合计、容斋随笔卷四条、世隆/酋龙、盟书出处）在位；
@@ -300,6 +305,18 @@ async function waitForServer(timeoutMs) {
       await bodyHas(dpage, "朱温迫迁都洛阳", "朱温弑唐昭宗", "白马驿之祸"));
     ok("第 4 轮新增条目 id 在位（ev-904a/ev-904b/ev-905）", await dpage.evaluate(() =>
       ["ev-904a", "ev-904b", "ev-905"].every(id => !!document.getElementById(id))));
+    ok("第 5 轮新增：882 赐名全忠/889 灭秦宗权/897 灭兖郓/900 刘季述幽帝/901 劫帝凤翔/903 还京/904 杀崔胤条目在位",
+      await bodyHas(dpage, "朱温降唐 · 赐名全忠", "朱温灭秦宗权", "朱温灭兖郓", "刘季述幽唐昭宗", "韩全诲劫帝幸凤翔", "昭宗还京 · 宦官之祸终", "朱温杀崔胤"));
+    ok("第 5 轮新增条目 id 在位（ev-882/ev-889/ev-897/ev-900/ev-901/ev-903/ev-904c）", await dpage.evaluate(() =>
+      ["ev-882", "ev-889", "ev-897", "ev-900", "ev-901", "ev-903", "ev-904c"].every(id => !!document.getElementById(id))));
+    ok("第 5 轮精化：ev-904a 纥干山雀语与张廷范御营使在位",
+      await bodyHas(dpage, "纥干山头冻杀雀", "张廷范为御营使"));
+    {
+      const yrs = [...new Set(TL_ALL.map(e => parseInt(e.year)).filter(y => y >= 884 && y <= 907))].sort((a, b) => a - b);
+      let maxGap = 0;
+      for (let i = 1; i < yrs.length; i++) maxGap = Math.max(maxGap, yrs[i] - yrs[i - 1]);
+      ok("884—907 无 decade 级空白（最大间隔 " + maxGap + " 年，数据源推导）", maxGap < 10);
+    }
     await dpage.evaluate(() => window.scrollTo(0, 0));
     await dpage.waitForTimeout(200);
     await dpage.screenshot({ path: path.join(SHOT_DIR, "timeline-desktop.png") });
@@ -323,9 +340,15 @@ async function waitForServer(timeoutMs) {
     ok("第 4 轮新增：晚唐「温李」与《花间》后传", await bodyHas(dpage, "温李", "花间集", "赵崇祚", "温韦"));
     ok("第 4 轮新增：culture→figures 跨页链接在位",
       (await dpage.locator('a[href="figures.html#shiren"]').count()) >= 1);
+    ok("第 5 轮新增：香奁体条目与《香奁集》集名体性（沧浪诗话/梦溪笔谈一说）在位",
+      await bodyHas(dpage, "香奁体", "沧浪诗话", "裾裙脂粉", "梦溪笔谈", "嫁名"));
     await goto(dpage, "pages/science.html");
     ok("引文框在位（医药节）", (await dpage.locator(".quote").count()) >= 1);
     ok("「大医精诚」引文在位", await bodyHas(dpage, "大医精诚", "凡大医治病"));
+    ok("第 5 轮新增：孙思邈生年三说按语在位",
+      await bodyHas(dpage, "孙思邈生年按语", "581", "541", "560 以前", "中国医学史略", "病梨树赋序"));
+    ok("第 5 轮新增：science→figures 跨页链接在位",
+      (await dpage.locator('a[href="figures.html#gaoseng"]').count()) >= 1);
 
     /* ---------- 桌面：军事外交（含新增南诏/渤海节） ---------- */
     console.log("military.html:");
@@ -364,6 +387,10 @@ async function waitForServer(timeoutMs) {
     ok("第 3 轮扩写：上官婉儿 664—710/斩于旗下", await bodyHas(dpage, "664—710", "斩于旗下", "掖庭"));
     ok("第 4 轮扩写：孙思邈生年两说/大医精诚/千金命名/妙应真人",
       await bodyHas(dpage, "581（一说541）—682", "大医精诚", "人命至重，有贵千金", "妙应真人"));
+    ok("第 5 轮扩写：魏征三镜论/二百余事/良臣忠臣/停婚在位",
+      await bodyHas(dpage, "以铜为镜", "前后二百余事", "使臣为良臣", "停衡山公主之婚"));
+    ok("第 5 轮扩写：郭子仪再造/权倾天下三不语在位",
+      await bodyHas(dpage, "实由卿再造", "权倾天下而朝不忌", "功盖一代而主不疑"));
     await dpage.screenshot({ path: path.join(SHOT_DIR, "figures-desktop.png") });
 
     /* ---------- 桌面：史料文献（图像表 35 行） ---------- */
