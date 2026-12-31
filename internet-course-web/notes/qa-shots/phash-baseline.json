@@ -2,67 +2,97 @@
   "tool": "tools/phash.mjs（dHash 64bit：9×8 箱采样灰度 + 水平相邻比较）",
   "generated": "2026-12-31",
   "tol-default": 10,
-  "note": "键为去掉 rN- 前缀的文件名；动画自动播放帧的时序噪声见工具头注释「已知限制」。",
+  "note": "键为去掉 rN- 前缀的文件名。基线条件：回归 newPage() 统一 reducedMotion:\"reduce\"（动画终态、CSS 过渡全关）→ 截图确定化；此前 r3 基线为动画自动播放帧，跨条件对比注意帧时序噪声（见工具头注释）。",
   "files": {
+    "ch7s7-desktop.png": {
+      "source": "r5-ch7s7-desktop.png",
+      "w": 1280,
+      "h": 900,
+      "bits": "1000011110011101100011011010011010100110100110111001010111001101"
+    },
+    "ch7s7-mobile.png": {
+      "source": "r5-ch7s7-mobile.png",
+      "w": 390,
+      "h": 844,
+      "bits": "1011001100110101100010111010001111101010110101110000110100110111"
+    },
     "home-desktop.png": {
-      "source": "r3-home-desktop.png",
+      "source": "r5-home-desktop.png",
       "w": 1280,
       "h": 900,
       "bits": "1001000110010011100000011001110110010101100111011001011010011011"
     },
     "home-mobile.png": {
-      "source": "r3-home-mobile.png",
+      "source": "r5-home-mobile.png",
       "w": 390,
       "h": 844,
       "bits": "1011000101101101011001011000000011001001100000001100100110000000"
     },
-    "tokenbucket-desktop.png": {
-      "source": "r3-tokenbucket-desktop.png",
+    "quiz-ch6ch8-desktop.png": {
+      "source": "r5-quiz-ch6ch8-desktop.png",
       "w": 1280,
       "h": 900,
-      "bits": "1101101010001001100111111000110110010111100011111111101010110110"
+      "bits": "1101100010011000100101101000111110001000100011101000111010011000"
     },
-    "tokenbucket-shape-desktop.png": {
-      "source": "r3-tokenbucket-shape-desktop.png",
+    "quiz-desktop.png": {
+      "source": "r5-quiz-desktop.png",
       "w": 1280,
       "h": 900,
-      "bits": "1100101110011111100001111010110010101100101011001110111010111010"
+      "bits": "1101100010011000100101101000110010001101110011100100111010111000"
     },
-    "tokenbucket-shape-mobile.png": {
-      "source": "r3-tokenbucket-shape-mobile.png",
-      "w": 390,
-      "h": 844,
-      "bits": "0111001100101111010100110110010010101011000111010100101100011101"
-    },
-    "ch7s7-desktop.png": {
-      "source": "r3-ch7s7-desktop.png",
+    "quiz-sweep-desktop.png": {
+      "source": "r5-quiz-sweep-desktop.png",
       "w": 1280,
       "h": 900,
-      "bits": "1000011110011101100101011011010010110100100101011001111111001101"
-    },
-    "ch7s7-mobile.png": {
-      "source": "r3-ch7s7-mobile.png",
-      "w": 390,
-      "h": 844,
-      "bits": "1011001101111000101000001010000010100000101101010010101101110111"
+      "bits": "1101100010011000100101101000111110001000100011101000111010011000"
     },
     "search-desktop.png": {
-      "source": "r3-search-desktop.png",
+      "source": "r5-search-desktop.png",
       "w": 1280,
       "h": 900,
       "bits": "1101100010010101100110001001111010011110100010001000100010001000"
     },
     "search-mobile.png": {
-      "source": "r3-search-mobile.png",
+      "source": "r5-search-mobile.png",
       "w": 390,
       "h": 844,
       "bits": "1011000101101101011110010111110000100101000110110011101110000000"
     },
-    "quiz-desktop.png": {
-      "source": "r3-quiz-desktop.png",
+    "tokenbucket-cmpnow-desktop.png": {
+      "source": "r5-tokenbucket-cmpnow-desktop.png",
       "w": 1280,
       "h": 900,
-      "bits": "1101100010011000100101101000110010001101110011100100111010111000"
+      "bits": "1100111110001011100010101010101110001010100010111101111110001111"
+    },
+    "tokenbucket-compare-desktop.png": {
+      "source": "r5-tokenbucket-compare-desktop.png",
+      "w": 1280,
+      "h": 900,
+      "bits": "1100111110001011100010101010101110001011100010111101110110001111"
+    },
+    "tokenbucket-compare-mobile.png": {
+      "source": "r5-tokenbucket-compare-mobile.png",
+      "w": 390,
+      "h": 844,
+      "bits": "0110001100101111000010110100011000010111100100100101001101110110"
+    },
+    "tokenbucket-desktop.png": {
+      "source": "r5-tokenbucket-desktop.png",
+      "w": 1280,
+      "h": 900,
+      "bits": "1101101010001001100111111000110110010111100011111111101010110110"
+    },
+    "tokenbucket-shape-desktop.png": {
+      "source": "r5-tokenbucket-shape-desktop.png",
+      "w": 1280,
+      "h": 900,
+      "bits": "1100101110011111100001111010110010101100101011001110111010111010"
+    },
+    "tokenbucket-shape-mobile.png": {
+      "source": "r5-tokenbucket-shape-mobile.png",
+      "w": 390,
+      "h": 844,
+      "bits": "0111001100101111010100110110010010101011000111010100101100011101"
     }
   }
 }

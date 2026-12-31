@@ -16,9 +16,12 @@
  *
  * 已知限制（如实登记）：
  *   · 仅支持 8 位 RGB/RGBA、非隔行 PNG（chromium 截图即此格式）；其他格式报错并列出文件。
- *   · 动画自动播放时截图帧有随机性：r3 基线截图为自动播放帧，与后续轮次（尤其若启用
- *     prefers-reduced-motion 终态截图）对比时，含动画页面的差异可能来自帧时序而非内容变化；
- *     判读时结合页面内容看，或在后续轮次统一截图条件后 --base 重建基线。
+ *   · 基线条件（第 5 轮起）：回归脚本 newPage() 统一 reducedMotion:"reduce"——动画直接呈现
+ *     终态、CSS 过渡/动画全关，截图确定化；2027-01-01 以此条件对 r5-*.png（15 视图）--base
+ *     重建。此前的 r3 基线为动画自动播放帧，含动画页面跨条件对比会有帧时序噪声（判读时注意）。
+ *   · 9×8 箱采样的 dHash 对「新增一个按钮/一行文字」级小改动不敏感（r4 实测：tokenbucket 页
+ *     确有新增而距离仍 0）——pHash 是变化信号而非像素 diff，硬门禁仍是回归断言。
+ *   · 字体渲染差异由容差吸收（默认 ≤10/64 位；reduced 确定化条件下可逐步收窄 --tol）。
  */
 import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { join, basename } from "node:path";
@@ -164,7 +167,7 @@ if (isBase) {
     tool: "tools/phash.mjs（dHash 64bit：9×8 箱采样灰度 + 水平相邻比较）",
     generated: new Date().toISOString().slice(0, 10),
     "tol-default": TOL_DEFAULT,
-    note: "键为去掉 rN- 前缀的文件名；动画自动播放帧的时序噪声见工具头注释「已知限制」。",
+    note: "键为去掉 rN- 前缀的文件名。基线条件：回归 newPage() 统一 reducedMotion:\"reduce\"（动画终态、CSS 过渡全关）→ 截图确定化；此前 r3 基线为动画自动播放帧，跨条件对比注意帧时序噪声（见工具头注释）。",
     files: Object.fromEntries(hashes.map(h => [h.suffix, { source: basename(h.file), w: h.w, h: h.h, bits: h.bits }])),
   };
   writeFileSync(BASELINE, JSON.stringify(base, null, 2) + "\n");

@@ -12,32 +12,41 @@
    失败时回退显式 executablePath。
 
    覆盖（第 3 轮起，供后续轮次复跑；对应第 2 轮报告建议 1 与第 3 轮任务①；
-   第 4 轮扩充：一键对照视图、整形抖动统计、测验断言扩章 ch6/ch8）：
-     · 桌面 1280×900 与移动 390×844 双视口遍历 20 条 hash 路由（8 章概览、
+   第 4 轮扩充：一键对照视图、整形抖动统计、测验断言扩章 ch6/ch8；
+   第 5 轮扩充：**reducedMotion:"reduce" 截图确定化**（newPage 默认；动画控制条交互断言
+   单独用 no-preference 页面，旧断言语义保留）、按当前参数对照入口、「端系统反应」对照行、
+   测验批改 8 章全遍历（53 题全对提交 → 满分，真实事件链））：
+     · 桌面 1280×900 与移动 390×844 双视口遍历 25 条 hash 路由（8 章概览、
        关键节页、自测、实验列表/令牌桶实验、术语/搜索/案例/收藏/404）；
      · 断言控制台/页面错误 0（本站无外部资源，零容忍；favicon 404 除外）；
      · 断言无横向溢出（scrollWidth ≤ clientWidth，容差 1px）；
      · 首页：统计数字（8 章/51 节/53 题/6 实验/152 术语，与数据一致）、案例条 8 站、章节卡 8 张；
-     · 令牌桶实验页（重点）：突发曲线 SVG、逐包判定表（默认场景 48 行）、7 个场景预设
+     · 令牌桶实验页（重点）：突发曲线 SVG、逐包判定表（默认场景 48 行）、8 个场景预设
        逐一点击断言判定文案（全绿/黄/红/trTCM 黄/整形时延 56ms+抖动 1.8ms/整形尾丢弃 21/
-       一键对照 绿41黄7红0 vs 发送48+时延抖动统计——期望值经事件驱动/毫秒步进/手推三法交叉验证）、
+       一键对照 绿41黄7红0 vs 发送48+时延抖动统计——期望值经事件驱动/毫秒步进/手推三法交叉验证/
+       按当前参数对照 改参后 绿26黄10红12 vs 发送47+尾丢弃1——独立毫秒步进实现复算，见第 5 轮报告）、
+       「端系统反应」对照行（s5「预测并验证」实验化）、
        监管⇄整形参数区切换、反向速算、示例预设、整形输入校验负例（B<S 报错）、
        到达报文着色圆点；
-     · ch6/s5：令牌桶嵌入块挂载 + 「整形 vs 监管」对照动画挂载；
+     · ch6/s5：令牌桶嵌入块挂载 + 「整形 vs 监管」对照动画挂载（reduced 终态）；
      · ch7/s7（重点）：ISATAP 寻址实例演算补充块、6to4 实例演算补充段、
-       ISATAP 上线时序动画挂载 + 控制条交互（暂停/单步/恢复，指示器步数变化）；
+       ISATAP 上线时序动画挂载；reduced 主页面断言「终态呈现+无控制条」（第 5 轮）；
+       控制条交互（暂停/单步/上一步/恢复，指示器步数变化）在单独 no-preference 页面执行
+       （animkit 在 reduced 下不创建控制条——旧断言语义原样保留）；
      · 搜索（重点）：结果标题 <mark> 高亮（子网划分/三次握手）、摘录高亮；
      · 自测：ch1 真实浏览器内答题→提交→满分批改→题卡/按钮禁用→localStorage 持久化
        （与 tools/smoke.mjs 的桩断言互补：此处验证真实 DOM 事件链与 CSS.escape 路径）；
        第 4 轮扩章：ch6 multi 题部分正确（3 选 2）按全或无判错 + explain/missed/correct 标记、
        ch8 judge 题（radio）答错批改 + pp.8 引文渲染；
+       第 5 轮全遍历：8 章 quiz 数据驱动全对提交 → 逐章满分（53 题 answer 一致性，真实事件链）；
      · 术语索引：过滤输入即时生效；
      · 移动端：抽屉开合（menu-btn/drawer-mask）、实验 SVG 图内横滚
        （min-width 540px 保持可读 + overflow-x auto + scrollLeft 实际可动）、
        逐包表与一键对照表 .tbl-wrap 横滚、关键页渲染；
-     · 截图按项目惯例存 notes/qa-shots/（r4-<名称>-<desktop|mobile>.png；r3-* 保留为
-       感知哈希基线，对比方法见 tools/phash.mjs 与第 4 轮报告）。
-   自带 HTTP 服务（端口 8101，第 4 轮起；r3 用 8127），结束时确保关闭服务与浏览器、无残留进程。
+     · 截图按项目惯例存 notes/qa-shots/（r5-<名称>-<desktop|mobile>.png；第 5 轮起全部在
+       reducedMotion:"reduce" 下生成——截图确定化，phash 基线以此条件重建；r3-*、r4-* 为
+       历史轮次截图，对比方法见 tools/phash.mjs 与第 4/5 轮报告）。
+   自带 HTTP 服务（端口 8110，第 5 轮起；r4 用 8101、r3 用 8127），结束时确保关闭服务与浏览器、无残留进程。
    与 tools/smoke.mjs 的分工：smoke 为零依赖逻辑断言（算法数值/路由/状态机），
    本脚本为真实浏览器渲染/交互/布局断言（溢出/横滚/控制台/真实事件链），二者互补不重复。
    ========================================================================== */
@@ -64,7 +73,7 @@ function loadPlaywright() {
 const { chromium } = loadPlaywright();
 
 const ROOT = path.join(__dirname, "..");
-const PORT = 8101; /* 第 4 轮起：任务书指定测试端口 8101（r3 为 8127；8102/8084 为其他服务占用，不可用） */
+const PORT = 8110; /* 第 5 轮起：任务书指定测试端口 8110（r4 为 8101；8102/8084 为其他服务占用，不可用） */
 const BASE = "http://127.0.0.1:" + PORT;
 const SHOT_DIR = path.join(ROOT, "notes", "qa-shots");
 
@@ -142,8 +151,14 @@ async function waitForServer(timeoutMs) {
       throw e;
     });
 
-    async function newPage(viewport) {
-      const ctx = await browser.newContext({ viewport });
+    /* reducedMotion:"reduce"（第 5 轮主线）：animkit 直接呈现终态不播放、CSS 过渡/动画全关、
+       scroll-behavior:auto——截图确定化，pHash 基线在此条件下重建（tools/phash.mjs --base）。
+       例外：动画控制条交互断言（暂停/单步/上一步/恢复）需要控制条存在，而 animkit 在
+       reduced 模式下不创建控制条（js/animkit.js mount() 的 if(!reduced()) 分支），
+       故该组断言用单独 ctxOpts {reducedMotion:"no-preference"} 页面执行（见 ch7/s7 段），
+       旧断言语义原样保留。 */
+    async function newPage(viewport, ctxOpts) {
+      const ctx = await browser.newContext(Object.assign({ viewport, reducedMotion: "reduce" }, ctxOpts || {}));
       const page = await ctx.newPage();
       page.setDefaultTimeout(8000); /* 断言失败快速失败，不拖满 30s */
       /* 每次真实加载前清空学习状态，保证断言确定性（收藏/进度/成绩不串扰） */
@@ -228,7 +243,7 @@ async function waitForServer(timeoutMs) {
     ok("首页统计与数据一致（" + expectStats.join(" / ") + "）", statTexts.join("|") === expectStats.join("|"), statTexts.join("|"));
     ok("贯穿案例条 8 站", (await dpage.locator(".case-strip .case-stop").count()) === 8);
     ok("章节卡片 8 张", (await dpage.locator(".ch-cards .ch-card").count()) === 8);
-    await shot(dpage, "r4-home-desktop.png");
+    await shot(dpage, "r5-home-desktop.png");
 
     /* ---------- 桌面：令牌桶实验页（本轮重点） ---------- */
     console.log("#/labs/tokenbucket:");
@@ -243,9 +258,9 @@ async function waitForServer(timeoutMs) {
       && !(await dpage.locator("#tbk-sim-out").textContent()).includes("出现红报文"));
     ok("令牌阶梯曲线 + 到达着色圆点", (await dpage.locator("#tbk-sim-out svg polyline").count()) >= 2
       && (await dpage.locator("#tbk-sim-out svg circle").count()) === 48);
-    /* 6 个场景预设逐一点击 */
+    /* 8 个场景预设逐一点击 */
     const scenes = dpage.locator(".tbk-scene");
-    ok("场景预设 7 个（4 监管 + 2 整形 + 1 对照）", (await scenes.count()) === 7);
+    ok("场景预设 8 个（4 监管 + 2 整形 + 2 对照）", (await scenes.count()) === 8);
     await scenes.nth(0).click(); await dpage.waitForTimeout(200);
     ok("场景①稳态≈承诺 → 全绿", (await dpage.locator("#tbk-sim-out").textContent()).includes("全绿"));
     await scenes.nth(1).click(); await dpage.waitForTimeout(200);
@@ -271,7 +286,7 @@ async function waitForServer(timeoutMs) {
     ok("场景⑤队列深度曲线 SVG + 逐包表 48 行", (await dpage.locator("#tbk-sim-out svg").count()) === 1
       && (await dpage.locator("#tbk-sim-out tbody tr").count()) === 48);
     await dpage.locator("#tbk-sim-out").scrollIntoViewIfNeeded();
-    await shot(dpage, "r4-tokenbucket-shape-desktop.png");
+    await shot(dpage, "r5-tokenbucket-shape-desktop.png");
     /* 整形场景②：持续超速率 → 队列满尾丢弃 */
     await scenes.nth(5).click(); await dpage.waitForTimeout(200);
     const shape2 = await dpage.locator("#tbk-sim-out").textContent();
@@ -293,8 +308,43 @@ async function waitForServer(timeoutMs) {
       cmpText.includes("相邻报文时延差均值 1.8 ms") && cmpText.includes("标准差 20.5 ms") && cmpText.includes("峰值队列 9,000 B"));
     ok("一键对照：对照解读在位（pp.64–65 部署位置 + 「进的管/出的顺」记法）",
       cmpText.includes("pp.64–65") && cmpText.includes("进的管"));
+    /* 第 5 轮：「端系统反应」对照行（s5「预测并验证」note 的实验化）——
+       推荐参数下 红 0/丢弃 0 → 两侧均为条件式表述（若出现红丢包 / 本次不丢包） */
+    ok("一键对照：端系统反应行在位（s5 预测并验证 · 红 0/丢 0 → 条件式表述）",
+      cmpText.includes("端系统反应（s5「预测并验证」）") && cmpText.includes("若出现红丢包") && cmpText.includes("本次不丢包"));
     await dpage.locator("#tbk-sim-out .tbl-wrap").first().scrollIntoViewIfNeeded();
-    await shot(dpage, "r4-tokenbucket-compare-desktop.png");
+    await shot(dpage, "r5-tokenbucket-compare-desktop.png");
+    /* ---------- 按当前参数对照（第 5 轮新增）：改参后不重置、直接对照 ----------
+       期望值经独立毫秒步进实现复算（scratch：/tmp/opencode/tb5/crosscheck.mjs，
+       先复现 r4 三法验证值 41/7/0 与 48/56/16.625/20.482/1.787/9000 全一致后才采信）：
+       监管 CIR=0.5 → 绿 26/黄 10/红 12（手推核对：稳态段 8 黄 + t=250 九包 2 黄 7 红 +
+       后段稳态 9 绿 5 红；注意黄报文不扣 Tc——手推初稿曾误扣 Tc 得 25/10/13，以脚本为准径正）；
+       整形 Q=8000 → 发送 47/尾丢弃 1/峰值 8,000 B/最大时延 48 ms
+       （t=250 九包齐至 9,000 B > Q → 末位 1 包尾丢弃）。
+       交互流（真实点击）：整形模式填 Q（该行可见）→ 切 sr 模式填 CIR（该行可见）→
+       切回整形模式 → 按当前参数对照（runCompare 对隐藏参数行照样读数——r4 已验证的行为）。 */
+    await dpage.fill("#tbk-sh-q", "8000");
+    await dpage.locator("#tbk-m-sr").click();
+    await dpage.waitForTimeout(100);
+    await dpage.fill("#tbk-cir", "0.5");
+    await dpage.locator("#tbk-m-shape").click();
+    await dpage.waitForTimeout(100);
+    await scenes.nth(7).click(); await dpage.waitForTimeout(250);
+    const cmpNow = await dpage.locator("#tbk-sim-out").textContent();
+    ok("按当前参数对照：参数区不被重置（CIR=0.5 / Q=8000 保持）",
+      (await dpage.inputValue("#tbk-cir")) === "0.5" && (await dpage.inputValue("#tbk-sh-q")) === "8000");
+    ok("按当前参数对照：表内反映当前参数（CIR=0.5 Mbps / Q=8,000 B）",
+      cmpNow.includes("CIR=0.5 Mbps") && cmpNow.includes("Q=8,000 B"));
+    ok("按当前参数对照：监管侧 绿 26 / 黄 10 / 红 12（独立复算+手推核对）",
+      cmpNow.includes("绿 26") && cmpNow.includes("黄 10") && cmpNow.includes("红 12"));
+    ok("按当前参数对照：整形侧 发送 47 / 尾丢弃 1、峰值队列 8,000 B、最大时延 48 ms",
+      cmpNow.includes("发送 47") && cmpNow.includes("尾丢弃 1") && cmpNow.includes("峰值队列 8,000 B") && cmpNow.includes("最大时延 48 ms"));
+    ok("按当前参数对照：端系统反应行切换为「红 12 个被丢 / 本次 1 个尾丢弃」表述",
+      cmpNow.includes("红 12 个被丢") && cmpNow.includes("本次 1 个尾丢弃"));
+    ok("按当前参数对照不改动当前模式单选（仍为整形）",
+      await dpage.locator("#tbk-m-shape").isChecked());
+    await dpage.locator("#tbk-sim-out .tbl-wrap").first().scrollIntoViewIfNeeded();
+    await shot(dpage, "r5-tokenbucket-cmpnow-desktop.png");
     /* 整形输入校验负例：桶深 < 报文 */
     await dpage.fill("#tbk-sh-b", "500");
     await dpage.locator("#tbk-sim").click();
@@ -315,7 +365,7 @@ async function waitForServer(timeoutMs) {
       (await dpage.inputValue("#tbk-r")) === "10" && (await dpage.inputValue("#tbk-b")) === "12.5"
       && (await dpage.locator("#tbk-out").textContent()).includes("承诺速率"));
     await dpage.locator("#tbk-out").scrollIntoViewIfNeeded();
-    await shot(dpage, "r4-tokenbucket-desktop.png");
+    await shot(dpage, "r5-tokenbucket-desktop.png");
 
     /* ---------- 桌面：ch6/s5 嵌入实验 + 对照动画 ---------- */
     console.log("#/ch6/s5:");
@@ -336,31 +386,50 @@ async function waitForServer(timeoutMs) {
     ok("6to4 实例演算补充段在位", s7.includes("6to4 实例演算补充") && s7.includes("2002:8001:0203::/48"));
     const anim7 = dpage.locator(".animfig");
     ok("ISATAP 上线时序动画挂载（1 幅）", (await anim7.count()) === 1 && (await anim7.first().getAttribute("data-anim-mounted")) === "1");
-    ok("动画控制条在位（暂停/单步/上一步/指示器）",
-      (await anim7.locator("[data-anim-pause]").count()) === 1 && (await anim7.locator("[data-anim-step]").count()) === 1
-      && (await anim7.locator("[data-anim-back]").count()) === 1 && (await anim7.locator("[data-anim-ind]").count()) === 1);
+    /* 第 5 轮：reducedMotion 主页面——animkit 直接呈现终态、不创建控制条、字幕停末步
+       （截图确定化的核心；控制条交互断言移至下方 no-preference 单独页面） */
+    const capInfo = await dpage.evaluate(() => {
+      const fig = document.querySelector(".animfig");
+      const caps = [...fig.querySelectorAll("[data-cap]")];
+      const line = fig.querySelector("[data-capline]");
+      return { nCaps: caps.length, last: caps.length ? caps[caps.length - 1].textContent : "", line: line ? line.textContent : "" };
+    });
+    ok("reducedMotion：动画终态呈现（字幕=末步文本）且不创建控制条",
+      capInfo.nCaps > 0 && capInfo.line === capInfo.last && (await anim7.locator("[data-anim-pause]").count()) === 0,
+      JSON.stringify(capInfo).slice(0, 120));
+    await anim7.first().scrollIntoViewIfNeeded();
+    await shot(dpage, "r5-ch7s7-desktop.png");
+    /* ---------- 动画控制条交互：单独 no-preference 页面 ----------
+       animkit 在 reduced 模式下不创建控制条（mount() 的 if(!reduced()) 分支），
+       r4 起的控制条断言语义在此原样保留执行（暂停/单步/上一步/恢复）。 */
+    const { ctx: nctx, page: npage } = await newPage({ width: 1280, height: 900 }, { reducedMotion: "no-preference" });
+    await goto(npage, "#/ch7/s7");
+    const anim7n = npage.locator(".animfig");
+    ok("动画控制条在位（暂停/单步/上一步/指示器）[no-preference 页面]",
+      (await anim7n.locator("[data-anim-pause]").count()) === 1 && (await anim7n.locator("[data-anim-step]").count()) === 1
+      && (await anim7n.locator("[data-anim-back]").count()) === 1 && (await anim7n.locator("[data-anim-ind]").count()) === 1);
     /* 控制条交互：暂停→按钮文案切换+指示器「已暂停」；上一步→下一步 可逆推进
        （不用「暂停后直接单步 +1」：自动播放可能已跑到末步，单步会被钳制；
         「上一步再下一步」在任意 t 处都严格 +1，t=0 时上一步钳制、下一步仍 +1） */
-    await anim7.first().scrollIntoViewIfNeeded();
-    await anim7.locator("[data-anim-pause]").click();
-    await dpage.waitForTimeout(120);
-    const indAfterPause = await anim7.locator("[data-anim-ind]").textContent();
+    await anim7n.first().scrollIntoViewIfNeeded();
+    await anim7n.locator("[data-anim-pause]").click();
+    await npage.waitForTimeout(120);
+    const indAfterPause = await anim7n.locator("[data-anim-ind]").textContent();
     ok("暂停 → 按钮变「▶ 播放」、指示器含「已暂停」",
-      (await anim7.locator("[data-anim-pause]").textContent()).includes("播放") && indAfterPause.includes("已暂停"), indAfterPause);
+      (await anim7n.locator("[data-anim-pause]").textContent()).includes("播放") && indAfterPause.includes("已暂停"), indAfterPause);
     const stepNum = (s) => { const m = s.match(/步 (\d+)/); return m ? +m[1] : -1; };
-    await anim7.locator("[data-anim-back]").click();
-    await dpage.waitForTimeout(120);
-    const indAfterBack = await anim7.locator("[data-anim-ind]").textContent();
-    await anim7.locator("[data-anim-step]").click();
-    await dpage.waitForTimeout(120);
-    const indAfterStep = await anim7.locator("[data-anim-ind]").textContent();
+    await anim7n.locator("[data-anim-back]").click();
+    await npage.waitForTimeout(120);
+    const indAfterBack = await anim7n.locator("[data-anim-ind]").textContent();
+    await anim7n.locator("[data-anim-step]").click();
+    await npage.waitForTimeout(120);
+    const indAfterStep = await anim7n.locator("[data-anim-ind]").textContent();
     ok("上一步→下一步：步数严格 +1（" + stepNum(indAfterBack) + " → " + stepNum(indAfterStep) + "）",
       stepNum(indAfterStep) === stepNum(indAfterBack) + 1, indAfterBack + " → " + indAfterStep);
-    await anim7.locator("[data-anim-pause]").click();
-    await dpage.waitForTimeout(120);
-    ok("再点 → 恢复播放（按钮变「⏸ 暂停」）", (await anim7.locator("[data-anim-pause]").textContent()).includes("暂停"));
-    await shot(dpage, "r4-ch7s7-desktop.png");
+    await anim7n.locator("[data-anim-pause]").click();
+    await npage.waitForTimeout(120);
+    ok("再点 → 恢复播放（按钮变「⏸ 暂停」）", (await anim7n.locator("[data-anim-pause]").textContent()).includes("暂停"));
+    await nctx.close();
 
     /* ---------- 桌面：搜索标题高亮 ---------- */
     console.log("#/search:");
@@ -372,7 +441,7 @@ async function waitForServer(timeoutMs) {
     await goto(dpage, "#/search?q=" + encodeURIComponent("三次握手"));
     ok("搜索「三次握手」摘录高亮", (await dpage.locator(".ri-ex mark").count()) > 0);
     await dpage.locator(".result-item").first().scrollIntoViewIfNeeded();
-    await shot(dpage, "r4-search-desktop.png");
+    await shot(dpage, "r5-search-desktop.png");
 
     /* ---------- 桌面：自测全流程（真实浏览器事件链） ---------- */
     console.log("#/ch1/quiz:");
@@ -405,7 +474,7 @@ async function waitForServer(timeoutMs) {
       quizLS.quizzes && quizLS.quizzes.ch1 && quizLS.quizzes.ch1.best === 6 && quizLS.quizzes.ch1.total === 6 && quizLS.quizzes.ch1.attempts === 1,
       JSON.stringify(quizLS.quizzes));
     await dpage.locator("#quiz-score").scrollIntoViewIfNeeded();
-    await shot(dpage, "r4-quiz-desktop.png");
+    await shot(dpage, "r5-quiz-desktop.png");
 
     /* ---------- 桌面：测验批改扩章（第 4 轮，任务 2）——ch6 multi 部分正确 + ch8 judge ---------- */
     console.log("#/ch6/quiz（multi 题部分正确计分）:");
@@ -461,7 +530,50 @@ async function waitForServer(timeoutMs) {
       && (await q7card.locator("[data-fb] ul li").count()) === 2
       && (await q7card.locator("[data-fb]").textContent()).includes("不再经过 P2P 网络"));
     await dpage.locator("#quiz-score").scrollIntoViewIfNeeded();
-    await shot(dpage, "r4-quiz-ch6ch8-desktop.png");
+    await shot(dpage, "r5-quiz-ch6ch8-desktop.png");
+
+    /* ---------- 桌面：测验批改 8 章全遍历（第 5 轮，任务 3） ----------
+       数据驱动：8 章 quiz 各按 COURSE_DATA 全对勾选→提交→满分（真实事件链）。
+       覆盖全部 53 题的 answer 一致性批改（r4 已深覆盖 ch1/ch6/ch8 的判分语义，
+       此处补全 ch2/ch3/ch4/ch5/ch7 及全部题型的真实浏览器批改路径）。 */
+    console.log("测验 8 章全遍历（全对 → 满分）:");
+    const quizChs = await dpage.evaluate(() => window.COURSE_DATA.course.chapters.map(id => {
+      const c = window.COURSE_DATA[id];
+      return { id: c.id, num: c.num, total: (c.quiz || []).length };
+    }));
+    const sweepBad = [];
+    for (const ch of quizChs) {
+      await goto(dpage, "#/ch" + ch.num + "/quiz");
+      /* quizDraft 为内存对象（js/app.js pageQuiz）：本会话先前已批改的章（ch1/ch6/ch8）
+         回访时 draft.graded=true（submit 禁用、fieldset 锁定、多选预勾选会被 click 反选）。
+         逐章先点「重做本章」清残留（应用自带重置入口，顺带覆盖该按钮的真实交互）。 */
+      await dpage.locator("#quiz-retry").click();
+      await dpage.waitForTimeout(150);
+      const nCards = await dpage.locator(".q-card").count();
+      if (nCards !== ch.total) { sweepBad.push(ch.id + " 题卡数 " + nCards + "≠" + ch.total); continue; }
+      await dpage.evaluate((cid) => {
+        const qs = window.COURSE_DATA[cid].quiz;
+        qs.forEach(q => {
+          document.querySelectorAll('input[name="' + q.id + '"]').forEach(inp => {
+            if (q.answer.includes(+inp.value)) inp.click();
+          });
+        });
+      }, ch.id);
+      await dpage.locator("#quiz-submit").click();
+      await dpage.waitForTimeout(200);
+      const scoreTxt = await dpage.locator("#quiz-score").textContent();
+      const goodN = await dpage.locator(".fb-verdict.good").count();
+      if (!scoreTxt.includes(`本次得分 ${ch.total} / ${ch.total}`) || goodN !== ch.total) {
+        sweepBad.push(ch.id + " :: " + scoreTxt + " good=" + goodN);
+      }
+    }
+    ok("测验 8 章遍历：逐章全对 → 满分 + 逐卡 good（" + quizChs.reduce((s, c) => s + c.total, 0) + " 题）",
+      sweepBad.length === 0, sweepBad.join("; "));
+    ok("测验遍历覆盖 8 章共 53 题（与首页统计一致）",
+      quizChs.length === 8 && quizChs.reduce((s, c) => s + c.total, 0) === 53,
+      JSON.stringify(quizChs.map(c => c.id + ":" + c.total)));
+    await dpage.locator("#quiz-score").scrollIntoViewIfNeeded();
+    await shot(dpage, "r5-quiz-sweep-desktop.png");
 
     /* ---------- 桌面：术语过滤 ---------- */
     console.log("#/glossary:");
@@ -499,7 +611,7 @@ async function waitForServer(timeoutMs) {
     await mpage.locator("#drawer-mask").click({ force: true });
     await mpage.waitForTimeout(300);
     ok("遮罩可收起抽屉", await mpage.evaluate(() => !document.body.classList.contains("nav-open")));
-    await shot(mpage, "r4-home-mobile.png");
+    await shot(mpage, "r5-home-mobile.png");
 
     /* ---------- 移动：令牌桶实验 SVG 横滚可读性（本轮重点） ---------- */
     console.log("#/labs/tokenbucket 移动:");
@@ -533,7 +645,7 @@ async function waitForServer(timeoutMs) {
     await mpage.waitForTimeout(250);
     ok("移动端整形场景渲染（时延统计在位）", (await mpage.locator("#tbk-sim-out").textContent()).includes("最大时延"));
     await mpage.locator("#tbk-sim-out svg").scrollIntoViewIfNeeded();
-    await shot(mpage, "r4-tokenbucket-shape-mobile.png");
+    await shot(mpage, "r5-tokenbucket-shape-mobile.png");
     /* 一键对照表在移动端（第 4 轮新增视图）：.tbl-wrap 横滚容器 + 页面无溢出 */
     await mpage.locator(".tbk-scene").nth(6).click();
     await mpage.waitForTimeout(250);
@@ -547,7 +659,7 @@ async function waitForServer(timeoutMs) {
     const cmpOv = await overflowPx(mpage);
     ok("移动端一键对照页面无横向溢出", cmpOv <= 1, "overflow=" + cmpOv + "px");
     await mpage.locator("#tbk-sim-out .tbl-wrap").first().scrollIntoViewIfNeeded();
-    await shot(mpage, "r4-tokenbucket-compare-mobile.png");
+    await shot(mpage, "r5-tokenbucket-compare-mobile.png");
 
     /* ---------- 移动：ch7/s7 与搜索 ---------- */
     console.log("#/ch7/s7 移动:");
@@ -557,11 +669,11 @@ async function waitForServer(timeoutMs) {
     ok("移动端 ISATAP 动画挂载", (await mpage.locator(".animfig[data-anim-mounted='1']").count()) === 1);
     await mpage.locator(".animfig").first().scrollIntoViewIfNeeded();
     await mpage.waitForTimeout(300);
-    await shot(mpage, "r4-ch7s7-mobile.png");
+    await shot(mpage, "r5-ch7s7-mobile.png");
     console.log("#/search 移动:");
     await goto(mpage, "#/search?q=" + encodeURIComponent("子网划分"));
     ok("移动端搜索结果标题高亮", (await mpage.locator(".ri-title mark").count()) > 0);
-    await shot(mpage, "r4-search-mobile.png");
+    await shot(mpage, "r5-search-mobile.png");
 
     /* ---------- 移动：自测页渲染与可答性 ---------- */
     console.log("#/ch1/quiz 移动:");

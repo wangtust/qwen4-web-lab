@@ -1,5 +1,6 @@
 /* validate.mjs — 数据契约校验：语法、schema、链接、答案一致性、页码范围、实验注册、
-   链接文字与目标标题一致性（宽松警告级，第 3 轮建议 4）
+   链接文字与目标标题一致性（第 5 轮起错误级——r3 以警告级引入、r4 实测 0 误报后按
+   r3/r4 建议升级，防语义漂移回归）
    用法：node tools/validate.mjs */
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -109,10 +110,11 @@ function checkLinks(texts, where) {
       if (!/^ch\d+$/.test(parts[0] || "")) err(`${where}: 站内链接 "${target}" 无法解析`);
       else {
         sectionRoute.add(target);
-        /* 第 3 轮建议 4：链接文字与目标标题一致性——宽松警告级（防语义漂移，不阻断） */
+        /* 链接文字与目标标题一致性——第 5 轮升为错误级（r3 建议 4 以警告级引入，
+           r4 实测 0 误报，按 r3/r4 报告建议升级；通过条件见 linkTextConsistent） */
         const title = titleOf(target);
         if (title && !linkTextConsistent(m[1], title, target)) {
-          warn(`${where}: 链接文字「${m[1]}」与目标「${target}」标题「${title}」疑似不一致`);
+          err(`${where}: 链接文字「${m[1]}」与目标「${target}」标题「${title}」不一致`);
         }
       }
     } else if (!/^rfc\d+$/i.test(target) && !/^https?:\/\//.test(target)) {
@@ -121,7 +123,7 @@ function checkLinks(texts, where) {
   }
 }
 
-/* ---------- 4b. 链接文字与目标标题一致性（宽松） ---------- */
+/* ---------- 4b. 链接文字与目标标题一致性（第 5 轮起错误级；判定函数沿用 r3 启发式） ---------- */
 function titleOf(target) {
   const m = target.match(/^#\/(ch\d+)(?:\/(s\d+))?/);
   if (!m) return null;

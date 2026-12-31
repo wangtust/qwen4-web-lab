@@ -4,9 +4,11 @@
    术语/搜索/案例/收藏/404）、收藏全流程（添加/移除/坏键过滤/全部清空带确认/localStorage 持久化）、
    搜索增强（标题高亮、caseStage 入索引）、术语过滤、实验嵌入与挂载、动画挂载、rfc 链接统一、
    令牌桶整形模式（场景仿真数值/输入校验负例/模式切换）与抖动统计、监管 vs 整形「一键对照」
-   （绿黄红计数/时延抖动统计/期望值三法交叉验证）、自测全流程（答题→提交批改→逐项解析→
+   （绿黄红计数/时延抖动统计/期望值三法交叉验证）、「按当前参数对照」入口与「端系统反应」
+   对照行（第 5 轮）、自测全流程（答题→提交批改→逐项解析→
    最好成绩 localStorage 持久化→重做不刷低→未答完 confirm 路径）+ 扩章（ch6 multi 部分正确
-   全或无计分、ch8 judge 题 radio 渲染与批改）。
+   全或无计分、ch8 judge 题 radio 渲染与批改）+ 全章遍历（第 5 轮：8 章 53 题全对 → 满分，
+   answer 一致性数据驱动批改）。
    说明：DOM 桩只实现本项目用到的 API 子集（见下）；动画的 requestAnimationFrame 回调不执行，
    定时器链在进程退出时自然终止（结尾显式 process.exit，不留后台）。 */
 import { readFileSync } from "node:fs";
@@ -456,7 +458,7 @@ const tbkText = () => $("#tbk-sim-out").textContent;
 const root_set = (sel, v) => { const el = $(sel); if (el) el.value = v; };
 check("默认场景（稳态+突发）应出现黄报文、不出现红", /出现黄报文/.test(tbkText()) && !/出现红报文/.test(tbkText()));
 const tbScenes = doc.querySelectorAll(".tbk-scene");
-check("场景预设按钮 7 个（4 监管 + 2 整形 + 1 对照）", tbScenes.length === 7, `实际 ${tbScenes.length}`);
+check("场景预设按钮 8 个（4 监管 + 2 整形 + 2 对照）", tbScenes.length === 8, `实际 ${tbScenes.length}`);
 fire(tbScenes[0], "click"); // 稳态≈承诺 → 全绿
 check("场景「稳态≈承诺」全绿", /全绿/.test(tbkText()) && !/出现黄报文/.test(tbkText()));
 fire(tbScenes[2], "click"); // 稳态超承诺 → 迟早见红
@@ -502,6 +504,25 @@ check("一键对照：对照解读在位（pp.64–65 部署位置 + 「进的�
   /pp\.64–65/.test(cmpText) && /进的管/.test(cmpText) && /教学模型/.test(cmpText));
 check("一键对照不改动当前模式单选（仍为 srTCM，参数区不跳变）",
   $("#tbk-m-sr").checked === true && $("#tbk-sr-params").style.display !== "none");
+/* 第 5 轮：「端系统反应」对照行（s5「预测并验证」note 的实验化）——推荐参数下 红 0/丢弃 0 → 条件式表述 */
+check("一键对照：端系统反应行在位（s5 预测并验证 · 红 0/丢 0 → 条件式表述）",
+  /端系统反应（s5「预测并验证」）/.test(cmpText) && /若出现红丢包/.test(cmpText) && /本次不丢包/.test(cmpText));
+/* 第 5 轮：「按当前参数对照」入口（不重置参数，直接按参数区当前值对照）。
+   期望值经独立毫秒步进实现复算（scratch /tmp/opencode/tb5/crosscheck.mjs：先复现 r4
+   三法验证值 41/7/0 与 48/56/16.625/20.482/1.787/9000 全一致后才采信新参数结果）：
+   监管 CIR=0.5 → 绿 26/黄 10/红 12（手推核对一致，注意黄报文不扣 Tc）；
+   整形 Q=8000 → 发送 47/尾丢弃 1/峰值 8,000 B/最大时延 48 ms（t=250 九包 9,000 B > Q，末位 1 包尾丢弃）。 */
+root_set("#tbk-cir", "0.5"); root_set("#tbk-sh-q", "8000");
+fire(tbScenes[7], "click"); // 按当前参数对照
+const cmpNowText = tbkText();
+check("按当前参数对照：参数区不被重置（CIR=0.5 / Q=8000 保持）",
+  $("#tbk-cir").value === "0.5" && $("#tbk-sh-q").value === "8000");
+check("按当前参数对照：监管侧 绿 26 / 黄 10 / 红 12（独立毫秒步进复算）",
+  /绿 26/.test(cmpNowText) && /黄 10/.test(cmpNowText) && /红 12/.test(cmpNowText));
+check("按当前参数对照：整形侧 发送 47 / 尾丢弃 1、峰值队列 8,000 B、最大时延 48 ms",
+  /发送 47/.test(cmpNowText) && /尾丢弃 1/.test(cmpNowText) && /峰值队列 8,000 B/.test(cmpNowText) && /最大时延 48 ms/.test(cmpNowText));
+check("按当前参数对照：端系统反应行切换为「红 12 个被丢 / 本次 1 个尾丢弃」表述",
+  /红 12 个被丢/.test(cmpNowText) && /本次 1 个尾丢弃/.test(cmpNowText));
 go("#/ch6/s5");
 const embed = doc.querySelector('[data-lab="tokenbucket"]');
 check("第 6 章 s5 嵌入令牌桶实验", !!embed);
@@ -661,6 +682,32 @@ check("ch8-q7（judge）判定 bad + explain 2 项（含 pp.8 原文引句）+ �
   q7card.querySelectorAll("[data-fb] ul li").length === 2 &&
   q7card.querySelector("[data-fb]").textContent.includes("不再经过 P2P 网络") &&
   q7card.querySelector(".fb-analysis").textContent.includes("出发点"));
+/* 第 5 轮任务 3：测验批改全章遍历（数据驱动）——8 章 × 全对提交 → 满分，
+   覆盖全部 53 题 answer 一致性批改（ch1/ch6/ch8 判分语义已在上文深覆盖；
+   此处补全 ch2/ch3/ch4/ch5/ch7 与全部题型的桩级批改路径，浏览器侧另有真实事件链遍历）。 */
+const sweepBad = [];
+let sweepTotal = 0;
+for (const chId of D0.course.chapters) {
+  go(`#/${chId}/quiz`);
+  const qs = D0[chId].quiz || [];
+  sweepTotal += qs.length;
+  const nCards = doc.querySelectorAll(".q-card").length;
+  if (nCards !== qs.length) { sweepBad.push(`${chId} 题卡 ${nCards}≠${qs.length}`); continue; }
+  qs.forEach((q) => {
+    const inputs = doc.querySelectorAll(`input[name="${q.id}"]`);
+    inputs.forEach(inp => { inp.checked = q.answer.includes(+inp.value); });
+    if (inputs.length) fire(inputs[0], "change");
+  });
+  fire($("#quiz-form"), "submit");
+  const scoreTxt = $("#quiz-score").textContent;
+  const goodN = doc.querySelectorAll(".fb-verdict.good").length;
+  if (!scoreTxt.includes(`本次得分 ${qs.length} / ${qs.length}`) || goodN !== qs.length) {
+    sweepBad.push(`${chId} :: ${scoreTxt} good=${goodN}`);
+  }
+}
+check(`测验全章遍历：8 章各全对 → 满分 + 逐卡 good（共 ${sweepTotal} 题）`, sweepBad.length === 0, sweepBad.join("; "));
+check("测验遍历覆盖 8 章共 53 题（与首页统计一致）",
+  D0.course.chapters.length === 8 && sweepTotal === 53, `章=${D0.course.chapters.length} 题=${sweepTotal}`);
 
 /* 10. 动画挂载（prefers-reduced-motion=false → 生成控制条） */
 go("#/ch7/s4");

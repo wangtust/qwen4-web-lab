@@ -1,6 +1,7 @@
 /* lab: tokenbucket — 令牌桶参数交互演算：突发容忍 vs 承诺速率；srTCM/trTCM 三色监管逐步仿真（RFC 2697/2698）；
    令牌桶整形排队仿真（教学模型：入队→按令牌节奏 FIFO 出队→队列深度/时延/抖动统计，与监管模式并列切换）；
-   监管 vs 整形「一键对照」：同流量两模式并列表（第 4 轮新增） */
+   监管 vs 整形「一键对照」：同流量两模式并列表（第 4 轮新增）+「按当前参数对照」入口与
+   「端系统反应」对照行（第 5 轮新增，s5「预测并验证」note 的实验化） */
 window.CW = window.CW || {};
 CW.labs = CW.labs || {};
 CW.labs.tokenbucket = (function () {
@@ -373,13 +374,18 @@ CW.labs.tokenbucket = (function () {
       `<tr><td>抖动</td><td>不排队，无整形附加抖动（丢失表现为端到端重传）</td><td>相邻报文时延差均值 <b>${fmt(jitterAdj)} ms</b> · 标准差 <b>${fmt(stdDelay)} ms</b>（pp.6 抖动=同流分组时延之差）</td></tr>` +
       `<tr><td>缓冲</td><td>不缓存报文（CBS/EBS 是令牌额度，不是缓冲区）</td><td>峰值队列 <b>${fmtInt(maxQBytes)} B</b>（上限 Q=${fmtInt(pSH.q)} B）</td></tr>` +
       `<tr><td>输出速率</td><td>硬限制在 CIR=${fmt(pSR.cir)} Mbps，超出部分不转发</td><td>平滑到 ≤ r=${fmt(pSH.r)} Mbps（仿真窗口平均输出 ≈ ${fmt(outMbps)} Mbps）</td></tr>` +
+      /* 端系统反应对照行（第 5 轮新增）：s5「预测并验证」note 的实验化——
+         监管丢包 → 发送端收到丢包信号 → 端到端收敛；整形不丢包 → 接收端抖动缓冲加深。 */
+      `<tr><td>端系统反应（s5「预测并验证」）</td>` +
+      `<td>${cnt.red ? `红 ${cnt.red} 个被丢：` : `若出现红丢包：`}发送端收到丢包信号（重复确认/超时）→ 快速重传/降窗，<b>端到端</b>收敛——丢包即拥塞信号</td>` +
+      `<td>${dropped ? `本次 ${dropped} 个尾丢弃（仍需上层重传兜底）；` : `本次不丢包：`}流保持速率但经历额外时延与抖动 → <b>接收端</b>播放缓冲需加深吸收</td></tr>` +
       `</tbody></table></div>`;
     h += rowStep(2, "对照解读",
       `同是这 ${srEvents.length} 个报文，两种“超限处理”：<br>` +
       `· <b>监管</b>给黄报文“降级”（转发但记账，本次 ${cnt.yellow} 个），红报文直接丢弃（本次 ${cnt.red} 个）——若流量持续超限，红报文会出现，TCP 收到丢包信号（重复确认/超时）后<b>端到端</b>快速重传/降窗收敛；<br>` +
       `· <b>整形</b>不丢包（本次丢弃 ${dropped} 个），但突发报文付出最高 ${fmt(maxDelay)} ms 时延与 ${fmt(jitterAdj)} ms 相邻抖动，由接收端播放缓冲吸收——“免费平滑”是用缓冲和时延换来的。<br>` +
       `部署位置（课件 pp.64–65）：监管在上级-下级相连的<b>入接口</b>（保护瓶颈上游）；整形在下级朝上级的<b>出接口</b>（适配较慢下游）。两者不是二选一，常配合使用。记法：<b>进</b>的管（监管/惩罚），<b>出</b>的顺（整形/平滑）。`);
-    h += `<div class="lab-note" style="margin-top:8px">依据：监管侧按 RFC 2697 §3 color-blind 算法判定（令牌按字节计、含 IP 头不含链路层头）；整形侧为教学模型（FIFO+令牌调度+尾丢弃），无单一 RFC 对应。对照视图与单模式仿真共用同一到达序列构造，参数取自上方参数区（本按钮会先填入一组推荐对照参数）。</div>`;
+    h += `<div class="lab-note" style="margin-top:8px">依据：监管侧按 RFC 2697 §3 color-blind 算法判定（令牌按字节计、含 IP 头不含链路层头）；整形侧为教学模型（FIFO+令牌调度+尾丢弃），无单一 RFC 对应。对照视图与单模式仿真共用同一到达序列构造。两个入口：「一键对照」先填入一组推荐对照参数再对照；「按当前参数对照」不改动参数区，直接按当前值对照——先点场景按钮改参数、再按当前参数对照，可观察同一流量下判定随参数的迁移。</div>`;
     out.innerHTML = h;
   }
 
@@ -450,6 +456,7 @@ CW.labs.tokenbucket = (function () {
         <button class="bm-btn tbk-scene" data-shape="1">整形：突发排队平滑（见时延）</button>
         <button class="bm-btn tbk-scene" data-shape="2">整形：持续超速率（队列满→尾丢弃）</button>
         <button class="bm-btn tbk-scene" data-cmp="1">一键对照：监管 vs 整形（同流量）</button>
+        <button class="bm-btn tbk-scene" data-cmpnow="1">按当前参数对照</button>
       </div>
       <div id="tbk-sim-out"></div>
       <div class="lab-note">依据：srTCM/trTCM 按 RFC 2697（INFORMATIONAL）/RFC 2698（INFORMATIONAL）§3 的 color-blind 算法逐包演算（令牌按字节计、速率含 IP 头不含链路层头、初始桶满）；color-aware 模式需上游预着色，见原文。颜色在 AF PHB 中对应丢弃优先级（RFC 2597）。建议 CBS/EBS（PBS）≥ 最大报文尺寸（RFC 2697 §2/2698 §2）。<b>整形模式为教学模型</b>（FIFO 队列+令牌调度+尾丢弃），无单一 RFC 对应算法，课件对应 pp.41 GTS 与 pp.38 CAR 的对照（pp.38–43 为图片页）。本实验完全在浏览器内模拟。</div>
@@ -565,9 +572,10 @@ CW.labs.tokenbucket = (function () {
     }
     root.querySelector("#tbk-sim").addEventListener("click", runSim);
 
-    /* 一键对照（第 4 轮）：监管侧读 srTCM 参数行、整形侧读整形参数行——两组参数与
-       流量参数均在按钮内填入推荐值（与「稳态+小突发」「整形场景①」同参数，期望值三法交叉验证）；
-       不改动当前模式单选：对照视图与单模式视图并列存在。 */
+    /* 一键对照（第 4 轮）：监管侧读 srTCM 参数行、整形侧读整形参数行——「一键对照」按钮内
+       填入推荐值（与「稳态+小突发」「整形场景①」同参数，期望值三法交叉验证）；
+       「按当前参数对照」（第 5 轮）不写入任何参数，直接按参数区当前值对照；
+       两者均不改动当前模式单选：对照视图与单模式视图并列存在。 */
     function runCompare() {
       const s = readNum(root, "#tbk-s", 1, 9000, "报文大小 S");
       const dt = readNum(root, "#tbk-dt", 0.1, 10000, "稳态间隔 Δt");
@@ -598,6 +606,12 @@ CW.labs.tokenbucket = (function () {
 
     root.querySelectorAll(".tbk-scene").forEach(btn => btn.addEventListener("click", () => {
       const set = (id, v) => { root.querySelector(id).value = v; };
+      if (btn.dataset.cmpnow) {
+        // 按当前参数对照（第 5 轮）：不写入任何参数，直接以参数区/流量区当前值对照
+        runCompare();
+        simOut.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        return;
+      }
       if (btn.dataset.cmp) {
         // 推荐对照参数：与「稳态+小突发」（监管侧）及「整形场景①」（整形侧）同一组参数与流量
         set("#tbk-s", "1000"); set("#tbk-dt", "10"); set("#tbk-n", "40"); set("#tbk-t0", "250"); set("#tbk-k", "8");
@@ -648,5 +662,5 @@ CW.labs.tokenbucket = (function () {
     runSim();      // 初始演示
   }
 
-  return { id: "tokenbucket", title: "令牌桶参数演算", chapter: 6, summary: "单桶突发容忍 vs 承诺速率速算；srTCM/trTCM（RFC 2697/2698）三色监管逐包仿真（绿/黄/红判定）；令牌桶整形排队仿真（队列深度/时延/抖动统计）；「一键对照」同流量两模式并列表——监管：绿黄红计数，整形：时延/抖动/丢弃，对照课件 pp.38 CAR 与 pp.41 GTS。", mount };
+  return { id: "tokenbucket", title: "令牌桶参数演算", chapter: 6, summary: "单桶突发容忍 vs 承诺速率速算；srTCM/trTCM（RFC 2697/2698）三色监管逐包仿真（绿/黄/红判定）；令牌桶整形排队仿真（队列深度/时延/抖动统计）；「一键对照」同流量两模式并列表——监管：绿黄红计数，整形：时延/抖动/丢弃，对照课件 pp.38 CAR 与 pp.41 GTS；另有「按当前参数对照」入口与「端系统反应」对照行（s5「预测并验证」的实验化）。", mount };
 })();
