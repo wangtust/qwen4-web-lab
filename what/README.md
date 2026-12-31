@@ -13,7 +13,7 @@ Built as a small love letter to the numbers hidden in plants.
 
 ## What's inside
 
-Six observations, each with a live specimen you can manipulate:
+Seven observations, each with a live specimen you can manipulate:
 
 **01 · The golden angle.** Seed *n* of a sunflower head sits at angle *n·α* and
 radius *c·√n* (Vogel's model). Slide α away from the golden angle ≈ 137.508° and
@@ -44,6 +44,13 @@ rotate 3D specimen with a seed-count slider.
 **06 · Crystals & lightning.** Diffusion-limited aggregation (Witten & Sander,
 1981): random walkers that stick where they touch, growing branching fractals
 live — the geometry of lightning, corrosion and mineral dendrites.
+
+**07 · Shells & spirals.** The logarithmic spiral — the curve that is its own
+scaled copy — with Raup's whorl expansion rate *W* on a dial, and a construction
+plate of circles, one per turn. Two corrections included: the golden spiral is
+one very special logarithmic spiral (*W* = φ⁴ ≈ 6.85 per turn) that no measured
+shell grows at — the nautilus runs ≈×3 — and Raup's four constants assume
+growth that never changes character, which no living shell does.
 
 **The finale · the garden.** The last plot is yours: click the soil and a unique
 plant grows — a branching stem crowned with a phyllotaxis bloom. A bloom-angle
@@ -88,6 +95,7 @@ js/lsystem.js       L-system rewriting + turtle renderer
 js/turing.js        Gray–Scott reaction–diffusion engine
 js/sphere.js        fibonacci lattice on a sphere, drag-to-rotate
 js/dla.js           diffusion-limited aggregation, growing fractals
+js/shells.js        logarithmic coil + whorl-expansion plate (Raup 1966)
 js/garden.js        the finale — plant-your-own procedural garden
 js/audio.js         Web Audio generative score (opt-in)
 js/main.js          wiring: controls, index, sound, save, reveal
@@ -114,5 +122,8 @@ screenshots/        regression captures from the optimisation passes (dual viewp
 - Lindenmayer, A. (1968) — *Mathematical models for cellular interaction in development*, Parts I & II
 - Prusinkiewicz — *L-systems: from the Theory to Visual Models of Plants*
 - Turing, A. (1952) — *The Chemical Basis of Morphogenesis*; Pearson, J. (1993) — *Complex Patterns in a Simple System*; Karl Sims — *Reaction–Diffusion Tutorial* (Gray–Scott presets)
+- Raup, D. M. (1966) — *Geometric analysis of shell coiling: general problems* (Journal of Paleontology 40:1178–1190)
+- Swan, A. R. H. (2015) — *Heterochrony in helicoid spiral cones* (Palaeontologia Electronica 18.1.2T)
+- Falbo, C. (2005) — *The Golden Ratio—A Contrary Viewpoint* (College Mathematics Journal 36:123–134); Sharp, J. (2002) — *Spirals and the Golden Section* (Nexus Network Journal 4:59–82)
 
 *Grown, not built.*

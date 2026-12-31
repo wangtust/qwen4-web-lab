@@ -373,7 +373,12 @@
      OBSERVATION 04 — spots & stripes (reaction–diffusion)
      ====================================================================== */
   var turingCanvas = $("#turingCanvas");
-  var turing = new Turing(turingCanvas, { N: 230, stepsPerFrame: 7 });
+  // Narrow screens: cap the scope's dpr at 1.5 — the Gray–Scott image is a
+  // 230² buffer upscaled either way, and r3 measured this as the site's
+  // heaviest path (48 fps at dpr=2, software rasterisation).
+  var turing = new Turing(turingCanvas, {
+    N: 230, stepsPerFrame: 7, maxDpr: isNarrow ? 1.5 : 2,
+  });
 
   var feedSlider = $("#feedSlider"), killSlider = $("#killSlider");
   var feedValue = $("#feedValue"), killValue = $("#killValue");
@@ -506,6 +511,29 @@
   } else {
     dla.start();
   }
+
+  /* ======================================================================
+     OBSERVATION 07 — shells & spirals (the coiling plate)
+     ====================================================================== */
+  var shellCanvas = $("#shellCanvas");
+  var shells = new Shells(shellCanvas, { W: 1.7 });
+
+  var shellSlider = $("#shellW"), shellValue = $("#shellWValue"),
+      shellMeta = $("#shellMeta");
+  function setShellW(v, fromSlider) {
+    shells.setW(v);
+    shellValue.textContent = v.toFixed(3);
+    shellMeta.textContent = "W = " + v.toFixed(3);
+    if (!fromSlider) shellSlider.value = v;
+    paintSlider(shellSlider);
+  }
+  bindSlider(shellSlider, function (v) { setShellW(v, true); });
+  $$(".presets--shell .preset[data-w]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      setShellW(parseFloat(btn.dataset.w), false);
+    });
+  });
+  setShellW(1.7, false);
 
   /* ======================================================================
      FINALE — the garden, your turn
@@ -673,6 +701,7 @@
   once(angleCanvas, function () { angleSystem.grow(reduced ? 0 : 2000); });
   once(spiralCanvas, function () { spiralSystem.grow(reduced ? 0 : 1800); });
   once(branchCanvas, function () { branch.grow(reduced ? 0 : 2000); });
+  once(shellCanvas, function () { shells.drawIn(reduced ? 0 : 1800); });
 
   // Run the chemistry only while its specimen is on screen.
   if ("IntersectionObserver" in window) {

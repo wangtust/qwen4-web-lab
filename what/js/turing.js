@@ -81,6 +81,10 @@
     this.img = this.bctx.createImageData(this.N, this.N);
 
     this.stepsPerFrame = o.stepsPerFrame || 8;
+    // Fill-rate valve: the render pass upscales an N×N buffer to the whole
+    // canvas, so on fill-rate-bound narrow screens a dpr cap buys frames
+    // without touching the chemistry (the pattern is identical either way).
+    this._maxDpr = o.maxDpr || 2;
     this._reduced = global.matchMedia &&
       global.matchMedia("(prefers-reduced-motion: reduce)").matches;
     this._raf = null;
@@ -97,7 +101,7 @@
   }
 
   Turing.prototype._resize = function () {
-    var dpr = Math.min(global.devicePixelRatio || 1, 2);
+    var dpr = Math.min(global.devicePixelRatio || 1, this._maxDpr);
     var rect = this.canvas.getBoundingClientRect();
     this.w = Math.max(1, Math.round(rect.width));
     this.h = Math.max(1, Math.round(rect.height));
@@ -178,6 +182,22 @@
     for (var i = 0; i < steps; i++) this._step();
   };
 
+  // Total activator mass — a cheap pulse on the state of the chemistry.
+  Turing.prototype._vsum = function () {
+    var s = 0, v = this.v;
+    for (var i = 0; i < v.length; i++) s += v[i];
+    return s;
+  };
+
+  // Self-heal guard (r4). In some realisations the seed blobs decay before
+  // spots nucleate and v underflows to nothing — the scope would then sit
+  // dark forever (observed in r4 headless regression: 2 of 3 loads extinct
+  // within 4 s). Every ~5 s of frames, if the activator has effectively
+  // vanished, reseed. Healthy runs never dip near the threshold.
+  Turing.prototype._guardExtinction = function () {
+    if (this._vsum() < 50) this.seed();
+  };
+
   Turing.prototype.render = function () {
     var ctx = this.ctx;
     if (!ctx || !this.w) return;
@@ -202,7 +222,15 @@
 
   Turing.prototype.start = function () {
     if (this._reduced) {
-      if (!this._ranOnce) { this.runTo(900); this._ranOnce = true; }
+      if (!this._ranOnce) {
+        this.runTo(900);
+        // No running loop to guard with under reduced motion — retry here.
+        for (var tries = 0; tries < 3 && this._vsum() < 50; tries++) {
+          this.seed();
+          this.runTo(900);
+        }
+        this._ranOnce = true;
+      }
       this.render();
       return;
     }
@@ -210,6 +238,8 @@
     var self = this;
     var loop = function () {
       self.runTo(self.stepsPerFrame);
+      self._frames = (self._frames || 0) + 1;
+      if (self._frames % 300 === 0) self._guardExtinction();
       self.render();
       self._raf = requestAnimationFrame(loop);
     };

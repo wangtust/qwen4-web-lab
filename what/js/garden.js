@@ -83,6 +83,10 @@
     this.depth = o.depth || 5;
     // Divergence angle (radians) of the tiny sunflower heads in the blooms.
     this.bloomAngle = o.bloomAngle != null ? o.bloomAngle : GA;
+    // Seed count per bloom head. Parameterised so a future dial can change
+    // it; k = c/√n below keeps the head's outer radius at c for any n, so
+    // the bloom's silhouette never changes — only its grain.
+    this.bloomSeeds = o.bloomSeeds || 26;
     this.seed = (Math.random() * 1e9) | 0;
     this.name = gardenName(this.seed);
     this.plants = [];
@@ -168,9 +172,9 @@
 
   Garden.prototype._drawBloom = function (ctx, b, pal) {
     // a tiny phyllotaxis sunflower head
-    var n = 26;
+    var n = this.bloomSeeds || 26;
     var c = b.r;
-    var k = c / Math.sqrt(n);
+    var k = c / Math.sqrt(n);   // outer radius stays c for any n
     var colA = hexToRgb(pal.bloom[0]), colB = hexToRgb(pal.bloom[1]);
     ctx.save();
     ctx.translate(b.x, b.y);
