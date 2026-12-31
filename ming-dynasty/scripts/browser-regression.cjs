@@ -17,6 +17,9 @@
        diplomacy 宝船尺度争议限定语、military 蓟镇《明史》引文；
       · 第 4 轮重点：politics 晚明党争专节（东林书院/五党表/三案/乙丑丙寅诏狱/逆案顺案）、
         economy 白银流入数据表（渠道数额与出处）、emperors 代宗卡谥号庙号校订；
+      · 第 5 轮重点：fall 党争/白银卡互链（politics#dangzheng / economy#baiyin）、
+        emperors 建文帝下落之谜附节（两说并列）、politics 内书堂三说决谳（实录卷次）、
+        economy 白银表国内银矿对照行；
      · 截图按项目惯例存 docs/screenshots/（ming-d-*.png / ming-m-*.png）。
    硬超时保险：任何异常都确保服务与浏览器退出，无残留进程。
    ========================================================================== */
@@ -150,7 +153,12 @@ async function waitForServer(timeoutMs) {
       ok("含「非进士不入翰林，非翰林不入内阁」", txt.includes("非进士不入翰林，非翰林不入内阁"));
       ok("含「太阿倒握，威福下移」", txt.includes("太阿倒握，威福下移"));
       ok("含六科封驳「诏旨必由六科」", txt.includes("诏旨必由六科"));
-      ok("内书堂系年「宣德四年即1429年」并存异说", txt.includes("宣德四年即1429年") && txt.includes("三说并存备考"));
+      /* 第 5 轮：内书堂三说决谳（旧断言「宣德四年即1429年并存异说」已被新文本取代） */
+      ok("内书堂三说：职官志宣德四年原文＋明会要宣德元年＋菽园杂记正统说",
+        txt.includes("宣德四年，特设内书堂") && txt.includes("宣德元年七月，始立内书堂") &&
+        txt.includes("菽园杂记") && txt.includes("三说并非互斥"));
+      ok("内书堂教习次第：刘翀首、陈山继（《明宣宗实录》卷一九、卷五九）",
+        txt.includes("刘翀") && txt.includes("《明宣宗实录》卷一九、卷五九"));
       ok("三厂系年：永乐十八年/成化十三年/正德三年",
         txt.includes("永乐十八年（1420）") && txt.includes("成化十三年（1477）") && txt.includes("正德三年（1508）"));
       ok("锦衣卫「刻印畀之」与刑法志「不丽於法」", txt.includes("刻印畀之") && txt.includes("不丽於法"));
@@ -190,6 +198,16 @@ async function waitForServer(timeoutMs) {
       await gechen.scrollIntoViewIfNeeded();
       await page.waitForTimeout(300);
       await gechen.screenshot({ path: path.join(SHOT_DIR, "ming-d-politics-gechen.png") });
+      /* 第 5 轮：党争专节锚点（fall 页互链目标） */
+      ok("党争专节锚点 #dangzheng 存在", (await page.locator("#dangzheng").count()) === 1);
+      await page.goto(BASE + "/pages/politics.html#dangzheng");
+      await page.waitForTimeout(500);
+      ok("锚点跳转 #dangzheng 落入视口", await page.evaluate(() => {
+        const el = document.getElementById("dangzheng");
+        if (!el) return false;
+        const r = el.getBoundingClientRect();
+        return r.top < window.innerHeight && r.bottom > 0;
+      }));
       await ctx.close();
     }
 
@@ -223,6 +241,21 @@ async function waitForServer(timeoutMs) {
       ok("代宗卡：越百八十七年、弘光元年上庙号「代宗」", eTxt.includes("百八十七年") && eTxt.includes("弘光元年"));
       ok("代宗卡：已删除未核的「迟三百年」「谥仅一」表述", !eTxt.includes("迟三百年") && !eTxt.includes("谥仅一"));
       ok("汇总注含「天寿山唯葬十三帝」", eTxt.includes("天寿山唯葬十三帝"));
+      /* 第 5 轮：建文帝下落之谜附节（两说并列，含本纪/实录/纪事本末/神宗实录原文） */
+      ok("建文下落之谜附节 #jianwen 存在", (await page.locator("#jianwen").count()) === 1);
+      ok("建文两说：《明史》本纪「宫中火起，帝不知所终」", eTxt.includes("宫中火起，帝不知所终"));
+      ok("建文两说：自焚说（太宗实录/王鸿绪稿/朝鲜诏书）",
+        eTxt.includes("明太宗实录") && eTxt.includes("王鸿绪") && eTxt.includes("阖宫自己焚燃"));
+      ok("建文两说：出亡说（杨行祥案/滇黔巴蜀/度牒应文/神乐观）",
+        eTxt.includes("杨行祥") && eTxt.includes("滇、黔、巴、蜀") && eTxt.includes("应文") && eTxt.includes("神乐观"));
+      ok("建文两说：胡濙宣府夜对「漏下四鼓」", eTxt.includes("胡濙") && eTxt.includes("漏下四鼓"));
+      ok("建文两说：张居正「国史不载此事」", eTxt.includes("国史不载此事"));
+      ok("建文两说：乾隆元年追谥「恭闵惠皇帝」", eTxt.includes("恭闵惠皇帝"));
+      ok("建文卡含「下落两说」锚点链接", (await page.locator('.emperor-card a[href="#jianwen"]').count()) === 1);
+      const jw = page.locator("#jianwen");
+      await jw.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(300);
+      await jw.screenshot({ path: path.join(SHOT_DIR, "ming-d-emperors-jianwen.png") });
       const visCount = () => page.evaluate(() =>
         Array.from(document.querySelectorAll(".emperor-card")).filter(el => el.style.display !== "none").length);
       for (const [f, n, label] of [["founding", 2, "开基·洪武建文"], ["heyday", 3, "鼎盛·永宣"],
@@ -278,7 +311,7 @@ async function waitForServer(timeoutMs) {
       await page.goto(BASE + "/pages/economy.html", { waitUntil: "load" });
       ok("经济页表格恰 1 张（白银流入数据表）", (await page.locator("table.ming").count()) === 1);
       const tbl = page.locator("table.ming").first();
-      ok("白银流入表 6 渠道（tbody 6 行）", (await tbl.locator("tbody tr").count()) === 6,
+      ok("白银表 7 行（6 渠道 + 国内银矿对照行）", (await tbl.locator("tbody tr").count()) === 7,
         "got " + (await tbl.locator("tbody tr").count()));
       const tTxt = await tbl.textContent();
       ok("表含 马尼拉大帆船/日本白银/欧洲白银/月港/双屿 渠道",
@@ -286,11 +319,16 @@ async function waitForServer(timeoutMs) {
       ok("表含大帆船数额 500万/1200万比索", tTxt.includes("500万比索") && tTxt.includes("1200万比索"));
       ok("表含日本银数额（李伯重 350—430万两 / 人行估算约8000万两）",
         tTxt.includes("350—430万两") && tTxt.includes("约8000万两"));
+      /* 第 5 轮：国内银矿对照行（梁方仲/全汉昇/《天工开物》/王士性） */
+      ok("国内银矿对照行：《天工开物》「不敌云南之半」+ 王士性《方舆崖略》",
+        tTxt.includes("国内银矿") && tTxt.includes("不敌云南之半") && tTxt.includes("方舆崖略"));
       const txt = await bodyText(page);
       ok("注含太仓粟/冏寺金互证与《明史·纪事本末》出处、冏寺即太仆寺",
         txt.includes("太仓粟可支十年") && txt.includes("明史·纪事本末") && txt.includes("冏寺即太仆寺"));
       ok("注含 history/fall 互链", (await page.locator('a[href="history.html"]').count()) >= 1 &&
         (await page.locator('a[href="fall.html"]').count()) >= 1);
+      ok("注说明国内银矿为对照项（岁课年均约十万两 vs 外流）", txt.includes("对照项") && txt.includes("年均约十万两"));
+      ok("白银节锚点 #baiyin 存在（fall 页互链目标）", (await page.locator("#baiyin").count()) === 1);
       ok("桌面经济页无横向溢出", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
       await shot(page, "ming-d-economy.png");
       await tbl.scrollIntoViewIfNeeded();
@@ -305,6 +343,17 @@ async function waitForServer(timeoutMs) {
       await page.goto(BASE + "/" + u, { waitUntil: "load" });
       ok("h1 渲染 " + u, (await page.locator("h1").first().textContent()).trim().length > 1);
       ok("桌面无横向溢出 " + u, (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
+      await ctx.close();
+    }
+
+    /* ---- 衰亡与余晖页：第 5 轮互链（党争→politics 专节 / 白银→economy 表） ---- */
+    console.log("pages/fall.html:");
+    {
+      const { ctx, page } = await newPage({ width: 1280, height: 900 });
+      await page.goto(BASE + "/pages/fall.html", { waitUntil: "load" });
+      ok("「党争倾轧」卡互链 politics.html#dangzheng", (await page.locator('a[href="politics.html#dangzheng"]').count()) === 1);
+      ok("「白银危机」卡互链 economy.html#baiyin", (await page.locator('a[href="economy.html#baiyin"]').count()) === 1);
+      await shot(page, "ming-d-fall.png");
       await ctx.close();
     }
 

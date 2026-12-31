@@ -67,3 +67,7 @@ python3 tools/build.py politics.html   # 或仅重建指定页
 ```
 
 片段只含正文内容，导航/页头/页脚由 `build.py` 模板统一注入，保证全站一致。
+
+⚠️ **`pages/*.html` 是构建产物**：改页面必须回写 `tools/frag/` 并跑 `build.py`（或至少
+同时手改 frag），直接改 `pages/` 会在下次构建时被覆盖、造成 frag 漂移；提交前可用
+`python3 tools/build.py` 全量重建比对，确认 frag 与 pages 字节一致。
