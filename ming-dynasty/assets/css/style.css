@@ -483,6 +483,7 @@ a:hover { color: var(--accent-deep); }
   color: var(--ink); margin-bottom: 4px;
 }
 .tl-body p { font-size: 14.5px; color: var(--ink-soft); }
+.tl-body .tl-src { display: block; margin-top: 6px; font-size: 12.5px; color: var(--ink-faint); }
 
 /* ---------- 皇帝卡片 ---------- */
 

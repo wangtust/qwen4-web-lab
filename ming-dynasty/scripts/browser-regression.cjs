@@ -20,6 +20,12 @@
       · 第 5 轮重点：fall 党争/白银卡互链（politics#dangzheng / economy#baiyin）、
         emperors 建文帝下落之谜附节（两说并列）、politics 内书堂三说决谳（实录卷次）、
         economy 白银表国内银矿对照行；
+      · 第 6 轮重点：fall 复社收束节 #fushe（建社两说/复社案/抗清/顺治九年取缔＋双向互链）、
+        timeline 土木/一条鞭法/甲申三条目挂《明史》原文（tl-src）、
+        economy 月港行直核《东西洋考·饷税考》（删旧「年均百万两」转引口径）、
+        politics 党争节末反向互链 fall#fushe；
+      · 第 6 轮回归工程：fullPage 基线截图（reduced-motion 模拟，ming-d-*-full.png）；
+        元素特写先偏移出 sticky 导航再截图（elemShot）；
      · 截图按项目惯例存 docs/screenshots/（ming-d-*.png / ming-m-*.png）。
    硬超时保险：任何异常都确保服务与浏览器退出，无残留进程。
    ========================================================================== */
@@ -81,12 +87,12 @@ async function waitForServer(timeoutMs) {
 
   fs.mkdirSync(SHOT_DIR, { recursive: true });
   const server = spawn("python3", ["-m", "http.server", PORT, "--bind", "127.0.0.1"], { cwd: ROOT, stdio: "ignore" });
-  /* 硬超时保险：任何异常都确保服务与浏览器退出 */
+  /* 硬超时保险：任何异常都确保服务与浏览器退出（第 6 轮：fullPage 基线纳入后放宽至 480s） */
   const guard = setTimeout(() => {
     console.error("TIMEOUT: 强制退出");
     try { server.kill("SIGKILL"); } catch (e) {}
     process.exit(2);
-  }, 300000);
+  }, 480000);
 
   let browser = null;
   const errors = [];
@@ -110,6 +116,22 @@ async function waitForServer(timeoutMs) {
     /* 横向溢出：返回最大溢出像素（≤1 视为通过） */
     const overflowPx = (page) => page.evaluate(() => Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth));
     const shot = (page, name) => page.screenshot({ path: path.join(SHOT_DIR, name) });
+    /* 元素特写：先把元素顶边移到 sticky 导航（--nav-h，64px）之下，避免导航遮顶（第 6 轮） */
+    async function elemShot(page, locator, name) {
+      await locator.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(250);
+      try {
+        const box = await locator.boundingBox();
+        if (box) {
+          const navH = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 64);
+          if (box.y < navH + 12) {
+            await page.evaluate(dy => window.scrollBy(0, dy), -(navH + 12 - box.y));
+            await page.waitForTimeout(250);
+          }
+        }
+      } catch (e) { /* 偏移失败不阻塞截图 */ }
+      await locator.screenshot({ path: path.join(SHOT_DIR, name) });
+    }
     const bodyText = (page) => page.locator("body").textContent();
 
     /* ================= 桌面视口 1280×900 ================= */
@@ -184,9 +206,7 @@ async function waitForServer(timeoutMs) {
       const wTxt = await wudang.textContent();
       ok("五党表含 沈一贯/亓诗教/官应震/汤宾尹/顾天峻",
         ["沈一贯", "亓诗教", "官应震", "汤宾尹", "顾天峻"].every(k => wTxt.includes(k)));
-      await wudang.scrollIntoViewIfNeeded();
-      await page.waitForTimeout(300);
-      await wudang.screenshot({ path: path.join(SHOT_DIR, "ming-d-politics-wudang.png") });
+      await elemShot(page, wudang, "ming-d-politics-wudang.png");
       const gechen = page.locator("table.ming").nth(0); /* 其一节的阁臣更替表（官制概览表在其后） */
       ok("阁臣更替表 7 行", (await gechen.locator("tbody tr").count()) === 7,
         "got " + (await gechen.locator("tbody tr").count()));
@@ -195,9 +215,7 @@ async function waitForServer(timeoutMs) {
         ["解缙", "李贤", "严嵩", "张居正", "魏忠贤", "枚卜"].every(k => gTxt.includes(k)));
       ok("桌面政治页无横向溢出", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
       await shot(page, "ming-d-politics.png");
-      await gechen.scrollIntoViewIfNeeded();
-      await page.waitForTimeout(300);
-      await gechen.screenshot({ path: path.join(SHOT_DIR, "ming-d-politics-gechen.png") });
+      await elemShot(page, gechen, "ming-d-politics-gechen.png");
       /* 第 5 轮：党争专节锚点（fall 页互链目标） */
       ok("党争专节锚点 #dangzheng 存在", (await page.locator("#dangzheng").count()) === 1);
       await page.goto(BASE + "/pages/politics.html#dangzheng");
@@ -208,6 +226,8 @@ async function waitForServer(timeoutMs) {
         const r = el.getBoundingClientRect();
         return r.top < window.innerHeight && r.bottom > 0;
       }));
+      /* 第 6 轮：党争节末反向互链（fall 页复社节） */
+      ok("党争专节末互链 fall.html#fushe（复社终章）", (await page.locator('a[href="fall.html#fushe"]').count()) === 1);
       await ctx.close();
     }
 
@@ -253,9 +273,7 @@ async function waitForServer(timeoutMs) {
       ok("建文两说：乾隆元年追谥「恭闵惠皇帝」", eTxt.includes("恭闵惠皇帝"));
       ok("建文卡含「下落两说」锚点链接", (await page.locator('.emperor-card a[href="#jianwen"]').count()) === 1);
       const jw = page.locator("#jianwen");
-      await jw.scrollIntoViewIfNeeded();
-      await page.waitForTimeout(300);
-      await jw.screenshot({ path: path.join(SHOT_DIR, "ming-d-emperors-jianwen.png") });
+      await elemShot(page, jw, "ming-d-emperors-jianwen.png");
       const visCount = () => page.evaluate(() =>
         Array.from(document.querySelectorAll(".emperor-card")).filter(el => el.style.display !== "none").length);
       for (const [f, n, label] of [["founding", 2, "开基·洪武建文"], ["heyday", 3, "鼎盛·永宣"],
@@ -322,7 +340,11 @@ async function waitForServer(timeoutMs) {
       /* 第 5 轮：国内银矿对照行（梁方仲/全汉昇/《天工开物》/王士性） */
       ok("国内银矿对照行：《天工开物》「不敌云南之半」+ 王士性《方舆崖略》",
         tTxt.includes("国内银矿") && tTxt.includes("不敌云南之半") && tTxt.includes("方舆崖略"));
+      /* 第 6 轮：月港行直核《东西洋考》卷七《饷税考》（任务 3，下调旧转引口径） */
+      ok("月港行：《东西洋考》卷七《饷税考》原始出处＋饷税递增资数（隆庆六年初征～万历四十三年减额）",
+        tTxt.includes("东西洋考") && tTxt.includes("饷税考") && tTxt.includes("隆庆六年") && tTxt.includes("二万三千四百两"));
       const txt = await bodyText(page);
+      ok("旧「月港年均百万两」转引口径已删（径正：查无一手出处）", !txt.includes("百万两"));
       ok("注含太仓粟/冏寺金互证与《明史·纪事本末》出处、冏寺即太仆寺",
         txt.includes("太仓粟可支十年") && txt.includes("明史·纪事本末") && txt.includes("冏寺即太仆寺"));
       ok("注含 history/fall 互链", (await page.locator('a[href="history.html"]').count()) >= 1 &&
@@ -331,9 +353,7 @@ async function waitForServer(timeoutMs) {
       ok("白银节锚点 #baiyin 存在（fall 页互链目标）", (await page.locator("#baiyin").count()) === 1);
       ok("桌面经济页无横向溢出", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
       await shot(page, "ming-d-economy.png");
-      await tbl.scrollIntoViewIfNeeded();
-      await page.waitForTimeout(300);
-      await tbl.screenshot({ path: path.join(SHOT_DIR, "ming-d-economy-table.png") });
+      await elemShot(page, tbl, "ming-d-economy-table.png");
       await ctx.close();
     }
 
@@ -346,14 +366,52 @@ async function waitForServer(timeoutMs) {
       await ctx.close();
     }
 
-    /* ---- 衰亡与余晖页：第 5 轮互链（党争→politics 专节 / 白银→economy 表） ---- */
+    /* ---- 衰亡与余晖页：第 6 轮复社收束节＋第 5 轮互链 ---- */
     console.log("pages/fall.html:");
     {
       const { ctx, page } = await newPage({ width: 1280, height: 900 });
       await page.goto(BASE + "/pages/fall.html", { waitUntil: "load" });
-      ok("「党争倾轧」卡互链 politics.html#dangzheng", (await page.locator('a[href="politics.html#dangzheng"]').count()) === 1);
+      ok("党争互链 politics.html#dangzheng 共 2 处（党争倾轧卡＋复社节）",
+        (await page.locator('a[href="politics.html#dangzheng"]').count()) === 2,
+        "got " + (await page.locator('a[href="politics.html#dangzheng"]').count()));
       ok("「白银危机」卡互链 economy.html#baiyin", (await page.locator('a[href="economy.html#baiyin"]').count()) === 1);
+      const fTxt = await bodyText(page);
+      ok("复社收束节 #fushe 存在", (await page.locator("#fushe").count()) === 1);
+      ok("复社建社两说：《明史》崇祯元年系年＋崇祯二年尹山大会（熊开元支持）",
+        fTxt.includes("崇祯元年以选贡生入都") && fTxt.includes("尹山大会") && fTxt.includes("熊开元"));
+      ok("复社名义与规模：「吾以嗣东林也」/两千余人/从之者几万余人",
+        fTxt.includes("吾以嗣东林也") && fTxt.includes("两千余人") && fTxt.includes("从之者几万余人"));
+      ok("复社案：陆文声疏「倡复社，乱在下」＋「迁延久之」＋溥卒后「事犹未竟」",
+        fTxt.includes("陆文声") && fTxt.includes("倡复社，乱在下") && fTxt.includes("迁延久之") && fTxt.includes("事犹未竟"));
+      ok("抗清骨干：陈子龙/夏允彝/顾炎武/吴应箕＋「将以见先朝于地下」",
+        ["陈子龙", "夏允彝", "顾炎武", "吴应箕"].every(k => fTxt.includes(k)) && fTxt.includes("将以见先朝于地下"));
+      ok("顺治九年取缔（卧碑令原文）＋顺治十七年再申禁",
+        fTxt.includes("顺治九年（1652）") && fTxt.includes("生员不许纠党多人") && fTxt.includes("顺治十七年") && fTxt.includes("著严行禁止"));
+      ok("复社节首段互链 politics 专节", (await page.locator('#fushe a[href="politics.html#dangzheng"]').count()) === 1);
       await shot(page, "ming-d-fall.png");
+      await page.goto(BASE + "/pages/fall.html#fushe");
+      await page.waitForTimeout(500);
+      ok("锚点跳转 #fushe 落入视口", await page.evaluate(() => {
+        const el = document.getElementById("fushe");
+        if (!el) return false;
+        const r = el.getBoundingClientRect();
+        return r.top < window.innerHeight && r.bottom > 0;
+      }));
+      const fus = page.locator("#fushe");
+      await elemShot(page, fus, "ming-d-fall-fushe.png");
+      await ctx.close();
+    }
+
+    /* ---- 大事年表页：第 6 轮条目挂《明史》原文 ---- */
+    console.log("pages/timeline.html:");
+    {
+      const { ctx, page } = await newPage({ width: 1280, height: 900 });
+      await page.goto(BASE + "/pages/timeline.html", { waitUntil: "load" });
+      const tTxt = await bodyText(page);
+      ok("土木之变条目挂《明史·于谦传》「京师，天下根本」", tTxt.includes("明史·于谦传") && tTxt.includes("京师，天下根本"));
+      ok("一条鞭法条目挂《明史·食货志》「嘉靖间数行数止」", tTxt.includes("明史·食货志") && tTxt.includes("嘉靖间数行数止"));
+      ok("甲申国变条目挂《明史·庄烈帝本纪》「帝崩于万岁山」", tTxt.includes("明史·庄烈帝本纪") && tTxt.includes("帝崩于万岁山"));
+      ok("桌面年表页无横向溢出", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
       await ctx.close();
     }
 
@@ -404,6 +462,41 @@ async function waitForServer(timeoutMs) {
       for (const u of SWEEP) {
         await page.goto(BASE + "/" + u, { waitUntil: "load" });
         ok("移动端无横向溢出 " + u, (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
+      }
+      await ctx.close();
+    }
+
+    /* ================= 第 6 轮回归工程：fullPage 基线截图 =================
+       reduced-motion 模拟：.reveal 元素免 IntersectionObserver 即全可见，
+       截图确定性强，可作后续轮次像素对比基线（ming-d-*-full.png）。 */
+    console.log("fullPage 基线（桌面 1280 宽，reduced-motion）：");
+    {
+      const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" });
+      const page = await ctx.newPage();
+      page.setDefaultNavigationTimeout(30000);
+      const FULL = [
+        ["../index.html", "ming-d-home-full.png"],
+        ["pages/history.html", "ming-d-history-full.png"],
+        ["pages/emperors.html", "ming-d-emperors-full.png"],
+        ["pages/timeline.html", "ming-d-timeline-full.png"],
+        ["pages/fall.html", "ming-d-fall-full.png"],
+        ["pages/politics.html", "ming-d-politics-full.png"],
+        ["pages/military.html", "ming-d-military-full.png"],
+        ["pages/economy.html", "ming-d-economy-full.png"],
+        ["pages/culture.html", "ming-d-culture-full.png"],
+        ["pages/science.html", "ming-d-science-full.png"],
+        ["pages/architecture.html", "ming-d-architecture-full.png"],
+        ["pages/society.html", "ming-d-society-full.png"],
+        ["pages/diplomacy.html", "ming-d-diplomacy-full.png"],
+        ["pages/world.html", "ming-d-world-full.png"]
+      ];
+      for (const [u, name] of FULL) {
+        await page.goto(BASE + "/" + u, { waitUntil: "load" });
+        await page.waitForTimeout(350);
+        const h = await page.evaluate(() => document.documentElement.scrollHeight);
+        await page.screenshot({ path: path.join(SHOT_DIR, name), fullPage: true });
+        ok("fullPage 截图 " + name + "（页高 " + h + "px）",
+          fs.existsSync(path.join(SHOT_DIR, name)) && h > 900);
       }
       await ctx.close();
     }
