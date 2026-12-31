@@ -223,12 +223,16 @@
   </div>
   <p class="tnote">注：以上为不同代际产品的官方规格，纵向并列仅说明"同类单元的角色"，不构成性能对比。</p>
 
-  <h3>代际演进速览（2023–2026，官方口径）</h3>
-  <p>本页正文以 Hopper/CDNA 3 为讲解基准；Hopper 的内存升级款与其后已发布/上市的代际要点如下（完整时间线见<a href="timeline.html">近期进展时间线</a>）：</p>
+  <h3>代际演进速览（2022–2026，官方口径）</h3>
+  <p>本页正文以 Hopper/CDNA 3 为讲解基准；下表自 H100 本尊（2022 回溯，第 4 轮补充）起，至 Hopper 的内存升级款与其后已发布/上市的代际要点（完整时间线见<a href="timeline.html">近期进展时间线</a>）：</p>
   <div class="table-wrap">
     <table class="spec">
       <thead><tr><th>代际</th><th>官方关键口径</th></tr></thead>
       <tbody>
+        <tr>
+          <th>Hopper H100<br><span class="mono" style="font-size:11px;color:var(--faint)">2022-03-22 发布（GTC）· 官方口径 2022 Q3 起上市</span></th>
+          <td>首个 Hopper GPU、本页讲解基准：<span class="num">800 亿</span>晶体管（TSMC 4N）；首个支持 PCIe Gen5、首个用 HBM3（发布口径 <span class="num">3 TB/s</span>；SXM5 规格 3.35 TB/s 见[1]）；Transformer Engine 最高 6× 上一代（发布新闻稿口径；产品页另载训练口径最高 4×，见[6]）；2 代 MIG 最多 7 个隔离实例；首个机密计算加速器；4 代 NVLink + NVLink Switch 可扩展至 <span class="num">256</span> 卡（带宽 9× 上一代 HDR InfiniBand 互连）；DPX 指令最高 40× CPU / 7× 上一代 GPU；DGX H100 = 8×H100 @ 32 PFLOPS（FP8）<sup><a class="src" href="#ref-15">[15]</a></sup></td>
+        </tr>
         <tr>
           <th>H200（Hopper 内存升级款）<br><span class="mono" style="font-size:11px;color:var(--faint)">2023-11 公布 · 2024 Q2 起供货</span></th>
           <td>与 H100 SXM 同为 GH100 die，计算口径一致（官方规格表 FP8 3,958 TFLOPS 为稀疏口径、FP64 34 TFLOPS），升级仅在内存：<span class="num">141 GB</span> HBM3e @ <span class="num">4.8 TB/s</span>（H100 SXM 为 80 GB HBM3 @3.35 TB/s）；HGX H200 与 HGX H100 硬件/软件兼容<sup><a class="src" href="#ref-12">[12]</a></sup></td>
@@ -439,8 +443,9 @@
       <li id="ref-12">NVIDIA, H200 官方资料（2023-11-13 SC23 公布，官方口径"自 2024 年第二季度起由系统厂商与云服务商供货"；产品页规格表：141 GB HBM3e @4.8 TB/s、FP64 34 TFLOPS、HGX H200 与 HGX H100 兼容）：<a href="https://nvidianews.nvidia.com/news/nvidia-supercharges-hopper-the-worlds-leading-ai-computing-platform" target="_blank" rel="noopener">nvidianews.nvidia.com（H200 公布新闻稿）</a>；<a href="https://www.nvidia.com/en-us/data-center/h200/" target="_blank" rel="noopener">nvidia.com/en-us/data-center/h200（产品页）</a>。</li>
       <li id="ref-13">Google, TPU 互连资料（ICI/OCS 与 Pod 规模）：Jouppi et al., <i>TPU v4: An Optically Reconfigurable Supercomputer for Machine Learning with Hardware Support for Embeddings</i>, ISCA 2023：<a href="https://arxiv.org/abs/2304.01433" target="_blank" rel="noopener">arxiv.org/abs/2304.01433</a>；Ironwood（TPU7x）ICI 1.2 TB/s 与 Pod 9,216 芯片：<a href="https://docs.cloud.google.com/tpu/docs/tpu7x" target="_blank" rel="noopener">docs.cloud.google.com/tpu/docs/tpu7x</a>、<a href="https://blog.google/innovation-and-ai/infrastructure-and-cloud/google-cloud/ironwood-tpu-age-of-inference/" target="_blank" rel="noopener">blog.google（Ironwood 公布）</a>。</li>
       <li id="ref-14">华为, 全联接大会 2025（HC2025）徐直军主题演讲全文（昇腾 950 系列互联 2 TB/s、灵衢 UnifiedBus 协议与 UB 2.0 开放、Atlas 950 超节点最大 8,192 卡）：<a href="https://www.huawei.com/cn/news/2025/9/hc-xu-keynote-speech" target="_blank" rel="noopener">huawei.com/cn/news/2025/9/hc-xu-keynote-speech</a>。</li>
+      <li id="ref-15">NVIDIA, <i>NVIDIA Announces Hopper Architecture, the Next Generation of Accelerated Computing</i> 新闻稿（2022-03-22，GTC；H100：800 亿晶体管 / TSMC 4N、首个 PCIe Gen5 与 HBM3 / 发布口径 3 TB/s、Transformer Engine 最高 6× 上一代、2 代 MIG 最多 7 隔离实例、首个机密计算加速器、4 代 NVLink 可扩 256 卡 / 9× 上一代 HDR InfiniBand、DPX 最高 40× CPU、DGX H100 8×H100 @ 32 PFLOPS FP8、"2022 年第三季度起上市"）——第 4 轮补充（访问日期 2026-12-31，代际速览 2022 回溯行），与 <a href="references.html">参考资料</a> G10 第一则为同一来源：<a href="https://nvidianews.nvidia.com/news/nvidia-announces-hopper-architecture-the-next-generation-of-accelerated-computing" target="_blank" rel="noopener">nvidianews.nvidia.com（H100 发布新闻稿）</a>。</li>
     </ol>
-    <p style="margin:10px 0 0">PCIe 理论带宽（Gen5 ×16 单向 ~64 GB/s）为行业标准公算值；"脊点"为例行推导，非厂商标称。MI300X 的 CU 数等更细颗粒度参数请以白皮书原文为准，本站未列出的即未核实。来源 [9]–[11] 为第 1 轮补充（访问日期 2026-12-29）；[12]–[14] 为第 2 轮补充（访问日期 2026-12-30）；其余条目访问日期 2026-12-24。</p>
+    <p style="margin:10px 0 0">PCIe 理论带宽（Gen5 ×16 单向 ~64 GB/s）为行业标准公算值；"脊点"为例行推导，非厂商标称。MI300X 的 CU 数等更细颗粒度参数请以白皮书原文为准，本站未列出的即未核实。来源 [9]–[11] 为第 1 轮补充（访问日期 2026-12-29）；[12]–[14] 为第 2 轮补充（访问日期 2026-12-30）；[15] 为第 4 轮补充（访问日期 2026-12-31）；其余条目访问日期 2026-12-24。</p>
   </div>
 </section>
 

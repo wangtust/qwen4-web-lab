@@ -25,6 +25,10 @@
 #     - ir.supermicro.com    （Supermicro IR 公告）
 #     - medium.com           （Intel Tech 等企业自媒体）
 #     - thepaper.cn          （澎湃新闻）
+#   第 4 轮新增（2026-12-31 体检）：
+#     - blogs.oracle.com     （Oracle 官方博客反爬 403；页面存在性由 NVIDIA
+#       官方新闻稿与第三方报道（DatacenterDynamics 等）印证，同属"反自动化、
+#       页面本身有效"一族）
 #
 # ⚠️ mirrors.hygon.com 特别标注：2026-12-30 体检无法连通（000，根域亦不通）且
 #   Wayback 无存档，可能限区域或已停服 → 记 WARN 并提示：如海光未来公布官方 DTK
@@ -36,7 +40,7 @@ TIMEOUT_HEAD=20
 TIMEOUT_GET=25
 
 # 403 反爬白名单（与文件头注释同步维护）
-ANTI403_RE='(intel\.com|investor\.nvidia\.com|ir\.supermicro\.com|medium\.com|thepaper\.cn)'
+ANTI403_RE='(intel\.com|investor\.nvidia\.com|ir\.supermicro\.com|medium\.com|thepaper\.cn|blogs\.oracle\.com)'
 # 已知不可达、维持标注的域名
 KNOWN_DOWN_RE='mirrors\.hygon\.com'
 # 浏览器 UA（amd.com 等站点对脚本 UA 在连接层拒绝；见文件头 UA 说明）
@@ -45,8 +49,25 @@ UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Ge
 if [ "$#" -gt 0 ]; then
   URLS="$*"
 else
-  URLS="$(grep -rhoE 'https?://[^"<>[:space:])\]]+' \
-    "$ROOT/index.html" "$ROOT/pages" "$ROOT/docs/research-notes.md" 2>/dev/null | sort -u)"
+  # ⚠️ 径正（第 4 轮，2026-12-31）：原模式 'https?://[^"<>[:space:])\]]+' 有缺陷——
+  #   POSIX 字符类内反斜杠不转义，首个 ] 即闭合类，第二个 ] 成为类外必配字面量，
+  #   导致全量模式提取 0 条 URL 并误报"未发现外部 URL"（exit 0 假成功）；
+  #   r3 白名单自验走"指定 URL"模式未触及。现模式将 ] 置于类首作字面量，
+  #   排除 空白/引号/尖括号/)/] ，经 echo 样例与站内实跑双重验证。
+  # ⚠️ 第 4 轮提取净化（全量体检发现的三类假阳性）：
+  #   ① sed 截断：URL 后紧跟中文/全角标点时（如 "…PDF（巨潮资讯网，2026-12-15）。"），
+  #      在首个非可打印 ASCII 字符处截断至行尾（URL 本体必为纯 ASCII；干净 URL
+  #      复测 200，污染形态 404）。注：字符类内勿用 \] 转义（POSIX 类内反斜杠
+  #      不转义，] 会提前闭合类致 sed 空转——本轮实测踩坑后改用此法）；
+  #   ② 跳过 w3.org/2000/svg —— SVG 命名空间标识符（JS createElementNS 字符串），非文档；
+  #   ③ 跳过 fonts.googleapis/gstatic.com 裸根 —— <link rel="preconnect"> 源站根无页面
+  #      （404 属预期），其 css2 样式表 URL 仍正常受检。
+  URLS="$(grep -rhoE 'https?://[^][:space:]"<>)]+' \
+    "$ROOT/index.html" "$ROOT/pages" "$ROOT/docs/research-notes.md" 2>/dev/null \
+    | sed 's/[^ -~].*$//' \
+    | grep -v 'w3\.org/2000/svg' \
+    | grep -vE '^https://fonts\.(googleapis|gstatic)\.com/?$' \
+    | sort -u)"
 fi
 if [ -z "$URLS" ]; then echo "未发现外部 URL"; exit 0; fi
 
@@ -67,6 +88,16 @@ check_one() {
         echo "ANTI-403  403  $url  （反爬白名单：页面存在，浏览器可访问）"
       else
         echo "FAIL     403  $url  （非白名单 403，需人工甄别）"
+      fi ;;
+    000)
+      # 第 4 轮：白名单域名的连接层拒绝（intel.com 实测 403/000 间歇，连域名根
+      # 亦复现，属反自动化限流一族）记 ANTI-403 而非 FAIL；其余域名维持人工甄别。
+      if echo "$url" | grep -qE "$ANTI403_RE"; then
+        echo "ANTI-403  000  $url  （白名单域名连接层反自动化：403/000 间歇，页面存在性前轮已证实）"
+      elif echo "$url" | grep -qE "$KNOWN_DOWN_RE"; then
+        echo "WARN     000  $url  （已知不可达，维持 ⚠️ 标注；官方渠道公布后替换）"
+      else
+        echo "FAIL     000  $url  （连接失败，需人工甄别）"
       fi ;;
     *)
       if echo "$url" | grep -qE "$KNOWN_DOWN_RE"; then

@@ -336,6 +336,13 @@
           <td>Google Cloud TPU 系统架构文档；arXiv:2304.01433</td>
         </tr>
         <tr>
+          <th>Google Cloud TPU v5p<br><span class="mono" style="font-size:11px;color:var(--faint)">2023-12 公布 · GA 2024-04</span></th>
+          <td>较 v4：峰值 FLOPS <span class="num">2×+</span> · 大模型训练 <span class="num">2.8×</span>（GPT-3 175B、Google 内部数据口径）· 第二代 SparseCore：嵌入密集型模型训练 <span class="num">1.9×</span></td>
+          <td>HBM 为 v4 的 <span class="num">3×</span>（官方博客口径）；单芯片绝对容量 <span class="num">95 GiB</span> @ 2,765 GBps（官方 Understand TPUs 文档口径，参考资料 T6 已登记）</td>
+          <td>单 Pod <span class="num">8,960</span> 芯片 · 3D torus · ICI <span class="num">4,800 Gbps</span>/芯片 · Pod 可用 FLOPs 总规模较 v4 <span class="num">4×</span> 可扩展</td>
+          <td>Google Cloud 官方博客：v5p 与 AI Hypercomputer 公布（2023-12，专博显示日期 12-07）· v5p GA（2024-04）· 官方 Understand TPUs 文档（单芯片规格表）</td>
+        </tr>
+        <tr>
           <th>Google TPU7x（Ironwood）<br><span class="mono" style="font-size:11px;color:var(--faint)">第 7 代 · GA 2025-11</span></th>
           <td>BF16 <span class="num">2,307</span> / FP8 <span class="num">4,614 TFLOPS</span>（每芯片）· 2 TensorCore + 4 SparseCore（双芯粒，各 1 TC + 2 SC + 96 GiB）</td>
           <td><span class="num">192 GiB</span> HBM3e（8 栈）· <span class="num">7.37 TB/s</span></td>
@@ -385,7 +392,7 @@
       </tbody>
     </table>
   </div>
-  <p class="tnote">访问日期 2026-12-24；B300/Rubin/MI350X/TPU7x/Trainium3/BF4 各行为本轮补充（访问日期 2026-12-29）。完整链接见各专题页"来源与代际说明"及 <a href="references.html">参考资料</a> 页。Trainium3 为云端自研 AI 芯片（不属五类芯片之列），列入以便建立"云厂商自研硅"的参照系。</p>
+  <p class="tnote">访问日期 2026-12-24；B300/Rubin/MI350X/TPU7x/Trainium3/BF4 各行为本轮补充（访问日期 2026-12-29）；TPU v5p 行为第 4 轮补充（访问日期 2026-12-31，来源 T9/T6 复核）。完整链接见各专题页"来源与代际说明"及 <a href="references.html">参考资料</a> 页。Trainium3 为云端自研 AI 芯片（不属五类芯片之列），列入以便建立"云厂商自研硅"的参照系。</p>
 </section>
 
 <!-- ============ 4 Roofline ============ -->

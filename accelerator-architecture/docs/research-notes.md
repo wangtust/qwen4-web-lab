@@ -173,6 +173,54 @@
 - `scripts/browser-regression.cjs`：浏览器级回归（playwright-core + chromium headless shell），桌面 1280×900 + 移动 390×844 双视口遍历 11 页；断言控制台 0 错误、无横向溢出（桌面 scrollWidth + 移动"不可横向滚动"与元素级越界双断言）、Roofline 预设/脊点出界注记、时间线筛选与空态、互连口径浮层、内部锚点无断链；截图存 `docs/screenshots/`。结果登记于第 3 轮优化报告（/tmp/opencode/lab-optimizer/reports/accelerator-architecture-round3.md）。
 - `scripts/linkcheck.sh`：外链可达性批检脚本，**403 反爬白名单固化**（intel.com / investor.nvidia.com / ir.supermicro.com / medium.com / thepaper.cn——2026-12-30 经 websearch 独立证实页面存在，非浏览器 UA 返回 403 属反爬而非失效）；mirrors.hygon.com 维持 ⚠️ 无法连通标注（Wayback 无存档）。
 
+## 10. 第 4 轮补充调研与回访（2026-12-31）
+
+### 10.1 gpu.html 代际速览"2022 回溯"行（H100 单独成条）
+
+来源：NVIDIA 新闻稿 2022-03-22（GTC，references G10 第一则，本轮全文核读，200）。收录事实（均官方一手）：
+
+- 800 亿晶体管、TSMC 4N 工艺；首个 Hopper GPU；"2022 年第三季度起上市"（原文 "available starting in the third quarter"）。
+- 首个支持 PCIe Gen5、首个使用 HBM3；**发布口径**显存带宽 3 TB/s（原文 "enabling 3TB/s of memory bandwidth"）。
+- Transformer Engine：Transformer 网络最高 6× 上一代（"as much as 6x versus the previous generation without losing accuracy"，发布新闻稿口径）。
+- 2 代 MIG：最多 7 个完全隔离实例；首个机密计算加速器；DPX 指令最高 40× CPU / 7× 上一代 GPU。
+- 4 代 NVLink + NVLink Switch：scale-up 可扩展至 256 卡（"9x higher bandwidth versus the previous generation using NVIDIA HDR Quantum InfiniBand"）。
+- DGX H100：8×H100 @ 32 PFLOPS（FP8 口径）；NVLink 900 GB/s（1.5× 上一代）。
+
+**口径并列留档（勿混用）**：① 显存带宽——发布新闻稿 3 TB/s（2022-03，未分形态）vs 架构博客 H100 SXM5 3.35 TB/s（gpu.html 正文沿用，ref-1）；② Transformer Engine——发布新闻稿"网络最高 6×"（2022-03）vs 产品页"训练最高 4×"（ref-6，本站正文沿用）——两者均为官方但文档与时点不同，速览行内已双口径并列标注。
+
+### 10.2 compare.html 规格速查表 TPU v5p 行 + T9 日期口径径正
+
+- v5p 行事实全部出自 T9 官方博客（本轮全文复核）：单 Pod 8,960 芯片、ICI 4,800 Gbps/芯片、3D torus、较 v4 FLOPS 2×+/HBM 3×、大模型训练 2.8×（GPT-3 175B、Google 内部数据、seq-len=2048）、第二代 SparseCore 嵌入密集 1.9×、Pod 可用 FLOPs 总规模较 v4 4× 可扩展。
+- 单芯片绝对容量补充官方文档口径（本轮实抓 docs.cloud.google.com/docs/compute-area/tpus 核对无误）：v5p 95 GiB @ 2,765 GBps、BF16/FP8 各 459 TFLOPs、2 TensorCore + 4 SparseCore、ICI 1,200 GBps/芯片（文档口径与博客 4,800 Gbps 属不同表述，行内分别标注出处，不互相换算）。
+- **径正（r3 记录）**：r3 将 v5p 专博记为"2023-12-06"。本轮核读：专博页面显示日期为 **December 7, 2023**；而 Gemini 1.0 公布博客（blog.google，显示 Dec 06, 2023）原文明载 "Today, we're announcing… Cloud TPU v5p"——即官宣日 12-06、专博显示日 12-07，两处官方来源相差一日。处理：时间线条目日期保持 12-06（公布日），正文新增"日期口径（第 4 轮核注）"段双口径并列；references T9 增补 Gemini 博客链接并标注径正。r3 报告③表格中"2023-12-06 TPU v5p+AI Hypercomputer 公布"之日期出处以此为准修正。
+
+### 10.3 Vera Rubin 云侧 GA（回访窗口③兑现：OCI 官方节点出现）
+
+- **OCI**：NVIDIA 新闻稿 2026-10-27（本轮全文核读，200）——Vera Rubin NVL72 与 Vera CPU 在 OCI 正式可用（GA）；OCI 计划扩展至多吉瓦级超集群；计划引入 HGX Rubin NVL8（8×Rubin、x86：2×64 核 Intel Xeon 6、4 TB DDR5、6.4 Tbps RDMA）；OCI Supercluster = NVL72 + Oracle Acceleron + Spectrum-X（Spectrum-6/BlueField-4）；OpenAI 为 Vera CPU 早期使用方。Oracle 官方博客同题公告（blogs.oracle.com，脚本直访 403 反爬，已固化白名单；内容以 NVIDIA 新闻稿 + DatacenterDynamics 等第三方印证）。
+- **AWS**：官方 What's New 2026-12-01（本轮全文核读，200）——EC2 P7-VeraRubin UltraServer（72×Rubin 单 NVLink 域；较 P6e-GB300 算力 2.3×/显存带宽 2.4×；EFAv5 最高 115.2 Tbps/机）与 P7-Rubin（8×Rubin；较 P6-B300 算力 2.6×/显存带宽 2×）GA；经 EC2 Capacity Blocks for ML；区域美东（北弗吉尼亚）/美西（俄勒冈）。
+- 时间线新增节点"2026-10/12 Vera Rubin 云侧 GA"（✅ 双方官方公告）。r2/r3 待办的"HPE/Lenovo/OCI 官方节点"中 **OCI 已兑现**；HPE/Lenovo 本轮未见官方出货节点，继续登记待办。
+- 未采信：Benzinga 汇编稿"racks running at … Google Cloud, Microsoft Azure"（非 NVIDIA 官方文档，转述汇编性质，不入）。
+
+### 10.4 深算四号：2026-12-24 投资者互动平台回复（回访窗口②：仍未量产，口径更新）
+
+- 公司投资者互动平台回复（2026-12-24，多家财经媒体逐字转述：格隆汇·新浪/凤凰/东方财富财富号/富途，文本一致；交易所平台原页未能本机直接抓取）："目前处于客户验证与**量产准备**阶段"（公告 2026-051 口径为"客户送样及生态适配阶段"）；**首次确认具体规格**：288 GB 大容量显存、7.2 TB/s 显存带宽；原生支持 FP16、FP8 并新增 MXFP4、NVFP4；配套 HySwitch 2.0。
+- 分级处理：dcu.html 信息分级 ✅ 栏新增回复口径（标注"媒体逐字转述"）；⬜ 栏维持——计算单元组织/频率/制程、片上缓存层次、**显存类型**（回复未指明；个别媒体称 HBM3e，不采信）、峰值算力与实测数据仍留白。
+- 结论：量产仍未开始（"量产准备阶段"≠量产），上市时间仍无官方披露。回访窗口延续（2027 Q1–Q2）。
+
+### 10.5 昇腾 950DT 首批交付（回访窗口①：媒体转述节点，官方一手仍缺）
+
+- 2026-12-08"昇腾 950DT 完成首批交付并上线运行、大湾区五联智算中心全国首批实际交付上线"——每经网/环球网（新浪转载）/东方财富三家独立报道，事实内核一致；上架机型 Atlas 650E 双机版为媒体口径。
+- **未见华为官方一手文档**；时间线新增 🔶 节点并明示"首批交付上线 ≠ 规模供货兑现"（11/12 条目的规模供货窗口"2026 底–2027 初"维持开放，2026-12-31 再回访仍无官方公告）。
+- 未采信：36kr"12 月订购排期至 2027 年 9 月后"（单一来源，仅背景理解，不入正文）；华尔街见闻"950DT 主要用于推理、950PR 主要用于训练"（与官方命名口径相反，疑为笔误，不采信）。
+- 待办：华为官方公告（如有）出现后升级该节点或修订；2027 Q1–Q2 回访规模供货兑现情况。
+
+### 10.6 工程留档（第 4 轮）
+
+- **linkcheck.sh 全量模式缺陷径正**：原 URL 提取正则 `[^"<>[:space:])\]]+` 中 `\]` 在 POSIX 字符类内不转义——首个 `]` 闭合类、第二个 `]` 成为类外必配字面量，全量模式提取 0 条 URL 并误报"未发现外部 URL"（exit 0 假成功）。r3 白名单自验走"指定 URL"模式未触及此缺陷。修复：`]` 置类首；另修三类提取假阳性（URL 后紧跟中文/全角标点→sed 截断；w3.org/2000/svg 命名空间 URI 跳过；fonts 预连接裸根跳过）；白名单域名连接层 000（intel.com 实测 403/000 间歇，含域名根）记 ANTI-403 而非 FAIL。
+- blogs.oracle.com 固化进 403 反爬白名单（页面存在性由 NVIDIA 新闻稿与第三方报道印证）。
+- browser-regression.cjs：104→**108 断言**（+H100 回溯行、+TPU v5p 行、+时间线第 4 轮节点、+DCU 回复口径）；时间线条目 28→30；头注释"10 枚过滤按钮"笔误径正为 9 枚（与断言及 r3 报告一致）。
+- 回归终态：108 passed / 0 failed / 0 控制台错误；8191 端口用后释放确认。Lighthouse 本机无环境，从缺（登记）。
+
 ## 版权与署名原则
 
 - 站内所有示意图均为原创绘制（SVG/Canvas），不复制厂商架构图。

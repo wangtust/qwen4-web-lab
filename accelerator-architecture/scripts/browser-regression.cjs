@@ -20,11 +20,15 @@
        MI350X MXFP4（9200/8）两档 FP4 预设生效、低 AI 下判带宽受限、
        高 AI（2.5 档）下 H100 FP16 判算力受限；canvas 实际绘制非空；
        widget-note 含 FP4 脊点出界注记（≈1,875 / 1,150 ops/byte）；
-     · timeline.html：10 枚过滤按钮、28 条目（含 2023 基线段 5 条）、
+     · timeline.html：9 枚过滤按钮、30 条目（含 2023 基线段 5 条、第 4 轮
+       新增 2 条：Vera Rubin 云侧 GA、昇腾 950DT 首批交付🔶）、
        NVIDIA 过滤可见性与 data-cat 一致、空态元素默认隐藏、
        零结果时显示/复原时隐藏（以 DOM 改写模拟零结果分支）；
      · gpu.html：互连谱系表 #ic-table 4 行 × 4 枚「ⓘ 口径」浮层按钮，
        悬停/点按显示口径说明、Esc 关闭；H200 代际行在位；
+       H100 2022 回溯行在位（第 4 轮新增）；
+     · compare.html：规格速查表 TPU v5p 行在位（第 4 轮新增）；
+     · dcu.html：深算四号投资者互动平台回复口径在位（第 4 轮新增）；
      · index.html：组件统计口径「7 个」（第 3 轮起，含互连口径浮层）；
      · 移动端抽屉导航开合（nav-open + aria-expanded）；
      · 截图按惯例存 docs/screenshots/（desktop- 与 mobile- 前缀）。
@@ -203,6 +207,8 @@ async function waitForServer(timeoutMs) {
     /* ---------- 桌面：Roofline 交互组件（含 r2 新增 FP4 预设） ---------- */
     console.log("compare.html Roofline 组件:");
     await dpage.goto(BASE + "/pages/compare.html", { waitUntil: "networkidle" });
+    ok("规格速查表 TPU v5p 行在位（第 4 轮新增）",
+      await bodyHas(dpage, "8,960", "4,800 Gbps", "95 GiB"));
     const presetBtns = await dpage.locator("#roof-presets button").count();
     ok("预设按钮 7 枚（4 基础 + B300/MI350X FP4 + 自定义）", presetBtns === 7, "got " + presetBtns);
     const noteTxt = await dpage.locator("#roofline-widget .widget-note").textContent();
@@ -243,9 +249,11 @@ async function waitForServer(timeoutMs) {
     const tlBtns = await dpage.locator(".tl-filters .cmp-filter").count();
     ok("过滤按钮 9 枚（全部 + 8 厂商）", tlBtns === 9, "got " + tlBtns);
     const tlAll = await dpage.locator(".tl-item").count();
-    ok("条目 28 条（23 原有 + 5 基线段）", tlAll === 28, "got " + tlAll);
+    ok("条目 30 条（23 原有 + 5 基线段 + 2 第 4 轮新增）", tlAll === 30, "got " + tlAll);
     ok("2023 基线段内容在位（Hopper/v5e/H200/v5p/MI300X）",
       await bodyHas(dpage, "Hopper/H100 出货扩大", "Cloud TPU v5e", "H200 公布", "Cloud TPU v5p", "MI300X 发布"));
+    ok("第 4 轮新增节点在位（Vera Rubin 云侧 GA、950DT 首批交付）",
+      await bodyHas(dpage, "Vera Rubin 云侧 GA", "首批交付并上线"));
     ok("空态元素默认隐藏",
       await dpage.evaluate(() => {
         const el = document.getElementById("tl-empty");
@@ -271,7 +279,7 @@ async function waitForServer(timeoutMs) {
       await dpage.evaluate(() => getComputedStyle(document.getElementById("tl-empty")).display !== "none"));
     await dpage.locator('.tl-filters .cmp-filter[data-group="all"]').click();
     await dpage.waitForTimeout(150);
-    ok("切回全部：空态隐藏且 28 条全可见",
+    ok("切回全部：空态隐藏且 30 条全可见",
       (await dpage.evaluate(() => getComputedStyle(document.getElementById("tl-empty")).display === "none")) &&
       (await visibleItems(dpage)) === tlAll);
     await dpage.evaluate(() => window.scrollTo(0, 0));
@@ -284,6 +292,8 @@ async function waitForServer(timeoutMs) {
       (await dpage.locator("#ic-table tbody tr[data-caliber]").count()) === 4 &&
       (await dpage.locator("#ic-table .ic-cal").count()) === 4);
     ok("H200 代际行在位（r2 新增）", await bodyHas(dpage, "H200", "141 GB"));
+    ok("H100 2022 回溯行在位（第 4 轮新增）",
+      await bodyHas(dpage, "800 亿", "2022-03-22 发布", "32 PFLOPS"));
     /* 全站 html{scroll-behavior:smooth}：先禁平滑滚动并滚入视口，避免
        hover 时元素仍在动画位移导致 mouseenter 竞态 */
     await dpage.evaluate(() => { document.documentElement.style.scrollBehavior = "auto"; });
@@ -301,6 +311,12 @@ async function waitForServer(timeoutMs) {
     await dpage.keyboard.press("Escape");
     ok("Esc 关闭浮层",
       await dpage.evaluate(() => document.querySelector(".ic-pop").hidden));
+
+    /* ---------- 桌面：dcu 页第 4 轮回复口径在位 ---------- */
+    console.log("dcu.html 第 4 轮回复口径:");
+    await dpage.goto(BASE + "/pages/dcu.html", { waitUntil: "networkidle" });
+    ok("深算四号回复口径在位（288 GB / 7.2 TB/s / 量产准备）",
+      await bodyHas(dpage, "288 GB", "7.2 TB/s", "量产准备"));
     await dctx.close();
 
     /* ---------- 移动视口：11 页遍历 + 菜单开合 ---------- */

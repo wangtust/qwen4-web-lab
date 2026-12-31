@@ -45,8 +45,8 @@ accelerator-architecture/
 │   │   └── roofline.js     # 对比页：Roofline 教学模型（canvas）
 │   └── images/             # 原创 SVG：logo、favicon、五类芯片图标
 ├── scripts/
-│   ├── browser-regression.cjs  # 浏览器级回归（双视口 11 页断言，供后续轮次复跑）
-│   └── linkcheck.sh            # 外链可达性批检（含 403 反爬白名单）
+│   ├── browser-regression.cjs  # 浏览器级回归（双视口 11 页断言，第 4 轮起 108 条，供后续轮次复跑）
+│   └── linkcheck.sh            # 外链可达性批检（含 403 反爬白名单；第 4 轮修复全量模式 URL 提取缺陷）
 ├── docs/
 │   ├── research-notes.md   # 调研笔记：事实 → 来源 → 代际
 │   ├── design.md           # 设计方案：色彩/字体/布局/组件令牌
@@ -75,4 +75,4 @@ python3 -m http.server 8080
 
 ## 来源说明
 
-全部规格数字与事实引自官方一手资料（NVIDIA/AMD/Google/海光/华为/高通/Intel/AWS 的白皮书、数据表、文档、公告与 ISCA 论文），逐条清单见 `pages/references.html` 与 `docs/research-notes.md`，统一访问日期 2026-12-24（2024–2026 进展相关补充来源访问日期 2026-12-29；2026-12-30 做过程度回访与外链可达性批量体检，失效链接已换存档或标注；同日第 3 轮为时间线补充 2023 基线段来源 G10/A8/T8/T9，并将 403 反爬白名单固化进 `scripts/linkcheck.sh`）。无法核实的内部细节（如海光 DCU 微架构参数）一律留白并标注信息分级。商标归属各所有者；本站为教育性科普，非营利。
+全部规格数字与事实引自官方一手资料（NVIDIA/AMD/Google/海光/华为/高通/Intel/AWS 的白皮书、数据表、文档、公告与 ISCA 论文），逐条清单见 `pages/references.html` 与 `docs/research-notes.md`，统一访问日期 2026-12-24（2024–2026 进展相关补充来源访问日期 2026-12-29；2026-12-30 做过程度回访与外链可达性批量体检，失效链接已换存档或标注；同日第 3 轮为时间线补充 2023 基线段来源 G10/A8/T8/T9，并将 403 反爬白名单固化进 `scripts/linkcheck.sh`；2026-12-31 第 4 轮补充 G11/W2/H9/N8 四组来源并复核 T9/T6 口径，径正 v5p 专博显示日期与 linkcheck 全量提取缺陷）。无法核实的内部细节（如海光 DCU 微架构参数）一律留白并标注信息分级（深算四号显存容量/带宽已有公司投资者互动平台回复口径，见 DCU 页分级）。商标归属各所有者；本站为教育性科普，非营利。

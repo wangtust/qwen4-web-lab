@@ -119,7 +119,7 @@
     <li><strong>2016–2017</strong>：海光信息与 AMD 设立合资公司（海光微电子、海光集成），并与 AMD 签署《技术许可协议》，获得高端处理器（x86 CPU 核及外围）相关技术许可——此沿革在海光信息招股说明书中披露<sup><a class="src" href="#ref-4">[4]</a></sup>。</li>
     <li><strong>2021</strong>：据海光信息披露的定期报告，DCU 产品线"深算一号"实现小批量生产，"深算二号"处于研发阶段<sup><a class="src" href="#ref-5">[5]</a></sup>。</li>
     <li><strong>2023–2025</strong>：深算系列迭代商用；社区与 OSV 适配文档中出现 K100_AI、BW1000 等型号（第三方口径）<sup><a class="src" href="#ref-6">[6]</a></sup>。</li>
-    <li><strong>2026-12-15</strong>：海光信息发布<strong>深算四号（DCU-4G）</strong>：多芯粒（chiplet）架构、面向大模型训练/高通量推理/多智能体场景、拓展显存容量与带宽、指令集层面专项优化；同场发布新一代互连交换芯片 HySwitch 2.0 与 DTK/DAS/DAP 软件栈升级；公司公告称处于"客户送样及生态适配阶段"<sup><a class="src" href="#ref-3">[3]</a></sup><sup><a class="src" href="#ref-7">[7]</a></sup>。</li>
+    <li><strong>2026-12-15</strong>：海光信息发布<strong>深算四号（DCU-4G）</strong>：多芯粒（chiplet）架构、面向大模型训练/高通量推理/多智能体场景、拓展显存容量与带宽、指令集层面专项优化；同场发布新一代互连交换芯片 HySwitch 2.0 与 DTK/DAS/DAP 软件栈升级；公司公告称处于"客户送样及生态适配阶段"<sup><a class="src" href="#ref-3">[3]</a></sup><sup><a class="src" href="#ref-7">[7]</a></sup>。2026-12-24 公司投资者互动平台回复（多家财经媒体逐字转述）将阶段表述更新为"客户验证与量产准备阶段"，并首次确认具体规格：显存 288 GB、带宽 7.2 TB/s，原生支持 FP16/FP8、新增 MXFP4/NVFP4<sup><a class="src" href="#ref-9">[9]</a></sup>。</li>
   </ul>
   <div class="callout">
     <div class="callout-title">微架构来源：官方口径 vs 业界分析</div>
@@ -154,7 +154,8 @@
     <div class="card blueprint" style="--chip:var(--c-gpu)">
       <h3 style="color:#a9e8c8">✅ 官方/公告披露</h3>
       <p>· 产品定位：GPGPU 路线的通用并行计算处理器（"深算"系列）</p>
-      <p>· 深算四号：多芯粒架构；显存容量与带宽拓展；指令集专项优化；送样及生态适配阶段</p>
+      <p>· 深算四号：多芯粒架构；指令集专项优化；公告口径"送样及生态适配阶段"，2026-12-24 投资者互动平台回复更新为"客户验证与量产准备阶段"<sup><a class="src" href="#ref-9">[9]</a></sup></p>
+      <p>· 深算四号显存（回复口径，媒体逐字转述）：<strong>288 GB</strong> 大容量显存、<strong>7.2 TB/s</strong> 显存带宽；原生支持 FP16/FP8，新增 MXFP4/NVFP4</p>
       <p>· 配套系统：HySwitch 2.0 互连交换芯片、超节点设计方案</p>
       <p>· 软件栈：DTK / DAS / DAP 三层体系</p>
     </div>
@@ -162,17 +163,17 @@
       <h3 style="color:#f3d9a4">🔶 业界分析（未官方确认）</h3>
       <p>· 微架构与 AMD GPGPU（Vega/CDNA 谱系）同源</p>
       <p>· DTK 为 ROCm 取向的自研发行版（HIP 兼容）</p>
-      <p>· 社区流传的型号规格（HBM 容量/带宽、FP64 支持等）——数字口径混乱，本站不采信</p>
+      <p>· 社区流传的深算一至三号型号规格（HBM 容量/带宽、FP64 支持等）——数字口径混乱，本站不采信（深算四号显存容量/带宽另有公司回复口径，见 ✅ 栏）</p>
     </div>
     <div class="card blueprint" style="--chip:var(--faint)">
       <h3 style="color:var(--muted)">⬜ 未公开 · 不猜测</h3>
       <p>· 计算单元组织（CU/核数）、频率、制程</p>
-      <p>· 片上缓存层次与容量、显存具体规格表</p>
+      <p>· 片上缓存层次与容量；显存类型与完整规格表（回复确认容量/带宽，但类型未指明——个别媒体称 HBM3e，本站暂不采信）</p>
       <p>· 峰值算力（各精度口径）与官方实测数据</p>
-      <p>——以上均无官方白皮书/规格书可引，本站留白</p>
+      <p>——以上均无官方白皮书/规格书可引，本站留白（2026-12-24 回复属公司口径渠道，但非规格书）</p>
     </div>
   </div>
-  <p class="tnote">信息分级依据：公司公告/官网（✅）、第三方分析与社区资料（🔶）、无来源（⬜）。访问日期 2026-12-24。</p>
+  <p class="tnote">信息分级依据：公司公告/官网（✅）、第三方分析与社区资料（🔶）、无来源（⬜）。访问日期 2026-12-24；[9] 投资者互动平台回复转述为第 4 轮补充（2026-12-31）。</p>
 </section>
 
 <!-- ============ 5 计算与数据流 ============ -->
@@ -216,8 +217,8 @@
 
       <rect x="564" y="80" width="112" height="56" rx="6" class="box"/>
       <text class="box-label" x="578" y="104" font-size="11.5">显存（HBM 类）</text>
-      <text class="box-sub" x="578" y="122">容量/带宽：深算四号</text>
-      <text class="box-sub" x="578" y="136" style="fill:#f3d9a4">公告称"拓展"，规格未列</text>
+      <text class="box-sub" x="578" y="122">288 GB @ 7.2 TB/s（回复）</text>
+      <text class="box-sub" x="578" y="136" style="fill:#f3d9a4">类型/完整规格未列</text>
 
       <rect x="564" y="148" width="112" height="52" rx="6" class="box"/>
       <text class="box-label" x="578" y="170" font-size="11.5">片上存储/网络</text>
@@ -238,7 +239,7 @@
       <path class="flow" d="M704 145 H 726" marker-end="url(#arrD)"/>
       <path class="flow" d="M444 204 V 208" marker-end="url(#arrD)" opacity="0"/>
     </svg>
-    <p class="figcap"><b>图 1 · GPGPU 类加速卡通用数据路径（原创概念图）。</b>黄色文字为"官方未披露"项；本图不表示海光官方微架构，仅表达该类别芯片的通行结构。</p>
+    <p class="figcap"><b>图 1 · GPGPU 类加速卡通用数据路径（原创概念图）。</b>黄色文字为"官方未披露"项；显存容量/带宽为海光 2026-12-24 投资者互动平台回复口径（媒体转述）；本图不表示海光官方微架构，仅表达该类别芯片的通行结构。</p>
   </div>
 </section>
 
@@ -246,9 +247,10 @@
 <section class="doc-section" id="mem">
   <div class="sec-head"><span class="sec-no">06</span><h2>内存层次</h2></div>
   <p>
-    官方未公布 DCU 的缓存/显存层次参数。可确认的官方信息仅有方向性表述：深算四号"进一步拓展显存容量与显存带宽"<sup><a class="src" href="#ref-3">[3]</a></sup>。
+    官方未公布 DCU 的缓存/显存层次白皮书或规格书。方向性官方表述：深算四号"进一步拓展显存容量与显存带宽"<sup><a class="src" href="#ref-3">[3]</a></sup>；
+    2026-12-24 公司投资者互动平台回复（多家财经媒体逐字转述）给出深算四号具体口径：<strong>288 GB</strong> 大容量显存、<strong>7.2 TB/s</strong> 显存带宽<sup><a class="src" href="#ref-9">[9]</a></sup>——但显存类型（如 HBM3e）未指明，个别媒体称 HBM3e，本站暂不采信。
     按 GPGPU 类芯片通行结构，其层次应为：寄存器 → 片上共享缓存（软件可管理程度依实现而定）→ 显存（HBM 类）→ 主机内存（PCIe）→ 跨卡互连访问。
-    社区资料中流传的具体容量/带宽数字（如 various HBM2/HBM3 规格表）口径混乱且无官方规格书佐证，<strong>本站不予采信</strong>。
+    社区资料中流传的其他具体容量/带宽数字（如 various HBM2/HBM3 规格表）口径混乱且无官方规格书佐证，<strong>本站不予采信</strong>（深算四号之 288 GB/7.2 TB/s 出自公司回复而非社区表格，不在此列）。
   </p>
   <div class="callout guide">
     <div class="callout-title">读者可以做什么</div>
@@ -324,7 +326,7 @@
 <!-- ============ 来源 ============ -->
 <section class="doc-section" id="sources">
   <div class="source-box">
-    <div class="sb-title">来源与代际说明（访问日期 2026-12-24）</div>
+    <div class="sb-title">来源与代际说明（访问日期 2026-12-24；[9] 第 4 轮补充 2026-12-31）</div>
     <ol>
       <li id="ref-1">海光信息官网（产品与"双芯"布局口径）：<a href="https://www.hygon.cn/" target="_blank" rel="noopener">hygon.cn</a>（站点为动态渲染，关键事实以上交所披露文件交叉印证）。</li>
       <li id="ref-2">海光信息对上交所的公告/定期报告（"CPU+DCU 双芯""全场景全层级全适配国产算力底座"等表述）：上交所披露平台检索 688041，例：<a href="http://big5.sse.com.cn/disclosure/listedinfo/announcement/c/new/2026-08-14/688041_20260814_OHCJ.pdf" target="_blank" rel="noopener">688041 公告 PDF（上交所）</a>。</li>
@@ -334,8 +336,9 @@
       <li id="ref-6">OpenCloudOS 文档《海光环境》（第三方 OSV 适配证据：支持 K100_AI/BW1000、DTK 25.04.2、驱动 6.3.16）：<a href="https://docs.opencloudos.org/OC9/ai-deployment/GPU-optimization-practice/hygon-deployment" target="_blank" rel="noopener">docs.opencloudos.org</a>。</li>
       <li id="ref-7">发布会报道（深算四号 + HySwitch 2.0 + DTK/DAS/DAP 升级，2026-12-15，媒体转述公司公告）：澎湃新闻 <a href="https://www.thepaper.cn/newsDetail_forward_34697304" target="_blank" rel="noopener">thepaper.cn/newsDetail_forward_34697304</a>；财联社 <a href="https://www.cls.cn/detail/2236231" target="_blank" rel="noopener">cls.cn/detail/2236231</a>；网易 <a href="https://m.163.com/news/article/LE6EHBRI0511D6RL.html" target="_blank" rel="noopener">163.com（转载）</a>。</li>
       <li id="ref-8">DTK 获取渠道（镜像/社区）：光源开发者社区 <a href="https://developer.sourcefind.cn/" target="_blank" rel="noopener">developer.sourcefind.cn</a>（社区入口链接来自第三方整理，域名归属以海光官方说明为准）；镜像站 <a href="https://mirrors.hygon.com/dcu/" target="_blank" rel="noopener">mirrors.hygon.com/dcu</a>（⚠️ 2026-12-30 链接体检无法连通，可能限区域或已停服，如不可用请以前者为准）。</li>
+      <li id="ref-9">海光信息投资者互动平台回复（2026-12-24）：深算四号"目前处于客户验证与量产准备阶段"；搭载 288 GB 大容量显存、7.2 TB/s 显存带宽；原生支持 FP16、FP8 并新增 MXFP4、NVFP4 计算能力；配套 HySwitch 2.0 高速互连交换芯片。公司官方渠道（上交所投资者互动平台）回复，本站经多家财经媒体逐字转述查证（文本一致；平台原页未能本机直接抓取，链接以转述报道为准。第 4 轮补充，访问日期 2026-12-31）：格隆汇（新浪财经）<a href="https://finance.sina.cn/2026-12-24/detail-inkffnem7605670.d.html" target="_blank" rel="noopener">finance.sina.cn</a>；凤凰财经 <a href="https://feng.ifeng.com/c/8z7P0qadgij" target="_blank" rel="noopener">feng.ifeng.com</a>。</li>
     </ol>
-    <p style="margin:10px 0 0">分级说明：✅=官方披露（[1][2][3][5]）；🔶=业界分析/第三方（[4] 为官方文件但许可范围解读含第三方分析；[6][7][8] 为第三方或媒体转述）。未标注来源的内部细节，本站一律不写。</p>
+    <p style="margin:10px 0 0">分级说明：✅=官方披露（[1][2][3][5]；[9] 为公司官方渠道回复、经多家媒体逐字转述查证）；🔶=业界分析/第三方（[4] 为官方文件但许可范围解读含第三方分析；[6][7][8] 为第三方或媒体转述）。未标注来源的内部细节，本站一律不写。</p>
   </div>
 </section>
 
