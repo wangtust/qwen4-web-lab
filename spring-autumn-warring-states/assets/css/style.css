@@ -448,6 +448,9 @@ article.doc .lead { font-size: 17px; color: var(--paper); }
 /* 跳转落点高亮（2 秒后由脚本移除；reduced-motion 下全局禁用过渡，高亮仍可见） */
 .tl li.tl-hit { background: rgba(201,162,84,.10); border-radius: var(--r); box-shadow: inset 3px 0 0 var(--gold); }
 .tl li.tl-hit .ty { color: var(--gold-2); }
+/* 第 5 轮：关键词命中高亮（错金底色，与 .tl-hit 同系）＋跳转落点微标注 */
+mark.tl-kwhl { background: rgba(201,162,84,.30); color: var(--gold-2); border-radius: 2px; padding: 0 1px; }
+.tl li .tl-near { display: block; margin-top: 6px; font-size: 12px; color: var(--gold); letter-spacing: .04em; }
 @media (max-width: 640px) {
   .tl-jump-hint { display: none; }
 }

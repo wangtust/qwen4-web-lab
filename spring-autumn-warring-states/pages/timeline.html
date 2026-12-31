@@ -60,7 +60,8 @@
     <section id="use">
       <h2><span class="zh">甲</span>使用方法</h2>
       <p class="lead">上方筛选钮可按时代（春秋／战国／秦）或门类（战、变法、外交、思想、经济、其他）过滤年表，
-      亦可输入<b>关键词</b>即时过滤（匹配标题与释文），或<b>输入公元前年份跳转</b>到年代最接近的条目。
+      亦可输入<b>关键词</b>即时过滤（匹配标题与释文，命中处高亮），或<b>输入公元前年份跳转</b>到年代最接近的条目
+      （所查年份无条目时，落点处标注「距所查年份最近」）。
       门类角标与圆点颜色对应：朱＝战，金＝变法，青＝外交，紫＝思想。</p>
       <p>年表不是全部历史，而是<b>骨架</b>：政治、军事、制度、思想的节点各取若干，互为索引。
       想深读某一年，请顺着链接进入相应专题。</p>
@@ -102,7 +103,7 @@
           <input type="number" id="tl-jump-input" min="221" max="841" step="1" inputmode="numeric"
                  placeholder="前？年" aria-describedby="tl-jump-hint">
           <button type="button" class="tl-jump-btn" title="跳转到年代最接近的条目（自动清除筛选）">跳转</button>
-          <span id="tl-jump-hint" class="tl-jump-hint">输入公元前年份（221—841），跳到最接近的条目</span>
+          <span id="tl-jump-hint" class="tl-jump-hint">输入公元前年份（221—841），跳到最接近的条目（非恰中时落点处标注）</span>
         </span>
       </div>
       <p style="color:var(--faint);font-size:13px;">当前显示 <span class="tl-count">0</span> 条。</p>
@@ -143,6 +144,7 @@
         <li data-year="350" data-cat="变法"><div class="ty">前350</div><div class="tt">商鞅第二次变法：迁咸阳、开阡陌</div><div class="td">并小乡聚为大县（四十一县），为田开阡陌、任税亩；统一量器（商鞅方升）。</div></li>
         <li data-year="341" data-cat="战"><div class="ty">前341</div><div class="tt">马陵之战：魏霸衰落<span class="unc" title="战役年代传统系于前341；钱穆《先秦诸子系年考辨》据《竹书纪年》定此役为前342；《史记·孙子吴起列传》「后十三年」于各本或作「十五年」"></span></div><div class="td">齐救韩而伐魏，魏败，太子申被虏，庞涓死；魏自此退出第一梯队，齐代兴。</div></li>
         <li data-year="338" data-cat="变法"><div class="ty">前338</div><div class="tt">秦孝公卒，商鞅车裂</div><div class="td">孝公死，惠文王立；公子虔之徒告商君欲反，发吏捕之；商君出奔，被车裂以徇（《史记·商君列传》）。然其法为秦沿用不变——「人死法存」，此卷五之旨。</div></li>
+        <li data-year="334" data-cat="外交"><div class="ty">前334</div><div class="tt">徐州相王：齐魏互相承认王号<span class="unc" title="或以为魏惠王此前已自称王（《战国策·秦策四》逢泽章「乘夏车，称夏王」）；该章叙述颇有错乱，此从《资治通鉴》系年与《竹书纪年》「后元」改元之证，以前334 为准"></span></div><div class="td">马陵战后魏衰，魏惠王从惠施之议「变服折节而朝齐」，与齐威王会于徐州（今山东滕州东南），互相承认王号——中原大国公开僭「王」自此始（楚与吴、越早已自称于江滨）。魏惠王改此年为后元年。楚威王怒，明年伐齐；其后有「五国相王」（前323），王号遂滥觞诸侯，四十六年后更有「齐秦互帝」（前288）——僭天子名号之线可溯（《资治通鉴》显王三十五年条；《战国策·秦策四》；《竹书纪年》改元之证）。</div></li>
         <li data-year="334" data-cat="外交"><div class="ty">前334</div><div class="tt">苏秦说六国合纵<span class="unc" title="马王堆帛书《战国纵横家书》显示苏秦活动年代可能更晚，约燕昭王时期；传统系年约前334—前332"></span></div><div class="td">「六国为从（纵）约」；传佩六国相印。帛书出土后，游说年代学被整体重写。</div></li>
         <li data-year="314" data-cat="战"><div class="ty">前314</div><div class="tt">齐乘燕乱入燕</div><div class="td">燕王哙让国于子之，内乱；齐宣王乘乱入燕，几灭之，两年后燕人逐齐师。</div></li>
         <li data-year="313" data-cat="外交"><div class="ty">前313</div><div class="tt">张仪诈楚：商于之地六百里<span class="unc" title="张仪使楚、诈楚与丹阳蓝田之战系于前313—前311 间，诸说略有出入"></span></div><div class="td">楚绝齐、绝纵；秦背约只许六里，楚怒攻秦，丹阳、蓝田再败，汉中被夺。</div></li>
@@ -154,7 +156,7 @@
         <li data-year="278" data-cat="战"><div class="ty">前278</div><div class="tt">白起拔楚郢</div><div class="td">楚迁陈；屈原自投汨罗（传统系年）；楚江南地入秦，置南郡。</div></li>
         <li data-year="262" data-cat="战"><div class="ty">前262</div><div class="tt">秦赵上党之争</div><div class="td">秦攻野王，上党孤立；守臣冯亭以上党入赵，秦赵遂争上党，长平之役由此引信。</div></li>
         <li data-year="260" data-cat="战"><div class="ty">前260</div><div class="tt">长平之战</div><div class="td">赵括代廉颇；秦奇兵绝赵粮道，士卒饥四十六日（《史记》），括战死，降卒四十余万被杀；1995 年山西高平永录尸骨坑出土实物证据。</div></li>
-        <li data-year="257" data-cat="战"><div class="ty">前257</div><div class="tt">邯郸之战：信陵君窃符救赵</div><div class="td">魏楚救赵，秦兵解围而去；长平之败后赵得以不亡者，此一战也。</div></li>
+        <li data-year="257" data-cat="战"><div class="ty">前257</div><div class="tt">邯郸之战：信陵君窃符救赵</div><div class="td">魏楚救赵，秦兵解围而去。魏王尝使将军晋鄙将十万众救赵，畏秦止军壁邺，「名为救赵，实持两端以观望」；信陵君从侯嬴之计，如姬盗出兵符，朱亥袖四十斤铁椎椎杀晋鄙而将其军，下令「父子俱在军中，父归……」，得选兵八万击秦军；侯嬴数公子行日，「以至晋鄙军之日，北乡自刭，以送公子」，后果自刭（《史记·魏公子列传》）。长平之败后赵得以不亡者，此一战也。</div></li>
         <li data-year="256" data-cat="其他"><div class="ty">前256</div><div class="tt">秦灭西周国</div><div class="td">西周君奉其祭器入秦；周赧王卒。九鼎之说：或云入秦，或云沉于泗水，存疑。</div></li>
         <li data-year="249" data-cat="其他"><div class="ty">前249</div><div class="tt">吕不韦灭东周</div><div class="td">东周君与诸侯谋合抗秦，秦吕不韦将兵灭之，周祀绝。自平王东迁至此，周凡五百二十余年。</div></li>
         <li data-year="246" data-cat="其他"><div class="ty">前246</div><div class="tt">秦王政即位</div><div class="td">年十三；吕不韦为相；后逐嫪毐、废吕不韦，李斯入幕，成其独断之局。</div></li>

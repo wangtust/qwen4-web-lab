@@ -114,6 +114,7 @@
       [350, "商鞅第二次变法：迁都咸阳，开阡陌", "法"],
       [341, "马陵之战，魏败，太子申被虏，庞涓死", "战"],
       [338, "秦孝公卒；商鞅车裂（人死法存）", "秦"],
+      [334, "徐州相王：齐魏互相承认王号（魏惠王改元后元）", "纵"],
       [334, "苏秦说六国合纵（一说前333—前332；马王堆帛书或推后）", "纵"],
       [313, "张仪诈楚：商于之地六百里（前313—前311间）", "横"],
       [314, "齐乘燕乱入燕，几灭之", "战"],
@@ -204,11 +205,42 @@
     var chips = $$(".filters button");
     var items = $$("li", tl);
     var kwInput = $(".tl-search");
+    /* 第 5 轮：关键词匹配高亮——先解开旧 <mark>，再对可见条目内命中处包 <mark>；
+       仅操作文本节点，不改 textContent 与 .unc 的 title，筛选语义不受影响 */
+    var unwrapMarks = function (li) {
+      $$("mark.tl-kwhl", li).forEach(function (m) {
+        var p = m.parentNode;
+        p.replaceChild(document.createTextNode(m.textContent), m);
+        p.normalize();
+      });
+    };
+    var highlightText = function (li, q) {
+      var walker = document.createTreeWalker(li, NodeFilter.SHOW_TEXT, null);
+      var nodes = [], n;
+      while ((n = walker.nextNode())) {
+        if (n.nodeValue.toLowerCase().indexOf(q) !== -1) nodes.push(n);
+      }
+      nodes.forEach(function (node) {
+        var text = node.nodeValue, low = text.toLowerCase();
+        var frag = document.createDocumentFragment(), pos = 0, idx;
+        while ((idx = low.indexOf(q, pos)) !== -1) {
+          if (idx > pos) frag.appendChild(document.createTextNode(text.slice(pos, idx)));
+          var mk = document.createElement("mark");
+          mk.className = "tl-kwhl";
+          mk.textContent = text.slice(idx, idx + q.length);
+          frag.appendChild(mk);
+          pos = idx + q.length;
+        }
+        if (pos < text.length) frag.appendChild(document.createTextNode(text.slice(pos)));
+        node.parentNode.replaceChild(frag, node);
+      });
+    };
     var apply = function () {
       var act = chips.filter(function (c) { return c.getAttribute("aria-pressed") === "true"; })[0];
       var f = act.getAttribute("data-f");
       var q = kwInput ? kwInput.value.trim().toLowerCase() : "";
       var n = 0;
+      var shown = [];
       items.forEach(function (li) {
         var y = +li.getAttribute("data-year");
         var cat = li.getAttribute("data-cat");
@@ -219,8 +251,10 @@
         else if (f === "qin") ok = y < 222;
         else ok = cat === f;
         if (ok && q) ok = li.textContent.toLowerCase().indexOf(q) !== -1;
-        li.hidden = !ok; if (ok) n++;
+        li.hidden = !ok; if (ok) { n++; shown.push(li); }
       });
+      items.forEach(unwrapMarks);
+      if (q) shown.forEach(function (li) { highlightText(li, q); });
       var empty = $(".tl-empty");
       if (empty) empty.hidden = n !== 0;
       var count = $(".tl-count");
@@ -261,6 +295,17 @@
       best.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
       items.forEach(function (li) { li.classList.remove("tl-hit"); });
       best.classList.add("tl-hit");
+      /* 第 5 轮：跳转落点微标注——落点条目非所查年份时标注「距所查年份最近」（恰中不标） */
+      items.forEach(function (li) {
+        var old = li.querySelector(".tl-near");
+        if (old) old.parentNode.removeChild(old);
+      });
+      if (bd > 0) {
+        var note = document.createElement("span");
+        note.className = "tl-near";
+        note.textContent = "距所查前" + v + "年最近（差" + bd + "年" + (bd > 1 ? "s" : "") + "）";
+        best.appendChild(note);
+      }
       clearTimeout(jTimer);
       jTimer = setTimeout(function () { best.classList.remove("tl-hit"); }, 2000);
     };

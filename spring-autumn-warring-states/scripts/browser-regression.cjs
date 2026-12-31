@@ -15,10 +15,12 @@
      · 全站内部链接与图片 src 逐一 HEAD 校验 200（零坏链）；
      · 首页：时代盘 17 刻度、8 跳转筹码、筹码/滑块联动读数与局势卡、十一门卡片、
        四条线索卡（第 4 轮增「人物之线」回链名臣）、实物图加载；
-     · 编年页：全部条目（期望计数由页面静态 HTML 独立解析，双保险；第 3 轮起 58 条）、
-       10 个筛选钮逐一比对期望计数、unc 存疑标记 10 处均有 title、前353/前341 两条存疑在位、
+     · 编年页：全部条目（期望计数由页面静态 HTML 独立解析，双保险；第 5 轮起 59 条）、
+       10 个筛选钮逐一比对期望计数、unc 存疑标记均有 title（第 5 轮 +1 徐州相王）、前353/前341 两条存疑在位、
        前543 子产为政条目在位（第 3 轮新增）；关键词过滤 4 词＋复合过滤＋空态、
        年代跳转（前300/Enter 前653、筛选自动清除、高亮 2 秒自移除）——第 4 轮新增；
+        前334 徐州相王／前257 窃符救赵扩写在位（第 5 轮新增）、关键词命中 <mark> 高亮
+        （期望数按 <div> 文本段静态推导）、跳转落点「距所查年份最近」微标注——第 5 轮新增；
      · 五霸页：霸权战争比较表（#wars）4 役 4 行、两口径关键数字在位（五万二千五百／
        带甲八万／覆十万之军／乘广三十乘）；
      · 名臣页（第 2 轮新卷）：aria-current、目录 5 项、小传 6 传、总表 6 行、
@@ -33,7 +35,7 @@
        实际可动）、编年筛选可用；
      · 两视口均启用 reducedMotion: reduce（与全站 prefers-reduced-motion 约定一致，
        截图不受浮现动画干扰）。
-   截图按实验室惯例存 docs/screenshots/（编号 20—28 第 3 轮、29—33 第 4 轮），登记表见 TESTS.md。
+   截图按实验室惯例存 docs/screenshots/（编号 20—28 第 3 轮、29—33 第 4 轮、34—35 第 5 轮），登记表见 TESTS.md。
    自带 HTTP 服务（端口 8104，第 4 轮起；8082/8084 被他用勿占），结束时确保关闭服务与浏览器、无残留进程。
    ========================================================================== */
 const path = require("path");
@@ -91,6 +93,22 @@ const TL_KW_EXPECT = {};
 TL_KW.forEach(k => { TL_KW_EXPECT[k] = TL_ITEMS.filter(i => i.text.includes(k)).length; });
 /* 第 4 轮：年代跳转目标（前300 → data-year 最接近之条目） */
 const TL_JUMP_300 = TL_ITEMS.reduce((b, i) => Math.abs(i.y - 300) < Math.abs(b.y - 300) ? i : b, TL_ITEMS[0]);
+/* 第 5 轮：跳转前297（该年无条目）→ 最接近条目；前353 恰有条目（验证恰中不标注） */
+const TL_JUMP_297 = TL_ITEMS.reduce((b, i) => Math.abs(i.y - 297) < Math.abs(b.y - 297) ? i : b, TL_ITEMS[0]);
+/* 第 5 轮：关键词高亮期望数——按 <div class="ty|tt|td"> 文本段分别统计命中次数。
+   浏览器侧高亮以文本节点为单位包裹 <mark>，跨段命中不可包裹（与筛选语义的
+   textContent 整体匹配不同），故期望值须按段推导方能与之精确一致。 */
+const TL_KW_MARK_EXPECT = {};
+["商鞅", "孔子", "长平", "变法"].forEach(k => {
+  let total = 0;
+  for (const m of TL_HTML.matchAll(/<li data-year="\d+" data-cat="[^"]+"[^>]*>([\s\S]*?)<\/li>/g)) {
+    if (!m[1].replace(/<[^>]+>/g, "").includes(k)) continue;
+    for (const s of m[1].matchAll(/<div class="(?:ty|tt|td)">([\s\S]*?)<\/div>/g)) {
+      total += s[1].replace(/<[^>]+>/g, "").split(k).length - 1;
+    }
+  }
+  TL_KW_MARK_EXPECT[k] = total;
+});
 
 let pass = 0, fail = 0;
 function ok(name, cond, extra) {
@@ -261,6 +279,15 @@ async function waitForServer(timeoutMs) {
     ok("前543 子产为政条目在位（第 3 轮新增，data-cat=变法）",
       (await dpage.locator('.tl li[data-year="543"][data-cat="变法"]').count()) === 1
       && await dpage.locator('.tl li[data-year="543"]').textContent().then(t => t.includes("子皮授子产政")));
+    /* ---- 第 5 轮新增：新增／扩写条目（期望文案由静态 HTML 独立核对） ---- */
+    ok("前334 徐州相王条目在位（第 5 轮新增；334 年两条：相王＋苏秦）",
+      (await dpage.locator('.tl li[data-year="334"]', { hasText: "徐州相王" }).count()) === 1);
+    ok("徐州相王条含后元改元、吴越已王背景与《竹书纪年》出处",
+      await dpage.locator('.tl li[data-year="334"]', { hasText: "徐州相王" }).textContent()
+        .then(t => t.includes("后元") && t.includes("楚与吴、越") && t.includes("竹书纪年")));
+    ok("前257 窃符救赵条目已扩写（如姬／朱亥／北乡自刭，第 5 轮）",
+      await dpage.locator('.tl li[data-year="257"]').textContent()
+        .then(t => t.includes("如姬") && t.includes("朱亥") && t.includes("北乡自刭")));
 
     /* ---- 第 4 轮新增：关键词过滤＋年代跳转 ---- */
     ok("工具行在位（关键词框＋年代跳转框＋按钮）",
@@ -321,6 +348,41 @@ async function waitForServer(timeoutMs) {
     await dpage.locator('.tl li[data-year="353"]').scrollIntoViewIfNeeded();
     await dpage.waitForTimeout(250);
     await dpage.screenshot({ path: path.join(SHOT_DIR, "21-timeline-unc-desktop.png") });
+
+    /* ---- 第 5 轮新增：关键词命中高亮＋跳转落点微标注 ---- */
+    await dpage.locator(".tl-search").fill("商鞅");
+    await dpage.waitForTimeout(150);
+    const markExp = TL_KW_MARK_EXPECT["商鞅"];
+    const markGot = await dpage.locator("mark.tl-kwhl").count();
+    ok("关键词高亮：「商鞅」命中 " + markGot + " 处 <mark>（按段静态推导期望 " + markExp + "）",
+      markGot === markExp, "got " + markGot);
+    ok("高亮不改筛选结果（「商鞅」可见 " + TL_KW_EXPECT["商鞅"] + " 条）",
+      (await dpage.locator(".tl li:not([hidden])").count()) === TL_KW_EXPECT["商鞅"]);
+    await dpage.locator(".tl li:not([hidden])").first().scrollIntoViewIfNeeded();
+    await dpage.waitForTimeout(200);
+    await dpage.screenshot({ path: path.join(SHOT_DIR, "34-timeline-kwhl-desktop.png") });
+    await dpage.locator(".tl-search").fill("");
+    await dpage.waitForTimeout(150);
+    ok("关键词清空后高亮解开（<mark> 计 0）",
+      (await dpage.locator("mark.tl-kwhl").count()) === 0);
+    /* 跳转微标注：前297 该年无条目 → 落最近条目并标注；前353 恰中 → 不标注且旧标注移除 */
+    await dpage.locator("#tl-jump-input").fill("297");
+    await dpage.locator(".tl-jump-btn").click();
+    await dpage.waitForTimeout(350);
+    ok("跳转前297 → 最接近条目前" + TL_JUMP_297.y + "（第 5 轮）",
+      (await dpage.locator(".tl li.tl-hit").getAttribute("data-year")) === String(TL_JUMP_297.y));
+    const nearTxt = await dpage.locator(".tl li.tl-hit .tl-near").textContent().catch(() => "");
+    ok("落点微标注注明距所查年份（「距所查前297年最近（差1年）」）",
+      nearTxt.includes("297") && nearTxt.includes("差1年"), nearTxt);
+    await dpage.locator(".tl li.tl-hit").scrollIntoViewIfNeeded();
+    await dpage.waitForTimeout(200);
+    await dpage.screenshot({ path: path.join(SHOT_DIR, "35-timeline-jumpnote-desktop.png") });
+    await dpage.locator("#tl-jump-input").fill("353");
+    await dpage.locator("#tl-jump-input").press("Enter");
+    await dpage.waitForTimeout(350);
+    ok("恰中前353 → 无微标注，且旧标注已移除",
+      (await dpage.locator(".tl li.tl-hit").getAttribute("data-year")) === "353"
+      && (await dpage.locator(".tl-near").count()) === 0);
 
     /* ---------- 桌面：五霸页（霸权战争比较表） ---------- */
     console.log("hegemons.html:");
