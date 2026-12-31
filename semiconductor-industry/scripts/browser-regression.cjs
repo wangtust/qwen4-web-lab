@@ -4,6 +4,7 @@
      export LD_LIBRARY_PATH=/tmp/opencode/shot/libs/usr/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH
      export NODE_PATH=/tmp/opencode/node_modules   # playwright-core 所在处（shot/node_modules 仅有 puppeteer）
      node scripts/browser-regression.cjs           # 端口默认 8103，可 SEMI_TEST_PORT=8110 覆盖
+     SEMI_FULLPAGE=1 node scripts/browser-regression.cjs   # 截图改用 fullPage 模式（第 5 轮新增；默认关，视口截图行为不变）
    playwright-core 解析顺序：NODE_PATH → /tmp/opencode/node_modules →
    /tmp/opencode/shot/node_modules；浏览器用 ~/.cache/ms-playwright 的
    chromium headless shell（1260），失败时回退显式 executablePath。
@@ -17,10 +18,13 @@
      · industry：6 环节交互图、材料面板（SMEE/HOYA/AGC/675 亿）、设备面板、
        应用面板（第 4 轮新增：国产算力生态注脚/华为档案直链/昇腾来源）、
        节点键盘操作（Enter/Space 切换环节，第 4 轮新增）、
+       移动应用面板点击（第 5 轮新增，r4 建议 6 缺口）、
        3 商业模式、6 阶段演进叙事、数据条；
-     · companies：39 卡片（含 SMEE 建档）、地区/模式筛选、搜索；
-       technology：14 专题+第 2 轮新增+第 4 轮 HBM4E 里程碑；
-     · glossary：63 条、搜索、分组筛选；sources：6 组、241 条、新增来源锚点；
+     · companies：39 卡片（含 SMEE 建档）、地区/模式筛选、搜索、
+       华为巴龙基带产品线断言（第 5 轮新增，双源补强后在位验证）；
+     · technology：14 专题+第 2 轮新增+第 4 轮 HBM4E 里程碑；
+     · glossary：63 条、搜索、分组筛选；sources：6 组、242 条、新增来源锚点
+       （第 5 轮 +huawei-balong-5000，计数断言 241→242 同步）；
      · index：统计/四入口/精选里程碑锚点格式；移动端导航开合；
      · 页脚更新时间（#footer-updated）与 meta.js 一致；
      · 截图按项目惯例存 research/shots/（<名称>-<desktop|mobile>.png）。
@@ -52,6 +56,12 @@ const ROOT = path.join(__dirname, "..");
 const PORT = Number(process.env.SEMI_TEST_PORT || 8103);
 const BASE = "http://127.0.0.1:" + PORT;
 const SHOT_DIR = path.join(ROOT, "research", "shots");
+/* fullPage 截图模式（第 5 轮，r4 建议 6）：SEMI_FULLPAGE=1 时全部常规截图改为整页，
+   默认关闭（视口截图，产物字节与既往轮次一致）；timeline-mobile 保留显式视口截图。 */
+const FULLPAGE = process.env.SEMI_FULLPAGE === "1";
+async function shot(page, name) {
+  await page.screenshot({ path: path.join(SHOT_DIR, name), fullPage: FULLPAGE });
+}
 
 const PAGES = [
   "index.html", "timeline.html", "companies.html", "technology.html",
@@ -206,10 +216,10 @@ async function waitForServer(timeoutMs) {
       ok("首页精选锚点可解析 #" + pick, (await dpage.locator("#tl-list #" + pick).count()) === 1);
     }
     /* 截图：整页 + 2026 段 */
-    await dpage.screenshot({ path: path.join(SHOT_DIR, "timeline-desktop.png") });
+    await shot(dpage, "timeline-desktop.png");
     await dpage.locator(".tl-event", { hasText: "海外厂群落地" }).scrollIntoViewIfNeeded();
     await dpage.waitForTimeout(300);
-    await dpage.screenshot({ path: path.join(SHOT_DIR, "timeline-2026-desktop.png") });
+    await shot(dpage, "timeline-2026-desktop.png");
 
     /* ---------- 桌面：industry 交互图与材料/设备面板 ---------- */
     console.log("industry.html 交互:");
@@ -234,7 +244,7 @@ async function waitForServer(timeoutMs) {
     ok("应用面板：昇腾来源链接在位（路透路线图）", (await dpage.locator('#chain-panel a[href="sources.html#reuters-huawei-roadmap"]').count()) === 1);
     await dpage.locator("#chain-panel").scrollIntoViewIfNeeded();
     await dpage.waitForTimeout(200);
-    await dpage.screenshot({ path: path.join(SHOT_DIR, "industry-apps-desktop.png") });
+    await shot(dpage, "industry-apps-desktop.png");
     /* 产业链节点键盘操作（第 4 轮，r3 建议 5）：Enter 与 Space 均可切换环节 */
     await dpage.locator('.chain-node[data-stage="materials"]').focus();
     await dpage.keyboard.press("Enter");
@@ -248,12 +258,12 @@ async function waitForServer(timeoutMs) {
     await dpage.waitForTimeout(200);
     await dpage.locator("#chain-panel").scrollIntoViewIfNeeded();
     await dpage.waitForTimeout(200);
-    await dpage.screenshot({ path: path.join(SHOT_DIR, "industry-materials-desktop.png") });
+    await shot(dpage, "industry-materials-desktop.png");
     ok("商业模式卡片 3 张（IDM/Fabless/Foundry）", (await dpage.locator("#model-grid .model-card").count()) === 3);
     ok("演进叙事 6 阶段", (await dpage.locator("#era-narrative .era-item").count()) === 6);
     ok("数据条 6 项", (await dpage.locator("#stat-strip > div").count()) === 6);
     ok("演进叙事含台积电海外厂（2025– 段）", await bodyHas(dpage, "海外厂相继进入量产与扩产"));
-    await dpage.screenshot({ path: path.join(SHOT_DIR, "industry-desktop.png") });
+    await shot(dpage, "industry-desktop.png");
 
     /* ---------- 桌面：companies 筛选与搜索 ---------- */
     console.log("companies.html 交互:");
@@ -263,6 +273,10 @@ async function waitForServer(timeoutMs) {
     ok("SMEE 档案在位（#co-smee,建档批次 companies-6）", (await dpage.locator("#co-grid #co-smee").count()) === 1);
     const smeeTxt = await dpage.locator("#co-smee").textContent();
     ok("SMEE 档案：自报口径与边界在位", smeeTxt.includes("公司自报") && smeeTxt.includes("无官方量产披露"));
+    /* 华为档案：巴龙基带产品线（第 5 轮双源补强：wiki-hisilicon 原文 + 华为官方新闻稿 2019-01-24） */
+    const huaweiTxt = await dpage.locator("#co-huawei").textContent();
+    ok("华为档案：巴龙基带系列产品线在位（700→6000/Balong 5000 全球首款 7nm 5G 多模基带）",
+      huaweiTxt.includes("巴龙(Balong)基带系列") && huaweiTxt.includes("全球首款 7nm 5G 多模基带"));
     await dpage.locator('#f-region .fbtn[data-value="中国大陆"]').click();
     await dpage.waitForTimeout(200);
     const coCn = await dpage.locator("#co-grid .co-card").count();
@@ -274,7 +288,11 @@ async function waitForServer(timeoutMs) {
     await dpage.locator("#f-reset").click();
     await dpage.waitForTimeout(200);
     ok("重置恢复 39 张", (await dpage.locator("#co-grid .co-card").count()) === 39);
-    await dpage.screenshot({ path: path.join(SHOT_DIR, "companies-desktop.png") });
+    await shot(dpage, "companies-desktop.png");
+    /* 内容截图（r4 建议 3 模式）：华为卡片在折叠线下，巴龙产品线段专属截图 */
+    await dpage.locator("#co-huawei").scrollIntoViewIfNeeded();
+    await dpage.waitForTimeout(200);
+    await shot(dpage, "companies-huawei-desktop.png");
 
     /* ---------- 桌面：technology 专题 ---------- */
     console.log("technology.html:");
@@ -292,10 +310,10 @@ async function waitForServer(timeoutMs) {
     ok("HBM 专题：SK hynix HBM4E 早期量产里程碑在位（2026-12,公司口径）",
       (await hbmSec.locator(".tech-ms li", { hasText: "HBM4E 早期量产:SK hynix 完成开发并开始量产" }).count()) === 1);
     ok("HBM 专题：HBM4E 三社口径并列表述在位（原理段）", await bodyHas(dpage, "三社「样品/量产」起点口径并列"));
-    await dpage.screenshot({ path: path.join(SHOT_DIR, "technology-desktop.png") });
+    await shot(dpage, "technology-desktop.png");
     await dpage.locator("#tech-hbm").scrollIntoViewIfNeeded();
     await dpage.waitForTimeout(200);
-    await dpage.screenshot({ path: path.join(SHOT_DIR, "technology-hbm-desktop.png") });
+    await shot(dpage, "technology-hbm-desktop.png");
 
     /* ---------- 桌面：glossary 搜索与分组 ---------- */
     console.log("glossary.html 交互:");
@@ -315,10 +333,10 @@ async function waitForServer(timeoutMs) {
     await dpage.locator("#gl-groups .fbtn[data-g='all']").click();
     await dpage.locator("#gl-q").fill("光刻胶");
     await dpage.waitForTimeout(200);
-    await dpage.screenshot({ path: path.join(SHOT_DIR, "glossary-search-desktop.png") });
+    await shot(dpage, "glossary-search-desktop.png");
     await dpage.locator("#gl-q").fill("");
     await dpage.waitForTimeout(150);
-    await dpage.screenshot({ path: path.join(SHOT_DIR, "glossary-desktop.png") });
+    await shot(dpage, "glossary-desktop.png");
 
     /* ---------- 桌面：sources 分组与新增来源 ---------- */
     console.log("sources.html:");
@@ -329,16 +347,20 @@ async function waitForServer(timeoutMs) {
       JSON.stringify(grpIds) === JSON.stringify(["grp-official", "grp-museum", "grp-std", "grp-policy", "grp-wiki", "grp-media"]),
       grpIds.join(","));
     const srcItems = await dpage.locator("#src-list .src-item").count();
-    ok("来源 241 条", srcItems === 241, "got " + srcItems);
+    ok("来源 242 条", srcItems === 242, "got " + srcItems);
     const groupSums = await dpage.evaluate(() =>
       Array.from(document.querySelectorAll("#src-list .sg-desc"))
         .map(p => { const mm = (p.textContent || "").match(/\((\d+)\s*条\)/); return mm ? +mm[1] : 0; })
         .reduce((a, b) => a + b, 0));
-    ok("各组「N 条」合计 = 241", groupSums === 241, "sum=" + groupSums);
-    for (const id of ["smee-history", "bis-smee-2022", "trendforce-smee", "people-smee-2016", "semi-materials-2024", "spie-euv-blank", "eetimes-jp-jasm2", "samsung-hbm4e-pr", "reuters-samsung-hbm4e", "micron-fq326", "chosunbiz-a16-2026", "tsmc-a16-hpc"]) {
+    ok("各组「N 条」合计 = 242", groupSums === 242, "sum=" + groupSums);
+    for (const id of ["smee-history", "bis-smee-2022", "trendforce-smee", "people-smee-2016", "semi-materials-2024", "spie-euv-blank", "eetimes-jp-jasm2", "samsung-hbm4e-pr", "reuters-samsung-hbm4e", "micron-fq326", "chosunbiz-a16-2026", "tsmc-a16-hpc", "huawei-balong-5000"]) {
       ok("新增来源锚点在位 #" + id, (await dpage.locator("#src-list #" + id).count()) === 1);
     }
-    await dpage.screenshot({ path: path.join(SHOT_DIR, "sources-desktop.png") });
+    /* 第 5 轮新增来源 used 字段在位（巴龙 5000 官方发布，公司口径） */
+    const balongSrcTxt = await dpage.locator("#huawei-balong-5000").textContent();
+    ok("来源 huawei-balong-5000：used 字段在位（2019-01-24 正式发布/首款 SA·NSA）",
+      balongSrcTxt.includes("Balong 5000") && balongSrcTxt.includes("2019-01-24") && balongSrcTxt.includes("SA/NSA"));
+    await shot(dpage, "sources-desktop.png");
 
     /* ---------- 桌面：index 首页 ---------- */
     console.log("index.html:");
@@ -351,7 +373,7 @@ async function waitForServer(timeoutMs) {
     ok("精选锚点格式正确（timeline.html#ev-年-轨道）",
       pickHrefs.every(h => /^timeline\.html#ev-\d{4}-[a-z]+$/.test(h)), pickHrefs.join(","));
     ok("首页事件数文案 141", (await dpage.locator("#home-stats").textContent()).includes("141"));
-    await dpage.screenshot({ path: path.join(SHOT_DIR, "index-desktop.png") });
+    await shot(dpage, "index-desktop.png");
     await dctx.close();
 
     /* ---------- 移动视口：7 页遍历 + 导航开合 ---------- */
@@ -371,7 +393,7 @@ async function waitForServer(timeoutMs) {
         const nav = document.getElementById("nav-links"), t = document.querySelector(".nav-toggle");
         return nav.classList.contains("open") && t.getAttribute("aria-expanded") === "true";
       }));
-    await mpage.screenshot({ path: path.join(SHOT_DIR, "index-mobile.png") });
+    await shot(mpage, "index-mobile.png");
     await mpage.locator(".nav-toggle").click();
     ok("移动菜单可收起", await mpage.evaluate(() => !document.getElementById("nav-links").classList.contains("open")));
 
@@ -390,19 +412,26 @@ async function waitForServer(timeoutMs) {
     ok("移动材料面板可交互", await bodyHas(mpage, "675 亿美元"));
     await mpage.locator("#chain-panel").scrollIntoViewIfNeeded();
     await mpage.waitForTimeout(200);
-    await mpage.screenshot({ path: path.join(SHOT_DIR, "industry-mobile.png") });
+    await shot(mpage, "industry-mobile.png");
+    /* 移动应用面板点击（第 5 轮，r4 建议 6 缺口） */
+    await mpage.locator('.chain-node[data-stage="apps"]').click();
+    await mpage.waitForTimeout(200);
+    ok("移动应用面板可交互（国产算力生态注脚）", await bodyHas(mpage, "国产算力生态"));
+    await mpage.locator("#chain-panel").scrollIntoViewIfNeeded();
+    await mpage.waitForTimeout(200);
+    await shot(mpage, "industry-apps-mobile.png");
 
     await goto(mpage, "glossary.html");
     await mpage.locator("#gl-q").fill("光刻胶");
     await mpage.waitForTimeout(200);
-    await mpage.screenshot({ path: path.join(SHOT_DIR, "glossary-mobile.png") });
+    await shot(mpage, "glossary-mobile.png");
 
     await goto(mpage, "companies.html");
-    await mpage.screenshot({ path: path.join(SHOT_DIR, "companies-mobile.png") });
+    await shot(mpage, "companies-mobile.png");
     await goto(mpage, "technology.html");
-    await mpage.screenshot({ path: path.join(SHOT_DIR, "technology-mobile.png") });
+    await shot(mpage, "technology-mobile.png");
     await goto(mpage, "sources.html");
-    await mpage.screenshot({ path: path.join(SHOT_DIR, "sources-mobile.png") });
+    await shot(mpage, "sources-mobile.png");
     await mctx.close();
   } finally {
     clearTimeout(guard);

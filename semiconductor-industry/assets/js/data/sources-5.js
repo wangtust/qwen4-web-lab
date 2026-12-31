@@ -1,6 +1,6 @@
 /* 半导体产业史 · 来源库(五):2024–2026 前沿补充(第四批)
    覆盖:TSMC A16/背面供电、BIS 2024-12 管制、JEDEC HBM4 标准、Intel 18A、
-   三星 2nm GAA 与 HBM4、美光/SK hynix HBM4/HBM4E、华为(海思/昇腾/Mate 60)。 */
+   三星 2nm GAA 与 HBM4、美光/SK hynix HBM4/HBM4E、华为(海思/昇腾/Mate 60/巴龙基带)。 */
 window.SEMI = window.SEMI || {};
 SEMI.sources = SEMI.sources || [];
 var S5 = SEMI.sources;
@@ -40,7 +40,8 @@ S5.push({ id: "trendforce-a16", g: "media", t: "TSMC Latest Roadmap: A12, A13 fo
 
 /* ---- 华为 / 海思 / 昇腾 ---- */
 S5.push({ id: "wiki-huawei", g: "wiki", t: "Huawei", p: "Wikipedia", u: "https://en.wikipedia.org/wiki/Huawei", a: A5, used: "华为 1987 年由任正非等创立于深圳(总部现深圳龙岗);主营通信设备、消费电子等" });
-S5.push({ id: "wiki-hisilicon", g: "wiki", t: "HiSilicon", p: "Wikipedia", u: "https://en.wikipedia.org/wiki/HiSilicon", a: A5, used: "海思为华为全资 fabless 芯片设计公司(深圳);CPU 核等采购自 Arm(Cortex-A/M 系列)与 Vivante 等授权" });
+S5.push({ id: "wiki-hisilicon", g: "wiki", t: "HiSilicon", p: "Wikipedia", u: "https://en.wikipedia.org/wiki/HiSilicon", a: A5, used: "海思为华为全资 fabless 芯片设计公司(深圳);CPU 核等采购自 Arm(Cortex-A/M 系列)与 Vivante 等授权;品牌含 Kirin/鲲鹏/巴龙/昇腾等,「Smartphone modems」节专记巴龙基带系列(700/710/720/750/765/5G01/5000/6000):Balong 710 于 MWC 2012 发布(3GPP R9、LTE Cat.4)、Balong 5000 为全球首款台积电 7nm 5G 多模基带(2019 年 Q1 推出、首个 SA/NSA 双模;「7nm」为本站所采维基口径,华为官方新闻稿未提工艺节点)、Balong 6000 首见于 Mate 70 Pro(2024-11)" });
+S5.push({ id: "huawei-balong-5000", g: "official", t: "Huawei Launches 5G Multi-mode Chipset and 5G CPE Pro(2019-01-24)", p: "华为官网新闻", u: "https://www.huawei.com/en/news/2019/1/huawei-5g-multi-mode-chipset-5g-cpe-pro", a: "2026-12-31", used: "华为 2019-01-24 正式发布 5G 多模基带 Balong 5000(公司口径):2G/3G/4G/5G 单芯片、全球首款同时支持 SA/NSA 架构、Sub-6GHz 峰值下载 4.6 Gbps/mmWave 6.5 Gbps、首款支持 V2X 的多模基带;同日发布 5G CPE Pro;5G 手机于当年 MWC 巴塞罗那公布;新闻稿未提工艺节点" });
 S5.push({ id: "heraldcorp-hisilicon", g: "media", t: "스마트폰 두뇌에서 AI칩까지…하이실리콘(Chinarum Chip ④)", p: "韩国 heraldcorp(参考路透等报道)", u: "https://biz.heraldcorp.com/article/10440060", a: A5, used: "海思前身为 1991 年华为 ASIC 设计组织,2004 年独立法人;2009 年推首款手机芯片 K3V1;2019 年手机 AP 份额 11.7%(Counterpoint 口径)、全球 fabless 营收第 4;2024-11 发布的 Mate 70 系列搭载海思设计的 Kirin 9010/9020" });
 S5.push({ id: "cnbc-ascend", g: "media", t: "Huawei unveils AI chips taking aim at giants like Qualcomm and Nvidia(2018-10-10)", p: "CNBC", u: "https://www.cnbc.com/2018/10/10/huawei-unveils-ai-chips-taking-aim-at-giants-like-qualcomm-and-nvidia.html", a: A5, used: "2018-10-10 华为全联接大会(HC2018,上海)首次公布昇腾 910(数据中心训练)与昇腾 310(终端/边缘)技术规格;轮值董事长徐直军发布全栈全场景 AI 战略" });
 S5.push({ id: "xinhua-ascend910", g: "media", t: "Huawei launches powerful AI processor Ascend 910(2019-08-23)", p: "新华社(Xinhua)", u: "http://www.xinhuanet.com/english/2019-08/23/c_138332387.htm", a: A5, used: "2019-08-23 昇腾 910 正式发布(深圳):FP16 256 TFLOPS、INT8 512 TOPS、功耗 310W(公司口径,低于设计规格 350W);同日发布 MindSpore 框架" });

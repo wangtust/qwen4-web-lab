@@ -1,6 +1,21 @@
 # 研究记录(事实核查日志)
 
-查阅日期统一为 **2026-12-24**(2026-12-29 与 2026-12-30 增补批次按实际查阅日标注)。方法:联网搜索 + 直接抓取权威页面(`extract.py` 按模式摘录句子),官方优先、交叉核对。以下记录已核实事实、口径差异与未采信项。
+查阅日期统一为 **2026-12-24**(2026-12-29、2026-12-30 与 2026-12-31 增补批次按实际查阅日标注)。方法:联网搜索 + 直接抓取权威页面(`extract.py` 按模式摘录句子),官方优先、交叉核对。以下记录已核实事实、口径差异与未采信项。
+
+### 第八轮(巴龙双源补强 + EUV Blank 第三家复核 + 回归增强,2026-12-31–2027-01-01,优化流水线第 5 轮)
+
+- 规模:**141 事件 / 39 企业 / 14 专题 / 242 来源 / 63 术语**(来源 +1:huawei-balong-5000;事件/企业/专题/术语不变,对应计数断言无需同步;来源计数断言 241→242 已同步)。
+- **巴龙裁决闭环(r2 遗留 5 → r3 遗留 2 → r4 遗留 1,本轮采用「补强」)**:裁决规则(r4 定):wiki-hisilicon 原文 + 另一独立来源可证 → 补强 products 行并更新该来源 used 字段;否则删。
+  - 源一(在库,2026-12-31 抓取):wiki-hisilicon 原文(en.wikipedia.org/wiki/HiSilicon,修订版 1390912811,最后编辑 2026-12-11)——「Smartphone modems」节专记巴龙八型号:700(LTE TDD/FDD)、710(MWC 2012 发布,3GPP R9、LTE Cat.4,为 K3V2 设计)、720(LTE Cat6、300 Mbit/s)、750(LTE Cat 12/13)、765(8×8 MIMO、LTE Cat.19、FDD 1.6 Gbit/s)、5G01(5G 下行 2.3 Gbit/s,sub-6+mmWave)、5000(全球首款台积电 7nm 5G 多模芯片,2019 年 Q1 推出、首个 SA/NSA、支持全 NR TDD/FDD)、6000(首见于 Mate 70 Pro,2024-11-26);信息框品牌含 Balong;该页引 hisilicon.com 巴龙产品页与官方 Balong 765 新闻为参考文献。
+  - 源二(新增,2026-12-31 抓取):华为官方新闻稿(huawei-balong-5000,huawei.com,2019-01-24)——正式发布 Balong 5000:2G/3G/4G/5G 单芯片、全球首款同时支持 SA/NSA、Sub-6GHz 峰值 4.6 Gbps/mmWave 6.5 Gbps、首款支持 V2X 的多模基带,同日发布 5G CPE Pro(公司口径)。
+  - 交叉核实:发布日期 2019-01-24(官方)与「Q1 2019」(维基)一致;「全球首款」两源互证。**口径注:新闻稿未提工艺节点,「全球首款 7nm」为维基口径**,已在 wiki-hisilicon used 字段明示。
+  - 落地:companies-5.js products 行「巴龙(Balong)基带等(历史口径)」→「巴龙(Balong)基带系列(700/710/720/750/765/5G01/5000/6000;Balong 5000 为全球首款 7nm 5G 多模基带,2019-01 发布)」;wiki-hisilicon used 字段补巴龙覆盖;企业 src +huawei-balong-5000;sources-5.js 文件头覆盖注记同步。
+- **EUV Blank「第三家」复核闭环(r2 遗留 3,本轮维持「未具名」)**:2026-12-31 检索多来源(chipsupplychain.org 2026-12-26 版、VLSI Korea 2026-10-26、SemiconductorX、SpecForge 2026-10-10、SemiEngineering 2018-11-15 等)——**无任何来源具名 AGC 所称第三家**;chipsupplychain.org 明记「AGC says only three firms… AGC and Hoya are two of them」而第三家仍不具名。候选态势(不写入站点,避免推断为事实):韩国 S&S Tech(2026 年 EUV Blank 进入客户验证阶段、目标 2027 年初完成验证——The Elec/SemiconductorX 转述口径;但未量产,SPIE「两家达到量产供应标准」口径仍成立)、Applied Materials(SemiEngineering 2018 记其在新加坡开发下一代 EUV Blank,未成为量产供应商)。站内三处(industry.js 材料环节 / techs-5.js 材料专题 / sources-6.js agc-euv-blank used)表述不变。
+- **回归增强(r4 遗留 6 / 建议 5,本轮落地)**:① 移动 industry 应用面板点击断言 + industry-apps-mobile.png;② `SEMI_FULLPAGE=1` fullPage 截图模式(默认关,常规产物不变;timeline-mobile 保留显式视口截图);③ companies-huawei-desktop.png 内容截图(巴龙产品线,华为卡片在折叠线下,r4 建议 3 模式);④ 来源计数断言 241→242 + huawei-balong-5000 锚点/used 字段在位断言;⑤ 华为巴龙产品线在位断言。**121 断言全过**(117+4)、控制台/页面错误 0。
+- **跨日期留档**:会话始于 2026-12-31,全部内容编辑于当日完成(meta.updated 保持 2026-12-31,即内容变更日,页脚断言不变);回归复跑与报告于 2027-01-01 完成;新增来源 accessed 记 2026-12-31(实际查阅日)。
+- **截图字节对照观察**:sources-desktop/sources-mobile/index-desktop 因 +1 来源而变(预期);companies-mobile.png 与 r4 字节不同(65020→71095)——确定性复核:本环境 t0 与 t+1.2s 两次截图字节一致且与归档相同,当前产物可复现;r4 字节差推断为运行间字体加载时序差异,内容无异常(截图目验:企业档案页、39 卡、筛选器、首卡贝尔实验室在位)。
+- **时效项(勿强求)**:SK hynix 2026Q4 财报(2027-01 下旬发布,2027-01-01 尚未发布)、SIA 2026 全年数据(2027-02 发布)均未到核验时点,维持现状,登记遗留。
+- **验证**:浏览器回归 121 断言全过、控制台/页面错误 0(外部字体失败另计 0);改动 JS 全部 `node --check` 过;测试服务与 headless 浏览器用后即停,8104/8103 端口释放、`ps` 无残留已核验;8102(他 worktree)/8084(用户服务)未触碰。Lighthouse:本机无 CLI,登记「环境所限从缺」(沿用 r1 记录于 README)。
 
 ### 第七轮(HBM 专题里程碑同步 + 应用环节国产算力生态注脚 + 回归增强,2026-12-31,优化流水线第 4 轮)
 
