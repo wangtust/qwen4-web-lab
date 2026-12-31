@@ -18,16 +18,19 @@
      · 大事件页：8 卡、类型/区域筛选计数（与 data/events.json 一致）、
        传导链实验室（8 事件、节点点击、自动高亮周期结束后详情稳定）、
        回撤条形图 4 条；
-     · 脚注：5 个带 fnlist 页面引注全部可解析、<ol start> 与最小脚注号一致、
-       脚注以 list-item/decimal 渲染（本环境 headless shell 不暴露
-       counter-reset/marker 计算值，显示编号对齐以属性一致性+截图人工复核兜底）；
+     · 脚注：13 个带 fnlist 页面引注全部可解析、脚注环闭环（无孤儿脚注）、
+       <ol start> 与最小脚注号一致、脚注以 list-item/decimal 渲染（本环境
+       headless shell 不暴露 counter-reset/marker 计算值，显示编号对齐以
+       属性一致性+截图人工复核兜底）；第 4 轮起全站 fn1–fn160 跨页唯一；
      · 模拟：撮合（下单/统计/重置）、复利（60,225.75 精确值/改参数重算）、
        总回报（模式切换图例）、传导链；
      · 移动端：导航抽屉开合、.table-wrap 内部横滚（overflow-x 可滚 + scrollLeft
        实际可动）、宽表横滑提示可见、懒加载历史图像滚动后加载完成；
-     · 8 个事件详情页：可达、传导链节点数与 sims.js TRANSMISSION 一致、h1/来源在位；
+     · 8 个事件详情页：可达、传导链节点数与 sims.js TRANSMISSION 一致、
+       h1/来源在位；第 4 轮起另断言「关键事实」块 sup 引注与全页脚注环；
      · 截图按实验室惯例存 research/shots/（<名称>-<desktop|mobile>.png）。
-   自带 HTTP 服务（端口 8104），结束时确保关闭服务与浏览器、无残留进程。
+   自带 HTTP 服务（端口 8103，可经 FIN_REG_PORT 自避让），结束时确保关闭
+   服务与浏览器、无残留进程。
    ========================================================================== */
 const path = require("path");
 const fs = require("fs");
@@ -51,7 +54,9 @@ function loadPlaywright() {
 const { chromium } = loadPlaywright();
 
 const ROOT = path.join(__dirname, "..");
-const PORT = 8104;
+/* 测试端口：任务书指定 8103（8102/8084 为他人常驻服务，严禁占用）；
+   如被占用可用 FIN_REG_PORT 环境变量自避让（accelerator r4 先例） */
+const PORT = parseInt(process.env.FIN_REG_PORT || "8103", 10);
 const BASE = "http://127.0.0.1:" + PORT;
 const SHOT_DIR = path.join(ROOT, "research", "shots");
 
@@ -64,9 +69,14 @@ const PAGES = [
   "pages/events/asian-crisis-1997.html", "pages/events/dotcom-2000.html",
   "pages/events/gfc-2008.html", "pages/events/pandemic-2020.html"
 ];
-/* 带脚注环的页面（其余 8 个事件详情页为页末来源列表设计，豁免逐条引注） */
+/* 带脚注环的页面（第 4 轮起：8 个事件详情页不再豁免——关键事实块与正文均带
+   sup 引注，全站 fn1–fn160 跨页唯一） */
 const FN_PAGES = ["pages/basics.html", "pages/market.html", "pages/evolution.html",
-  "pages/china.html", "pages/events.html"];
+  "pages/china.html", "pages/events.html",
+  "pages/events/south-sea-1720.html", "pages/events/crash-1929.html",
+  "pages/events/breton-woods.html", "pages/events/black-monday-1987.html",
+  "pages/events/asian-crisis-1997.html", "pages/events/dotcom-2000.html",
+  "pages/events/gfc-2008.html", "pages/events/pandemic-2020.html"];
 /* 各事件页传导链节点数（与 assets/js/sims.js TRANSMISSION 一致） */
 const TX_NODES = {
   "south-sea-1720": 7, "crash-1929": 7, "breton-woods": 7, "black-monday-1987": 6,
@@ -152,6 +162,7 @@ async function waitForServer(timeoutMs) {
         const ol = document.querySelector("#fnlist ol");
         return {
           nCite: cites.length, unresolved,
+          citeHrefs: cites.map(a => a.getAttribute("href")),
           min: ids.length ? Math.min.apply(null, ids) : null,
           max: ids.length ? Math.max.apply(null, ids) : null,
           nList: ids.length,
@@ -161,6 +172,20 @@ async function waitForServer(timeoutMs) {
       });
       ok(label + "：脚注引注全部可解析（" + r.nCite + " 处）", r.unresolved.length === 0, r.unresolved.join(","));
       ok(label + "：fnlist " + r.nList + " 条（fn" + r.min + "–fn" + r.max + "）", r.nList > 0);
+      /* 第 4 轮新增：脚注环闭环——fnlist 每条都须被正文引注（无孤儿脚注）；
+         悬空引注已由上一条"可解析"断言覆盖 */
+      const citedSet = new Set(r.citeHrefs);
+      const orphans = [];
+      for (let n = r.min; n <= r.max; n++) if (!citedSet.has("#fn" + n)) orphans.push("#fn" + n);
+      ok(label + "：脚注环闭环（无孤儿脚注）", orphans.length === 0, orphans.join(","));
+      /* 第 4 轮新增：正文引注显示编号 == fn 编号。教训：本轮全局重编号后
+         曾出现 91 处 sup 显示编号仍为旧号（ol start 属性断言无法暴露），
+         此处按字节级比对封死该类漂移。 */
+      const displayBad = await page.evaluate(() =>
+        Array.from(document.querySelectorAll('sup.fn a[href^="#fn"]'))
+          .filter(a => a.textContent !== "[" + a.getAttribute("href").slice(3) + "]")
+          .map(a => a.getAttribute("href")).slice(0, 5));
+      ok(label + "：引注显示编号与 fn 编号一致", displayBad.length === 0, displayBad.join(","));
       const expectStart = r.min; // 最小脚注号即显示起始号
       const startAttrOk = r.start === null ? expectStart === 1 : parseInt(r.start, 10) === expectStart;
       ok(label + "：<ol start> 与最小脚注号一致（start=" + r.start + "）", startAttrOk);
@@ -335,6 +360,20 @@ async function waitForServer(timeoutMs) {
     ok("中国专题时间轴 " + cnTl + " 个里程碑（>10）", cnTl > 10, "got " + cnTl);
     ok("全面注册制节点在位（2023-02-17）", await bodyHas(dpage, "2023-02-17", "全面实行股票发行注册制"));
     await fnCheck(dpage, "china.html");
+
+    /* ---------- 桌面：事件详情页（第 4 轮：关键事实块引注 + 全页脚注环） ---------- */
+    console.log("事件详情页 桌面:");
+    for (const slug of Object.keys(TX_NODES)) {
+      const u = "pages/events/" + slug + ".html";
+      await goto(dpage, u);
+      ok(u + "：关键事实块含 sup 引注（≥1）",
+        (await dpage.locator("#facts .factbox sup.fn").count()) > 0);
+      await fnCheck(dpage, u);
+    }
+    await goto(dpage, "pages/events/crash-1929.html");
+    await dpage.locator("#facts").scrollIntoViewIfNeeded();
+    await dpage.waitForTimeout(200);
+    await dpage.screenshot({ path: path.join(SHOT_DIR, "crash-1929-facts-desktop.png") });
     await dctx.close();
 
     /* ================= 移动视口 390×844 ================= */

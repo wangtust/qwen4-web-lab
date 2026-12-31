@@ -121,7 +121,7 @@ kill %1
 
 | 检查项 | 结果 |
 |---|---|
-| 浏览器回归断言 | **172 passed / 0 failed** |
+| 浏览器回归断言 | **174 passed / 0 failed**（原记录「172」为陈旧数，第 4 轮径正：r3 报告②与第 4 轮实测基线均为 174） |
 | 控制台/页面错误（双视口 15 页） | **0** |
 | 页面级横向溢出（1280 与 390） | **0**（15/15 页 × 2 视口） |
 | 来源页渲染计数 | 244 条 = sources.json ✓ |
@@ -140,7 +140,49 @@ cd finance-stock-history
 export LD_LIBRARY_PATH=/tmp/opencode/shot/libs/usr/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH
 export NODE_PATH=/tmp/opencode/node_modules
 python3 tools/check.py                      # 静态完整性（0 失败即过）
-node scripts/browser-regression.cjs         # 浏览器级回归（172 断言）
+node scripts/browser-regression.cjs         # 浏览器级回归（第 3 轮基线 174 断言；第 4 轮起 240）
 ```
 
 > 环境注记：playwright-core 位于 /tmp/opencode/node_modules（/tmp/opencode/shot/node_modules 仅有 playwright 无 core，脚本已做多路径回退）；浏览器为 chromium_headless_shell-1260。
+
+---
+
+## 第 4 轮（2026-12-31）
+
+### 验证范围与方法
+
+- **主线（引注改版）**：① 脚注全局重编号——13 个带 fnlist 页面按导航/时间顺序分配连续编号段，全站 fn1–fn161 跨页唯一（任务书 r3 建议 3 小切入点 + r1–r3 遗留「跨页重叠 41 个」终结）；② 8 事件详情页「关键事实」块补 sup 引注（33 处）并将其余脚注归位正文（8 页共 82 处 sup），脚注环闭环由 5 页扩展至 13 页。
+- **任务 4（内容补缺）**：dotcom-2000 页安然/世通/萨班斯-奥克斯利引注闭环——新增 1 条来源（SEC 历史学会时间线，全文抓取核实，覆盖安然 2001-11 重述、世通欺诈、SOX 2002-07-30 签署与 404 条款），sources.json 244→245。
+- **工具固化**：tools/check.py 升级——跨页重叠由告警升级为失败、闭环检查扩至 13 页、新增事件页关键事实块引注检查；browser-regression.cjs 扩展——fnCheck 新增「脚注环闭环（无孤儿脚注）」「引注显示编号与 fn 编号一致」两断言，新增事件详情页桌面节（关键事实块引注 ×8 + fnCheck ×8）；端口按任务书改 8103（可经 FIN_REG_PORT 自避让）。
+- **环境**：LD_LIBRARY_PATH=/tmp/opencode/shot/libs/usr/lib/x86_64-linux-gnu、NODE_PATH=/tmp/opencode/node_modules、chromium_headless_shell-1260；回归输出重定向 /tmp/reg4-fin.log 后 tail（避免 SIGPIPE 破坏 finally 清理）；测毕端口 8103 释放、ps 核验 0 残留进程。Lighthouse 本机无环境，从缺登记。
+
+### 结果汇总
+
+| 检查项 | 结果 |
+|---|---|
+| 浏览器回归断言 | **240 passed / 0 failed**（基线 174 + 净增 66：原有 5 页 fnCheck 增闭环/显示编号 +10、事件详情页 fnCheck 8×6=48、关键事实块引注 8） |
+| 控制台/页面错误（双视口 15 页） | **0** |
+| 脚注全局唯一 | fn1–fn161 无跨页重号（check.py 失败级校验） |
+| 脚注环闭环 | 13/13 页（8 事件页不再豁免，无孤儿脚注） |
+| 事件页关键事实块引注 | 8/8 页含 sup 引注（共 33 处；8 页 sup 总计 82 处） |
+| 来源页渲染 | 245 条 = sources.json ✓ |
+| tools/check.py | **38 通过 / 0 失败 / 0 告警**（730 处内链全有效） |
+| 截图 | 新增 crash-1929-facts-desktop.png（人工复核：[120]/[123]/[122]/[124] 于关键事实块渲染正确） |
+
+### 验证中发现并修复的问题
+
+1. **重编号首版遗漏正文 sup 显示编号**（91 处仍为旧号）：自查捕获并修正；教训固化为回归「显示编号一致」断言（该断言首跑又暴露其自身 slice(4) off-by-one，修正为 slice(3) 后 13 页全绿——断言代码同样需要校验）。
+2. **任务 4 脚本显示编号重建漏写闭合引号**（gfc/pandemic 共 24 处 href 破形）：check.py 内链/锚点与闭环检查首跑即捕获，精确修复后全绿。校验层对脚本错误有效拦截的实例。
+3. **径正**：r3 节「172 断言」陈旧数 → 174（见上节径正注）。
+
+### 复现方式
+
+```bash
+cd finance-stock-history
+export LD_LIBRARY_PATH=/tmp/opencode/shot/libs/usr/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH
+export NODE_PATH=/tmp/opencode/node_modules
+python3 tools/check.py                      # 静态完整性（38 通过 / 0 失败 / 0 告警）
+node scripts/browser-regression.cjs > /tmp/reg4-fin.log 2>&1; tail /tmp/reg4-fin.log   # 240 断言
+```
+
+> 环境注记同第 3 轮；端口 8103（任务书指定，8102/8084 为他人常驻服务严禁占用；如被占可 FIN_REG_PORT 自避让）。

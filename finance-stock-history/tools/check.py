@@ -18,19 +18,17 @@ tools/check.py — finance-stock-history 静态完整性校验（可复跑，供
      types/region 取值在顶层 types/regions 列表内、year 为整数。
   4. 内链与锚点全检：解析全部 HTML 的 href/src，本地目标文件必须存在，
      #锚点必须在目标页 id 集合中（跨页锚点解析目标页）。
-  5. 脚注环闭环：basics/market/evolution/china/events 五页要求
-     id="fnN" 集合与 href="#fnN" 引用集合互为闭环（无孤儿脚注、无悬空引注）；
-     8 个事件详情页为"页末来源列表"设计（正文无 sup 引注），按设计豁免。
+  5. 脚注环闭环：全部 13 个带 fnlist 页面（basics/market/evolution/china/events
+     五主页面 + 8 个事件详情页）要求 id="fnN" 集合与 href="#fnN" 引用集合
+     互为闭环（无孤儿脚注、无悬空引注）。
+     第 4 轮起事件详情页不再豁免：其「关键事实」块与正文均带 sup 引注。
   6. 脚注编号一致性：fnlist 内 <ol start="N"> 的 N 必须等于列表中最小
      fn 编号（保证脚注显示序号与正文引注编号一致，第 2 轮修复项的固化）；
-     且 fn 编号须连续无空洞。
+     且 fn 编号须连续无空洞。第 4 轮全局重编号后，全站脚注 fn1–fn160
+     跨页唯一（每页一段连续区间），不再存在跨页重号。
   7. 图像署名文件：sources.json 的 images[].file 必须在 assets/images/ 下存在。
   8. JS 语法：node --check assets/js/*.js（node 可用时）。
-
-已知且接受的现状（不算失败，仅提示）：
-  - 脚注编号跨页重叠（evolution fn19–70 与 china fn37–63、events fn62–65
-    存在重号）：各页独立编号、页内功能无影响，全局重编号改动面大，
-    第 2 轮已明示未做，此处仅统计不报错。
+  9. 事件详情页「关键事实」块至少含 1 处 sup.fn 引注（第 4 轮交付项固化）。
 """
 import json
 import os
@@ -294,8 +292,13 @@ def main():
 
     # ---- 5&6. 脚注环与编号 ----
     print("\n[4] 脚注环与编号一致性")
+    # 第 4 轮起：13 个带 fnlist 页面全部纳入闭环检查（事件详情页不再豁免）
     FN_PAGES = ("pages/basics.html", "pages/market.html", "pages/evolution.html",
-                "pages/china.html", "pages/events.html")
+                "pages/china.html", "pages/events.html",
+                "pages/events/south-sea-1720.html", "pages/events/crash-1929.html",
+                "pages/events/breton-woods.html", "pages/events/black-monday-1987.html",
+                "pages/events/asian-crisis-1997.html", "pages/events/dotcom-2000.html",
+                "pages/events/gfc-2008.html", "pages/events/pandemic-2020.html")
     fn_overlap = {}
     for p in html_files:
         rp = rel(p)
@@ -332,12 +335,31 @@ def main():
             for n in listed:
                 fn_overlap.setdefault(n, []).append(rp)
         else:
-            # 事件详情页等：按设计豁免逐条引注，但若出现引注则必须闭环
+            # index/sources 等无 fnlist 页面：若出现引注则必须闭环（防误挂）
             if cited and cited != (cited & listed):
                 fail("%s：出现脚注引注但无对应 fnlist（设计外）" % rp)
     dup_pages = {n: ps for n, ps in fn_overlap.items() if len(ps) > 1}
     if dup_pages:
-        warn("脚注编号跨页重叠 %d 个（已知问题，第 2 轮报告⑤-2；页内无影响）" % len(dup_pages))
+        fail("脚注编号跨页重叠 %d 个（第 4 轮已全局重编号 fn1–fn160，此为回归）：%s"
+             % (len(dup_pages), sorted("fn%d(%s)" % (n, ",".join(ps)) for n, ps in list(dup_pages.items())[:6])))
+
+    # ---- 6. 事件详情页「关键事实」块引注（第 4 轮交付项固化） ----
+    print("\n[4b] 事件详情页关键事实块引注")
+    EVENT_PAGES = tuple(p for p in FN_PAGES if p.startswith("pages/events/"))
+    no_cite = []
+    for p in html_files:
+        rp = rel(p)
+        if rp not in EVENT_PAGES:
+            continue
+        with open(p, encoding="utf-8") as f:
+            text = f.read()
+        m = re.search(r'<section id="facts".*?</section>', text, re.S)
+        if not m or 'sup class="fn"' not in m.group(0):
+            no_cite.append(rp)
+    if no_cite:
+        fail("关键事实块缺 sup 引注：%s" % no_cite)
+    else:
+        ok("8 个事件详情页关键事实块均含 sup 引注（共 %d 页）" % len(EVENT_PAGES))
 
     # ---- 7. JS 语法 ----
     print("\n[5] JS 语法（node --check）")
