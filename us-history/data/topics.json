@@ -283,11 +283,30 @@
       {"label": "2023", "value": 5},
       {"label": "2025", "value": 2}
      ]
+    },
+    {
+     "title": "美国联邦公共持有债务：财政年末（FY2000–FY2026 选年）",
+     "note": "单位：万亿美元，财政年度末值（9月最后一个营业日）；官方来源为美国财政部 Fiscal Data API「Debt to the Penny」每日债务数据（2026-12-31 读取）。口径为“公共持有债务”（debt held by the public），不含政府内部持有（联邦信托基金等政府账户所持债务，由 FY2000 的 2.27 万亿增至 FY2026 的 7.75 万亿）；两者相加的联邦债务总额（gross）同期由 5.67 万亿增至 40.17 万亿美元。本图与上图银行倒闭数互补：一者见债务规模，一者见金融动荡频次。",
+     "srcs": [
+      "ref-treasury-debt"
+     ],
+     "bars": [
+      {"label": "FY2000", "value": 3.4},
+      {"label": "FY2008", "value": 5.8},
+      {"label": "FY2010", "value": 9.0},
+      {"label": "FY2012", "value": 11.3},
+      {"label": "FY2016", "value": 14.2},
+      {"label": "FY2019", "value": 16.8},
+      {"label": "FY2020", "value": 21.0},
+      {"label": "FY2022", "value": 24.3},
+      {"label": "FY2024", "value": 28.3},
+      {"label": "FY2026", "value": 32.4}
+     ]
     }
    ],
    "eras": ["early-republic", "antebellum", "gilded-progress", "wars-depression", "cold-war", "contemporary"],
    "presidents": ["george-washington", "andrew-jackson", "abraham-lincoln", "theodore-roosevelt", "woodrow-wilson", "herbert-hoover", "franklin-d-roosevelt", "dwight-d-eisenhower", "john-f-kennedy", "lyndon-b-johnson", "richard-nixon", "ronald-reagan", "george-h-w-bush", "bill-clinton", "george-w-bush", "barack-obama", "donald-trump", "joe-biden"],
-   "sources": ["prim-loc-exhibits", "lib-fdr", "lib-reagan", "ref-census", "ref-bls-unemp", "ref-fdic-failures"]
+   "sources": ["prim-loc-exhibits", "lib-fdr", "lib-reagan", "ref-census", "ref-bls-unemp", "ref-fdic-failures", "ref-treasury-debt"]
   },
   {
    "id": "movements",

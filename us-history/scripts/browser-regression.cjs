@@ -6,9 +6,10 @@
  *   node scripts/browser-regression.cjs            # 端口 8101，用后即停
  * 可选环境变量：PW_PORT（默认 8101）、PW_CORE（playwright-core 路径）、CHROME_PATH（浏览器二进制）
  *
- * 覆盖：桌面 1280×900 + 移动 390×844 双视口；本轮新增内容（colonial 数据表、
- * 移民/经济专题图表、人物页 8 卡、3 篇新史料页、总统页注记）；控制台 0 错误、
- * 无横向溢出、关键交互（导航/筛选/搜索）。截图存 docs/screenshots/（01–22）。
+ * 覆盖：桌面 1280×900 + 移动 390×844 双视口；第 3 轮内容（colonial 数据表、
+ * 移民/经济专题图表、人物页 8 卡、3 篇新史料页、总统页注记）与第 4 轮新增
+ * （经济专题联邦债务图、西北条例史料页、长行军 civil-war 交叉标签）；
+ * 控制台 0 错误、无横向溢出、关键交互（导航/筛选/搜索）。截图存 docs/screenshots/。
  */
 const path = require("path");
 const fs = require("fs");
@@ -59,7 +60,7 @@ const isFontNoise = (t) => /fonts\.googleapis|fonts\.gstatic|google-fonts/i.test
     await page.waitForTimeout(400);
     ok("首页标题渲染", (await page.locator("h1").first().textContent()).includes("美国史鉴"));
     const homeTxt = await page.locator("body").textContent();
-    ok("首页计数 206 事件 / 39 人物 / 17 史料", homeTxt.includes("206") && homeTxt.includes("39") && homeTxt.includes("17"));
+    ok("首页计数 206 事件 / 39 人物 / 18 史料", homeTxt.includes("206") && homeTxt.includes("39") && homeTxt.includes("18 篇奠基文本"));
     await shot(page, "01-home-hero.png");
     await page.evaluate(async () => { const h = document.body.scrollHeight; for (let y = 0; y <= h; y += 700) { window.scrollTo(0, y); await new Promise(r => setTimeout(r, 40)); } window.scrollTo(0, 0); });
     await shot(page, "02-home-full.png", true);
@@ -97,12 +98,17 @@ const isFontNoise = (t) => /fonts\.googleapis|fonts\.gstatic|google-fonts/i.test
     await page.locator(".chart-card").first().scrollIntoViewIfNeeded();
     await shot(page, "17-topic-immigration-chart.png");
     await page.goto(BASE + "/pages/topics/economy.html", { waitUntil: "load" });
-    ok("经济专题图表卡 3 幅", await page.locator(".chart-card").count() === 3);
+    ok("经济专题图表卡 4 幅", await page.locator(".chart-card").count() === 4);
     const ecoTxt = await page.locator("body").textContent();
     ok("银行倒闭图含 577 家合计与 2010 峰值 157", ecoTxt.includes("577 家") && ecoTxt.includes("157"));
     ok("银行倒闭图 12 个年份条", (await page.locator(".chart-card").nth(2).locator(".chart-row").count()) === 12);
     await page.locator(".chart-card").nth(2).scrollIntoViewIfNeeded();
     await shot(page, "18-topic-economy-charts.png");
+    ok("联邦债务图 10 个财政年末条", (await page.locator(".chart-card").nth(3).locator(".chart-row").count()) === 10);
+    const debtTxt = await page.locator(".chart-card").nth(3).textContent();
+    ok("债务图注含 gross 对照口径（40.17 万亿）与 FY2026", debtTxt.includes("40.17") && debtTxt.includes("FY2026") && debtTxt.includes("32.4"));
+    await page.locator(".chart-card").nth(3).scrollIntoViewIfNeeded();
+    await shot(page, "23-topic-debt-chart.png");
 
     // ---- 人物页：第 2 轮新增 8 卡 ----
     console.log("pages/people.html:");
@@ -117,7 +123,7 @@ const isFontNoise = (t) => /fonts\.googleapis|fonts\.gstatic|google-fonts/i.test
     console.log("pages/documents/:");
     await page.goto(BASE + "/pages/documents/index.html", { waitUntil: "load" });
     const docIdx = await page.locator("body").textContent();
-    ok("史料索引含告别演说/邦联条例/联邦党人第51篇", docIdx.includes("告别演说") && docIdx.includes("邦联条例") && docIdx.includes("51"));
+    ok("史料索引含告别演说/邦联条例/联邦党人第51篇/西北条例", docIdx.includes("告别演说") && docIdx.includes("邦联条例") && docIdx.includes("51") && docIdx.includes("西北条例"));
     await page.goto(BASE + "/pages/documents/farewell1796.html", { waitUntil: "load" });
     ok("告别演说页含原文引句", (await page.locator("body").textContent()).includes("Observe good faith and justice towards all nations"));
     await shot(page, "19-documents-farewell.png");
@@ -125,6 +131,11 @@ const isFontNoise = (t) => /fonts\.googleapis|fonts\.gstatic|google-fonts/i.test
     ok("联邦党人文集第51篇页含引句", (await page.locator("body").textContent()).includes("Ambition must be made to counteract ambition"));
     await page.goto(BASE + "/pages/documents/articles1781.html", { waitUntil: "load" });
     ok("邦联条例页含 1781年3月1日 生效口径", (await page.locator("body").textContent()).includes("1781年3月1日"));
+    await page.goto(BASE + "/pages/documents/northwest1787.html", { waitUntil: "load" });
+    const nwoTxt = await page.locator("body").textContent();
+    ok("西北条例页含第六条引句（neither slavery nor involuntary servitude）", nwoTxt.includes("neither slavery nor involuntary servitude"));
+    ok("西北条例页含 1787年7月13日 通过与 equal footing 口径", nwoTxt.includes("1787年7月13日") && nwoTxt.includes("equal footing"));
+    await shot(page, "24-documents-northwest.png");
 
     // ---- 总统页注记（本轮改动）----
     console.log("pages/presidents/:");
@@ -153,6 +164,10 @@ const isFontNoise = (t) => /fonts\.googleapis|fonts\.gstatic|google-fonts/i.test
     await page.waitForTimeout(350);
     ok("关键词「葛底斯堡」有结果", (await page.locator(".timeline .evt:visible").count()) > 0);
     await page.fill('.filter-bar[data-filter="ev"] .filter-q', "");
+    await page.click('.filter-bar[data-filter="ev"] .chip[data-era="civil-war"]');
+    await page.waitForTimeout(350);
+    ok("内战筛选显示纳瓦霍长行军（civil-war 交叉标签生效）", (await page.locator("#e-longwalk:visible").count()) === 1);
+    await page.click('.filter-bar[data-filter="ev"] .chip[data-era="all"]');
 
     // ---- 搜索交互 ----
     console.log("搜索:");
@@ -183,7 +198,7 @@ const isFontNoise = (t) => /fonts\.googleapis|fonts\.gstatic|google-fonts/i.test
       if (name === "09-presidents-index") { await page.evaluate(async () => { const h = document.body.scrollHeight; for (let y = 0; y <= h; y += 700) { window.scrollTo(0, y); await new Promise(r => setTimeout(r, 40)); } window.scrollTo(0, 0); }); }
       await shot(page, name + ".png", name === "09-presidents-index");
     }
-    ok("来源页显示 99 个来源", (await page.goto(BASE + "/pages/sources.html", { waitUntil: "load" })) && (await page.locator("body").textContent()).includes("99 个来源"));
+    ok("来源页显示 102 个来源", (await page.goto(BASE + "/pages/sources.html", { waitUntil: "load" })) && (await page.locator("body").textContent()).includes("102 个来源"));
     await ctx.close();
 
     /* ================= 移动视口 390×844 ================= */
@@ -210,14 +225,18 @@ const isFontNoise = (t) => /fonts\.googleapis|fonts\.gstatic|google-fonts/i.test
     await mp.locator(".chart-card").first().scrollIntoViewIfNeeded();
     await shot(mp, "22-mobile-topic-chart.png");
     await mp.goto(BASE + "/pages/topics/economy.html", { waitUntil: "load" });
+    ok("移动端经济专题 4 幅图表卡", (await mp.locator(".chart-card").count()) === 4);
     ok("移动端经济专题无横向溢出", !(await overflow(mp)));
+    await mp.locator(".chart-card").nth(3).scrollIntoViewIfNeeded();
+    await shot(mp, "25-mobile-debt-chart.png");
     await mp.goto(BASE + "/pages/people.html", { waitUntil: "load" });
     const mpPpl = await mp.locator("body").textContent();
     ok("移动端人物页含第 2 轮新增 8 卡", ["艾达·B·韦尔斯", "乔治·F·凯南", "萨莉·赖德", "露丝·巴德·金斯伯格"].every(n => mpPpl.includes(n)));
     ok("移动端人物页无横向溢出", !(await overflow(mp)));
     for (const [u, marker] of [["/pages/documents/farewell1796.html", "Observe good faith and justice"],
                                ["/pages/documents/articles1781.html", "1781年3月1日"],
-                               ["/pages/documents/federalist51.html", "Ambition must be made"]]) {
+                               ["/pages/documents/federalist51.html", "Ambition must be made"],
+                               ["/pages/documents/northwest1787.html", "neither slavery nor involuntary servitude"]]) {
       await mp.goto(BASE + u, { waitUntil: "load" });
       ok("移动端史料页 " + u.split("/").pop() + " 渲染且无溢出",
         (await mp.locator("body").textContent()).includes(marker) && !(await overflow(mp)));

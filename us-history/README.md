@@ -20,37 +20,37 @@ us-history/
 │   ├── presidents/            # 45 个总统详情页 + index.html（47 牌匾索引，含筛选）
 │   ├── eras/                  # 11 个时期页（综述、分期依据、史学争议、时间轴、关联导航）
 │   ├── topics/                # 9 个专题页 + index.html（综述、里程碑线索、关联事件；移民/经济专题含数据图表）
-│   ├── documents/             # 原始史料选读（17 篇 + 索引）
+│   ├── documents/             # 原始史料选读（18 篇 + 索引）
 │   ├── events.html            # 大事年表（206 条，时期/类型/关键词筛选）
 │   ├── cases.html             # 宪法里程碑判例（20 案）
 │   ├── elections.html         # 总统选举谱系（60 次，含普选/选举人背离标记）
 │   ├── people.html            # 39 位关键人物
 │   ├── glossary.html          # 术语表（45 条）
 │   ├── maps.html              # 领土演变地图（3 幅 PD 图，年份+局限标注）
-│   ├── sources.html           # 99 个来源总表（类型分层 + 查阅日期）+ 图像许可说明
+│   ├── sources.html           # 102 个来源总表（类型分层 + 查阅日期）+ 图像许可说明
 │   └── about.html             # 方法说明：范围、分期、编号口径、数据模型、验证流程
 ├── data/                      # 数据层（JSON，唯一事实来源）
 │   ├── presidents-01..21.json # 总统（45 条目覆盖 47 编号）
 │   ├── eras.json topics.json events-a..d.json people.json sources.json
 │   ├── documents.json cases.json elections.json glossary.json
-│   └── search-index.json      # 站内搜索索引（构建生成，392 条）
+│   └── search-index.json      # 站内搜索索引（构建生成，393 条）
 ├── assets/
 │   ├── css/style.css          # 设计系统（“国家档案”概念：深蓝/羊皮纸/牛血红/黄铜，时代色标）
 │   ├── js/main.js             # 导航抽屉、搜索浮层、筛选器、键盘访问（vanilla JS）
-│   └── images/                # 71 张公有领域/CC0 素材（肖像 45 + 专题图像 26）
+│   └── images/                # 75 张公有领域/CC0 素材（含 45 张总统肖像）
 ├── scripts/
 │   ├── build.py               # 构建：data/ → 静态 HTML + 搜索索引
 │   ├── tpl_common.py tpl_pages_a.py tpl_pages_b.py   # 页面模板
 │   ├── check_data.py          # 数据校验：引用完整性、残留扫描、编号覆盖
 │   ├── check_site.py          # 站点校验：内链/锚点/素材/空白页/牌匾覆盖
-│   ├── verify_playwright.py   # Playwright 桌面+移动抽查（导航、搜索、筛选、控制台）
-│   ├── browser-regression.cjs # 浏览器级回归（playwright-core + 缓存 chromium；双视口 44 项断言）
+│   ├── verify_playwright.py   # 【历史脚本】早期 Playwright 抽查（已被下行取代，不再维护）
+│   ├── browser-regression.cjs # 浏览器级回归（playwright-core + 缓存 chromium；双视口 51 项断言）
 │   └── fetch_assets.py retry_assets.py fetch_fix3.py fetch_fix4.py fetch_final3.py
 │                              # 素材抓取（MediaWiki API，仅 PD/CC0，含重试与许可过滤）
 └── docs/
     ├── asset-manifest.json    # 素材清单：来源页、作者、许可、访问日期
     ├── verification.md        # 验证报告
-    └── screenshots/           # 浏览器回归截图 01–22（桌面 1280×900 / 移动 390×844）
+    └── screenshots/           # 浏览器回归截图 01–25（桌面 1280×900 / 移动 390×844；旧轮残留 09b/09c 已清理）
 ```
 
 ## 运行方法
@@ -66,7 +66,7 @@ python3 -m http.server 8123 --bind 127.0.0.1
 # 3) 校验
 python3 scripts/check_data.py     # 数据层
 python3 scripts/check_site.py     # 站点层（内链、锚点、素材、空白页、47 编号）
-python3 scripts/verify_playwright.py   # 浏览器抽查（需先启动预览服务）
+node scripts/browser-regression.cjs   # 浏览器级回归（自启服务、双视口断言；需 playwright-core 环境）
 ```
 
 注：站内搜索通过 `fetch("data/search-index.json")` 读取索引，**必须经 HTTP 服务预览**（`file://` 直接打开时搜索不可用，其余功能不受影响）。
@@ -76,18 +76,18 @@ python3 scripts/verify_playwright.py   # 浏览器抽查（需先启动预览服
 1. 修改 `data/` 下对应 JSON（总统/时期/专题/事件/人物/来源）。新增来源须登记 `data/sources.json`，含 `url`、`publisher`、`type`（reference/primary/secondary/news/court）与 `accessed`（查阅日期）。
 2. 重跑 `python3 scripts/build.py`。
 3. 重跑 `check_data.py` 与 `check_site.py`；如有告警按提示修复。
-4. 重跑 `verify_playwright.py` 抽查交互与控制台。
+4. 重跑 `scripts/browser-regression.cjs`（唯一回归入口；`verify_playwright.py` 为历史脚本，不再维护）。
 5. 图像素材：新增图片须为 Public domain / CC0，经 `scripts/fetch_assets.py` 同款许可过滤流程下载，并在 `docs/asset-manifest.json` 登记来源页、作者、许可与访问日期；许可不明确者一律不下载、改为正文出处链接。
 6. 当代事实更新时同步更新页内“查阅日期”与 `docs/verification.md` 的核对记录。
 
-## 验证摘要（最近一次构建：2026-12-30 第 3 轮）
+## 验证摘要（最近一次构建：2026-12-31 第 4 轮）
 
 - 总统编号覆盖 **47/47**（牌匾索引 `data-no` 逐号核对）；总统详情页 **45** 个。
-- HTML 页面 **94**；内部链接与锚点 **3291** 条全部解析通过；素材 **75** 个文件无空文件。
-- 数据层：11 时期（含史学争议栏；**11 个时期全部**含“本时期数据一览”表）、9 专题（移民专题 1 幅、经济专题 3 幅数据图表）、206 事件、39 人物、99 来源、17 史料、20 判例、60 次选举、45 术语、3 幅地图；引用完整性通过；无草稿残留模式。
-- 本轮（第 3 轮）新增：colonial 时期“数据一览”表（1770 年十三殖民地人口 2,148,076、弗吉尼亚 447,016；倾茶事件前后茶叶进口序列，census.gov）；移民专题外国出生人口图（1850–2024 选年，census.gov/NPS）；经济专题银行倒闭数图（2001–2025 选年，FDIC 官方序列，合计 577 家）；总统页注记改“内容核实截至 {CUTOFF}”（第 1 轮建议收尾）。
-- 浏览器回归：`scripts/browser-regression.cjs`（playwright-core + 缓存 chromium headless shell）桌面 1280×900 + 移动 390×844 双视口 **44/44 项断言通过**、控制台 0 错误；截图重截 `docs/screenshots/` 01–22（登记见 `docs/verification.md` §9.3）。
-- 详见 `docs/verification.md`（第 2 轮修复与更正见其 §8）。
+- HTML 页面 **95**；内部链接与锚点 **3313** 条全部解析通过；素材 **75** 个文件无空文件。
+- 数据层：11 时期（含史学争议栏；**11 个时期全部**含“本时期数据一览”表）、9 专题（移民专题 1 幅、经济专题 **4** 幅数据图表）、206 事件、39 人物、**102** 来源、**18** 史料、20 判例、60 次选举、45 术语、3 幅地图；引用完整性通过；无草稿残留模式。
+- 本轮（第 4 轮）新增：经济专题「联邦公共持有债务」图（FY2000–FY2026 选年；Treasury Fiscal Data API 直读 + GAO/TreasuryDirect 交叉核对；口径与 gross 对照见图注）；西北条例史料页（govinfo 参议院手册全文 + LOC 展览交叉核对，公有领域）；长行军 civil-war 交叉标签；e-america250 维持现状（理由见 `docs/verification.md` §10）；09b/09c 旧截图清理；`verify_playwright.py` 标注历史脚本。
+- 浏览器回归：`scripts/browser-regression.cjs` 桌面 1280×900 + 移动 390×844 双视口 **51/51 项断言通过**、控制台 0 错误；截图 `docs/screenshots/` 01–25（09b/09c 已删除；登记见 `docs/verification.md` §10.2）；Lighthouse 本机无环境，登记「环境所限从缺」。
+- 详见 `docs/verification.md`（第 4 轮见其 §10；第 3 轮见 §9）。
 
 ## 写作与版权纪律
 

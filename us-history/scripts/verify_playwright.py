@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Playwright verification: desktop & mobile spot checks of the built site.
+"""【历史脚本，仅供参考；日常回归请用 scripts/browser-regression.cjs】
+
+Playwright verification: desktop & mobile spot checks of the built site.
+（第 3 轮起 browser-regression.cjs 为唯一回归入口：自带服务、双视口、
+断言计数与截图登记；本脚本依赖 playwright Python 库，环境不一定具备，
+保留仅作历史参考，不再维护、不再登记截图。）
 
 Run the local server first:  python3 -m http.server 8123 --bind 127.0.0.1
 Usage: python3 scripts/verify_playwright.py

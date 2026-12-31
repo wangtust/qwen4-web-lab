@@ -523,6 +523,38 @@
     "e-constitution",
     "e-federalist"
    ]
+  },
+  {
+   "id": "northwest1787",
+   "zh": "西北条例",
+   "en": "Northwest Ordinance",
+   "year": "1787",
+   "kind": "document",
+   "origin": "1787年7月13日由邦联国会通过（全称《关于合众国俄亥俄河以北领地治理的条例》；时值费城制宪会议召开之际）；宪法生效后，第一届国会于1789年8月7日重申并重予颁布（1 Stat. 50）",
+   "summary": "治理美国首个组织化直辖领地——俄亥俄河以北领地（今俄亥俄、印第安纳、伊利诺伊、密歇根、威斯康星五州及明尼苏达东北部）的框架性根本法：确立由领地通往州制的路径（国会任命治理者与法院→满5000名自由男性居民可选举下院→满6万自由居民可制定州宪法、请求加入联邦），并承诺新州“与原始州在所有方面完全平等”（on an equal footing with the original States in all respects whatever）；第一、二条列举权利法案（信仰自由、人身保护状、陪审团审判等），第三条鼓励学校与教育手段，第六条禁止领地内奴隶制与非自愿劳役（附逃奴条款）。它与1785年《土地条例》共同构成美国西部土地测绘与新州准入的模板，被广泛视为邦联国会所最重要的立法成就。",
+   "points": [
+    "“平等州”（equal footing）准入模式成为此后新州加入联邦的模板：俄亥俄为领地出的第一个州（1803年），最终共成五州（印第安纳1816、伊利诺伊1818、密歇根1837、威斯康星1848），领地北余部并入明尼苏达",
+    "第六条奴隶制禁止（附逃奴条款）使西部领地成为“自由领地”，自由州与蓄奴州对西部土地的控制权之争由此埋线，直至内战与重建修正案才告一段落；第十三修正案的但书（“除非作为经依法定罪之罪的惩罚”）与本条措辞几乎相同，公认源自此处",
+    "第三条“宗教、道德与知识，为良好政府与人类幸福所必需……学校与教育手段应永远被鼓励”成为后世支持公共教育的常引文本（国会辩论中屡被援引）",
+    "第十四节宣称各条为“契约条款”（articles of compact），“除非经共同同意永不可变”——“根本法约束立法机关”理念的美国早期表述；第四条保证注入密西西比河与圣劳伦斯河的通航水域“永远自由”为公共通道"
+   ],
+   "quote": "There shall be neither slavery nor involuntary servitude in the said territory, otherwise than in the punishment of crimes, whereof the party shall have been duly convicted",
+   "srcs": [
+    "prim-gpo-nword1787",
+    "prim-loc-religion-found"
+   ],
+   "eras": [
+    "revolution"
+   ],
+   "pres": [],
+   "topics": [
+    "federalism",
+    "expansion",
+    "slavery-civilwar"
+   ],
+   "events": [
+    "e-constitution"
+   ]
   }
  ]
 }
