@@ -7,7 +7,8 @@
    与 scripts/browser-regression.cjs 的运行时断言互为双保险：本脚本纯静态、
    无需浏览器，可进 CI 或 pre-commit 钩子。
 
-   校验项（基线取自第 3 轮收官状态；数据有意变更时须同步改本文件底部常量）：
+   校验项（基线取自第 3 轮收官状态；数据有意变更时须同步改本文件头部常量——
+   第 5 轮已因 e1292 增征爪哇争议按语同步 EXPECTED_DEBATE 12→13）：
      1. 三个数据文件可解析（window 垫片下执行），DY_PHASES / DY_EVENTS 就位；
      2. 事件总数 == EXPECTED_EVENTS（66）；
      3. id 唯一、且符合 e+年份（可带字母后缀）格式；
@@ -28,7 +29,7 @@ const JS = path.join(ROOT, "assets", "js");
 
 /* ---------- 基线常量（有意变更数据时同步更新，并留档报告） ---------- */
 const EXPECTED_EVENTS = 66;
-const EXPECTED_DEBATE = 12;
+const EXPECTED_DEBATE = 13; /* 第 5 轮：e1292 增征爪哇兵力争议按语，12→13 */
 const EXPECTED_CAT_COUNTS = { war: 19, politics: 29, econ: 7, culture: 7, foreign: 4 };
 const DATA_FILES = ["timeline-data-a.js", "timeline-data-b.js", "timeline-data-c.js"];
 

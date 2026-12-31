@@ -24,6 +24,10 @@
        王一丹、引文书名规范）、争议数字表第四行（征日本兵力舰数）、
        阶段边界修正（1280—1310／1311—1333）与 index 轨道标签一致、
        e1281 争议按语精确化；
+     · 第 5 轮新增锚点：争议数字表第五行（征爪哇兵力舟数，标题「五组」）、
+        e1292 征爪哇争议按语（五千人合诸军／枢密院奏「祇以五千人往」／五百艘）、
+        military 页征爪哇考订与争议／诸家框、science 页第 5 轮考订（田坂兴道／
+        兀忽列的／马坚论文原题／《新丝路学刊》总第八期）；移动截图扩至全部 14 卷；
      · 截图按项目惯例存 docs/shots/（yuan-d-*.png / yuan-m-*.png），
        登记见 docs/TESTS.md「浏览器回归」节。
    硬超时保险：任何异常都确保服务与浏览器退出，无残留进程。
@@ -152,8 +156,8 @@ async function waitForServer(timeoutMs) {
       ok("统计带 8 项", (await page.locator(".stats-band .stat").count()) === 8);
       ok("轨道锚点 8 个", (await page.locator(".rail .big").count()) === 8);
       ok("「争议数字」汇总框存在（#debate-nums）", (await page.locator("#debate-nums").count()) === 1);
-      ok("争议数字表 4 行（人口/岁运/科举/征日本，第 4 轮扩行）", (await page.locator("#debate-nums tbody tr").count()) === 4);
-      ok("争议数字标题作「四组」（第 4 轮）", (await page.locator("#debate-nums-title").textContent()).includes("四组"));
+      ok("争议数字表 5 行（人口/岁运/科举/征日本/征爪哇，第 5 轮扩行）", (await page.locator("#debate-nums tbody tr").count()) === 5);
+      ok("争议数字标题作「五组」（第 5 轮）", (await page.locator("#debate-nums-title").textContent()).includes("五组"));
       const dtxt = await page.locator("#debate-nums").textContent();
       ok("争议数字表含三组关键数（1290 户口/352 万与 334 万/1139 人）",
         dtxt.includes("一千三百十九万六千二百零六") && dtxt.includes("三百五十二万余石") &&
@@ -161,6 +165,9 @@ async function waitForServer(timeoutMs) {
       ok("征日本行关键数在位（一万五千人九百艘/率十万人征日本/合计十四万）（第 4 轮）",
         dtxt.includes("一万五千") && dtxt.includes("九百艘") &&
         dtxt.includes("十万人征日本") && dtxt.includes("十四万"));
+      ok("征爪哇行关键数在位（凡二万/五百艘/祇以五千人往/柯劭忞史论）（第 5 轮）",
+        dtxt.includes("凡二万") && dtxt.includes("五百艘") &&
+        dtxt.includes("五千人往") && dtxt.includes("柯劭忞"));
       const idxBody = await page.locator("body").textContent();
       ok("轨道阶段标签与数据一致（1280–1310／1311–1333）（第 4 轮边界修正）",
         idxBody.includes("1280–1310") && idxBody.includes("1311–1333"));
@@ -183,7 +190,7 @@ async function waitForServer(timeoutMs) {
       const phaseTxt = await page.locator(".tl-phase").allTextContents();
       ok("阶段名齐（草原兴起→余绪·北元）",
         ["草原兴起", "建元与统一", "定制与征伐", "中期风波", "崩溃", "余绪"].every(n => phaseTxt.some(t => t.includes(n))));
-      ok("争议框 12 个（数据 b 字段，含本轮新增 2 处）", (await page.locator("#tl-root .note-debate").count()) === 12);
+      ok("争议框 13 个（数据 b 字段，第 5 轮增 e1292 征爪哇）", (await page.locator("#tl-root .note-debate").count()) === 13);
       const visCount = () => page.evaluate(() =>
         Array.from(document.querySelectorAll(".tl-item")).filter(el => !el.classList.contains("hidden")).length);
       for (const [f, n, label] of [["war", 19, "战争征伐"], ["politics", 29, "政治制度"], ["econ", 7, "经济漕运"], ["culture", 7, "文化科技"], ["foreign", 4, "外交域外"]]) {
@@ -210,6 +217,8 @@ async function waitForServer(timeoutMs) {
       ok("e1219 屈出律系年修正在位（1218）", bodyTxt.includes("1218"));
       ok("e1281 争议按语精确化（率十万人征日本/东路军四万、江南军十万）（第 4 轮）",
         bodyTxt.includes("率十万人征日本") && bodyTxt.includes("东路军四万、江南军十万"));
+      ok("e1292 征爪哇争议按语在位（祇以五千人往/五百艘/乃朕中止之耳）（第 5 轮）",
+        bodyTxt.includes("祇以五千人往") && bodyTxt.includes("五百艘") && bodyTxt.includes("乃朕中止之耳"));
       ok("阶段边界渲染在位（1280—1310／1311—1333）（第 4 轮）",
         bodyTxt.includes("1280—1310") && bodyTxt.includes("1311—1333"));
       /* 锚点定位 */
@@ -337,10 +346,20 @@ async function waitForServer(timeoutMs) {
         sciTxt.includes("特哩医经") && sciTxt.includes("医典"));
       ok("science 页考订争议框在位（方豪/几何原本/马坚/王一丹）（第 4 轮考订）",
         sciTxt.includes("方豪") && sciTxt.includes("几何原本") && sciTxt.includes("马坚") && sciTxt.includes("王一丹"));
-      ok("science 页引文书名规范为《秘书监志》卷七、旧「元秘书监志」零残留（第 4 轮）",
-        sciTxt.includes("秘书监志》卷七") && !sciTxt.includes("元秘书监志"));
+      ok("science 页引文书名规范为《秘书监志》卷七、旧「元秘书监志》」书名式零残留（第 4 轮；第 5 轮放宽为书名式负断言——马坚论文原题《元秘书监志·回回书籍》释义属合法引用）",
+        sciTxt.includes("秘书监志》卷七") && !sciTxt.includes("元秘书监志》"));
+      ok("science 页第 5 轮考订在位（田坂兴道/兀忽列的/马坚原题/总第八期）",
+        sciTxt.includes("田坂兴道") && sciTxt.includes("兀忽列的") &&
+        sciTxt.includes("元秘书监志·回回书籍") && sciTxt.includes("总第八期"));
       await page.goto(BASE + "/pages/arts.html", { waitUntil: "load" });
       ok("arts 页《琵琶记》插图在位", (await page.locator('img[src*="pipaji"]').count()) === 1);
+      /* military 页第 5 轮征爪哇考订 */
+      await page.goto(BASE + "/pages/military.html", { waitUntil: "load" });
+      const milTxt = await page.locator("body").textContent();
+      ok("military 页征爪哇考在位（五千人合诸军/祇以五千人往/柯劭忞史论）（第 5 轮）",
+        milTxt.includes("五千人合诸军") && milTxt.includes("祇以五千人往") && milTxt.includes("柯劭忞"));
+      ok("military 页征爪哇争议框与诸家框各一（第 5 轮）",
+        (await page.locator(".note-debate").count()) === 1 && (await page.locator(".note-views").count()) === 1);
       await ctx.close();
     }
 
@@ -383,7 +402,7 @@ async function waitForServer(timeoutMs) {
       await noOverflow(page, "移动端首页");
       const broken = await forceImages(page);
       ok("移动端首页图像无破图", broken.length === 0, broken.join(","));
-      ok("移动端争议数字表渲染（4 行，第 4 轮扩行）", (await page.locator("#debate-nums tbody tr").count()) === 4);
+      ok("移动端争议数字表渲染（5 行，第 5 轮扩行）", (await page.locator("#debate-nums tbody tr").count()) === 5);
       await shot(page, "yuan-m-index.png");
 
       await page.goto(BASE + "/pages/timeline.html", { waitUntil: "load" });
@@ -411,13 +430,14 @@ async function waitForServer(timeoutMs) {
       await noOverflow(page, "移动端史料页");
       await shot(page, "yuan-m-sources.png");
 
-      /* 其余页面逐一验溢出（含图像加载抽查） */
+      /* 其余页面逐一验溢出＋截图（第 5 轮：移动截图扩至全部 14 卷，供视觉回归基线） */
       for (const u of ["empire", "kublai", "politics", "society", "economy", "traffic", "culture", "arts", "science", "military", "fall"]) {
         await page.goto(BASE + "/pages/" + u + ".html", { waitUntil: "load" });
         await page.waitForTimeout(200);
+        await forceImages(page);
         await noOverflow(page, "移动端 " + u);
+        await shot(page, "yuan-m-" + u + ".png");
       }
-      await shot(page, "yuan-m-fall.png");
       await ctx.close();
     }
   } finally {

@@ -81,6 +81,12 @@ yuan-dynasty/
 
 - Playwright 实测 15 个页面：0 控制台错误、0 破图；编年筛选/检索/锚点、术语卡、
   移动端目录与导航均验证通过（记录见 `docs/TESTS.md`）。
+- 编年数据静态校验（CI 式，无需浏览器）：`node scripts/check_timeline.cjs`——
+  18 项（总数/id 唯一与格式/字段齐全/五类计数/阶段引用与年份区间/争议按语计数/
+  首页锚点无悬空/脚本引入顺序）；增删事件或争议按语后须同步脚本头部基线常量
+  （脚本内已注明），可直接挂 CI 或 pre-commit。
+  浏览器级回归：`node scripts/browser-regression.cjs`（需 playwright-core 与
+  chromium 缓存；端口以 `PW_PORT` 指定，默认 8791；记录见 `docs/TESTS.md`）。
 - Lighthouse：首页移动端 性能 91 / 可访问性 100 / 最佳实践 100 / SEO 100；
   编年页桌面 性能 97 / 可访问性 100。
 - 浏览器兼容：Chrome / Edge / Safari / Firefox 现代版本；移动端 ≤960px 单栏、
