@@ -21,15 +21,17 @@
      · 脚注：13 个带 fnlist 页面引注全部可解析、脚注环闭环（无孤儿脚注）、
        <ol start> 与最小脚注号一致、脚注以 list-item/decimal 渲染（本环境
        headless shell 不暴露 counter-reset/marker 计算值，显示编号对齐以
-       属性一致性+截图人工复核兜底）；第 4 轮起全站 fn1–fn160 跨页唯一；
+       属性一致性+截图人工复核兜底）；第 4 轮起全站脚注跨页唯一（r5 顺延后 fn1–fn162）；
      · 模拟：撮合（下单/统计/重置）、复利（60,225.75 精确值/改参数重算）、
        总回报（模式切换图例）、传导链；
      · 移动端：导航抽屉开合、.table-wrap 内部横滚（overflow-x 可滚 + scrollLeft
        实际可动）、宽表横滑提示可见、懒加载历史图像滚动后加载完成；
      · 8 个事件详情页：可达、传导链节点数与 sims.js TRANSMISSION 一致、
        h1/来源在位；第 4 轮起另断言「关键事实」块 sup 引注与全页脚注环；
+      · 第 5 轮起另断言：gfc 页多德-弗兰克行引注 fn157、black-monday fn133
+        note 载明 Brady 原文口径、全站脚注 fn1–fn162 连续无空洞且跨页唯一；
      · 截图按实验室惯例存 research/shots/（<名称>-<desktop|mobile>.png）。
-   自带 HTTP 服务（端口 8103，可经 FIN_REG_PORT 自避让），结束时确保关闭
+   自带 HTTP 服务（端口 8104，可经 FIN_REG_PORT 自避让），结束时确保关闭
    服务与浏览器、无残留进程。
    ========================================================================== */
 const path = require("path");
@@ -54,9 +56,9 @@ function loadPlaywright() {
 const { chromium } = loadPlaywright();
 
 const ROOT = path.join(__dirname, "..");
-/* 测试端口：任务书指定 8103（8102/8084 为他人常驻服务，严禁占用）；
+/* 测试端口：任务书指定 8104（8102/8084 为他人常驻服务，严禁占用）；
    如被占用可用 FIN_REG_PORT 环境变量自避让（accelerator r4 先例） */
-const PORT = parseInt(process.env.FIN_REG_PORT || "8103", 10);
+const PORT = parseInt(process.env.FIN_REG_PORT || "8104", 10);
 const BASE = "http://127.0.0.1:" + PORT;
 const SHOT_DIR = path.join(ROOT, "research", "shots");
 
@@ -70,7 +72,8 @@ const PAGES = [
   "pages/events/gfc-2008.html", "pages/events/pandemic-2020.html"
 ];
 /* 带脚注环的页面（第 4 轮起：8 个事件详情页不再豁免——关键事实块与正文均带
-   sup 引注，全站 fn1–fn160 跨页唯一） */
+   sup 引注；第 5 轮 gfc 段新增 fn157、pandemic 段顺延 fn158–162 后，
+   全站 fn1–fn162 跨页唯一） */
 const FN_PAGES = ["pages/basics.html", "pages/market.html", "pages/evolution.html",
   "pages/china.html", "pages/events.html",
   "pages/events/south-sea-1720.html", "pages/events/crash-1929.html",
@@ -224,7 +227,10 @@ async function waitForServer(timeoutMs) {
     ok("四卷卡片 4 张", (await dpage.locator(".tracks .track").count()) === 4);
     ok("事件卡 8 张", (await dpage.locator(".event-grid .event-card").count()) === 8);
     ok("互动实验入口 4 个", (await dpage.locator(".grid-2 .track").count()) === 4);
-    ok("页脚年份 2026", (await dpage.locator(".footer-bottom").textContent()).includes("2026"));
+    /* 页脚年份为动态机制（main.js 将 [data-year] 置为当前年）——期望值从
+       系统时钟独立推导，勿硬编码年份（r5 跨年径正：2027-01-01 起 2026 失效） */
+    ok("页脚年份 = 当前年（动态 data-year 机制）",
+      (await dpage.locator(".footer-bottom").textContent()).includes(String(new Date().getFullYear())));
     ok("当前页 aria-current=首页", await dpage.locator('.nav-links a[aria-current="page"]').textContent().then(t => t.includes("首页")));
     await dpage.screenshot({ path: path.join(SHOT_DIR, "index-desktop.png") });
 
@@ -374,6 +380,41 @@ async function waitForServer(timeoutMs) {
     await dpage.locator("#facts").scrollIntoViewIfNeeded();
     await dpage.waitForTimeout(200);
     await dpage.screenshot({ path: path.join(SHOT_DIR, "crash-1929-facts-desktop.png") });
+
+    /* ---------- 桌面：第 5 轮专项断言 ---------- */
+    console.log("r5 专项断言（桌面）:");
+    await goto(dpage, "pages/events/gfc-2008.html");
+    const dfOk = await dpage.evaluate(() => {
+      const li = Array.from(document.querySelectorAll("#policy li"))
+        .find(x => x.textContent.includes("多德-弗兰克"));
+      return li ? !!li.querySelector('a[href="#fn157"]') : null;
+    });
+    ok("gfc-2008：政策响应·多德-弗兰克行引注 fn157（r5 新增，PLAW 来源）", dfOk === true,
+      dfOk === null ? "未找到多德-弗兰克行" : "缺 sup[href=#fn157]");
+    await dpage.locator("#policy").scrollIntoViewIfNeeded();
+    await dpage.waitForTimeout(200);
+    await dpage.screenshot({ path: path.join(SHOT_DIR, "gfc-doddfrank-desktop.png") });
+    await goto(dpage, "pages/events/black-monday-1987.html");
+    const fn133txt = await dpage.locator("#fn133").textContent();
+    ok("black-monday：fn133 note 载明 Brady 原文口径（10-13→10-19 收盘、769 点/31%）（r5 裁定固化）",
+      fn133txt.includes("10-13") && fn133txt.includes("10-19") && fn133txt.includes("769"));
+    /* 全站脚注不变量（r5）：13 页合计 fn1–fn162，连续无空洞、跨页唯一 */
+    const allIds = new Set();
+    const dupAcross = [];
+    for (const u of FN_PAGES) {
+      await goto(dpage, u);
+      const ids = await dpage.evaluate(() =>
+        Array.from(document.querySelectorAll('#fnlist li[id^="fn"]'))
+          .map(li => parseInt(li.id.slice(2), 10)));
+      for (const n of ids) { if (allIds.has(n)) dupAcross.push(n); allIds.add(n); }
+    }
+    ok("全站脚注共 162 条且无跨页重复（r5）", allIds.size === 162 && dupAcross.length === 0,
+      "size=" + allIds.size + " dup=" + dupAcross.slice(0, 5).join(","));
+    const missingFn = [];
+    for (let n = 1; n <= 162; n++) if (!allIds.has(n)) missingFn.push(n);
+    ok("全站脚注 fn1–fn162 连续无空洞（r5）", missingFn.length === 0,
+      "missing=" + missingFn.slice(0, 10).join(","));
+
     await dctx.close();
 
     /* ================= 移动视口 390×844 ================= */

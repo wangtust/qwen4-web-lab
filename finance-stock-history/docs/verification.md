@@ -186,3 +186,45 @@ node scripts/browser-regression.cjs > /tmp/reg4-fin.log 2>&1; tail /tmp/reg4-fin
 ```
 
 > 环境注记同第 3 轮；端口 8103（任务书指定，8102/8084 为他人常驻服务严禁占用；如被占可 FIN_REG_PORT 自避让）。
+
+## 第 5 轮（2027-01-01）
+
+### 验证范围与方法
+
+- **主线（r4 遗留两枚小弹药）**：① Brady 口径裁定——Brady 报告第一章原文逐字核对（耶鲁 PDF 对本机 bot 403 → archive.org 公版 OCR 副本 reportofpresiden01unit），裁定 fn133 note「-769 点/-31%」与时间线「9%–10%」窗口不同、不矛盾（10-13 收盘→10-19 收盘 vs 10-13→10-16）；fn133 note 改写载明原文口径，时间线正文按任务书未动；② 多德-弗兰克来源闭环——congress.gov 403 → GPO GovInfo PLAW-111publ203 公版文本（pypdf 抽取核实首页/目录），gfc 页政策响应·监管行新增 sup fn157；FDIC《Crisis and Response》交叉参照（在库 fn151）。
+- **主表缺口径正**：Brady 报告此前漏录 data/sources.json 主表（同页其余 5 条均在库）——本轮补录 brady-report-1988；主表 245→247 条（另 +govinfo-plaw-dodd-frank）。
+- **编号纪律**：gfc 段新增 fn157（fn151–157）、pandemic 段顺延 fn157–161 → fn158–162（两阶段脚本：先全量校验目标串唯一命中与预期计数、无外部引用，再写盘 + 写后不变量复核；共 28 处替换）；全站脚注 fn1–fn162。
+- **工具固化**：check.py 陈旧「fn1–fn160」两步径正至 fn1–fn162；browser-regression.cjs 端口按任务书 8103→8104（FIN_REG_PORT 可自避让）、头注/FN_PAGES 注释陈旧数径正、新增 4 断言（gfc 多德-弗兰克行引注 fn157、black-monday fn133 note 口径、全站脚注共 162 条无跨页重复、全站 fn1–fn162 连续无空洞）与 gfc-doddfrank-desktop.png 截图。
+- **环境**：同第 4 轮（LD_LIBRARY_PATH=/tmp/opencode/shot/libs、NODE_PATH=/tmp/opencode/node_modules、chromium_headless_shell-1260）；回归输出重定向 /tmp/reg5-fin.log 后 tail（避免 SIGPIPE 破坏 finally 清理）；测毕端口 8104 释放、ps 核验 0 残留。Lighthouse 本机缺 CLI，从缺登记。
+
+### 结果汇总
+
+| 检查项 | 结果 |
+|---|---|
+| 浏览器回归断言 | **244 passed / 0 failed**（基线 240 + 净增 4：r5 专项 ×2、全站脚注不变量 ×2） |
+| 控制台/页面错误（双视口 15 页） | **0** |
+| 脚注全局唯一 | fn1–fn162 无跨页重号（check.py 失败级校验 + r5 浏览器端不变量双保险） |
+| 脚注环闭环 | 13/13 页（gfc 段 7 条；pandemic 段顺延 fn158–162 后 ol start=158 对齐） |
+| gfc 页多德-弗兰克引注 | 政策响应·监管行 sup fn157 在位（截图 gfc-doddfrank-desktop.png 人工复核） |
+| black-monday fn133 | note 载明 Brady 原文口径（10-13→10-19 收盘、769 点/31%、$1 万亿/4 日、508 点/22.6%）；时间线正文未动 |
+| 来源页渲染 | 247 条 = sources.json ✓ |
+| tools/check.py | **38 通过 / 0 失败 / 0 告警** |
+| 截图 | 新增 gfc-doddfrank-desktop.png；回归重拍 15 张更新（含 sources-desktop.png 247 条计数） |
+
+### 验证中发现并修复的问题
+
+1. **主表缺口（历史遗漏）**：Brady 报告（black-monday fn133 所引）此前未录入 sources.json 主表——本轮任务 1 查证时发现并补录（brady-report-1988）。
+2. **check.py 与回归脚本头注陈旧数「fn1–fn160」**：r4 遗漏（r4 实际最大号 fn161）——本轮随顺延两步径正至 fn1–fn162。
+3. **径拒 r4 假设**：「单周 vs 自 8 月峰值」之「自 8 月峰值」分支不成立——Brady 原文窗口为 10-13 收盘→10-19 收盘（含崩盘日）；「自 8 月峰值」在第一章未出现（research.md 9.1/9.4）。
+
+### 复现方式
+
+```bash
+cd finance-stock-history
+export LD_LIBRARY_PATH=/tmp/opencode/shot/libs/usr/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH
+export NODE_PATH=/tmp/opencode/node_modules
+python3 tools/check.py                      # 静态完整性（38 通过 / 0 失败 / 0 告警）
+node scripts/browser-regression.cjs > /tmp/reg5-fin.log 2>&1; tail /tmp/reg5-fin.log   # 244 断言
+```
+
+> 环境注记同第 4 轮；端口 8104（任务书指定，8102/8084 为他人常驻服务严禁占用；如被占可 FIN_REG_PORT 自避让）。

@@ -24,7 +24,7 @@ tools/check.py — finance-stock-history 静态完整性校验（可复跑，供
      第 4 轮起事件详情页不再豁免：其「关键事实」块与正文均带 sup 引注。
   6. 脚注编号一致性：fnlist 内 <ol start="N"> 的 N 必须等于列表中最小
      fn 编号（保证脚注显示序号与正文引注编号一致，第 2 轮修复项的固化）；
-     且 fn 编号须连续无空洞。第 4 轮全局重编号后，全站脚注 fn1–fn160
+     且 fn 编号须连续无空洞。第 4 轮全局重编号后，全站脚注 fn1–fn162
      跨页唯一（每页一段连续区间），不再存在跨页重号。
   7. 图像署名文件：sources.json 的 images[].file 必须在 assets/images/ 下存在。
   8. JS 语法：node --check assets/js/*.js（node 可用时）。
@@ -340,7 +340,7 @@ def main():
                 fail("%s：出现脚注引注但无对应 fnlist（设计外）" % rp)
     dup_pages = {n: ps for n, ps in fn_overlap.items() if len(ps) > 1}
     if dup_pages:
-        fail("脚注编号跨页重叠 %d 个（第 4 轮已全局重编号 fn1–fn160，此为回归）：%s"
+        fail("脚注编号跨页重叠 %d 个（第 4 轮已全局重编号 fn1–fn162，此为回归）：%s"
              % (len(dup_pages), sorted("fn%d(%s)" % (n, ",".join(ps)) for n, ps in list(dup_pages.items())[:6])))
 
     # ---- 6. 事件详情页「关键事实」块引注（第 4 轮交付项固化） ----

@@ -311,3 +311,34 @@
 - black-monday-1987 时间线「一周内道指跌约 9%–10%」与 fn133（Brady 报告）note「一周 -769 点/-31%」口径疑似不一致（可能为统计窗口不同：单周 vs 自 8 月峰值）。Brady 报告 PDF 本轮未通读，无法裁定，登记下一轮核对（若 Brady 原文确为 -31%，需核对其起算点并在正文注明口径）。
 - gfc-2008 页「多德-弗兰克法（2010）」（政策响应）仍无在库来源，优先级低于 dotcom 缺口（已闭环）；下一轮如补，建议 congress.gov 或 FDIC《Crisis and Response》续章。
 - 陈年 http.server 残留（8137/8901，r3 报告⑤-4 提请）：本轮开工时核查，ss/ps 均未见监听与进程，疑似已自行消失，无需处置。
+
+## 九、第 5 轮优化查证（2027-01-01）
+
+本轮主题：r4 遗留两枚小弹药（Brady 口径裁定、多德-弗兰克来源闭环）+ 一项主表缺口径正。新增脚注 fn157（gfc 段扩为 fn151–157）；pandemic 段顺延 fn157–161 → fn158–162（共 28 处：id×5、href×11、显示编号×11、ol start×1；两阶段脚本 /tmp/opencode/r5-fin/renumber_r5.py，先全量校验后写盘 + 写后不变量复核）；全站脚注 fn1–fn162；来源主表 245→247 条。
+
+### 9.1 Brady 报告口径裁定（r4 遗留 1，已闭环）
+
+- **疑团**：black-monday 时间线「一周内道指跌约 9%–10%」（1987-10-13 → 10-16）vs fn133 note「一周 -769 点/-31%」疑似口径不一致。
+- **裁定依据（Brady 报告第一章 Introduction 原文，逐字核实）**：「From the close of trading on Tuesday, October 13, 1987, to the close of trading on October 19, 1987, the Dow Jones Industrial Average ('Dow') fell 769 points or 31 percent (see Figure 1). In those four days of trading, the value of all outstanding U.S. stocks decreased by almost $1.0 trillion. On October 19, 1987, alone, the Dow fell by 508 points or 22.6 percent.」
+- **结论**：两数不矛盾——窗口不同：-769/-31% = 10-13（周二）收盘至 10-19（周一）收盘（含黑色星期一的 4 个交易日：10-14/15/16/19）；时间线 9%–10% = 崩盘前一周（10-13 → 10-16）。r4 猜测「单周 vs 自 8 月峰值」之「自 8 月峰值」分支不成立（Brady 第一章起算点为 10-13 收盘；8 月峰值 2,722 在报告中另见，属估值语境，非此数所本）。
+- **逐日数据链（多源互证一致）**：10-13 收 2,508.16 →（-95.46/-3.81%）10-14 收 2,412.70 →（-57.61/-2.39%）10-15 收 2,355.09 →（-108.35/-4.6%；Brady 原文「The Dow was off 108 points, the largest one day drop ever」）10-16 收 2,246.74 →（-508/-22.6%）10-19 收 1,738.74。合计：10-13→10-19 = -769.42 点/-30.7%（Brady 取整 769/31%）；10-13→10-16 = -261.42 点/-10.4%。同周标普 500「down over nine percent」「one of the largest one-week declines of the preceeding couple of decades」（Carlson 2007，FRB FEDS 2007-13 §2.1，引 WSJ 1987d；全文经 FRB screen-reader 版核对）。
+- **来源核实路径**：耶鲁藏本 PDF 对本机 bot 返回 403（与 r4 所记 sec.gov/britannica 同族过滤）；改以 archive.org 公版 OCR 副本 reportofpresiden01unit（1988 年 1 月，Submitted to The President / The Secretary of the Treasury / The Chairman of the Federal Reserve Board）逐字复核，引文与页内 fn133 所指一致。
+- **处置（按任务书「勿擅改正文」）**：时间线正文未动；fn133 note（脚注说明，非正文）改写为载明原文口径与复核路径；本条留档。**残留观察**：正文「道指跌约 9%–10%」若严格通道指口径应为「约 10%」（-10.4%）；「9%–10%」区间实为标普（-9%+）与道指（-10.4%）的并集。是否微调留待用户/下一轮决定（本轮径拒擅改）。
+
+### 9.2 多德-弗兰克法来源闭环（r4 遗留 2，已闭环）
+
+- **congress.gov 不可达**：H.R.4173（111th Congress）法案页对本机 bot 返回 403（同族过滤）。
+- **FDIC《Crisis and Response》核查（任务书备选）**：在库 fdic-crisis-response 确有覆盖——Overview「The 2010 Dodd-Frank Wall Street Reform and Consumer Protection Act was intended in part to avoid a repeat of the need to provide taxpayer support to open financial institutions」；存款保险改革（最低准备金率提至 1.35%、FDIC 授权扩展）；时间线「July 21, 2010 The Dodd-Frank Wall Street Reform and Consumer Protection Act of 2010 is enacted」。惟属 FDIC 视角二手转述，宜作交叉参照而非该论断主源。
+- **采用来源**：GPO GovInfo 官方公版 Statutes at Large 文本 PLAW-111publ203（849 页；congress.gov 法案页所链接的同一法定刊载文本；pypdf 抽取首页/目录核实）：Public Law 111-203、124 Stat. 1376、2010-07-21 签署；short title「Dodd-Frank Wall Street Reform and Consumer Protection Act」；目的条款（促进金融稳定、终结「too big to fail」、保护纳税人免受救助、保护消费者）；Title I 金融稳定（FSOC、强化监管与审慎标准、Sec. 171 杠杆与风险加权资本要求）、Title II 有序清算、Title VI 银行监管改进、Title VII 华尔街透明与问责、Title X 消费者金融保护局——支撑页面论断「强化资本与监管」。
+- **落点**：gfc 页政策响应·监管行 sup fn157；fnlist 新增 fn157（gfc 段 fn151–157）；pandemic 段顺延（见节首）。回归新增 gfc-doddfrank-desktop.png 截图与专项断言。
+
+### 9.3 主表缺口径正（本轮发现）
+
+- black-monday 页 fn133 所引 Brady 报告（耶鲁藏本）此前**未录入** data/sources.json 主表——同页其余 5 条来源（fn132/134/135/136/137）均在库，独此一条缺失，属历史遗漏（r1/r2 时期）。本轮补录（id: brady-report-1988，一手，accessed 2026-12-24 为首次查阅日），note 载明 9.1 裁定口径与核实路径。主表 245→247 条（+brady-report-1988、+govinfo-plaw-dodd-frank）。
+
+### 9.4 径正 / 径拒登记（r5）
+
+- **径正**：check.py 文档串与失败消息「fn1–fn160」为陈旧数（r4 实际最大号 fn161，r4 报告自身亦记 fn161）——本轮先径正为 fn161，gfc 新增 fn157 并顺延 pandemic 后更新为 fn162。browser-regression.cjs 头注与 FN_PAGES 注释同含「fn1–fn160」陈旧数（r4 遗漏），本轮一并径正。
+- **径拒（r4 假设）**：r4 报告⑤-2 与 8.5 猜口径差为「单周 vs 自 8 月峰值」——依 Brady 原文，「自 8 月峰值」分支不成立；实际差异为「截至 10-16 收盘」vs「截至 10-19 收盘（含崩盘日）」。
+- **径拒（改正文）**：时间线「一周内道指跌约 9%–10%」正文本轮未动（任务书「勿擅改正文」）；残留观察与处理建议见 9.1。
+- **2027-01 数据时效（8.4）**：今日（2027-01-01）在 1 月 FOMC/日银会议之前，结果未出——按任务书维持现状，8.4 登记不动、未以预测占位。

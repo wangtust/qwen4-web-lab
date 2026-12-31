@@ -1,7 +1,7 @@
 {
   "meta": {
-    "updated": "2026-12-31",
-    "accessedAll": "2026-12-24（首轮）/ 2026-12-29（第 1 轮优化新增）/ 2026-12-30（第 2 轮复核与补缺；第 3 轮查证新增：PFOF 与科创板/创业板做市试点） / 2026-12-31（第 4 轮查证新增：SEC 历史学会互联网泡沫破裂监管时间线）",
+    "updated": "2027-01-01",
+    "accessedAll": "2026-12-24（首轮）/ 2026-12-29（第 1 轮优化新增）/ 2026-12-30（第 2 轮复核与补缺；第 3 轮查证新增：PFOF 与科创板/创业板做市试点） / 2026-12-31（第 4 轮查证新增：SEC 历史学会互联网泡沫破裂监管时间线） / 2027-01-01（第 5 轮查证新增：多德-弗兰克法 PLAW 111-203 GPO 公版文本；Brady 报告补录主表并复核口径）",
     "note": "本站引用的全部来源总表。type 标注'一手'（监管/央行/交易所/政府原始文件）或'权威二手'（博物馆、学术、权威媒体、数据转引）。许可与数据口径见 note。图像署名见 images 字段。"
   },
   "categories": [
@@ -2093,6 +2093,26 @@
       "accessed": "2026-12-29",
       "type": "一手",
       "note": "2025-07-18 成法；参院 68-30（2025-06-17）、众院 308-122（2025-07-17）。"
+    },
+    {
+      "id": "brady-report-1988",
+      "cat": "政府·法规·立法",
+      "org": "美国总统市场机制工作组（Brady 报告，耶鲁藏本）",
+      "title": "Report of the Presidential Task Force on Market Mechanisms（1988 年 1 月）",
+      "url": "https://elischolar.library.yale.edu/cgi/viewcontent.cgi?article=9236&context=ypfs-documents",
+      "accessed": "2026-12-24",
+      "type": "一手",
+      "note": "熔断机制建议之源头。第一章口径（第 5 轮 2027-01-01 复核）：1987-10-13（周二）收盘至 10-19（周一）收盘——含黑色星期一在内的 4 个交易日——道指跌 769 点或 31%，同期全美股票总市值缩水近 $1 万亿；10-19 单日跌 508 点/22.6%。耶鲁 PDF 对本机返回 403，改以 archive.org 公版 OCR 副本 reportofpresiden01unit 逐字复核，文字一致。black-monday 页 fn133 所引；此前漏录主表，第 5 轮径正补入。"
+    },
+    {
+      "id": "govinfo-plaw-dodd-frank",
+      "cat": "政府·法规·立法",
+      "org": "美国政府印刷局（GovInfo）/ 第 111 届国会",
+      "title": "Dodd-Frank Wall Street Reform and Consumer Protection Act（Public Law 111-203, 124 Stat. 1376）",
+      "url": "https://www.govinfo.gov/content/pkg/PLAW-111publ203/pdf/PLAW-111publ203.pdf",
+      "accessed": "2027-01-01",
+      "type": "一手",
+      "note": "多德-弗兰克法本文：2010-07-21 签署成法。目的条款载明终结「too big to fail」、保护纳税人免受救助；Title I 金融稳定（设立 FSOC、强化监管与审慎标准、Sec. 171 杠杆与风险加权资本要求）、Title II 有序清算、Title VI 银行监管改进、Title X 消费者金融保护局。gfc 页政策响应·监管行 fn157 所引。congress.gov 对本机 bot 返回 403，以 GPO 官方 Statutes at Large 公版文本替代；FDIC《Crisis and Response》（fdic-crisis-response）亦述该法影响。"
     },
     {
       "id": "sec-generic-listing",
