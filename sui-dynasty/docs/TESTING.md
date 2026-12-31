@@ -81,3 +81,28 @@
 **第 2 轮纠错在位复核**：长孙平（timeline）、287 座仓窖（economy/sources）、宇文化及小传（figures）、#pingjia/#archaeology 锚点——全部通过。
 
 **第 3 轮新增纠错**：politics 六节表格「孙忈《唐韵》」→「孙愐」（与 culture 页互证，核自维基「韵书」条与《四库全书总目》卷四二）。
+
+## 六、第 4 轮浏览器级回归（2026-12-31）
+
+**运行**：`PW_PORT=8110 node scripts/browser-regression.cjs`（按本轮任务书指定端口，脚本自启自停机制不变；8102/8084 未触碰）。
+**结果**：**88 断言全过**（第 3 轮基线 78 ＋ 新增 10），控制台非字体错误 0，双视口 11 页无横向溢出；测毕端口释放、无残留进程（`ss`/`pgrep` 复核）。
+
+**新增断言（10）**：
+
+| 页 | 断言 | 结果 |
+|---|---|---|
+| politics | 传承图九行均可聚焦（.tj-row[tabindex=0] ×9） | ✓ |
+| politics | 悬停传承图第 2 行 → 制度框描边转朱砂加粗（stroke=rgb(168,58,42)、width>2） | ✓ |
+| politics | 聚焦传承图第 2 行 → 同样高亮（键盘可达） | ✓ |
+| fall | 称谓图四芯片均可聚焦（.cw-chip[tabindex=0] ×4） | ✓ |
+| fall | 悬停称谓图芯片 2 → 芯片描边加粗（1.5→3） | ✓ |
+| fall | 聚焦称谓图芯片 2 → 同样加粗 | ✓ |
+| culture | 《切韵》条含「魏著作」互校注（第 4 轮） | ✓ |
+| figures | 图签体例说明 #dateLegend 在位且含「?—605」例（第 4 轮） | ✓ |
+| figures | 陆法言传第 4 轮纠错在位（开皇初论韵 · 仁寿元年撰成） | ✓ |
+| figures | figures 页已无「中国最早的韵书」误称（第 4 轮径正） | ✓ |
+
+**交互设计**：高亮默认无动画，`transition` 仅在 `prefers-reduced-motion: no-preference` 下启用（style.css 第 4 轮注释块）；元素截图（sui-d-tangji-lineage.png / sui-d-chengwei-flow.png）前移开鼠标并 blur，截图态与第 3 轮一致。
+**实现备注**：hover 断言用 `force: true`——rect 几何中心被上层 `<text>` 遮挡，Playwright 动作性检查不放行，但 `<text>` 为 `.tj-row`/`.cw-chip` 之子元素，真实指针悬停仍经 g 祖先触发 `:hover`（已以计算样式断言实测确认）。
+**第 4 轮互校留档**：见 `docs/REFERENCES.md` 四之 4.6（「长安论韵」八人名单 ↔ 《切韵序》双向互校十一条）。
+**截图**：无新增幅数（两幅图版元素截图为同态重渲，余 18 幅未动）。

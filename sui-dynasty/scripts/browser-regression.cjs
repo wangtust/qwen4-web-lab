@@ -18,6 +18,9 @@
        两帝八维对比切换、年表六类筛选、三省六部流程节点、移动抽屉导航；
      · 第 3 轮新增：politics 唐承隋制 SVG 传承图、fall 称谓流变 SVG、
        economy 户口估数口径注记；
+     · 第 4 轮新增：两幅图版行/芯片 hover+focus 高亮断言（.tj-row/.cw-chip，
+       tabindex 键盘可达）、figures 图签体例说明（#dateLegend）与陆法言传
+       纠错在位断言、culture《切韵》条「魏著作」互校注断言；
      · 截图按项目惯例存 docs/screenshots/（sui-d-*.png / sui-m-*.png），
        登记见 docs/TESTING.md「截图位置」节。
    硬超时保险：任何异常都确保服务与浏览器退出，无残留进程。
@@ -200,6 +203,21 @@ async function waitForServer(timeoutMs) {
           ["三省六部", "开皇律", "科举", "均田", "府兵", "大兴城", "漕运", "史馆", "切韵"].every(k => svgTxt.includes(k)));
         ok("传承图 SVG 不超宽", await page.locator("#tangjiSvg").evaluate(el => el.getBoundingClientRect().width) <= 1280);
         await page.locator("#tangjiSvg").scrollIntoViewIfNeeded();
+        /* 第 4 轮新增：传承图 hover/focus 高亮交互（r3 建议 1） */
+        ok("传承图九行均可聚焦（.tj-row[tabindex=0] ×9）",
+          await page.locator("#tangjiSvg .tj-row[tabindex='0']").count() === 9);
+        const tjRow2 = page.locator("#tangjiSvg .tj-row").nth(1);
+        await tjRow2.locator("rect").hover({ force: true });
+        await page.waitForTimeout(300);
+        const tjHi = () => tjRow2.locator("rect").evaluate(el => {
+          const s = getComputedStyle(el);
+          return s.stroke === "rgb(168, 58, 42)" && parseFloat(s.strokeWidth) > 2;
+        });
+        ok("悬停传承图第 2 行 → 制度框描边转朱砂加粗", await tjHi());
+        await tjRow2.evaluate(el => el.focus());
+        ok("聚焦传承图第 2 行 → 同样高亮（键盘可达）", await tjHi());
+        await page.evaluate(() => document.activeElement && document.activeElement.blur());
+        await page.mouse.move(5, 5);
         await page.locator("#tangjiSvg").screenshot({ path: path.join(SHOT_DIR, "sui-d-tangji-lineage.png") });
       }
       ok("桌面制度页无横向溢出", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
@@ -274,6 +292,7 @@ async function waitForServer(timeoutMs) {
       ok("桌面四征页无横向溢出", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
       await shot(page, "sui-d-military.png");
       await page.goto(BASE + "/pages/culture.html", { waitUntil: "load" });
+      ok("《切韵》条含「魏著作」互校注（第 4 轮）", (await page.locator("body").textContent()).includes("魏彦渊（序中称「魏著作」）"));
       ok("桌面文教页无横向溢出", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
       await shot(page, "sui-d-culture.png");
       await page.goto(BASE + "/pages/sources.html", { waitUntil: "load" });
@@ -300,6 +319,14 @@ async function waitForServer(timeoutMs) {
       ok("d4 内容含「减省赋役」（文帝）与「一千万人次」（炀帝）",
         d4Txt.some(t => t.includes("减省赋役")) && d4Txt.some(t => t.includes("一千万人次")), d4Txt.join("|").slice(0, 60));
       ok("宇文化及小传在位（第 2 轮新增）", (await page.locator("body").textContent()).includes("宇文化及"));
+      /* 第 4 轮新增：图签体例 + 陆法言传纠错在位 */
+      ok("图签体例说明 #dateLegend 在位且含「?—605」例（第 4 轮）",
+        (await page.locator("#dateLegend").count()) === 1 &&
+        (await page.locator("#dateLegend").textContent()).includes("?—605"));
+      ok("陆法言传第 4 轮纠错在位（开皇初论韵 · 仁寿元年撰成）",
+        (await page.locator("body").textContent()).includes("开皇初与刘臻、颜之推等八人论韵"));
+      ok("figures 页已无「中国最早的韵书」误称（第 4 轮径正）",
+        !(await page.locator("body").textContent()).includes("中国最早的韵书"));
       ok("桌面人物页无横向溢出", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
       await shot(page, "sui-d-figures.png");
       await ctx.close();
@@ -318,6 +345,18 @@ async function waitForServer(timeoutMs) {
         const cwTxt = await page.locator("#chengweiSvg").textContent();
         ok("称谓图含「贼/群盗/义兵/民变」四称谓", ["贼", "群盗", "义兵", "民变"].every(k => cwTxt.includes(k)));
         await page.locator("#chengweiSvg").scrollIntoViewIfNeeded();
+        /* 第 4 轮新增：称谓图 hover/focus 高亮交互（r3 建议 1） */
+        ok("称谓图四芯片均可聚焦（.cw-chip[tabindex=0] ×4）",
+          await page.locator("#chengweiSvg .cw-chip[tabindex='0']").count() === 4);
+        const cwChip2 = page.locator("#chengweiSvg .cw-chip").nth(1);
+        await cwChip2.locator("rect").hover({ force: true });
+        await page.waitForTimeout(300);
+        const cwHi = () => cwChip2.locator("rect").evaluate(el => parseFloat(getComputedStyle(el).strokeWidth) > 2);
+        ok("悬停称谓图芯片 2 → 芯片描边加粗（1.5→3）", await cwHi());
+        await cwChip2.evaluate(el => el.focus());
+        ok("聚焦称谓图芯片 2 → 同样加粗（键盘可达）", await cwHi());
+        await page.evaluate(() => document.activeElement && document.activeElement.blur());
+        await page.mouse.move(5, 5);
         await page.locator("#chengweiSvg").screenshot({ path: path.join(SHOT_DIR, "sui-d-chengwei-flow.png") });
       }
       ok("苏威「皆化为盗」引文在位（第 2 轮）", (await page.locator("body").textContent()).includes("岂非其人皆化为盗乎"));
