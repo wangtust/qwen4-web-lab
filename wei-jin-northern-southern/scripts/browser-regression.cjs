@@ -21,6 +21,7 @@
      · 时间轴：58 事件 / 58 年轨、轨别筛选（南轨亮 8 淡 50，与 EV 解析一致）、
        aria-pressed 同步；
      · 谱系：17 节点、点击北魏 → 详情面板、键盘 Enter 亦触发；制度志八卡；
+        北朝经学传授谱撮要表 6 行＋关键人物／引文断言（第 4 轮新增，结构断言人工同步）；
      · 迁徙：5 路线按钮、r2 三 path 联动 shown、说明面板同步、再次点击关闭；
      · 石窟：六馆标签切换（aria-selected + .on）、各馆图版数（3/2/3/2/2/1）、
        "近年新事"小字带 12.5px（莫高/云冈两馆）、灯箱开合（点击 + Esc）；
@@ -30,7 +31,7 @@
      · 移动：导航抽屉开合、宽内容不溢出、懒加载图像滚动后全部加载；
      · 截图按项目惯例存 screenshots/（01…11 编号帧，整页捕获，
        捕获前强制 reveal 显示并 eager 加载图片，见 docs/测试报告.md §四）。
-   自带 HTTP 服务（端口 8108），结束时确保关闭服务与浏览器、无残留进程。
+   自带 HTTP 服务（端口 8101，第 4 轮按本轮任务书指定端口；8102/8084 被他进程占用，不可用），结束时确保关闭服务与浏览器、无残留进程。
    ========================================================================== */
 const path = require("path");
 const fs = require("fs");
@@ -53,7 +54,7 @@ function loadPlaywright() {
 const { chromium } = loadPlaywright();
 
 const ROOT = path.join(__dirname, "..");
-const PORT = 8108;
+const PORT = 8101;
 const BASE = "http://127.0.0.1:" + PORT;
 const SHOT_DIR = path.join(ROOT, "screenshots");
 
@@ -257,6 +258,19 @@ async function waitForServer(timeoutMs) {
       return sec ? sec.querySelectorAll("article.card").length : -1;
     });
     ok("制度志八卡", instN === 8, "got " + instN);
+    /* 第 4 轮新增：北朝经学传授谱撮要表（结构断言，人工同步——表行数与页面 tbody 对应） */
+    const trN = await dpage.evaluate(() => {
+      const sec = Array.from(document.querySelectorAll("section.juan"))
+        .find(s => (s.textContent || "").includes("制度志"));
+      const tb = sec ? sec.querySelector("table.tbl tbody") : null;
+      return tb ? tb.querySelectorAll("tr").length : -1;
+    });
+    ok("北朝经学传授谱撮要表 6 行（第 4 轮新增）", trN === 6, "got " + trN);
+    ok("传授谱表含关键人物（徐遵明/卢景裕/熊安生/刘献之/李业兴/戊子历）",
+      await bodyHas(dpage, "徐遵明", "卢景裕", "熊安生", "刘献之", "李业兴", "戊子历"));
+    ok("传授谱表引文在位（郭茂之门/安生门人/二刘之门/服氏精微/业兴之为也）",
+      await bodyHas(dpage, "多出郭茂之门", "多是安生门人", "二刘之门", "服氏之精微", "业兴之为也"));
+    ok("传授谱表导语引南北学风语", await bodyHas(dpage, "南人约简，得其英华", "北学深芜，穷其枝叶"));
     await shot(dpage, "03-dynasties-desktop.png");
 
     /* ---------- 桌面：迁徙 ---------- */
