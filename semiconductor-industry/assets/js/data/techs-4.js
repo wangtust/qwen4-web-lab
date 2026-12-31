@@ -7,7 +7,7 @@ T4.push({ id: "hbm", name: "HBM 高带宽存储器", en: "High Bandwidth Memory"
 lede: "把 DRAM 垂直堆叠、贴着计算裸片缩短总线：AI 内存墙的关键部件,也是存储三强新的战略高地。",
 principle: [
 "HBM 将多层 DRAM die 以硅通孔(TSV)堆叠,经硅中介层与主机(GPU/加速器)共封装;以「宽接口、低速率」换取高带宽(1024-bit 级接口),以「短距离」降低功耗与延迟。JEDEC 于 2013-10 发布首个标准 JESD235(标准化工作始于 2010 年,AMD 与存储厂商推动)。",
-"演进：HBM1(2013 标准;2015 年 AMD R9 Fury X 首用)→ HBM2(2016 年三星商用)→ HBM2E(2019 年开发/2020 年 SK hynix 量产)→ HBM3(H100 世代起成为 AI 训练卡标配,业界通说口径)→ HBM3E(2024-09 SK hynix 全球首个 12 层量产)→ HBM4(JEDEC JESD270-4 标准 2025-04 发布;2025-03 SK hynix 全球首个 12 层样品;2026 年进入量产:三星 2026-02「业界首套商用」公告、美光 Q1 高量产出货、SK hynix Q2 量产出货)→ HBM4E(2026-12 SK hynix 完成开发并启动量产,8 层 32GB)。",
+"演进：HBM1(2013 标准;2015 年 AMD R9 Fury X 首用)→ HBM2(2016 年三星商用)→ HBM2E(2019 年开发/2020 年 SK hynix 量产)→ HBM3(H100 世代起成为 AI 训练卡标配,业界通说口径)→ HBM3E(2024-09 SK hynix 全球首个 12 层量产)→ HBM4(JEDEC JESD270-4 标准 2025-04 发布;2025-03 SK hynix 全球首个 12 层样品;2026 年进入量产:三星 2026-02「业界首套商用」公告、美光 Q1 高量产出货、SK hynix Q2 量产出货)→ HBM4E(2026-05 三星出「业界首套」12 层样品;2026-12 SK hynix 完成开发并启动早期量产,8 层 32GB;美光记 2027 日历年量产——三社「样品/量产」起点口径并列,见时间轴 2026-05-29 与 2026-12-27 事件)。",
 "HBM4 的关键变化：基座 die(base die)转向代工逻辑工艺(三星 HBM4 采用 1c DRAM+4nm 逻辑基座,官方口径),存储厂与代工厂(台积电、三星等)边界模糊——「存储器件」正在变成「存储+逻辑的异构封装系统」。" ],
 bottleneck: [
 "堆叠良率与散热：12 层以上堆叠的热阻、翘曲与测试(KGD)复杂度上升;良率决定有效供给。",
@@ -21,9 +21,11 @@ milestones: [
 { y: "2024", t: "全球首个 12 层 HBM3E 量产(SK hynix)", ty: "mas" },
 { y: "2025", t: "HBM4 样品→开发完成、量产体制建立(SK hynix);JEDEC HBM4 标准 JESD270-4 发布", ty: "mas" },
 { y: "2026", t: "HBM4 量产出货(三星 2 月公告/SK hynix Q2/美光 Q1,口径不一)", ty: "mas" },
-{ y: "2026", t: "HBM4E 启动量产(SK hynix,12 月)", ty: "mas" } ],
+{ y: "2026", t: "HBM4E 样品:三星宣布出货「业界首套」12 层 HBM4E 样品(5 月;3.6 TB/s、48GB、1c DRAM+4nm 基座,公司口径;量产「随客户日程」)", ty: "com" },
+{ y: "2026", t: "HBM4E 计划:美光 FY26Q3 财报记 HBM4E(1-gamma DRAM)预计 2027 日历年量产,同报 HBM4(1-beta)高量产出货(6 月,公司口径)", ty: "oth" },
+{ y: "2026", t: "HBM4E 早期量产:SK hynix 完成开发并开始量产(12 月;8 层 32GB、每脚 >16 Gbps、功耗效率较 HBM4 改善 20%,公司口径)", ty: "mas" } ],
 companies: ["skhynix", "samsung", "micron", "nvidia", "amd", "tsmc"],
-src: ["wiki-hbm", "cadence-hbm", "amd-furyx", "wiki-samsung", "skhynix-history", "wiki-hopper", "jedec-hbm4", "samsung-hbm4-pr", "micron-hbm4-pr", "skhynix-hbm4e-pr", "skhynix-q326"] });
+src: ["wiki-hbm", "cadence-hbm", "amd-furyx", "wiki-samsung", "skhynix-history", "wiki-hopper", "jedec-hbm4", "samsung-hbm4-pr", "samsung-hbm4e-pr", "micron-hbm4-pr", "micron-fq326", "skhynix-hbm4e-pr", "skhynix-q326"] });
 
 T4.push({ id: "ai", name: "AI 加速器", en: "AI Accelerators",
 lede: "从图形管线到神经网络引擎：GPU、TPU 与各类 ASIC 让「算力」本身成为半导体产业最有价值的环节。",

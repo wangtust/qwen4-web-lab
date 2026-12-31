@@ -2,8 +2,8 @@
    scripts/browser-regression.cjs —— 浏览器级回归（playwright-core + 缓存 chromium）
    运行（需以下环境，均为本机既有资源，不写入仓库）：
      export LD_LIBRARY_PATH=/tmp/opencode/shot/libs/usr/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH
-     export NODE_PATH=/tmp/opencode/shot/node_modules   # 或 /tmp/opencode/node_modules
-     node scripts/browser-regression.cjs
+     export NODE_PATH=/tmp/opencode/node_modules   # playwright-core 所在处（shot/node_modules 仅有 puppeteer）
+     node scripts/browser-regression.cjs           # 端口默认 8103，可 SEMI_TEST_PORT=8110 覆盖
    playwright-core 解析顺序：NODE_PATH → /tmp/opencode/node_modules →
    /tmp/opencode/shot/node_modules；浏览器用 ~/.cache/ms-playwright 的
    chromium headless shell（1260），失败时回退显式 executablePath。
@@ -15,15 +15,17 @@
      · timeline：141 卡片、时代/轨道/类型筛选、搜索、重置、全局年序、
        DOM id 唯一性（同年同轨碰撞已编号）、2026-10-16/2026-11 新事件在位；
      · industry：6 环节交互图、材料面板（SMEE/HOYA/AGC/675 亿）、设备面板、
+       应用面板（第 4 轮新增：国产算力生态注脚/华为档案直链/昇腾来源）、
+       节点键盘操作（Enter/Space 切换环节，第 4 轮新增）、
        3 商业模式、6 阶段演进叙事、数据条；
      · companies：39 卡片（含 SMEE 建档）、地区/模式筛选、搜索；
-       technology：14 专题+第 2 轮新增；
+       technology：14 专题+第 2 轮新增+第 4 轮 HBM4E 里程碑；
      · glossary：63 条、搜索、分组筛选；sources：6 组、241 条、新增来源锚点；
      · index：统计/四入口/精选里程碑锚点格式；移动端导航开合；
      · 页脚更新时间（#footer-updated）与 meta.js 一致；
      · 截图按项目惯例存 research/shots/（<名称>-<desktop|mobile>.png）。
    本站无位图（全部原创 SVG/CSS 图形），故无图像加载断言。
-   自带 HTTP 服务（端口 8103），结束时确保关闭服务与浏览器、无残留进程。
+   自带 HTTP 服务（端口 8103，可 SEMI_TEST_PORT 覆盖），结束时确保关闭服务与浏览器、无残留进程。
    ========================================================================== */
 const path = require("path");
 const fs = require("fs");
@@ -47,7 +49,7 @@ function loadPlaywright() {
 const { chromium } = loadPlaywright();
 
 const ROOT = path.join(__dirname, "..");
-const PORT = 8103;
+const PORT = Number(process.env.SEMI_TEST_PORT || 8103);
 const BASE = "http://127.0.0.1:" + PORT;
 const SHOT_DIR = path.join(ROOT, "research", "shots");
 
@@ -145,7 +147,7 @@ async function waitForServer(timeoutMs) {
       const ov = await overflowPx(dpage);
       ok("无横向溢出 " + u, ov <= 1, "overflow=" + ov + "px");
       const fu = await dpage.locator("#footer-updated").textContent();
-      ok("页脚更新时间=2026-12-30 " + u, fu.trim() === "2026-12-30", fu);
+      ok("页脚更新时间=2026-12-31 " + u, fu.trim() === "2026-12-31", fu);
     }
 
     /* ---------- 桌面：timeline 交互与第 2—3 轮内容断言 ---------- */
@@ -223,6 +225,25 @@ async function waitForServer(timeoutMs) {
     ok("设备面板：SMEE 档案链接在位", (await dpage.locator('#chain-panel a[href="companies.html#co-smee"]').count()) === 1);
     ok("设备面板：前道浸没式/EUV 无官方量产披露（边界明示）", await bodyHas(dpage, "无官方量产披露"));
     ok("设备面板：实体清单来源在位", await bodyHas(dpage, "BIS"));
+    /* 应用面板：第 4 轮国产算力生态注脚 */
+    await dpage.locator('.chain-node[data-stage="apps"]').click();
+    await dpage.waitForTimeout(200);
+    ok("应用面板：国产算力生态注脚在位（昇腾 910/路线图/20 万颗证词）",
+      await bodyHas(dpage, "国产算力生态", "昇腾 910 系列", "950/960/970 路线图", "不超过 20 万颗"));
+    ok("应用面板：华为档案直链在位", (await dpage.locator('#chain-panel a[href="companies.html#co-huawei"]').count()) === 1);
+    ok("应用面板：昇腾来源链接在位（路透路线图）", (await dpage.locator('#chain-panel a[href="sources.html#reuters-huawei-roadmap"]').count()) === 1);
+    await dpage.locator("#chain-panel").scrollIntoViewIfNeeded();
+    await dpage.waitForTimeout(200);
+    await dpage.screenshot({ path: path.join(SHOT_DIR, "industry-apps-desktop.png") });
+    /* 产业链节点键盘操作（第 4 轮，r3 建议 5）：Enter 与 Space 均可切换环节 */
+    await dpage.locator('.chain-node[data-stage="materials"]').focus();
+    await dpage.keyboard.press("Enter");
+    await dpage.waitForTimeout(200);
+    ok("键盘 Enter 切换环节（材料面板 675 亿）", await bodyHas(dpage, "675 亿美元"));
+    await dpage.locator('.chain-node[data-stage="apps"]').focus();
+    await dpage.keyboard.press(" ");
+    await dpage.waitForTimeout(200);
+    ok("键盘 Space 切换环节（应用面板注脚）", await bodyHas(dpage, "国产算力生态"));
     await dpage.locator('.chain-node[data-stage="materials"]').click();
     await dpage.waitForTimeout(200);
     await dpage.locator("#chain-panel").scrollIntoViewIfNeeded();
@@ -262,7 +283,19 @@ async function waitForServer(timeoutMs) {
     ok("目录链接 14 个", (await dpage.locator("#tech-toc a").count()) === 14);
     ok("材料与晶圆专题：EUV 掩模 Blank 段在位（第 2 轮新增）", await bodyHas(dpage, "EUV 掩模 Blank"));
     ok("材料与晶圆专题：SEMI 出货/市场数据在位", await bodyHas(dpage, "675 亿"));
+    /* HBM 专题里程碑：第 4 轮与时间轴对齐（三星样品/美光 2027 计划/SK hynix 早期量产） */
+    const hbmSec = dpage.locator("#tech-hbm");
+    ok("HBM 专题：三星 HBM4E 样品里程碑在位（2026-05,公司口径）",
+      (await hbmSec.locator(".tech-ms li", { hasText: "三星宣布出货「业界首套」12 层 HBM4E 样品" }).count()) === 1);
+    ok("HBM 专题：美光 HBM4E 2027 计划里程碑在位（FY26Q3 财报口径）",
+      (await hbmSec.locator(".tech-ms li", { hasText: "预计 2027 日历年量产" }).count()) === 1);
+    ok("HBM 专题：SK hynix HBM4E 早期量产里程碑在位（2026-12,公司口径）",
+      (await hbmSec.locator(".tech-ms li", { hasText: "HBM4E 早期量产:SK hynix 完成开发并开始量产" }).count()) === 1);
+    ok("HBM 专题：HBM4E 三社口径并列表述在位（原理段）", await bodyHas(dpage, "三社「样品/量产」起点口径并列"));
     await dpage.screenshot({ path: path.join(SHOT_DIR, "technology-desktop.png") });
+    await dpage.locator("#tech-hbm").scrollIntoViewIfNeeded();
+    await dpage.waitForTimeout(200);
+    await dpage.screenshot({ path: path.join(SHOT_DIR, "technology-hbm-desktop.png") });
 
     /* ---------- 桌面：glossary 搜索与分组 ---------- */
     console.log("glossary.html 交互:");
@@ -364,6 +397,7 @@ async function waitForServer(timeoutMs) {
     await mpage.waitForTimeout(200);
     await mpage.screenshot({ path: path.join(SHOT_DIR, "glossary-mobile.png") });
 
+    await goto(mpage, "companies.html");
     await mpage.screenshot({ path: path.join(SHOT_DIR, "companies-mobile.png") });
     await goto(mpage, "technology.html");
     await mpage.screenshot({ path: path.join(SHOT_DIR, "technology-mobile.png") });

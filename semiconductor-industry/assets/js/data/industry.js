@@ -34,11 +34,11 @@ companies: ["tsmc", "skhynix", "samsung", "ase", "jcet", "sony"],
 bottleneck: "先进封装产能(CoWoS 类)长期紧张;热/翘曲/测试复杂度;KGD 测试与良率经济;基板(ABF/玻璃)供给;键合设备供应商集中;代工/IDM/OSAT 价值分配与定价权集中。",
 src: ["tsmc-cowos", "tsmc-ar2016", "skhynix-history", "ieee-hir-wlp", "yole-ap2025", "yole-ap2026"] },
 { id: "apps", name: "应用", en: "Applications",
-desc: "需求侧：手机/PC、数据中心与 AI、汽车电子、工业与物联网。应用结构决定产能投向：AI 加速器与 HBM 成为新增资本开支的最大去向(2025 年逻辑与存储增长最大,SIA 口径);汽车与工业支撑成熟制程长期需求。",
-key: ["智能手机与 PC","数据中心/AI 训练与推理","汽车电子(电动化/智能化)","工业/物联网/航天","国防与科研"],
-companies: ["nvidia", "amd", "arm", "intel", "apple", "google", "qualcomm"],
-bottleneck: "需求周期性(存储尤甚);AI 需求的可持续性与电力约束;终端市场地缘分割(出口管制下的市场切分)。",
-src: ["sia-2025", "wiki-hopper"] }
+desc: "需求侧：手机/PC、数据中心与 AI、汽车电子、工业与物联网。应用结构决定产能投向：AI 加速器与 HBM 成为新增资本开支的最大去向(2025 年逻辑与存储增长最大,SIA 口径);汽车与工业支撑成熟制程长期需求。中国大陆的「应用侧」以国产算力生态为注脚:华为昇腾 910 系列(2019 年发布,910C 于 2025 年开始批量出货)与 2025-09 首次公布的 950/960/970 路线图构成主线,由中芯国际 N+2 工艺制造(媒体与消息人士口径);美国商务部官员 2025-06 国会证词估计昇腾 2025 年产能不超过 20 万颗,HBM 供给、先进设备与良率仍是硬约束(详见华为档案)。",
+key: ["智能手机与 PC","数据中心/AI 训练与推理","国产算力生态(昇腾等)","汽车电子(电动化/智能化)","工业/物联网/航天","国防与科研"],
+companies: ["nvidia", "amd", "arm", "intel", "apple", "google", "qualcomm", "huawei"],
+bottleneck: "需求周期性(存储尤甚);AI 需求的可持续性与电力约束;终端市场地缘分割(出口管制下的市场切分,国产算力生态受 HBM 与先进设备约束)。",
+src: ["sia-2025", "wiki-hopper", "xinhua-ascend910", "reuters-huawei-910c", "reuters-huawei-massprod", "reuters-huawei-200k", "reuters-huawei-roadmap"] }
 ];
 
 /* ---- 商业模式 ---- */
