@@ -93,3 +93,20 @@ mobile-figures.png、mobile-kingdoms.png（新增）。
 
 截图（重拍）：desktop-timeline-947.png、desktop-kingdoms.png、desktop-figures.png、
 mobile-figures.png、mobile-kingdoms.png。测毕 8104 端口释放，无残留浏览器/服务进程。
+
+## 八、第 5 轮浏览器级回归（2027-01-01）
+
+方法：同第 3—4 轮（`scripts/browser-regression.cjs`，playwright-core + 缓存 chromium headless shell 1260）；
+自带 http.server 端口改为 **8103**（`REG_PORT` 环境变量可覆盖；本轮避开 8102/8084 两处常驻服务，未触碰）。
+
+结果：**94 项断言全部通过，0 失败，0 控制台错误**（外部字体加载失败 0 条；用时约 1 分钟）。
+较第 4 轮 88 项新增 6 项在位断言（均 kingdoms.html，含对已径正讹字的"清零"反向断言）：
+1. 南平·马景凤翔核验（"杀其九千余人／景死之"在位，误字"斩首九千余级"清零）；
+2. 南平·密诏径正（"密诏襄州刘训图之"在位，"赖密诏夜斩关"清零）；
+3. 南平·高赖子俚语释文与夏口之应（"犹言无赖／魏璘／中间两绝"）；
+4. 南平·孙光宪叱语与李景威死难（"且中国自周世宗时／扼吭而死／三州十七县／凡五十七年"）；
+5. 北汉·小传扩写（"刘知远／乾祐／称侄／依契丹为援"）；
+6. 北汉·高平与自在将军（"高平／折德扆／自在将军／误趋平阳"）。
+
+截图（重拍）：desktop-timeline-947.png、desktop-kingdoms.png、desktop-figures.png（移动两幅与第 4 轮字节一致，未产生差异）。
+测毕 8103 端口释放，无残留浏览器/服务进程。Lighthouse：本机缺 CLI，登记从缺（与第 4 轮同）。

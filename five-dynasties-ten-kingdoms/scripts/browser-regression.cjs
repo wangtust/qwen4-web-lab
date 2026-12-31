@@ -19,10 +19,11 @@
      · 第 4 轮新增内容在位断言：楚末季收束（刘言—周行逢—入宋）、钱俶墓志旁证
        （洛阳博物馆/邓俶/举千乘之重）、reforms 修法文教扩写（大周刑统/宋刑统/田敏）、
        fanzhen 赋税留州径正；
+      · 第 5 轮新增内容在位断言：南平三段核验径正（马景凤翔杀数/密诏刘训/高赖子释文/孙光宪叱语）、北汉小传扩写（刘知远族弟/称侄依契丹/高平之败/自在将军）；
      · 12 幅图像 credits.json 逐幅 HTTP 可达 + 各页 <img> 全部加载；
      · 移动端菜单开合；
      · 截图按项目惯例存 docs/screenshots/（desktop- 与 mobile- 前缀）。
-   自带 HTTP 服务（端口 8104，可用环境变量 REG_PORT 覆盖），结束时确保关闭服务与浏览器、无残留进程。
+   自带 HTTP 服务（端口 8103，可用环境变量 REG_PORT 覆盖），结束时确保关闭服务与浏览器、无残留进程。
    ========================================================================== */
 const path = require("path");
 const fs = require("fs");
@@ -46,7 +47,7 @@ function loadPlaywright() {
 const { chromium } = loadPlaywright();
 
 const ROOT = path.join(__dirname, "..");
-const PORT = Number(process.env.REG_PORT || 8104);
+const PORT = Number(process.env.REG_PORT || 8103);
 const BASE = "http://127.0.0.1:" + PORT;
 const SHOT_DIR = path.join(ROOT, "docs", "screenshots");
 
@@ -179,6 +180,12 @@ async function waitForServer(timeoutMs) {
     ok("楚·诸子争立在位（边镐/希崇）", await bodyHas(dpage, "边镐", "马希崇", "衡山"));
     ok("楚·末季收束在位（刘言/周行逢/张文表/湖湘悉平）", await bodyHas(dpage, "刘言", "周行逢", "张文表", "湖湘悉平"));
     ok("不采之说未混入（众驹争槽）", !(await bodyHas(dpage, "众驹争槽")));
+    ok("南平·马景凤翔核验在位（杀其九千余人/景死之，无「斩首九千余级」）", await bodyHas(dpage, "杀其九千余人", "景死之") && !(await bodyHas(dpage, "斩首九千余级")));
+    ok("南平·密诏径正在位（密诏襄州刘训图之，无「赖密诏夜斩关」）", await bodyHas(dpage, "密诏襄州刘训图之") && !(await bodyHas(dpage, "赖密诏夜斩关")));
+    ok("南平·高赖子释文与夏口之应在位（犹言无赖/魏璘/中间两绝）", await bodyHas(dpage, "高赖子", "犹言无赖", "魏璘", "中间两绝"));
+    ok("南平·孙光宪叱语与李景威死难在位（且中国自周世宗时/扼吭而死/三州十七县/凡五十七年）", await bodyHas(dpage, "且中国自周世宗时", "扼吭而死", "三州十七县", "凡五十七年"));
+    ok("北汉·小传扩写在位（刘知远/乾祐/称侄/依契丹为援）", await bodyHas(dpage, "刘知远", "乾祐", "称侄", "依契丹为援"));
+    ok("北汉·高平与自在将军在位（高平/折德扆/自在将军/误趋平阳）", await bodyHas(dpage, "高平", "折德扆", "自在将军", "误趋平阳"));
     await dpage.locator("h3", { hasText: "楚 · 茶国马氏" }).scrollIntoViewIfNeeded();
     await dpage.waitForTimeout(300);
     await dpage.screenshot({ path: path.join(SHOT_DIR, "desktop-kingdoms.png") });
