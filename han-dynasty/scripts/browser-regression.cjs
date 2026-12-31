@@ -10,7 +10,9 @@
    失败时回退显式 executablePath。体例参照 song-dynasty / qing-dynasty /
    finance-stock-history 同名脚本。
 
-   覆盖（第 3 轮起，供后续轮次复跑）：
+   覆盖（第 3 轮起，供后续轮次复跑；第 4 轮增内容在位断言）：
+     · 上下文模拟 prefers-reduced-motion: reduce（站点对该偏好有专门处理：
+       平滑滚动关闭、.rev 浮现即时化），断言与截图走减动效路径、确定性成立；
      · 桌面 1280×900 与移动 390×844 双视口遍历全部 12 页（index + 11 子页）；
      · 断言控制台/页面错误 0（外部字体加载失败除外，单独计数）；
      · 断言无横向溢出：双视口均测 scrollWidth ≤ clientWidth（本站未用
@@ -20,6 +22,9 @@
      · 编年交互：四枚时代筛选按钮、计数更新、复原；67 条大事（含 50 年
        「置使匈奴中郎将」）；「简帛考古」表 6 行；#jianbo 锚点；
      · 双向锚点在位：timeline.html#jianbo ↔ culture.html#chutu；
+     · 第 4 轮内容在位：latehan #danggu 锚点与「标榜与钩党」新文、timeline
+       桓帝行链 latehan.html#danggu、culture 张仲景/刘徽新文与 #yixue 节链
+       timeline.html#jianbo、sources 考古报告表 4 行（+张家山汉墓竹简）；
      · 第 2 轮新增内容在位：culture 三新图（导引图/马王堆帛书/悬泉置汉简）
        加载且测量显示宽度；latehan 灵帝像加载并测量框宽/原宽（决策依据）；
      · 丝路城站点击更新面板；文物 16 件 + 弹层开合（Esc）；人物图谱
@@ -27,7 +32,9 @@
      · 全部 <img> 逐段下滚触发 loading="lazy" 后加载成功（3 轮重试）；
      · 移动端菜单开合（aria-expanded）与「简帛考古」表 .tbl-wrap 横向可滚动；
      · 截图按惯例存 shots/（<页名>-<视口>.png 及节名特写）。
-   自带 HTTP 服务（端口 8161），结束时确保关闭服务与浏览器、无残留进程。
+   自带 HTTP 服务（端口 8103，第 4 轮派单指定测试端口；r3 原用 8161，现改
+   8103——8102 为另一 worktree 常驻服务、8084 为用户服务，均避开），结束时
+   确保关闭服务与浏览器、无残留进程。
    ========================================================================== */
 const path = require("path");
 const fs = require("fs");
@@ -50,7 +57,7 @@ function loadPlaywright() {
 const { chromium } = loadPlaywright();
 
 const ROOT = path.join(__dirname, "..");
-const PORT = 8161;
+const PORT = 8103;
 const BASE = "http://127.0.0.1:" + PORT;
 const SHOT_DIR = path.join(ROOT, "shots");
 
@@ -107,7 +114,7 @@ async function waitForServer(timeoutMs) {
     });
 
     async function newPage(viewport) {
-      const ctx = await browser.newContext({ viewport });
+      const ctx = await browser.newContext({ viewport, reducedMotion: "reduce" });
       const page = await ctx.newPage();
       page.on("console", m => {
         if (m.type() !== "error") return;
@@ -246,6 +253,8 @@ async function waitForServer(timeoutMs) {
       "got " + (await dpage.locator("#jianbo table.data tbody tr").count()));
     ok("简帛考古节链 culture.html#chutu（双向锚点）",
       (await dpage.locator("#jianbo a[href='culture.html#chutu']").count()) >= 1);
+    ok("桓帝行链 latehan.html#danggu（第 4 轮互链）",
+      (await dpage.locator("table.lineage a[href='latehan.html#danggu']").count()) >= 1);
     ok("帝王世系表 2 具（西汉/东汉）", (await dpage.locator("table.lineage").count()) === 2);
     await dpage.locator("#jianbo").scrollIntoViewIfNeeded();
     await dpage.waitForTimeout(300);
@@ -261,6 +270,10 @@ async function waitForServer(timeoutMs) {
     ok("出土文书节链 timeline.html#jianbo（双向锚点）",
       (await dpage.locator("#chutu a[href='timeline.html#jianbo']").count()) >= 1);
     ok("第 2 轮新文在位（二年律令 526 枚/津关令）", await bodyHas(dpage, "五百二十六枚", "津关令"));
+    ok("第 4 轮新文在位（张仲景自序/宋本题称）", await bodyHas(dpage, "三分有二，伤寒十居其七", "三百九十七法", "与吴质书"));
+    ok("第 4 轮新文在位（刘徽注/割圆术/刘徽原理）", await bodyHas(dpage, "景元四年", "割之弥细", "刘徽原理", "不易之率也"));
+    ok("#yixue 锚点在位且医学节链 timeline.html#jianbo", (await dpage.locator("#yixue").count()) === 1 &&
+      (await dpage.locator("#yixue a[href='timeline.html#jianbo']").count()) >= 1);
     const mDao = await imgMetrics(dpage, "daoyin-tu.jpg");
     const mMa = await imgMetrics(dpage, "mawangdui-silk-texts.jpg");
     const mXq = await imgMetrics(dpage, "xuanquanzhi-slips.jpg");
@@ -277,6 +290,8 @@ async function waitForServer(timeoutMs) {
     console.log("latehan.html 断言:");
     await dpage.goto(BASE + "/pages/latehan.html", { waitUntil: "networkidle" });
     ok("党锢节新文在位（大赦党人/归故郡）", await bodyHas(dpage, "大赦党人", "皆归故郡", "宦者列传"));
+    ok("#danggu 锚点在位（第一次党锢段，第 4 轮）", (await dpage.locator("#danggu").count()) === 1);
+    ok("第 4 轮新文在位（标榜/钩党/甘陵/登龙门）", await bodyHas(dpage, "共相标榜", "收捕钩党", "党人之议，自此始矣", "登龙门"));
     const ling = await dpage.evaluate(() => {
       const img = Array.from(document.images).find(i => (i.currentSrc || i.src).includes("lingdi.jpg"));
       if (!img) return null;
@@ -345,6 +360,8 @@ async function waitForServer(timeoutMs) {
     const credRows = await dpage.locator("#creditTable tbody tr").count();
     ok("版权表行数 = manifest 件数（38）", credRows === manifest.length && manifest.length === 38,
       "rows=" + credRows + " manifest=" + manifest.length);
+    const archRows = await dpage.locator("table.data", { hasText: "张家山汉墓竹简" }).locator("tbody tr").count();
+    ok("考古报告与图录表 4 行（第 4 轮 + 张家山汉墓竹简）", archRows === 4, "got " + archRows);
     await dpage.screenshot({ path: path.join(SHOT_DIR, "sources-desktop.png") });
 
     /* 其余页面桌面截图（补全 12 页存档） */
@@ -397,15 +414,29 @@ async function waitForServer(timeoutMs) {
     ok("移动端东汉筛选可用", await mpage.evaluate(() =>
       Array.from(document.querySelectorAll(".tl-item")).some(i => !i.hidden && i.getAttribute("data-era") === "dh")));
 
-    /* 移动：culture 三新图显示宽度（重点核实项） */
+    /* 移动：culture 三新图显示宽度（重点核实项）
+       第 4 轮加固：页面内容加长并模拟 reduced motion 后，旧写法「对齐 #chutu
+       顶部即测」不再稳定覆盖帛书/悬泉两图的 lazy 触发（r4 首跑即捕获），
+       改为逐图滚入视口并等待加载完成后再测，不依赖滚动动画与时序 */
     await mpage.goto(BASE + "/pages/culture.html", { waitUntil: "networkidle" });
-    await mpage.locator("#chutu").scrollIntoViewIfNeeded();
+    for (const sp of ["daoyin-tu.jpg", "mawangdui-silk-texts.jpg", "xuanquanzhi-slips.jpg"]) {
+      await mpage.evaluate((s) => {
+        const img = Array.from(document.images).find(i => (i.currentSrc || i.src).includes(s));
+        if (img) img.scrollIntoView({ block: "center", behavior: "instant" });
+      }, sp);
+      await mpage.waitForFunction((s) => {
+        const img = Array.from(document.images).find(i => (i.currentSrc || i.src).includes(s));
+        return !!(img && img.complete && img.naturalWidth > 0);
+      }, sp, { timeout: 6000 }).catch(() => { /* 交由下方断言报告 */ });
+    }
     const mDaoM = await imgMetrics(mpage, "daoyin-tu.jpg");
     const mMaM = await imgMetrics(mpage, "mawangdui-silk-texts.jpg");
     const mXqM = await imgMetrics(mpage, "xuanquanzhi-slips.jpg");
     measurements.cultureMobile = { daoyin: mDaoM, mawangdui: mMaM, xuanquanzhi: mXqM };
     note("移动显示宽度/原宽: 导引图 " + JSON.stringify(mDaoM) + " 帛书 " + JSON.stringify(mMaM) + " 悬泉 " + JSON.stringify(mXqM));
     ok("移动三图均加载且宽度 ≤ 视口", [mDaoM, mMaM, mXqM].every(m => m && m.loaded && m.rendered <= 390));
+    await mpage.locator("#chutu").scrollIntoViewIfNeeded();
+    await mpage.waitForTimeout(300);
     await mpage.screenshot({ path: path.join(SHOT_DIR, "culture-chutu-mobile.png") });
 
     /* 移动：latehan 灵帝像框宽（重点核实项） */

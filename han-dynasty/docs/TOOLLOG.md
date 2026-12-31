@@ -46,3 +46,10 @@
 - 环境：`NODE_PATH=/tmp/opencode/node_modules`（playwright-core 实际所在；`/tmp/opencode/shot/node_modules` 无 playwright 包，脚本内做多路径回退）；`LD_LIBRARY_PATH=/tmp/opencode/shot/libs/usr/lib/x86_64-linux-gnu`；浏览器 `~/.cache/ms-playwright/chromium_headless_shell-1260`。
 - 脚本：`scripts/browser-regression.cjs`（参照 song-dynasty / qing-dynasty / finance-stock-history 同名脚本体例）：自带 8161 端口 http.server，桌面 1280×900 + 移动 390×844 双视口遍历 12 页；断言控制台 0 错误、无横向溢出、关键交互（编年筛选/丝路城站/文物弹层/人物切换/移动导航）、图像懒加载、双向锚点在位；截图存 `shots/`（沿用 `<页名>-<视口>.png` 惯例）。
 - 纪律：用后即停（http.server 与 headless 浏览器均由脚本 finally 块强制关闭，无残留进程）。
+
+## 9. 第 4 轮补记：事实核验路径、回归端口与测试加固
+- 事实核验（websearch/webfetch 约 10 次，均定向）：《后汉书·党锢列传》全文取自古文岛点校本（m.guwendao.net），「钩党／标榜／甘陵／登龙门／刻石立墠」皆以本文核之；割圆术原文与徽率公式（"於徽术，以五十乘周，一百五十七而一"）取自古文岛《九章算术·卷一》点校本；《伤寒杂病论》自序以通讯国学网／维基文库／河南中医药大学／怀念网四源互核；「医方之宗」尊称经检索证其仅见《史记·扁鹊仓公列传》（指扁鹊），构成对站内旧文的径正（详见 REFERENCES.md 七）。
+- 《张家山汉墓竹简》出版信息：百度百科／国学网书评／维基／论文引注等多源一致（整理小组编，文物出版社 2001 年 11 月）。
+- 回归端口：按派单 8161→8103（8102 为另一 worktree 常驻、8084 为用户服务，避开）；脚本头注已说明。
+- 测试加固教训：「滚到锚点即测 lazy 图」对页面高度与滚动模式（smooth/instant、prefers-reduced-motion）敏感——本轮首跑 127/1 即由此捕获；凡测 lazy 图应「逐图滚入视口 + waitForFunction 等加载」，勿依赖动画时序。
+- 并行 websearch 批量请求曾两连败（"Unable to search the web"），改单发即稳；GBK 编码页（11665.com）webfetch 返回乱码不可靠，点校本原文以古文岛为准。

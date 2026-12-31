@@ -71,3 +71,14 @@
 - 图像测量（决策依据）：culture 三新图桌面 1048px/原宽 1600（缩）、移动 318px（缩）、悬泉置 276px/原宽 407（缩）——均不过放大；灵帝像原 260px 框内放大 1.56 倍（Laplacian 71.8→41.4），已改 175px 框原大显示（见 REFERENCES.md 六）。
 - 修复：artifacts.html 弹层占位 img 空 src（无谓请求 + 回归误报）；回归脚本图像检查跳过无 src 占位图。
 - 复跑方式：见脚本头注释（两条 export + node scripts/browser-regression.cjs）。
+
+## 8. 第 4 轮：浏览器级回归（scripts/browser-regression.cjs，2026-12-31）
+
+环境：同 §7（playwright-core + 缓存 chromium headless shell 1260）；**端口按第 4 轮派单改为 8103**（r3 原 8161；8102 为另一 worktree 常驻服务、8084 为用户服务，均避开），用后即停，测毕确认端口释放、无残留进程。
+结果：**128 断言全过（121 基线 + 本轮新增 7），控制台/页面错误 0**。
+
+- 本轮新增在位断言（7 条）：latehan `#danggu` 锚点与「标榜与钩党」新文（共相标榜/收捕钩党/党人之议自此始矣/登龙门）、timeline 桓帝行链 `latehan.html#danggu`、culture 张仲景自序与宋本题称新文（三分有二伤寒十居其七/三百九十七法/与吴质书）、culture 刘徽注新文（景元四年/割之弥细/刘徽原理/不易之率也）、`#yixue` 锚点与医学节链 `timeline.html#jianbo`、sources 考古报告表 4 行（+张家山汉墓竹简）。
+- 上下文模拟 `prefers-reduced-motion: reduce`：站点对该偏好有专门处理（style.css 关闭平滑滚动与动画、main.js 使 .rev 浮现即时化、silkroad.css 关闭路线动画），断言与截图改走减动效路径，确定性成立。
+- **测试加固**：移动 culture 三图测试原为「对齐 #chutu 顶部即测」，页面内容加长并模拟减动效后，帛书/悬泉置两图的 lazy 触发不稳定（本轮首跑 127/1 即捕获），改为逐图滚入视口 + waitForFunction 等待加载完成后再测；加固后 128/128 全绿（日志 /tmp/reg4.log 首跑、/tmp/reg4b.log 复跑）。
+- 编年条目未增删，67/39/8/20 计数断言维持不变（派单遗留②未触发）。
+- 截图：无新增文件名，9 个既有 `<页名>-<视口>.png`/节名特写被本轮运行刷新（旧版在 git 历史）。
