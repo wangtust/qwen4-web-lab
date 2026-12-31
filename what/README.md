@@ -53,10 +53,11 @@ shell grows at — the nautilus runs ≈×3 — and Raup's four constants assume
 growth that never changes character, which no living shell does.
 
 **The finale · the garden.** The last plot is yours: click the soil and a unique
-plant grows — a branching stem crowned with a phyllotaxis bloom. A bloom-angle
-dial re-packs every bloom in the bed live (Observation 01's lesson, one scale
-down), and the bed is seeded, named, plantable as many times as you like, and
-saveable as a PNG.
+plant grows — a branching stem crowned with a phyllotaxis bloom. Two dials work
+the same head: bloom angle α re-packs the florets (Observation 01's lesson, one
+scale down), and seed count n sharpens or coarsens the grain while the rim stays
+put — seed i lands at radius c·√(i/n). The bed is seeded, named, plantable as
+many times as you like, and saveable as a PNG.
 
 An **appendix timeline** traces the idea from Bonnet (1754) through *The
 Algorithmic Beauty of Plants* (1990) to Okabe's 2016 review of the

@@ -152,6 +152,14 @@
     this.render();
   };
 
+  // Re-grain every bloom at once — the second knob on the same head. n only
+  // changes the grain: k = c/√n keeps every seed within the same outer radius
+  // c, so the head's silhouette is identical and only its coarseness moves.
+  Garden.prototype.setBloomSeeds = function (n) {
+    this.bloomSeeds = Math.max(1, Math.round(n));
+    this.render();
+  };
+
   Garden.prototype._animate = function () {
     if (this._reduced || this._raf) return;
     var self = this;

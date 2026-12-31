@@ -698,6 +698,22 @@ F → FF</textarea>
             every bloom is a sunflower head: drag α off golden and its florets break
             into spokes — <em>golden</em> plants them all back.
           </p>
+          <div class="control__row">
+            <label class="control__label" for="gardenBloomSeeds">bloom seeds&nbsp;n</label>
+            <output class="control__value" id="gardenBloomSeedsValue" for="gardenBloomSeeds">26</output>
+          </div>
+          <input class="slider" type="range" id="gardenBloomSeeds"
+            min="8" max="60" step="1" value="26"
+            aria-describedby="gardenBloomSeedsHint" />
+          <div class="control__scale" aria-hidden="true">
+            <span>coarse</span><span>seeds per head</span><span>fine</span>
+          </div>
+          <p class="control__hint" id="gardenBloomSeedsHint">
+            the second knob on the same head: α decides <em>where</em> each seed
+            sits, n decides <em>how many</em>. The rim never moves — seed <i>i</i>
+            lands at radius <i>c</i>·√(<i>i</i>/<i>n</i>), so adding seeds only
+            sharpens the grain, never widens the bloom.
+          </p>
           <div class="presets">
             <button class="preset" type="button" id="gardenGoldenAngle">golden · 137.508°</button>
             <button class="preset" type="button" id="plantRandom">plant a seed</button>

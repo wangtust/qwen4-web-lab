@@ -580,6 +580,15 @@
   });
   paintStatus(gardenBloomStatus, GOLD);
 
+  // The grain dial — the second knob on the same head. n re-packs every bloom
+  // live; k = c/√n keeps the head's outer radius fixed, so only the grain moves.
+  var gardenBloomSeeds = $("#gardenBloomSeeds"),
+      gardenBloomSeedsValue = $("#gardenBloomSeedsValue");
+  bindSlider(gardenBloomSeeds, function (v) {
+    garden.setBloomSeeds(v);
+    gardenBloomSeedsValue.textContent = garden.bloomSeeds;
+  });
+
   function plant(xn) {
     garden.plantAt(xn);
     updateGardenMeta();
