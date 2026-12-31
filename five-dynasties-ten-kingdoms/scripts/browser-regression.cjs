@@ -16,10 +16,13 @@
      · 第 2—3 轮新增内容在位断言：正统之辨（#zhengtong）、楚马氏治理与
        诸子争立扩写、闽"海上之国"海贸扩写、钱俶小传（17 篇）、
        司马光语《涑水记闻》卷次；
+     · 第 4 轮新增内容在位断言：楚末季收束（刘言—周行逢—入宋）、钱俶墓志旁证
+       （洛阳博物馆/邓俶/举千乘之重）、reforms 修法文教扩写（大周刑统/宋刑统/田敏）、
+       fanzhen 赋税留州径正；
      · 12 幅图像 credits.json 逐幅 HTTP 可达 + 各页 <img> 全部加载；
      · 移动端菜单开合；
      · 截图按项目惯例存 docs/screenshots/（desktop- 与 mobile- 前缀）。
-   自带 HTTP 服务（端口 8152），结束时确保关闭服务与浏览器、无残留进程。
+   自带 HTTP 服务（端口 8104，可用环境变量 REG_PORT 覆盖），结束时确保关闭服务与浏览器、无残留进程。
    ========================================================================== */
 const path = require("path");
 const fs = require("fs");
@@ -43,7 +46,7 @@ function loadPlaywright() {
 const { chromium } = loadPlaywright();
 
 const ROOT = path.join(__dirname, "..");
-const PORT = 8152;
+const PORT = Number(process.env.REG_PORT || 8104);
 const BASE = "http://127.0.0.1:" + PORT;
 const SHOT_DIR = path.join(ROOT, "docs", "screenshots");
 
@@ -174,6 +177,7 @@ async function waitForServer(timeoutMs) {
     ok("闽·海贸扩写在位", await bodyHas(dpage, "招来海中蛮夷商贾", "甘棠港", "岁遣使泛海", "登、莱"));
     ok("楚·治理扩写在位", await bodyHas(dpage, "关市无征", "地大力完", "听民自造茶", "高郁"));
     ok("楚·诸子争立在位（边镐/希崇）", await bodyHas(dpage, "边镐", "马希崇", "衡山"));
+    ok("楚·末季收束在位（刘言/周行逢/张文表/湖湘悉平）", await bodyHas(dpage, "刘言", "周行逢", "张文表", "湖湘悉平"));
     ok("不采之说未混入（众驹争槽）", !(await bodyHas(dpage, "众驹争槽")));
     await dpage.locator("h3", { hasText: "楚 · 茶国马氏" }).scrollIntoViewIfNeeded();
     await dpage.waitForTimeout(300);
@@ -183,11 +187,18 @@ async function waitForServer(timeoutMs) {
     ok("figures 标题为十七篇", (await dpage.title()).includes("十七篇"));
     ok("小传卡片 17 篇", (await dpage.locator(".fig-card").count()) === 17, "got " + (await dpage.locator(".fig-card").count()));
     ok("钱俶小传在位（忠懿/本名弘俶）", await bodyHas(dpage, "钱俶", "忠懿", "本名弘俶"));
+    ok("钱俶墓志旁证在位（洛阳博物馆/邓俶墓志/举千乘之重）", await bodyHas(dpage, "洛阳博物馆", "邓俶墓志", "举千乘之重"));
     ok("李煜小传仍在（径正派单：原已存在）", await bodyHas(dpage, "李煜", "南唐后主"));
     await dpage.locator(".fig-grid").screenshot({ path: path.join(SHOT_DIR, "desktop-figures.png") });
 
     await dpage.goto(BASE + "/pages/song.html", { waitUntil: "networkidle" });
     ok("司马光语已补卷次（涑水记闻）", await bodyHas(dpage, "涑水记闻", "自韩氏之外，不戮一人而得天下"));
+
+    await dpage.goto(BASE + "/pages/reforms.html", { waitUntil: "networkidle" });
+    ok("reforms 修法文教扩写在位（大周刑统/宋刑统/田敏）", await bodyHas(dpage, "大周刑统", "宋刑统", "田敏"));
+
+    await dpage.goto(BASE + "/pages/fanzhen.html", { waitUntil: "networkidle" });
+    ok("fanzhen 径正在位（赋税留州，无「赋赋」误字）", await bodyHas(dpage, "赋税留州") && !(await bodyHas(dpage, "赋赋留州")));
 
     await dpage.goto(BASE + "/pages/south.html", { waitUntil: "networkidle" });
     ok("卷六三新图注在位（金刚经/会棋/五台山）", await bodyHas(dpage, "金刚经", "会棋", "五台山"));

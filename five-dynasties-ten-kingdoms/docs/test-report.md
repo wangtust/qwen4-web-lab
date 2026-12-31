@@ -78,3 +78,18 @@
 结果：**84 项断言全部通过，0 失败，0 控制台错误**（用时约 54 秒）。
 截图：desktop-timeline-947.png、desktop-kingdoms.png、desktop-figures.png（重拍/新增），
 mobile-figures.png、mobile-kingdoms.png（新增）。
+
+## 七、第 4 轮浏览器级回归（2026-12-31）
+
+方法：同第 3 轮（`scripts/browser-regression.cjs`，playwright-core + 缓存 chromium headless shell 1260）；
+自带 http.server 端口改为 **8104**（`REG_PORT` 环境变量可覆盖；本轮避开 8102/8084 两处常驻服务，未触碰）。
+
+结果：**88 项断言全部通过，0 失败，0 控制台错误**（外部字体加载失败 0 条；用时约 1 分钟）。
+较第 3 轮 84 项新增 4 项在位断言：
+1. 楚·末季收束（刘言／周行逢／张文表／湖湘悉平）——kingdoms.html；
+2. 钱俶墓志旁证（洛阳博物馆／邓俶墓志／举千乘之重）——figures.html；
+3. reforms 修法文教扩写（大周刑统／宋刑统／田敏）——reforms.html；
+4. fanzhen 径正（"赋税留州"在位、"赋赋留州"误字清零）——fanzhen.html。
+
+截图（重拍）：desktop-timeline-947.png、desktop-kingdoms.png、desktop-figures.png、
+mobile-figures.png、mobile-kingdoms.png。测毕 8104 端口释放，无残留浏览器/服务进程。
