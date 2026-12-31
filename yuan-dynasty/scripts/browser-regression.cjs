@@ -11,7 +11,7 @@
    /tmp/opencode/lab-optimizer/pwtest/node_modules；LD_LIBRARY_PATH 未设时自动补齐。
 
    覆盖：
-     · 桌面 1280×900 + 移动 390×844 双视口遍历全部 16 页（index + 15 pages）；
+     · 桌面 1280×900 + 移动 390×844 双视口遍历全部 15 页（index + 14 卷）；
      · 断言控制台/页面错误 0（外部字体网络噪声除外，与 sui/us-history 同口径）；
      · 断言无横向溢出（scrollWidth − clientWidth ≤ 1px）；
      · 断言全站图像（40 幅）逐页强制加载后无破图（naturalWidth > 0）；
@@ -20,6 +20,10 @@
        移动视口编年筛选与世系图横滚；
      · 本轮内容修正锚点：中统二年户口（含出处）、岁运双口径、世系图计数说明、
        sources 图例表 40 行、e1253/e1215/e1219b 修正后文本在位；
+     · 第 4 轮新增锚点：science《秘书监志》书目考订（乌赫哩/特哩医经/方豪/马坚/
+       王一丹、引文书名规范）、争议数字表第四行（征日本兵力舰数）、
+       阶段边界修正（1280—1310／1311—1333）与 index 轨道标签一致、
+       e1281 争议按语精确化；
      · 截图按项目惯例存 docs/shots/（yuan-d-*.png / yuan-m-*.png），
        登记见 docs/TESTS.md「浏览器回归」节。
    硬超时保险：任何异常都确保服务与浏览器退出，无残留进程。
@@ -148,11 +152,18 @@ async function waitForServer(timeoutMs) {
       ok("统计带 8 项", (await page.locator(".stats-band .stat").count()) === 8);
       ok("轨道锚点 8 个", (await page.locator(".rail .big").count()) === 8);
       ok("「争议数字」汇总框存在（#debate-nums）", (await page.locator("#debate-nums").count()) === 1);
-      ok("争议数字表 3 行（人口/岁运/科举）", (await page.locator("#debate-nums tbody tr").count()) === 3);
+      ok("争议数字表 4 行（人口/岁运/科举/征日本，第 4 轮扩行）", (await page.locator("#debate-nums tbody tr").count()) === 4);
+      ok("争议数字标题作「四组」（第 4 轮）", (await page.locator("#debate-nums-title").textContent()).includes("四组"));
       const dtxt = await page.locator("#debate-nums").textContent();
       ok("争议数字表含三组关键数（1290 户口/352 万与 334 万/1139 人）",
         dtxt.includes("一千三百十九万六千二百零六") && dtxt.includes("三百五十二万余石") &&
         dtxt.includes("三百三十四万余石") && dtxt.includes("一千一百三十九人"));
+      ok("征日本行关键数在位（一万五千人九百艘/率十万人征日本/合计十四万）（第 4 轮）",
+        dtxt.includes("一万五千") && dtxt.includes("九百艘") &&
+        dtxt.includes("十万人征日本") && dtxt.includes("十四万"));
+      const idxBody = await page.locator("body").textContent();
+      ok("轨道阶段标签与数据一致（1280–1310／1311–1333）（第 4 轮边界修正）",
+        idxBody.includes("1280–1310") && idxBody.includes("1311–1333"));
       const broken = await forceImages(page);
       ok("首页图像无破图", broken.length === 0, broken.join(","));
       await noOverflow(page, "桌面首页");
@@ -197,6 +208,10 @@ async function waitForServer(timeoutMs) {
       ok("e1253 修正后文本在位（乘革囊及筏 + 昆泽擒段兴智）",
         bodyTxt.includes("乘革囊及筏") && bodyTxt.includes("昆泽"));
       ok("e1219 屈出律系年修正在位（1218）", bodyTxt.includes("1218"));
+      ok("e1281 争议按语精确化（率十万人征日本/东路军四万、江南军十万）（第 4 轮）",
+        bodyTxt.includes("率十万人征日本") && bodyTxt.includes("东路军四万、江南军十万"));
+      ok("阶段边界渲染在位（1280—1310／1311—1333）（第 4 轮）",
+        bodyTxt.includes("1280—1310") && bodyTxt.includes("1311—1333"));
       /* 锚点定位 */
       await page.goto(BASE + "/pages/timeline.html#e1351", { waitUntil: "load" });
       await page.waitForTimeout(700);
@@ -315,6 +330,15 @@ async function waitForServer(timeoutMs) {
       /* science 页新增图在位 */
       await page.goto(BASE + "/pages/science.html", { waitUntil: "load" });
       ok("science 页《饮膳正要》插图在位", (await page.locator('img[src*="yinshan_zhengyao"]').count()) === 1);
+      const sciTxt = await page.locator("body").textContent();
+      ok("science 页《秘书监志》书目在位（乌赫哩/四擘算法叚数/一百九十五部）（第 4 轮考订）",
+        sciTxt.includes("乌赫哩") && sciTxt.includes("四擘算法叚数") && sciTxt.includes("一百九十五部"));
+      ok("science 页医书辨析在位（特哩医经/医典）（第 4 轮考订）",
+        sciTxt.includes("特哩医经") && sciTxt.includes("医典"));
+      ok("science 页考订争议框在位（方豪/几何原本/马坚/王一丹）（第 4 轮考订）",
+        sciTxt.includes("方豪") && sciTxt.includes("几何原本") && sciTxt.includes("马坚") && sciTxt.includes("王一丹"));
+      ok("science 页引文书名规范为《秘书监志》卷七、旧「元秘书监志」零残留（第 4 轮）",
+        sciTxt.includes("秘书监志》卷七") && !sciTxt.includes("元秘书监志"));
       await page.goto(BASE + "/pages/arts.html", { waitUntil: "load" });
       ok("arts 页《琵琶记》插图在位", (await page.locator('img[src*="pipaji"]').count()) === 1);
       await ctx.close();
@@ -359,7 +383,7 @@ async function waitForServer(timeoutMs) {
       await noOverflow(page, "移动端首页");
       const broken = await forceImages(page);
       ok("移动端首页图像无破图", broken.length === 0, broken.join(","));
-      ok("移动端争议数字表渲染", (await page.locator("#debate-nums tbody tr").count()) === 3);
+      ok("移动端争议数字表渲染（4 行，第 4 轮扩行）", (await page.locator("#debate-nums tbody tr").count()) === 4);
       await shot(page, "yuan-m-index.png");
 
       await page.goto(BASE + "/pages/timeline.html", { waitUntil: "load" });
