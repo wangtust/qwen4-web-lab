@@ -1,0 +1,8 @@
+{
+  "_note": "外链域名白名单（第 4 轮由 check_site.py 硬编码外置至此）。站内新增外链须先登记于 domains；check_site.py 逐页校验，白名单外域名报错。",
+  "domains": [
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "commons.wikimedia.org"
+  ]
+}

@@ -44,12 +44,24 @@ class LinkParser(html.parser.HTMLParser):
             self.links.append(a["src"])
 
 
-# 外链白名单：仅允许以下域名（第 2 轮建议 4；新增外链需先在此登记）
-EXTERNAL_WHITELIST = {
+# 外链白名单：仅允许以下域名（第 2 轮建议 4；新增外链需先在此登记）。
+# 第 4 轮：白名单外置 data/links_whitelist.json（文件缺失/解析失败时回退内置默认并告警）。
+DEFAULT_EXTERNAL_WHITELIST = {
     "fonts.googleapis.com",   # Google Fonts 样式入口
     "fonts.gstatic.com",      # Google Fonts 字体文件
     "commons.wikimedia.org",  # 维基共享资源（图像来源链接）
 }
+_wl_path = os.path.join(ROOT, "data", "links_whitelist.json")
+if os.path.exists(_wl_path):
+    try:
+        EXTERNAL_WHITELIST = set(
+            json.load(open(_wl_path, encoding="utf-8"))["domains"])
+    except Exception as e:  # noqa: BLE001
+        warnings.append(f"data/links_whitelist.json 解析失败（{e}），回退内置默认白名单")
+        EXTERNAL_WHITELIST = DEFAULT_EXTERNAL_WHITELIST
+else:
+    warnings.append("data/links_whitelist.json 不存在，回退内置默认白名单")
+    EXTERNAL_WHITELIST = DEFAULT_EXTERNAL_WHITELIST
 
 
 def domain_of(url):
@@ -134,6 +146,31 @@ for r in meta:
         fp = os.path.join(ROOT, r["path"])
         if not os.path.exists(fp):
             errors.append(f"meta: {r['path']} 标记 ok 但文件不存在")
+
+# figures.json ↔ figures.html 卡片一致性（第 4 轮：此前仅浏览器回归覆盖）
+# 独立于 gen_figures.py 的生成逻辑，直接解析成品 HTML 与数据源逐卡比对。
+fig_data = json.load(open(os.path.join(ROOT, "data", "figures.json"), encoding="utf-8"))
+fig_html = read("pages/figures.html")
+sec_ids = re.findall(r'<section id="([^"]+)">', fig_html)
+json_sec_ids = [s["id"] for s in fig_data["sections"]]
+if sec_ids != json_sec_ids:
+    errors.append(f"figures.html 节 id/顺序与 figures.json 不一致: {sec_ids} vs {json_sec_ids}")
+card_re = re.compile(
+    r'<div class="p-card"><h3><span class="p-seal">([^<]*)</span>([^<]*?)\s*'
+    r'<span class="p-dates">([^<]*)</span></h3>\s*<p>(.*?)</p>\s*'
+    r'((?:<span class="p-tag">[^<]*</span>)*)</div>', re.S)
+cards = card_re.findall(fig_html)
+expected = [tuple(p) for s in fig_data["sections"] for p in s["people"]]
+if len(cards) != len(expected):
+    errors.append(f"figures.html 卡片数 {len(cards)} 与 figures.json 人数 {len(expected)} 不一致")
+else:
+    for i, ((seal, name, dates, text, tags), card) in enumerate(zip(expected, cards), 1):
+        c_seal, c_name, c_dates, c_text, c_tags = card
+        if (c_seal, c_name, c_dates, c_text) != (seal, name, dates, text):
+            errors.append(f"figures 第 {i} 卡（{name}）字段与 figures.json 不一致")
+        html_tags = re.findall(r'<span class="p-tag">([^<]*)</span>', c_tags)
+        if html_tags != list(tags):
+            errors.append(f"figures 第 {i} 卡（{name}）标签与 figures.json 不一致")
 
 # 图片有效性（文件头）
 for dirpath, _, files in os.walk(os.path.join(ROOT, "assets", "images")):

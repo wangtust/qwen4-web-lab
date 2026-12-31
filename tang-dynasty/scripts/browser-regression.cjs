@@ -12,7 +12,7 @@
    /tmp/opencode/shot/node_modules；浏览器用 ~/.cache/ms-playwright 的
    chromium headless shell（1260），失败时回退显式 executablePath。
 
-   覆盖（第 3 轮起，供后续轮次复跑）：
+   覆盖（第 3 轮起，供后续轮次复跑；第 4 轮扩充）：
      · 桌面 1280×900 与移动 390×844 双视口遍历全部 13 页（index + 12 子页）；
      · 断言控制台/页面错误 0（外部字体 fonts.googleapis/gstatic 加载失败
        单独计数不计入——本页群引 Google Fonts，离线环境下属预期）；
@@ -21,26 +21,32 @@
        越界检查（排除 #siteNav 抽屉与 .tbl-wrap 等可滚动容器）双重保障；
      · 每页断言页内锚点（a[href^="#"]）全部有对应 id；
      · 每页断言 <img> 全部加载成功（分步滚动触发 lazy 后检查）；
-     · 静态跨页锚点：pages/*.html 间 xxx.html#anchor 引用逐一核对目标 id；
+     · 静态跨页锚点：全部 *.html#anchor 引用（含 ev-* 与节锚）逐一解析
+         目标页并核对 id（第 4 轮由「仅 ev-*、timeline 两类」泛化为任意页面间锚）；
      · index：12 门卡片、4 条 hero-fact、页脚来源链接；
      · emperors：世系表 tbody 21 行（21 帝口径，含武则天）、caption 表题、
        9 张帝卡、54 枚事件 chip 的跨页锚点；
-     · timeline：46 条目、4 时代段、6 过滤钮；过滤「军事」→ 17 条可见；
-       全部展开/收起；#ev-690 跨页锚点打开并高亮目标条目；
-     · figures：26 卡（与 data/figures.json 一致）、5 分组、韦庄/韩偓在位，
-       第 3 轮韩偓「一说844」注与狄仁杰/高仙芝/上官婉儿扩写在位；
+     · timeline：条目数与过滤计数均从 data/tl/*.json 独立推导（勿抄页面）；
+         4 时代段、6 过滤钮；过滤「军事」→ 数据源计数条可见；全部展开/收起；
+         #ev-690 跨页锚点打开并高亮目标条目；第 4 轮新增 904 迁都/弑帝、
+         905 白马驿条目与 id 在位；
+     · figures：卡片数与 data/figures.json 一致、5 分组、韦庄/韩偓在位，
+         第 3 轮韩偓「一说844」注与狄仁杰/高仙芝/上官婉儿扩写在位，
+         第 4 轮孙思邈传（生年两说/大医精诚/千金命名/妙应真人）在位；
      · sources：图像表 35 行（与 images_meta.json status=ok 一致）、21 条
        要籍/资源条目；
      · history/economy：户口口径「一百九十三万三千一百三十四」在位；
-     · culture/science：引文框在位（史才三长 / 大医精诚）；
+     · culture/science：引文框在位（史才三长 / 大医精诚）；第 4 轮晚唐
+         「温李」与《花间》后传段落及 culture→figures 跨页链接在位；
      · military：七节（含第 3 轮新增南诏、渤海两节）、新增史实在位与
-       大和三年（829）王嵯巅入蜀校订口径在位；
+         大和三年（829）王嵯巅入蜀校订口径在位；第 4 轮七处核订口径
+         （渤海朝献分记合计、容斋随笔卷四条、世隆/酋龙、盟书出处）在位；
      · 移动端：导航抽屉开合（siteNav.open + aria-expanded）、宽表横滚
        （overflow-x 可滚 + scrollLeft 实际可动）、年表过滤；
      · 截图按实验室惯例存 research/shots/（<名称>-<desktop|mobile>.png）。
-   自带 HTTP 服务（端口 8110——原 8102 被其他 worktree 服务长期占用，
-   第 3 轮改址；如再冲突改 PORT 常量即可），结束时确保关闭服务与浏览器、
-   无残留进程。
+   自带 HTTP 服务（端口 8104——第 4 轮按任务书改址；8102 为其他 worktree
+   常驻开发服务、8084 为用户服务，均不可占不可杀；如再冲突改 PORT 常量
+   并在本头注说明），结束时确保关闭服务与浏览器、无残留进程。
    ========================================================================== */
 const path = require("path");
 const fs = require("fs");
@@ -63,7 +69,7 @@ function loadPlaywright() {
 const { chromium } = loadPlaywright();
 
 const ROOT = path.join(__dirname, "..");
-const PORT = 8110;
+const PORT = 8104;
 const BASE = "http://127.0.0.1:" + PORT;
 const SHOT_DIR = path.join(ROOT, "research", "shots");
 
@@ -94,6 +100,13 @@ const N_IMG_OK = IMG_META.filter(r => r.status === "ok").length;
 /* timeline.html 的事件 id 集合（供跨页锚点静态核对） */
 const TL_HTML = fs.readFileSync(path.join(ROOT, "pages", "timeline.html"), "utf8");
 const TL_IDS = new Set(Array.from(TL_HTML.matchAll(/id="(ev-[^"]+)"/g)).map(m => m[1]));
+
+/* 第 4 轮：timeline 条目数与分类计数从 data/tl/*.json 独立推导（期望值勿抄页面） */
+const TL_ALL = fs.readdirSync(path.join(ROOT, "data", "tl"))
+  .filter(f => f.endsWith(".json"))
+  .flatMap(f => JSON.parse(fs.readFileSync(path.join(ROOT, "data", "tl", f), "utf8")));
+const TL_DATA_N = TL_ALL.length;
+const TL_MIL_N = TL_ALL.filter(e => e.cat === "military").length;
 
 let pass = 0, fail = 0;
 function ok(name, cond, extra) {
@@ -209,19 +222,26 @@ async function waitForServer(timeoutMs) {
         }, NAV_LABEL[u]), NAV_LABEL[u]);
     }
 
-    /* ---------- 静态跨页锚点核对（pages/*.html 间 xxx.html#anchor） ---------- */
+    /* ---------- 静态跨页锚点核对（第 4 轮泛化：全部 *.html#anchor，含 ev-* 与节锚） ---------- */
     console.log("跨页锚点静态核对:");
     {
+      const FILE_IDS = {};
+      for (const f of PAGES) {
+        const src = fs.readFileSync(path.join(ROOT, f), "utf8");
+        FILE_IDS[f] = new Set(Array.from(src.matchAll(/id="([^"]+)"/g)).map(m => m[1]));
+      }
       let bad = 0, total = 0;
       for (const f of PAGES) {
         const src = fs.readFileSync(path.join(ROOT, f), "utf8");
-        for (const m of src.matchAll(/href="((?:\.\.\/)?pages\/[a-z]+\.html#([a-zA-Z0-9_-]+)|timeline\.html#([a-zA-Z0-9_-]+))"/g)) {
+        const base = path.dirname(f);
+        for (const m of src.matchAll(/href="([^"]+\.html)#([a-zA-Z0-9_-]+)"/g)) {
           total++;
-          const anchor = m[2] || m[3];
-          if (anchor.startsWith("ev-") && !TL_IDS.has(anchor)) { bad++; console.error("  ✗ 跨页锚点缺失 " + f + " → " + m[1]); }
+          const target = path.normalize(path.join(base, m[1]));
+          if (!FILE_IDS[target]) { bad++; console.error("  ✗ 跨页锚点目标页未纳入扫描 " + f + " → " + m[0]); continue; }
+          if (!FILE_IDS[target].has(m[2])) { bad++; console.error("  ✗ 跨页锚点缺失 " + f + " → " + m[0]); }
         }
       }
-      ok("跨页事件锚点全部命中 timeline id（" + total + " 处引用）", bad === 0, bad + " 处缺失");
+      ok("跨页锚点全部命中（ev-* 与节锚，" + total + " 处引用）", bad === 0, bad + " 处缺失");
     }
 
     /* ---------- 桌面：首页 ---------- */
@@ -255,19 +275,19 @@ async function waitForServer(timeoutMs) {
     console.log("timeline.html:");
     await goto(dpage, "pages/timeline.html");
     const tlN = await dpage.locator("details.tl-item").count();
-    ok("编年条目 46 条", tlN === 46, "got " + tlN);
+    ok("编年条目 " + TL_DATA_N + " 条（与 data/tl 一致）", tlN === TL_DATA_N, "got " + tlN);
     ok("时代段 4 段", (await dpage.locator(".tl-era").count()) === 4);
     ok("过滤按钮 6 枚（全部 + 5 类）", (await dpage.locator(".tl-btn[data-filter]").count()) === 6);
     await dpage.locator('.tl-btn[data-filter="military"]').click();
     await dpage.waitForTimeout(250);
     const milVis = await dpage.evaluate(() =>
       Array.from(document.querySelectorAll("details.tl-item")).filter(d => !d.classList.contains("hidden")).length);
-    ok("过滤「军事」→ 17 条可见", milVis === 17, "got " + milVis);
+    ok("过滤「军事」→ " + TL_MIL_N + " 条可见（数据源推导）", milVis === TL_MIL_N, "got " + milVis);
     await dpage.locator('.tl-btn[data-filter="all"]').click();
     await dpage.waitForTimeout(200);
     await dpage.locator("#expandAll").click();
     await dpage.waitForTimeout(200);
-    ok("全部展开 → 46 条 open", await dpage.evaluate(() =>
+    ok("全部展开 → " + TL_DATA_N + " 条 open", await dpage.evaluate(() =>
       Array.from(document.querySelectorAll("details.tl-item")).every(d => d.open)));
     await dpage.locator("#collapseAll").click();
     await dpage.waitForTimeout(200);
@@ -276,6 +296,10 @@ async function waitForServer(timeoutMs) {
     await goto(dpage, "pages/timeline.html#ev-690");
     ok("跨页锚点 #ev-690 自动展开目标条目",
       await dpage.evaluate(() => { const d = document.getElementById("ev-690"); return d && d.open; }));
+    ok("第 4 轮新增：904 迁都/弑帝、905 白马驿条目在位",
+      await bodyHas(dpage, "朱温迫迁都洛阳", "朱温弑唐昭宗", "白马驿之祸"));
+    ok("第 4 轮新增条目 id 在位（ev-904a/ev-904b/ev-905）", await dpage.evaluate(() =>
+      ["ev-904a", "ev-904b", "ev-905"].every(id => !!document.getElementById(id))));
     await dpage.evaluate(() => window.scrollTo(0, 0));
     await dpage.waitForTimeout(200);
     await dpage.screenshot({ path: path.join(SHOT_DIR, "timeline-desktop.png") });
@@ -296,6 +320,9 @@ async function waitForServer(timeoutMs) {
     await goto(dpage, "pages/culture.html");
     ok("引文框在位（史学节）", (await dpage.locator(".quote").count()) >= 1);
     ok("「三长」说引文出自《旧唐书·刘子玄传》", await bodyHas(dpage, "三长", "刘子玄", "刘知几"));
+    ok("第 4 轮新增：晚唐「温李」与《花间》后传", await bodyHas(dpage, "温李", "花间集", "赵崇祚", "温韦"));
+    ok("第 4 轮新增：culture→figures 跨页链接在位",
+      (await dpage.locator('a[href="figures.html#shiren"]').count()) >= 1);
     await goto(dpage, "pages/science.html");
     ok("引文框在位（医药节）", (await dpage.locator(".quote").count()) >= 1);
     ok("「大医精诚」引文在位", await bodyHas(dpage, "大医精诚", "凡大医治病"));
@@ -313,6 +340,10 @@ async function waitForServer(timeoutMs) {
     ok("渤海节：大氏建国与册封在位", await bodyHas(dpage, "大氏", "渤海国王"));
     ok("渤海节：五京十五府六州与海东盛国", await bodyHas(dpage, "五京", "十五府", "海东盛国"));
     ok("南诏节：大和三年（829）王嵯巅入蜀（通鉴校订口径）", await bodyHas(dpage, "大和三年（829）", "王嵯巅", "愿陛下诛之"));
+    ok("第 4 轮核订：渤海朝献分记合计九十九次", await bodyHas(dpage, "分记合计九十九次", "史家失传"));
+    ok("第 4 轮核订：容斋随笔卷四「李宓伐南诏」条", await bodyHas(dpage, "容斋随笔》卷四「李宓伐南诏」", "师非胜归明甚"));
+    ok("第 4 轮核订：世隆/酋龙与卢携豆卢瑑语", await bodyHas(dpage, "大中十三年（859）", "酋龙", "两陷安南、邕管，一入黔中，四犯西川"));
+    ok("第 4 轮核订：点苍山盟书出处改题", await bodyHas(dpage, "《旧唐书》《通鉴》作如此"));
     try {
       await dpage.locator("#nanzhao").scrollIntoViewIfNeeded({ timeout: 3000 });
       await dpage.waitForTimeout(200);
@@ -331,6 +362,8 @@ async function waitForServer(timeoutMs) {
     ok("第 3 轮扩写：狄仁杰「姑侄与母子孰亲」/「废朝三日」", await bodyHas(dpage, "姑侄与母子孰亲", "废朝三日"));
     ok("第 3 轮扩写：高仙芝卒于756/潼关冤杀", await bodyHas(dpage, "卒于756", "边令诚", "其声振地"));
     ok("第 3 轮扩写：上官婉儿 664—710/斩于旗下", await bodyHas(dpage, "664—710", "斩于旗下", "掖庭"));
+    ok("第 4 轮扩写：孙思邈生年两说/大医精诚/千金命名/妙应真人",
+      await bodyHas(dpage, "581（一说541）—682", "大医精诚", "人命至重，有贵千金", "妙应真人"));
     await dpage.screenshot({ path: path.join(SHOT_DIR, "figures-desktop.png") });
 
     /* ---------- 桌面：史料文献（图像表 35 行） ---------- */
@@ -432,8 +465,8 @@ async function waitForServer(timeoutMs) {
     await goto(mpage, "pages/timeline.html");
     await mpage.locator('.tl-btn[data-filter="military"]').click();
     await mpage.waitForTimeout(250);
-    ok("移动过滤「军事」→ 17 条可见", await mpage.evaluate(() =>
-      Array.from(document.querySelectorAll("details.tl-item")).filter(d => !d.classList.contains("hidden")).length === 17));
+    ok("移动过滤「军事」→ " + TL_MIL_N + " 条可见", await mpage.evaluate(n =>
+      Array.from(document.querySelectorAll("details.tl-item")).filter(d => !d.classList.contains("hidden")).length === n, TL_MIL_N));
     await mpage.locator('.tl-btn[data-filter="all"]').click();
     await mpage.evaluate(() => window.scrollTo(0, 0));
     await mpage.waitForTimeout(200);
