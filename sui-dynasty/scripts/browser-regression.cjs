@@ -21,6 +21,10 @@
      · 第 4 轮新增：两幅图版行/芯片 hover+focus 高亮断言（.tj-row/.cw-chip，
        tabindex 键盘可达）、figures 图签体例说明（#dateLegend）与陆法言传
        纠错在位断言、culture《切韵》条「魏著作」互校注断言；
+     · 第 5 轮新增（引文抽查径正守卫）：index 皮日休《汴河怀古》其一「绿丝间」径正
+       （旧误「绿丛间」）、economy 户口两数并存按语（维基「各郡分计数之和」9,073,926
+       与《隋书·地理志》直载 8,907,546）、military《隋书·倭国传》点校本读法「多利思比孤」
+       （旧刻作「北」，据《北史》《通典》《通鉴》乙正）；
      · 截图按项目惯例存 docs/screenshots/（sui-d-*.png / sui-m-*.png），
        登记见 docs/TESTING.md「截图位置」节。
    硬超时保险：任何异常都确保服务与浏览器退出，无残留进程。
@@ -141,6 +145,9 @@ async function waitForServer(timeoutMs) {
       const heroTxt = await page.locator(".hero-stats").textContent();
       ok("首页统计牌：38年 / 4602万口极盛", heroTxt.includes("38") && heroTxt.includes("4602"));
       ok("导航 11 项（总览+十干）", await page.locator(".nav-list li").count() === 11);
+      /* 第 5 轮新增：皮日休《汴河怀古二首》其一「绿丝间」径正守卫（旧误「绿丛间」） */
+      ok("皮日休《汴河怀古》其一「万艘龙舸绿丝间」径正在位（第 5 轮）", (await page.locator("body").textContent()).includes("万艘龙舸绿丝间"));
+      ok("index 已无「万艘龙舸绿丛间」误读（第 5 轮径正）", !(await page.locator("body").textContent()).includes("万艘龙舸绿丛间"));
       ok("桌面首页无横向溢出", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
       await shot(page, "sui-d-home.png");
       await ctx.close();
@@ -245,6 +252,9 @@ async function waitForServer(timeoutMs) {
         const note = await page.locator("#popnote").textContent();
         ok("口径注记说明「估」为今人推算、非史籍直载", note.includes("推算") && note.includes("文献通考"));
       }
+      /* 第 5 轮新增：户口两数（维基「各郡分计数之和」9,073,926 与《地理志》直载 8,907,546）并存按语守卫 */
+      const ecoTxt = await page.locator("body").textContent();
+      ok("户口两数并存按语在位（9,073,926/8,907,546·第 5 轮）", ecoTxt.includes("9,073,926") && ecoTxt.includes("8,907,546") && ecoTxt.includes("并存以志疑"));
       ok("含嘉仓卡片「钻探探明仓窖287座」（第 2 轮纠错在位）", (await page.locator("#granary").textContent()).includes("287"));
       ok("桌面仓廪页无横向溢出", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
       await shot(page, "sui-d-economy.png");
@@ -289,6 +299,10 @@ async function waitForServer(timeoutMs) {
       const { ctx, page } = await newPage({ width: 1280, height: 900 });
       await page.goto(BASE + "/pages/military.html", { waitUntil: "load" });
       ok("四征页含多口径评价锚点 #pingjia（第 2 轮交叉引用在位）", await page.locator("#pingjia").count() === 1);
+      /* 第 5 轮新增：《隋书·倭国传》点校本读法「多利思比孤」径正守卫（旧刻作「北」，据《北史》《通典》《通鉴》乙正） */
+      const milTxt = await page.locator("body").textContent();
+      ok("《隋书·倭国传》「多利思比孤」点校本读法在位（第 5 轮）", milTxt.includes("多利思比孤"));
+      ok("military 页已无「多利思北孤」旧刻误读（第 5 轮径正）", !milTxt.includes("多利思北孤"));
       ok("桌面四征页无横向溢出", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
       await shot(page, "sui-d-military.png");
       await page.goto(BASE + "/pages/culture.html", { waitUntil: "load" });
