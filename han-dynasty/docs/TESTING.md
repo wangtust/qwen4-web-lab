@@ -93,3 +93,14 @@
 - 三向互链成环：编年党锢条目 → latehan#danggu → timeline#dh，加既有世系表桓帝行 → latehan#danggu；编年 166 大秦条 ↔ silkroad#wuyu 双向。
 - 进程卫生：测毕 ss 确认 8103 释放、ps 复核无 http.server/headless 残留（8102/8084 他项服务未触碰）。
 - 截图：既有 PNG 中 6 个被本轮回归运行刷新（同名覆盖，旧版在 git 历史；其余为内容在首屏以下、视口截图字节相同的确定性重生成）；另新增节名特写 2 件：`silkroad-wuyu-desktop.png`（「物与欲」节四段新文）、`timeline-danggu-desktop.png`（166/166/169 党锢与大秦条目），均人工目验渲染无误。灵帝像（r4 遗留 3）经 `latehan-danggu-desktop.png` 目验：175px 框原大显示、线描清晰可读，维持撤图备案不变，遗留闭环。
+
+## 10. 第 6 轮：浏览器级回归（scripts/browser-regression.cjs，2027-01-01）
+
+环境：同 §9（playwright-core + 缓存 chromium headless shell 1260，**端口按第 6 轮派单改为 8101**——8102 为另一 worktree 常驻服务、8084 为用户服务，均避开）；日志 /tmp/reg6-han.log，exit 0。
+结果：**142 断言全过（r5 基线 135＋本轮新增 7），控制台/页面错误 0**，外部字体失败 0，一次全绿。
+
+- 本轮新增在位断言（7 条）：176 曹鸾案/184 大赦党人条目在位（曹鸾/爰及五属/大赦党人/吕强/为变滋大）、丝路「物与欲」第 6 轮新文在位（教铸作它兵器/山有铁/雅雅丘/坎儿井/洞子井/明代中期）、旧表「凿井法西传」已降格（断言全站不再以此断语）、#zhidu 锚点在位且链 system.html#chaju、#chaju 锚点在位、system 第 6 轮新文在位（年不满四十/试家法/课笺奏/陈蕃/李膺/九品官人之法/上品无寒门）、察举节链 latehan.html#zhidu。
+- 计数纪律：编年 69→71 条（xh 39／xm 8／dh 24，期望值经 node 直接数 timeline.js EVENTS 数组复核）；index.html「七十一件大事」、脚本总数断言、分段断言（39/8/24）、党锢互链「恰 2」→「恰 4」同步更新（此四条为更新非新增）。
+- **测试加固（r5 遗留 3 闭环）**：桌面 culture 三图测试照 r4 移动模式改造——逐图滚入视口（scrollIntoView center/instant）＋ waitForFunction 等待加载完成后再测；加固后首跑全绿，桌面/移动三图测量一致（导引图、帛书 318px，悬泉置 276px，均缩不放大；灵帝像 175px 框原大）。
+- 进程卫生：测毕 ss 确认 8101 释放、ps 复核无 http.server/headless 残留（8102/8084 他项服务未触碰）。
+- 截图：`silkroad-wuyu-desktop.png` 刷新（「物与欲」节今五段，含铁器/井渠新段，由脚本元素截图生成、可复现）；新增 `system-chaju-desktop.png`（「察举与征辟」整节）、`timeline-caoluan-desktop.png`（176/184 新条目区域）；三件均人工目验渲染无误。其余既有 PNG 同名刷新。
