@@ -4,6 +4,8 @@
  *  - “查阅日期”均为 2026-12-24（本次建站研究日期）；第三轮增补条目（S37–S44）为 2026-12-26；
  *    第四轮（2026-12-30）复核：S38 经 Wayback 快照取得全文并逐行核对（excerpt→archived），
  *    S39 全文复核（ok）；S37（Valiant 1990）本轮再尝试获取原文未成（ACM 订阅/无开放镜像），维持 excerpt。
+ *    第 4 轮优化（2026-12-31）：S38/S39 note 补「S37 公式另经 Wikipedia/Springer 交叉印证」指引，
+ *    免后续轮次重复检索；来源状态与条目数均无变化（47 条）。
  *    第五轮（2026-12-30，lab-optimizer 第 3 轮）：新增 S46/S47（对分带宽数值来源，8.5 拓扑表）。
  *  - status 字段记录链接核实结果：ok = 直接可访问；archived = 原链接已 404，
  *    经 Wayback Machine 存档副本核实内容；secondary = 原始文献未直接下载，
@@ -543,7 +545,7 @@ window.PC_SOURCES = [
       "第 8 章 8.5：MPI 集合通信原语；allreduce 的递归加倍/环形等算法成本与按消息大小的选型逻辑（§4.1/§4.5 成本式经原文逐行核对，含本地归约项 γ 与「递归减半 RS + 递归加倍 AG」结构）",
       "第 8 章练习 8-5：算法选型依据；n 的约定（每处理器数据量）经 §4.1 原文定义核对"
     ],
-    note: "作者页 PDF 直接访问 403（反爬）。2026-12-26 经 DOI/Google Scholar 记录核对书目（2005, IJHPCA 19(1):49–66）；2026-12-30 经同一作者页 URL 的 Wayback Machine 快照（2025-01-04 capture，见镜像）取得全文并逐行核对相关章节：§4.1（环形 allgather T=(p−1)α+(p−1)/p·nβ；n = 每进程gather到的数据总量之约定）、§4.1.1（递归加倍 allgather；非 2 的幂 p 的补齐处理）、§4.5（Rabenseifner allreduce = 递归减半 RS + 递归加倍 AG：T = 2lg p·α + 2(p−1)/p·nβ + (p−1)/p·nγ）。本次核对同时发现并修正了本站 8.5 节与练习 8-5 对 n 约定的错误表述（n 为每处理器数据量，非系统总量；见 docs/verification.md 第 9 节）。"
+    note: "作者页 PDF 直接访问 403（反爬）。2026-12-26 经 DOI/Google Scholar 记录核对书目（2005, IJHPCA 19(1):49–66）；2026-12-30 经同一作者页 URL 的 Wayback Machine 快照（2025-01-04 capture，见镜像）取得全文并逐行核对相关章节：§4.1（环形 allgather T=(p−1)α+(p−1)/p·nβ；n = 每进程gather到的数据总量之约定）、§4.1.1（递归加倍 allgather；非 2 的幂 p 的补齐处理）、§4.5（Rabenseifner allreduce = 递归减半 RS + 递归加倍 AG：T = 2lg p·α + 2(p−1)/p·nβ + (p−1)/p·nγ）。本次核对同时发现并修正了本站 8.5 节与练习 8-5 对 n 约定的错误表述（n 为每处理器数据量，非系统总量；见 docs/verification.md 第 9 节）。另注（第 4 轮优化补，2026-12-31）：S37（Valiant 1990 BSP）的成本公式已另经 Wikipedia「Bulk synchronous parallel」条目与 Springer/Semantic Scholar 二手记录交叉印证（与第 1 轮结论一致，详见 S37 note）——后续轮次无需再为 S37 重复检索。"
   },
   {
     id: "S39",
@@ -556,7 +558,7 @@ window.PC_SOURCES = [
     usedFor: [
       "第 8 章 8.5：allreduce 带宽项 2(p−1)/p·n·β 为下界、环形算法达到该界（带宽最优）；n = 每处理器数据量的约定经 Lemma 4/5 与 Theorem 1 原文核对"
     ],
-    note: "作者主页 PDF 直接可访问（2026-12-26 实测 200）。2026-12-30 下载全文并逐行核对相关章节：§2.1（allreduce 语义：每进程持 X 个数据项、结果为 X 项发给所有进程）、§2.2（线性模型 T(m)=m·β，忽略启动开销）、Lemma 3/4/5（下界：至少一个进程须通信 ⌈2(N−1)/N·X⌉·itsize 字节；msize = X·itsize 为每进程数据量）、Theorem 1（环形算法达到该下界、带宽最优）。与 S38 互证；本轮据此修正本站 8.5 节对 n 的约定表述。"
+    note: "作者主页 PDF 直接可访问（2026-12-26 实测 200）。2026-12-30 下载全文并逐行核对相关章节：§2.1（allreduce 语义：每进程持 X 个数据项、结果为 X 项发给所有进程）、§2.2（线性模型 T(m)=m·β，忽略启动开销）、Lemma 3/4/5（下界：至少一个进程须通信 ⌈2(N−1)/N·X⌉·itsize 字节；msize = X·itsize 为每进程数据量）、Theorem 1（环形算法达到该下界、带宽最优）。与 S38 互证；本轮据此修正本站 8.5 节对 n 的约定表述。另注（第 4 轮优化补，2026-12-31）：S37（Valiant 1990 BSP）的成本公式已另经 Wikipedia「Bulk synchronous parallel」条目与 Springer/Semantic Scholar 二手记录交叉印证（与第 1 轮结论一致，详见 S37 note）——后续轮次无需再为 S37 重复检索。"
   },
   {
     id: "S40",

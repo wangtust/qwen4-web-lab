@@ -4,6 +4,7 @@
      export LD_LIBRARY_PATH=/tmp/opencode/shot/libs/usr/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH
      export NODE_PATH=/tmp/opencode/shot/node_modules   # 或任何含 playwright-core 的目录
      node scripts/browser-regression.cjs
+   测试端口：默认 8101，可用环境变量 PC_REG_PORT 覆盖（8102/8084 为其他服务常驻，勿占）。
    playwright-core 解析顺序：NODE_PATH → /tmp/opencode/node_modules →
    /tmp/opencode/lab-optimizer/pwtest/node_modules；浏览器用 ~/.cache/ms-playwright
    的 chromium（headless shell），失败时回退显式 executablePath。
@@ -16,8 +17,16 @@
        图 3-2（BSP 滑块联动）/ 图 8-2（allreduce 步进与模式切换）/ 图 8-3（成本曲线）
        关键交互与渲染断言；
      · sources/glossary/ch09 结构断言；
+     · 键盘断言（r4 新增）：焦点在面板内 ←/→ 步进、Home/End/r、空格播放/暂停、
+       0.5× 速度下的时序确定性、焦点在表单控件时键盘不驱动面板（守卫）；
+     · 减少动效断言（r4 新增）：顶栏开关 → body.reduced-motion + PC.reducedMotion()
+       + localStorage 持久化（重载保持）、系统级 prefers-reduced-motion: reduce
+       自动开启（独立上下文模拟）；
+     · 图 9-1 三档状态板断言（r4 新增）：8/4/2 三档计数与 9.4 表 12 行交叉核对；
+     · 图 8-2 双轨读数断言（r4 新增）：消息轨/字节轨芯片与延迟项/带宽项数值
+       （期望值从 α-β 模型独立推导：环形 RS 轮 1 = 4 条消息/250 字/处理器）；
      · 截图按项目惯例存 preview/（viz-*.png，登记见 docs/verification.md）。
-   自带 HTTP 服务（端口 8104），结束时确保关闭服务与浏览器、无残留进程。
+   自带 HTTP 服务（默认 8101，PC_REG_PORT 可覆盖），结束时确保关闭服务与浏览器、无残留进程。
    ========================================================================== */
 const path = require("path");
 const { spawn } = require("child_process");
@@ -38,7 +47,8 @@ function loadPlaywright() {
 const { chromium } = loadPlaywright();
 
 const ROOT = path.join(__dirname, "..");
-const BASE = "http://127.0.0.1:8104";
+const PORT = Number(process.env.PC_REG_PORT || 8101);
+const BASE = "http://127.0.0.1:" + PORT;
 const SHOT_DIR = path.join(ROOT, "preview");
 
 const PAGES = [
@@ -68,7 +78,7 @@ async function waitForServer(timeoutMs) {
 }
 
 (async () => {
-  const server = spawn("python3", ["-m", "http.server", "8104", "--bind", "127.0.0.1"], { cwd: ROOT, stdio: "ignore" });
+  const server = spawn("python3", ["-m", "http.server", String(PORT), "--bind", "127.0.0.1"], { cwd: ROOT, stdio: "ignore" });
   /* 硬超时保险：任何异常都确保服务与浏览器退出 */
   const guard = setTimeout(() => {
     console.error("TIMEOUT: 强制退出");
@@ -89,8 +99,8 @@ async function waitForServer(timeoutMs) {
       throw e;
     });
 
-    async function newPage(viewport) {
-      const ctx = await browser.newContext({ viewport });
+    async function newPage(viewport, ctxOpts) {
+      const ctx = await browser.newContext(Object.assign({ viewport }, ctxOpts || {}));
       const page = await ctx.newPage();
       page.on("console", m => { if (m.type() === "error") errors.push(page.url() + " :: " + m.text()); });
       page.on("pageerror", e => errors.push(page.url() + " :: PAGEERROR " + e.message));
@@ -99,6 +109,15 @@ async function waitForServer(timeoutMs) {
     /* 横向溢出检查：返回最大溢出像素（≤1 视为通过） */
     async function overflowPx(page) {
       return await page.evaluate(() => Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth));
+    }
+    /* 面板截图：捕获期间临时隐藏 sticky 顶栏。
+       原因：高于视口的面板 Playwright 会顶对齐元素，sticky 顶栏必然盖住面板标题行
+       （r3 报告记录的截图伪影）；visibility:hidden 保持布局、面板不移动，截后恢复。 */
+    async function panelShot(page, selector, file) {
+      await page.evaluate(() => { const tb = document.querySelector(".topbar"); if (tb) tb.style.visibility = "hidden"; });
+      await page.waitForTimeout(80);
+      await page.locator(selector).screenshot({ path: path.join(SHOT_DIR, file) });
+      await page.evaluate(() => { const tb = document.querySelector(".topbar"); if (tb) tb.style.visibility = ""; });
     }
 
     /* ---------- 桌面视口：ch08 ---------- */
@@ -113,6 +132,13 @@ async function waitForServer(timeoutMs) {
       await page.locator("#viz-allreduce button", { hasText: "下一步" }).click();
       const prog1 = await page.locator("#viz-allreduce .tp-progress").textContent();
       ok("点击下一步 → 2/8", prog1.trim() === "2 / 8", "got " + prog1);
+      /* 双轨读数（r4 任务③）：此步 = RS 轮 1（roundsDone=1）。
+         独立推导（p=4, n=1000, α=1, β=0.1）：消息 = 1×4 = 4 条；字数/处理器 = 1×n/p = 250；
+         延迟项 = 1×1 = 1 μs；带宽项 = 250×0.1 = 25 μs；成本 = 26 μs。 */
+      const chipsRing = (await page.locator("#viz-allreduce .stat-chip").allTextContents()).join(" | ");
+      ok("双轨读数：消息轨/字节轨芯片可见", chipsRing.includes("消息轨") && chipsRing.includes("字节轨"), chipsRing.slice(0, 100));
+      ok("双轨读数·环形 RS 轮 1：消息 4 条 / 字数 250", chipsRing.includes("消息轨 · 累计消息 4 条") && chipsRing.includes("字节轨 · 累计字数/处理器 250 字"), chipsRing);
+      ok("双轨读数·环形 RS 轮 1：延迟 1 μs / 带宽 25 μs / 成本 26 μs", chipsRing.includes("延迟项（轮次×α） 1 μs") && chipsRing.includes("带宽项（字数×β） 25 μs") && chipsRing.includes("累计成本 = 延迟 + 带宽 26 μs"), chipsRing);
       ok("块覆盖网格存在", await page.locator("#viz-allreduce .viz-canvas .cell").count() > 0);
       await page.locator("#viz-allreduce select").first().selectOption("rd");
       await page.waitForTimeout(500);
@@ -133,8 +159,108 @@ async function waitForServer(timeoutMs) {
       ok("练习 8-5 修正后数字（323/209/128/14 μs）", bodyTxt.includes("323 μs") && bodyTxt.includes("209 μs") && bodyTxt.includes("128 μs") && bodyTxt.includes("14 μs"));
       ok("8.5 约定修正（n = 每个处理器持有的数据量）", bodyTxt.includes("n = 每个处理器持有的数据量"));
       ok("桌面 ch08 无横向溢出", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
-      await page.locator("#viz-allreduce .viz-panel").screenshot({ path: path.join(SHOT_DIR, "viz-allreduce-desktop.png") });
-      await page.locator("#viz-allreduce-cost .viz-panel").screenshot({ path: path.join(SHOT_DIR, "viz-cost-desktop.png") });
+      /* 截图前回到 RS 轮 1：统计条双轨读数（本轮新增重点）入档 */
+      await page.locator("#viz-allreduce button", { hasText: "重置" }).click();
+      await page.locator("#viz-allreduce button", { hasText: "下一步" }).click();
+      await page.waitForTimeout(200);
+      await panelShot(page, "#viz-allreduce .viz-panel", "viz-allreduce-desktop.png");
+      await panelShot(page, "#viz-allreduce-cost .viz-panel", "viz-cost-desktop.png");
+      await ctx.close();
+    }
+
+    /* ---------- 键盘步进/播放暂停（r4 任务①；新页面，默认环形 p=4 → 8 步） ---------- */
+    console.log("键盘断言 @1280x900:");
+    {
+      const { ctx, page } = await newPage({ width: 1280, height: 900 });
+      await page.goto(BASE + "/pages/ch08-machine.html", { waitUntil: "networkidle" });
+      const tp = page.locator("#viz-allreduce .tp-progress");
+      const playBtn = page.locator("#viz-allreduce .viz-transport button.primary");
+      /* 点击面板标题（非表单控件）→ 焦点在面板内（stepper 的 markActive 经 click 触发） */
+      await page.locator("#viz-allreduce .viz-title").click();
+      ok("键盘：点击面板标题后初始进度 1/8", (await tp.textContent()).trim() === "1 / 8");
+      await page.keyboard.press("ArrowRight");
+      ok("键盘：→ 步进 → 2/8", (await tp.textContent()).trim() === "2 / 8");
+      await page.keyboard.press("ArrowRight");
+      await page.keyboard.press("ArrowLeft");
+      ok("键盘：→ 再 ← → 2/8", (await tp.textContent()).trim() === "2 / 8");
+      await page.keyboard.press("End");
+      ok("键盘：End → 末步 8/8（汇总步）", (await tp.textContent()).trim() === "8 / 8");
+      ok("键盘：End 末步出现汇总 callout", (await page.locator("#viz-allreduce .callout.key").count()) === 1);
+      await page.keyboard.press("Home");
+      ok("键盘：Home → 1/8", (await tp.textContent()).trim() === "1 / 8");
+      await page.keyboard.press("ArrowRight");
+      await page.keyboard.press("r");
+      ok("键盘：r 重置 → 1/8", (await tp.textContent()).trim() === "1 / 8");
+      /* 0.5×（2400ms/步）保证时序确定性 */
+      await page.locator("#viz-allreduce .tp-speed select").selectOption("0");
+      await page.keyboard.press("Space");
+      await page.waitForTimeout(150);
+      ok("键盘：空格播放 → 按钮 ⏸ 暂停 且立即步进 2/8",
+        (await playBtn.textContent()).includes("暂停") && (await tp.textContent()).trim() === "2 / 8",
+        await playBtn.textContent());
+      await page.waitForTimeout(400);
+      ok("键盘：0.5× 下 400ms 内无第二步（间隔 2400ms）", (await tp.textContent()).trim() === "2 / 8");
+      await page.keyboard.press("Space");
+      await page.waitForTimeout(150);
+      ok("键盘：空格暂停 → 按钮 ▶ 播放", (await playBtn.textContent()).includes("播放"));
+      await page.waitForTimeout(500);
+      ok("键盘：暂停后进度冻结（仍 2/8）", (await tp.textContent()).trim() === "2 / 8");
+      /* 守卫：焦点在表单控件（滑块）时，方向键调节控件而不驱动面板 */
+      const nSlider = page.locator("#viz-allreduce input[type=range]").first();
+      await nSlider.focus();
+      const val0 = await nSlider.inputValue();
+      await page.keyboard.press("ArrowRight");
+      await page.waitForTimeout(60);
+      const val1 = await nSlider.inputValue();
+      ok("守卫：滑块聚焦 → 方向键调 n 且面板不步进",
+        Number(val1) > Number(val0) && (await tp.textContent()).trim() === "2 / 8",
+        "n: " + val0 + "→" + val1);
+      await ctx.close();
+    }
+
+    /* ---------- 图 8-2 双轨读数·递归加倍分支（r4 任务③；期望值独立推导） ---------- */
+    console.log("图 8-2 双轨读数（递归加倍）@1280x900:");
+    {
+      const { ctx, page } = await newPage({ width: 1280, height: 900 });
+      await page.goto(BASE + "/pages/ch08-machine.html", { waitUntil: "networkidle" });
+      await page.locator("#viz-allreduce select").first().selectOption("rd");
+      await page.waitForTimeout(500);
+      await page.locator("#viz-allreduce button", { hasText: "下一步" }).click();
+      await page.waitForTimeout(200);
+      const chipsRd = (await page.locator("#viz-allreduce .stat-chip").allTextContents()).join(" | ");
+      /* 独立推导（rd p=4, n=1000, α=1, β=0.1）：RS 轮 1 后 rounds=1、words=n/2=500、
+         msgs=1×4=4、延迟=1 μs、带宽=500×0.1=50 μs、成本=51 μs。 */
+      ok("双轨读数·rd RS 轮 1：消息 4 / 字数 500 / 延迟 1 μs / 带宽 50 μs / 成本 51 μs",
+        chipsRd.includes("消息轨 · 累计消息 4 条") && chipsRd.includes("字节轨 · 累计字数/处理器 500 字") &&
+        chipsRd.includes("延迟项（轮次×α） 1 μs") && chipsRd.includes("带宽项（字数×β） 50 μs") &&
+        chipsRd.includes("累计成本 = 延迟 + 带宽 51 μs"), chipsRd);
+      await ctx.close();
+    }
+
+    /* ---------- 减少动效开关（r4 任务①） ---------- */
+    console.log("减少动效断言 @1280x900:");
+    {
+      const { ctx, page } = await newPage({ width: 1280, height: 900 }, { reducedMotion: "no-preference" });
+      await page.goto(BASE + "/index.html", { waitUntil: "networkidle" });
+      const hasRM = () => page.evaluate(() => document.body.classList.contains("reduced-motion"));
+      const rmAPI = () => page.evaluate(() => window.PC.reducedMotion());
+      const lsRM = () => page.evaluate(() => localStorage.getItem("pc-reduced-motion"));
+      ok("减少动效：默认关（干净上下文 + no-preference）", !(await hasRM()) && (await rmAPI()) === false);
+      await page.locator("#rm-toggle").check();
+      ok("减少动效：勾选 → body.reduced-motion 且 PC.reducedMotion() 为 true", (await hasRM()) && (await rmAPI()) === true);
+      ok("减少动效：勾选写入 localStorage pc-reduced-motion=1", (await lsRM()) === "1");
+      await page.reload({ waitUntil: "networkidle" });
+      ok("减少动效：重载后仍开（持久化）且复选框同步", (await hasRM()) && (await page.locator("#rm-toggle").isChecked()));
+      await page.locator("#rm-toggle").uncheck();
+      ok("减少动效：取消 → 关且写回 0", !(await hasRM()) && (await lsRM()) === "0");
+      await ctx.close();
+    }
+    {
+      /* 系统级 prefers-reduced-motion: reduce → 加载即自动开启（独立上下文、无 localStorage） */
+      const { ctx, page } = await newPage({ width: 1280, height: 900 }, { reducedMotion: "reduce" });
+      await page.goto(BASE + "/pages/ch01-parallelism.html", { waitUntil: "networkidle" });
+      ok("减少动效：prefers-reduced-motion=reduce → 加载自动开启且复选框同步",
+        (await page.evaluate(() => document.body.classList.contains("reduced-motion"))) && (await page.locator("#rm-toggle").isChecked()));
       await ctx.close();
     }
 
@@ -163,7 +289,7 @@ async function waitForServer(timeoutMs) {
       const pramTxt = await page.locator("#viz-pram .viz-canvas").textContent();
       ok("图 3-1 轮内两阶段可见（读快照 → 写提交）", pramTxt.includes("① 读阶段") && pramTxt.includes("② 写阶段"), pramTxt.slice(0, 80));
       ok("图 3-1 CREW 扫描轮无违规", (await page.locator("#viz-pram .callout.warn").count()) === 0);
-      await page.locator("#viz-pram .viz-panel").screenshot({ path: path.join(SHOT_DIR, "viz-pram-desktop.png") });
+      await panelShot(page, "#viz-pram .viz-panel", "viz-pram-desktop.png");
       await page.locator("#viz-pram select").nth(0).selectOption("erew");
       await page.waitForTimeout(600);
       ok("图 3-1 切 EREW 后扫描轮标非法（并发访问）", (await page.locator("#viz-pram .callout.warn").count()) >= 1);
@@ -177,7 +303,7 @@ async function waitForServer(timeoutMs) {
       const pramStats = await page.locator("#viz-pram .viz-stats").textContent();
       ok("图 3-1 认领场景 CRCW-PRIORITY 胜者 = P0", pramStats.includes("胜者") && pramStats.includes("P0"), pramStats.slice(0, 80));
       ok("桌面 ch03 无横向溢出", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
-      await page.locator("#viz-bsp .viz-panel").screenshot({ path: path.join(SHOT_DIR, "viz-bsp-desktop.png") });
+      await panelShot(page, "#viz-bsp .viz-panel", "viz-bsp-desktop.png");
       await ctx.close();
     }
 
@@ -190,14 +316,14 @@ async function waitForServer(timeoutMs) {
       const svgW = await page.locator("#viz-allreduce svg").first().boundingBox();
       ok("ch08 移动端 SVG 不超宽", svgW && svgW.width <= 390, svgW ? "w=" + Math.round(svgW.width) : "no box");
       ok("移动 ch08 无横向溢出", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
-      await page.locator("#viz-allreduce .viz-panel").screenshot({ path: path.join(SHOT_DIR, "viz-allreduce-mobile.png") });
-      await page.locator("#viz-allreduce-cost .viz-panel").screenshot({ path: path.join(SHOT_DIR, "viz-cost-mobile.png") });
+      await panelShot(page, "#viz-allreduce .viz-panel", "viz-allreduce-mobile.png");
+      await panelShot(page, "#viz-allreduce-cost .viz-panel", "viz-cost-mobile.png");
       await page.goto(BASE + "/pages/ch03-models.html", { waitUntil: "networkidle" });
       ok("ch03 移动端面板渲染", await page.locator("#viz-bsp .viz-panel").count() === 1);
       ok("ch03 移动端 PRAM 面板渲染", await page.locator("#viz-pram .viz-panel").count() === 1);
       ok("移动 ch03 无横向溢出", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
-      await page.locator("#viz-bsp .viz-panel").screenshot({ path: path.join(SHOT_DIR, "viz-bsp-mobile.png") });
-      await page.locator("#viz-pram .viz-panel").screenshot({ path: path.join(SHOT_DIR, "viz-pram-mobile.png") });
+      await panelShot(page, "#viz-bsp .viz-panel", "viz-bsp-mobile.png");
+      await panelShot(page, "#viz-pram .viz-panel", "viz-pram-mobile.png");
       await ctx.close();
     }
 
@@ -222,6 +348,16 @@ async function waitForServer(timeoutMs) {
       ok("ch09 练习重编号为 9.6", (await page.locator("#sec-9-6").textContent()).includes("9.6"));
       ok("ch09 小结重编号为 9.7", (await page.locator("#sec-9-7").textContent()).includes("9.7"));
       ok("ch09 目录含教学新资料", (await page.locator(".toc-box").textContent()).includes("教学新资料"));
+      /* 图 9-1 三档状态板（r4 任务⑤）：计数与 9.4 表交叉核对（已知 8 + 开放 4 = 12 行） */
+      ok("图 9-1 状态板已渲染", await page.locator("#fig-9-1").count() === 1);
+      const sbK = await page.locator("#fig-9-1 .sb-known li").count();
+      const sbO = await page.locator("#fig-9-1 .sb-open li").count();
+      const sbS = await page.locator("#fig-9-1 .sb-second li").count();
+      ok("图 9-1 三档计数 = 8/4/2", sbK === 8 && sbO === 4 && sbS === 2, "got " + sbK + "/" + sbO + "/" + sbS);
+      const tbl94 = await page.locator("#sec-9-4 + div.prose table.data tbody tr").count();
+      ok("图 9-1 与 9.4 表交叉核对：已知 8 + 开放 4 = 表 12 行", tbl94 === 12 && sbK + sbO === tbl94, "table rows=" + tbl94);
+      /* 图 9-1 截图：panelShot 使面板顶部避开 sticky 顶栏 */
+      await panelShot(page, "#fig-9-1", "viz-ch09-status.png");
       await page.goto(BASE + "/pages/glossary.html", { waitUntil: "networkidle" });
       const termRows = await page.locator("#terms-mount table tbody tr").count();
       ok("术语表行数 ≥ 74", termRows >= 74, "got " + termRows);
@@ -232,7 +368,7 @@ async function waitForServer(timeoutMs) {
     console.log("其余页面（移动）:");
     {
       const { ctx, page } = await newPage({ width: 390, height: 844 });
-      for (const u of ["index.html", "pages/ch02-limits.html", "pages/ch04-primitives.html", "pages/ch06-graphs.html", "pages/ch07-scheduling.html"]) {
+      for (const u of ["index.html", "pages/ch02-limits.html", "pages/ch04-primitives.html", "pages/ch06-graphs.html", "pages/ch07-scheduling.html", "pages/ch09-advanced.html"]) {
         await page.goto(BASE + "/" + u, { waitUntil: "networkidle" });
         const ov = await overflowPx(page);
         ok("移动无横向溢出 " + u, ov <= 1, "overflow=" + ov + "px");

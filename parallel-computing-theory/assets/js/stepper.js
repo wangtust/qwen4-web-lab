@@ -267,7 +267,9 @@
         if (chips.length) {
           var sw = util.el("div", { class: "stat-chips" });
           chips.forEach(function (c) {
-            sw.appendChild(util.el("span", { class: "stat-chip " + (c.cls || ""), html: c.label + " <b>" + c.value + "</b>" }));
+            var chip = util.el("span", { class: "stat-chip " + (c.cls || ""), html: c.label + " <b>" + c.value + "</b>" });
+            if (c.title) chip.title = c.title;
+            sw.appendChild(chip);
           });
           statsBox.appendChild(sw);
         }

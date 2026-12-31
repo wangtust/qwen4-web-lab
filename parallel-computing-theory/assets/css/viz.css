@@ -314,3 +314,47 @@ body.reduced-motion .pulse-once { animation: none; }
   .viz-code { border-left: none; border-top: 1px solid var(--rule); max-height: 14rem; }
   .viz-transport .kb-hint { display: none; }
 }
+
+/* ---------- 图 9-1 三档状态板（静态，无动画；数据与 9.4 表一致） ---------- */
+.status-board {
+  margin: 1rem 0 1.2rem; border: 1px solid var(--rule); border-radius: var(--radius);
+  background: var(--panel); box-shadow: var(--shadow); overflow: hidden;
+}
+.status-board .sb-cap {
+  padding: 0.45rem 0.9rem; font-size: 0.8rem; color: var(--ink-2);
+  border-bottom: 1px solid var(--rule); background: var(--paper-2);
+}
+.status-board .sb-cap b { color: var(--ink); }
+.status-board .sb-cols {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0;
+}
+.status-board .sb-col { padding: 0.7rem 0.9rem 0.8rem; border-left: 1px solid var(--rule); min-width: 0; }
+.status-board .sb-col:first-child { border-left: none; }
+.status-board .sb-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 0.5em;
+  font-weight: 700; font-family: var(--font-serif); margin-bottom: 0.1em;
+}
+.status-board .sb-count { font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-3); white-space: nowrap; }
+.status-board .sb-hint { font-size: 0.72rem; color: var(--ink-3); margin-bottom: 0.5em; }
+.status-board ul { list-style: none; margin: 0; padding: 0; }
+.status-board li {
+  font-size: 0.78rem; color: var(--ink-2); line-height: 1.45;
+  padding: 0.28rem 0.45rem; margin-bottom: 0.3rem; border-radius: var(--radius);
+  border: 1px solid var(--rule); background: #fff; overflow-wrap: break-word;
+}
+.status-board li small { display: block; color: var(--ink-3); font-size: 0.68rem; font-family: var(--font-mono); }
+.status-board .sb-known .sb-head { color: var(--teal-2); }
+.status-board .sb-known li { border-left: 3px solid var(--teal); }
+.status-board .sb-open .sb-head { color: var(--accent-2); }
+.status-board .sb-open li { border-left: 3px solid var(--accent); }
+.status-board .sb-second .sb-head { color: var(--ink-2); }
+.status-board .sb-second li { border-left: 3px dashed var(--rule-2); background: var(--paper); }
+.status-board .sb-note {
+  padding: 0.4rem 0.9rem 0.55rem; font-size: 0.72rem; color: var(--ink-3);
+  border-top: 1px dashed var(--rule);
+}
+@media (max-width: 760px) {
+  .status-board .sb-cols { grid-template-columns: 1fr; }
+  .status-board .sb-col { border-left: none; border-top: 1px solid var(--rule); }
+  .status-board .sb-col:first-child { border-top: none; }
+}

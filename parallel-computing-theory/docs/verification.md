@@ -215,3 +215,54 @@ ch01-reduce / ch05-merge / ch07-steal / ch08-matmul / desktop-ch06-lists / mobil
    修复后快照断言全过。另有一处测试预期错误当轮纠正：Hillis–Steele 最后一轮（步长 n/2）本就不存在
    并发访问，EREW 下该轮不标非法是正确行为（图 3-1 汇总文字如实说明）。
 4. **来源计数同步**：README/脚本断言中 45 → 47（S46/S47 入库当轮同步）。
+
+## 11. 第 4 轮优化（lab-optimizer 第 4 轮，2026-12-31）：键盘/减少动效断言、双轨读数、图 9-1、preview 清理
+
+### 11.1 变更清单
+
+1. `scripts/browser-regression.cjs`：54 → **80 项断言**。新增四组：
+   - 键盘（12 项）：点击面板标题后焦点入面板；←/→ 步进与回退；End/Home 首尾；r 重置；
+     空格播放（按钮 ⏸ 暂停 + 立即步进）；0.5× 速度下 400ms 内无第二步（间隔 2400ms，时序确定性）；
+     空格暂停（按钮 ▶ 播放 + 进度冻结）；守卫断言（滑块聚焦时方向键调 n 而不驱动面板）。
+   - 减少动效（6 项）：默认关（no-preference 显式模拟）；勾选 → body.reduced-motion 且
+     PC.reducedMotion() 为 true；localStorage pc-reduced-motion=1；重载持久化且复选框同步；
+     取消写回 0；独立上下文 reducedMotion=reduce → 加载自动开启（prefers-reduced-motion 路径）。
+   - 图 8-2 双轨读数（4 项）：环形 RS 轮 1 与递归加倍 RS 轮 1 的消息轨/字节轨/延迟项/带宽项/成本，
+     期望值全部从 α-β 模型独立推导（环形 p=4,n=1000,α=1,β=0.1：4 条/250 字/1 μs/25 μs/26 μs；
+     rd：4 条/500 字/1 μs/50 μs/51 μs）。
+   - 图 9-1 状态板（3 项）：已渲染；三档计数 8/4/2；与 9.4 表交叉核对（已知 8 + 开放 4 = 表 12 行）。
+   - 其余：ch09 纳入移动端溢出抽查（+1 项）；测试端口 8104 → **8101**（环境变量 PC_REG_PORT 可覆盖；
+     8102/8084 为其他服务常驻，脚本头注已声明勿占）；新增 panelShot 截图助手（见 11.3）。
+2. `assets/js/viz/allreduce-viz.js`：图 8-2 统计条改双轨读数——新增「消息轨 · 累计消息」「字节轨 ·
+   累计字数/处理器」「延迟项（轮次×α）」「带宽项（字数×β）」四芯片（原「累计消息」「累计字数/处理器」
+   拆轨并补成本分解），芯片支持 title 悬停说明计数口径；footnote 与第 8 章引导段同步说明双轨读法。
+   **另修复递归加倍 init 步渲染空指针**：render 的 else 分支对非 rs 相一律读 `d.info.words`，而 init 步
+   `info` 为 null（r3 的测试流从未渲染 rd 的 init 步，故未暴露；本轮 rd 双轨断言首次触达即抓出，
+   PAGEERROR ×2：select 触发 input+change 双重建）。修复为按相分支，init 相显示初始状态说明。
+3. `assets/js/stepper.js`：统计芯片支持可选 `title`（悬停提示），双轨读数芯片的计数口径说明挂此。
+4. `pages/ch09-advanced.html` + `assets/css/viz.css`：9.4 表后新增**图 9-1 三档静态状态板**
+   （已知 8 / 开放 4 / 二手标记 2；数据与 9.4 表逐行一致，无动画；≤760px 单列）。
+5. `data/sources.js`：S38/S39 note 补「S37 公式另经 Wikipedia/Springer 交叉印证（与第 1 轮一致）」
+   指引，免后续轮次重复检索；头部注释补第 4 轮记录。来源状态与条目数不变（47 条）。
+6. `preview/`：清理早期 14 张截图（ch01-reduce…mobile-ch09-table），仅留 viz-*.png 维护产物；
+   新增 viz-ch09-status.png（图 9-1 桌面截图，回归脚本刷新）。**径正**：任务书与 r3 报告记「13 张」，
+   实数 14 张（ls 清点）。
+7. `README.md`：自动验收第 3 层计数 54→80 与覆盖说明、preview 目录行、阶段 9 记录、已知遗留 1/3 更新。
+
+### 11.2 复验结果（2026-12-31，全部当日）
+
+- `node scripts/verify.mjs`：33/33；`node scripts/test-allreduce.cjs`：28/28；`node scripts/test-pram.cjs`：18/18。
+- `node --check`：browser-regression.cjs、allreduce-viz.js、stepper.js、sources.js 通过。
+- `node scripts/browser-regression.cjs`（端口 8101）：**80/80、控制台/页面错误 0**；
+  双视口横向溢出全过（含 ch09 移动端）；9 张截图刷新（viz-* ×8 + viz-ch09-status）。
+- 目检：viz-ch09-status（桌面三列/移动单列均干净）、viz-allreduce-desktop/mobile（双轨芯片入档、
+  标题行完整——顶栏伪影已消除）、viz-allreduce 汇总步数字独立复核（p=4,n=1000：环形 156 μs、
+  递归加倍 154 μs、带宽项同 150 μs、延迟差 2 μs，与公式一致）。
+- 收尾：8101 空闲、无 chrome/http.server 残留进程。
+
+### 11.3 截图伪影修复（r3 遗留第 2 条下半）
+
+r3 记录的「移动端面板截图 sticky 顶栏遮挡」根因：高于视口的面板 Playwright 会顶对齐元素，sticky 顶栏
+必然盖住面板标题行；且全站 `scroll-behavior: smooth` 使脚本化滚动异步、等待不足时截图时机错乱。
+修复：panelShot 助手在捕获期间 `visibility:hidden` 顶栏（保持布局、面板不移动），截后恢复；
+9 张面板级截图均经此路径，目检标题行完整。Lighthouse 本机无环境，登记从缺（沿 r3）。

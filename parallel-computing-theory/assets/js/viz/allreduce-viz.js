@@ -364,7 +364,9 @@
           c.appendChild(util.el("div", { style: "font-size:0.8rem;color:var(--ink-2);margin-top:0.5rem", text:
             d.phase === "rs"
               ? "本轮 " + d.pairs.length + " 对伙伴交换半缓冲（每方 " + fmtWords(d.info.halfWords) + " 字）；缓冲区每轮减半，贡献者集合并集。RS 结束后每个处理器恰好持有一块完整结果——落在哪一块由位结构决定（i 的位反转，蝴蝶网络特性），但不要紧：AG 阶段会把全部块分发给大家。"
-              : "本轮 " + d.pairs.length + " 对伙伴交换各自持有的全部完整块（每方 " + fmtWords(d.info.words) + " 字）并取并集；覆盖每轮翻倍。" }));
+              : d.phase === "ag"
+                ? "本轮 " + d.pairs.length + " 对伙伴交换各自持有的全部完整块（每方 " + fmtWords(d.info.words) + " 字）并取并集；覆盖每轮翻倍。"
+                : "初始状态：每个处理器持有完整本地缓冲（n = " + fmtWords(n) + " 字）；第 k 轮的伙伴 = i XOR 2^k。点「下一步」或按 → 开始递归减半。" }));
         }
       },
       stats: function (ctx) {
@@ -372,12 +374,19 @@
         if (d.summary) return [];
         var phaseTxt = d.phase === "init" ? "初始" :
           (d.phase === "rs" ? "reduce-scatter 轮 " + (d.round + 1) : "allgather 轮 " + (d.round + 1));
+        /* 双轨读数：消息轨（条数）驱动延迟项、字节轨（字数）驱动带宽项——
+           两算法带宽项相同（2(p−1)/p·n·β），差别全在消息轨（轮数）；累计成本 = 两轨之和。 */
+        var msgs = d.roundsDone * meta.p;
+        var lat = d.roundsDone * meta.alpha;
+        var bw = d.words * meta.beta;
         return [
           { label: "阶段", value: phaseTxt },
           { label: "轮次", value: d.roundsDone + " / " + d.totalRounds, cls: d.roundsDone === d.totalRounds ? "teal" : "" },
-          { label: "累计消息", value: d.roundsDone * meta.p },
-          { label: "累计字数/处理器", value: fmtWords(d.words) },
-          { label: "累计成本", value: fmtTime(d.cost), cls: "accent" }
+          { label: "消息轨 · 累计消息", value: msgs + " 条", title: "全系统累计单向消息：每轮每个处理器发出 1 条（环形 → 右邻居；递归加倍 → 伙伴，双向各计 1 条）。消息条数 × α = 延迟项，与 n 无关。" },
+          { label: "字节轨 · 累计字数/处理器", value: fmtWords(d.words) + " 字", title: "每个处理器累计发出的字数（环形：每轮 1 块 n/p 字；递归加倍：RS 半缓冲逐轮减半、AG 完整块逐轮翻倍）。字数 × β = 带宽项。" },
+          { label: "延迟项（轮次×α）", value: fmtTime(lat), title: "消息轨驱动：每轮 1 次启动开销 α；与数据量 n 无关。" },
+          { label: "带宽项（字数×β）", value: fmtTime(bw), title: "字节轨驱动：每字传输开销 β；与轮次结构无关。" },
+          { label: "累计成本 = 延迟 + 带宽", value: fmtTime(d.cost), cls: "accent" }
         ];
       },
       table: function (ctx) {
@@ -402,7 +411,7 @@
         { label: "本轮变化", cls: "sel" },
         { label: "尚无贡献", cls: "pad-cell" }
       ],
-      footnote: "模型与约定（连同结论一起记住）：n = 每个处理器持有的数据量（MPI 缓冲/结果大小），切成 p 块、每块 n/p 字；α-β 模型不计争用，也不计本地归约计算项 γ（Thakur 原式含 (p−1)/p·n·γ，两算法相同 [S38]）。环形每轮 p 条消息同时在飞、只走邻居边；递归加倍每轮 p/2 对伙伴同时交换、需要任意点对通信能力。两算法带宽项相同 2(p−1)/p·n·β——差别全在轮数（延迟项）；成本曲线对比见图 8-3。"
+      footnote: "模型与约定（连同结论一起记住）：n = 每个处理器持有的数据量（MPI 缓冲/结果大小），切成 p 块、每块 n/p 字；α-β 模型不计争用，也不计本地归约计算项 γ（Thakur 原式含 (p−1)/p·n·γ，两算法相同 [S38]）。环形每轮 p 条消息同时在飞、只走邻居边；递归加倍每轮 p/2 对伙伴同时交换、需要任意点对通信能力。两算法带宽项相同 2(p−1)/p·n·β——差别全在轮数（延迟项）；成本曲线对比见图 8-3。统计条为双轨读数：消息轨（累计消息条数 → 延迟项 = 轮次×α，与 n 无关）与字节轨（每处理器累计字数 → 带宽项 = 字数×β），累计成本 = 两轨之和；悬停芯片可见计数口径。"
     });
   };
 

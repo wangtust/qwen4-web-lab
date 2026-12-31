@@ -290,3 +290,49 @@ README 已知遗留第 3 条同步更新。第 2 轮报告中「图 3-1 = BSP」
 - 术语 74 条不变（PRAM/EREW-CREW-CRCW/写冲突规则条目已存在，图 3-1 未引入新术语）。
 - 门禁层级：verify.mjs 33 项 + test-allreduce 28 项 + test-pram 18 项 + browser-regression 54 项
   （双视口、控制台 0 错误、无横向溢出）。
+
+## 十一、第 4 轮优化记录（lab-optimizer 第 4 轮，2026-12-31）
+
+### 11.1 图 8-2 双轨读数：设计与口径（无新增事实）
+
+双轨读数是 α-β 成本模型（S38 §4.1/§4.5、S39 §2.2，均前轮已逐行核对）的**教学化呈现**，不引入新事实：
+
+- **消息轨** = 全系统累计单向消息条数 = 轮次 × p。口径：环形每轮每处理器发 1 条（→ 右邻居）；
+  递归加倍每轮 p/2 对伙伴、双向各计 1 条 = p 条/轮。消息条数 × α = 延迟项，与 n 无关。
+- **字节轨** = 每处理器累计发出字数（trace 的 `words` 字段：环形每轮 n/p；递归加倍 RS 半缓冲逐轮减半、
+  AG 完整块逐轮翻倍）。字数 × β = 带宽项。
+- **累计成本 = 延迟项 + 带宽项**，与 trace 构造器的 `cost` 字段逐字一致（`rounds*alpha + words*beta`），
+  回归断言的期望值即由此独立推导（环形 RS 轮 1：4 条 / 250 字 / 1 μs / 25 μs / 26 μs；
+  rd RS 轮 1：4 条 / 500 字 / 1 μs / 50 μs / 51 μs，p=4、n=1000、α=1、β=0.1）。
+- 教学意图（r2 建议 4 / r3 建议 3）：两算法带宽项相同、差别全在消息轨（轮数）——逐轮呈现「延迟/带宽
+  分离」直觉；芯片 title 注明计数口径，避免读者误把「消息轨」当每处理器消息数。
+
+### 11.2 图 9-1 三档状态板：数据来源
+
+全部条目取自 9.4 表（12 行：已知 8 + 开放 4）与 9.2「标记：未直接核实的书目」callout（CVP 是 P 完全）
+及 9.4 表内注（NC = P 的「领域公认」判断为二手）；**无新增事实、无新增来源**。计数口径在板尾注明：
+已知 8 + 开放 4 = 表 12 行；「二手」是引用级别标注而非新增命题（NC = P 同时出现在开放列与二手列，不重复计数）。
+静态 HTML/CSS（viz.css 新增 .status-board 一组类，≤760px 单列），无 JS、无动画。
+
+### 11.3 径正：preview/ 早期截图实为 14 张
+
+任务书与 r3 报告均记「13 张早期 PNG」；`ls preview/ | grep -v ^viz- | wc -l` 实数 **14**
+（ch01-reduce、ch02-dag、ch02-scaling、ch04-compact、ch04-scan、ch05-merge、ch07-steal、ch08-matmul、
+desktop-ch06-lists、desktop-ch09-table、home-full、home-top、mobile-ch06-mis、mobile-ch09-table）。
+删除前确认项目内（README/docs/pages/index/scripts）无任何对这些文件的引用。已全部删除，仅留 viz-*.png。
+
+### 11.4 递归加倍 init 步空指针：发现与修复
+
+新增「rd 双轨读数」断言在 `selectOption("rd")` 触发的重建中首次渲染递归加倍的 init 步：
+render 的 else 分支对非 rs 相一律读 `d.info.words`，而 init 步 `info` 为 null → PAGEERROR
+（select 同时触发 input 与 change 双重建，故报错 ×2）。r3 的测试流先点「下一步」再切 rd，
+i 停在 1，从未渲染 init 步，故该潜伏 bug 三轮未暴露。修复：render 按相三分支（rs / ag / 其余显示
+初始状态说明）。教训记录：**断言覆盖「切换输入后回到首步」的路径是有价值的**——本轮键盘断言块
+（新页面、默认态）与 rd 双轨块共同补上了这条路径。
+
+### 11.5 S37 note 补注（免重复检索）
+
+按 r3 建议 4，在 sources.js S38/S39 的 note 末尾补：「S37（Valiant 1990 BSP）的成本公式已另经
+Wikipedia『Bulk synchronous parallel』条目与 Springer/Semantic Scholar 二手记录交叉印证（与第 1 轮结论
+一致，详见 S37 note）——后续轮次无需再为 S37 重复检索。」内容与 S37 自身 note 既有表述一致，
+**本轮未做新检索**（该补注的目的正是终止重复检索）。

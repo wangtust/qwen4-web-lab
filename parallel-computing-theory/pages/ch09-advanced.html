@@ -103,6 +103,44 @@
     </tbody>
   </table>
   <p>使用规则：表里「已知（有算法）」的结论可以依赖；「开放」的命题在任何工程决策里都<b>不能</b>当作已有保证；「二手标记」的结论引用前回溯原始文献。把这三档分清楚，是理论素养的一部分。</p>
+  <figure class="status-board" id="fig-9-1" aria-label="图 9-1：已知 / 开放 / 二手 三档状态图（9.4 表的静态汇总）">
+    <figcaption class="sb-cap"><b>图 9-1</b> · 三档状态图——上表的静态汇总（同一份数据，无动画）。读法：<b>已知</b> → 可依赖；<b>开放</b> → 不能当作已有保证；<b>二手</b> → 引用前回溯原始文献。</figcaption>
+    <div class="sb-cols">
+      <div class="sb-col sb-known">
+        <div class="sb-head">已知<span class="sb-count">8 条</span></div>
+        <div class="sb-hint">有算法或下界，本站已核到来源</div>
+        <ul>
+          <li>扫描 / 归并排序 / 链表排名 / 树收缩 ∈ NC<small>[S2] §4–5 · [S16] · [S17]</small></li>
+          <li>MIS ∈ NC（确定性 polylog 深度）<small>[S12] · [S27]</small></li>
+          <li>工作高效确定性 MIS（2025/2026 近期解决）<small>[S28] · [S29]</small></li>
+          <li>无向连通性 ∈ NC²（反复平方，确定性）<small>[S26]</small></li>
+          <li>分布式确定性 MIS：polylog 轮（2020 解决）<small>[S30]</small></li>
+          <li>连通分量、MIS ∈ RNC（注意二者同时也在 NC）<small>[S2] · [S12] · [S21] · [S18]</small></li>
+          <li>最优调度（最少步数）是 NP-hard<small>[S15]（经 [S2] §8.3 转引）</small></li>
+          <li>多项式处理器下 n 位乘法 Ω(log n / log log n)（下界）<small>[S7]</small></li>
+        </ul>
+      </div>
+      <div class="sb-col sb-open">
+        <div class="sb-head">开放<span class="sb-count">4 条</span></div>
+        <div class="sb-hint">工程决策中不能当作已有保证</div>
+        <ul>
+          <li>字长 O(log n) 的 PRAM 上整数排序最优<small>[S34] §7 · [S2] §5.4 原文陈述</small></li>
+          <li>一般图上 polylog 深度构造 BFS 树（开放的是「树」，距离/层结构可在 NC 内算）<small>[S2] §6.3</small></li>
+          <li>传递闭包瓶颈：polylog 深度 + 近线性规模<small>[S26]</small></li>
+          <li>NC = P ？ / RNC = NC ？<small>RNC = NC 见 [S33]</small></li>
+        </ul>
+      </div>
+      <div class="sb-col sb-second">
+        <div class="sb-head">二手标记<span class="sb-count">2 条</span></div>
+        <div class="sb-hint">引用前回溯原始文献</div>
+        <ul>
+          <li>CVP 是 P 完全（9.2 节；Cook 1974 / Jones 系列原始文献未逐行核对）<small>见 9.2「标记：未直接核实的书目」callout</small></li>
+          <li>NC = P 作为「领域公认结论」的判断（其命题本身归左列「开放」）<small>9.4 表行内注</small></li>
+        </ul>
+      </div>
+    </div>
+    <div class="sb-note">计数口径：已知 8 + 开放 4 = 9.4 表全部 12 行；「二手」是引用级别标注而非新增命题（NC = P 一条同时出现在开放列与二手列，不重复计数）。</div>
+  </figure>
 </div>
 
 <h2 id="sec-9-5"><span class="sec-no">9.5</span>教学新资料：近年课程与开放问题入口</h2>

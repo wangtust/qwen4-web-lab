@@ -30,11 +30,13 @@ node scripts/verify.mjs
 node scripts/test-allreduce.cjs   # 图 8-2 allreduce 环形/递归加倍：28 项
 node scripts/test-pram.cjs        # 图 3-1 PRAM 轮语义（快照/冲突裁决）：18 项
 
-# 第 3 层：浏览器级回归（54 项断言 + 控制台 0 错误 + 双视口无横向溢出；
+# 第 3 层：浏览器级回归（80 项断言 + 控制台 0 错误 + 双视口无横向溢出；
 #          需 playwright-core 与缓存 chromium，见脚本头部注释；截图写 preview/viz-*.png）
+#          覆盖：双视口遍历 12 页、关键交互（图 3-1/3-2/8-2/8-3）、键盘步进与播放暂停、
+#          减少动效开关与 prefers-reduced-motion、图 8-2 双轨读数、图 9-1 状态板计数
 export LD_LIBRARY_PATH=/tmp/opencode/shot/libs/usr/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH
 export NODE_PATH=/tmp/opencode/shot/node_modules
-node scripts/browser-regression.cjs
+node scripts/browser-regression.cjs   # 测试端口默认 8101，可用 PC_REG_PORT 覆盖
 ```
 
 三层全部通过才算回归干净；改动 `assets/js/**` 或页面后至少重跑第 1、2 层，
@@ -87,7 +89,7 @@ docs/design.md              设计决策记录
 docs/research-notes.md      研究原始记录（链接核实、结论核对、缺口）
 docs/verification.md        验收报告（自动检查 + 浏览器检查）
 scripts/                    验收脚本：verify.mjs（33 项）/ test-allreduce.cjs（28 项）/ test-pram.cjs（18 项）/ browser-regression.cjs（浏览器回归，见「自动验收」）
-preview/                    Playwright 截图（验证产物，可删）：viz-*.png 由 browser-regression.cjs 刷新；其余为早期验证产物
+preview/                    Playwright 截图（验证产物）：仅保留 viz-*.png（早期 14 张截图已于第 4 轮优化清理），由 browser-regression.cjs 刷新
 ```
 
 ## 图解交互约定（全站统一）
@@ -138,14 +140,27 @@ preview/                    Playwright 截图（验证产物，可删）：viz-*
       验收脚本收编入库：scripts/test-allreduce.cjs（28 项）、scripts/test-pram.cjs（18 项）、
       scripts/browser-regression.cjs（双视口 54 项断言 + 控制台 0 错误 + 无横向溢出，
       截图自动刷新 preview/viz-*.png）——「33 + 28 + 18 + 浏览器回归」成为可重复门禁（见 docs/verification.md 第 10 节）。
+- [x] 阶段 9（第 4 轮优化，2026-12-31）：浏览器回归扩至 80 项——新增键盘断言（←/→ 步进、Home/End/r、
+      空格播放暂停、0.5× 时序确定性、表单控件聚焦守卫）、减少动效断言（顶栏开关 → body.reduced-motion +
+      PC.reducedMotion() + localStorage 持久化 + 系统级 prefers-reduced-motion 模拟）、
+      图 8-2 双轨读数断言（消息轨/字节轨芯片与延迟项/带宽项数值，期望值独立推导）、
+      图 9-1 状态板断言（8/4/2 计数与 9.4 表 12 行交叉核对）；测试端口改 8101（PC_REG_PORT 可覆盖）。
+      第 8 章图 8-2 统计条改双轨读数（消息轨 → 延迟项、字节轨 → 带宽项，悬停看计数口径）；
+      第 9 章 9.4 新增图 9-1「已知/开放/二手」三档静态状态板（数据与表一致，无动画）；
+      修复递归加倍 init 步渲染空指针（d.info 为 null 时读 .words，r3 测试流从未触达、本轮新断言抓出）；
+      截图伪影修复（面板截图期间临时隐藏 sticky 顶栏，r3 遗留的遮挡问题消除）；
+      preview/ 早期 14 张截图清理（仅留 viz-*.png；任务书与原报告记 13 张，实为 14 张，径正）；
+      sources.js S38/S39 note 补 S37 公式交叉印证指引（免后续轮次重复检索）。
+      见 docs/verification.md 第 11 节。
 - 引用核实：47 条来源逐条记录；任务书给出的 5 个入口中 2 个原链接已 404，
   经 Wayback 存档副本核实（见 `pages/sources.html` 与 `docs/research-notes.md`）。
 
 ## 已知遗留
 
-1. `preview/` 内截图为验证产物，随仓库保留仅供核对，可安全删除。
+1. `preview/` 内截图为验证产物，随仓库保留仅供核对，可安全删除（第 4 轮优化已清理早期 14 张，仅留 viz-*.png 维护产物）。
 2. 工作窃取模拟为教学化简版（每线程每轮至多 1 单位工作、窃取 = 从顶端取一个任务、无 fast/slow clone、无底端无锁优化）；
    真实 Cilk 语义（底端 push/pop、顶端偷最旧 continuation 单帧、slow clone 转换）见正文 7.2 与 [S4, S35, S36]。
-3. 第 3 章已有 PRAM 轮语义（图 3-1）与 BSP 超步（图 3-2）图解、第 8 章已有 allreduce 轮次与成本曲线图解（图 8-2/8-3）；
-   第 9 章仍无图解（以对照表呈现，内容为已知/开放清单，暂无适合的交互题材）。
+3. 第 3 章已有 PRAM 轮语义（图 3-1）与 BSP 超步（图 3-2）图解、第 8 章已有 allreduce 轮次与成本曲线图解（图 8-2/8-3）、
+   第 9 章已有图 9-1 三档静态状态板（第 4 轮优化补）；第 9 章仍无交互图解（内容为已知/开放清单，
+   静态状态板已覆盖其可视化需求，暂不做动画）。
 4. 浮点舍入演示为文字+练习（图 4-1 的运算切换演示结合律而非舍入）；如需要可加 Kahan 对照面板。
