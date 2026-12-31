@@ -21,8 +21,10 @@
          标签与他节点圆点相交检测（「长安·大都」(768,192) 重叠疑虑的程序化复核）；
        - e35 图注排版：4 幅配图在位、figcaption 无裁切、元素级截图供目检；
        - 夜间模式对比度：按 WCAG 2.1 计算正文/辅助文字与底色对比度并断言阈值；
+     · 第 4 轮：festivals 章新增两节（火堆之夜/日的移转与月满）与计数在位
+       断言（7 节/19 来源/5 测验）；测试端口可用 REG_PORT 环境变量覆盖（默认 8173）；
      · 截图按项目惯例存 docs/screenshots/（desktop-/mobile-/night- 前缀）。
-   自带 HTTP 服务（端口 8173），结束时确保关闭服务与浏览器、无残留进程。
+   自带 HTTP 服务（端口默认 8173，可用 REG_PORT 覆盖），结束时确保关闭服务与浏览器、无残留进程。
    ========================================================================== */
 const path = require("path");
 const fs = require("fs");
@@ -46,7 +48,7 @@ function loadPlaywright() {
 const { chromium } = loadPlaywright();
 
 const ROOT = path.join(__dirname, "..");
-const PORT = 8173;
+const PORT = Number(process.env.REG_PORT || 8173);
 const BASE = "http://127.0.0.1:" + PORT;
 const SHOT_DIR = path.join(ROOT, "docs", "screenshots");
 
@@ -255,6 +257,21 @@ function parseRgb(s) {
     ok("wine 末节标题在位", (await dpage.locator("body").textContent()).includes("根瘤蚜、瓶中与「星星」：辨伪三则"));
     const wsrc = await dpage.locator(".reader-source").count();
     ok("wine 参考资料 11 条", wsrc === 11, "got " + wsrc);
+
+    /* ---------- 桌面：read/festivals 内容（第 4 轮新增节在位） ---------- */
+    console.log("read/festivals 内容:");
+    await gotoRoute(dpage, "#read/festivals");
+    const fsec = await dpage.locator(".reader-section").count();
+    ok("festivals 章 7 节", fsec === 7, "got " + fsec);
+    const fbody = await dpage.locator("body").textContent();
+    ok("festivals 新增节「火堆之夜」在位", fbody.includes("火堆之夜：诺鲁孜前奏查哈尔尚贝·苏里"));
+    ok("festivals 新增节「日的移转与月满」在位", fbody.includes("日的移转与月满：宋干与胡里"));
+    ok("festivals 新内容关键词在位（查哈尔尚贝/宋干/胡里）",
+      fbody.includes("查哈尔尚贝") && fbody.includes("宋干") && fbody.includes("胡里"));
+    const fsrc = await dpage.locator(".reader-source").count();
+    ok("festivals 参考资料 19 条", fsrc === 19, "got " + fsrc);
+    const fq = await dpage.locator(".quiz-q").count();
+    ok("festivals 测验 5 题", fq === 5, "got " + fq);
 
     /* ---------- 桌面：atlas（含重叠程序化检测） ---------- */
     console.log("atlas 节点/标签重叠检测:");

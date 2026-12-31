@@ -36,7 +36,7 @@ python3 -m http.server 8000
 │   ├── manchester.js   曼彻斯特棉纺厂
 │   ├── berlin.js       柏林墙两侧
 │   ├── coffee.js       咖啡的世界史
-│   ├── festivals.js    春季节庆
+│   ├── festivals.js    春季节庆：诺鲁孜、赏樱、火祭、宋干与胡里
 │   ├── tea.js          京都茶室与泡菜坛
 │   ├── mexico.js       墨西哥亡灵节
 │   ├── ethiopia.js     埃塞俄比亚咖啡仪式

@@ -48,7 +48,12 @@ ok('horse 章存在', !!horse);
 ok('horse 6 节 / 15 事件 / 6 人物 / 4 测验 / 26 来源',
   horse && horse.sections.length === 6 && horse.events.length === 15 && horse.people.length === 6 && horse.quiz.length === 4 && horse.sources.length === 26,
   horse && [horse.sections.length, horse.events.length, horse.people.length, horse.quiz.length, horse.sources.length].join('/'));
-ok('horse 来源全 https', horse && horse.sources.every(s => s.url.startsWith('https://')));
+// r4 白名单：2 条 CASS 域来源 https 证书无效且 https 侧 403、无 Wayback 快照，http 复测 200（详见 check.cjs 与 r4 报告）
+const HTTP_OK_WHITELIST = new Set([
+  'http://hrczh.cass.cn/lszg/lszg_wscl/202502/t20250218_5846864.shtml',
+  'http://bjs.cssn.cn/mp/mp_2/202409/t20240923_5992488.shtml'
+]);
+ok('horse 来源全 https 或 r4 白名单', horse && horse.sources.every(s => s.url.startsWith('https://') || HTTP_OK_WHITELIST.has(s.url)));
 ok('horse 配图 4 张且文件存在', horse.images.length === 4 && horse.images.every(p => fs.existsSync(path.join(ROOT, p.src))), horse.images.map(p => p.src).join(','));
 ok('catalog 挂接：horse 分组/主题', horse.group === '跨洲贸易' && horse.theme === '战争与政治', horse.group + '/' + horse.theme);
 ok('related 互参：horse↔silk/gunpowder', (horse.related || []).includes('silk') && (horse.related || []).includes('gunpowder'));
@@ -81,6 +86,12 @@ includes(readW, '陶片山：一座用碎瓶堆出来的账本', 'read/wine 节�
 includes(readW, '根瘤蚜、瓶中与「星星」：辨伪三则', 'read/wine 末节');
 includes(readW, 'e36-0.webp', 'read/wine 配图');
 includes(readW, '测验', 'read/wine 测验');
+// 3b. 路由：read/festivals（r4 新增两节在位）
+w.location.hash = '#read/festivals'; w.eval('render()');
+const readF = w.document.querySelector('#app').innerHTML;
+includes(readF, '火堆之夜：诺鲁孜前奏查哈尔尚贝·苏里', 'read/festivals 新增节一');
+includes(readF, '日的移转与月满：宋干与胡里', 'read/festivals 新增节二');
+includes(readF, '宋干', 'read/festivals 正文含宋干');
 
 // 4. 路由：atlas
 const atlas = w.renderAtlas();
