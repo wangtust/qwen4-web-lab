@@ -20,6 +20,7 @@
        （洛阳博物馆/邓俶/举千乘之重）、reforms 修法文教扩写（大周刑统/宋刑统/田敏）、
        fanzhen 赋税留州径正；
       · 第 5 轮新增内容在位断言：南平三段核验径正（马景凤翔杀数/密诏刘训/高赖子释文/孙光宪叱语）、北汉小传扩写（刘知远族弟/称侄依契丹/高平之败/自在将军）；
+      · 第 6 轮新增内容在位断言：北汉终局（继颙银冶/太宗决策/石岭关蜡书/箭与马槵/继元降与杨业/得州县户口数）、钱俶谥册（以忠孝保社稷）、963 荆湖注（州数诸书互异）；
      · 12 幅图像 credits.json 逐幅 HTTP 可达 + 各页 <img> 全部加载；
      · 移动端菜单开合；
      · 截图按项目惯例存 docs/screenshots/（desktop- 与 mobile- 前缀）。
@@ -167,6 +168,7 @@ async function waitForServer(timeoutMs) {
     ok("兵戈条目均带 war 类", await dpage.evaluate(() => Array.from(document.querySelectorAll("#evtList .evt")).every(e => e.className.includes("war"))));
     await dpage.locator("[data-evt-filter='all']").click();
     ok("筛选复原", (await dpage.locator("#evtList .evt").count()) === evtAll);
+    ok("963 荆湖注在位（凡得州十四/宋太祖纪作州十四）", await bodyHas(dpage, "凡得州十四", "宋太祖纪作州十四"));
 
     /* ---------- 桌面：第 2—3 轮新增内容断言 ---------- */
     console.log("新增内容断言（桌面）:");
@@ -186,7 +188,14 @@ async function waitForServer(timeoutMs) {
     ok("南平·孙光宪叱语与李景威死难在位（且中国自周世宗时/扼吭而死/三州十七县/凡五十七年）", await bodyHas(dpage, "且中国自周世宗时", "扼吭而死", "三州十七县", "凡五十七年"));
     ok("北汉·小传扩写在位（刘知远/乾祐/称侄/依契丹为援）", await bodyHas(dpage, "刘知远", "乾祐", "称侄", "依契丹为援"));
     ok("北汉·高平与自在将军在位（高平/折德扆/自在将军/误趋平阳）", await bodyHas(dpage, "高平", "折德扆", "自在将军", "误趋平阳"));
-    await dpage.locator("h3", { hasText: "楚 · 茶国马氏" }).scrollIntoViewIfNeeded();
+    ok("北汉·继颙银冶在位（继颙/柏谷/宝兴军/岁千斤）", await bodyHas(dpage, "继颙", "柏谷", "宝兴军", "岁千斤"));
+    ok("北汉·太宗决策在位（太原我必取之/薛居正/事同而势异）", await bodyHas(dpage, "太原我必取之", "薛居正", "事同而势异"));
+    ok("北汉·石岭关蜡书在位（郭进/蜡书/徇于城下）", await bodyHas(dpage, "郭进", "蜡书", "徇于城下"));
+    ok("北汉·箭与马槵在位（此箭为我蓄也/马槵/李勋）", await bodyHas(dpage, "此箭为我蓄也", "马槵", "李勋"));
+    ok("北汉·继元降与杨业在位（纱帽/待罪台下/复姓杨氏）", await bodyHas(dpage, "纱帽", "待罪台下", "复姓杨氏"));
+    ok("北汉·得州县户口数在位（三万五千二百二十/平晋县/榆次）", await bodyHas(dpage, "三万五千二百二十", "平晋县", "榆次"));
+    ok("北汉·拼合引文清零（「其国又拜」不存）", !(await bodyHas(dpage, "其国又拜")));
+    await dpage.locator("h3", { hasText: "北汉 · 唯一的北方政权" }).scrollIntoViewIfNeeded();
     await dpage.waitForTimeout(300);
     await dpage.screenshot({ path: path.join(SHOT_DIR, "desktop-kingdoms.png") });
 
@@ -195,6 +204,7 @@ async function waitForServer(timeoutMs) {
     ok("小传卡片 17 篇", (await dpage.locator(".fig-card").count()) === 17, "got " + (await dpage.locator(".fig-card").count()));
     ok("钱俶小传在位（忠懿/本名弘俶）", await bodyHas(dpage, "钱俶", "忠懿", "本名弘俶"));
     ok("钱俶墓志旁证在位（洛阳博物馆/邓俶墓志/举千乘之重）", await bodyHas(dpage, "洛阳博物馆", "邓俶墓志", "举千乘之重"));
+    ok("钱俶·谥册径正在位（以忠孝保社稷，「以孝理事中原」清零）", (await bodyHas(dpage, "以忠孝保社稷")) && !(await bodyHas(dpage, "以孝理事中原")));
     ok("李煜小传仍在（径正派单：原已存在）", await bodyHas(dpage, "李煜", "南唐后主"));
     await dpage.locator(".fig-grid").screenshot({ path: path.join(SHOT_DIR, "desktop-figures.png") });
 
@@ -253,7 +263,7 @@ async function waitForServer(timeoutMs) {
     await mpage.goto(BASE + "/pages/figures.html", { waitUntil: "networkidle" });
     await mpage.screenshot({ path: path.join(SHOT_DIR, "mobile-figures.png") });
     await mpage.goto(BASE + "/pages/kingdoms.html", { waitUntil: "networkidle" });
-    await mpage.locator("h3", { hasText: "楚 · 茶国马氏" }).scrollIntoViewIfNeeded();
+    await mpage.locator("h3", { hasText: "北汉 · 唯一的北方政权" }).scrollIntoViewIfNeeded();
     await mpage.waitForTimeout(300);
     await mpage.screenshot({ path: path.join(SHOT_DIR, "mobile-kingdoms.png") });
     await mctx.close();

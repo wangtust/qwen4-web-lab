@@ -43,12 +43,12 @@
 - desktop-index.png —— 首页全页（桌面）
 - desktop-timeline-947.png —— 卷一视口（947 年地图激活态；第 3 轮回归重拍）
 - desktop-timeline-full.png —— 卷一全页：地图、多轨时间轴、继承图、编年、帝系表
-- desktop-kingdoms.png —— 卷四视口（桌面；第 3 轮重拍，含楚马氏、闽海上之国扩写）
+- desktop-kingdoms.png —— 卷四视口（桌面；第 6 轮重拍，目标改拍北汉节，含北汉终局扩写）
 - desktop-figures.png —— 人物页全网格（17 篇，第 3 轮新增）
 - mobile-index-top.png / mobile-index-nav.png —— 移动端首页与菜单展开
 - mobile-timeline-map.png —— 移动端卷一地图区
 - mobile-south.png —— 移动端卷六正文
-- mobile-figures.png / mobile-kingdoms.png —— 移动端人物页、卷四楚节（第 3 轮新增）
+- mobile-figures.png / mobile-kingdoms.png —— 移动端人物页、卷四（kingdoms 第 6 轮重拍为北汉节）
 
 ## 四、过程中发现并修复的问题（摘）
 
@@ -110,3 +110,25 @@ mobile-figures.png、mobile-kingdoms.png。测毕 8104 端口释放，无残留�
 
 截图（重拍）：desktop-timeline-947.png、desktop-kingdoms.png、desktop-figures.png（移动两幅与第 4 轮字节一致，未产生差异）。
 测毕 8103 端口释放，无残留浏览器/服务进程。Lighthouse：本机缺 CLI，登记从缺（与第 4 轮同）。
+
+## 九、第 6 轮浏览器级回归（2027-01-01）
+
+方法：同第 3—5 轮（`scripts/browser-regression.cjs`，playwright-core + 缓存 chromium headless shell 1260）；
+自带 http.server 端口为 **8110**（`REG_PORT` 环境变量可覆盖；本轮避开 8102/8084 两处常驻服务，未触碰）。
+
+结果：**103 项断言全部通过，0 失败，0 控制台错误**（外部字体加载失败 0 条；用时约 1 分钟）。
+较第 5 轮 94 项新增 9 项在位断言（含 1 条对拼合引文的"清零"反向断言）：
+1. 北汉·继颙银冶（"继颙／柏谷／宝兴军／岁千斤"）——kingdoms.html；
+2. 北汉·太宗决策（"太原我必取之／薛居正／事同而势异"）——kingdoms.html；
+3. 北汉·石岭关蜡书（"郭进／蜡书／徇于城下"）——kingdoms.html；
+4. 北汉·箭与马槵（"此箭为我蓄也／马槵／李勋"）——kingdoms.html；
+5. 北汉·继元降与杨业（"纱帽／待罪台下／复姓杨氏"）——kingdoms.html；
+6. 北汉·得州县户口数（"三万五千二百二十／平晋县／榆次"）——kingdoms.html；
+7. 北汉·拼合引文清零（"其国又拜"不存）——kingdoms.html；
+8. 钱俶·谥册径正（"以忠孝保社稷"在位，"以孝理事中原"清零）——figures.html；
+9. 963 荆湖注（"凡得州十四／宋太祖纪作州十四"）——timeline.html。
+
+截图：kingdoms 目标按 r5 建议改拍北汉节（desktop/mobile-kingdoms.png 重拍）；
+desktop-timeline-947.png、desktop-figures.png、mobile-figures.png 同步重拍。
+测毕 8110 端口释放，无残留浏览器/服务进程（ps 复核）。
+Lighthouse：本机缺 CLI，登记从缺（与第 4—5 轮同）。
