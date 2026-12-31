@@ -4,7 +4,7 @@
 
    运行（均为本机既有资源，不写入仓库）：
      export LD_LIBRARY_PATH=/tmp/opencode/shot/libs/usr/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH
-     export NODE_PATH=/tmp/opencode/shot/node_modules
+     export NODE_PATH=/tmp/opencode/node_modules
      node scripts/browser-regression.cjs
    可选环境变量：PW_PORT（默认 8101）、PW_CORE、CHROME_PATH。
 
@@ -15,6 +15,8 @@
      · 第 3 轮重点：politics 票拟/批红流程·司礼监与内书堂·阁臣更替表·厂卫编制、
        emperors 十六帝「葬·」小字与十三陵对应、六时段筛选器、
        diplomacy 宝船尺度争议限定语、military 蓟镇《明史》引文；
+      · 第 4 轮重点：politics 晚明党争专节（东林书院/五党表/三案/乙丑丙寅诏狱/逆案顺案）、
+        economy 白银流入数据表（渠道数额与出处）、emperors 代宗卡谥号庙号校订；
      · 截图按项目惯例存 docs/screenshots/（ming-d-*.png / ming-m-*.png）。
    硬超时保险：任何异常都确保服务与浏览器退出，无残留进程。
    ========================================================================== */
@@ -46,10 +48,10 @@ const SHOT_DIR = path.join(ROOT, "docs", "screenshots");
 const CHROME = process.env.CHROME_PATH ||
   path.join(os.homedir(), ".cache/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell");
 
-/* 其余页面（遍历查错与溢出用） */
+/* 其余页面（遍历查错与溢出用；economy 第 4 轮起有专属断言块，移出遍历） */
 const SWEEP = [
   "pages/history.html", "pages/timeline.html", "pages/fall.html",
-  "pages/economy.html", "pages/culture.html", "pages/science.html",
+  "pages/culture.html", "pages/science.html",
   "pages/architecture.html", "pages/society.html", "pages/world.html"
 ];
 
@@ -132,12 +134,15 @@ async function waitForServer(timeoutMs) {
       const { ctx, page } = await newPage({ width: 1280, height: 900 });
       await page.goto(BASE + "/pages/politics.html", { waitUntil: "load" });
       ok("政治页 h1 渲染", (await page.locator("h1").first().textContent()).includes("政治体制"));
-      ok("新增小节标题 4 个（.prose h3）", (await page.locator(".prose h3").count()) === 4,
+      ok("小节标题 9 个（.prose h3：第3轮4个 + 第4轮党争5个）", (await page.locator(".prose h3").count()) === 9,
         "got " + (await page.locator(".prose h3").count()));
       const h3s = await page.locator(".prose h3").allTextContents();
-      ok("四标题齐：票拟批红/司礼监内书堂/阁臣更替/厂卫编制",
+      ok("四标题+党争五标题齐：票拟批红/司礼监内书堂/阁臣更替/厂卫编制/东林书院/五党/三案/诏狱/逆案顺案",
         h3s.some(t => t.includes("票拟与批红")) && h3s.some(t => t.includes("司礼监与内书堂")) &&
-        h3s.some(t => t.includes("阁臣的更替")) && h3s.some(t => t.includes("厂卫的编制")), h3s.join("|"));
+        h3s.some(t => t.includes("阁臣的更替")) && h3s.some(t => t.includes("厂卫的编制")) &&
+        h3s.some(t => t.includes("东林书院")) && h3s.some(t => t.includes("五党")) &&
+        h3s.some(t => t.includes("三案")) && h3s.some(t => t.includes("诏狱")) &&
+        h3s.some(t => t.includes("逆案、顺案")), h3s.join("|"));
       const txt = await bodyText(page);
       ok("含《明史·职官志序》「内阁之拟票，不得不决于内监之批红」", txt.includes("内阁之拟票，不得不决于内监之批红"));
       ok("含「三杨」与「政归内阁」", txt.includes("三杨") && txt.includes("政归内阁"));
@@ -149,7 +154,31 @@ async function waitForServer(timeoutMs) {
       ok("三厂系年：永乐十八年/成化十三年/正德三年",
         txt.includes("永乐十八年（1420）") && txt.includes("成化十三年（1477）") && txt.includes("正德三年（1508）"));
       ok("锦衣卫「刻印畀之」与刑法志「不丽於法」", txt.includes("刻印畀之") && txt.includes("不丽於法"));
-      ok("表格 2 张（官制概览 + 阁臣更替）", (await page.locator("table.ming").count()) === 2);
+      /* ---- 第 4 轮：晚明党争专节 ---- */
+      ok("东林党之名出处：《明史·孙丕扬传》「南北言官群击李三才」句", txt.includes("南北言官群击李三才、王元翰，连及里居顾宪成"));
+      ok("五党《明史》引文「务以攻东林排异己为事」", txt.includes("务以攻东林排异己为事"));
+      ok("东林书院：杨时讲学遗址 + 万历三十二年重建 + 顾宪成名联",
+        txt.includes("杨时") && txt.includes("万历三十二年（1604）") && txt.includes("风声雨声读书声声声入耳"));
+      ok("国本之争：太后「尔亦都人子！」", txt.includes("尔亦都人子"));
+      ok("梃击案：王之采「梃击之案自是起」", txt.includes("王之采") && txt.includes("梃击之案自是起"));
+      ok("三案与《三朝要典》：「东林党一时间元气大伤」", txt.includes("三朝要典") && txt.includes("东林党一时间元气大伤"));
+      ok("诏狱：六君子/后七君子/五人之墓/「东林杀我」",
+        txt.includes("东林六君子") && txt.includes("后七君子") && txt.includes("五人之墓") && txt.includes("东林杀我"));
+      ok("逆案：「此皆奸党颂疏，可案名悉入」+ 二百六十余人", txt.includes("此皆奸党颂疏，可案名悉入") && txt.includes("二百六十余人"));
+      ok("翻案：《明史》「国亡乃止」+ 阮大铖/马士英/「逆案无得滥雪」",
+        txt.includes("国亡乃止") && txt.includes("阮大铖") && txt.includes("马士英") && txt.includes("逆案无得滥雪"));
+      ok("顺案：「彼攻逆案，吾作顺案相对耳」+ 光时亨/龚鼎孳/周钟",
+        txt.includes("彼攻逆案，吾作顺案相对耳") && txt.includes("光时亨") && txt.includes("龚鼎孳") && txt.includes("周钟"));
+      ok("表格 3 张（阁臣更替 + 官制概览 + 五党）", (await page.locator("table.ming").count()) === 3);
+      const wudang = page.locator("table.ming").nth(2);
+      ok("五党表 5 行（浙齐楚宣昆）", (await wudang.locator("tbody tr").count()) === 5,
+        "got " + (await wudang.locator("tbody tr").count()));
+      const wTxt = await wudang.textContent();
+      ok("五党表含 沈一贯/亓诗教/官应震/汤宾尹/顾天峻",
+        ["沈一贯", "亓诗教", "官应震", "汤宾尹", "顾天峻"].every(k => wTxt.includes(k)));
+      await wudang.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(300);
+      await wudang.screenshot({ path: path.join(SHOT_DIR, "ming-d-politics-wudang.png") });
       const gechen = page.locator("table.ming").nth(0); /* 其一节的阁臣更替表（官制概览表在其后） */
       ok("阁臣更替表 7 行", (await gechen.locator("tbody tr").count()) === 7,
         "got " + (await gechen.locator("tbody tr").count()));
@@ -188,7 +217,12 @@ async function waitForServer(timeoutMs) {
         const c = cards.find(x => x.name.includes(name));
         ok(name + " → " + tomb, !!c && c.tomb.includes(tomb), c ? c.tomb : "卡片缺失");
       }
-      ok("汇总注含「天寿山唯葬十三帝」", (await bodyText(page)).includes("天寿山唯葬十三帝"));
+      /* 第 4 轮：代宗卡谥号庙号校订（成化复帝号 / 弘光上庙号，不再有「迟三百年」误述） */
+      const eTxt = await bodyText(page);
+      ok("代宗卡：成化复帝号谥「恭仁康定景皇帝」", eTxt.includes("恭仁康定景皇帝"));
+      ok("代宗卡：越百八十七年、弘光元年上庙号「代宗」", eTxt.includes("百八十七年") && eTxt.includes("弘光元年"));
+      ok("代宗卡：已删除未核的「迟三百年」「谥仅一」表述", !eTxt.includes("迟三百年") && !eTxt.includes("谥仅一"));
+      ok("汇总注含「天寿山唯葬十三帝」", eTxt.includes("天寿山唯葬十三帝"));
       const visCount = () => page.evaluate(() =>
         Array.from(document.querySelectorAll(".emperor-card")).filter(el => el.style.display !== "none").length);
       for (const [f, n, label] of [["founding", 2, "开基·洪武建文"], ["heyday", 3, "鼎盛·永宣"],
@@ -237,7 +271,35 @@ async function waitForServer(timeoutMs) {
       await ctx.close();
     }
 
-    /* ---- 其余 9 页遍历 ---- */
+    /* ---- 经济社会页：第 4 轮白银流入数据表 ---- */
+    console.log("pages/economy.html:");
+    {
+      const { ctx, page } = await newPage({ width: 1280, height: 900 });
+      await page.goto(BASE + "/pages/economy.html", { waitUntil: "load" });
+      ok("经济页表格恰 1 张（白银流入数据表）", (await page.locator("table.ming").count()) === 1);
+      const tbl = page.locator("table.ming").first();
+      ok("白银流入表 6 渠道（tbody 6 行）", (await tbl.locator("tbody tr").count()) === 6,
+        "got " + (await tbl.locator("tbody tr").count()));
+      const tTxt = await tbl.textContent();
+      ok("表含 马尼拉大帆船/日本白银/欧洲白银/月港/双屿 渠道",
+        ["马尼拉大帆船", "日本白银", "欧洲白银", "月港", "双屿"].every(k => tTxt.includes(k)));
+      ok("表含大帆船数额 500万/1200万比索", tTxt.includes("500万比索") && tTxt.includes("1200万比索"));
+      ok("表含日本银数额（李伯重 350—430万两 / 人行估算约8000万两）",
+        tTxt.includes("350—430万两") && tTxt.includes("约8000万两"));
+      const txt = await bodyText(page);
+      ok("注含太仓粟/冏寺金互证与《明史·纪事本末》出处、冏寺即太仆寺",
+        txt.includes("太仓粟可支十年") && txt.includes("明史·纪事本末") && txt.includes("冏寺即太仆寺"));
+      ok("注含 history/fall 互链", (await page.locator('a[href="history.html"]').count()) >= 1 &&
+        (await page.locator('a[href="fall.html"]').count()) >= 1);
+      ok("桌面经济页无横向溢出", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
+      await shot(page, "ming-d-economy.png");
+      await tbl.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(300);
+      await tbl.screenshot({ path: path.join(SHOT_DIR, "ming-d-economy-table.png") });
+      await ctx.close();
+    }
+
+    /* ---- 其余 8 页遍历 ---- */
     for (const u of SWEEP) {
       const { ctx, page } = await newPage({ width: 1280, height: 900 });
       await page.goto(BASE + "/" + u, { waitUntil: "load" });
@@ -264,7 +326,7 @@ async function waitForServer(timeoutMs) {
       await page.waitForTimeout(200);
 
       await page.goto(BASE + "/pages/politics.html", { waitUntil: "load" });
-      ok("移动端政治页 4 小节标题渲染", (await page.locator(".prose h3").count()) === 4);
+      ok("移动端政治页 9 小节标题渲染", (await page.locator(".prose h3").count()) === 9);
       ok("移动端政治页无横向溢出（长文段+表格）", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
       await shot(page, "ming-m-politics.png");
 
@@ -281,6 +343,10 @@ async function waitForServer(timeoutMs) {
       await page.goto(BASE + "/pages/diplomacy.html", { waitUntil: "load" });
       ok("移动端外交页无横向溢出", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
       await shot(page, "ming-m-diplomacy.png");
+
+      await page.goto(BASE + "/pages/economy.html", { waitUntil: "load" });
+      ok("移动端经济页无横向溢出（白银表在 .table-wrap 内滚动）", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
+      await shot(page, "ming-m-economy.png");
 
       await page.goto(BASE + "/pages/military.html", { waitUntil: "load" });
       ok("移动端军事页无横向溢出", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
