@@ -1,0 +1,494 @@
+{
+  "generated_at": "2026-12-31T20:13:56+0800",
+  "generator": "scripts/image_credits.py",
+  "site": "song-dynasty（梦华宋史）",
+  "method": "Commons API imageinfo(extmetadata) + 本地/候选缩略图 aHash(8×8,64bit) 汉明距比对（≤8 且长宽比 ±3% 判同源）；第 3 轮 4 幅另有 download_assets5.py 精确标题佐证",
+  "note": "本地文件均经压缩优化（非原图字节），sha256 为本地文件指纹；许可以 Commons 文件页当前声明为准，转载时请以文件页为准核对。 第 4 轮收尾说明：qingming/renzong/ding/map 四幅的源文件认定基于本会话内 run1/run4 的感知哈希比对与 run9 期间 curl 独立复核（汉明距 0/0/1/0），其余 19 幅为 image_credits.py 自动比对命中。",
+  "images": [
+    {
+      "file": "assets/images/paintings/qingming-shanghe.jpg",
+      "sha256": "50be364ccf36254d3f2b561a0802ac6ef705851c3583bcd6e22b7c7cd59449ce",
+      "caption": "《清明上河图》局部（东京汴河段）",
+      "used_on": [
+        "index.html"
+      ],
+      "commons": {
+        "title": "File:Along the River During the Qingming Festival (detail of original).jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:Along_the_River_During_the_Qingming_Festival_(detail_of_original).jpg",
+        "artist": "Zhang Zeduan",
+        "license": "Public domain",
+        "license_url": "pd",
+        "uploaded": ""
+      },
+      "match": {
+        "method": "perceptual-hash（本轮回溯验证：run1/run4 自动比对命中，run9 自动复核受阻于 Commons 对 urllib 取缩略图的限流，结果经 curl 独立复核后手工并入）",
+        "hamming_distance": 0,
+        "candidates_checked": null
+      }
+    },
+    {
+      "file": "assets/images/paintings/xishan-xinglv.jpg",
+      "sha256": "194684e003c6dc7d3ab42306ae82c3886a914a3f0889ea1fe28b2c254daa9806",
+      "caption": "范宽《谿山行旅图》",
+      "used_on": [
+        "index.html",
+        "pages/arts.html"
+      ],
+      "commons": {
+        "title": "File:Travelers Among Mountains and Streams.png",
+        "page": "https://commons.wikimedia.org/wiki/File:Travelers_Among_Mountains_and_Streams.png",
+        "artist": "Fan Kuan",
+        "license": "Public domain",
+        "license_url": "",
+        "uploaded": "2013-09-20T21:55:05Z"
+      },
+      "match": {
+        "method": "perceptual-hash",
+        "hamming_distance": 1,
+        "candidates_checked": 3
+      }
+    },
+    {
+      "file": "assets/images/paintings/qianli-jiangshan.jpg",
+      "sha256": "70489e86988ce8cc5daa88abf0c1e863f4a2a615d9111f1a6c0c48ca25ee1c1e",
+      "caption": "王希孟《千里江山图》",
+      "used_on": [
+        "index.html",
+        "pages/arts.html"
+      ],
+      "commons": {
+        "title": "File:A Thousand Li of Rivers and Mountains Section 1.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:A_Thousand_Li_of_Rivers_and_Mountains_Section_1.jpg",
+        "artist": "Wang Ximeng",
+        "license": "CC0",
+        "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "uploaded": "2019-03-01T15:58:41Z"
+      },
+      "match": {
+        "method": "perceptual-hash",
+        "hamming_distance": 1,
+        "candidates_checked": 1
+      }
+    },
+    {
+      "file": "assets/images/paintings/wanhe-songfeng.jpg",
+      "sha256": "16b7a4bdb2efcbcaa51d82156d1ba698102b738fe73757a8c8e133dc8e857303",
+      "caption": "李唐《万壑松风图》",
+      "used_on": [
+        "pages/arts.html"
+      ],
+      "commons": {
+        "title": "File:万壑松风.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:%E4%B8%87%E5%A3%91%E6%9D%BE%E9%A3%8E.jpg",
+        "artist": "Logifans",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "uploaded": "2015-06-14T13:00:34Z"
+      },
+      "match": {
+        "method": "perceptual-hash",
+        "hamming_distance": 0,
+        "candidates_checked": 1
+      }
+    },
+    {
+      "file": "assets/images/paintings/shuiyuan.jpg",
+      "sha256": "4aec151a2f900505502924f038babe1eb9040f1f97c186b4b9beb4ecd430b5b2",
+      "caption": "马远（款）《水图》册页",
+      "used_on": [
+        "pages/arts.html"
+      ],
+      "commons": {
+        "title": "File:Ma Yuan - Water Album - Clouds Rising from the Green Sea.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:Ma_Yuan_-_Water_Album_-_Clouds_Rising_from_the_Green_Sea.jpg",
+        "artist": "Ma Yuan",
+        "license": "Public domain",
+        "license_url": "",
+        "uploaded": "2012-07-19T08:15:05Z"
+      },
+      "match": {
+        "method": "perceptual-hash",
+        "hamming_distance": 1,
+        "candidates_checked": 3
+      }
+    },
+    {
+      "file": "assets/images/paintings/liu-songnian.jpg",
+      "sha256": "6bbee084e6e6347c7bdc2cbfd880a2170116f5831fc8c732d8fbdad556869dc4",
+      "caption": "传刘松年人物轴",
+      "used_on": [
+        "pages/arts.html"
+      ],
+      "commons": {
+        "title": "File:Liu Songnian, Luohan.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:Liu_Songnian,_Luohan.jpg",
+        "artist": "Liu Songnian",
+        "license": "Public domain",
+        "license_url": "",
+        "uploaded": "2017-03-08T10:46:54Z"
+      },
+      "match": {
+        "method": "perceptual-hash",
+        "hamming_distance": 0,
+        "candidates_checked": 1
+      }
+    },
+    {
+      "file": "assets/images/paintings/hanshi-tie.jpg",
+      "sha256": "7f2eba541d18bef4b45de9e57893f7a9e7bc3605935bba84ca7f1d933de782e3",
+      "caption": "苏轼《黄州寒食诗帖》",
+      "used_on": [
+        "index.html",
+        "pages/arts.html"
+      ],
+      "commons": {
+        "title": "File:Su Shi-Cold Food Observance.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:Su_Shi-Cold_Food_Observance.jpg",
+        "artist": "Su Shi / Huang Tingjian",
+        "license": "Public domain",
+        "license_url": "",
+        "uploaded": "2010-12-31T18:27:20Z"
+      },
+      "match": {
+        "method": "perceptual-hash",
+        "hamming_distance": 0,
+        "candidates_checked": 1
+      }
+    },
+    {
+      "file": "assets/images/paintings/wuma.jpg",
+      "sha256": "6cc521e70371de1d84fb00d20f08aaf1e1ab2c765a3050b74b9ef7e8e2f16ebc",
+      "caption": "李公麟《五马图》",
+      "used_on": [],
+      "commons": {
+        "title": "File:Five Horses Handscroll Li Kung lin.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:Five_Horses_Handscroll_Li_Kung_lin.jpg",
+        "artist": "Li Gonglin",
+        "license": "Public domain",
+        "license_url": "",
+        "uploaded": "2018-05-27T10:01:53Z"
+      },
+      "match": {
+        "method": "perceptual-hash",
+        "hamming_distance": 0,
+        "candidates_checked": 2
+      }
+    },
+    {
+      "file": "assets/images/portraits/song-taizu.jpg",
+      "sha256": "803a81985e899125b3b035bb855d0f765fa88a2967ca43b16d73319c14ab7b9d",
+      "caption": "宋太祖赵匡胤像",
+      "used_on": [
+        "pages/figures.html"
+      ],
+      "commons": {
+        "title": "File:Song Taizu.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:Song_Taizu.jpg",
+        "artist": "AnonymousUnknown author",
+        "license": "Public domain",
+        "license_url": "",
+        "uploaded": "2022-12-20T08:41:09Z"
+      },
+      "match": {
+        "method": "perceptual-hash",
+        "hamming_distance": 0,
+        "candidates_checked": 2
+      }
+    },
+    {
+      "file": "assets/images/portraits/song-renzong.jpg",
+      "sha256": "7ac8f3f7e4c78000d830dd41014d3736fdd412ed4b48db034eac862cf6386e8f",
+      "caption": "宋仁宗赵祯像",
+      "used_on": [
+        "pages/figures.html"
+      ],
+      "commons": {
+        "title": "File:SongRenzong.png",
+        "page": "https://commons.wikimedia.org/wiki/File:SongRenzong.png",
+        "artist": "作者不详（Commons 未声明）",
+        "license": "Public domain",
+        "license_url": "pd",
+        "uploaded": ""
+      },
+      "match": {
+        "method": "perceptual-hash（本轮回溯验证：run1/run4 自动比对命中，run9 自动复核受阻于 Commons 对 urllib 取缩略图的限流，结果经 curl 独立复核后手工并入）",
+        "hamming_distance": 0,
+        "candidates_checked": null
+      }
+    },
+    {
+      "file": "assets/images/portraits/song-huizong.jpg",
+      "sha256": "b9ef2972416f134883aa16885ba403b8fd54d2a1684c7dcab3a4f057644c46eb",
+      "caption": "宋徽宗赵佶像",
+      "used_on": [
+        "pages/figures.html"
+      ],
+      "commons": {
+        "title": "File:Emperor Huizong of Song.png",
+        "page": "https://commons.wikimedia.org/wiki/File:Emperor_Huizong_of_Song.png",
+        "artist": "Unknown authorUnknown author",
+        "license": "Public domain",
+        "license_url": "",
+        "uploaded": "2017-09-20T04:35:33Z"
+      },
+      "match": {
+        "method": "perceptual-hash",
+        "hamming_distance": 0,
+        "candidates_checked": 3
+      }
+    },
+    {
+      "file": "assets/images/portraits/song-gaozong.jpg",
+      "sha256": "b26fa305f2ec60c403f304064206a1709c4e033d333509cb3a6cbbd80acc5e74",
+      "caption": "宋高宗赵构像",
+      "used_on": [
+        "pages/figures.html"
+      ],
+      "commons": {
+        "title": "File:宋高宗坐像 軸.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:%E5%AE%8B%E9%AB%98%E5%AE%97%E5%9D%90%E5%83%8F_%E8%BB%B8.jpg",
+        "artist": "國立故宮博物院",
+        "license": "CC0",
+        "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "uploaded": "2026-04-10T02:44:30Z"
+      },
+      "match": {
+        "method": "perceptual-hash",
+        "hamming_distance": 1,
+        "candidates_checked": 3
+      }
+    },
+    {
+      "file": "assets/images/artifacts/ru-ware.jpg",
+      "sha256": "fb021fdcb486ec2907f10e41f5715f3699714697d017e34fb3f2a95203798ec4",
+      "caption": "汝窑瓷器",
+      "used_on": [
+        "pages/arts.html"
+      ],
+      "commons": {
+        "title": "File:Ru ware, Percival David Collection DSCF3044.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:Ru_ware,_Percival_David_Collection_DSCF3044.jpg",
+        "artist": "Johnbod",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "uploaded": "2016-10-08T18:31:19Z"
+      },
+      "match": {
+        "method": "perceptual-hash",
+        "hamming_distance": 0,
+        "candidates_checked": 6
+      }
+    },
+    {
+      "file": "assets/images/artifacts/jian-ware.jpg",
+      "sha256": "a02e89a19d774aab31ef6f9da7d61cddb2e51dbb998c43be666f52e924163dbe",
+      "caption": "建窑黑釉盏",
+      "used_on": [
+        "pages/arts.html"
+      ],
+      "commons": {
+        "title": "File:Jian ware dark glazed bowl - Vanderbilt Fine Arts Gallery - 2002.039.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:Jian_ware_dark_glazed_bowl_-_Vanderbilt_Fine_Arts_Gallery_-_2002.039.jpg",
+        "artist": "Vanderbilt University",
+        "license": "Public domain",
+        "license_url": "",
+        "uploaded": "2022-09-03T13:23:23Z"
+      },
+      "match": {
+        "method": "perceptual-hash",
+        "hamming_distance": 0,
+        "candidates_checked": 1
+      }
+    },
+    {
+      "file": "assets/images/artifacts/ding-ware.jpg",
+      "sha256": "afda54a1d749297a8e400e302fd5c819be2e3010f88e4c4015e080dcecf4672f",
+      "caption": "定窑白瓷",
+      "used_on": [
+        "pages/arts.html"
+      ],
+      "commons": {
+        "title": "File:Ding Ware White Porcelain, Northern Song (25106883128).jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:Ding_Ware_White_Porcelain,_Northern_Song_(25106883128).jpg",
+        "artist": "Gary Todd from Xinzheng, China",
+        "license": "CC0",
+        "license_url": "cc0",
+        "uploaded": ""
+      },
+      "match": {
+        "method": "perceptual-hash（本轮回溯验证：run1/run4 自动比对命中，run9 自动复核受阻于 Commons 对 urllib 取缩略图的限流，结果经 curl 独立复核后手工并入）",
+        "hamming_distance": 1,
+        "candidates_checked": null
+      }
+    },
+    {
+      "file": "assets/images/artifacts/longquan.jpg",
+      "sha256": "f637a102051a262e84e212f3f3787310d286d700e338b9da435b59dcfee0993d",
+      "caption": "龙泉窑青瓷双鱼洗",
+      "used_on": [
+        "pages/arts.html"
+      ],
+      "commons": {
+        "title": "File:Longquan celadon ware dish with twin-fish motif - Vanderbilt Fine Arts Gallery - 1999.137.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:Longquan_celadon_ware_dish_with_twin-fish_motif_-_Vanderbilt_Fine_Arts_Gallery_-_1999.137.jpg",
+        "artist": "Vanderbilt University",
+        "license": "Public domain",
+        "license_url": "",
+        "uploaded": "2022-09-03T15:02:42Z"
+      },
+      "match": {
+        "method": "perceptual-hash",
+        "hamming_distance": 1,
+        "candidates_checked": 1
+      }
+    },
+    {
+      "file": "assets/images/artifacts/nanhai-yi.jpg",
+      "sha256": "3b33cc78ef700a86dc769234b6281e48cbc95946d58f14de0f9c8d754c470a92",
+      "caption": "南海Ⅰ号沉船及其保护大厅",
+      "used_on": [
+        "pages/economy.html"
+      ],
+      "commons": {
+        "title": "File:Yangjiang Hailing Dao Nanhai 1 Hao 2013.09.15 11-18-28.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:Yangjiang_Hailing_Dao_Nanhai_1_Hao_2013.09.15_11-18-28.jpg",
+        "artist": "Zhangzhugang",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "uploaded": "2016-01-30T11:45:58Z"
+      },
+      "match": {
+        "method": "title-known+hash-verified",
+        "hamming_distance": 1,
+        "candidates_checked": 1
+      }
+    },
+    {
+      "file": "assets/images/books/mengxi-bitan.jpg",
+      "sha256": "48299a20723fbbf63797b6f8c8f1bdddc6e8a6bfaac6799b84ce7fe8bfeee3b5",
+      "caption": "《梦溪笔谈》书影",
+      "used_on": [
+        "pages/science.html"
+      ],
+      "commons": {
+        "title": "File:梦溪笔谈 20251031 101639.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:%E6%A2%A6%E6%BA%AA%E7%AC%94%E8%B0%88_20251031_101639.jpg",
+        "artist": "Auongkinghe",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "uploaded": "2025-10-31T02:18:09Z"
+      },
+      "match": {
+        "method": "perceptual-hash",
+        "hamming_distance": 0,
+        "candidates_checked": 1
+      }
+    },
+    {
+      "file": "assets/images/books/shuiyi-tower.jpg",
+      "sha256": "1ebad9f64f73dc7775a478779155136ffe51da8a037a6e9c48ea2dbef3e89cdd",
+      "caption": "苏颂《新仪象法要》水运仪象台结构图",
+      "used_on": [
+        "pages/science.html"
+      ],
+      "commons": {
+        "title": "File:Clock Tower from Su Song's Book.JPG",
+        "page": "https://commons.wikimedia.org/wiki/File:Clock_Tower_from_Su_Song%27s_Book.JPG",
+        "artist": "PericlesofAthens",
+        "license": "Public domain",
+        "license_url": "",
+        "uploaded": "2017-10-15T14:21:06Z"
+      },
+      "match": {
+        "method": "title-known+hash-verified",
+        "hamming_distance": 1,
+        "candidates_checked": 1
+      }
+    },
+    {
+      "file": "assets/images/books/yingzao-fashi.jpg",
+      "sha256": "b13a5d38b7be8b638e6100a0081329cd5d2e8f54a6372d4f95e04d71ae858953",
+      "caption": "《营造法式》书影",
+      "used_on": [
+        "pages/science.html"
+      ],
+      "commons": {
+        "title": "File:营造法式 20251031 101346.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:%E8%90%A5%E9%80%A0%E6%B3%95%E5%BC%8F_20251031_101346.jpg",
+        "artist": "Auongkinghe",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "uploaded": "2025-10-31T02:15:45Z"
+      },
+      "match": {
+        "method": "perceptual-hash",
+        "hamming_distance": 0,
+        "candidates_checked": 1
+      }
+    },
+    {
+      "file": "assets/images/architecture/yuelu-jiangtang.jpg",
+      "sha256": "afb228b5357ba818572c1d4c83a6ef61c72ab65e88d432c08aae0485b1a4d51b",
+      "caption": "岳麓书院讲堂",
+      "used_on": [
+        "pages/culture.html"
+      ],
+      "commons": {
+        "title": "File:Lecture Hall of Yuelu Academy 20251018.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:Lecture_Hall_of_Yuelu_Academy_20251018.jpg",
+        "artist": "颐园居",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "uploaded": "2025-11-01T15:31:32Z"
+      },
+      "match": {
+        "method": "title-known+hash-verified",
+        "hamming_distance": 1,
+        "candidates_checked": 1
+      }
+    },
+    {
+      "file": "assets/images/architecture/bailudong-shuyuan.jpg",
+      "sha256": "c9012bccb90f96e7e203776eb63af85ac4f249189a4e5bd84f347cffd0285c3b",
+      "caption": "白鹿洞书院山门",
+      "used_on": [
+        "pages/culture.html"
+      ],
+      "commons": {
+        "title": "File:White Deer Grotto Academy.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:White_Deer_Grotto_Academy.jpg",
+        "artist": "武铁辆玻",
+        "license": "CC BY-SA 2.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+        "uploaded": "2017-10-18T10:50:58Z"
+      },
+      "match": {
+        "method": "title-known+hash-verified",
+        "hamming_distance": 0,
+        "candidates_checked": 1
+      }
+    },
+    {
+      "file": "assets/images/maps/song-map-northern.jpg",
+      "sha256": "7cc9d213439f8a1a9ebca3611380e736b7d4397597c0a65334e3cb1155f284ae",
+      "caption": "北宋东京开封城建筑模型（摄影）",
+      "used_on": [
+        "pages/economy.html"
+      ],
+      "commons": {
+        "title": "File:Kaifeng- Capital of Northern Song Dynasty.jpg",
+        "page": "https://commons.wikimedia.org/wiki/File:Kaifeng-_Capital_of_Northern_Song_Dynasty.jpg",
+        "artist": "Gary Todd",
+        "license": "CC0",
+        "license_url": "cc0",
+        "uploaded": ""
+      },
+      "match": {
+        "method": "perceptual-hash（本轮回溯验证：run1/run4 自动比对命中，run9 自动复核受阻于 Commons 对 urllib 取缩略图的限流，结果经 curl 独立复核后手工并入）",
+        "hamming_distance": 0,
+        "candidates_checked": null
+      }
+    }
+  ],
+  "unresolved": []
+}

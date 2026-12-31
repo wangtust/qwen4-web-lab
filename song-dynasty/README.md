@@ -35,7 +35,7 @@ song-dynasty/
 ├── assets/
 │   ├── css/style.css       # 全站样式（宣纸底/松烟墨/朱砂印设计系统）
 │   ├── js/main.js          # 交互（导航、进度条、目录高亮、年表筛选、滚动浮现）
-│   └── images/             # 素材（23 幅，均来自维基共享资源·公有领域或自由授权，登记见 sources 凡例）
+│   └── images/             # 素材（23 幅，来自维基共享资源·公有领域或自由授权；机器可读登记见 data/image-credits.json）
 │       ├── paintings/      # 清明上河图、谿山行旅图、千里江山图、寒食帖、万壑松风 等 8 幅
 │       ├── portraits/      # 宋太祖/仁宗/徽宗/高宗 御容 4 幅
 │       ├── artifacts/      # 汝窑、建盏、定窑、龙泉青瓷 4 件 + 南海Ⅰ号 1 幅
@@ -48,9 +48,10 @@ song-dynasty/
 │   ├── download_assets3.py
 │   ├── download_assets4.py
 │   ├── download_assets5.py # 第 3 轮：书院/仪器/沉船四类新图
-│   └── browser-regression.cjs # 第 3 轮：浏览器级回归（双视口 103 断言）
+│   ├── image_credits.py    # 第 4 轮：Commons API＋感知哈希比对，生成机器可读图像登记
+│   └── browser-regression.cjs # 第 3 轮：浏览器级回归（双视口）；第 4 轮增登记与溯源断言
 ├── docs/screenshots/       # 浏览器回归截图（desktop-/mobile- 前缀）
-└── data/                   # 预留：结构化数据
+└── data/                   # 结构化数据：image-credits.json（23 幅图像机器可读登记，第 4 轮）
 ```
 
 ## 设计说明
@@ -71,8 +72,11 @@ song-dynasty/
 
 ## 素材与版权
 
-- 图片全部来自 [Wikimedia Commons](https://commons.wikimedia.org/)（公有领域），
-  经压缩优化；下载脚本见 `scripts/`，可复现。
+- 图片全部来自 [Wikimedia Commons](https://commons.wikimedia.org/)，经压缩优化；
+  许可含公有领域与 CC BY-SA 等（**并非全部公有领域**），逐幅作者、许可与文件页见
+  机器可读登记 [`data/image-credits.json`](data/image-credits.json)（23 幅：文件→作者→许可→文件页，
+  附本地 sha256），由 `scripts/image_credits.py` 经 Commons API 与感知哈希比对生成，可复跑核验。
+- 人类可读的配图登记与数据溯源表见 [史料文献篇](pages/sources.html) 凡例与〈数据溯源〉节。
 - 在线字体来自 Google Fonts（Noto Serif SC / Ma Shan Zheng），离线时自动回退。
 - 本站仅供学习研究，非商业用途。
 

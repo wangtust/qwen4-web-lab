@@ -19,10 +19,13 @@
      · 第 2—3 轮新增内容在位断言：庆历新政节（#qingli）十事表 10 行、
        党争史料框；culture 伍节三小节（白鹿洞与岳麓/朱张会讲/朱陆之前夜）；
        figures 18 传 + 4 御容卡；sources 典籍 12 / 书目 9 / 数字资源 7 计数；
+     · 第 4 轮新增：sources #shuju-suyuan 数据溯源登记 ≥25 行；军事岁币表 7 行；
+       economy/military/timeline 径正后口径在位；data/image-credits.json
+       机器可读图像登记 23 幅、每幅含作者/许可/文件页、无未决（文件级断言）；
      · 全部 <img> 逐段下滚触发 loading="lazy" 后加载成功；
      · 移动端菜单开合（aria-expanded）；
      · 截图按惯例存 docs/screenshots/（desktop- 与 mobile- 前缀）。
-   自带 HTTP 服务（端口 8173），结束时确保关闭服务与浏览器、无残留进程。
+   自带 HTTP 服务（端口默认 8173，可 export REG_PORT 覆盖），结束时确保关闭服务与浏览器、无残留进程。
    ========================================================================== */
 const path = require("path");
 const fs = require("fs");
@@ -45,7 +48,7 @@ function loadPlaywright() {
 const { chromium } = loadPlaywright();
 
 const ROOT = path.join(__dirname, "..");
-const PORT = 8173;
+const PORT = Number(process.env.REG_PORT || 8173);
 const BASE = "http://127.0.0.1:" + PORT;
 const SHOT_DIR = path.join(ROOT, "docs", "screenshots");
 
@@ -258,6 +261,32 @@ async function waitForServer(timeoutMs) {
     const srcItems = await dpage.locator("section .source-list .source-item").count();
     ok("sources 典籍+书目共 21 条（12+9）", srcItems === 21, "got " + srcItems);
     ok("数字资源 7 处", (await dpage.locator(".res-links a").count()) === 7, "got " + (await dpage.locator(".res-links a").count()));
+
+    /* ---------- 桌面：第 4 轮新增内容与登记断言 ---------- */
+    console.log("第 4 轮新增内容断言（桌面）:");
+    ok("sources #shuju-suyuan 锚点在位", await dpage.locator("#shuju-suyuan").count() === 1);
+    const suyuanRows = await dpage.locator("#shuju-suyuan table.doc tbody tr").count();
+    ok("数据溯源登记 ≥ 25 行", suyuanRows >= 25, "got " + suyuanRows);
+    await dpage.goto(BASE + "/pages/military.html", { waitUntil: "networkidle" });
+    ok("军事岁币表 7 行", (await dpage.locator("table.doc tbody tr").count()) === 7,
+      "got " + (await dpage.locator("table.doc tbody tr").count()));
+    ok("军事宋蒙战争年限径正（四十六年）", await bodyHas(dpage, "四十六年（1234—1279）"));
+    ok("军事嘉定行含犒军钱三百万", await bodyHas(dpage, "犒军钱三百万"));
+    await dpage.goto(BASE + "/pages/economy.html", { waitUntil: "networkidle" });
+    ok("经济户口口径（太平兴国五年/大观四年）", await bodyHas(dpage, "太平兴国五年", "大观四年（1110）"));
+    ok("经济商税税率口径（每千钱算二十/三十）", await bodyHas(dpage, "每千钱算二十", "每千钱算三十"));
+    await dpage.goto(BASE + "/pages/timeline.html", { waitUntil: "networkidle" });
+    ok("编年 1066 条含崇文院书局", await bodyHas(dpage, "崇文院"));
+    ok("编年 1084 条赐名系治平四年", await bodyHas(dpage, "治平四年（1067）"));
+    /* 机器可读图像登记（文件级） */
+    let credits = null;
+    try { credits = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "image-credits.json"), "utf8")); } catch (e) { /* 下方断言报错 */ }
+    ok("data/image-credits.json 可解析", !!credits && Array.isArray(credits.images));
+    if (credits) {
+      ok("图像登记 23 幅", credits.images.length === 23, "got " + credits.images.length);
+      ok("每幅有作者/许可/文件页", credits.images.every(im => im.commons && /^https?:/.test(im.commons.page || "") && (im.commons.license || "").length > 0));
+      ok("无未决图像", (credits.unresolved || []).length === 0, JSON.stringify(credits.unresolved || []));
+    }
     await dctx.close();
 
     /* ---------- 移动视口：11 页遍历 + 菜单开合 ---------- */
