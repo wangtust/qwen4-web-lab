@@ -14,24 +14,27 @@
      · 断言无横向溢出（scrollWidth ≤ clientWidth，容差 1px）；
      · 全站内部链接与图片 src 逐一 HEAD 校验 200（零坏链）；
      · 首页：时代盘 17 刻度、8 跳转筹码、筹码/滑块联动读数与局势卡、十一门卡片、
-       三条线索卡、实物图加载；
+       四条线索卡（第 4 轮增「人物之线」回链名臣）、实物图加载；
      · 编年页：全部条目（期望计数由页面静态 HTML 独立解析，双保险；第 3 轮起 58 条）、
        10 个筛选钮逐一比对期望计数、unc 存疑标记 10 处均有 title、前353/前341 两条存疑在位、
-       前543 子产为政条目在位（第 3 轮新增）；
+       前543 子产为政条目在位（第 3 轮新增）；关键词过滤 4 词＋复合过滤＋空态、
+       年代跳转（前300/Enter 前653、筛选自动清除、高亮 2 秒自移除）——第 4 轮新增；
      · 五霸页：霸权战争比较表（#wars）4 役 4 行、两口径关键数字在位（五万二千五百／
        带甲八万／覆十万之军／乘广三十乘）；
      · 名臣页（第 2 轮新卷）：aria-current、目录 5 项、小传 6 传、总表 6 行、
        存疑小注 6 条（第 3 轮增子产卒年考）、翻页（前→统一、后→史料）、
        回链 hegemons.html#wars 锚点可解析、子产执政之年（前543）一手依据在位；
      · 礼与财页：6 图（编钟、尊盘＋刀布圜金四图，含郢爰）懒加载滚动后全部加载完成；
-     · 七雄页：7 卡片、地图选项卡 3 断面切换、灭国年表 13 行、回链名臣列传在位；
+     · 七雄页：7 卡片、地图选项卡 3 断面切换＋各断面「边界变化要点」文字层（第 4 轮新增）、
+       灭国年表 13 行、回链名臣列传在位；
+     · 长平页：示意地图 changping-map 第 4 轮 png→jpg 后在位且加载完成；
      · 变法页：回链名臣列传（管仲/子产先声）在位、8 节结构；
      · 移动端：抽屉导航开合、宽表 .tbl-wrap 内部横滚（overflow-x 可滚 + scrollLeft
        实际可动）、编年筛选可用；
      · 两视口均启用 reducedMotion: reduce（与全站 prefers-reduced-motion 约定一致，
        截图不受浮现动画干扰）。
-   截图按实验室惯例存 docs/screenshots/（编号 20 起，第 3 轮），登记表见 TESTS.md 第三节。
-   自带 HTTP 服务（端口 8131），结束时确保关闭服务与浏览器、无残留进程。
+   截图按实验室惯例存 docs/screenshots/（编号 20—28 第 3 轮、29—33 第 4 轮），登记表见 TESTS.md。
+   自带 HTTP 服务（端口 8104，第 4 轮起；8082/8084 被他用勿占），结束时确保关闭服务与浏览器、无残留进程。
    ========================================================================== */
 const path = require("path");
 const fs = require("fs");
@@ -55,7 +58,7 @@ function loadPlaywright() {
 const { chromium } = loadPlaywright();
 
 const ROOT = path.join(__dirname, "..");
-const PORT = 8131;
+const PORT = 8104;
 const BASE = "http://127.0.0.1:" + PORT;
 const SHOT_DIR = path.join(ROOT, "docs", "screenshots");
 
@@ -69,8 +72,8 @@ const PAGES = [
 
 /* ---------- 编年页期望计数：由静态 HTML 独立解析（与浏览器侧交叉验证） ---------- */
 const TL_HTML = fs.readFileSync(path.join(ROOT, "pages", "timeline.html"), "utf8");
-const TL_ITEMS = Array.from(TL_HTML.matchAll(/<li data-year="(\d+)" data-cat="([^"]+)"/g))
-  .map(m => ({ y: +m[1], c: m[2] }));
+const TL_ITEMS = Array.from(TL_HTML.matchAll(/<li data-year="(\d+)" data-cat="([^"]+)"[^>]*>([\s\S]*?)<\/li>/g))
+  .map(m => ({ y: +m[1], c: m[2], text: m[3].replace(/<[^>]+>/g, "") }));
 const TL_UNC_IN_ITEMS = (TL_HTML.match(/<li[\s\S]*?<\/li>/g) || [])
   .reduce((n, li) => n + (li.match(/<span class="unc" title="[^"]+"/g) || []).length, 0);
 const EXPECT = {
@@ -82,6 +85,12 @@ const EXPECT = {
 ["战", "变法", "外交", "思想", "经济", "其他"].forEach(c => {
   EXPECT[c] = TL_ITEMS.filter(i => i.c === c).length;
 });
+/* 第 4 轮：关键词过滤期望计数（剥离标签后匹配，与浏览器 textContent 语义一致） */
+const TL_KW = ["商鞅", "孔子", "长平", "变法"];
+const TL_KW_EXPECT = {};
+TL_KW.forEach(k => { TL_KW_EXPECT[k] = TL_ITEMS.filter(i => i.text.includes(k)).length; });
+/* 第 4 轮：年代跳转目标（前300 → data-year 最接近之条目） */
+const TL_JUMP_300 = TL_ITEMS.reduce((b, i) => Math.abs(i.y - 300) < Math.abs(b.y - 300) ? i : b, TL_ITEMS[0]);
 
 let pass = 0, fail = 0;
 function ok(name, cond, extra) {
@@ -159,7 +168,9 @@ async function waitForServer(timeoutMs) {
       const links = await page.evaluate(() =>
         Array.from(document.querySelectorAll("a[href], img[src], link[rel='stylesheet'][href], script[src]"))
           .map(el => el.getAttribute("href") || el.getAttribute("src"))
-          .filter(h => h && !h.startsWith("#") && !h.startsWith("data:") && !/^https?:/.test(h)));
+          .filter(h => h && !h.startsWith("#") && !h.startsWith("data:") && !/^https?:/.test(h))
+          .map(h => h.split("#")[0])   /* 第 4 轮：去页内锚点，同一目标不重复计数 */
+          .filter(Boolean));
       const dir = path.posix.dirname(u === "index.html" ? "" : u);
       links.forEach(h => assets.add(path.posix.normalize(path.posix.join("/", dir, h))));
     }
@@ -202,7 +213,13 @@ async function waitForServer(timeoutMs) {
     ok("滑块 aria-valuetext 同步",
       (await dpage.locator("#dial input").getAttribute("aria-valuetext")) === "公元前221年");
     ok("十一门卡片 11 张", (await dpage.locator('section[aria-labelledby="gate-h"] .card').count()) === 11);
-    ok("三条线索卡 3 张", (await dpage.locator('section[aria-labelledby="thread-h"] .card').count()) === 3);
+    ok("四条线索卡 4 张（第 4 轮增「人物之线」）",
+      (await dpage.locator('section[aria-labelledby="thread-h"] .card').count()) === 4);
+    ok("人物之线卡回链名臣列传（第 4 轮新增）",
+      (await dpage.locator('section[aria-labelledby="thread-h"] a[href="pages/ministers.html#why"]').count()) === 1);
+    await dpage.locator('section[aria-labelledby="thread-h"]').scrollIntoViewIfNeeded();
+    await dpage.waitForTimeout(250);
+    await dpage.screenshot({ path: path.join(SHOT_DIR, "29-index-threads-desktop.png") });
     const idxImgs = await dpage.locator("main img").count();
     for (let i = 0; i < idxImgs; i++) {
       await dpage.locator("main img").nth(i).scrollIntoViewIfNeeded();
@@ -244,6 +261,63 @@ async function waitForServer(timeoutMs) {
     ok("前543 子产为政条目在位（第 3 轮新增，data-cat=变法）",
       (await dpage.locator('.tl li[data-year="543"][data-cat="变法"]').count()) === 1
       && await dpage.locator('.tl li[data-year="543"]').textContent().then(t => t.includes("子皮授子产政")));
+
+    /* ---- 第 4 轮新增：关键词过滤＋年代跳转 ---- */
+    ok("工具行在位（关键词框＋年代跳转框＋按钮）",
+      (await dpage.locator(".tl-tools .tl-search").count()) === 1
+      && (await dpage.locator("#tl-jump-input").count()) === 1
+      && (await dpage.locator(".tl-jump-btn").count()) === 1
+      && (await dpage.locator("#tl-jump-hint").count()) === 1);
+    for (const k of TL_KW) {
+      await dpage.locator(".tl-search").fill(k);
+      await dpage.waitForTimeout(120);
+      const vis = await dpage.locator(".tl li:not([hidden])").count();
+      ok("关键词「" + k + "」→ " + TL_KW_EXPECT[k] + " 条（静态解析比对）", vis === TL_KW_EXPECT[k], "got " + vis);
+      ok("关键词计数文案同步（" + k + "）",
+        (await dpage.locator(".tl-count").textContent()).trim() === String(TL_KW_EXPECT[k]));
+    }
+    /* 关键词×门类复合过滤（变法 ∧ 商鞅） */
+    await dpage.locator('.filters button[data-f="变法"]').click();
+    await dpage.locator(".tl-search").fill("商鞅");
+    await dpage.waitForTimeout(120);
+    const comboExp = TL_ITEMS.filter(i => i.c === "变法" && i.text.includes("商鞅")).length;
+    const comboVis = await dpage.locator(".tl li:not([hidden])").count();
+    ok("复合过滤「变法∧商鞅」→ " + comboExp + " 条", comboVis === comboExp, "got " + comboVis);
+    /* 无匹配 → 空态提示 */
+    await dpage.locator(".tl-search").fill("此语年表中绝不存在");
+    await dpage.waitForTimeout(120);
+    ok("无匹配关键词 → 0 条且空态提示可见",
+      (await dpage.locator(".tl li:not([hidden])").count()) === 0
+      && await dpage.locator(".tl-empty").isVisible());
+    await dpage.locator(".tl-search").fill("商鞅");
+    await dpage.waitForTimeout(150);
+    await dpage.locator(".tl-tools").scrollIntoViewIfNeeded();
+    await dpage.waitForTimeout(200);
+    await dpage.screenshot({ path: path.join(SHOT_DIR, "30-timeline-kw-desktop.png") });
+    /* 年代跳转：先置「变法」筛选＋关键词，跳转应自动清除并落到最接近条目 */
+    await dpage.locator("#tl-jump-input").fill("300");
+    await dpage.locator(".tl-jump-btn").click();
+    await dpage.waitForTimeout(350);
+    ok("跳转清除筛选（回到全部 " + EXPECT.all + " 条、关键词已清）",
+      (await dpage.locator(".tl li:not([hidden])").count()) === EXPECT.all
+      && (await dpage.locator('.filters button[data-f="all"]').getAttribute("aria-pressed")) === "true"
+      && (await dpage.locator(".tl-search").inputValue()) === "");
+    ok("跳转前300 → 最接近条目 前" + TL_JUMP_300.y + "（唯一 .tl-hit）",
+      (await dpage.locator(".tl li.tl-hit").count()) === 1
+      && (await dpage.locator(".tl li.tl-hit").getAttribute("data-year")) === String(TL_JUMP_300.y));
+    await dpage.locator(".tl li.tl-hit").scrollIntoViewIfNeeded();
+    await dpage.waitForTimeout(200);
+    await dpage.screenshot({ path: path.join(SHOT_DIR, "31-timeline-jump-desktop.png") });
+    /* Enter 键跳转（前653 → 前651 葵之会）＋高亮 2 秒后自动移除 */
+    const t653 = TL_ITEMS.reduce((b, i) => Math.abs(i.y - 653) < Math.abs(b.y - 653) ? i : b, TL_ITEMS[0]);
+    await dpage.locator("#tl-jump-input").fill("653");
+    await dpage.locator("#tl-jump-input").press("Enter");
+    await dpage.waitForTimeout(350);
+    ok("Enter 跳转前653 → 前" + t653.y,
+      (await dpage.locator(".tl li.tl-hit").getAttribute("data-year")) === String(t653.y));
+    await dpage.waitForTimeout(2100);
+    ok("跳转高亮 2 秒后自动移除", (await dpage.locator(".tl li.tl-hit").count()) === 0);
+
     await dpage.locator('.tl li[data-year="353"]').scrollIntoViewIfNeeded();
     await dpage.waitForTimeout(250);
     await dpage.screenshot({ path: path.join(SHOT_DIR, "21-timeline-unc-desktop.png") });
@@ -337,6 +411,27 @@ async function waitForServer(timeoutMs) {
     ok("灭国年表 13 行", (await dpage.locator("#end .tbl tbody tr").count()) === 13,
       "got " + (await dpage.locator("#end .tbl tbody tr").count()));
     ok("卡片注回链名臣列传（第 3 轮新增）", (await dpage.locator('#cards a[href="ministers.html"]').count()) === 1);
+    /* ---- 第 4 轮新增：地图选项卡「边界变化要点」文字层 ---- */
+    for (const p of ["early", "mid", "late"]) {
+      ok("断面「" + p + "」附边界变化要点（标题在位＋≥3 条）",
+        (await dpage.locator('#maptabs [data-panel="' + p + '"] .map-notes h3').textContent()) === "边界变化要点"
+        && (await dpage.locator('#maptabs [data-panel="' + p + '"] .map-notes li').count()) >= 3);
+    }
+    ok("当前断面（mid）要点层可见", await dpage.locator('#maptabs [data-panel="mid"] .map-notes').isVisible());
+    await dpage.locator('#maptabs [data-panel="mid"] .map-notes').scrollIntoViewIfNeeded();
+    await dpage.waitForTimeout(250);
+    await dpage.screenshot({ path: path.join(SHOT_DIR, "32-states-mapnotes-desktop.png") });
+
+    /* ---------- 桌面：长平页（示意地图 png→jpg，第 4 轮） ---------- */
+    console.log("changping.html:");
+    await goto(dpage, "pages/changping.html");
+    const cpImg = dpage.locator('img[src$="changping-map.jpg"]');
+    ok("长平示意地图已转 jpg 且在位（第 4 轮）", (await cpImg.count()) === 1);
+    await cpImg.scrollIntoViewIfNeeded();
+    await dpage.waitForTimeout(400);
+    ok("长平示意地图加载完成（naturalWidth>0）",
+      await cpImg.evaluate(im => im.complete && im.naturalWidth > 0));
+    await dpage.screenshot({ path: path.join(SHOT_DIR, "33-changping-map-desktop.png") });
 
     /* ---------- 桌面：变法页（回链名臣，第 3 轮新增） ---------- */
     console.log("reforms.html:");

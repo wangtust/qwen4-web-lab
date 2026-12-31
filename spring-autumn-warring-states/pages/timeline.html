@@ -59,7 +59,8 @@
   <article class="doc">
     <section id="use">
       <h2><span class="zh">甲</span>使用方法</h2>
-      <p class="lead">上方筛选钮可按时代（春秋／战国／秦）或门类（战、变法、外交、思想、经济、其他）过滤年表。
+      <p class="lead">上方筛选钮可按时代（春秋／战国／秦）或门类（战、变法、外交、思想、经济、其他）过滤年表，
+      亦可输入<b>关键词</b>即时过滤（匹配标题与释文），或<b>输入公元前年份跳转</b>到年代最接近的条目。
       门类角标与圆点颜色对应：朱＝战，金＝变法，青＝外交，紫＝思想。</p>
       <p>年表不是全部历史，而是<b>骨架</b>：政治、军事、制度、思想的节点各取若干，互为索引。
       想深读某一年，请顺着链接进入相应专题。</p>
@@ -90,6 +91,19 @@
         <button data-f="思想" aria-pressed="false">思想</button>
         <button data-f="经济" aria-pressed="false">经济</button>
         <button data-f="其他" aria-pressed="false">其他</button>
+      </div>
+      <div class="tl-tools">
+        <label class="tl-kw">关键词
+          <input type="search" class="tl-search" placeholder="如：商鞅、邲、孔子、变法……"
+                 aria-label="按关键词过滤年表条目（匹配标题与释文）">
+        </label>
+        <span class="tl-jump">
+          <label for="tl-jump-input">年代跳转</label>
+          <input type="number" id="tl-jump-input" min="221" max="841" step="1" inputmode="numeric"
+                 placeholder="前？年" aria-describedby="tl-jump-hint">
+          <button type="button" class="tl-jump-btn" title="跳转到年代最接近的条目（自动清除筛选）">跳转</button>
+          <span id="tl-jump-hint" class="tl-jump-hint">输入公元前年份（221—841），跳到最接近的条目</span>
+        </span>
       </div>
       <p style="color:var(--faint);font-size:13px;">当前显示 <span class="tl-count">0</span> 条。</p>
       <ul class="tl">

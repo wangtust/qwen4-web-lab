@@ -198,14 +198,16 @@
     render(yOf(input.value));
   }
 
-  /* ---------- 大事年表筛选 ---------- */
+  /* ---------- 大事年表筛选（门类／时代＋关键词＋年代跳转） ---------- */
   var tl = $(".tl");
   if (tl) {
     var chips = $$(".filters button");
     var items = $$("li", tl);
+    var kwInput = $(".tl-search");
     var apply = function () {
       var act = chips.filter(function (c) { return c.getAttribute("aria-pressed") === "true"; })[0];
       var f = act.getAttribute("data-f");
+      var q = kwInput ? kwInput.value.trim().toLowerCase() : "";
       var n = 0;
       items.forEach(function (li) {
         var y = +li.getAttribute("data-year");
@@ -216,6 +218,7 @@
         else if (f === "zhanguo") ok = y < 476 && y >= 222;
         else if (f === "qin") ok = y < 222;
         else ok = cat === f;
+        if (ok && q) ok = li.textContent.toLowerCase().indexOf(q) !== -1;
         li.hidden = !ok; if (ok) n++;
       });
       var empty = $(".tl-empty");
@@ -230,6 +233,38 @@
         apply();
       });
     });
+    if (kwInput) {
+      kwInput.addEventListener("input", apply);
+      kwInput.addEventListener("search", apply);   /* 搜索框原生清除按钮 */
+    }
     apply();
+
+    /* 年代跳转：跳到 data-year 最接近的条目；先清除筛选以免目标被藏 */
+    var jInput = $("#tl-jump-input"), jBtn = $(".tl-jump-btn");
+    var jTimer = null;
+    var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var jump = function () {
+      if (!jInput) return;
+      var v = parseInt(jInput.value, 10);
+      if (isNaN(v)) { jInput.focus(); return; }
+      v = Math.max(221, Math.min(841, v));
+      jInput.value = v;
+      chips.forEach(function (x) { x.setAttribute("aria-pressed", x.getAttribute("data-f") === "all" ? "true" : "false"); });
+      if (kwInput) kwInput.value = "";
+      apply();
+      var best = null, bd = 1e9;
+      items.forEach(function (li) {
+        var d = Math.abs(+li.getAttribute("data-year") - v);
+        if (d < bd) { bd = d; best = li; }
+      });
+      if (!best) return;
+      best.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+      items.forEach(function (li) { li.classList.remove("tl-hit"); });
+      best.classList.add("tl-hit");
+      clearTimeout(jTimer);
+      jTimer = setTimeout(function () { best.classList.remove("tl-hit"); }, 2000);
+    };
+    if (jBtn) jBtn.addEventListener("click", jump);
+    if (jInput) jInput.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); jump(); } });
   }
 })();

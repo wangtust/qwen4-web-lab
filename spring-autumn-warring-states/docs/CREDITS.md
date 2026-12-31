@@ -2,6 +2,9 @@
 
 本站图片均取自 **维基共享资源（Wikimedia Commons）**，仅用于历史教学与学习目的。
 所有文件经等比缩放（≤1600px）、去元数据、质量 82 压缩后存放于 `assets/images/`（早期用 ImageMagick，第三轮起用 PIL）。
+**第四轮批量复检**：逐图以 PIL q82 重编码比对，确认第 1 轮 ImageMagick 管线产物本已≈q82（重编码收益仅编钟一幅，506KB→448KB）；
+另将 `changping-map.png` 转为 jpg（493KB→69KB，详见下）。**WebP 化经实测否决**：全站 12 幅 jpg 转 WebP q82 合计仅省 15%，
+且明刀、编钟两幅反而增大（高细节摄影 WebP 有损编码不占优）；叠加「保留 jpg 回退」须双倍文件数，得不偿失——维持 jpg 单格式。
 下载脚本见 `scripts/download_assets.py`（可复现），检索记录见 `docs/commons_search*.json`、`docs/commons_cats.json`。
 
 | 本地文件 | 原始文件名 | 作者 | 许可 | 来源页面 |
@@ -17,7 +20,7 @@
 | `shuihudi-slips.jpg` | Bamboo Slips of Qin Dynasty Unearthed from Shuihudi 2013-01.JPG | 猫猫的日记本 | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Bamboo_Slips_of_Qin_Dynasty_Unearthed_from_Shuihudi_2013-01.JPG |
 | `bianzhong.jpg` | 20230208 Chime bells of Marquis Yi of Zeng.jpg | Windmemories | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:20230208_Chime_bells_of_Marquis_Yi_of_Zeng.jpg |
 | `zun-pan.jpg` | 曾侯乙青铜尊盘，2015-04-06 09.jpg | Siyuwj | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:曾侯乙青铜尊盘，2015-04-06_09.jpg |
-| `changping-map.png` | Battle of Changping.png | SY | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Battle_of_Changping.png |
+| `changping-map.jpg` | Battle of Changping.png | SY | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Battle_of_Changping.png |
 | `ying-yuan.jpg` | YIng Yuan Gold at Nanjing Museum.jpg | SSYoung | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:YIng_Yuan_Gold_at_Nanjing_Museum.jpg |
 
 ## 说明与限制
@@ -25,7 +28,8 @@
 - **CC0**：作者放弃全部权利，可自由使用、修改，无需署名（本站仍予署名）。
 - **CC BY-SA 4.0 / 3.0**：须署名、以相同方式共享。本站在图注与本页保留作者与许可信息，符合署名要求；
   若复用本站图片衍生作品，请遵循相同许可。
-- `changping-map.png` 为英文标注的**示意性**战场图（非考古复原图），站内使用时附中文图注说明其性质。
+- `changping-map.jpg`（原 `changping-map.png`，第四轮转格式）为英文标注的**示意性**战场图（非考古复原图），站内使用时附中文图注说明其性质。
+  原 PNG 为全不透明 RGBA（831×545，约 2.2 万色），第四轮经 PIL 转为 JPEG（质量 82、去元数据），493KB→69KB，目视无损；Commons 源文件仍为 PNG。
 - 曾侯乙编钟图已补录（初次下载因源站限流延迟，经重试成功）。
 - `ying-yuan.jpg`（楚金币郢爰，第二轮补录）：经 Commons `Special:FilePath`（width=1200 服务端缩放）下载；
   **第三轮已用 PIL 本地压缩**（1280→1200px、质量 82、去元数据，656KB→472KB），图注已署名作者（SSYoung）与许可（CC BY-SA 4.0）。

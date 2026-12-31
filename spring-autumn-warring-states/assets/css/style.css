@@ -427,6 +427,39 @@ article.doc .lead { font-size: 17px; color: var(--paper); }
 }
 .tl-empty { color: var(--faint); padding: 20px 0; }
 
+/* 年表工具行：关键词过滤＋年代跳转（第 4 轮） */
+.tl-tools { display: flex; gap: 10px 26px; flex-wrap: wrap; align-items: center; margin: -6px 0 14px; font-size: 13px; color: var(--faint); }
+.tl-tools label { display: inline-flex; align-items: center; gap: 8px; }
+.tl-tools input {
+  background: var(--ink-2); border: 1px solid var(--line-2); border-radius: var(--r);
+  color: var(--paper); font: inherit; font-size: 13.5px; padding: 6px 10px;
+}
+.tl-tools input::placeholder { color: var(--faint); opacity: .8; }
+.tl-tools input:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; border-color: var(--gold); }
+.tl-search { width: min(300px, 62vw); }
+.tl-jump { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tl-jump input[type="number"] { width: 92px; }
+.tl-jump-btn {
+  background: transparent; border: 1px solid var(--line-2); border-radius: var(--r);
+  color: var(--paper-2); font: inherit; font-size: 13px; padding: 6px 14px; cursor: pointer;
+}
+.tl-jump-btn:hover { color: var(--gold-2); border-color: var(--gold); }
+.tl-jump-hint { font-size: 12px; color: var(--faint); opacity: .85; }
+/* 跳转落点高亮（2 秒后由脚本移除；reduced-motion 下全局禁用过渡，高亮仍可见） */
+.tl li.tl-hit { background: rgba(201,162,84,.10); border-radius: var(--r); box-shadow: inset 3px 0 0 var(--gold); }
+.tl li.tl-hit .ty { color: var(--gold-2); }
+@media (max-width: 640px) {
+  .tl-jump-hint { display: none; }
+}
+
+/* 地图选项卡内「边界变化要点」文字层（第 4 轮） */
+.map-notes { margin-top: 16px; border-left: 2px solid var(--line-2); padding-left: 16px; }
+.map-notes h3 { font-family: var(--f-disp); font-size: 15px; color: var(--gold-2); letter-spacing: .1em; margin-bottom: 6px; }
+.map-notes ul { list-style: none; }
+.map-notes li { position: relative; padding-left: 15px; font-size: 13.5px; color: var(--paper-2); margin-bottom: 7px; line-height: 1.85; }
+.map-notes li::before { content: ""; position: absolute; left: 0; top: .82em; width: 6px; height: 6px; background: var(--gold); transform: rotate(45deg); }
+.map-notes b { color: var(--paper); font-weight: 600; }
+
 /* 页脚 */
 .foot { border-top: 1px solid var(--line); margin-top: 60px; padding: 40px 0 46px; }
 .foot-grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 36px; }

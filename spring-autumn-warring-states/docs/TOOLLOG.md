@@ -120,3 +120,17 @@
   CREDITS.md 增尊盘行与三文物再检说明；README 无需改动（卷数未变）。
 - 验证：`scripts/browser-regression.cjs` 160/160；`scripts/lint.sh` 复跑干净；无 git 写操作；
   测试服务器与 headless 浏览器进程均已停止（pgrep 复核）。
+
+## 第四轮优化（2026-12-31，优化专员第 4 轮）
+
+- **阶段一 · 现状评估**：读第 3 轮报告；PIL 实测 12 幅 jpg q82 重编码——发现旧图本已≈q82（第 3 轮「省 ~1MB」预测不成立，径正）；
+  实测 WebP q82 全站仅省 15% 且两幅照片反增 → 径拒 WebP 化，理由录 CREDITS／REFERENCES 九。
+- **阶段二 · 交互（主线 1）**：编年页增「关键词过滤＋年代跳转」工具行（timeline.html 工具行 HTML＋main.js 过滤/跳转逻辑＋style.css 样式与高亮）；
+  七雄页地图 3 断面各增「边界变化要点」文字层（states.html，12 条，全部重组自页面既有事实）；
+  首页「三条线索」扩为「四条线索」，增「人物之线」卡回链 ministers.html#why（index.html）；README 内容地图同步 3 行。
+- **阶段三 · 图像（主线 2）**：bianzhong.jpg 重编码 q82（506→448KB）；changping-map.png→jpg（PIL，493→69KB），
+  changping.html 引用与 CREDITS 同步；全站维持 jpg 单格式（WebP 径拒理由见阶段一）。
+- **阶段四 · 回归维护（主线 5）**：browser-regression.cjs +22 断言、端口 8131→8104、内链收集去页内锚点（31 目标）；
+  截图 29—33 存 docs/screenshots/ 并登记 TESTS 八。
+- **结果**：182/182 断言通过（两跑）、0 控制台错误、lint 干净；测试服务（8104）与 headless 浏览器进程无残留
+  （pgrep 复核；注意 pgrep -f 模式会自匹配包装 shell 命令行，须以 ps 复核为准）。
