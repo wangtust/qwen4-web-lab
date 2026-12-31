@@ -22,6 +22,10 @@
      · 第 4 轮新增：sources #shuju-suyuan 数据溯源登记 ≥25 行；军事岁币表 7 行；
        economy/military/timeline 径正后口径在位；data/image-credits.json
        机器可读图像登记 23 幅、每幅含作者/许可/文件页、无未决（文件级断言）；
+     · 第 5 轮新增：sources #shuju-suyuan-2 社会·科技溯源登记 ≥18 行；society 瓦子数
+       （不下有十七处）/勾栏容量（可容数千人）/交通规则（仪制令）径正口径、414 类降格
+       （页面无「414」）；science 毕昇卷次（卷十八《技艺》）/统天历（三百八十余年）/
+       贾宪（早帕斯卡六百余年）/应县木塔（世界最高木塔）/朱熹语溯源径正口径在位；
      · 全部 <img> 逐段下滚触发 loading="lazy" 后加载成功；
      · 移动端菜单开合（aria-expanded）；
      · 截图按惯例存 docs/screenshots/（desktop- 与 mobile- 前缀）。
@@ -287,6 +291,25 @@ async function waitForServer(timeoutMs) {
       ok("每幅有作者/许可/文件页", credits.images.every(im => im.commons && /^https?:/.test(im.commons.page || "") && (im.commons.license || "").length > 0));
       ok("无未决图像", (credits.unresolved || []).length === 0, JSON.stringify(credits.unresolved || []));
     }
+
+    /* ---------- 桌面：第 5 轮新增内容与登记断言（society/science 溯源） ---------- */
+    console.log("第 5 轮新增内容断言（桌面）:");
+    await dpage.goto(BASE + "/pages/sources.html", { waitUntil: "networkidle" });
+    ok("sources #shuju-suyuan-2 锚点在位", await dpage.locator("#shuju-suyuan-2").count() === 1);
+    const suyuan2Rows = await dpage.locator("#shuju-suyuan-2 table.doc tbody tr").count();
+    ok("社会/科技溯源登记 ≥ 18 行", suyuan2Rows >= 18, "got " + suyuan2Rows);
+    await dpage.goto(BASE + "/pages/society.html", { waitUntil: "networkidle" });
+    ok("社会瓦子数径正（不下有十七处）", await bodyHas(dpage, "不下有十七处"));
+    ok("社会勾栏容量口径（可容数千人）", await bodyHas(dpage, "可容数千人"));
+    ok("社会交通规则溯《仪制令》", await bodyHas(dpage, "仪制令", "孔承恭"));
+    ok("社会饮食 414 类降格（改引原文）", await bodyHas(dpage, "不能尽述"));
+    ok("社会页已无「414 类」", await dpage.evaluate(() => !document.body.innerText.includes("414")));
+    await dpage.goto(BASE + "/pages/science.html", { waitUntil: "networkidle" });
+    ok("科技毕昇卷次径正（卷十八《技艺》）", await bodyHas(dpage, "卷十八《技艺》"));
+    ok("科技统天历年数径正（三百八十余年）", await bodyHas(dpage, "三百八十余年"));
+    ok("科技贾宪年数径正（早帕斯卡六百余年）", await bodyHas(dpage, "早帕斯卡（1654）六百余年"));
+    ok("科技应县木塔口径（世界最高木塔）", await bodyHas(dpage, "世界最高木塔"));
+    ok("科技朱熹语溯源（朱子经济文衡类编）", await bodyHas(dpage, "朱子经济文衡类编"));
     await dctx.close();
 
     /* ---------- 移动视口：11 页遍历 + 菜单开合 ---------- */

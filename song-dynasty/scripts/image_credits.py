@@ -18,6 +18,12 @@
   4. 输出 data/image-credits.json（机器可读）；人类可读版见 sources.html 凡例。
 
 用法：python3 scripts/image_credits.py   （需联网；约 1—2 分钟，含限速）
+      python3 scripts/image_credits.py assets/images/portraits/song-taizu.jpg  （增量：仅复验该幅）
+
+第 5 轮改进：
+  - 每条记录新增 verification_date（最近一次经 Commons API 核验的日期）。
+  - 全量跑亦先读旧登记：本轮限流致解析失败的幅保留旧登记（不降级为 unresolved），
+    并在输出 note 中列明，避免一次坏跑毁掉已有成果。
 """
 import hashlib
 import html
@@ -344,13 +350,15 @@ def main():
     only = set(sys.argv[1].split(",")) if len(sys.argv) > 1 else None
     old = {}
     out_path = os.path.join(BASE, "data", "image-credits.json")
-    if only:
-        try:
-            with open(out_path, encoding="utf-8") as f:
-                old = {im["file"]: im for im in json.load(f).get("images", [])
-                       if not im.get("unresolved") and im.get("commons", {}).get("page")}
-        except Exception:
-            old = {}
+    # 第 5 轮起：全量跑也先读旧登记。若本轮 Commons 限流致个别幅解析失败，
+    # 失败幅保留旧登记（不降级为 unresolved），避免一次坏跑毁掉已有成果；
+    # 旧记录会原样并入并在 note 中说明，其 verification_date 仍为上轮核验日。
+    try:
+        with open(out_path, encoding="utf-8") as f:
+            old = {im["file"]: im for im in json.load(f).get("images", [])
+                   if not im.get("unresolved") and im.get("commons", {}).get("page")}
+    except Exception:
+        old = {}
     records = {}
     unresolved = []
     for rel, caption, queries, known_title in TARGETS:
@@ -418,6 +426,7 @@ def main():
             method += f" (title mismatch: {title})"
         records[rel] = {
             "file": rel,
+            "verification_date": time.strftime("%Y-%m-%d"),
             "sha256": local_sha256(path),
             "caption": caption,
             "used_on": used_on(rel),
@@ -434,13 +443,14 @@ def main():
         }
         print(f"[ OK ] {rel}  <-  {title}  ({meta.get('license','?')}, d={dist})")
 
-    images, unres_out = [], []
+    images, unres_out, carried = [], [], []
     seen = set()
     for rel, caption, queries, known_title in TARGETS:
         if rel in records:
             images.append(records[rel])
         elif rel in old:
             images.append(old[rel])
+            carried.append(rel)
         else:
             images.append({"file": rel, "caption": caption, "used_on": used_on(rel),
                            "commons": {}, "match": {"method": "unresolved"},
@@ -451,12 +461,19 @@ def main():
         if f not in records and f not in old and f not in seen:
             seen.add(f)
             unres_out.append({"file": f, "reason": r})
+    note = ("本地文件均经压缩优化（非原图字节），sha256 为本地文件指纹；许可以 Commons 文件页当前声明为准，"
+            "转载时请以文件页为准核对。verification_date 为该条最近一次经 Commons API 核验的日期。"
+            "第 4 轮收尾说明：qingming/renzong/ding/map 四幅的源文件认定基于会话内感知哈希比对＋curl 独立复核"
+            "（汉明距 0/0/1/0），其余 19 幅为 image_credits.py 自动比对命中。")
+    if carried:
+        note += (f" 第 5 轮复跑：{len(carried)} 幅因本轮 Commons 限流未能重新解析，沿用旧登记"
+                 f"（verification_date 仍为上轮核验日）：{', '.join(os.path.basename(c) for c in carried)}。")
     out = {
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "generator": "scripts/image_credits.py",
         "site": "song-dynasty（梦华宋史）",
         "method": "Commons API imageinfo(extmetadata) + 本地/候选缩略图 aHash(8×8,64bit) 汉明距比对（≤8 且长宽比 ±3% 判同源）；第 3 轮 4 幅另有 download_assets5.py 精确标题佐证",
-        "note": "本地文件均经压缩优化（非原图字节），sha256 为本地文件指纹；许可以 Commons 文件页当前声明为准，转载时请以文件页为准核对。",
+        "note": note,
         "images": images,
         "unresolved": unres_out,
     }
