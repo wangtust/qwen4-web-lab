@@ -175,8 +175,8 @@
    "charts": [
     {
      "title": "美国外国出生人口：1850–2024（选年）",
-     "note": "单位：百万人；括号内为占总人口比例。普查与ACS口径：1850/1870/1890为普查局历史系列，1910–2024见“America 250”专题（2024为ACS估计）。1890/1910的老移民高峰正逢埃利斯岛时代——移民站（1892–1954）累计处理移民逾1200万人次，1907年为最繁忙年份、逾100万人次（国家公园管理局）。",
-     "srcs": ["ref-census", "ref-census-a250", "sec-nps-stli"],
+     "note": "单位：百万人；括号内为占总人口比例。1850/1870 两端点本轮升级为全文核读：普查局 2026 年“America 250”专题（1850 年 220 万、占 9.7%；至 1870 年占比由 9.7% 升至 14.4%）与 2013 年可视化「How Do We Know?」（1870 年 560 万）互核一致；1890/1910/1970/1980/2024 见“America 250”专题（2024 为 ACS 估计）。1890/1910 的老移民高峰正逢埃利斯岛时代——移民站（1892–1954）累计处理移民逾1200万人次，1907年为最繁忙年份、逾100万人次（国家公园管理局）。",
+     "srcs": ["ref-census", "ref-census-a250", "ref-census-fb250", "prim-census-hdwk-fb", "sec-nps-stli"],
      "bars": [
       {"label": "1850", "value": 2.2, "display": "220万（9.7%）"},
       {"label": "1870", "value": 5.6, "display": "560万（14.4%）"},
@@ -190,7 +190,7 @@
    ],
    "eras": ["colonial", "antebellum", "gilded-progress", "wars-depression", "cold-war", "contemporary"],
    "presidents": ["franklin-d-roosevelt", "harry-s-truman", "lyndon-b-johnson", "ronald-reagan", "bill-clinton", "barack-obama", "donald-trump", "joe-biden"],
-   "sources": ["sec-nps-stli", "ref-census", "prim-loc-exhibits"]
+   "sources": ["sec-nps-stli", "ref-census", "ref-census-a250", "ref-census-fb250", "prim-census-hdwk-fb", "prim-loc-exhibits"]
   },
   {
    "id": "economy",
@@ -264,8 +264,23 @@
      ]
     },
     {
+     "title": "美国银行暂停营业数：大萧条（1930–1933）",
+     "note": "单位：家。FDIC 追溯统计《A Brief History of Deposit Insurance in the United States》表5「Commercial Bank Suspensions, 1921–1933」（《The First Fifty Years》表3-1 数字相同；对照 1921–1929 年年均逾 600 家）。口径为暂停营业（suspensions）：因财务困难而停业，含部分后来复业者，非最终倒闭机构数，与下图存款保险时代（1934 年起）口径不同。四年合计 9,096 家；涉及存款约 68.3 亿美元，存款人损失约 13.4 亿美元（约每美元存款损失 20 美分）。1933 年的 4,000 家中约 3,800 家停业于 3 月 16 日之前，与当月全国“银行假日”及随后的复业潮相连。",
+     "srcs": [
+      "prim-fdic-brief-history",
+      "prim-fdic-fifty-years",
+      "prim-fdic-history-1930s"
+     ],
+     "bars": [
+      {"label": "1930", "value": 1350, "display": "1,350"},
+      {"label": "1931", "value": 2293, "display": "2,293"},
+      {"label": "1932", "value": 1453, "display": "1,453"},
+      {"label": "1933", "value": 4000, "display": "4,000"}
+     ]
+    },
+    {
      "title": "美国银行倒闭数：存款保险时代（2001–2025 选年）",
-     "note": "单位：家（FDIC 官方统计，2001–2026 合计 577 家，2026 为前 11 个月数）。2005、2021、2022 年零倒闭；2010 年为危机后峰值（157 家）。2023 年硅谷银行（资产 2,090 亿美元）、签名银行与第一共和银行为当年最大三起。大萧条时期（1930–33 年约 9,000 家暂停营业，含 1933 年 3 月全国“银行假日”）属存款保险建立前的不同口径，未列入本图。",
+     "note": "单位：家（FDIC 官方统计，2001–2026 合计 577 家，2026 为前 11 个月数）。2005、2021、2022 年零倒闭；2010 年为危机后峰值（157 家）。2023 年硅谷银行（资产 2,090 亿美元）、签名银行与第一共和银行为当年最大三起。大萧条时期（1930–33 年合计 9,096 家暂停营业，含 1933 年 3 月全国“银行假日”）属存款保险建立前的不同口径，见上图「大萧条暂停营业」。",
      "srcs": [
       "ref-fdic-failures"
      ],
@@ -286,7 +301,7 @@
     },
     {
      "title": "美国联邦公共持有债务：财政年末（FY2000–FY2026 选年）",
-     "note": "单位：万亿美元，财政年度末值（9月最后一个营业日）；官方来源为美国财政部 Fiscal Data API「Debt to the Penny」每日债务数据（2026-12-31 读取）。口径为“公共持有债务”（debt held by the public），不含政府内部持有（联邦信托基金等政府账户所持债务，由 FY2000 的 2.27 万亿增至 FY2026 的 7.75 万亿）；两者相加的联邦债务总额（gross）同期由 5.67 万亿增至 40.17 万亿美元。本图与上图银行倒闭数互补：一者见债务规模，一者见金融动荡频次。",
+     "note": "单位：万亿美元，财政年度末值（9月最后一个营业日）；官方来源为美国财政部 Fiscal Data API「Debt to the Penny」每日债务数据（2026-12-31 读取）。口径为“公共持有债务”（debt held by the public），不含政府内部持有（联邦信托基金等政府账户所持债务，由 FY2000 的 2.27 万亿增至 FY2026 的 7.75 万亿）；两者相加的联邦债务总额（gross）同期由 5.67 万亿增至 40.17 万亿美元。本图与上方两幅银行图互补：一者见债务规模，一者见金融动荡频次（大萧条暂停营业与存款保险时代倒闭）。",
      "srcs": [
       "ref-treasury-debt"
      ],
@@ -306,7 +321,7 @@
    ],
    "eras": ["early-republic", "antebellum", "gilded-progress", "wars-depression", "cold-war", "contemporary"],
    "presidents": ["george-washington", "andrew-jackson", "abraham-lincoln", "theodore-roosevelt", "woodrow-wilson", "herbert-hoover", "franklin-d-roosevelt", "dwight-d-eisenhower", "john-f-kennedy", "lyndon-b-johnson", "richard-nixon", "ronald-reagan", "george-h-w-bush", "bill-clinton", "george-w-bush", "barack-obama", "donald-trump", "joe-biden"],
-   "sources": ["prim-loc-exhibits", "lib-fdr", "lib-reagan", "ref-census", "ref-bls-unemp", "ref-fdic-failures", "ref-treasury-debt"]
+   "sources": ["prim-loc-exhibits", "lib-fdr", "lib-reagan", "ref-census", "ref-bls-unemp", "ref-fdic-failures", "ref-treasury-debt", "prim-fdic-brief-history", "prim-fdic-fifty-years", "prim-fdic-history-1930s"]
   },
   {
    "id": "movements",

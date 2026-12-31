@@ -1,7 +1,7 @@
 {
  "_meta": {
   "note": "来源总登记。type: reference=权威名录/总览, primary=原始史料或档案库, secondary=机构/学术解释, news=新闻报道, court=司法文书。accessed 均为查阅日期。",
-  "cutoff": "2026-12-30"
+  "cutoff": "2026-12-31"
  },
  "sources": {
   "ref-wh-walk-of-fame": {
@@ -819,6 +819,46 @@
    "type": "reference",
    "accessed": "2026-12-31",
    "note": "官方每日债务数据：公共持有债务（debt_held_public_amt）、政府内部持有（intragov_hold_amt）、公共债务总额（tot_pub_debt_out_amt）。本轮取各财政年度末（9月最后一个营业日）值绘制经济专题图；FY2024 端点与 GAO-25-107138（联邦债务总额 $35,460B）及 TreasuryDirect 债务头寸报告（公共持有 $28,307,312M / 总额 $35,464,674M）交叉核对一致。"
+  },
+  "prim-fdic-brief-history": {
+   "title": "A Brief History of Deposit Insurance in the United States（美国存款保险简史）· 第3章 表5「Commercial Bank Suspensions, 1921–1933」",
+   "publisher": "Federal Deposit Insurance Corporation（美国联邦存款保险公司）",
+   "url": "https://www.fdic.gov/resources/publications/brief-history-of-deposit-insurance/book/brief-history-deposit-insurance-3.pdf",
+   "type": "primary",
+   "accessed": "2026-12-31",
+   "note": "官方追溯统计（本轮下载 PDF 全文核读）：暂停营业家数 1930年1,350、1931年2,293、1932年1,453、1933年4,000；涉及存款与存款人损失同表（四年合计 9,096 家、损失 $1,336,533 千）。口径为 suspensions（含部分后来复业者），非最终倒闭机构数。"
+  },
+  "prim-fdic-fifty-years": {
+   "title": "The First Fifty Years: A History of the FDIC 1933–1983（FDIC 五十年史）· 第3章 表3-1「Commercial Bank Suspensions, 1921–1933」",
+   "publisher": "Federal Deposit Insurance Corporation（美国联邦存款保险公司）",
+   "url": "https://www.fdic.gov/resources/publications/first-fifty-years/book/first-fifty-chapter3.pdf",
+   "type": "primary",
+   "accessed": "2026-12-31",
+   "note": "与《存款保险简史》表5 数字完全相同（1,350/2,293/1,453/4,000），用作第二独立出版物核对；另载 1921–1929 年年均逾 600 家之对照。"
+  },
+  "prim-fdic-history-1930s": {
+   "title": "1930–1939 · FDIC History（FDIC 官方大萧条年代史话，含暂停营业动态地图）",
+   "publisher": "Federal Deposit Insurance Corporation（美国联邦存款保险公司）",
+   "url": "https://www.fdic.gov/history/1930-1939",
+   "type": "primary",
+   "accessed": "2026-12-31",
+   "note": "官方史话页：1930 年约 1,350 家暂停营业、1933 年约 4,000 家（其中约 3,800 家停业于 3 月 16 日之前）；1934 年 1 月 1 日 FDIC 保险生效时首批 12,551 家商业银行参保。"
+  },
+  "ref-census-fb250": {
+   "title": "Foreign-Born Population in the United States Changed Significantly in Both Numbers and Countries of Origin（America Counts 专题，2026-07-21）",
+   "publisher": "U.S. Census Bureau（美国人口普查局），作者 Thomas Gryn、Amy Smith",
+   "url": "https://www.census.gov/library/stories/2026/07/foreign-born-population-250-year-history.html",
+   "type": "reference",
+   "accessed": "2026-12-31",
+   "note": "普查局 250 周年系列可核读页面（本轮全文核读）：1850 年外国出生人口 220 万、占总人口 9.7%；1850→1870 年占比由 9.7% 升至 14.4%；1890 年首个峰值 14.8%；1970 年 4.7%；2024 年 5,020 万、占 3.401 亿总人口的 14.8%。用于移民专题图表 1850/1870 两端点的核实升级。"
+  },
+  "prim-census-hdwk-fb": {
+   "title": "How Do We Know?: America's Foreign Born in the Last 50 Years（外国出生人口 1850–2010 系列，文字版 PDF）",
+   "publisher": "U.S. Census Bureau（美国人口普查局）",
+   "url": "https://www.census.gov/content/dam/Census/library/visualizations/2013/comm/foreign_born_text.pdf",
+   "type": "primary",
+   "accessed": "2026-12-31",
+   "note": "2013 年普查局可视化之文字版：外国出生人口表 1850年2.2百万/9.7%、1870年5.6百万/14.4%、1890年9.2百万/14.8%、1910年13.5百万/14.7%、1970年9.6百万/4.7%、1980年14.1百万/6.2%（1850–2000 普查、2010 ACS）。移民专题图表第二来源（与 2026 专题页互核）。"
   }
  }
 }

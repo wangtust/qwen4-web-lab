@@ -4,7 +4,7 @@ import html
 
 SITE_NAME = "美国史鉴"
 SITE_SUB = "面向中文读者的美国历史互动图谱"
-CUTOFF = "2026-12-30"
+CUTOFF = "2026-12-31"
 
 # Era color system (muted archival palette, one hue per era)
 ERA_COLORS = {

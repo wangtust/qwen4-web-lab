@@ -7,8 +7,9 @@
  * 可选环境变量：PW_PORT（默认 8101）、PW_CORE（playwright-core 路径）、CHROME_PATH（浏览器二进制）
  *
  * 覆盖：桌面 1280×900 + 移动 390×844 双视口；第 3 轮内容（colonial 数据表、
- * 移民/经济专题图表、人物页 8 卡、3 篇新史料页、总统页注记）与第 4 轮新增
- * （经济专题联邦债务图、西北条例史料页、长行军 civil-war 交叉标签）；
+ * 移民/经济专题图表、人物页 8 卡、3 篇新史料页、总统页注记）、第 4 轮新增
+ * （经济专题联邦债务图、西北条例史料页、长行军 civil-war 交叉标签）与第 5 轮
+ * 新增（经济专题大萧条银行暂停营业图 1930–33、CUTOFF 2026-12-31、移民图核实升级）；
  * 控制台 0 错误、无横向溢出、关键交互（导航/筛选/搜索）。截图存 docs/screenshots/。
  */
 const path = require("path");
@@ -98,17 +99,23 @@ const isFontNoise = (t) => /fonts\.googleapis|fonts\.gstatic|google-fonts/i.test
     await page.locator(".chart-card").first().scrollIntoViewIfNeeded();
     await shot(page, "17-topic-immigration-chart.png");
     await page.goto(BASE + "/pages/topics/economy.html", { waitUntil: "load" });
-    ok("经济专题图表卡 4 幅", await page.locator(".chart-card").count() === 4);
+    ok("经济专题图表卡 5 幅", await page.locator(".chart-card").count() === 5);
     const ecoTxt = await page.locator("body").textContent();
     ok("银行倒闭图含 577 家合计与 2010 峰值 157", ecoTxt.includes("577 家") && ecoTxt.includes("157"));
-    ok("银行倒闭图 12 个年份条", (await page.locator(".chart-card").nth(2).locator(".chart-row").count()) === 12);
-    await page.locator(".chart-card").nth(2).scrollIntoViewIfNeeded();
-    await shot(page, "18-topic-economy-charts.png");
-    ok("联邦债务图 10 个财政年末条", (await page.locator(".chart-card").nth(3).locator(".chart-row").count()) === 10);
-    const debtTxt = await page.locator(".chart-card").nth(3).textContent();
-    ok("债务图注含 gross 对照口径（40.17 万亿）与 FY2026", debtTxt.includes("40.17") && debtTxt.includes("FY2026") && debtTxt.includes("32.4"));
+    ok("银行倒闭图 12 个年份条", (await page.locator(".chart-card").nth(3).locator(".chart-row").count()) === 12);
     await page.locator(".chart-card").nth(3).scrollIntoViewIfNeeded();
+    await shot(page, "18-topic-economy-charts.png");
+    ok("联邦债务图 10 个财政年末条", (await page.locator(".chart-card").nth(4).locator(".chart-row").count()) === 10);
+    const debtTxt = await page.locator(".chart-card").nth(4).textContent();
+    ok("债务图注含 gross 对照口径（40.17 万亿）与 FY2026", debtTxt.includes("40.17") && debtTxt.includes("FY2026") && debtTxt.includes("32.4"));
+    await page.locator(".chart-card").nth(4).scrollIntoViewIfNeeded();
     await shot(page, "23-topic-debt-chart.png");
+    ok("大萧条暂停营业图 4 个年份条（1930–1933）", (await page.locator(".chart-card").nth(2).locator(".chart-row").count()) === 4);
+    const depTxt = await page.locator(".chart-card").nth(2).textContent();
+    ok("大萧条图注含口径（suspensions）与合计 9,096、损失 13.4 亿", depTxt.includes("suspensions") && depTxt.includes("9,096") && depTxt.includes("13.4 亿"));
+    ok("大萧条图四柱数值 1,350/2,293/1,453/4,000", ["1,350", "2,293", "1,453", "4,000"].every(v => depTxt.includes(v)));
+    await page.locator(".chart-card").nth(2).scrollIntoViewIfNeeded();
+    await shot(page, "26-topic-depression-banks.png");
 
     // ---- 人物页：第 2 轮新增 8 卡 ----
     console.log("pages/people.html:");
@@ -141,13 +148,13 @@ const isFontNoise = (t) => /fonts\.googleapis|fonts\.gstatic|google-fonts/i.test
     console.log("pages/presidents/:");
     await page.goto(BASE + "/pages/presidents/abraham-lincoln.html", { waitUntil: "load" });
     const linTxt = await page.locator("body").textContent();
-    ok("林肯页注记为「内容核实截至 2026-12-30」", linTxt.includes("内容核实截至 2026-12-30"));
-    ok("林肯页不再出现「（查阅 2026-12-30）」", !linTxt.includes("（查阅 2026-12-30）"));
+    ok("林肯页注记为「内容核实截至 2026-12-31」", linTxt.includes("内容核实截至 2026-12-31"));
+    ok("林肯页不再出现「（查阅 2026-12-31）」", !linTxt.includes("（查阅 2026-12-31）"));
     await page.evaluate(async () => { const h = document.body.scrollHeight; for (let y = 0; y <= h; y += 700) { window.scrollTo(0, y); await new Promise(r => setTimeout(r, 40)); } window.scrollTo(0, 0); });
     await shot(page, "04-president-lincoln.png", true);
     await page.goto(BASE + "/pages/presidents/donald-trump.html", { waitUntil: "load" });
     ok("特朗普页任期表 2 行", await page.locator(".term-table tbody tr").count() === 2);
-    ok("特朗普页含当代内容注记（内容核实截至）", (await page.locator("body").textContent()).includes("内容核实截至 2026-12-30"));
+    ok("特朗普页含当代内容注记（内容核实截至）", (await page.locator("body").textContent()).includes("内容核实截至 2026-12-31"));
     await shot(page, "05-president-trump.png");
 
     // ---- 大事年表筛选交互 ----
@@ -198,7 +205,7 @@ const isFontNoise = (t) => /fonts\.googleapis|fonts\.gstatic|google-fonts/i.test
       if (name === "09-presidents-index") { await page.evaluate(async () => { const h = document.body.scrollHeight; for (let y = 0; y <= h; y += 700) { window.scrollTo(0, y); await new Promise(r => setTimeout(r, 40)); } window.scrollTo(0, 0); }); }
       await shot(page, name + ".png", name === "09-presidents-index");
     }
-    ok("来源页显示 102 个来源", (await page.goto(BASE + "/pages/sources.html", { waitUntil: "load" })) && (await page.locator("body").textContent()).includes("102 个来源"));
+    ok("来源页显示 107 个来源", (await page.goto(BASE + "/pages/sources.html", { waitUntil: "load" })) && (await page.locator("body").textContent()).includes("107 个来源"));
     await ctx.close();
 
     /* ================= 移动视口 390×844 ================= */
@@ -225,9 +232,9 @@ const isFontNoise = (t) => /fonts\.googleapis|fonts\.gstatic|google-fonts/i.test
     await mp.locator(".chart-card").first().scrollIntoViewIfNeeded();
     await shot(mp, "22-mobile-topic-chart.png");
     await mp.goto(BASE + "/pages/topics/economy.html", { waitUntil: "load" });
-    ok("移动端经济专题 4 幅图表卡", (await mp.locator(".chart-card").count()) === 4);
+    ok("移动端经济专题 5 幅图表卡", (await mp.locator(".chart-card").count()) === 5);
     ok("移动端经济专题无横向溢出", !(await overflow(mp)));
-    await mp.locator(".chart-card").nth(3).scrollIntoViewIfNeeded();
+    await mp.locator(".chart-card").nth(4).scrollIntoViewIfNeeded();
     await shot(mp, "25-mobile-debt-chart.png");
     await mp.goto(BASE + "/pages/people.html", { waitUntil: "load" });
     const mpPpl = await mp.locator("body").textContent();
