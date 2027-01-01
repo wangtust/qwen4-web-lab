@@ -13,9 +13,10 @@
    /tmp/opencode/lab-optimizer/pwtest/node_modules；浏览器用 ~/.cache/ms-playwright
    的 chromium headless shell。
 
-   覆盖（第 3 轮 60 项基线 + 第 4、5 轮滚动维护）：
+   覆盖（第 3 轮 60 项基线 + 第 4、5、6 轮滚动维护）：
      · 桌面 1280×900 与移动 390×844 双视口遍历全部 9 页；
-     · 断言控制台/页面错误 0、无横向溢出（scrollWidth−innerWidth ≤ 2px）；
+     · 断言控制台/页面错误 0、无横向溢出（scrollWidth−innerWidth ≤ 2px）、
+       全部 <table> 置于 .table-scroll 横滚容器内（r6 新增，移动端长表体验）；
      · dongzhou 第 3 轮新增节（#zhengxu/#xinian/#chain）内容与回链断言；
      · dongzhou 第 4 轮新增 #xishi 灭息互证节（r4）：简文关键语（「妻之」
        「以食入享」「明岁，起师伐息」「方城」）、分歧表 4 行、径正守卫
@@ -35,12 +36,19 @@
      · 移动端菜单展开、周祭 callout 与小时间轴卡片宽度；
      · prefers-reduced-motion（第 4 轮新增）：reducedMotion:'reduce' 上下文下
        .reveal 元素无需滚动即 opacity 1（JS 直接加 .in + CSS 兜底双保险）；
+     · 第 6 轮新增：首页骨面占卜 role=button/tabindex/aria-label/cursor 与
+       Enter 键触发灼兆闭环（a11y 修复配套）；exhibits 器物抽屉模态焦点圈禁
+       （Tab 不出抽屉、Escape 关闭）；dongzhou #xishi 环节③补源守卫
+       （小寺敦/两俘说/莫知孰是在位，四组立场标签齐全，r5 旧文案「仍只有
+       申超一家」负守卫不复现）；sources 书目含小寺敦/魏慈德/梁立勇、
+       .table-scroll overflow-x:auto；
      · 截图存 screenshots/（desktop-dongzhou、mobile-*、interact-* 共 6 幅）。
    自带 HTTP 服务（默认 8110），结束时确保关闭服务与浏览器、无残留进程。
    期望值说明：年表 53 条、地图 14 标记、小时间轴 8 条、分歧表各 4 行等
    断言的期望数均与页面数据源（timeline.html 条目、map.html 标记组、
    dongzhou.html tl-item/table 行）一一对应；内容增改时须同步改本脚本
-   并在此登记。
+   并在此登记。第 6 轮断言总数 109（r5 基线 87 + 9 页表格容器守卫 +
+   13 项 r6 新节断言）。
    ========================================================================== */
 const path = require("path");
 const { spawn } = require("child_process");
@@ -134,12 +142,16 @@ function waitServer(timeoutMs) {
 
   try {
     /* ---------- 桌面视口 1280×900：9 页遍历 ---------- */
-    await section("桌面 1280x900 · 9 页遍历（控制台 + 横向溢出）:", async () => {
+    await section("桌面 1280x900 · 9 页遍历（控制台 + 横向溢出 + 表格容器守卫）:", async () => {
       const { ctx, page } = await newPage({ width: 1280, height: 900 });
       for (const u of PAGES) {
         await page.goto(BASE + "/" + u, { waitUntil: "networkidle" });
         const of = await overflowOf(page);
         ok(u + " 无横向溢出", of <= 2, "overflow=" + of + "px");
+        /* r6 移动端长表体验守卫：全部 <table> 须置于 .table-scroll 横滚容器内 */
+        const naked = await page.evaluate(() =>
+          Array.prototype.filter.call(document.querySelectorAll("table"), t => !t.closest(".table-scroll")).length);
+        ok(u + " 全部表格在 .table-scroll 容器内（第 6 轮新增）", naked === 0, "naked=" + naked);
       }
       await ctx.close();
     });
@@ -354,6 +366,68 @@ function waitServer(timeoutMs) {
         document.querySelectorAll(".reveal:not(.in)").length === 0);
       ok("reduce 上下文：main.js 直接为全部 .reveal 加 .in", allIn);
       await ctx.close();
+    });
+
+    /* ---------- 第 6 轮新增：a11y 复检（骨面键盘可达/抽屉焦点圈禁）+ 环节③补源 ---------- */
+    await section("第 6 轮 a11y 复检与环节③补源:", async () => {
+      /* 首页骨面占卜：role=button 键盘可达（r6 a11y 修复） */
+      const { ctx, page } = await newPage({ width: 1280, height: 900 });
+      await page.goto(BASE + "/index.html", { waitUntil: "networkidle" });
+      const bone = page.locator(".hero-bone-box");
+      ok("骨面为 role=button 且 tabindex=0（第 6 轮新增）",
+        (await bone.getAttribute("role")) === "button" && (await bone.getAttribute("tabindex")) === "0");
+      ok("骨面带操作 aria-label（第 6 轮新增）",
+        ((await bone.getAttribute("aria-label")) || "").includes("占卜骨面"));
+      ok("骨面 cursor:pointer（第 6 轮新增）",
+        (await page.evaluate(() => getComputedStyle(document.querySelector(".hero-bone-box")).cursor)) === "pointer");
+      await bone.focus();
+      await page.keyboard.press("Enter");
+      await page.waitForTimeout(150);
+      const verdict = await page.locator(".bone-verdict").textContent();
+      ok("骨面获焦后按 Enter 触发灼兆（键盘可达闭环）",
+        verdict.trim().length > 0 && (await page.locator(".bone-verdict.show").count()) === 1, "verdict=" + verdict);
+      await ctx.close();
+
+      /* exhibits 器物抽屉：模态焦点圈禁与 Escape 关闭（r6 a11y 修复） */
+      const ex = await newPage({ width: 1280, height: 900 });
+      await ex.page.goto(BASE + "/pages/exhibits.html#bronze", { waitUntil: "networkidle" });
+      await ex.page.locator(".relic-card").first().click();
+      await ex.page.waitForTimeout(250);
+      const drawer = ex.page.locator(".drawer.open");
+      ok("器物卡点击后模态抽屉打开（role=dialog）",
+        (await drawer.count()) === 1 && (await drawer.getAttribute("aria-modal")) === "true");
+      ok("抽屉打开后焦点在抽屉内",
+        await ex.page.evaluate(() => document.querySelector(".drawer").contains(document.activeElement)));
+      await ex.page.keyboard.press("Tab");
+      await ex.page.waitForTimeout(100);
+      ok("Tab 后焦点仍被圈禁在抽屉内（第 6 轮新增）",
+        await ex.page.evaluate(() => document.querySelector(".drawer").contains(document.activeElement)));
+      await ex.page.keyboard.press("Escape");
+      await ex.page.waitForTimeout(150);
+      ok("Escape 关闭抽屉", (await ex.page.locator(".drawer.open").count()) === 0);
+      await ex.ctx.close();
+
+      /* dongzhou #xishi 环节③第二来源（r6 补源：小寺敦/魏慈德/梁立勇/子居两俘说） */
+      const dz = await newPage({ width: 1280, height: 900 });
+      await dz.page.goto(BASE + "/pages/dongzhou.html", { waitUntil: "networkidle" });
+      const x3 = await dz.page.locator("#xishi").textContent();
+      ok("环节③含第 6 轮补源诸家（小寺敦/两俘/莫知孰是）",
+        x3.includes("小寺敦") && x3.includes("两俘说") && x3.includes("莫知孰是"));
+      ok("环节③四组立场标签齐全（释归/两俘/类型/存疑）",
+        x3.includes("释归说") && x3.includes("故事类型说") && x3.includes("存疑说"));
+      ok("径正守卫：r5「仍只有申超一家」旧文案不再复现（第 6 轮已补源）",
+        !x3.includes("仍只有申超一家"));
+      await dz.ctx.close();
+
+      /* sources.html 书目同步 */
+      const sc = await newPage({ width: 1280, height: 900 });
+      await sc.page.goto(BASE + "/pages/sources.html", { waitUntil: "networkidle" });
+      const sTxt = await sc.page.locator("body").textContent();
+      ok("sources 书目含小寺敦/魏慈德/梁立勇（第 6 轮新增）",
+        sTxt.includes("小寺敦") && sTxt.includes("魏慈德") && sTxt.includes("梁立勇"));
+      const tsOx = await sc.page.evaluate(() => getComputedStyle(document.querySelector(".table-scroll")).overflowX);
+      ok(".table-scroll 容器 overflow-x:auto（移动端长表体验）", tsOx === "auto", "overflowX=" + tsOx);
+      await sc.ctx.close();
     });
   } finally {
     await browser.close();

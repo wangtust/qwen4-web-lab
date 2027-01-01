@@ -23,6 +23,7 @@
   --wenxian: #d4b06a;       /* 文献 · 缃金 */
   --chuanshuo: #93a9bf;     /* 传说 · 雾青 */
   --tuiduan: #dd8a6d;       /* 推断 · 朱砂 */
+  --tuiduan-hi: #e8a186;    /* 推断文字专用提亮（r6 对比度修复：原色在面板底上 4.38<4.5） */
 
   /* 强调 */
   --gold: #cfa85e;          /* 鎏金（链接/高亮） */
@@ -179,7 +180,7 @@ li { margin-bottom: 0.35em; }
   max-width: 1240px; width: 100%; margin: 0 auto; padding: 30px 22px 10px;
 }
 
-.hero-bone-box { position: relative; display: flex; justify-content: center; }
+.hero-bone-box { position: relative; display: flex; justify-content: center; cursor: pointer; }
 .hero-bone-box svg { width: min(560px, 92%); height: auto; filter: drop-shadow(0 24px 48px rgba(0,0,0,.45)); }
 
 .crack-path { stroke-dasharray: 240; stroke-dashoffset: 240; }
@@ -304,7 +305,7 @@ li { margin-bottom: 0.35em; }
 .ev-shiwu    { color: var(--shiwu);    border-color: rgba(127,182,157,.55); background: rgba(127,182,157,.1); }
 .ev-wenxian  { color: var(--wenxian);  border-color: rgba(212,176,106,.55); background: rgba(212,176,106,.1); }
 .ev-chuanshuo{ color: var(--chuanshuo);border-color: rgba(147,169,191,.55); background: rgba(147,169,191,.1); }
-.ev-tuiduan  { color: var(--tuiduan);  border-color: rgba(221,138,109,.55); background: rgba(221,138,109,.1); }
+.ev-tuiduan  { color: var(--tuiduan-hi);  border-color: rgba(221,138,109,.55); background: rgba(221,138,109,.1); }
 
 .ev-legend { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; margin: 14px 0 4px; }
 .ev-legend .ev-item { display: inline-flex; align-items: center; gap: 8px; font-size: .85rem; color: var(--sage); }
@@ -416,7 +417,7 @@ figure.art figcaption b { color: var(--sage); font-weight: 600; }
 .chip.ev-chip-shiwu[aria-pressed="true"]    { background: rgba(127,182,157,.14); color: var(--shiwu); border-color: var(--shiwu); }
 .chip.ev-chip-wenxian[aria-pressed="true"]  { background: rgba(212,176,106,.14); color: var(--wenxian); border-color: var(--wenxian); }
 .chip.ev-chip-chuanshuo[aria-pressed="true"]{ background: rgba(147,169,191,.14); color: var(--chuanshuo); border-color: var(--chuanshuo); }
-.chip.ev-chip-tuiduan[aria-pressed="true"]  { background: rgba(221,138,109,.14); color: var(--tuiduan); border-color: var(--tuiduan); }
+.chip.ev-chip-tuiduan[aria-pressed="true"]  { background: rgba(221,138,109,.14); color: var(--tuiduan-hi); border-color: var(--tuiduan); }
 
 .tl-count { font-size: .82rem; color: var(--faint); margin-left: auto; }
 

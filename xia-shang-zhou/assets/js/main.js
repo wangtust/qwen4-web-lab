@@ -100,6 +100,15 @@
     drawerEl.querySelector(".drawer-close").addEventListener("click", closeDrawer);
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && drawerEl.classList.contains("open")) closeDrawer();
+      /* r6 a11y：模态抽屉焦点圈禁——Tab/Shift+Tab 在抽屉内循环，焦点逸出时拉回 */
+      if (e.key === "Tab" && drawerEl.classList.contains("open")) {
+        var f = drawerEl.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+        if (!f.length) { e.preventDefault(); return; }
+        var first = f[0], last = f[f.length - 1];
+        if (!drawerEl.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+        else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
     });
   }
 
@@ -139,13 +148,21 @@
     var out = boneBox.querySelector(".bone-verdict");
     if (!out) return;
 
-    boneBox.addEventListener("click", function () {
+    function divine() {
       /* 重放裂纹动画 */
       hero.classList.remove("ready");
       void hero.offsetWidth;
       hero.classList.add("ready");
       out.textContent = verdicts[Math.floor(Math.random() * verdicts.length)];
       out.classList.add("show");
+    }
+    boneBox.addEventListener("click", divine);
+    /* r6 a11y：骨面为 role=button 的 div，补键盘触发（Enter/空格） */
+    boneBox.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+        e.preventDefault();
+        divine();
+      }
     });
   }
 
