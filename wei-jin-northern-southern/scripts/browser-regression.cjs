@@ -33,6 +33,13 @@
        制度志末卡互见句在位（第 5 轮微补）、炳灵寺图注标题“丹崖碧水”（径正残字）、
        世遗全称“丝绸之路：长安—天山廊道的路网”在位且无“廊道路网”讹形（径正）；
        页脚 build 随 2027-01 更新；
+      · 第 6 轮（维护复检）守卫断言：index 引文带落款“问君何能尔，心远地自偏”
+        （原“此界何须远”诸源无考，径正为《饮酒·其五》真句，正反双查）；
+        dynasties 六条诏书六目“清心、敦教化、尽地利、擢贤良、恤狱讼、均赋役”
+        （径正依《周书·苏绰传》，原讹文反查）；寒人卡戴法兴专权系前废帝世、
+        “真天子／赝天子”对文，南齐“四户”“既总重权，势倾天下”
+        （原误系孝武时、误归纪僧真，径正，正反双查）；culture“三十六门”
+        （原“三六门”省文之讹，径正，正反双查）；
      · 移动：导航抽屉开合、宽内容不溢出、懒加载图像滚动后全部加载；
      · 截图按项目惯例存 screenshots/（01…11 编号帧，整页捕获，
        捕获前强制 reveal 显示并 eager 加载图片，见 docs/测试报告.md §四）。
@@ -225,6 +232,9 @@ async function waitForServer(timeoutMs) {
     ok("英雄统计 4 组", (await dpage.locator(".hero-stats .hstat").count()) === 4);
     ok("引文带陶渊明句", await bodyHas(dpage, "采菊东篱下，悠然见南山"));
     ok("页脚 build 2027-01", (await dpage.locator(".fine").first().textContent()).includes("build 2027-01"));
+    /* 第 6 轮新增：径正守卫——引文带落款原“此界何须远”诸源无考，径正为《饮酒·其五》“问君何能尔，心远地自偏”（正反双查） */
+    const idxTxt = await dpage.locator("body").textContent();
+    ok("index 引文带落款“问君何能尔，心远地自偏”（第 6 轮径正，无“此界何须远”）", idxTxt.includes("问君何能尔，心远地自偏") && !idxTxt.includes("此界何须远"));
     await dpage.screenshot({ path: path.join(SHOT_DIR, "01-index-desktop.png"), fullPage: true });
     console.log("  📷 01-index-desktop.png");
 
@@ -282,6 +292,12 @@ async function waitForServer(timeoutMs) {
     /* 第 5 轮新增：径正守卫——制度志末卡历名与传授谱表协调（戊子历／正光历同历异名）+ 卡末互见句 */
     ok("李业兴历名协调（正光三年奏行《戊子历》，又称《正光历》）", await bodyHas(dpage, "正光三年奏行《戊子历》", "又称《正光历》"));
     ok("制度志末卡互见句在位（传经师承之谱下详传授谱表）", await bodyHas(dpage, "其传经师承之谱，下详“北朝经学传授谱 · 撮要”表"));
+    /* 第 6 轮新增：径正守卫——六条诏书六目依《周书·苏绰传》径正（原“尽地方之情”等讹文）；
+       寒人卡戴法兴“悉决法兴之手”系前废帝世（原误系孝武时）、“势倾天下”属南齐“四户”舍人（原误归纪僧真） */
+    const dynTxt = await dpage.locator("body").textContent();
+    ok("dynasties 六条诏书六目在位、无“尽地方之情”讹形（第 6 轮径正）", dynTxt.includes("清心、敦教化、尽地利、擢贤良、恤狱讼、均赋役") && !dynTxt.includes("尽地方之情"));
+    ok("dynasties 寒人卡：戴法兴专权系前废帝世、“真天子／赝天子”对文（第 6 轮径正）", dynTxt.includes("前废帝世") && dynTxt.includes("凡诏敕施为，悉决法兴之手") && dynTxt.includes("赝天子") && !dynTxt.includes("悉决于法兴之手"));
+    ok("dynasties 寒人卡：南齐“四户”“既总重权，势倾天下”、不系纪僧真（第 6 轮径正）", dynTxt.includes("世谓之四户") && dynTxt.includes("既总重权，势倾天下") && !dynTxt.includes("纪僧真"));
     await shot(dpage, "03-dynasties-desktop.png");
 
     /* ---------- 桌面：迁徙 ---------- */
@@ -349,6 +365,9 @@ async function waitForServer(timeoutMs) {
     ok("弥勒像图注含 443 铭与并存说", await bodyHas(dpage, "北魏铜弥勒像", "太平真君四年", "两说并存"));
     ok("人物卡 2 张（陶渊明/祖冲之）", (await dpage.locator(".person").count()) === 2);
     ok("图版 6 帧", (await dpage.locator("figure.plate").count()) === 6);
+    /* 第 6 轮新增：径正守卫——《世说新语》门数“三十六门”（原“三六门”省文之讹，正反双查） */
+    const cultTxt = await dpage.locator("body").textContent();
+    ok("culture“三十六门”在位、无“三六门”讹形（第 6 轮径正）", cultTxt.includes("三十六门") && !cultTxt.includes("三六门"));
     await shot(dpage, "06-culture-desktop.png");
 
     /* ---------- 桌面：出处 ---------- */
