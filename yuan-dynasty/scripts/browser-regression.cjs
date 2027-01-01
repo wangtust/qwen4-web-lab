@@ -171,6 +171,8 @@ async function waitForServer(timeoutMs) {
       const idxBody = await page.locator("body").textContent();
       ok("轨道阶段标签与数据一致（1280–1310／1311–1333）（第 4 轮边界修正）",
         idxBody.includes("1280–1310") && idxBody.includes("1311–1333"));
+      ok("人口行户口数修正锚点（一百四十一万八千四百九十有九）（第 6 轮）",
+        idxBody.includes("一百四十一万八千四百九十有九"));
       const broken = await forceImages(page);
       ok("首页图像无破图", broken.length === 0, broken.join(","));
       await noOverflow(page, "桌面首页");
@@ -277,9 +279,10 @@ async function waitForServer(timeoutMs) {
       await page.goto(BASE + "/pages/society.html", { waitUntil: "load" });
       await page.waitForTimeout(300);
       const txt = await page.locator("body").textContent();
-      ok("中统二年户口在位（一百四十万八千四百九十九）", txt.includes("一百四十万八千四百九十九"));
+      ok("中统二年户口修正锚点（一百四十一万八千四百九十有九）（第 6 轮核正）", txt.includes("一百四十一万八千四百九十有九"));
       ok("出处标注在位（《元史·世祖纪一》）", txt.includes("世祖纪一"));
-      ok("异文并存标注在位（续文献通考作一百四十一万八千四百九十九）", txt.includes("一百四十一万八千四百九十九"));
+      ok("白寿彝异引标注在位（引作一百四十万八千四百九十九）（第 6 轮）", txt.includes("一百四十万八千四百九十九"));
+      ok("旧误读框架已清除（无「多一万，两读并存」）（第 6 轮）", !txt.includes("多一万，两读并存"));
       ok("1290 户口数在位", txt.includes("一千三百十九万六千二百零六"));
       const broken = await forceImages(page);
       ok("社会页图像无破图", broken.length === 0, broken.join(","));
