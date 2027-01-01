@@ -26,6 +26,12 @@
        （不下有十七处）/勾栏容量（可容数千人）/交通规则（仪制令）径正口径、414 类降格
        （页面无「414」）；science 毕昇卷次（卷十八《技艺》）/统天历（三百八十余年）/
        贾宪（早帕斯卡六百余年）/应县木塔（世界最高木塔）/朱熹语溯源径正口径在位；
+      · 第 6 轮新增（点状回溯）：sources #shuju-suyuan-3 点状溯源登记 ≥11 行；
+        politics 路数径正（熙宁七年二十三路/南宋初十五路，无「偏安十六路」）、通判引文
+        径正（无「黄纸断公事」）、科举名额挂出处、党碑口径（无「三立党人碑」）、梁焘籍贯
+        径正（郓州须城，无「桂林梁焘」）；figures 黄天荡口径（兵号十万/四十八日/不敢复渡江，
+        无「百计突围不得」）；arts 王希孟蔡京跋出处、汝窑「贡御仅约二十年」（无「十八年窑事」）；
+        culture 陆游八十五卷九千三百余首、通鉴注家降格（无「注家百余家」）；
      · 全部 <img> 逐段下滚触发 loading="lazy" 后加载成功；
      · 移动端菜单开合（aria-expanded）；
      · 截图按惯例存 docs/screenshots/（desktop- 与 mobile- 前缀）。
@@ -310,6 +316,34 @@ async function waitForServer(timeoutMs) {
     ok("科技贾宪年数径正（早帕斯卡六百余年）", await bodyHas(dpage, "早帕斯卡（1654）六百余年"));
     ok("科技应县木塔口径（世界最高木塔）", await bodyHas(dpage, "世界最高木塔"));
     ok("科技朱熹语溯源（朱子经济文衡类编）", await bodyHas(dpage, "朱子经济文衡类编"));
+
+    /* ---------- 桌面：第 6 轮新增内容与登记断言（点状回溯） ---------- */
+    console.log("第 6 轮新增内容断言（桌面）:");
+    await dpage.goto(BASE + "/pages/sources.html", { waitUntil: "networkidle" });
+    ok("sources #shuju-suyuan-3 锚点在位", await dpage.locator("#shuju-suyuan-3").count() === 1);
+    const suyuan3Rows = await dpage.locator("#shuju-suyuan-3 table.doc tbody tr").count();
+    ok("点状溯源登记 ≥ 11 行", suyuan3Rows >= 11, "got " + suyuan3Rows);
+    await dpage.goto(BASE + "/pages/politics.html", { waitUntil: "networkidle" });
+    ok("政治路数径正（熙宁七年二十三路）", await bodyHas(dpage, "熙宁七年（1074）", "南宋初年仅存十五路"));
+    ok("政治页已无「偏安十六路」", await dpage.evaluate(() => !document.body.innerText.includes("偏安十六路")));
+    ok("政治通判引文径正（与守臣通签书施行）", await bodyHas(dpage, "与守臣通签书施行"));
+    ok("政治页已无乱码引文「黄纸断公事」", await dpage.evaluate(() => !document.body.innerText.includes("黄纸断公事")));
+    ok("政治科举名额挂出处（十余人/限四百人）", await bodyHas(dpage, "每科所取进士不过十余人", "进士限四百人"));
+    ok("政治党碑口径径正（端礼门、文德殿门东壁）", await bodyHas(dpage, "碑先后立于端礼门、文德殿门东壁"));
+    ok("政治页已无「三立党人碑」", await dpage.evaluate(() => !document.body.innerText.includes("三立党人碑")));
+    ok("政治梁焘籍贯径正（郓州须城）", await bodyHas(dpage, "郓州须城"));
+    ok("政治页已无「桂林梁焘」误系", await dpage.evaluate(() => !document.body.innerText.includes("桂林梁焘")));
+    await dpage.goto(BASE + "/pages/figures.html", { waitUntil: "networkidle" });
+    ok("人物黄天荡口径径正（兵号十万/四十八日）", await bodyHas(dpage, "兵号十万", "四十八日", "不敢复渡江"));
+    ok("人物页已无「百计突围不得」", await dpage.evaluate(() => !document.body.innerText.includes("百计突围不得")));
+    await dpage.goto(BASE + "/pages/arts.html", { waitUntil: "networkidle" });
+    ok("艺术王希孟挂蔡京跋出处", await bodyHas(dpage, "希孟年十八岁"));
+    ok("艺术汝窑口径径正（贡御仅约二十年）", await bodyHas(dpage, "贡御仅约二十年"));
+    ok("艺术页已无「十八年窑事」", await dpage.evaluate(() => !document.body.innerText.includes("十八年窑事")));
+    await dpage.goto(BASE + "/pages/culture.html", { waitUntil: "networkidle" });
+    ok("文化陆游口径径正（八十五卷九千三百余首）", await bodyHas(dpage, "八十五卷存诗九千三百余首"));
+    ok("文化通鉴注家降格（注者纷纷）", await bodyHas(dpage, "注者纷纷"));
+    ok("文化页已无「注家百余家」", await dpage.evaluate(() => !document.body.innerText.includes("注家百余家")));
     await dctx.close();
 
     /* ---------- 移动视口：11 页遍历 + 菜单开合 ---------- */
