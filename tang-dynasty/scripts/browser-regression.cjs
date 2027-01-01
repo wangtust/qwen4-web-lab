@@ -31,12 +31,17 @@
          #ev-690 跨页锚点打开并高亮目标条目；第 4 轮新增 904 迁都/弑帝、
          905 白马驿条目与 id 在位；第 5 轮新增 882 赐名全忠/889 灭秦宗权/
          897 灭兖郓/900 刘季述幽帝/901 劫帝凤翔/903 还京/904 杀崔胤与
-         884—907 无 decade 级空白检查（数据源推导）；
+         884—907 无 decade 级空白检查（数据源推导）；第 6 轮新增 851 置归义军/
+         859 宣宗崩·王宗实立懿宗/863 南诏两陷交趾/863 归义军复凉州/866 高骈复
+         安南/866 论恐热死·吐蕃衰绝六条目与 ev-868a 庞勋增补、848—907 无
+         decade 级空白（数据源推导）、ev-900/901/903 详介 ≤250 字与枝节移入
+         要点后仍在位（数据源推导）；
      · figures：卡片数与 data/figures.json 一致、5 分组、韦庄/韩偓在位，
          第 3 轮韩偓「一说844」注与狄仁杰/高仙芝/上官婉儿扩写在位，
          第 4 轮孙思邈传（生年两说/大医精诚/千金命名/妙应真人）在位，
          第 5 轮魏征三镜论/二百余事/良臣忠臣/停婚、郭子仪「再造」/
-         「权倾天下」在位；
+         「权倾天下」在位，第 6 轮刘蕡卡（大和对策/赠左谏议大夫）在位、
+         页首计数「二十七位」；
      · sources：图像表 35 行（与 images_meta.json status=ok 一致）、21 条
        要籍/资源条目；
      · history/economy：户口口径「一百九十三万三千一百三十四」在位；
@@ -49,7 +54,7 @@
      · 移动端：导航抽屉开合（siteNav.open + aria-expanded）、宽表横滚
        （overflow-x 可滚 + scrollLeft 实际可动）、年表过滤；
      · 截图按实验室惯例存 research/shots/（<名称>-<desktop|mobile>.png）。
-   自带 HTTP 服务（端口 8104——第 4 轮按任务书改址；8102 为其他 worktree
+   自带 HTTP 服务（端口 8103——第 6 轮按任务书改址；8102 为其他 worktree
    常驻开发服务、8084 为用户服务，均不可占不可杀；如再冲突改 PORT 常量
    并在本头注说明），结束时确保关闭服务与浏览器、无残留进程。
    ========================================================================== */
@@ -74,7 +79,7 @@ function loadPlaywright() {
 const { chromium } = loadPlaywright();
 
 const ROOT = path.join(__dirname, "..");
-const PORT = 8104;
+const PORT = 8103;
 const BASE = "http://127.0.0.1:" + PORT;
 const SHOT_DIR = path.join(ROOT, "research", "shots");
 
@@ -317,6 +322,24 @@ async function waitForServer(timeoutMs) {
       for (let i = 1; i < yrs.length; i++) maxGap = Math.max(maxGap, yrs[i] - yrs[i - 1]);
       ok("884—907 无 decade 级空白（最大间隔 " + maxGap + " 年，数据源推导）", maxGap < 10);
     }
+    ok("第 6 轮新增：851 置归义军/859 宣宗崩·王宗实立懿宗/863 南诏两陷交趾/863 归义军复凉州/866 高骈复安南/866 论恐热死·吐蕃衰绝条目在位",
+      await bodyHas(dpage, "置归义军", "宣宗崩 · 王宗实立懿宗", "南诏两陷交趾 · 蔡袭死战", "归义军复凉州", "高骈复安南 · 静海军立", "论恐热死 · 吐蕃衰绝"));
+    ok("第 6 轮新增条目 id 在位（ev-851/ev-859/ev-863a/ev-863b/ev-866a/ev-866b）", await dpage.evaluate(() =>
+      ["ev-851", "ev-859", "ev-863a", "ev-863b", "ev-866a", "ev-866b"].every(id => !!document.getElementById(id))));
+    ok("第 6 轮精化：ev-868a 庞勋增补变乱远因（募兵戍桂/久戍不代/银刀军旧怨）",
+      await bodyHas(dpage, "分八百人别戍桂州", "已戍六岁", "银刀军素骄"));
+    ok("第 6 轮瘦身：ev-900/901/903 详介 ≤250 字（数据源推导）", (() => {
+      const slim = TL_ALL.filter(e => ["ev-900", "ev-901", "ev-903"].includes(e.id));
+      return slim.length === 3 && slim.every(e => e.detail.length <= 250);
+    })());
+    ok("第 6 轮瘦身：问安宫/市卖人肉枝节移入要点后仍在页面",
+      await bodyHas(dpage, "问安宫", "市中卖人肉"));
+    {
+      const yrs = [...new Set(TL_ALL.map(e => parseInt(e.year)).filter(y => y >= 848 && y <= 907))].sort((a, b) => a - b);
+      let maxGap = 0;
+      for (let i = 1; i < yrs.length; i++) maxGap = Math.max(maxGap, yrs[i] - yrs[i - 1]);
+      ok("848—907 无 decade 级空白（最大间隔 " + maxGap + " 年，数据源推导）", maxGap < 10);
+    }
     await dpage.evaluate(() => window.scrollTo(0, 0));
     await dpage.waitForTimeout(200);
     await dpage.screenshot({ path: path.join(SHOT_DIR, "timeline-desktop.png") });
@@ -380,7 +403,9 @@ async function waitForServer(timeoutMs) {
     ok("人物卡 " + N_FIG + " 张（与 figures.json 一致）", figN === N_FIG, "got " + figN);
     ok("分组 5 组", (await dpage.locator(".p-grid").count()) === 5);
     ok("晚唐新增韦庄/韩偓在位", await bodyHas(dpage, "韦庄", "韩偓", "秦妇吟"));
-    ok("页首计数「二十六位」", await bodyHas(dpage, "二十六位"));
+    ok("页首计数「二十七位」", await bodyHas(dpage, "二十七位"));
+    ok("第 6 轮新增：刘蕡卡在位（大和对策/李郃厚颜/赠左谏议大夫）与深造之问相应",
+      await bodyHas(dpage, "刘蕡", "宫闱将变", "刘蕡下第，我辈登科", "赠左谏议大夫", "预言宦官之祸"));
     ok("第 3 轮新增：韩偓生年「一说844」注", await bodyHas(dpage, "842（一说844）—923"));
     ok("第 3 轮扩写：狄仁杰「姑侄与母子孰亲」/「废朝三日」", await bodyHas(dpage, "姑侄与母子孰亲", "废朝三日"));
     ok("第 3 轮扩写：高仙芝卒于756/潼关冤杀", await bodyHas(dpage, "卒于756", "边令诚", "其声振地"));
