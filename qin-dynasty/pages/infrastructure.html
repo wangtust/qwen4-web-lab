@@ -5,7 +5,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%278%27 fill=%27%23b03a26%27/%3E%3Ctext x=%2732%27 y=%2746%27 font-size=%2740%27 text-anchor=%27middle%27 fill=%27%23f4ead6%27 font-family=%27serif%27%3E秦%3C/text%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>柒 · 道路水利 —— 秦 · 玄色帝国</title>
-<meta name="description" content="秦帝国的工程骨架：驰道直道、灵渠运河、郑国渠、都江堰与北长城，及其民力代价。">
+<meta name="description" content="秦帝国的工程骨架：驰道直道、灵渠运河、郑国渠、都江堰与北长城，及其民力代价；附「线路点亮」互动示意图（完全自绘写意）。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;500;700;900&family=ZCOOL+XiaoWei&display=swap">
@@ -148,6 +148,139 @@
     </p>
   </section>
 
+  <section class="section" id="routes" aria-labelledby="routes-h">
+    <div class="sec-head">
+      <h2 id="routes-h">线路点亮 · 帝国的五条干线</h2>
+      <p>
+        驰道、直道、灵渠、郑国渠、长城——点击各项，查看其路线、端点与已核的考古证据，
+        下方示意图随选项卡同步点亮。示意图为<b>完全自绘写意</b>：点位与距离皆示意，非按比例，
+        不转绘任何已刊行行历史地图集；端点与规格以正文及核实来源为准。
+        都江堰为水网枢纽而非线性线路，不入本图（详见正文第四节）。
+      </p>
+    </div>
+
+    <figure class="plate cap-route inf-net">
+      <svg viewBox="0 0 660 440" role="img" aria-label="秦帝国线路与水利工程示意（完全自绘、写意、非按比例）：长城依北边自临洮东延伸至上辽东；直道自咸阳北出九原；驰道以咸阳为中心东通燕齐、南达吴楚；郑国渠于关中引泾水东注洛；灵渠于兴安沟通湘江与漓江。">
+        <!-- 长城：北边一线 -->
+        <g class="cap-stop" data-cap="changcheng">
+          <path class="rt" d="M48,108 L230,72 L430,60 L612,84"></path>
+          <circle cx="48" cy="108" r="5.5"></circle>
+          <circle cx="612" cy="84" r="5.5"></circle>
+          <text class="cap-name" x="320" y="32">长城</text>
+          <text class="cap-era" x="320" y="48">临洮 → 辽东 · 延袤万余里</text>
+          <text class="cap-pt" x="52" y="132">临洮</text>
+          <text class="cap-pt" x="608" y="110">辽东</text>
+        </g>
+        <!-- 直道：咸阳北出九原 -->
+        <g class="cap-stop" data-cap="zhidao">
+          <path class="rt" d="M238,218 C 285,188 325,152 365,120"></path>
+          <circle cx="238" cy="218" r="5.5"></circle>
+          <circle cx="365" cy="120" r="5.5"></circle>
+          <text class="cap-name" x="258" y="158">直道</text>
+          <text class="cap-era" x="258" y="174">甘泉—九原 · 千八百里</text>
+          <text class="cap-pt" x="365" y="100">九原</text>
+        </g>
+        <!-- 驰道：以咸阳为中心的两条写意支线 -->
+        <g class="cap-stop" data-cap="chidao">
+          <path class="rt" d="M210,230 C 320,200 450,170 560,150"></path>
+          <path class="rt" d="M210,230 C 275,278 360,310 470,332"></path>
+          <circle cx="560" cy="150" r="5.5"></circle>
+          <circle cx="470" cy="332" r="5.5"></circle>
+          <text class="cap-name" x="368" y="222">驰道</text>
+          <text class="cap-era" x="368" y="238">东穷燕齐 · 南极吴楚</text>
+          <text class="cap-pt" x="560" y="132">燕齐</text>
+          <text class="cap-pt" x="470" y="356">吴楚</text>
+        </g>
+        <!-- 郑国渠：引泾注洛 -->
+        <g class="cap-stop" data-cap="zhengguo">
+          <path class="rt" d="M100,278 L238,292"></path>
+          <circle cx="100" cy="278" r="5.5"></circle>
+          <circle cx="238" cy="292" r="5.5"></circle>
+          <text class="cap-name" x="168" y="322">郑国渠</text>
+          <text class="cap-era" x="168" y="338">引泾水东注洛 · 干渠三百里</text>
+          <text class="cap-pt" x="100" y="262">瓠口</text>
+        </g>
+        <!-- 灵渠：沟通湘漓江 -->
+        <g class="cap-stop" data-cap="lingqu">
+          <path class="rt" d="M415,366 L440,424"></path>
+          <circle cx="415" cy="366" r="5.5"></circle>
+          <circle cx="440" cy="424" r="5.5"></circle>
+          <text class="cap-name" x="508" y="382">灵渠</text>
+          <text class="cap-era" x="508" y="398">兴安 · 通湘、漓二水</text>
+          <text class="cap-pt" x="390" y="358">湘水</text>
+          <text class="cap-pt" x="466" y="436">漓水</text>
+        </g>
+        <!-- 咸阳（枢纽，非选项站点） -->
+        <g class="hub">
+          <circle cx="210" cy="230" r="7"></circle>
+          <text x="210" y="260">咸阳</text>
+        </g>
+      </svg>
+      <figcaption><b>帝国干线示意</b>（完全自绘，写意非按比例；咸阳为驰道、直道共同起点，故以枢纽标出。
+        长城、直道位置关系依「北边—河套」大势写意，具体走向以考古材料为准）。</figcaption>
+    </figure>
+
+    <div class="tabs" data-tabs>
+      <div class="tab-btns" role="tablist" aria-label="秦帝国工程线路">
+        <button class="tab-btn" role="tab" aria-selected="true" data-panel="net-chidao" data-cap="chidao">① 驰道</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-panel="net-zhidao" data-cap="zhidao">② 直道</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-panel="net-lingqu" data-cap="lingqu">③ 灵渠</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-panel="net-zhengguo" data-cap="zhengguo">④ 郑国渠</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-panel="net-changcheng" data-cap="changcheng">⑤ 长城</button>
+      </div>
+
+      <div class="tab-panel cap-panel" id="net-chidao" role="tabpanel">
+        <h3>驰道 —— 以咸阳为中心的国家级道路网</h3>
+        <ul>
+          <li><b>路线</b>　「秦为驰道于天下，东穷燕齐，南极吴楚，江湖之上，濒海之观毕至」（《汉书·贾山传》，《史记·秦始皇本纪》集解引）——图中两条写意支线即「东穷燕齐」「南极吴楚」之分向。</li>
+          <li><b>规格</b>　「道广五十步，三丈而树，厚筑其外，隐以金椎，树以青松」——五十步合今约七十米，或有夸张（历代学者或以为含路面与两侧辅地之总宽）；路面层层夯实、夹道青松，是当时世界上规格最高的国家级道路。</li>
+          <li><b>起点</b>　咸阳。图中枢纽即此；直道亦以咸阳（甘泉）为起点北出。</li>
+        </ul>
+      </div>
+
+      <div class="tab-panel cap-panel" id="net-zhidao" role="tabpanel" hidden>
+        <h3>直道 —— 九原到云阳的军事快线</h3>
+        <ul>
+          <li><b>路线</b>　前212年（三十五年）「除道，道九原抵云阳，堑山堙谷，直通之」（《史记·秦始皇本纪》）；《蒙恬列传》作「自九原抵甘泉，堑山堙谷，千八百里」——约1800秦里、今700余公里，沿子午岭北行，直插河套。蒙恬死时「道未就」，秦二世继续修筑。</li>
+          <li><b>考古</b>　2009年陕西富县桦树沟口段发掘（入选当年「全国十大考古新发现」）出土路面、车辙与关卡建筑；2015年甘泉段发现「堑山堙谷」的凿山痕迹。路床宽窄因地而异：甘肃庆阳段残宽4—10米，陕西富县段路面一般宽30—40米。</li>
+          <li><b>互勘</b>　《传》之「直通之」与地下之路床，对上了（正文第一节「两证」）。</li>
+        </ul>
+      </div>
+
+      <div class="tab-panel cap-panel" id="net-lingqu" role="tabpanel" hidden>
+        <h3>灵渠 —— 把湘江与漓江缝在一起</h3>
+        <ul>
+          <li><b>路线</b>　广西兴安，约前219年兴工、前214年凿成通航（另有前217年始凿说）；沟通湘江（长江水系）与漓江（珠江水系），全长36.4公里。铧嘴分水、大小天平溢流、南渠北渠引水、秦堤束水；后世设「陡门」壅水行船，被誉为「世界船闸之父」（陡门见于唐宋记载，最多时三十六座）。</li>
+          <li><b>出身</b>　不是灌溉，而是<b>后勤</b>：前214年秦军平岭南，《淮南子·人间训》载秦始皇「使监禄无以转饷，又以卒凿渠而通粮道，以与越人战」——主持者即最早见于记载的工程师「监御史禄」（后世称史禄）；一渠通，五十万戍卒的粮秣顺水北上。</li>
+          <li><b>地位</b>　与郑国渠、都江堰并称「中国古代三大水利工程」；1988年全国重点文物保护单位，2018年入选世界灌溉工程遗产；文献载历代大修浚23次，湘桂走廊水运命脉延续两千余年。</li>
+        </ul>
+      </div>
+
+      <div class="tab-panel cap-panel" id="net-zhengguo" role="tabpanel" hidden>
+        <h3>郑国渠 —— 一条间谍渠的逆袭</h3>
+        <ul>
+          <li><b>路线</b>　自瓠口（今陕西泾阳）引泾水东注洛，干渠三百里（《史记·河渠书》）——图中关中西起瓠口、东至洛水的一段写意线。</li>
+          <li><b>本事</b>　前246年，韩国水工郑国入秦说秦开渠，欲以工程「疲秦」；阴谋败露后自陈：「臣始为间，然渠成亦秦之利也。臣为韩延数岁之命，而为秦建万世之功。」秦王政卒听之。</li>
+          <li><b>成效</b>　「于是关中为沃野，无凶年，秦以富强，卒并诸侯」（《史记·河渠书》）——韩国「疲秦」的渠，成了秦并六国的粮仓，中国工程史上最著名的反间。</li>
+        </ul>
+      </div>
+
+      <div class="tab-panel cap-panel" id="net-changcheng" role="tabpanel" hidden>
+        <h3>长城 —— 把疆域变成边界</h3>
+        <ul>
+          <li><b>路线</b>　「筑长城，因地形，用险制塞，起临洮，至辽东，延袤万余里」（《史记·蒙恬列传》）——图中北边一线即其写意。</li>
+          <li><b>性质</b>　不是新建一道墙，而是把秦、赵、燕北边旧长城连接、增筑：「因边山险堑溪谷可缮者治之」。临洮—辽东万余里，构成农耕帝国与游牧世界的分水岭。</li>
+          <li><b>遗存</b>　西北夯土残垣至今可见，与秦始皇陵、兵马俑一样，是「秦」留给地理的永久印记。</li>
+        </ul>
+      </div>
+    </div>
+    <p class="src-note">
+      注：五条干线的端点、里数与考古材料均见本卷正文（已核来源见下方「本卷史源」与 SOURCES.md）；
+      示意图为完全自绘写意，非按比例、不转绘已刊行地图集。都江堰为水网枢纽、非路线，故不列入本图；
+      灵渠兴工年代（前219／前217年）诸说并存，从正文主线。
+    </p>
+  </section>
+
   <section class="section" style="padding-bottom:0">
     <div class="sec-head"><h2>本卷史源</h2></div>
     <ul class="refs">
@@ -155,6 +288,7 @@
       <li><span class="src-type">[考古]</span>秦直道遗址（2006年旬邑、鄂尔多斯段列全国重点文保；2013年淳化起点段、延安段、庆阳段列国保；2009年富县桦树沟口发掘入选当年十大考古新发现；2015年甘泉段确认「堑山堙谷」）；都江堰东汉石像「李府君讳冰」（1974）；灵渠国保碑刻</li>
       <li><span class="src-type">[研究]</span>维基百科：秦直道、灵渠、郑国渠、都江堰诸条；史念海《秦直道探讨》（路线考）；水利部与甘肃、陕西省文物部门公开材料</li>
       <li><span class="src-type">[说明]</span>「道广五十步」历代注家理解不一，本文从「总宽」说并加存疑；灵渠「大修23次」据历代修浚记载统计；灵渠兴工年代（前219／前217年）诸说并存，本文以「约前219年兴工、前214年通航」为主线。</li>
+      <li><span class="src-type">[说明]</span>「线路点亮」互动节（#routes）：五条干线的端点、里数与考古材料均承正文既有核实内容，未新增史实；示意图为完全自绘写意（非按比例、不转绘已刊行地图集），版权口径见 SOURCES.md 第十节。</li>
     </ul>
   </section>
 

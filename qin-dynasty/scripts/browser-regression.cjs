@@ -39,13 +39,20 @@
      · rise.html：第 5 轮新增「都邑迁徙 · 点亮五百年」六选项卡（默认面板
         显隐、逐站切换 aria-selected 唯一转移、SVG 路线图站点联动点亮、
         各帖内容按面板作用域校验）＋移动端切换与点亮；
+     · 全站选项卡键盘导航（第 6 轮新增，WAI-ARIA APG）：roving tabindex
+       （选中 0／余 -1）＋ ←/→ 移焦并激活（含首尾环绕）、Home/End 首末直达
+       （rise 六选项卡实测；main.js 一处改全站生效）；
+     · infrastructure.html：第 6 轮新增「线路点亮 · 帝国的五条干线」五选项卡
+       （计数从源码独立解析、默认面板显隐、SVG 示意图初态点亮、逐条切换
+       三联验证、各帖内容按面板作用域校验、回切复原）＋移动端切换/点亮与
+       窄屏字号档（.inf-net media query）；
      · 移动端：导航抽屉开合、三十六郡宽表 .tbl-wrap 内部横滚、
        plate-row 单列化、逐页滚动触发懒加载并验图；
      · reduced-motion：两视口均启用 reducedMotion:"reduce"（与全站
        prefers-reduced-motion 约定一致；此时 .rise 立即加 .in、锚点跳转
        scroll-behavior:auto，断言全部确定性）。
-   自带 HTTP 服务（第 5 轮派单指定端口 8101；8102/8084 为其他常驻服务占位，
-    勿用；若 8101 亦被占可改 PORT 自避让并在报告头注说明），
+   自带 HTTP 服务（第 6 轮派单指定端口 8103；8102/8084 为其他常驻服务占位，
+    勿用；若 8103 亦被占可改 PORT 自避让并在报告头注说明），
     结束时确保关闭服务与浏览器、无残留进程。
    截图按项目惯例存 docs/shots/（r3-<名称>-<desktop|mobile>.png）。
    ========================================================================== */
@@ -71,7 +78,7 @@ function loadPlaywright() {
 const { chromium } = loadPlaywright();
 
 const ROOT = path.join(__dirname, "..");
-const PORT = 8101; /* 第 5 轮派单指定端口；被占时自避让修改此值 */
+const PORT = 8103; /* 第 6 轮派单指定端口；被占时自避让修改此值 */
 const BASE = "http://127.0.0.1:" + PORT;
 const SHOT_DIR = path.join(ROOT, "docs", "shots");
 
@@ -94,6 +101,10 @@ const TL_JUMPS = (ARCH.match(/class="tl-jump"/) ? (ARCH.match(/<a href="#tl-[^"]
 const IMAGES = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "images.json"), "utf8"));
 const N_IMG = IMAGES.length;
 const NEW_IMGS = ["stone/shijia.jpg", "stone/shizhou.jpg", "terracotta/acrobat.jpg", "bamboo/jiujiu.jpg"];
+/* 第 6 轮：infrastructure 线路点亮的期望值从源码独立解析（不与浏览器渲染互证） */
+const INFRA = fs.readFileSync(path.join(ROOT, "pages", "infrastructure.html"), "utf8");
+const NET_TABS = (INFRA.match(/data-panel="net-/g) || []).length;
+const NET_STOPS = (INFRA.match(/class="cap-stop" data-cap=/g) || []).length;
 
 let pass = 0, fail = 0;
 function ok(name, cond, extra) {
@@ -295,6 +306,131 @@ async function waitForServer(timeoutMs) {
         const hidden = ids.every(id => document.getElementById(id).hidden);
         const on = Array.from(document.querySelectorAll(".cap-route .cap-stop.on")).map(s => s.dataset.cap).join(",");
         return !document.getElementById("cap-qinting").hidden && hidden && on === "qinting";
+      }));
+
+    /* ---------- 桌面：选项卡键盘导航（第 6 轮新增，WAI-ARIA APG；main.js 一处改全站生效） ---------- */
+    console.log("rise.html 选项卡键盘导航:");
+    await dpage.evaluate(() => document.querySelector('[data-panel="cap-qinting"]').focus());
+    ok("roving tabindex：选中项 0、余 -1",
+      await dpage.evaluate(() => {
+        const btns = Array.from(document.querySelectorAll("[data-tabs] .tab-btn"));
+        return btns.length === 6 && btns[0].getAttribute("tabindex") === "0"
+          && btns.slice(1).every(b => b.getAttribute("tabindex") === "-1");
+      }));
+    await dpage.keyboard.press("ArrowRight");
+    await dpage.waitForTimeout(120);
+    ok("ArrowRight：移焦并选中第 2 站（汧渭），面板同步显隐",
+      await dpage.evaluate(() => {
+        const btns = Array.from(document.querySelectorAll("[data-tabs] .tab-btn"));
+        return document.activeElement === btns[1] && btns[1].getAttribute("aria-selected") === "true"
+          && !document.getElementById("cap-qianwei").hidden && document.getElementById("cap-qinting").hidden;
+      }));
+    await dpage.keyboard.press("ArrowLeft");
+    await dpage.waitForTimeout(120);
+    ok("ArrowLeft：回到第 1 站（秦亭）且面板复原",
+      await dpage.evaluate(() => {
+        const btns = Array.from(document.querySelectorAll("[data-tabs] .tab-btn"));
+        return document.activeElement === btns[0] && btns[0].getAttribute("aria-selected") === "true"
+          && !document.getElementById("cap-qinting").hidden;
+      }));
+    await dpage.keyboard.press("End");
+    await dpage.waitForTimeout(120);
+    ok("End：直达末站（咸阳）",
+      await dpage.evaluate(() => {
+        const btns = Array.from(document.querySelectorAll("[data-tabs] .tab-btn"));
+        return document.activeElement === btns[5] && btns[5].getAttribute("aria-selected") === "true"
+          && !document.getElementById("cap-xianyang").hidden;
+      }));
+    await dpage.keyboard.press("Home");
+    await dpage.waitForTimeout(120);
+    ok("Home：直达首站（秦亭）",
+      await dpage.evaluate(() => {
+        const btns = Array.from(document.querySelectorAll("[data-tabs] .tab-btn"));
+        return document.activeElement === btns[0] && btns[0].getAttribute("aria-selected") === "true";
+      }));
+    await dpage.keyboard.press("ArrowLeft");
+    await dpage.waitForTimeout(120);
+    ok("ArrowLeft 自首站环绕至末站（首尾环绕）",
+      await dpage.evaluate(() => {
+        const btns = Array.from(document.querySelectorAll("[data-tabs] .tab-btn"));
+        return document.activeElement === btns[5] && btns[5].getAttribute("aria-selected") === "true"
+          && !document.getElementById("cap-xianyang").hidden;
+      }));
+
+    /* ---------- 桌面：infrastructure.html 线路点亮（第 6 轮新增） ---------- */
+    console.log("infrastructure.html:");
+    await goto(dpage, "pages/infrastructure.html");
+    ok("线路点亮选项卡 " + NET_TABS + " 枚、示意图 " + NET_STOPS + " 站（源码独立解析值）",
+      (await dpage.locator("[data-tabs] .tab-btn").count()) === NET_TABS
+      && (await dpage.locator(".inf-net .cap-stop").count()) === NET_STOPS,
+      "dom tabs=" + (await dpage.locator("[data-tabs] .tab-btn").count())
+      + " src=" + NET_TABS + " | dom stops=" + (await dpage.locator(".inf-net .cap-stop").count()) + " src=" + NET_STOPS);
+    ok("默认「驰道」面板可见、余四面隐藏",
+      await dpage.evaluate(() => {
+        const ids = ["net-chidao", "net-zhidao", "net-lingqu", "net-zhengguo", "net-changcheng"];
+        const vis = ids.filter(id => { const p = document.getElementById(id); return p && !p.hidden; });
+        return vis.length === 1 && vis[0] === "net-chidao";
+      }));
+    ok("示意图初态：仅驰道线路点亮",
+      await dpage.evaluate(() => {
+        const on = Array.from(document.querySelectorAll(".inf-net .cap-stop.on")).map(s => s.dataset.cap);
+        return on.length === 1 && on[0] === "chidao";
+      }));
+    async function netClick(panel, cap, label) {
+      await dpage.locator('[data-panel="' + panel + '"]').click();
+      await dpage.waitForTimeout(150);
+      const r = await dpage.evaluate(() => {
+        const ids = ["net-chidao", "net-zhidao", "net-lingqu", "net-zhengguo", "net-changcheng"];
+        const vis = ids.filter(id => { const p = document.getElementById(id); return p && !p.hidden; }).join(",");
+        const sel = Array.from(document.querySelectorAll('[data-tabs] .tab-btn[aria-selected="true"]'))
+          .map(b => b.dataset.panel).join(",");
+        const on = Array.from(document.querySelectorAll(".inf-net .cap-stop.on")).map(s => s.dataset.cap).join(",");
+        return { vis, sel, on };
+      });
+      ok(label + "：仅目标面板可见", r.vis === panel, JSON.stringify(r));
+      ok(label + "：aria-selected 唯一且指向目标", r.sel === panel, JSON.stringify(r));
+      ok(label + "：示意图点亮对应线路", r.on === cap, JSON.stringify(r));
+    }
+    await netClick("net-zhidao", "zhidao", "切换「直道」");
+    ok("直道帖：九原 + 千八百里 + 桦树沟 + 甘泉（面板作用域）",
+      await dpage.locator("#net-zhidao").evaluate(el => {
+        const t = el.textContent;
+        return ["九原", "千八百里", "桦树沟", "甘泉"].every(s => t.includes(s));
+      }));
+    await netClick("net-lingqu", "lingqu", "切换「灵渠」");
+    ok("灵渠帖：36.4公里 + 湘江 + 漓江 + 史禄（面板作用域）",
+      await dpage.locator("#net-lingqu").evaluate(el => {
+        const t = el.textContent;
+        return ["36.4公里", "湘江", "漓江", "史禄"].every(s => t.includes(s));
+      }));
+    await netClick("net-zhengguo", "zhengguo", "切换「郑国渠」");
+    ok("郑国渠帖：郑国 + 瓠口 + 三百里 + 疲秦（面板作用域）",
+      await dpage.locator("#net-zhengguo").evaluate(el => {
+        const t = el.textContent;
+        return ["郑国", "瓠口", "三百里", "疲秦"].every(s => t.includes(s));
+      }));
+    await netClick("net-changcheng", "changcheng", "切换「长城」");
+    ok("长城帖：临洮 + 辽东 + 万余里 + 秦、赵、燕（面板作用域）",
+      await dpage.locator("#net-changcheng").evaluate(el => {
+        const t = el.textContent;
+        return ["临洮", "辽东", "万余里", "秦、赵、燕"].every(s => t.includes(s));
+      }));
+    await dpage.locator(".inf-net").scrollIntoViewIfNeeded();
+    await dpage.waitForTimeout(200);
+    await dpage.screenshot({ path: path.join(SHOT_DIR, "r6-infrastructure-routes-desktop.png") });
+    await dpage.locator('[data-panel="net-chidao"]').click();
+    await dpage.waitForTimeout(150);
+    ok("驰道帖：燕齐 + 吴楚 + 五十步 + 咸阳（面板作用域）",
+      await dpage.locator("#net-chidao").evaluate(el => {
+        const t = el.textContent;
+        return ["燕齐", "吴楚", "五十步", "咸阳"].every(s => t.includes(s));
+      }));
+    ok("回切「驰道」→ 面板复原（仅驰道可见）+ 示意图复位驰道点亮",
+      await dpage.evaluate(() => {
+        const ids = ["net-zhidao", "net-lingqu", "net-zhengguo", "net-changcheng"];
+        const hidden = ids.every(id => document.getElementById(id).hidden);
+        const on = Array.from(document.querySelectorAll(".inf-net .cap-stop.on")).map(s => s.dataset.cap).join(",");
+        return !document.getElementById("net-chidao").hidden && hidden && on === "chidao";
       }));
 
     /* ---------- 桌面：system.html 九卿选项卡 + 三十六郡 ---------- */
@@ -801,6 +937,25 @@ async function waitForServer(timeoutMs) {
     await mpage.locator(".cap-route").scrollIntoViewIfNeeded();
     await mpage.waitForTimeout(200);
     await mpage.screenshot({ path: path.join(SHOT_DIR, "r5-rise-capitals-mobile.png") });
+
+    /* ---------- 移动：infrastructure 线路点亮 + 窄屏字号档（第 6 轮新增） ---------- */
+    console.log("infrastructure.html 移动:");
+    await goto(mpage, "pages/infrastructure.html");
+    ok("移动：示意图窄屏字号档生效（.inf-net cap-name ≥ 20px，390px 视口 ≤ 640 媒体查询）",
+      await mpage.evaluate(() => parseFloat(getComputedStyle(document.querySelector(".inf-net .cap-name")).fontSize) >= 20));
+    await mpage.locator('[data-panel="net-lingqu"]').click();
+    await mpage.waitForTimeout(150);
+    ok("移动：线路点亮选项卡切换可用（灵渠帖可见、驰道帖隐藏）",
+      await mpage.evaluate(() => !document.getElementById("net-lingqu").hidden
+        && document.getElementById("net-chidao").hidden));
+    ok("移动：示意图同步点亮灵渠线路",
+      await mpage.evaluate(() => {
+        const on = Array.from(document.querySelectorAll(".inf-net .cap-stop.on")).map(s => s.dataset.cap);
+        return on.length === 1 && on[0] === "lingqu";
+      }));
+    await mpage.locator(".inf-net").scrollIntoViewIfNeeded();
+    await mpage.waitForTimeout(200);
+    await mpage.screenshot({ path: path.join(SHOT_DIR, "r6-infrastructure-routes-mobile.png") });
     await mctx.close();
 
     /* ---------- 总结 ---------- */

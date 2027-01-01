@@ -520,3 +520,19 @@ main a:hover,footer.site a:hover{text-decoration-color:var(--silk)}
 .cap-stop .cap-era{font-size:12px;fill:var(--silk-faint)}
 .cap-stop.on circle{fill:var(--zhu);stroke:var(--zhu)}
 .cap-stop.on .cap-name{fill:var(--silk)}
+
+/* ---------- infrastructure 线路点亮（第七轮优化 · 流水线第 6 轮） ----------
+   复用 .cap-route/.cap-stop 点亮机制（main.js 零新增）；本块只加线路/枢纽/注记样式。
+   示意图为完全自绘写意（版权口径见 SOURCES.md 第十节）。 */
+.inf-net .rt{fill:none;stroke:var(--bronze-deep);stroke-width:2.5;opacity:.5;stroke-linecap:round;stroke-linejoin:round}
+.inf-net .cap-stop.on .rt{stroke:var(--zhu);opacity:1;stroke-width:3.5}
+.inf-net .cap-pt{font-size:12px;fill:var(--silk-faint)}
+.inf-net .hub circle{fill:var(--bronze);stroke:var(--silk);stroke-width:2}
+.inf-net .hub text{text-anchor:middle;font-size:16px;fill:var(--silk);font-family:var(--font-xiaowei),"Noto Serif SC",serif}
+/* 窄屏字号档：写意示意图在 390px 视口下约 0.6 倍缩放，适度放大保证可读（r5 遗留 5 之限本图） */
+@media (max-width:640px){
+  .inf-net .cap-name{font-size:21px}
+  .inf-net .cap-era{font-size:15px}
+  .inf-net .cap-pt{font-size:15px}
+  .inf-net .hub text{font-size:20px}
+}

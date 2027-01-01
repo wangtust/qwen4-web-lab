@@ -67,6 +67,36 @@
     });
   });
 
+  /* ---------- 选项卡键盘导航：←/→/Home/End（WAI-ARIA APG，第七轮优化 · 流水线第 6 轮） ----------
+     全站 data-tabs 统一生效（rise 都邑、standards 赏析、system 两 Tabs、infrastructure 线路等）。
+     自动激活模式：方向键移动焦点并选中；roving tabindex（选中项 0、余项 -1）同步维护。 */
+  document.querySelectorAll("[data-tabs]").forEach(function (root) {
+    var list = root.querySelector(".tab-btns[role='tablist']") || root.querySelector(".tab-btns");
+    if (!list) return;
+    var btns = Array.prototype.slice.call(root.querySelectorAll(".tab-btn"));
+    if (!btns.length) return;
+    function syncTabindex() {
+      btns.forEach(function (b) {
+        b.setAttribute("tabindex", b.getAttribute("aria-selected") === "true" ? "0" : "-1");
+      });
+    }
+    btns.forEach(function (b) { b.addEventListener("click", syncTabindex); });
+    list.addEventListener("keydown", function (e) {
+      var idx = btns.indexOf(document.activeElement);
+      if (idx < 0) return;
+      var n = btns.length, next = null;
+      if (e.key === "ArrowRight" || e.key === "ArrowDown") next = (idx + 1) % n;
+      else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = (idx - 1 + n) % n;
+      else if (e.key === "Home") next = 0;
+      else if (e.key === "End") next = n - 1;
+      if (next === null) return;
+      e.preventDefault();
+      btns[next].focus();
+      btns[next].click();
+    });
+    syncTabindex();
+  });
+
   /* ---------- rise 都邑迁徙：路线图随选项卡点亮（第 5 轮优化，流水线第 5 轮） ---------- */
   document.querySelectorAll(".cap-route").forEach(function (fig) {
     var stops = fig.querySelectorAll(".cap-stop");
