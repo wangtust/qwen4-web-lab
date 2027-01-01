@@ -22,6 +22,12 @@
   const progressBar = document.getElementById("progressBar");
   const toTop = document.getElementById("toTop");
 
+  /* 系统「减少动态效果」偏好（r6 无障碍）：CSS 侧已关闭过渡/平滑滚动，
+     此处将回到顶部的平滑滚动降级为瞬时跳转。 */
+  const prefersReducedMotion = window.matchMedia
+    ? window.matchMedia("(prefers-reduced-motion: reduce)")
+    : { matches: false };
+
   function onScroll() {
     const top = window.scrollY || document.documentElement.scrollTop;
     const docH = document.documentElement.scrollHeight - window.innerHeight;
@@ -30,11 +36,14 @@
   }
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
-  if (toTop) toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+  if (toTop) toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: prefersReducedMotion.matches ? "auto" : "smooth" }));
 
   /* ---------- 滚动浮现 ---------- */
   const reveals = document.querySelectorAll(".reveal");
-  if (reveals.length && "IntersectionObserver" in window) {
+  if (prefersReducedMotion.matches) {
+    /* reduce 偏好：直接全部置为可见，不注册观察器（CSS 已强制 .reveal 可见，此处双保险） */
+    reveals.forEach((el) => el.classList.add("in"));
+  } else if (reveals.length && "IntersectionObserver" in window) {
     const io = new IntersectionObserver((entries) => {
       entries.forEach((en) => {
         if (en.isIntersecting) {

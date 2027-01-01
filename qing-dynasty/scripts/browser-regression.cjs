@@ -25,6 +25,11 @@
        （culture 沈阳故宫/祈年殿、emperors 载湉读书像/金瓯永固杯、society 亚历山大
        《中国服装》、science 海国图志、history 1820 疆域图）、licenses 82 幅且未采用
        备案清零、emperors 径正同治卡「载湉」→「载淳」与卒年 1875 年 1 月；
+      · 第 6 轮重点（维护性复检）：r6 径正 8 处（多尔衮「替尔复仇」→「代明雪愤」、
+        僧格林沁「北塘、大沽」→「1859 大沽」、关天培「第一位一品大员」降格、邓世昌
+        引语改可考直引、顺治「临终受洗」无据删改、道光「外患内忧」伪引号降格、
+        慈禧/history「奕发动」脱字补「䜣」×2）、sources↔science/society 内容互链、
+        prefers-reduced-motion: reduce 分支（CSS+JS）浏览器级验证；
      · 截图存 docs/screenshots/（qing-d-*.png / qing-m-*.png）。
    硬超时保险：任何异常都确保服务与浏览器退出，无残留进程。
    ========================================================================== */
@@ -192,6 +197,9 @@ async function waitForServer(timeoutMs) {
       ok("含吴明烜与「复用大统术」", txt.includes("吴明烜") && txt.includes("复用大统术"));
       ok("含「通微」避讳与《不得已》", txt.includes("通微") && txt.includes("不得已"));
       ok("含一史馆满文密本档", txt.includes("满文密本档"));
+      ok("r6 互链：历狱段满文密本档 → sources.html#dangan 链接",
+        (await page.locator('a[href="sources.html#dangan"]').count()) === 1 &&
+        txt.includes("史料文献 · 档案与文书"));
       ok("r5 新增：海国图志段与图（1843 扬州刻本/师夷长技以制夷）",
         txt.includes("海国图志") && txt.includes("1843") && txt.includes("师夷长技以制夷") &&
         (await page.locator('img[src*="haiguotuzhi"]').count()) === 1);
@@ -269,6 +277,14 @@ async function waitForServer(timeoutMs) {
       ok("r5 新增：多铎卡（1614—1649 · 豫亲王 · 画像在页 ·「开国诸王战功之最」）",
         txt.includes("多铎") && txt.includes("开国诸王战功之最") &&
         (await page.locator('img[src*="dodo"]').count()) === 1);
+      ok("r6 径正：多尔衮卡「代明雪愤」（原「替尔复仇」讹字已正；《清史稿·世祖本纪》谕）",
+        txt.includes("代明雪愤") && !txt.includes("替尔复仇"));
+      ok("r6 径正：僧格林沁卡「1859 年于大沽击退英法联军」（原「北塘、大沽」——1860 北塘乃联军登陆点）",
+        txt.includes("1859 年于大沽击退英法联军") && !txt.includes("北塘、大沽"));
+      ok("r6 径正：关天培卡「阵亡最早的高级将领之一」（原「第一位一品大员」无据——提督秩从一品）",
+        txt.includes("阵亡最早的高级将领之一") && !txt.includes("第一位一品大员"));
+      ok("r6 径正：邓世昌卡「我立志杀敌报国，今死于海，义也」（原「誓与舰共存亡」非可考直引）",
+        txt.includes("我立志杀敌报国") && !txt.includes("誓与舰共存亡"));
       ok("r4：页脚含「逐图许可」链接", (await page.locator('.footer-bottom a[href="licenses.html"]').count()) === 1);
       await imgOk(page, "人物页（28 幅画像，含 r2 新增 4 幅、r4 鳌拜与 r5 多铎）");
       ok("桌面人物页无横向溢出", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
@@ -358,6 +374,10 @@ async function waitForServer(timeoutMs) {
       ok("r5 新增：金瓯永固杯图（明窗开笔礼/乾隆四年始制）",
         txt.includes("金瓯永固杯") && txt.includes("明窗开笔") && txt.includes("1739") &&
         (await page.locator('img[src*="jinou-bei"]').count()) === 1);
+      ok("r6 径正：顺治卡「24 岁（虚岁）病逝，正史言痘症」+ 近汤若望「玛法」（原「临终受洗」无据已删）",
+        txt.includes("24 岁（虚岁）病逝，正史言痘症") && !txt.includes("临终受洗") && txt.includes("玛法"));
+      ok("r6 径正：慈禧卡「恭亲王奕䜣发动辛酉政变」（原「奕发动」脱字已补）",
+        txt.includes("恭亲王奕䜣发动辛酉政变") && !txt.includes("恭亲王奕发动"));
       await imgOk(page, "帝王页（13 御容 + 清东陵 + r5 载湉读书像/金瓯永固杯）");
       ok("桌面帝王页无横向溢出", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
       await shot(page, "qing-d-emperors.png");
@@ -388,6 +408,9 @@ async function waitForServer(timeoutMs) {
       ok("档案节示例卡 3 张", (await page.locator("#dangan .kcard").count()) === 3,
         "got " + (await page.locator("#dangan .kcard").count()));
       ok("满文密本档卡呼应历狱（杨光先案）", txt.includes("杨光先案"));
+      ok("r6 互链：满文密本档卡 → science.html#xixue；教案文书卡 → society.html#bili",
+        (await page.locator('a[href="science.html#xixue"]').count()) === 1 &&
+        (await page.locator('a[href="society.html#bili"]').count()) === 1);
       ok("r4：核验说明节含图像许可页链接", (await page.locator('#hexin a[href="licenses.html"]').count()) === 1);
       ok("桌面史料页无横向溢出", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
       await shot(page, "qing-d-sources.png");
@@ -428,9 +451,34 @@ async function waitForServer(timeoutMs) {
       const txt = await bodyText(page);
       ok("r5 新增：1820 年疆域图（嘉道之际节）",
         txt.includes("1820 年清朝疆域") && (await page.locator('img[src*="qing-1820"]').count()) === 1);
+      ok("r6 径正：「恭亲王奕䜣发动垂帘」（原「奕发动」脱字已补）",
+        txt.includes("恭亲王奕䜣发动垂帘") && !txt.includes("恭亲王奕发动"));
       await imgOk(page, "沿革页（含 r5 新增 1820 疆域图）");
       ok("桌面沿革页无横向溢出", (await overflowPx(page)) <= 1, "overflow=" + (await overflowPx(page)) + "px");
       await shot(page, "qing-d-history.png");
+      await ctx.close();
+    }
+
+    /* ---- r6 无障碍：prefers-reduced-motion: reduce 分支（CSS + main.js 联动） ---- */
+    console.log("prefers-reduced-motion (reduce)：");
+    {
+      const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" });
+      const page = await ctx.newPage();
+      page.setDefaultNavigationTimeout(30000);
+      await page.goto(BASE + "/pages/figures.html", { waitUntil: "load" });
+      const rm = await page.evaluate(() => {
+        const els = Array.from(document.querySelectorAll(".reveal"));
+        return {
+          total: els.length,
+          visible: els.filter(el => getComputedStyle(el).opacity === "1").length,
+          withIn: els.filter(el => el.classList.contains("in")).length,
+          scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior
+        };
+      });
+      ok("r6 无障碍：reduce 下 .reveal 全部直接可见（无需滚动触发）",
+        rm.total > 0 && rm.visible === rm.total && rm.withIn === rm.total, JSON.stringify(rm));
+      ok("r6 无障碍：reduce 下平滑滚动关闭（scroll-behavior=auto）",
+        rm.scrollBehavior === "auto", "got " + rm.scrollBehavior);
       await ctx.close();
     }
 

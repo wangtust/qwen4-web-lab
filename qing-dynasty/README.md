@@ -50,7 +50,7 @@ qing-dynasty/
 └── scripts/                # 素材下载与检索脚本（可复现）
     ├── download_assets.py  # 主下载脚本（含魔数校验与清单生成；--only-missing 仅补缺；无 ImageMagick 时自动保留原件）
     ├── gen_licenses.py     # 由 data/images.json 生成 pages/licenses.html（--check 校验页面是否最新）
-    ├── browser-regression.cjs # 浏览器级回归（playwright-core，双视口 13 页 128 断言，截图存 docs/screenshots/）
+    ├── browser-regression.cjs # 浏览器级回归（playwright-core，双视口 13 页 139 断言，截图存 docs/screenshots/）
     ├── retry_images.py     # 限流重试
     ├── commons_search.py   # Commons 检索（带退避）
     ├── wiki_images.py      # 经维基条目解析主图
@@ -89,13 +89,17 @@ qing-dynasty/
 
 - 本地链接与资源完整性：13 个 HTML 的全部 `href`/`src` 均存在（含 82 幅图片），0 broken。
 - HTTP 冒烟测试：`python3 -m http.server` 下 13 页 + CSS + JS + favicon + 82 图全部 200。
-- 浏览器级回归（`scripts/browser-regression.cjs`，第 3 轮引入、第 4/5 轮扩充）：桌面 1280×900 与移动 390×844
-  双视口遍历全部 13 页，128 项断言全数通过——控制台 0 错误（外部字体网络噪声除外）、
+- 浏览器级回归（`scripts/browser-regression.cjs`，第 3 轮引入、第 4/5/6 轮扩充）：桌面 1280×900 与移动 390×844
+  双视口遍历全部 13 页，139 项断言全数通过——控制台 0 错误（外部字体网络噪声除外）、
   无横向溢出（图片全部强制加载后复测）、年表 74 件六类筛选（经济 4 件）、移动端抽屉导航、
-  第 2—5 轮新增内容（历狱「十谬」、秘密社会/教案、京剧/熙朝雅颂集、使臣组 4 人、
+  第 2—6 轮新增内容（历狱「十谬」、秘密社会/教案、京剧/熙朝雅颂集、使臣组 4 人、
   数字带口径说明、清东陵/祭先农坛新图、图像许可页 82 行逐图清单与各页页脚许可链接、
   日升昌票号/户部银行编年、鳌拜像、多铎像、7 幅「登记未采用」图上页、
   emperors 同治/慈禧卡径正）渲染全部验证；
+  第 6 轮维护性复检：r6 径正 8 处（多尔衮「代明雪愤」、僧格林沁 1859 大沽、
+  关天培「阵亡最早的高级将领之一」、邓世昌可考直引、顺治删「临终受洗」改汤若望问计、
+  道光伪引号降格、「奕䜣」脱字补 ×2）、sources↔science/society 内容互链、
+  prefers-reduced-motion: reduce 分支浏览器级验证；
   截图存档 `docs/screenshots/`（qing-d-*.png ×13、qing-m-*.png ×4）。
 - 图片内容人工核验：疆域图、四库全书书影、海国图志扉页、条约签字画、屠杀照片等逐一目视确认。
 

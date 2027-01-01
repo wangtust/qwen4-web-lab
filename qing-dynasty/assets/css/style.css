@@ -293,6 +293,23 @@ a:hover { color: var(--cinnabar); }
 .reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s ease, transform .7s ease; }
 .reveal.in { opacity: 1; transform: none; }
 
+/* ---------- 无障碍：尊重「减少动态效果」系统偏好 ----------
+   用户系统开启 prefers-reduced-motion: reduce 时：
+   - 关闭平滑滚动（锚点跳转直达）；
+   - 全部过渡/动画即刻完成（进度条宽度更新、浮现、悬停反馈不再产生动画）；
+   - .reveal 元素直接可见（不依赖 IntersectionObserver 触发，避免内容永久隐藏）。
+   JS 侧（main.js）同步检测该偏好：回到顶部改用瞬时滚动。 */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    transition-delay: 0s !important;
+  }
+  .reveal { opacity: 1; transform: none; transition: none; }
+}
+
 /* ============================================================
    内页
    ============================================================ */
