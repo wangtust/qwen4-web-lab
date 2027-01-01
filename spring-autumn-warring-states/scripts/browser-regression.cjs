@@ -15,12 +15,13 @@
      · 全站内部链接与图片 src 逐一 HEAD 校验 200（零坏链）；
      · 首页：时代盘 17 刻度、8 跳转筹码、筹码/滑块联动读数与局势卡、十一门卡片、
        四条线索卡（第 4 轮增「人物之线」回链名臣）、实物图加载；
-     · 编年页：全部条目（期望计数由页面静态 HTML 独立解析，双保险；第 5 轮起 59 条）、
+     · 编年页：全部条目（期望计数由页面静态 HTML 独立解析，双保险；第 6 轮起 60 条）、
        10 个筛选钮逐一比对期望计数、unc 存疑标记均有 title（第 5 轮 +1 徐州相王）、前353/前341 两条存疑在位、
        前543 子产为政条目在位（第 3 轮新增）；关键词过滤 4 词＋复合过滤＋空态、
        年代跳转（前300/Enter 前653、筛选自动清除、高亮 2 秒自移除）——第 4 轮新增；
         前334 徐州相王／前257 窃符救赵扩写在位（第 5 轮新增）、关键词命中 <mark> 高亮
         （期望数按 <div> 文本段静态推导）、跳转落点「距所查年份最近」微标注——第 5 轮新增；
+        前233 韩非死于秦条目在位（第 6 轮新增）；
      · 五霸页：霸权战争比较表（#wars）4 役 4 行、两口径关键数字在位（五万二千五百／
        带甲八万／覆十万之军／乘广三十乘）；
      · 名臣页（第 2 轮新卷）：aria-current、目录 5 项、小传 6 传、总表 6 行、
@@ -28,15 +29,15 @@
        回链 hegemons.html#wars 锚点可解析、子产执政之年（前543）一手依据在位；
      · 礼与财页：6 图（编钟、尊盘＋刀布圜金四图，含郢爰）懒加载滚动后全部加载完成；
      · 七雄页：7 卡片、地图选项卡 3 断面切换＋各断面「边界变化要点」文字层（第 4 轮新增）、
-       灭国年表 13 行、回链名臣列传在位；
+       灭国年表 13 行、回链名臣列传在位、都邑今址小注 .jz 六处在位（第 6 轮新增）；
      · 长平页：示意地图 changping-map 第 4 轮 png→jpg 后在位且加载完成；
      · 变法页：回链名臣列传（管仲/子产先声）在位、8 节结构；
      · 移动端：抽屉导航开合、宽表 .tbl-wrap 内部横滚（overflow-x 可滚 + scrollLeft
-       实际可动）、编年筛选可用；
+       实际可动）、编年筛选可用、跳转落点微标注 390px 不溢出＋专拍（第 6 轮新增）；
      · 两视口均启用 reducedMotion: reduce（与全站 prefers-reduced-motion 约定一致，
        截图不受浮现动画干扰）。
-   截图按实验室惯例存 docs/screenshots/（编号 20—28 第 3 轮、29—33 第 4 轮、34—35 第 5 轮），登记表见 TESTS.md。
-   自带 HTTP 服务（端口 8104，第 4 轮起；8082/8084 被他用勿占），结束时确保关闭服务与浏览器、无残留进程。
+   截图按实验室惯例存 docs/screenshots/（编号 20—28 第 3 轮、29—33 第 4 轮、34—35 第 5 轮、36—37 第 6 轮），登记表见 TESTS.md。
+   自带 HTTP 服务（端口 8110，第 6 轮起；8102/8084 被他用勿占），结束时确保关闭服务与浏览器、无残留进程。
    ========================================================================== */
 const path = require("path");
 const fs = require("fs");
@@ -60,7 +61,7 @@ function loadPlaywright() {
 const { chromium } = loadPlaywright();
 
 const ROOT = path.join(__dirname, "..");
-const PORT = 8104;
+const PORT = 8110;
 const BASE = "http://127.0.0.1:" + PORT;
 const SHOT_DIR = path.join(ROOT, "docs", "screenshots");
 
@@ -288,6 +289,12 @@ async function waitForServer(timeoutMs) {
     ok("前257 窃符救赵条目已扩写（如姬／朱亥／北乡自刭，第 5 轮）",
       await dpage.locator('.tl li[data-year="257"]').textContent()
         .then(t => t.includes("如姬") && t.includes("朱亥") && t.includes("北乡自刭")));
+    /* ---- 第 6 轮新增：前233 韩非死于秦条目 ---- */
+    ok("前233 韩非死于秦条目在位（第 6 轮新增，data-cat=思想）",
+      (await dpage.locator('.tl li[data-year="233"][data-cat="思想"]').count()) === 1);
+    ok("韩非条含李斯遗药／云阳（《秦始皇本纪》）／《报任安书》（第 6 轮）",
+      await dpage.locator('.tl li[data-year="233"]').textContent()
+        .then(t => t.includes("李斯使人遗非药") && t.includes("云阳") && t.includes("报任安书")));
 
     /* ---- 第 4 轮新增：关键词过滤＋年代跳转 ---- */
     ok("工具行在位（关键词框＋年代跳转框＋按钮）",
@@ -473,6 +480,12 @@ async function waitForServer(timeoutMs) {
     ok("灭国年表 13 行", (await dpage.locator("#end .tbl tbody tr").count()) === 13,
       "got " + (await dpage.locator("#end .tbl tbody tr").count()));
     ok("卡片注回链名臣列传（第 3 轮新增）", (await dpage.locator('#cards a[href="ministers.html"]').count()) === 1);
+    /* ---- 第 6 轮新增：都邑今址小注（六都无争议；燕都从缺） ---- */
+    const jzN = await dpage.locator('#cards .state .jz').count();
+    ok("都邑今址小注 .jz 共 6 处（邯郸／大梁／新郑／临淄／寿春／咸阳；燕都从缺）", jzN === 6, "got " + jzN);
+    ok("今址文字与核实对应一致（第 6 轮）",
+      await dpage.locator('#cards').textContent().then(t =>
+        ["今陕西咸阳", "今安徽寿县", "今山东淄博临淄", "今河北邯郸", "今河南开封", "今河南新郑"].every(s => t.includes(s))));
     /* ---- 第 4 轮新增：地图选项卡「边界变化要点」文字层 ---- */
     for (const p of ["early", "mid", "late"]) {
       ok("断面「" + p + "」附边界变化要点（标题在位＋≥3 条）",
@@ -483,6 +496,9 @@ async function waitForServer(timeoutMs) {
     await dpage.locator('#maptabs [data-panel="mid"] .map-notes').scrollIntoViewIfNeeded();
     await dpage.waitForTimeout(250);
     await dpage.screenshot({ path: path.join(SHOT_DIR, "32-states-mapnotes-desktop.png") });
+    await dpage.locator('#cards').scrollIntoViewIfNeeded();
+    await dpage.waitForTimeout(250);
+    await dpage.screenshot({ path: path.join(SHOT_DIR, "37-states-jinshi-desktop.png") });
 
     /* ---------- 桌面：长平页（示意地图 png→jpg，第 4 轮） ---------- */
     console.log("changping.html:");
@@ -582,6 +598,18 @@ async function waitForServer(timeoutMs) {
       (await mpage.locator(".tl li:not([hidden])").count()) === EXPECT["战"]);
     await mpage.locator('.filters button[data-f="all"]').click();
     await mpage.waitForTimeout(150);
+    /* ---- 第 6 轮新增：跳转落点微标注 390px 专拍 ---- */
+    await mpage.locator("#tl-jump-input").fill("297");
+    await mpage.locator(".tl-jump-btn").click();
+    await mpage.waitForTimeout(350);
+    const mNearTxt = await mpage.locator(".tl li.tl-hit .tl-near").textContent().catch(() => "");
+    ok("移动跳转前297 → 落前" + TL_JUMP_297.y + " 且微标注在位（第 6 轮）",
+      (await mpage.locator(".tl li.tl-hit").getAttribute("data-year")) === String(TL_JUMP_297.y)
+      && mNearTxt.includes("297") && mNearTxt.includes("差1年"), mNearTxt);
+    ok("移动微标注无横向溢出（390px，第 6 轮）", (await overflowPx(mpage)) <= 1);
+    await mpage.locator(".tl li.tl-hit").scrollIntoViewIfNeeded();
+    await mpage.waitForTimeout(250);
+    await mpage.screenshot({ path: path.join(SHOT_DIR, "36-timeline-jumpnote-mobile.png") });
 
     /* ---------- 移动：礼与财五图懒加载（含郢爰） ---------- */
     console.log("ritual-economy.html 移动:");

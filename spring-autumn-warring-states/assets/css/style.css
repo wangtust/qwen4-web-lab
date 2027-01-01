@@ -286,6 +286,7 @@ img { max-width: 100%; display: block; }
 .state dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: 13.5px; margin-top: 10px; }
 .state dt { color: var(--faint); }
 .state dd { color: var(--paper-2); }
+.state .jz { color: var(--faint); font-size: 12px; } /* 第 6 轮：都邑今址小注 */
 
 /* 表格 */
 .tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r); }

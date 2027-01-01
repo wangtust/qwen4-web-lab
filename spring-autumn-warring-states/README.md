@@ -22,7 +22,7 @@ python3 -m http.server 8799
 | 一 | `pages/timeline.html` | 大事编年（可筛选：时代／门类／关键词＋命中高亮，年代跳转＋落点微标注）、年代学体例 |
 | 二 | `pages/dongzhou.html` | 东周与王室的坠落：东迁、繻葛、借王名、周分裂与两亡 |
 | 三 | `pages/hegemons.html` | 春秋五霸的六种名单、霸主机制与霸权战争比较（城濮·邲·桂陵·马陵） |
-| 四 | `pages/states.html` | 战国七雄卡片＋分时段疆域示意地图（前403／前300／前233，各附「边界变化要点」） |
+| 四 | `pages/states.html` | 战国七雄卡片（都邑附今址小注）＋分时段疆域示意地图（前403／前300／前233，各附「边界变化要点」） |
 | 五 | `pages/reforms.html` | 六国变法接力与比较表 |
 | 六 | `pages/diplomacy.html` | 合纵连横、帛书年代重写、外交互动事件表、远交近攻 |
 | 七 | `pages/changping.html` | 长平之战专题：过程、坑杀之疑、永录尸骨坑考古 |
